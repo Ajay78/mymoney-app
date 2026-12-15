@@ -6,10 +6,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
 
     if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: corsHeaders(origin)
-      });
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
     if (url.pathname === "/health" && request.method === "GET") {
@@ -17,6 +14,21 @@ export default {
         { ok: true, service: "mymoney-backup-api", status: "worker-script-active" },
         { headers: corsHeaders(origin) }
       );
+    }
+
+    if (url.pathname === "/db-check" && request.method === "GET") {
+      try {
+        const result = await env.DB.prepare("SELECT 1 AS connected").first();
+        return Response.json(
+          { ok: result?.connected === 1, database: "mymoney-db", binding: "DB" },
+          { headers: corsHeaders(origin) }
+        );
+      } catch (error) {
+        return Response.json(
+          { ok: false, error: "Database binding check failed" },
+          { status: 500, headers: corsHeaders(origin) }
+        );
+      }
     }
 
     return Response.json(
