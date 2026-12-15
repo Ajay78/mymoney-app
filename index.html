@@ -341,7 +341,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 </section>
 <section id="reports" class="page reports-page">
   <div class="page-intro"><div class="page-kicker">UNDERSTAND YOUR MONEY</div><div class="page-title-row"><div><h2>Reports</h2><p>See where your money goes and what remains.</p></div></div></div>
-  <div class="report-period"><label for="reportMonth">REPORTING PERIOD</label><select class="period-select" id="reportMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose reports month"></select></div>
+  <div class="report-period"><label for="reportMode">REPORTING PERIOD</label><select class="period-select" id="reportMode" onchange="updateReportMode(this.value)" aria-label="Report period type"><option value="month">Monthly</option><option value="fy">Financial year</option></select><select class="period-select" id="reportMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose reports month"></select><select class="period-select" id="reportFY" onchange="updateReportFY(this.value)" aria-label="Choose financial year" hidden></select></div>
   <div class="report-export-actions"><button class="secondary" onclick="exportReportCSV()">Download CSV</button><button class="secondary" onclick="printReportPDF()">Print / Save PDF</button></div>
   <div class="report-grid">
     <div class="report-metric"><span>INCOME</span><strong class="green" id="reportIncome">₹0</strong><small id="reportIncomeHint">Selected month</small></div>
@@ -507,6 +507,12 @@ function accountBalance(a){return db.transactions.reduce((v,t)=>{if(t.kind==='Tr
 let calendarMonth=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})(),selectedDate=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 let activityFrom="",activityTo="";
 let selectedMonth=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})(),activityMonth='all';
+function currentFinancialYear(){const d=new Date(),start=d.getMonth()>=3?d.getFullYear():d.getFullYear()-1;return start+'-'+String(start+1).slice(-2)}
+let reportMode='month',selectedFY=currentFinancialYear();
+function financialYearList(){const years=new Set([currentFinancialYear()]);db.transactions.forEach(t=>{const d=String(t.date||'');if(/^\d{4}-\d{2}-\d{2}$/.test(d)){const y=Number(d.slice(0,4)),m=Number(d.slice(5,7)),start=m>=4?y:y-1;years.add(start+'-'+String(start+1).slice(-2))}});return [...years].sort((a,b)=>Number(b.slice(0,4))-Number(a.slice(0,4)))}
+function financialYearBounds(key){const start=Number(key.slice(0,4));return {from:start+'-04-01',to:(start+1)+'-03-31'}}
+function updateReportMode(value){reportMode=value==='fy'?'fy':'month';renderReports()}
+function updateReportFY(value){if(financialYearList().includes(value)){selectedFY=value;renderReports()}}
 function monthName(key){return new Date(key+'-01T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
 function availableMonths(){return [...new Set([selectedMonth,...db.transactions.map(t=>String(t.date||'').slice(0,7)).filter(k=>/^\d{4}-\d{2}$/.test(k)),...(db.budgets||[]).map(b=>String(b.month||'')) .filter(k=>/^\d{4}-\d{2}$/.test(k))])].sort((a,b)=>b.localeCompare(a))}
 function monthOptions(includeAll=false,value=selectedMonth){let months=availableMonths();return (includeAll?'<option value="all">All time</option><option value="custom">Custom date range</option>':'')+months.map(k=>'<option value="'+k+'">'+esc(monthName(k))+'</option>').join('')}
@@ -541,17 +547,19 @@ function renderBudgets(){
  const list=document.getElementById('budgetList');if(!list)return;
  list.innerHTML=budgets.length?budgets.map(b=>{const used=budgetActual(b.category),cap=Number(b.amount)||0,ratio=cap>0?used/cap*100:0,over=ratio>=100,near=ratio>=80,label=b.category==='__overall__'?'Overall expenses':b.category,status=over?'Over budget':near?'Near limit':'On track';return '<div class="budget-item"><div class="budget-item-top"><div><b>'+esc(label)+'</b><small>'+money(used)+' spent of '+money(cap)+'</small></div><div class="budget-item-actions"><span class="budget-status '+(over?'over':near?'near':'ok')+'">'+status+'</span><button class="tiny" onclick="deleteBudget(\''+esc(b.id)+'\')">Delete</button></div></div><div class="budget-track"><i class="'+(over?'over':near?'near':'')+'" style="width:'+Math.min(100,ratio).toFixed(1)+'%"></i></div><div class="budget-item-foot"><span>'+Math.min(999,ratio).toFixed(1)+'% used</span><b>'+(cap-used>=0?money(cap-used)+' left':money(used-cap)+' over')+'</b></div></div>'}).join(''):'<div class="empty">No budgets set for '+esc(monthName(selectedMonth))+'. Add an overall limit or a category budget above.</div>';
 }
-function reportPeriodTransactions(){return periodTransactions(selectedMonth)}
+function reportPeriodTransactions(){if(reportMode!=='fy')return periodTransactions(selectedMonth);const range=financialYearBounds(selectedFY);return db.transactions.filter(t=>String(t.date||'')>=range.from&&String(t.date||'')<=range.to)}
 
 function csvCell(value){const text=String(value??'');return '"'+text.replace(/"/g,'""')+'"'}
-function exportReportCSV(){const list=reportPeriodTransactions().slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));const rows=[['Date','Type','Description','Category','Account','Transfer destination','Amount (INR)','Notes']];list.forEach(t=>{const account=db.accounts.find(a=>a.id===t.accountId),destination=db.accounts.find(a=>a.id===t.toAccountId);rows.push([t.date,t.kind,t.title,t.category,account?.name||'',destination?.name||'',Number(t.amount)||0,t.notes||''])});const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-money-report-'+selectedMonth+'.csv';a.click();URL.revokeObjectURL(url)}
+function exportReportCSV(){const list=reportPeriodTransactions().slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));const rows=[['Date','Type','Description','Category','Account','Transfer destination','Amount (INR)','Notes']];list.forEach(t=>{const account=db.accounts.find(a=>a.id===t.accountId),destination=db.accounts.find(a=>a.id===t.toAccountId);rows.push([t.date,t.kind,t.title,t.category,account?.name||'',destination?.name||'',Number(t.amount)||0,t.notes||''])});const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-money-report-'+(reportMode==='fy'?'FY-'+selectedFY:selectedMonth)+'.csv';a.click();URL.revokeObjectURL(url)}
 function printReportPDF(){window.print()}
 function renderReports(){
- const monthSelect=document.getElementById('reportMonth');
- if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}
+ const modeSelect=document.getElementById('reportMode'),monthSelect=document.getElementById('reportMonth'),fySelect=document.getElementById('reportFY');
+ if(modeSelect)modeSelect.value=reportMode;
+ if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;monthSelect.hidden=reportMode==='fy'}
+ if(fySelect){fySelect.innerHTML=financialYearList().map(y=>'<option value="'+y+'">FY '+y+'</option>').join('');if(!financialYearList().includes(selectedFY))selectedFY=currentFinancialYear();fySelect.value=selectedFY;fySelect.hidden=reportMode!=='fy'}
  const list=reportPeriodTransactions(),income=sumKind(list,'Income'),expenses=sumKind(list,'Expense'),invested=sumKind(list,'Investment'),surplus=income-expenses-invested;
  const lifetimeIncome=sumKind(db.transactions,'Income'),lifetimeExpenses=sumKind(db.transactions,'Expense'),lifetimeInvested=sumKind(db.transactions,'Investment');
- const label=monthName(selectedMonth);
+ const label=reportMode==='fy'?'FY '+selectedFY:monthName(selectedMonth);
  setText('reportIncome',money(income));setText('reportExpenses',money(expenses));setText('reportInvested',money(invested));setText('reportSurplus',money(surplus));
  setText('reportIncomeHint',label);setText('reportExpenseHint',label);setText('reportSurplusHint','After expenses and investments · '+label);
  const flow=document.getElementById('reportCashflow');
@@ -567,7 +575,7 @@ function renderReports(){
  const uncat=document.getElementById('reportUncategorised');
  if(uncat)uncat.innerHTML='<div class="report-flow"><span>Amount</span><b>'+money(uncategorised)+'</b></div><div class="report-flow"><span>Transactions</span><b>'+uncategorisedCount+'</b></div>'+(uncategorisedCount?'<div class="report-alert">Some expenses are missing a recognised category and are excluded from the category breakdown.</div>':'<p class="report-footnote">All expenses in this period have a recognised category.</p>');
  const trend=document.getElementById('reportTrends');
- if(trend){const [yy,mm]=selectedMonth.split('-').map(Number),months=[];for(let n=5;n>=0;n--){const d=new Date(yy,mm-1-n,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),tx=periodTransactions(key);months.push({key,label:d.toLocaleDateString('en-IN',{month:'short'}),income:sumKind(tx,'Income'),expenses:sumKind(tx,'Expense'),invested:sumKind(tx,'Investment')})}
+ if(trend){const months=[];if(reportMode==='fy'){const start=Number(selectedFY.slice(0,4));for(let n=0;n<12;n++){const d=new Date(start,3+n,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),tx=periodTransactions(key);months.push({key,label:d.toLocaleDateString('en-IN',{month:'short'}),income:sumKind(tx,'Income'),expenses:sumKind(tx,'Expense'),invested:sumKind(tx,'Investment')})}}else{const [yy,mm]=selectedMonth.split('-').map(Number);for(let n=5;n>=0;n--){const d=new Date(yy,mm-1-n,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),tx=periodTransactions(key);months.push({key,label:d.toLocaleDateString('en-IN',{month:'short'}),income:sumKind(tx,'Income'),expenses:sumKind(tx,'Expense'),invested:sumKind(tx,'Investment')})}}
  const max=Math.max(1,...months.flatMap(m=>[m.income,m.expenses,m.invested]));
  trend.innerHTML='<div class="trend-list">'+months.map(m=>'<div class="trend-month"><span>'+esc(m.label)+'</span><div class="trend-bars"><div class="trend-line"><i class="trend-income" style="width:'+(m.income/max*100).toFixed(2)+'%"></i></div><div class="trend-line"><i class="trend-expense" style="width:'+(m.expenses/max*100).toFixed(2)+'%"></i></div><div class="trend-line"><i class="trend-invest" style="width:'+(m.invested/max*100).toFixed(2)+'%"></i></div><small class="report-sub">In '+money(m.income)+' · Out '+money(m.expenses)+' · Invested '+money(m.invested)+'</small></div></div>').join('')+'</div>';}
 }
