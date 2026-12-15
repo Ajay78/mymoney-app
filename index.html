@@ -78,6 +78,17 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
  .fab{bottom:28px}
 }
 
+/* V3.1 Accounts overview */
+.accounts-overview{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(112px,.9fr);gap:12px;padding:16px;margin:0 0 14px;border:1px solid #e5eaf3;border-radius:19px;background:linear-gradient(125deg,#fff 0%,#f7f9ff 100%);box-shadow:0 7px 22px rgba(20,35,60,.045)}
+.accounts-total{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
+.accounts-total>span{font-size:9px;letter-spacing:.9px;font-weight:850;color:#8490a2}
+.accounts-total>strong{font-size:clamp(21px,6vw,28px);letter-spacing:-.7px;color:#1c2b45;margin:7px 0 3px;overflow-wrap:anywhere}
+.accounts-total>small{font-size:10px;color:#8993a3}
+.accounts-overview-stats{display:flex;flex-direction:column;justify-content:center;gap:10px;padding-left:13px;border-left:1px solid #e7ebf2}
+.accounts-overview-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:7px}
+.accounts-overview-stats strong{font-size:17px;color:#2b3d5c}
+.accounts-overview-stats span{font-size:10px;color:#7b879b}
+@media(max-width:360px){.accounts-overview{padding:13px;gap:8px}.accounts-overview-stats{padding-left:9px}.accounts-total>strong{font-size:20px}}
 /* V3 Accounts and Activity pages — visual-only layer */
 .v3-list-page{padding:4px 0 18px}
 .page-intro{margin:9px 1px 18px}
@@ -154,6 +165,13 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <section id="accounts" class="page v3-list-page">
   <div class="page-intro"><div class="page-kicker">YOUR MONEY, ORGANISED</div><div class="page-title-row"><div><h2>My accounts</h2><p>Keep every account clear and purposeful.</p></div><button class="page-add" onclick="openModal('account')"><span>＋</span> Add account</button></div></div>
   <div class="page-note"><span class="page-note-icon">▤</span><div><b>Accounts by purpose</b><small>Balances update automatically as you record income, expenses and transfers.</small></div></div>
+  <div class="accounts-overview">
+    <div class="accounts-total"><span>TOTAL ACCOUNT BALANCE</span><strong id="accountsTotalBalance">₹0</strong><small>Across all your accounts</small></div>
+    <div class="accounts-overview-stats">
+      <div><strong id="accountsCount">0</strong><span>Accounts</span></div>
+      <div><strong id="accountsPurposeCount">0</strong><span>Purposes</span></div>
+    </div>
+  </div>
   <div id="accountList" class="card v3-data-card"></div>
 </section>
 <section id="activity" class="page v3-list-page">
@@ -208,7 +226,7 @@ function accountBalance(a){return db.transactions.reduce((v,t)=>{if(t.kind==='Tr
 function totals(){let now=new Date(),m=now.getMonth(),y=now.getFullYear();let ts=db.transactions.filter(t=>{let d=new Date(t.date+'T00:00:00');return d.getMonth()===m&&d.getFullYear()===y});let sum=k=>ts.filter(t=>t.kind===k).reduce((s,t)=>s+ +t.amount,0);let cash=db.accounts.reduce((s,a)=>s+accountBalance(a),0),assets=db.assets.reduce((s,a)=>s+ +a.value,0),debt=db.liabilities.reduce((s,a)=>s+ +a.amount,0);return {income:sum('Income'),expenses:sum('Expense'),invested:sum('Investment'),cash,assets,debt,net:cash+assets-debt}}
 function render(){let t=totals();document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));setText('assetTotal',money(t.cash+t.assets));setText('liabilityTotal',money(t.debt));
 let accountRows=db.accounts.map(a=>rowHTML('🏦',a.name,a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
-let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<div class="purposehead">${esc(p)}</div>${list.map(a=>rowHTML('🏦',a.name,a.type,money(accountBalance(a)),`<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button>`)).join('')}`:''}).join('');document.getElementById('accountList').innerHTML=grouped||empty('No accounts added yet.');
+setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<div class="purposehead">${esc(p)}</div>${list.map(a=>rowHTML('🏦',a.name,a.type,money(accountBalance(a)),`<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button>`)).join('')}`:''}).join('');document.getElementById('accountList').innerHTML=grouped||empty('No accounts added yet.');
 let tx=[...db.transactions].sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');document.getElementById('transactionList').innerHTML=tx.map(txHTML).join('')||empty('No transactions recorded.');
 document.getElementById('assetList').innerHTML=db.assets.map(a=>rowHTML('📈',a.name,a.category,money(a.value),`<button class="tiny" onclick="deleteItem('assets','${a.id}')">Delete</button>`)).join('')||empty('Add mutual funds, stocks, EPF, gold or property.');document.getElementById('liabilityList').innerHTML=db.liabilities.map(a=>rowHTML('💳',a.name,a.kind,money(a.amount),`<button class="tiny" onclick="deleteItem('liabilities','${a.id}')">Delete</button>`)).join('')||empty('Add home loan, other loans and credit card dues.')}
 function setText(id,v){document.getElementById(id).textContent=v}
