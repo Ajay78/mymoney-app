@@ -419,6 +419,29 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 @media(prefers-reduced-motion:reduce){
  .dashboard-page .health-track i{transition:none}
 }
+
+/* Home tab refinement — clearer hierarchy and quick actions */
+.home-quick-actions{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin:-5px 0 18px}
+.home-quick-actions button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:45px;padding:9px 7px;border:1px solid #e7ebf2;border-radius:13px;background:#fff;color:#53627a;font-size:10px;cursor:pointer;box-shadow:0 3px 10px rgba(25,40,65,.035)}
+.home-quick-actions button span{font-size:15px;line-height:1;color:#6075b4}
+.home-quick-actions button b{font-size:10px;white-space:nowrap}
+.home-quick-actions .home-action-primary{background:#263a5b;border-color:#263a5b;color:#fff}
+.home-quick-actions .home-action-primary span{color:#fff}
+.wealth-overview-card{margin:0 0 19px;padding:15px 15px 12px}
+.wealth-overview-head h2{font-size:15px}
+.wealth-overview-breakdown{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.wealth-breakdown-row{padding:11px 1px}
+.wealth-overview-actions{margin-top:8px}
+.dashboard-page .dashboard-sectionhead{margin-top:21px}
+@media(max-width:360px){
+ .home-quick-actions{gap:6px}
+ .home-quick-actions button{gap:4px;padding:8px 4px}
+ .home-quick-actions button b{font-size:9px}
+ .wealth-overview-breakdown{column-gap:8px}
+ .wealth-breakdown-row{font-size:10px}
+ .wealth-breakdown-row b{font-size:10px}
+}
+@media(min-width:700px){.home-quick-actions{max-width:620px;grid-template-columns:1.2fr 1fr 1fr}.wealth-overview-breakdown{max-width:680px}}
 </style>
 </head>
 <body>
@@ -439,9 +462,13 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
       <div><span>Total liabilities</span><strong id="liabilityTotal">₹0</strong></div>
     </div>
   </div>
-  <section class="wealth-overview-card" aria-label="Current wealth overview">
-    <div class="wealth-overview-head"><div><span class="dash-kicker">YOUR WEALTH</span><h2>Where you stand today</h2><p>Current balances and manually updated values.</p></div><span class="wealth-overview-icon">◈</span></div>
-    <div class="wealth-overview-net"><span>NET WORTH</span><strong id="wealthOverviewNet">₹0</strong></div>
+  <div class="home-quick-actions" aria-label="Quick actions">
+    <button type="button" class="home-action-primary" onclick="openModal('transaction')"><span>＋</span><b>Add transaction</b></button>
+    <button type="button" onclick="openModal('account')"><span>▤</span><b>Add account</b></button>
+    <button type="button" onclick="showPage('reports')"><span>▥</span><b>Reports</b></button>
+  </div>
+  <section class="wealth-overview-card" aria-label="Current wealth breakdown">
+    <div class="wealth-overview-head"><div><span class="dash-kicker">WEALTH BREAKDOWN</span><h2>Your money at a glance</h2><p>Current balances and manually updated values.</p></div><span class="wealth-overview-icon">◈</span></div>
     <div class="wealth-overview-breakdown">
       <div class="wealth-breakdown-row"><span><i class="wealth-dot wealth-cash-dot"></i>Bank & cash</span><b id="wealthOverviewCash">₹0</b></div>
       <div class="wealth-breakdown-row"><span><i class="wealth-dot wealth-invest-dot"></i>Investment portfolio</span><b id="wealthOverviewInvestments">₹0</b></div>
@@ -449,7 +476,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
       <div class="wealth-breakdown-row wealth-debt-row"><span><i class="wealth-dot wealth-debt-dot"></i>Loans & card dues</span><b id="wealthOverviewDebt">₹0</b></div>
     </div>
     <div class="wealth-overview-actions"><button onclick="openMorePage('wealth')">Manage assets & liabilities <span>→</span></button><button onclick="openMorePage('investments')">View investments <span>→</span></button></div>
-    <div class="wealth-overview-note">Snapshot only · No historical net-worth data is available yet.</div>
+    <div class="wealth-overview-note">Values use your latest saved account balances and manually updated holdings.</div>
   </section>
   <div class="summary-label-row dashboard-period-heading"><span>MONTHLY OVERVIEW</span><select class="period-select" id="dashboardMonth" aria-label="Choose summary month" onchange="updateSelectedMonth(this.value)"></select></div>
   <div class="grid dashboard-stats">
@@ -490,7 +517,6 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
   <div class="card dashboard-list-card" id="dashAccounts"></div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>Recent activity</h2><p>Your latest transactions</p></div><button class="linkbtn" onclick="showPage('activity')">See all →</button></div>
   <div class="card dashboard-list-card" id="recent"></div>
-  <div class="dash-footer-link" onclick="openMorePage('wealth')"><span class="dash-footer-icon">◈</span><span><b>Assets & liabilities</b><small>Review your overall financial position</small></span><span class="dash-footer-arrow">→</span></div>
 </section>
 <section id="reports" class="page reports-page">
   <div class="page-intro"><div class="page-kicker">UNDERSTAND YOUR MONEY</div><div class="page-title-row"><div><h2>Reports</h2><p>See where your money goes and what remains.</p></div></div></div>
