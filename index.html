@@ -300,6 +300,148 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 @media(max-width:360px){.tabs{gap:2px;padding-left:6px;padding-right:6px}.tabs button{padding-left:2px;padding-right:2px}.more-grid{gap:8px}.more-tile{gap:8px;padding:11px 9px}.more-icon{flex-basis:33px;width:33px;height:33px}.more-tile b{font-size:11px}.more-tile small{font-size:9px}}
 @media(min-width:700px){.tabs{gap:5px;padding:8px 10px}.tabs button{max-width:108px;padding:10px 13px;border-radius:12px}.tabs button span{font-size:19px}.tabs button b{font-size:11px}.more-page{max-width:900px}.more-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.more-tile{min-height:88px;padding:16px}}
 
+/* V3.6 Phase 1 — dashboard information hierarchy */
+.dashboard-period-heading{margin-top:17px}
+.dashboard-lifetime{margin:18px 0 21px;padding:14px 13px 12px;border:1px solid #e5eaf2;border-radius:18px;background:linear-gradient(180deg,#fff 0%,#fafbfe 100%)}
+.dashboard-lifetime-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:0 1px 10px}
+.dashboard-lifetime-head h2{font-size:14px;letter-spacing:-.2px;margin:4px 0 0}
+.dashboard-lifetime-note{font-size:9px;color:#8993a3;text-align:right}
+.dashboard-lifetime .overall-summary{margin:0;gap:8px}
+.dashboard-lifetime .overall-summary .metric{box-shadow:none;background:#fff;padding:10px 9px;border-radius:12px}
+.dashboard-lifetime .overall-summary .metric span{min-height:20px;font-size:9px}
+.dashboard-lifetime .overall-summary .metric strong{font-size:clamp(12px,3.6vw,16px)}
+.dashboard-sectionhead{margin-top:22px}
+@media(max-width:360px){.dashboard-lifetime{padding:12px 9px}.dashboard-lifetime .overall-summary{gap:5px}.dashboard-lifetime .overall-summary .metric{padding:9px 7px}.dashboard-lifetime-note{font-size:8px}}
+@media(min-width:700px){.dashboard-lifetime{padding:17px 18px}.dashboard-lifetime .overall-summary .metric{padding:12px}}
+
+/* V3.6 Phase 2 — monthly financial health */
+.financial-health-card{margin:0 0 20px;padding:16px 15px 13px;border:1px solid #e5eaf2;border-radius:18px;background:linear-gradient(150deg,#fff 0%,#f8faff 100%);box-shadow:0 7px 20px rgba(20,35,60,.045)}
+.financial-health-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.financial-health-head h2{font-size:16px;letter-spacing:-.25px;margin:4px 0 3px}
+.financial-health-head p{font-size:10px;line-height:1.45;color:var(--muted);margin:0}
+.health-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#edf1ff;color:#4969d8;font-size:19px}
+.health-rates{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0 14px}
+.health-rates>div{min-width:0;padding:12px 11px;border:1px solid #e9edf4;border-radius:13px;background:#fff}
+.health-rates span{display:block;font-size:9px;letter-spacing:.55px;font-weight:850;color:#8490a2}
+.health-rates strong{display:block;font-size:23px;letter-spacing:-.6px;margin:6px 0 3px;color:#263650;overflow-wrap:anywhere}
+.health-rates small{display:block;font-size:9px;line-height:1.35;color:#8993a3}
+.health-flow{padding:0 1px}
+.health-flow-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#536078}
+.health-flow-label b{font-size:12px;color:#263650}
+.health-track{height:8px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:8px 0 6px}
+.health-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6c83db,#8a9ce5);border-radius:99px;transition:width .2s ease}
+.health-flow-sub{font-size:9px;color:#8993a3}
+.health-compare{margin-top:13px;padding:10px 11px;border-radius:11px;background:#f0f4fc;color:#53648a;font-size:10px;line-height:1.45}
+@media(max-width:360px){.financial-health-card{padding:14px 11px}.health-rates{gap:6px}.health-rates>div{padding:10px 8px}.health-rates strong{font-size:20px}}
+@media(min-width:700px){.financial-health-card{padding:18px}.health-rates{max-width:520px}.health-flow{max-width:520px}}
+
+/* V3.6 Phase 3 — upcoming expense commitments */
+.upcoming-commitments-card{margin:0 0 20px;padding:16px 15px 12px;border:1px solid #e5eaf2;border-radius:18px;background:#fff;box-shadow:0 7px 20px rgba(20,35,60,.045)}
+.commitments-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.commitments-head h2{font-size:16px;letter-spacing:-.25px;margin:4px 0 3px}
+.commitments-head p{font-size:10px;color:var(--muted);margin:0;line-height:1.4}
+.commitments-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fff4e8;color:#bd762d;font-size:20px}
+.commitments-summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 8px}
+.commitments-summary>div{padding:10px 11px;border-radius:12px;background:#f7f8fb}
+.commitments-summary strong{display:block;font-size:17px;letter-spacing:-.3px;color:#263650}
+.commitments-summary span{display:block;margin-top:3px;font-size:9px;color:#8993a3}
+.dashboard-commitments-list{display:flex;flex-direction:column}
+.dashboard-commitment-row{display:flex;align-items:center;gap:10px;padding:11px 1px;border-bottom:1px solid #edf0f4;min-width:0}
+.dashboard-commitment-row:last-child{border-bottom:0}
+.commitment-date{width:38px;height:42px;flex:0 0 38px;border-radius:10px;background:#f1f4fa;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.commitment-date b{font-size:14px;line-height:1.1;color:#35445e}.commitment-date small{font-size:9px;color:#8490a2;text-transform:uppercase}
+.commitment-detail{min-width:0;flex:1}.commitment-detail b{display:block;font-size:11px;color:#29364b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.commitment-detail small{display:block;font-size:9px;color:#8993a3;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.commitment-amount{text-align:right;flex:0 0 auto}.commitment-amount b{display:block;font-size:11px;color:#29364b}.commitment-amount small{display:block;margin-top:4px;font-size:9px;color:#6c7b96}.commitment-amount .commitment-overdue{color:#c34f55;font-weight:800}
+.commitments-more{padding:8px 0 2px;font-size:10px;color:#8490a2;text-align:center}
+.commitments-link{width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:11px 2px 2px;border:0;border-top:1px solid #edf0f4;background:transparent;color:#4c67c5;font-size:10px;font-weight:800}
+@media(max-width:360px){.upcoming-commitments-card{padding:14px 11px}.commitments-summary{gap:6px}.commitment-date{width:34px;flex-basis:34px}}
+@media(min-width:700px){.upcoming-commitments-card{padding:18px}.dashboard-commitments-list{max-width:650px}}
+
+/* V3.6 Phase 4 — current wealth snapshot */
+.wealth-overview-card{margin:14px 0 18px;padding:17px 16px;background:#fff;border:1px solid #e9edf3;border-radius:18px;box-shadow:0 5px 18px rgba(28,43,70,.045)}
+.wealth-overview-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.wealth-overview-head h2{margin:5px 0 3px;font-size:16px;letter-spacing:-.3px;color:#27364d}
+.wealth-overview-head p{margin:0;font-size:10px;color:#8993a3}
+.wealth-overview-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#f0f3fb;color:#5269a8;font-size:20px}
+.wealth-overview-net{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 9px;padding:12px;border-radius:12px;background:#f6f8fc}
+.wealth-overview-net span{font-size:9px;font-weight:800;letter-spacing:.7px;color:#7e8ba0}
+.wealth-overview-net strong{font-size:19px;letter-spacing:-.5px;color:#263650}
+.wealth-overview-breakdown{display:flex;flex-direction:column}
+.wealth-breakdown-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid #eff1f5;font-size:11px;color:#657187}
+.wealth-breakdown-row>span{display:flex;align-items:center;gap:8px}
+.wealth-breakdown-row b{font-size:11px;color:#2c3a50;font-weight:750}
+.wealth-debt-row{border-bottom:0}.wealth-debt-row b{color:#bd5960}
+.wealth-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 8px}
+.wealth-cash-dot{background:#4f8c79}.wealth-invest-dot{background:#7185c2}.wealth-assets-dot{background:#c49a58}.wealth-debt-dot{background:#c66d73}
+.wealth-overview-actions{display:flex;gap:8px;margin-top:10px}
+.wealth-overview-actions button{flex:1;display:flex;justify-content:space-between;align-items:center;gap:5px;padding:10px 9px;border:1px solid #e8ecf3;border-radius:10px;background:#fff;color:#5269a8;font-size:9px;font-weight:800}
+.wealth-overview-note{margin-top:10px;font-size:9px;color:#98a1af}
+@media(max-width:360px){.wealth-overview-card{padding:14px 12px}.wealth-overview-actions{flex-direction:column}.wealth-overview-actions button{width:100%}}
+@media(min-width:700px){.wealth-overview-card{padding:19px}.wealth-overview-breakdown{max-width:650px}}
+
+/* V3.6 Phase 5 — responsive and accessibility polish */
+.dashboard-page{min-width:0}
+.dashboard-page .dashboard-hero,.dashboard-page .wealth-overview-card,.dashboard-page .financial-health-card,.dashboard-page .upcoming-commitments-card,.dashboard-page .dashboard-lifetime,.dashboard-page .dashboard-list-card{min-width:0;max-width:100%}
+.dashboard-page .compare-line{overflow-wrap:anywhere;line-height:1.5}
+.dashboard-page .wealth-overview-net strong,.dashboard-page .wealth-breakdown-row b,.dashboard-page .dash-metric strong{font-variant-numeric:tabular-nums}
+.dashboard-page .wealth-overview-actions button,.dashboard-page .commitments-link{min-height:44px;cursor:pointer}
+.dashboard-page button:focus-visible,.dashboard-page [role="button"]:focus-visible{outline:3px solid rgba(76,103,197,.35);outline-offset:3px}
+.dashboard-page .dashboard-commitment-row{min-width:0}
+.dashboard-page .commitment-amount b{overflow-wrap:anywhere}
+@media(max-width:380px){
+ .dashboard-intro{align-items:flex-start}
+ .dashboard-intro h2{font-size:20px}
+ .dash-live{font-size:8px;padding:6px 7px}
+ .dashboard-hero{padding:18px 15px 15px;border-radius:19px}
+ .dashboard-hero .net{font-size:clamp(26px,8vw,32px)}
+ .dashboard-stats{gap:7px}
+ .dash-metric{padding:11px 9px 10px}
+ .dash-metric-head{gap:5px}
+ .dash-metric-head>span:last-child{font-size:8px}
+ .wealth-overview-net{align-items:flex-start;flex-direction:column;gap:5px}
+ .wealth-overview-net strong{font-size:clamp(18px,6vw,22px)}
+ .health-rates{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .health-rates>div{min-width:0}
+ .health-rates strong{font-size:clamp(18px,6vw,21px)}
+}
+@media(min-width:700px){
+ .dashboard-page{padding-bottom:28px}
+ .dashboard-intro{margin-top:12px}
+ .dashboard-hero{padding:25px 25px 20px}
+ .dashboard-page .wealth-overview-card,.dashboard-page .financial-health-card,.dashboard-page .upcoming-commitments-card,.dashboard-page .dashboard-lifetime{margin-bottom:22px}
+ .dashboard-page .wealth-overview-actions button{font-size:10px}
+ .dashboard-page .dashboard-list-card{padding-left:18px;padding-right:18px}
+}
+@media(min-width:1000px){
+ .dashboard-page{max-width:960px;margin-left:auto;margin-right:auto}
+ .dashboard-page .dashboard-hero,.dashboard-page .wealth-overview-card,.dashboard-page .financial-health-card,.dashboard-page .upcoming-commitments-card,.dashboard-page .dashboard-lifetime{border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dashboard-page .health-track i{transition:none}
+}
+
+/* Home tab refinement — clearer hierarchy and quick actions */
+.home-quick-actions{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin:-5px 0 18px}
+.home-quick-actions button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:45px;padding:9px 7px;border:1px solid #e7ebf2;border-radius:13px;background:#fff;color:#53627a;font-size:10px;cursor:pointer;box-shadow:0 3px 10px rgba(25,40,65,.035)}
+.home-quick-actions button span{font-size:15px;line-height:1;color:#6075b4}
+.home-quick-actions button b{font-size:10px;white-space:nowrap}
+.home-quick-actions .home-action-primary{background:#263a5b;border-color:#263a5b;color:#fff}
+.home-quick-actions .home-action-primary span{color:#fff}
+.wealth-overview-card{margin:0 0 19px;padding:15px 15px 12px}
+.wealth-overview-head h2{font-size:15px}
+.wealth-overview-breakdown{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}
+.wealth-breakdown-row{padding:11px 1px}
+.wealth-overview-actions{margin-top:8px}
+.dashboard-page .dashboard-sectionhead{margin-top:21px}
+@media(max-width:360px){
+ .home-quick-actions{gap:6px}
+ .home-quick-actions button{gap:4px;padding:8px 4px}
+ .home-quick-actions button b{font-size:9px}
+ .wealth-overview-breakdown{column-gap:8px}
+ .wealth-breakdown-row{font-size:10px}
+ .wealth-breakdown-row b{font-size:10px}
+}
+@media(min-width:700px){.home-quick-actions{max-width:620px;grid-template-columns:1.2fr 1fr 1fr}.wealth-overview-breakdown{max-width:680px}}
 </style>
 </head>
 <body>
@@ -320,13 +462,23 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
       <div><span>Total liabilities</span><strong id="liabilityTotal">₹0</strong></div>
     </div>
   </div>
-  <div class="summary-label-row"><span>OVERALL SUMMARY · ALL TIME</span></div>
-  <div class="overall-summary">
-    <div class="metric"><span>Total income</span><strong class="green" id="overallIncome">₹0</strong></div>
-    <div class="metric"><span>Total expenses</span><strong class="red" id="overallExpenses">₹0</strong></div>
-    <div class="metric"><span>Total invested</span><strong class="blue" id="overallInvested">₹0</strong></div>
+  <div class="home-quick-actions" aria-label="Quick actions">
+    <button type="button" class="home-action-primary" onclick="openModal('transaction')"><span>＋</span><b>Add transaction</b></button>
+    <button type="button" onclick="openModal('account')"><span>▤</span><b>Add account</b></button>
+    <button type="button" onclick="showPage('reports')"><span>▥</span><b>Reports</b></button>
   </div>
-  <div class="summary-label-row"><span>MONTHLY SNAPSHOT</span><select class="period-select" id="dashboardMonth" aria-label="Choose summary month" onchange="updateSelectedMonth(this.value)"></select></div>
+  <section class="wealth-overview-card" aria-label="Current wealth breakdown">
+    <div class="wealth-overview-head"><div><span class="dash-kicker">WEALTH BREAKDOWN</span><h2>Your money at a glance</h2><p>Current balances and manually updated values.</p></div><span class="wealth-overview-icon">◈</span></div>
+    <div class="wealth-overview-breakdown">
+      <div class="wealth-breakdown-row"><span><i class="wealth-dot wealth-cash-dot"></i>Bank & cash</span><b id="wealthOverviewCash">₹0</b></div>
+      <div class="wealth-breakdown-row"><span><i class="wealth-dot wealth-invest-dot"></i>Investment portfolio</span><b id="wealthOverviewInvestments">₹0</b></div>
+      <div class="wealth-breakdown-row"><span><i class="wealth-dot wealth-assets-dot"></i>Other assets</span><b id="wealthOverviewAssets">₹0</b></div>
+      <div class="wealth-breakdown-row wealth-debt-row"><span><i class="wealth-dot wealth-debt-dot"></i>Loans & card dues</span><b id="wealthOverviewDebt">₹0</b></div>
+    </div>
+    <div class="wealth-overview-actions"><button onclick="openMorePage('wealth')">Manage assets & liabilities <span>→</span></button><button onclick="openMorePage('investments')">View investments <span>→</span></button></div>
+    <div class="wealth-overview-note">Values use your latest saved account balances and manually updated holdings.</div>
+  </section>
+  <div class="summary-label-row dashboard-period-heading"><span>MONTHLY OVERVIEW</span><select class="period-select" id="dashboardMonth" aria-label="Choose summary month" onchange="updateSelectedMonth(this.value)"></select></div>
   <div class="grid dashboard-stats">
     <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon income-icon">↙</span><span>INCOME</span></div><strong class="green" id="income">₹0</strong><small>Money received</small></div>
     <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon expense-icon">↗</span><span>EXPENSES</span></div><strong class="red" id="expenses">₹0</strong><small>Money spent</small></div>
@@ -334,11 +486,37 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
     <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon surplus-icon">＋</span><span>SURPLUS</span></div><strong id="surplus">₹0</strong><small>Income after outflow</small></div>
   </div>
   <div class="compare-line" id="monthComparison" aria-live="polite"></div>
+  <section class="financial-health-card" aria-label="Monthly financial health">
+    <div class="financial-health-head"><div><span class="dash-kicker">MONTHLY INSIGHT</span><h2>Financial health</h2><p>How much of your income is going out or staying with you.</p></div><span class="health-mark">◒</span></div>
+    <div class="health-rates">
+      <div><span>SAVINGS RATE</span><strong id="healthSavingsRate">—</strong><small>Income left after expenses</small></div>
+      <div><span>FREE SURPLUS RATE</span><strong id="healthFreeRate">—</strong><small>After expenses and investments</small></div>
+    </div>
+    <div class="health-flow">
+      <div class="health-flow-label"><span>Monthly outflow</span><b id="healthOutflowAmount">₹0</b></div>
+      <div class="health-track"><i id="healthOutflowBar"></i></div>
+      <div class="health-flow-label health-flow-sub"><span>Expenses + investments</span><span id="healthOutflowRate">—</span></div>
+    </div>
+    <div class="health-compare" id="healthComparison">Add income and expenses to see your monthly insight.</div>
+  </section>
+  <section class="upcoming-commitments-card" aria-label="Upcoming commitments">
+    <div class="commitments-head"><div><span class="dash-kicker">PLAN AHEAD</span><h2>Upcoming commitments</h2><p>Expense reminders due soon or overdue.</p></div><span class="commitments-icon">◷</span></div>
+    <div class="commitments-summary"><div><strong id="commitmentsCount">0</strong><span>Due / overdue</span></div><div><strong id="commitmentsTotal">₹0</strong><span>Due in next 30 days</span></div></div>
+    <div id="dashboardCommitments" class="dashboard-commitments-list"></div>
+    <button class="commitments-link" onclick="openMorePage('recurring')">Manage recurring reminders <span>→</span></button>
+  </section>
+  <div class="dashboard-lifetime">
+    <div class="dashboard-lifetime-head"><div><span class="dash-kicker">YOUR BIG PICTURE</span><h2>All-time totals</h2></div><span class="dashboard-lifetime-note">Since you started tracking</span></div>
+    <div class="overall-summary">
+      <div class="metric"><span>Total income</span><strong class="green" id="overallIncome">₹0</strong></div>
+      <div class="metric"><span>Total expenses</span><strong class="red" id="overallExpenses">₹0</strong></div>
+      <div class="metric"><span>Total invested</span><strong class="blue" id="overallInvested">₹0</strong></div>
+    </div>
+  </div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>My accounts</h2><p>Your money across accounts</p></div><button class="linkbtn" onclick="openModal('account')">+ Add account</button></div>
   <div class="card dashboard-list-card" id="dashAccounts"></div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>Recent activity</h2><p>Your latest transactions</p></div><button class="linkbtn" onclick="showPage('activity')">See all →</button></div>
   <div class="card dashboard-list-card" id="recent"></div>
-  <div class="dash-footer-link" onclick="openMorePage('wealth')"><span class="dash-footer-icon">◈</span><span><b>Assets & liabilities</b><small>Review your overall financial position</small></span><span class="dash-footer-arrow">→</span></div>
 </section>
 <section id="reports" class="page reports-page">
   <div class="page-intro"><div class="page-kicker">UNDERSTAND YOUR MONEY</div><div class="page-title-row"><div><h2>Reports</h2><p>See where your money goes and what remains.</p></div></div></div>
@@ -523,10 +701,17 @@ function applyActivityRange(){const from=document.getElementById("activityFrom")
 function periodTransactions(key){return db.transactions.filter(t=>!key||key==='all'||String(t.date||'').slice(0,7)===key)}
 function sumKind(list,kind){return list.filter(t=>t.kind===kind).reduce((sum,t)=>sum+(Number(t.amount)||0),0)}
 function totals(month=selectedMonth){let ts=periodTransactions(month),all=db.transactions;let cash=db.accounts.reduce((s,a)=>s+accountBalance(a),0),assets=db.assets.reduce((s,a)=>s+ +a.value,0),debt=db.liabilities.reduce((s,a)=>s+ +a.amount,0);const investmentValue=(db.investments||[]).reduce((sum,i)=>sum+(Number(i.value)||0),0);return {income:sumKind(ts,'Income'),expenses:sumKind(ts,'Expense'),invested:sumKind(ts,'Investment'),overallIncome:sumKind(all,'Income'),overallExpenses:sumKind(all,'Expense'),overallInvested:sumKind(all,'Investment'),cash,assets,investmentValue,debt,net:cash+assets+investmentValue-debt}}
-function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('overallIncome',money(t.overallIncome));setText('overallExpenses',money(t.overallExpenses));setText('overallInvested',money(t.overallInvested));setText('assetTotal',money(t.cash+t.assets+t.investmentValue));setText('liabilityTotal',money(t.debt));
+function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);
+const savingsRate=t.income>0?((t.income-t.expenses)/t.income)*100:null,freeRate=t.income>0?((t.income-t.expenses-t.invested)/t.income)*100:null,prevSavingsRate=prev.income>0?((prev.income-prev.expenses)/prev.income)*100:null;
+setText('healthSavingsRate',savingsRate===null?'—':savingsRate.toFixed(1)+'%');setText('healthFreeRate',freeRate===null?'—':freeRate.toFixed(1)+'%');
+const outflow=t.expenses+t.invested,outflowRate=t.income>0?outflow/t.income*100:null;
+setText('healthOutflowAmount',money(outflow));setText('healthOutflowRate',outflowRate===null?'—':outflowRate.toFixed(1)+'% of income');
+const outflowBar=document.getElementById('healthOutflowBar');if(outflowBar)outflowBar.style.width=(outflowRate===null?0:Math.max(0,Math.min(100,outflowRate)))+'%';
+const healthComparison=document.getElementById('healthComparison');
+if(healthComparison){if(savingsRate===null)healthComparison.textContent='No income recorded for '+monthName(selectedMonth)+'. Savings rates will appear once income is added.';else if(prevSavingsRate===null)healthComparison.textContent='Your savings rate is '+savingsRate.toFixed(1)+'%. No previous-month income is available for comparison.';else{const delta=savingsRate-prevSavingsRate;healthComparison.textContent='Savings rate '+(delta>0?'up ':delta<0?'down ':'unchanged ')+Math.abs(delta).toFixed(1)+' percentage points vs '+monthName(prevKey)+'.';}}setText('overallIncome',money(t.overallIncome));setText('overallExpenses',money(t.overallExpenses));setText('overallInvested',money(t.overallInvested));setText('assetTotal',money(t.cash+t.assets+t.investmentValue));setText('liabilityTotal',money(t.debt));setText('wealthOverviewNet',money(t.net));setText('wealthOverviewCash',money(t.cash));setText('wealthOverviewInvestments',money(t.investmentValue));setText('wealthOverviewAssets',money(t.assets));setText('wealthOverviewDebt',money(t.debt));
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
 setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{return `<article class="account-card"><div class="account-card-top">${bankLogoHTML(a.bank)}<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.bank||'Custom account')} · ${esc(a.type)} account</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
-let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderBudgets();renderInvestments();renderRecurring();
+let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderBudgets();renderInvestments();renderRecurring();renderDashboardCommitments();
 document.getElementById('assetList').innerHTML=db.assets.map(a=>rowHTML('📈',a.name,a.category,money(a.value),`<button class="tiny" onclick="deleteItem('assets','${a.id}')">Delete</button>`)).join('')||empty('Add mutual funds, stocks, EPF, gold or property.');document.getElementById('liabilityList').innerHTML=db.liabilities.map(a=>rowHTML('💳',a.name,a.kind,money(a.amount),`<button class="tiny" onclick="deleteItem('liabilities','${a.id}')">Delete</button>`)).join('')||empty('Add home loan, other loans and credit card dues.')}
 function renderActivity(){const select=document.getElementById('activityMonth');if(select){select.innerHTML=monthOptions(true,activityMonth);select.value=activityMonth;}const range=document.getElementById('activityRange');if(range)range.classList.toggle('active',activityMonth==='custom');const from=document.getElementById('activityFrom'),to=document.getElementById('activityTo');if(from&&activityFrom)from.value=activityFrom;if(to&&activityTo)to.value=activityTo;const accountSelect=document.getElementById('activityAccount');if(accountSelect){const current=accountSelect.value||'all';accountSelect.innerHTML='<option value="all">All accounts</option>'+db.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('');accountSelect.value=[...accountSelect.options].some(o=>o.value===current)?current:'all'}let list=activityMonth==='custom'?db.transactions.filter(t=>activityFrom&&activityTo&&String(t.date||'')>=activityFrom&&String(t.date||'')<=activityTo):periodTransactions(activityMonth);const query=(document.getElementById('activitySearch')?.value||'').trim().toLocaleLowerCase('en-IN'),kind=document.getElementById('activityKind')?.value||'all',account=document.getElementById('activityAccount')?.value||'all';list=list.filter(t=>{if(kind!=='all'&&t.kind!==kind)return false;if(account!=='all'&&t.accountId!==account&&!(t.kind==='Transfer'&&t.toAccountId===account))return false;if(query){const fromName=db.accounts.find(a=>a.id===t.accountId)?.name||'',toName=db.accounts.find(a=>a.id===t.toAccountId)?.name||'';const hay=[t.title,t.category,t.notes,t.kind,t.date,fromName,toName].join(' ').toLocaleLowerCase('en-IN');if(!hay.includes(query))return false}return true});const tx=[...list].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));const count=document.getElementById('activityResultCount');if(count){const total=db.transactions.length;count.textContent=tx.length+' matching transaction'+(tx.length===1?'':'s')+' · '+total+' total'+(activityMonth==='custom'&&activityFrom&&activityTo?' · '+dateText(activityFrom)+' – '+dateText(activityTo):activityMonth==='all'?' · All time':' · '+monthName(activityMonth))}document.getElementById('transactionList').innerHTML=tx.map(txHTML).join('')||empty('No transactions match these filters. Try clearing a filter or changing your search.')}
 function resetActivityFilters(){activityMonth='all';activityFrom='';activityTo='';const month=document.getElementById('activityMonth'),from=document.getElementById('activityFrom'),to=document.getElementById('activityTo'),search=document.getElementById('activitySearch'),kind=document.getElementById('activityKind'),account=document.getElementById('activityAccount');if(month)month.value='all';if(from)from.value='';if(to)to.value='';if(search)search.value='';if(kind)kind.value='all';if(account)account.value='all';renderActivity()}
@@ -743,6 +928,27 @@ function advanceRecurringDate(value,frequency){const p=value.split('-').map(Numb
 function recordRecurring(id){const item=(db.recurring||[]).find(x=>x.id===id);if(!item||!item.active)return;const account=db.accounts.find(a=>a.id===item.accountId);if(!account){alert('The saved account no longer exists.');return}if(!confirm('Record '+item.kind.toLowerCase()+' of '+money(item.amount)+' for '+item.title+' dated '+dateText(item.nextDate)+'? This adds one transaction and updates the account balance.'))return;db.transactions.push({id:uid(),kind:item.kind,amount:Number(item.amount),title:item.title,date:item.nextDate,category:item.category,accountId:item.accountId,toAccountId:null,notes:'Recorded from recurring template'});item.nextDate=advanceRecurringDate(item.nextDate,item.frequency);save()}
 function toggleRecurring(id){const item=(db.recurring||[]).find(x=>x.id===id);if(!item)return;item.active=!item.active;save()}
 function deleteRecurring(id){if(!confirm('Delete this recurring template? Existing transactions will not be affected.'))return;db.recurring=(db.recurring||[]).filter(x=>x.id!==id);save()}
+
+function renderDashboardCommitments(){
+ const el=document.getElementById('dashboardCommitments');if(!el)return;
+ const today=new Date();today.setHours(0,0,0,0);
+ const todayKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+ const horizon=new Date(today);horizon.setDate(horizon.getDate()+30);
+ const horizonKey=[horizon.getFullYear(),String(horizon.getMonth()+1).padStart(2,'0'),String(horizon.getDate()).padStart(2,'0')].join('-');
+ const due=(db.recurring||[]).filter(x=>x.active&&x.kind==='Expense'&&/^\d{4}-\d{2}-\d{2}$/.test(String(x.nextDate||''))&&x.nextDate<=horizonKey).sort((a,b)=>String(a.nextDate).localeCompare(String(b.nextDate)));
+ const actionable=due.filter(x=>x.nextDate<=horizonKey);
+ const upcoming=actionable.filter(x=>x.nextDate>=todayKey);
+ const overdue=actionable.filter(x=>x.nextDate<todayKey);
+ setText('commitmentsCount',String(overdue.length+upcoming.length));
+ setText('commitmentsTotal',money(upcoming.reduce((sum,x)=>sum+(Number(x.amount)||0),0)));
+ if(!due.length){el.innerHTML=empty('No expense reminders due in the next 30 days.');return;}
+ el.innerHTML=due.slice(0,5).map(item=>{
+  const diff=Math.round((new Date(item.nextDate+'T00:00:00')-today)/86400000);
+  const status=diff<0?'Overdue':diff===0?'Due today':'In '+diff+' day'+(diff===1?'':'s');
+  const account=db.accounts.find(a=>a.id===item.accountId);
+  return '<div class="dashboard-commitment-row"><div class="commitment-date"><b>'+esc(new Date(item.nextDate+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit'}))+'</b><small>'+esc(new Date(item.nextDate+'T00:00:00').toLocaleDateString('en-IN',{month:'short'}))+'</small></div><div class="commitment-detail"><b>'+esc(item.title)+'</b><small>'+esc(account?.name||'Account unavailable')+' · '+esc(status)+'</small></div><div class="commitment-amount"><b>'+money(item.amount)+'</b><small class="'+(diff<0?'commitment-overdue':'')+'">'+(diff<0?'Overdue':diff===0?'Today':'Upcoming')+'</small></div></div>';
+ }).join('')+(due.length>5?'<div class="commitments-more">+'+(due.length-5)+' more reminders in Recurring</div>':'');
+}
 function renderRecurring(){const el=document.getElementById('recurringList');if(!el)return;const today=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),list=db.recurring||[];el.innerHTML=list.map(item=>{const due=String(item.nextDate||'')<=today,account=db.accounts.find(a=>a.id===item.accountId);return '<div class="row recurring-row"><div class="rowmain"><b>'+esc(item.title)+'</b><small>'+esc(item.kind)+' · '+esc(item.frequency)+' · '+esc(account?.name||'Account unavailable')+'</small><small>Next: '+dateText(item.nextDate)+' · '+money(item.amount)+'</small></div><span class="pill">'+(item.active?(due?'Due':'Upcoming'):'Paused')+'</span><div class="actions">'+(item.active&&due?'<button class="tiny" onclick="recordRecurring(\''+esc(item.id)+'\')">Record now</button>':'')+'<button class="tiny" onclick="toggleRecurring(\''+esc(item.id)+'\')">'+(item.active?'Pause':'Resume')+'</button><button class="tiny" onclick="deleteRecurring(\''+esc(item.id)+'\')">Delete</button></div></div>'}).join('')||empty('No recurring templates yet. Add regular income or bills as reminders.')}
 function deleteItem(collection,id){if(!confirm('Delete this record?'))return;if(collection==='accounts'&&db.transactions.some(t=>t.accountId===id||t.toAccountId===id)){alert('This account has transactions. Delete or reassign those transactions first.');return}db[collection]=db[collection].filter(x=>x.id!==id);save()}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-money-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
