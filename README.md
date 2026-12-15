@@ -37,3 +37,13 @@ Alternative: host the folder on any static HTTPS hosting provider. Do not publis
 - Investment contributions reduce cash and are recorded as investment transactions; record the current portfolio value separately under Assets. This avoids counting contributions as a net-worth increase.
 - Update asset current values and liability outstanding balances manually.
 - Credit card dues belong under liabilities, not as positive accounts.
+
+
+## Google Drive automatic backup (V1 update)
+- In Google Cloud Console, enable **Google Drive API** for the same project as the OAuth Web client.
+- Under Google Auth Platform → Audience, add your Google account as a test user if the app is in Testing.
+- Under the Web OAuth client, add `https://ajay78.github.io` to **Authorised JavaScript origins**. This app uses the Google popup token flow, so no redirect URI is required.
+- Deploy the updated files to the same GitHub Pages site, then open My Money → Settings → Connect.
+- The app backs up changes automatically after a short delay to a private Google Drive `appDataFolder` file. It does not make the backup public or put a client secret in the code.
+- On another device, connect the same Google account. If a cloud backup exists, choose Restore to bring it to that device, or Cancel to upload that device's local data instead.
+- Google access tokens are temporary. If the app asks you to reconnect, tap Connect again. Your local data continues to work while disconnected.
