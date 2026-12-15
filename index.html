@@ -343,7 +343,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <section id="reports" class="page reports-page">
   <div class="page-intro"><div class="page-kicker">UNDERSTAND YOUR MONEY</div><div class="page-title-row"><div><h2>Reports</h2><p>See where your money goes and what remains.</p></div></div></div>
   <div class="report-period"><label for="reportMode">REPORTING PERIOD</label><select class="period-select" id="reportMode" onchange="updateReportMode(this.value)" aria-label="Report period type"><option value="month">Monthly</option><option value="fy">Financial year</option></select><select class="period-select" id="reportMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose reports month"></select><select class="period-select" id="reportFY" onchange="updateReportFY(this.value)" aria-label="Choose financial year" hidden></select></div>
-  <div class="report-export-actions"><button class="secondary" onclick="exportReportCSV()">Download CSV</button><button class="secondary" onclick="printReportPDF()">Print / Save PDF</button></div>
+  <div class="report-export-actions"><button class="secondary" onclick="exportReportCSV()">Download CSV</button><button class="secondary" onclick="printReportPDF()">Download / Share PDF</button></div>
   <div class="report-grid">
     <div class="report-metric"><span>INCOME</span><strong class="green" id="reportIncome">₹0</strong><small id="reportIncomeHint">Selected month</small></div>
     <div class="report-metric"><span>EXPENSES</span><strong class="red" id="reportExpenses">₹0</strong><small id="reportExpenseHint">Selected month</small></div>
@@ -552,7 +552,55 @@ function reportPeriodTransactions(){if(reportMode!=='fy')return periodTransactio
 
 function csvCell(value){const text=String(value??'');return '"'+text.replace(/"/g,'""')+'"'}
 function exportReportCSV(){const list=reportPeriodTransactions().slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));const rows=[['Date','Type','Description','Category','Account','Transfer destination','Amount (INR)','Notes']];list.forEach(t=>{const account=db.accounts.find(a=>a.id===t.accountId),destination=db.accounts.find(a=>a.id===t.toAccountId);rows.push([t.date,t.kind,t.title,t.category,account?.name||'',destination?.name||'',Number(t.amount)||0,t.notes||''])});const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-money-report-'+(reportMode==='fy'?'FY-'+selectedFY:selectedMonth)+'.csv';a.click();URL.revokeObjectURL(url)}
-function printReportPDF(){window.print()}
+function pdfAscii(value){return String(value??'').replace(/₹/g,'INR ').replace(/[–—]/g,'-').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,'?')}
+function pdfEscape(value){return pdfAscii(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function buildReportPDF(){
+ const list=reportPeriodTransactions().slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ const label=reportMode==='fy'?'FY '+selectedFY:monthName(selectedMonth);
+ const income=sumKind(list,'Income'),expenses=sumKind(list,'Expense'),invested=sumKind(list,'Investment'),surplus=income-expenses-invested;
+ const moneyPDF=n=> 'INR '+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+ const lines=['MY MONEY - FINANCIAL REPORT',label,'','SUMMARY','Income: '+moneyPDF(income),'Expenses: '+moneyPDF(expenses),'Investments: '+moneyPDF(invested),'Free surplus: '+moneyPDF(surplus),'','TRANSACTIONS'];
+ if(!list.length)lines.push('No transactions recorded for this period.');
+ list.forEach(t=>{
+  const a=db.accounts.find(x=>x.id===t.accountId),to=db.accounts.find(x=>x.id===t.toAccountId);
+  const parts=[t.date||'',t.kind||'',t.title||'',t.category||'',a?.name||''];
+  if(to?.name)parts.push('To: '+to.name);
+  parts.push(moneyPDF(t.amount));
+  const line=pdfAscii(parts.join(' | '));
+  for(let i=0;i<line.length;i+=88)lines.push(line.slice(i,i+88));
+  if(t.notes){const note='Notes: '+pdfAscii(t.notes);for(let i=0;i<note.length;i+=88)lines.push(note.slice(i,i+88))}
+ });
+ const chunks=[];for(let i=0;i<lines.length;i+=48)chunks.push(lines.slice(i,i+48));
+ const objects=[];const add=o=>(objects.push(o),objects.length);
+ const catalogId=add('');const pagesId=add('');const fontId=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');const pageIds=[];
+ chunks.forEach((chunk,index)=>{
+  let stream='BT\n/F1 10 Tf\n50 790 Td\n';
+  chunk.forEach((line,j)=>{if(j)stream+='0 -15 Td\n';stream+='('+pdfEscape(line)+') Tj\n'});
+  stream+='ET\n';
+  const contentId=add('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
+  const pageId=add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 '+fontId+' 0 R >> >> /Contents '+contentId+' 0 R >>');
+  pageIds.push(pageId);
+ });
+ objects[catalogId-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';
+ objects[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
+ let pdf='%PDF-1.4\n%MyMoney\n',offsets=[0];
+ objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'});
+ const xref=pdf.length;pdf+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+ for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+ pdf+='trailer\n<< /Size '+(objects.length+1)+' /Root '+catalogId+' 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ return new Blob([pdf],{type:'application/pdf'});
+}
+async function printReportPDF(){
+ const blob=buildReportPDF(),fileName='my-money-report-'+(reportMode==='fy'?'FY-'+selectedFY:selectedMonth)+'.pdf';
+ try{
+  const file=new File([blob],fileName,{type:'application/pdf'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'My Money report'});
+   return;
+  }
+ }catch(error){if(error?.name==='AbortError')return;console.warn('PDF share unavailable; using download fallback.',error)}
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;a.style.display='none';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
 function renderReports(){
  const modeSelect=document.getElementById('reportMode'),monthSelect=document.getElementById('reportMonth'),fySelect=document.getElementById('reportFY');
  if(modeSelect)modeSelect.value=reportMode;
