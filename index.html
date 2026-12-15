@@ -81,7 +81,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 </head>
 <body>
 <div class="app">
-<header class="top"><div><div class="eyebrow">YOUR PERSONAL FINANCE</div><h1>My Money</h1><div class="date" id="today"></div></div><button class="iconbtn" onclick="showPage('settings')" aria-label="Settings">⚙</button></header>
+<header class="top"><div><div class="eyebrow">YOUR PERSONAL FINANCE</div><h1>My Money</h1><div class="date" id="today"></div></div><button class="iconbtn" onclick="showPage(document.getElementById('settings').classList.contains('active')?'dashboard':'settings')" aria-label="Toggle settings">⚙</button></header>
 <section id="dashboard" class="page active dashboard-page">
   <div class="dashboard-intro">
     <div><div class="dash-kicker">YOUR FINANCIAL OVERVIEW</div><h2>At a glance</h2><p>Here’s how your money is looking.</p></div>
