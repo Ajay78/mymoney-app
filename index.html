@@ -300,6 +300,19 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 @media(max-width:360px){.tabs{gap:2px;padding-left:6px;padding-right:6px}.tabs button{padding-left:2px;padding-right:2px}.more-grid{gap:8px}.more-tile{gap:8px;padding:11px 9px}.more-icon{flex-basis:33px;width:33px;height:33px}.more-tile b{font-size:11px}.more-tile small{font-size:9px}}
 @media(min-width:700px){.tabs{gap:5px;padding:8px 10px}.tabs button{max-width:108px;padding:10px 13px;border-radius:12px}.tabs button span{font-size:19px}.tabs button b{font-size:11px}.more-page{max-width:900px}.more-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.more-tile{min-height:88px;padding:16px}}
 
+/* V3.6 Phase 1 — dashboard information hierarchy */
+.dashboard-period-heading{margin-top:17px}
+.dashboard-lifetime{margin:18px 0 21px;padding:14px 13px 12px;border:1px solid #e5eaf2;border-radius:18px;background:linear-gradient(180deg,#fff 0%,#fafbfe 100%)}
+.dashboard-lifetime-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:0 1px 10px}
+.dashboard-lifetime-head h2{font-size:14px;letter-spacing:-.2px;margin:4px 0 0}
+.dashboard-lifetime-note{font-size:9px;color:#8993a3;text-align:right}
+.dashboard-lifetime .overall-summary{margin:0;gap:8px}
+.dashboard-lifetime .overall-summary .metric{box-shadow:none;background:#fff;padding:10px 9px;border-radius:12px}
+.dashboard-lifetime .overall-summary .metric span{min-height:20px;font-size:9px}
+.dashboard-lifetime .overall-summary .metric strong{font-size:clamp(12px,3.6vw,16px)}
+.dashboard-sectionhead{margin-top:22px}
+@media(max-width:360px){.dashboard-lifetime{padding:12px 9px}.dashboard-lifetime .overall-summary{gap:5px}.dashboard-lifetime .overall-summary .metric{padding:9px 7px}.dashboard-lifetime-note{font-size:8px}}
+@media(min-width:700px){.dashboard-lifetime{padding:17px 18px}.dashboard-lifetime .overall-summary .metric{padding:12px}}
 </style>
 </head>
 <body>
@@ -320,13 +333,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
       <div><span>Total liabilities</span><strong id="liabilityTotal">₹0</strong></div>
     </div>
   </div>
-  <div class="summary-label-row"><span>OVERALL SUMMARY · ALL TIME</span></div>
-  <div class="overall-summary">
-    <div class="metric"><span>Total income</span><strong class="green" id="overallIncome">₹0</strong></div>
-    <div class="metric"><span>Total expenses</span><strong class="red" id="overallExpenses">₹0</strong></div>
-    <div class="metric"><span>Total invested</span><strong class="blue" id="overallInvested">₹0</strong></div>
-  </div>
-  <div class="summary-label-row"><span>MONTHLY SNAPSHOT</span><select class="period-select" id="dashboardMonth" aria-label="Choose summary month" onchange="updateSelectedMonth(this.value)"></select></div>
+  <div class="summary-label-row dashboard-period-heading"><span>MONTHLY OVERVIEW</span><select class="period-select" id="dashboardMonth" aria-label="Choose summary month" onchange="updateSelectedMonth(this.value)"></select></div>
   <div class="grid dashboard-stats">
     <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon income-icon">↙</span><span>INCOME</span></div><strong class="green" id="income">₹0</strong><small>Money received</small></div>
     <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon expense-icon">↗</span><span>EXPENSES</span></div><strong class="red" id="expenses">₹0</strong><small>Money spent</small></div>
@@ -334,6 +341,14 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
     <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon surplus-icon">＋</span><span>SURPLUS</span></div><strong id="surplus">₹0</strong><small>Income after outflow</small></div>
   </div>
   <div class="compare-line" id="monthComparison" aria-live="polite"></div>
+  <div class="dashboard-lifetime">
+    <div class="dashboard-lifetime-head"><div><span class="dash-kicker">YOUR BIG PICTURE</span><h2>All-time totals</h2></div><span class="dashboard-lifetime-note">Since you started tracking</span></div>
+    <div class="overall-summary">
+      <div class="metric"><span>Total income</span><strong class="green" id="overallIncome">₹0</strong></div>
+      <div class="metric"><span>Total expenses</span><strong class="red" id="overallExpenses">₹0</strong></div>
+      <div class="metric"><span>Total invested</span><strong class="blue" id="overallInvested">₹0</strong></div>
+    </div>
+  </div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>My accounts</h2><p>Your money across accounts</p></div><button class="linkbtn" onclick="openModal('account')">+ Add account</button></div>
   <div class="card dashboard-list-card" id="dashAccounts"></div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>Recent activity</h2><p>Your latest transactions</p></div><button class="linkbtn" onclick="showPage('activity')">See all →</button></div>
