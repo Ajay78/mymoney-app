@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Privacy Policy – My Money</title>
+<style>
+:root{color-scheme:light;--ink:#182235;--muted:#667085;--line:#e5e9f0;--blue:#4969d8}
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.wrap{max-width:820px;margin:36px auto;padding:28px;background:#fff;border:1px solid var(--line);border-radius:18px}h1,h2{line-height:1.25}h1{font-size:30px;margin:0 0 8px}h2{font-size:20px;margin:30px 0 8px}.muted{color:var(--muted);font-size:14px}.back,a{color:var(--blue)}li{margin:7px 0}.note{padding:14px;background:#f4f6fa;border-radius:12px}footer{border-top:1px solid var(--line);margin-top:32px;padding-top:18px;font-size:14px}@media(max-width:600px){.wrap{margin:0;padding:22px 18px;border:0;border-radius:0}}
+</style>
+</head>
+<body><main class="wrap">
+<a class="back" href="https://ajay78.github.io/mymoney-app/">← Back to My Money</a>
+<h1>Privacy Policy</h1>
+<p class="muted">Effective date: 15 December 2026</p>
+<p>My Money is a personal finance record-keeping web app. This policy explains what information the app stores, how Google Drive backup works, and the choices available to you.</p>
+
+<h2>1. Information you enter</h2>
+<p>My Money can store the financial information you choose to enter, including account names and balances, income and expense transactions, notes, assets, investments, and liabilities. This information is stored in your browser on the device you use. The app does not require you to enter bank passwords, card numbers, or banking login credentials.</p>
+
+<h2>2. Google Drive backup</h2>
+<p>If you choose to connect Google Drive, My Money uses Google sign-in and requests the Google Drive <code>drive.appdata</code> permission. This permission is used to create, read, and update the app's backup file, named <code>MyMoneyBackup.json</code>, in Google's private application-data area. The backup contains the My Money records described above.</p>
+<p>The backup is transferred between your browser, the My Money backup service, and Google using HTTPS. The backup JSON is not separately encrypted by My Money before it is uploaded to Google Drive. Protect your Google account and device accordingly.</p>
+<p>You can choose not to connect Google Drive. In that case, records remain in the browser unless you export them yourself.</p>
+
+<h2>3. Backup service and technical information</h2>
+<p>The backup service runs on Cloudflare Workers and uses Cloudflare D1 to support sign-in and backup sessions. It stores a Google account identifier, an encrypted Google refresh token, hashed session tokens, and short-lived sign-in state records needed to operate the service. The Google refresh token is encrypted by the service before it is stored in D1. Raw session tokens are held in your browser for the device session; the service stores their hashes.</p>
+<p>The service receives your financial backup data when it transfers a backup to or from Google Drive. It does not use that data for advertising. The app's source files are hosted using GitHub Pages. Infrastructure providers may process technical information in accordance with their own policies.</p>
+
+<h2>4. How information is used</h2>
+<ul>
+<li>To save and display the financial records you enter.</li>
+<li>To calculate balances, summaries, and net worth within the app.</li>
+<li>To authenticate your Google account and provide the backup and restore features you request.</li>
+<li>To maintain and troubleshoot the app and its backup service.</li>
+</ul>
+<p>My Money does not sell your financial records or use them to serve targeted advertising.</p>
+
+<h2>5. Storage, retention, and security</h2>
+<p>Browser records remain in that browser's local storage until you delete them or clear the browser's website data. Private-browsing storage may be temporary. Google Drive backups remain in your Google account until deleted; they do not automatically expire after the My Money device session expires. The app's device session is designed to last up to 30 days and may need to be renewed.</p>
+<p>Reasonable technical measures are used, including HTTPS for data transfers and encryption of the stored Google refresh token. No internet service can guarantee absolute security. Keep your device, browser, and Google account secure, and periodically export an additional backup.</p>
+
+<h2>6. Your choices and deletion</h2>
+<ul>
+<li>You can export your records as a JSON file from Settings.</li>
+<li>You can import a previously exported backup into the app.</li>
+<li>The app's “Delete all app data” control deletes records from the current browser. It does not delete the separate Google Drive backup.</li>
+<li>You can revoke My Money's Google access in your Google Account's third-party connections settings. Revoking access prevents future access but does not itself delete an existing Drive backup.</li>
+</ul>
+<p>The current app does not provide an in-app control to delete the cloud backup. For help with a cloud-backup deletion request, contact <a href="mailto:aixenon7@gmail.com">aixenon7@gmail.com</a> from the Google account used for the backup. Do not email passwords, financial statements, or other sensitive records.</p>
+
+<h2>7. Children's privacy</h2>
+<p>My Money is intended for personal use by adults and is not designed for children.</p>
+
+<h2>8. Changes to this policy</h2>
+<p>This policy may be updated when the app's features or data practices change. The effective date above will be updated when a revised policy is published.</p>
+
+<h2>9. Contact</h2>
+<p>For privacy questions, contact <a href="mailto:aixenon7@gmail.com">aixenon7@gmail.com</a>.</p>
+<footer><a href="https://ajay78.github.io/mymoney-app/">My Money</a> · <a href="./terms.html">Terms of Service</a></footer>
+</main></body></html>
