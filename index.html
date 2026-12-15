@@ -265,6 +265,33 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 .budget-item-foot b{color:var(--ink)}
 @media(max-width:360px){.budget-card{padding:12px}.budget-form-grid{grid-template-columns:1fr}.budget-overview{padding:13px}.budget-item-actions{gap:3px}}
 
+
+
+/* V3.3.1 refined four-item navigation and More hub */
+.tabs{gap:4px;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e8ecf3;box-shadow:0 -7px 24px rgba(20,35,60,.055)}
+.tabs button{position:relative;flex:1;max-width:150px;min-width:0;gap:4px;padding:5px 4px 4px;border-radius:13px;color:#8993a4;font-size:10px;letter-spacing:.05px;transition:background .18s ease,color .18s ease}
+.tabs button span{display:grid;place-items:center;width:28px;height:23px;font-size:21px;line-height:1;font-weight:500}
+.tabs button b{font-size:10px;font-weight:650;line-height:1.2}
+.tabs button.active{color:#3454b8;background:#eef2ff}
+.tabs button.active b{font-weight:850}
+.tabs button:focus-visible,.more-tile:focus-visible{outline:3px solid #9eafff;outline-offset:2px}
+.more-page{padding:4px 0 24px}
+.more-page .page-intro{margin-bottom:22px}
+.more-section-label{margin:0 2px 10px;color:#8993a4;font-size:10px;font-weight:850;letter-spacing:1.05px}
+.more-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.more-tile{display:flex;align-items:center;gap:10px;min-width:0;min-height:82px;padding:13px 11px;border:1px solid #e7ebf2;border-radius:17px;background:linear-gradient(145deg,#fff,#fbfcff);box-shadow:0 5px 17px rgba(20,35,60,.045);text-align:left;color:var(--ink)}
+.more-tile>span:nth-child(2){display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.more-tile b{font-size:12px;font-weight:800;letter-spacing:-.1px}
+.more-tile small{font-size:10px;line-height:1.35;color:#8792a3}
+.more-tile>i{font-style:normal;color:#9aa4b4;font-size:20px;font-weight:400}
+.more-icon{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border-radius:12px;font-size:18px;font-weight:800}
+.reports-icon{background:#edf1ff;color:#4969d8}.budgets-icon{background:#fff4e5;color:#b87920}.calendar-icon{background:#eaf5f0;color:#16845b}.wealth-icon{background:#f2eefb;color:#7858a6}.settings-icon{background:#eef1f6;color:#58657a}
+.more-settings-label{margin-top:24px}
+.more-settings-tile{width:100%;min-height:72px}
+.more-footnote{margin:18px 3px 0;color:#929bab;font-size:10px;line-height:1.55}
+@media(max-width:360px){.tabs{gap:2px;padding-left:6px;padding-right:6px}.tabs button{padding-left:2px;padding-right:2px}.more-grid{gap:8px}.more-tile{gap:8px;padding:11px 9px}.more-icon{flex-basis:33px;width:33px;height:33px}.more-tile b{font-size:11px}.more-tile small{font-size:9px}}
+@media(min-width:700px){.tabs{gap:5px;padding:8px 10px}.tabs button{max-width:108px;padding:10px 13px;border-radius:12px}.tabs button span{font-size:19px}.tabs button b{font-size:11px}.more-page{max-width:900px}.more-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.more-tile{min-height:88px;padding:16px}}
+
 </style>
 </head>
 <body>
@@ -385,6 +412,19 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
   </div>
   <div class="card calendar-transactions" id="calendarTransactions"></div>
 </section>
+<section id="more" class="page more-page">
+  <div class="page-intro"><div class="page-kicker">YOUR FINANCIAL TOOLKIT</div><div class="page-title-row"><div><h2>More</h2><p>Reports, planning and other tools in one place.</p></div></div></div>
+  <div class="more-section-label">MANAGE & PLAN</div>
+  <div class="more-grid">
+    <button class="more-tile" onclick="showPage('reports')"><span class="more-icon reports-icon">▥</span><span><b>Reports</b><small>Cash flow and spending insights</small></span><i>›</i></button>
+    <button class="more-tile" onclick="showPage('budgets')"><span class="more-icon budgets-icon">◷</span><span><b>Budgets</b><small>Monthly limits and alerts</small></span><i>›</i></button>
+    <button class="more-tile" onclick="showPage('calendar')"><span class="more-icon calendar-icon">▦</span><span><b>Calendar</b><small>Daily transaction timeline</small></span><i>›</i></button>
+    <button class="more-tile" onclick="showPage('wealth')"><span class="more-icon wealth-icon">◈</span><span><b>Wealth</b><small>Assets and liabilities</small></span><i>›</i></button>
+  </div>
+  <div class="more-section-label more-settings-label">APP</div>
+  <button class="more-tile more-settings-tile" onclick="showPage('settings')"><span class="more-icon settings-icon">⚙</span><span><b>Settings & backups</b><small>Export, restore and Google Drive</small></span><i>›</i></button>
+  <div class="more-footnote">Your core actions stay within easy reach. Additional tools live here to keep navigation calm and uncluttered.</div>
+</section>
 <section id="wealth" class="page"><div class="sectionhead"><h2>Assets</h2><button class="linkbtn" onclick="openModal('asset')">+ Add</button></div><div class="card" id="assetList"></div><div class="sectionhead"><h2>Liabilities</h2><button class="linkbtn" onclick="openModal('liability')">+ Add</button></div><div class="card" id="liabilityList"></div><div class="notice">For net worth accuracy, update each asset's current value and each liability's outstanding balance periodically. Record credit-card dues as liabilities, not positive bank balances.</div></section>
 <section id="settings" class="page"><div class="sectionhead"><h2>Settings & backups</h2></div><div class="card">
  <div class="settingsrow"><div><b>Export backup</b><small>Download all records as a JSON file.</small></div><button class="secondary" onclick="exportData()">Export</button></div>
@@ -397,14 +437,11 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <footer class="legal-links" style="max-width:900px;margin:12px auto 100px;padding:12px 18px;text-align:center;font-size:12px;color:#718096"><a href="./privacy.html" style="color:#4969d8;text-decoration:none">Privacy Policy</a><span style="padding:0 10px">·</span><a href="./terms.html" style="color:#4969d8;text-decoration:none">Terms of Service</a></footer>
 </div>
 <button class="fab" id="fab" onclick="openModal('transaction')" aria-label="Add transaction">+</button>
-<nav class="tabs">
-<button class="active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>Home</button>
-<button data-page="accounts" onclick="showPage('accounts')"><span>▤</span>Accounts</button>
-<button data-page="reports" onclick="showPage('reports')"><span>▥</span>Reports</button>
-<button data-page="budgets" onclick="showPage('budgets')"><span>◷</span>Budget</button>
-<button data-page="activity" onclick="showPage('activity')"><span>↕</span>Activity</button>
-<button data-page="calendar" onclick="showPage('calendar')"><span>▦</span>Calendar</button>
-<button data-page="wealth" onclick="showPage('wealth')"><span>◈</span>Wealth</button>
+<nav class="tabs" aria-label="Main navigation">
+<button class="active" data-page="dashboard" onclick="showPage('dashboard')"><span aria-hidden="true">⌂</span><b>Home</b></button>
+<button data-page="activity" onclick="showPage('activity')"><span aria-hidden="true">↕</span><b>Activity</b></button>
+<button data-page="accounts" onclick="showPage('accounts')"><span aria-hidden="true">▤</span><b>Accounts</b></button>
+<button data-page="more" onclick="showPage('more')"><span aria-hidden="true">•••</span><b>More</b></button>
 </nav>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Add transaction</h2><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
 <script>
@@ -536,7 +573,7 @@ function setText(id,v){document.getElementById(id).textContent=v}
 function empty(s){return `<div class="empty">${esc(s)}</div>`}
 function rowHTML(icon,title,sub,value,action=''){return `<div class="row"><div class="bubble">${icon}</div><div class="rowmain"><b>${esc(title)}</b><small>${esc(sub)}</small></div><div class="amount">${esc(value)}</div>${action?`<div class="actions">${action}</div>`:''}</div>`}
 function txHTML(t){let sign=t.kind==='Income'?'+':t.kind==='Transfer'?'↔':'−';let ac=db.accounts.find(a=>a.id===t.accountId);let extra=t.kind==='Transfer'?` → ${esc(db.accounts.find(a=>a.id===t.toAccountId)?.name||'account')}`:(ac?' · '+esc(ac.name):'');return `<div class="row"><div class="bubble">${t.kind==='Income'?'↙':t.kind==='Transfer'?'⇄':t.kind==='Investment'?'↗':'↗'}</div><div class="rowmain"><b>${esc(t.title)}</b><small>${esc(t.category)} · ${dateText(t.date)}${extra}</small></div><div class="amount ${t.kind==='Income'?'green':''}">${sign}${money(t.amount)}</div><button class="tiny" onclick="deleteItem('transactions','${t.id}')">×</button></div>`}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.getElementById('fab').style.display=['dashboard','activity'].includes(id)?'block':'none';if(id==='settings')document.getElementById('fab').style.display='none';const legal=document.querySelector('.legal-links');if(legal)legal.style.display=id==='settings'?'block':'none';window.scrollTo(0,0)}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));const morePages=['reports','budgets','calendar','wealth','settings'];const activeTab=morePages.includes(id)?'more':id;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===activeTab));document.getElementById('fab').style.display=['dashboard','activity'].includes(id)?'block':'none';if(id==='settings')document.getElementById('fab').style.display='none';const legal=document.querySelector('.legal-links');if(legal)legal.style.display=id==='settings'?'block':'none';window.scrollTo(0,0)}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 function openModal(type){let title='',html='';const accountOptions=db.accounts.map(a=>`<option value="${a.id}">${esc(a.name)} · ${esc(a.purpose)}</option>`).join('');
 if(type==='transaction'){title='Add transaction';html=`<form id="entryForm" onsubmit="saveTransaction(event)"><div class="formgrid">
