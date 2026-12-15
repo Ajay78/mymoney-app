@@ -47,9 +47,9 @@ export default {
         const metadata = { name: "MyMoneyBackup.json", mimeType: "application/json" };
         if (!file) metadata.parents = ["appDataFolder"];
         const boundary = "mymoney-" + randomHex(12);
-        const body = "--" + boundary + "\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n" +
-          JSON.stringify(metadata) + "\\r\\n--" + boundary + "\\r\\nContent-Type: application/json\\r\\n\\r\\n" +
-          JSON.stringify({ ...data, _backupUpdatedAt: new Date().toISOString() }) + "\\r\\n--" + boundary + "--";
+        const body = "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" +
+          JSON.stringify(metadata) + "\r\n--" + boundary + "\r\nContent-Type: application/json\r\n\r\n" +
+          JSON.stringify({ ...data, _backupUpdatedAt: new Date().toISOString() }) + "\r\n--" + boundary + "--";
         const endpoint = file
           ? "https://www.googleapis.com/upload/drive/v3/files/" + file.id + "?uploadType=multipart&fields=id,modifiedTime"
           : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime";
@@ -110,7 +110,7 @@ async function decryptSecret(cipher, iv, env) {
   const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: nonce }, key, raw);
   return new TextDecoder().decode(plain);
 }
-function bearer(request) { return (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, ""); }
+function bearer(request) { return (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""); }
 async function getSession(request, env) {
   const raw = bearer(request); if (!raw) return null;
   const hash = await sha256(raw);
