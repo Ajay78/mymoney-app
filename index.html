@@ -226,6 +226,45 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 .period-range{display:none;grid-template-columns:1fr 1fr auto;gap:7px;margin:10px 0 13px;align-items:end}.period-range.active{display:grid}.period-range label{display:block;font-size:9px;font-weight:800;color:#8490a2;margin:0 0 5px}.period-range input{width:100%;min-width:0;padding:10px 8px;border:1px solid #dfe4ed;border-radius:10px;background:#fff;color:var(--ink);font-size:12px}.period-range button{border:0;border-radius:10px;background:#4969d8;color:#fff;padding:10px 12px;font-size:11px;font-weight:800}.period-result{font-size:11px;color:#7b879b;margin:0 2px 9px}.compare-line{font-size:10px;color:#8993a3;margin-top:5px;line-height:1.35}@media(max-width:360px){.period-range{grid-template-columns:1fr 1fr}.period-range button{grid-column:1/-1}}
 /* V3.3 Phase 2 — reports and analytics */
 .reports-page{padding-bottom:18px}.report-period{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 1px 14px}.report-period label{font-size:10px;letter-spacing:.9px;font-weight:850;color:#7b879b}.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.report-metric{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}.report-metric span{display:block;font-size:10px;color:#7b879b;font-weight:750;margin-bottom:7px}.report-metric strong{display:block;font-size:clamp(16px,4.4vw,21px);letter-spacing:-.4px;overflow-wrap:anywhere}.report-metric small{display:block;font-size:10px;color:#8993a3;margin-top:5px}.report-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;margin:0 0 13px;box-shadow:var(--shadow)}.report-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:13px}.report-card-head h3{font-size:14px;margin:0}.report-card-head p{font-size:10px;color:var(--muted);margin:4px 0 0}.report-row{padding:10px 0;border-bottom:1px solid #eef1f5}.report-row:last-child{border-bottom:0}.report-row-top{display:flex;justify-content:space-between;gap:10px;font-size:11px}.report-row-top b{font-size:11px}.report-row-top span{color:#536078;font-weight:750;white-space:nowrap}.report-track{height:7px;background:#edf0f5;border-radius:99px;overflow:hidden;margin-top:7px}.report-track i{display:block;height:100%;background:#6d85e3;border-radius:99px}.report-sub{font-size:9px;color:#8993a3;margin-top:4px}.report-flow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #eef1f5;font-size:11px}.report-flow:last-child{border-bottom:0}.report-flow b{font-size:12px}.trend-list{display:flex;flex-direction:column;gap:13px}.trend-month{display:grid;grid-template-columns:65px 1fr;gap:9px;align-items:center}.trend-month>span{font-size:10px;color:#68758a;font-weight:750}.trend-bars{display:flex;flex-direction:column;gap:4px}.trend-line{height:6px;background:#edf0f5;border-radius:99px;overflow:hidden}.trend-line i{display:block;height:100%;border-radius:99px}.trend-income{background:#29966c}.trend-expense{background:#d66a70}.trend-invest{background:#6d85e3}.trend-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.trend-legend span{font-size:9px;color:#718096}.trend-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}.report-footnote{font-size:10px;line-height:1.5;color:#7b879b;margin:9px 1px 0}.report-alert{padding:11px;border-radius:12px;background:#fff7e8;border:1px solid #f2dfb8;color:#805a1c;font-size:11px;line-height:1.45;margin-top:10px}@media(min-width:650px){.report-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.report-columns{display:grid;grid-template-columns:1fr 1fr;gap:13px}.report-columns .report-card{height:fit-content}}@media(max-width:360px){.report-card{padding:12px}.report-metric{padding:11px}}
+
+/* V3.3.1 Budgets */
+.budgets-page{padding:4px 0 20px}
+.budget-period{display:flex;align-items:center;gap:12px;margin:0 0 13px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.budget-period label{font-size:9px;letter-spacing:.8px;font-weight:850;color:#8490a2;white-space:nowrap}
+.budget-period select{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-weight:750;outline:none}
+.budget-overview{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px;margin-bottom:13px;border-radius:19px;background:linear-gradient(130deg,#111c31,#293d69);color:#fff}
+.budget-overview>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.budget-overview>div+div{border-left:1px solid #ffffff30;padding-left:13px}
+.budget-overview span{font-size:9px;letter-spacing:.8px;color:#bdc9df;font-weight:800}
+.budget-overview strong{font-size:clamp(18px,5vw,25px);letter-spacing:-.5px;overflow-wrap:anywhere}
+.budget-overview small{font-size:10px;color:#bdc9df;line-height:1.35}
+.budget-card{padding:15px;margin:12px 0;border:1px solid var(--line);border-radius:17px;background:#fff;box-shadow:var(--shadow)}
+.budget-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
+.budget-card-head h3{font-size:15px;margin:0}
+.budget-card-head p{font-size:10px;color:var(--muted);margin:4px 0 0;line-height:1.4}
+.budget-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.budget-form-grid .field{margin-bottom:3px}
+.budget-alert{display:flex;flex-direction:column;gap:3px;padding:11px 13px;margin:8px 0;border-radius:12px;font-size:11px;line-height:1.4}
+.budget-alert b{font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.budget-alert.near{background:#fff7e8;color:#805a1c;border:1px solid #f2dfb8}
+.budget-alert.over{background:#fff0f0;color:#a53f46;border:1px solid #f0cfd1}
+.budget-all-clear{padding:10px 12px;margin:8px 0 12px;border-radius:11px;background:#eff7f1;color:#387455;font-size:11px}
+.budget-item{padding:13px 0;border-bottom:1px solid var(--line)}
+.budget-item:last-child{border-bottom:0}
+.budget-item-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.budget-item-top>div:first-child{display:flex;flex-direction:column;gap:4px;min-width:0}
+.budget-item-top b{font-size:12px}
+.budget-item-top small{font-size:10px;color:var(--muted)}
+.budget-item-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.budget-status{font-size:9px;font-weight:800;border-radius:99px;padding:5px 7px;white-space:nowrap}
+.budget-status.ok{background:#edf7f0;color:#397451}.budget-status.near{background:#fff4df;color:#98681f}.budget-status.over{background:#ffeded;color:#ad4148}
+.budget-track{height:8px;margin-top:10px;border-radius:99px;background:#edf0f5;overflow:hidden}
+.budget-track i{display:block;height:100%;border-radius:99px;background:#6d85e3}
+.budget-track i.near{background:#d49b3c}.budget-track i.over{background:#c54d53}
+.budget-item-foot{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:10px;color:var(--muted)}
+.budget-item-foot b{color:var(--ink)}
+@media(max-width:360px){.budget-card{padding:12px}.budget-form-grid{grid-template-columns:1fr}.budget-overview{padding:13px}.budget-item-actions{gap:3px}}
+
 </style>
 </head>
 <body>
@@ -288,6 +327,30 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
   <div class="report-card"><div class="report-card-head"><div><h3>Monthly trends</h3><p>Six months ending with the selected reporting month.</p></div></div><div id="reportTrends"></div><div class="trend-legend"><span><i class="trend-income"></i>Income</span><span><i class="trend-expense"></i>Expenses</span><span><i class="trend-invest"></i>Investments</span></div></div>
   <p class="report-footnote">Reports are calculated from transactions saved in this browser. Investment contributions are shown separately from expenses; current portfolio value is managed under Wealth.</p>
 </section>
+<section id="budgets" class="page budgets-page">
+  <div class="page-intro"><div class="page-kicker">PLAN WITH CONFIDENCE</div><div class="page-title-row"><div><h2>Budgets</h2><p>Set monthly limits and keep spending on track.</p></div></div></div>
+  <div class="budget-period"><label for="budgetMonth">BUDGET MONTH</label><select class="period-select" id="budgetMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose budget month"></select></div>
+  <div id="budgetAlerts" aria-live="polite"></div>
+  <div class="budget-overview">
+    <div><span>MONTHLY EXPENSES</span><strong id="budgetActualTotal">₹0</strong><small id="budgetOverallHint">Set an overall limit to track progress.</small></div>
+    <div><span>OVERALL BUDGET</span><strong id="budgetLimitTotal">Not set</strong><small id="budgetRemaining">No monthly limit yet</small></div>
+  </div>
+  <div class="budget-card">
+    <div class="budget-card-head"><div><h3>Set a budget</h3><p>Create an overall or category spending limit for this month.</p></div></div>
+    <form id="budgetForm" onsubmit="saveBudget(event)">
+      <div class="budget-form-grid">
+        <div class="field"><label for="budgetCategory">BUDGET TYPE</label><select id="budgetCategory"><option value="__overall__">Overall expenses</option></select></div>
+        <div class="field"><label for="budgetAmount">MONTHLY LIMIT (₹)</label><input id="budgetAmount" type="number" min="1" step="0.01" required placeholder="e.g. 25000"></div>
+      </div>
+      <button class="primary" type="submit">Save monthly budget</button>
+    </form>
+  </div>
+  <div class="budget-card">
+    <div class="budget-card-head"><div><h3>Budget performance</h3><p>Actual expenses compared with each limit.</p></div><span class="pill" id="budgetCount">0 budgets</span></div>
+    <div id="budgetList"></div>
+  </div>
+  <p class="report-footnote">Only transactions marked as Expense count toward budgets. Transfers between your own accounts and Investment contributions are excluded. Budgets are saved with your app backup.</p>
+</section>
 <section id="accounts" class="page v3-list-page">
   <div class="page-intro"><div class="page-kicker">YOUR MONEY, ORGANISED</div><div class="page-title-row"><div><h2>My accounts</h2><p>Keep every account clear and purposeful.</p></div><button class="page-add" onclick="openModal('account')"><span>＋</span> Add account</button></div></div>
   <div class="accounts-overview">
@@ -338,6 +401,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <button class="active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>Home</button>
 <button data-page="accounts" onclick="showPage('accounts')"><span>▤</span>Accounts</button>
 <button data-page="reports" onclick="showPage('reports')"><span>▥</span>Reports</button>
+<button data-page="budgets" onclick="showPage('budgets')"><span>◷</span>Budget</button>
 <button data-page="activity" onclick="showPage('activity')"><span>↕</span>Activity</button>
 <button data-page="calendar" onclick="showPage('calendar')"><span>▦</span>Calendar</button>
 <button data-page="wealth" onclick="showPage('wealth')"><span>◈</span>Wealth</button>
@@ -377,7 +441,7 @@ function updateBankFields(){const bank=document.getElementById('aBank')?.value;c
 const purposes=['Emergency fund','Insurance fund','Home-loan prepayment','Daily spending','Investments','General savings','Other'];
 const categories=['Salary','Food','Groceries','Shopping','Bills','Transport','Home','Insurance','EMI','Mutual Funds','Stocks','Other'];
 let db=load();
-function blank(){return {accounts:[],transactions:[],assets:[],liabilities:[]}}
+function blank(){return {accounts:[],transactions:[],assets:[],liabilities:[],budgets:[]}}
 function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render();scheduleDriveBackup()}
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(n)||0);
@@ -389,7 +453,7 @@ let calendarMonth=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.g
 let activityFrom="",activityTo="";
 let selectedMonth=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})(),activityMonth='all';
 function monthName(key){return new Date(key+'-01T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
-function availableMonths(){return [...new Set([selectedMonth,...db.transactions.map(t=>String(t.date||'').slice(0,7)).filter(k=>/^\d{4}-\d{2}$/.test(k))])].sort((a,b)=>b.localeCompare(a))}
+function availableMonths(){return [...new Set([selectedMonth,...db.transactions.map(t=>String(t.date||'').slice(0,7)).filter(k=>/^\d{4}-\d{2}$/.test(k)),...(db.budgets||[]).map(b=>String(b.month||'')) .filter(k=>/^\d{4}-\d{2}$/.test(k))])].sort((a,b)=>b.localeCompare(a))}
 function monthOptions(includeAll=false,value=selectedMonth){let months=availableMonths();return (includeAll?'<option value="all">All time</option><option value="custom">Custom date range</option>':'')+months.map(k=>'<option value="'+k+'">'+esc(monthName(k))+'</option>').join('')}
 function updateSelectedMonth(value){if(/^\d{4}-\d{2}$/.test(value)){selectedMonth=value;render()}}
 function updateActivityMonth(value){activityMonth=value;const range=document.getElementById("activityRange");if(range)range.classList.toggle("active",value==="custom");renderActivity()}
@@ -400,11 +464,27 @@ function totals(month=selectedMonth){let ts=periodTransactions(month),all=db.tra
 function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('overallIncome',money(t.overallIncome));setText('overallExpenses',money(t.overallExpenses));setText('overallInvested',money(t.overallInvested));setText('assetTotal',money(t.cash+t.assets));setText('liabilityTotal',money(t.debt));
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
 setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{return `<article class="account-card"><div class="account-card-top">${bankLogoHTML(a.bank)}<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.bank||'Custom account')} · ${esc(a.type)} account</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
-let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();
+let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderBudgets();
 document.getElementById('assetList').innerHTML=db.assets.map(a=>rowHTML('📈',a.name,a.category,money(a.value),`<button class="tiny" onclick="deleteItem('assets','${a.id}')">Delete</button>`)).join('')||empty('Add mutual funds, stocks, EPF, gold or property.');document.getElementById('liabilityList').innerHTML=db.liabilities.map(a=>rowHTML('💳',a.name,a.kind,money(a.amount),`<button class="tiny" onclick="deleteItem('liabilities','${a.id}')">Delete</button>`)).join('')||empty('Add home loan, other loans and credit card dues.')}
 function renderActivity(){const select=document.getElementById('activityMonth');if(select){select.innerHTML=monthOptions(true,activityMonth);select.value=activityMonth;}const range=document.getElementById('activityRange');if(range)range.classList.toggle('active',activityMonth==='custom');const from=document.getElementById('activityFrom'),to=document.getElementById('activityTo');if(from&&activityFrom)from.value=activityFrom;if(to&&activityTo)to.value=activityTo;let list=activityMonth==='custom'?db.transactions.filter(t=>String(t.date||'')>=activityFrom&&String(t.date||'')<=activityTo&&activityFrom&&activityTo):periodTransactions(activityMonth);const tx=[...list].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));const count=document.getElementById('activityResultCount');if(count)count.textContent=tx.length+' transaction'+(tx.length===1?'':'s')+(activityMonth==='custom'&&activityFrom&&activityTo?' · '+dateText(activityFrom)+' – '+dateText(activityTo):'');document.getElementById('transactionList').innerHTML=tx.map(txHTML).join('')||empty(activityMonth==='all'?'No transactions recorded.':activityMonth==='custom'?'No transactions in this date range.':'No transactions for '+monthName(activityMonth)+'.');}
 
 
+function budgetCategoryOptions(){return '<option value="__overall__">Overall expenses</option>'+categories.filter(c=>!['Salary','Mutual Funds','Stocks'].includes(c)).map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')}
+function budgetActual(category,month=selectedMonth){const expenses=periodTransactions(month).filter(t=>t.kind==='Expense');return expenses.filter(t=>category==='__overall__'||String(t.category||'').trim()===category).reduce((sum,t)=>sum+(Number(t.amount)||0),0)}
+function saveBudget(e){e.preventDefault();const category=document.getElementById('budgetCategory').value,amount=Number(document.getElementById('budgetAmount').value);if(!Number.isFinite(amount)||amount<=0){alert('Enter a budget amount greater than zero.');return}db.budgets=db.budgets||[];const existing=db.budgets.find(b=>b.month===selectedMonth&&b.category===category);if(existing){existing.amount=amount}else{db.budgets.push({id:uid(),month:selectedMonth,category,amount})}document.getElementById('budgetAmount').value='';save()}
+function deleteBudget(id){if(!confirm('Delete this budget limit? Your transactions will not be affected.'))return;db.budgets=(db.budgets||[]).filter(b=>b.id!==id);save()}
+function renderBudgets(){
+ const monthSelect=document.getElementById('budgetMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}
+ const categorySelect=document.getElementById('budgetCategory');if(categorySelect){const current=categorySelect.value||'__overall__';categorySelect.innerHTML=budgetCategoryOptions();categorySelect.value=current;}
+ const budgets=(db.budgets||[]).filter(b=>b.month===selectedMonth).sort((a,b)=>(a.category==='__overall__'?-1:b.category==='__overall__'?1:a.category.localeCompare(b.category)));
+ const overall=budgets.find(b=>b.category==='__overall__'),actual=budgetActual('__overall__'),limit=overall?Number(overall.amount)||0:0,remaining=limit-actual,pct=limit>0?actual/limit*100:0;
+ setText('budgetActualTotal',money(actual));setText('budgetLimitTotal',overall?money(limit):'Not set');setText('budgetOverallHint',overall?(pct.toFixed(1)+'% of overall limit used'):'Set an overall limit to track progress.');setText('budgetRemaining',overall?(remaining>=0?money(remaining)+' remaining':money(Math.abs(remaining))+' over budget'):'No monthly limit yet');setText('budgetCount',budgets.length+' budget'+(budgets.length===1?'':'s'));
+ const alerts=[];
+ budgets.forEach(b=>{const used=budgetActual(b.category),cap=Number(b.amount)||0,ratio=cap>0?used/cap*100:0,label=b.category==='__overall__'?'Overall expenses':b.category;if(ratio>=100)alerts.push({label,level:'over',text:label+' is over budget by '+money(used-cap)+'.'});else if(ratio>=80)alerts.push({label,level:'near',text:label+' has used '+ratio.toFixed(0)+'% of its budget.'})});
+ const alertEl=document.getElementById('budgetAlerts');if(alertEl)alertEl.innerHTML=alerts.length?alerts.map(a=>'<div class="budget-alert '+a.level+'"><b>'+(a.level==='over'?'Over budget':'Budget warning')+'</b><span>'+esc(a.text)+'</span></div>').join(''):'<div class="budget-all-clear">No budget warnings for '+esc(monthName(selectedMonth))+'.</div>';
+ const list=document.getElementById('budgetList');if(!list)return;
+ list.innerHTML=budgets.length?budgets.map(b=>{const used=budgetActual(b.category),cap=Number(b.amount)||0,ratio=cap>0?used/cap*100:0,over=ratio>=100,near=ratio>=80,label=b.category==='__overall__'?'Overall expenses':b.category,status=over?'Over budget':near?'Near limit':'On track';return '<div class="budget-item"><div class="budget-item-top"><div><b>'+esc(label)+'</b><small>'+money(used)+' spent of '+money(cap)+'</small></div><div class="budget-item-actions"><span class="budget-status '+(over?'over':near?'near':'ok')+'">'+status+'</span><button class="tiny" onclick="deleteBudget(\''+esc(b.id)+'\')">Delete</button></div></div><div class="budget-track"><i class="'+(over?'over':near?'near':'')+'" style="width:'+Math.min(100,ratio).toFixed(1)+'%"></i></div><div class="budget-item-foot"><span>'+Math.min(999,ratio).toFixed(1)+'% used</span><b>'+(cap-used>=0?money(cap-used)+' left':money(used-cap)+' over')+'</b></div></div>'}).join(''):'<div class="empty">No budgets set for '+esc(monthName(selectedMonth))+'. Add an overall limit or a category budget above.</div>';
+}
 function reportPeriodTransactions(){return periodTransactions(selectedMonth)}
 function renderReports(){
  const monthSelect=document.getElementById('reportMonth');
@@ -479,7 +559,7 @@ function saveAsset(e){e.preventDefault();db.assets.push({id:uid(),name:document.
 function saveLiability(e){e.preventDefault();db.liabilities.push({id:uid(),name:document.getElementById('lName').value.trim(),kind:document.getElementById('lKind').value,amount:+document.getElementById('lAmount').value,rate:+document.getElementById('lRate').value,emi:+document.getElementById('lEMI').value});save();closeModal()}
 function deleteItem(collection,id){if(!confirm('Delete this record?'))return;if(collection==='accounts'&&db.transactions.some(t=>t.accountId===id||t.toAccountId===id)){alert('This account has transactions. Delete or reassign those transactions first.');return}db[collection]=db[collection].filter(x=>x.id!==id);save()}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-money-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.accounts||!d.transactions||!d.assets||!d.liabilities)throw Error();if(!confirm('This replaces all current My Money records. Continue?'))return;db=d;save();alert('Backup restored.')}catch(err){alert('That backup file is invalid.')}e.target.value=''};r.readAsText(f)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.accounts||!d.transactions||!d.assets||!d.liabilities)throw Error();if(!confirm('This replaces all current My Money records. Continue?'))return;db={...blank(),...d,budgets:Array.isArray(d.budgets)?d.budgets:[]};save();alert('Backup restored.')}catch(err){alert('That backup file is invalid.')}e.target.value=''};r.readAsText(f)}
 function clearData(){if(confirm('Permanently delete all My Money records from this browser? Export a backup first if needed.')){db=blank();save()}}
 if(!TEST_MODE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 if(TEST_MODE){document.getElementById('driveBackupRow')?.remove();document.getElementById('cloudBackupRow')?.remove();const desc=document.getElementById('storageDescription');if(desc)desc.textContent='Isolated test data stored only in this browser. Google Drive and production database are disabled.';const mode=document.getElementById('storageMode');if(mode)mode.textContent='Test only';document.title='My Money V3.3 — Testing';}
