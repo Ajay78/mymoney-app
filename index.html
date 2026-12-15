@@ -167,8 +167,10 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 
 
 /* V3.2 bank identity and locally rendered bank logo badges */
-.bank-logo{display:inline-grid;place-items:center;flex:0 0 auto;width:37px;height:37px;border-radius:12px;font-size:11px;font-weight:900;letter-spacing:-.45px;border:1px solid rgba(20,35,60,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
-.bubble .bank-logo{width:30px;height:30px;border-radius:9px;font-size:9px}
+.bank-logo{display:block;flex:0 0 auto;width:42px;height:42px;object-fit:contain;padding:4px;border-radius:12px;background:#fff;border:1px solid rgba(20,35,60,.08);box-shadow:0 2px 7px rgba(20,35,60,.045)}
+.bubble .bank-logo{width:32px;height:32px;padding:2px;border-radius:9px}
+.bank-logo-fallback{display:inline-grid;place-items:center;flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#edf1f7;color:#536078;font-size:11px;font-weight:900;border:1px solid rgba(20,35,60,.07)}
+.bubble .bank-logo-fallback{width:32px;height:32px;border-radius:9px;font-size:9px}
 .bank-au{background:#fff0e8;color:#e45a19}
 .bank-axis{background:#fff0f0;color:#971b32}
 .bank-hdfc{background:#eaf1ff;color:#174b9b}
@@ -269,16 +271,16 @@ async function finishGoogleConnect(){if(TEST_MODE){setDriveStatus('Testing mode 
 
 const BANKS=['AU','Axis','HDFC','Federal Bank','SBI','Bank of Maharashtra','Kotak','ICICI'];
 const BANK_LOGOS={
- 'AU':{label:'AU',cls:'bank-au'},
- 'Axis':{label:'A',cls:'bank-axis'},
- 'HDFC':{label:'HDFC',cls:'bank-hdfc'},
- 'Federal Bank':{label:'F',cls:'bank-federal'},
- 'SBI':{label:'SBI',cls:'bank-sbi'},
- 'Bank of Maharashtra':{label:'BOM',cls:'bank-bom'},
- 'Kotak':{label:'K',cls:'bank-kotak'},
- 'ICICI':{label:'i',cls:'bank-icici'}
+ 'AU':{file:'aubl.svg',alt:'AU Small Finance Bank'},
+ 'Axis':{file:'axis.svg',alt:'Axis Bank'},
+ 'HDFC':{file:'hdfc.svg',alt:'HDFC Bank'},
+ 'Federal Bank':{file:'federal.svg',alt:'Federal Bank'},
+ 'SBI':{file:'sbi.svg',alt:'State Bank of India'},
+ 'Bank of Maharashtra':{file:'bank-of-maharashtra.svg',alt:'Bank of Maharashtra'},
+ 'Kotak':{file:'kotak.svg',alt:'Kotak Mahindra Bank'},
+ 'ICICI':{file:'icici.svg',alt:'ICICI Bank'}
 };
-function bankLogoHTML(bank){const logo=BANK_LOGOS[bank]||{label:'BK',cls:'bank-other'};return '<span class="bank-logo '+logo.cls+'" role="img" aria-label="'+esc(bank||'Bank')+' logo">'+logo.label+'</span>';}
+function bankLogoHTML(bank){const logo=BANK_LOGOS[bank];return logo?'<img class="bank-logo" src="./bank-logos/'+logo.file+'" alt="'+esc(logo.alt)+'" loading="lazy">':'<span class="bank-logo-fallback" role="img" aria-label="'+esc(bank||'Bank')+' logo">BK</span>';}
 function updateBankFields(){const bank=document.getElementById('aBank')?.value;const custom=document.getElementById('aCustomBank');const wrap=document.getElementById('aCustomBankWrap');const preview=document.getElementById('bankLogoPreview');if(wrap)wrap.style.display=bank==='Other'?'flex':'none';if(custom)custom.required=bank==='Other';if(preview){const name=bank==='Other'?(custom?.value.trim()||'Custom bank'):bank;preview.innerHTML=bankLogoHTML(bank==='Other'?'Other':bank)+'<div><b>'+esc(name)+'</b><small>Bank logo preview</small></div>';}}
 
 const purposes=['Emergency fund','Insurance fund','Home-loan prepayment','Daily spending','Investments','General savings','Other'];
