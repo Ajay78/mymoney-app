@@ -378,6 +378,47 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 .wealth-overview-note{margin-top:10px;font-size:9px;color:#98a1af}
 @media(max-width:360px){.wealth-overview-card{padding:14px 12px}.wealth-overview-actions{flex-direction:column}.wealth-overview-actions button{width:100%}}
 @media(min-width:700px){.wealth-overview-card{padding:19px}.wealth-overview-breakdown{max-width:650px}}
+
+/* V3.6 Phase 5 — responsive and accessibility polish */
+.dashboard-page{min-width:0}
+.dashboard-page .dashboard-hero,.dashboard-page .wealth-overview-card,.dashboard-page .financial-health-card,.dashboard-page .upcoming-commitments-card,.dashboard-page .dashboard-lifetime,.dashboard-page .dashboard-list-card{min-width:0;max-width:100%}
+.dashboard-page .compare-line{overflow-wrap:anywhere;line-height:1.5}
+.dashboard-page .wealth-overview-net strong,.dashboard-page .wealth-breakdown-row b,.dashboard-page .dash-metric strong{font-variant-numeric:tabular-nums}
+.dashboard-page .wealth-overview-actions button,.dashboard-page .commitments-link{min-height:44px;cursor:pointer}
+.dashboard-page button:focus-visible,.dashboard-page [role="button"]:focus-visible{outline:3px solid rgba(76,103,197,.35);outline-offset:3px}
+.dashboard-page .dashboard-commitment-row{min-width:0}
+.dashboard-page .commitment-amount b{overflow-wrap:anywhere}
+@media(max-width:380px){
+ .dashboard-intro{align-items:flex-start}
+ .dashboard-intro h2{font-size:20px}
+ .dash-live{font-size:8px;padding:6px 7px}
+ .dashboard-hero{padding:18px 15px 15px;border-radius:19px}
+ .dashboard-hero .net{font-size:clamp(26px,8vw,32px)}
+ .dashboard-stats{gap:7px}
+ .dash-metric{padding:11px 9px 10px}
+ .dash-metric-head{gap:5px}
+ .dash-metric-head>span:last-child{font-size:8px}
+ .wealth-overview-net{align-items:flex-start;flex-direction:column;gap:5px}
+ .wealth-overview-net strong{font-size:clamp(18px,6vw,22px)}
+ .health-rates{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .health-rates>div{min-width:0}
+ .health-rates strong{font-size:clamp(18px,6vw,21px)}
+}
+@media(min-width:700px){
+ .dashboard-page{padding-bottom:28px}
+ .dashboard-intro{margin-top:12px}
+ .dashboard-hero{padding:25px 25px 20px}
+ .dashboard-page .wealth-overview-card,.dashboard-page .financial-health-card,.dashboard-page .upcoming-commitments-card,.dashboard-page .dashboard-lifetime{margin-bottom:22px}
+ .dashboard-page .wealth-overview-actions button{font-size:10px}
+ .dashboard-page .dashboard-list-card{padding-left:18px;padding-right:18px}
+}
+@media(min-width:1000px){
+ .dashboard-page{max-width:960px;margin-left:auto;margin-right:auto}
+ .dashboard-page .dashboard-hero,.dashboard-page .wealth-overview-card,.dashboard-page .financial-health-card,.dashboard-page .upcoming-commitments-card,.dashboard-page .dashboard-lifetime{border-radius:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .dashboard-page .health-track i{transition:none}
+}
 </style>
 </head>
 <body>
