@@ -433,7 +433,7 @@ function renderReports(){
 }
 
 function shiftCalendarMonth(delta){const [y,m]=calendarMonth.split('-').map(Number),d=new Date(y,m-1+delta,1);calendarMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const day=Math.min(Number(selectedDate.slice(8,10))||1,new Date(d.getFullYear(),d.getMonth()+1,0).getDate());selectedDate=calendarMonth+'-'+String(day).padStart(2,'0');renderCalendar()}
-function chooseCalendarMonth(value){if(!/^\\d{4}-\\d{2}$/.test(value))return;const [y,m]=value.split('-').map(Number);if(m<1||m>12)return;calendarMonth=value;const day=Math.min(Number(selectedDate.slice(8,10))||1,new Date(y,m,0).getDate());selectedDate=value+'-'+String(day).padStart(2,'0');renderCalendar()}
+function chooseCalendarMonth(value){if(!/^\d{4}-\d{2}$/.test(value))return;const [y,m]=value.split('-').map(Number);if(m<1||m>12)return;calendarMonth=value;const day=Math.min(Number(selectedDate.slice(8,10))||1,new Date(y,m,0).getDate());selectedDate=value+'-'+String(day).padStart(2,'0');renderCalendar()}
 function goToCalendarToday(){const d=new Date();calendarMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');selectedDate=calendarMonth+'-'+String(d.getDate()).padStart(2,'0');renderCalendar()}
 function selectCalendarDate(key){selectedDate=key;calendarMonth=key.slice(0,7);renderCalendar()}
 function openTransactionForSelectedDate(){openModal('transaction');const date=document.getElementById('txDate');if(date)date.value=selectedDate}
