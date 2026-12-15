@@ -198,7 +198,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 
 
 /* V3.3 calendar and daily transaction drill-down */
-.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+.calendar-month-picker{min-width:0;width:155px;max-width:55%;border:1px solid #dfe5ef;background:#fff;color:#34425a;border-radius:10px;padding:8px 9px;font-size:12px;font-weight:800}.calendar-today-btn{border:1px solid #dfe5ef;background:#fff;color:#4969d8;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:850;white-space:nowrap}.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
 .calendar-month-label{font-size:16px;font-weight:850;color:#26344b}
 .calendar-nav{display:flex;gap:7px}
 .calendar-nav button{border:1px solid var(--line);background:#fff;border-radius:10px;width:35px;height:35px;color:#405cc2;font-size:18px}
@@ -311,7 +311,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <section id="calendar" class="page v3-list-page">
   <div class="page-intro"><div class="page-kicker">YOUR DAILY MONEY TIMELINE</div><div class="page-title-row"><div><h2>Calendar</h2><p>Tap a date to see every transaction from that day.</p></div></div></div>
   <div class="card">
-    <div class="calendar-toolbar"><div class="calendar-month-label" id="calendarMonthLabel"></div><div class="calendar-nav"><button onclick="shiftCalendarMonth(-1)" aria-label="Previous month">‹</button><button onclick="shiftCalendarMonth(1)" aria-label="Next month">›</button></div></div>
+    <div class="calendar-toolbar"><input class="calendar-month-picker" id="calendarMonthPicker" type="month" aria-label="Jump to month and year" onchange="chooseCalendarMonth(this.value)"><div class="calendar-nav"><button class="calendar-today-btn" onclick="goToCalendarToday()">Today</button><button onclick="shiftCalendarMonth(-1)" aria-label="Previous month">‹</button><button onclick="shiftCalendarMonth(1)" aria-label="Next month">›</button></div></div>
     <div class="calendar-grid" id="calendarGrid"></div>
   </div>
   <div class="calendar-selected-head"><div><h3 id="calendarSelectedLabel">Selected day</h3><small id="calendarTransactionCount">0 transactions</small></div><button class="linkbtn" onclick="openTransactionForSelectedDate()">＋ Add entry</button></div>
@@ -432,14 +432,16 @@ function renderReports(){
  trend.innerHTML='<div class="trend-list">'+months.map(m=>'<div class="trend-month"><span>'+esc(m.label)+'</span><div class="trend-bars"><div class="trend-line"><i class="trend-income" style="width:'+(m.income/max*100).toFixed(2)+'%"></i></div><div class="trend-line"><i class="trend-expense" style="width:'+(m.expenses/max*100).toFixed(2)+'%"></i></div><div class="trend-line"><i class="trend-invest" style="width:'+(m.invested/max*100).toFixed(2)+'%"></i></div><small class="report-sub">In '+money(m.income)+' · Out '+money(m.expenses)+' · Invested '+money(m.invested)+'</small></div></div>').join('')+'</div>';}
 }
 
-function shiftCalendarMonth(delta){const [y,m]=calendarMonth.split('-').map(Number),d=new Date(y,m-1+delta,1);calendarMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderCalendar()}
+function shiftCalendarMonth(delta){const [y,m]=calendarMonth.split('-').map(Number),d=new Date(y,m-1+delta,1);calendarMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const day=Math.min(Number(selectedDate.slice(8,10))||1,new Date(d.getFullYear(),d.getMonth()+1,0).getDate());selectedDate=calendarMonth+'-'+String(day).padStart(2,'0');renderCalendar()}
+function chooseCalendarMonth(value){if(!/^\\d{4}-\\d{2}$/.test(value))return;const [y,m]=value.split('-').map(Number);if(m<1||m>12)return;calendarMonth=value;const day=Math.min(Number(selectedDate.slice(8,10))||1,new Date(y,m,0).getDate());selectedDate=value+'-'+String(day).padStart(2,'0');renderCalendar()}
+function goToCalendarToday(){const d=new Date();calendarMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');selectedDate=calendarMonth+'-'+String(d.getDate()).padStart(2,'0');renderCalendar()}
 function selectCalendarDate(key){selectedDate=key;calendarMonth=key.slice(0,7);renderCalendar()}
 function openTransactionForSelectedDate(){openModal('transaction');const date=document.getElementById('txDate');if(date)date.value=selectedDate}
 function renderCalendar(){
  const [year,month]=calendarMonth.split('-').map(Number),first=new Date(year,month-1,1),days=new Date(year,month,0).getDate(),offset=first.getDay();
  const today=new Date(),todayKey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
  const byDate={};db.transactions.forEach(t=>{const k=String(t.date||'');if(k.slice(0,7)===calendarMonth){(byDate[k]||(byDate[k]=[])).push(t)}});
- setText('calendarMonthLabel',first.toLocaleDateString('en-IN',{month:'long',year:'numeric'}));
+ setText('calendarMonthLabel',first.toLocaleDateString('en-IN',{month:'long',year:'numeric'}));const monthPicker=document.getElementById('calendarMonthPicker');if(monthPicker)monthPicker.value=calendarMonth;
  let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<div class="calendar-weekday">'+d+'</div>').join('');
  for(let i=0;i<offset;i++)html+='<div></div>';
  for(let day=1;day<=days;day++){const key=calendarMonth+'-'+String(day).padStart(2,'0'),list=byDate[key]||[],cls=['calendar-day',key===selectedDate?'selected':'',key===todayKey?'today':'',list.length?'has-tx':''].filter(Boolean).join(' ');const total=list.reduce((a,t)=>a+(Number(t.amount)||0),0);html+='<button class="'+cls+'" onclick="selectCalendarDate(\''+key+'\')"><span>'+day+'</span>'+(list.length?'<span class="day-dot"></span><small class="day-total">'+(list.length+' item'+(list.length===1?'':'s'))+'</small>':'')+'</button>'}
