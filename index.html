@@ -442,6 +442,13 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
  .wealth-breakdown-row b{font-size:10px}
 }
 @media(min-width:700px){.home-quick-actions{max-width:620px;grid-template-columns:1.2fr 1fr 1fr}.wealth-overview-breakdown{max-width:680px}}
+
+.demo-data-tools{display:flex;flex-direction:column;gap:10px;margin:0 0 15px;padding:13px;border:1px dashed #9aa9c4;border-radius:14px;background:#f4f7fc}
+.demo-data-tools>div:first-child b{font-size:10px;letter-spacing:.09em;color:#344d78}
+.demo-data-tools p{margin:5px 0 0;color:#65738a;font-size:11px;line-height:1.45}
+.demo-data-actions{display:flex;gap:8px;flex-wrap:wrap}
+.demo-data-actions button{min-height:38px;padding:8px 12px;border:1px solid #d5ddeb;border-radius:10px;background:#fff;color:#334967;font-size:11px;font-weight:650}
+.demo-data-actions button:first-child{background:#263a5b;border-color:#263a5b;color:#fff}
 </style>
 </head>
 <body>
@@ -452,6 +459,10 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
     <div><div class="dash-kicker">YOUR FINANCIAL OVERVIEW</div><h2>At a glance</h2><p>Here’s how your money is looking.</p></div>
     <span class="dash-live"><i></i> LIVE SUMMARY</span>
   </div>
+  <section id="demoDataTools" class="demo-data-tools" hidden>
+    <div><b>TEST MODE · SAMPLE DATA</b><p>Fictional records only. This test branch uses its own browser storage and never connects to Google Drive.</p></div>
+    <div class="demo-data-actions"><button type="button" onclick="loadDemoData()">Load / reset sample data</button><button type="button" onclick="clearDemoData()">Clear test data</button></div>
+  </section>
   <div class="hero dashboard-hero">
     <div class="dash-hero-top"><small>TOTAL NET WORTH</small><span class="dash-hero-mark">₹</span></div>
     <div class="net" id="netWorth">₹0</div>
@@ -640,7 +651,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <script>
 const TEST_MODE=new URLSearchParams(location.search).get('testing')==='1';
 // Testing uses a separate browser key and never reads or writes production records.
-const KEY=TEST_MODE?'mymoney_v3_5_test_data':'mymoney_v1_data';
+const KEY=TEST_MODE?'mymoney_v3_6_demo_test_data':'mymoney_v1_data';
 // Google OAuth is handled by the private Cloudflare Worker. Only a revocable device session is stored here.
 const BACKUP_API='https://mymoney-app.aixenon7.workers.dev';
 const SESSION_KEY='mymoney_backup_session_v1';
@@ -675,6 +686,65 @@ let editingTransactionId=null;
 let dynamicMorePage='';
 const morePageLabels={reports:'Reports',budgets:'Budgets',calendar:'Calendar',wealth:'Wealth',investments:'Investments',recurring:'Recurring',settings:'Settings'};
 function openMorePage(id){dynamicMorePage=id;const tab=document.getElementById('dynamicTab');if(tab){tab.hidden=false;tab.querySelector('b').textContent=morePageLabels[id]||'Section';tab.querySelector('span').textContent=({reports:'▥',budgets:'◷',calendar:'▦',wealth:'◈',investments:'₹',recurring:'↻',settings:'⚙'})[id]||'•';}showPage(id)}
+
+function demoDate(monthOffset,day){
+ const now=new Date(),d=new Date(now.getFullYear(),now.getMonth()+monthOffset,1);
+ const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ d.setDate(Math.min(day,last));
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function loadDemoData(){
+ if(!TEST_MODE){alert('Sample data is available only in the isolated test branch.');return;}
+ if(!confirm('Load fictional sample records? This replaces only the current V3.6 test data in this browser. Your production records and Google Drive backup are not touched.'))return;
+ const ids={hdfc:'demo-hdfc',sbi:'demo-sbi',cash:'demo-cash',mf:'demo-mf',stock:'demo-stock'};
+ const accounts=[
+  {id:ids.hdfc,bank:'HDFC',name:'HDFC Salary Account',type:'Savings',purpose:'Salary & bills',opening:42000,notes:'DEMO ONLY'},
+  {id:ids.sbi,bank:'SBI',name:'SBI Savings',type:'Savings',purpose:'Emergency fund',opening:85000,notes:'DEMO ONLY'},
+  {id:ids.cash,bank:'Cash',name:'Cash Wallet',type:'Cash',purpose:'Daily spending',opening:2500,notes:'DEMO ONLY'}
+ ];
+ const tx=[];
+ const add=(kind,amount,title,offset,day,category,accountId,notes='Sample transaction')=>tx.push({id:'demo-tx-'+(tx.length+1),kind,amount,title,date:demoDate(offset,day),category,accountId,toAccountId:null,notes});
+ add('Income',100000,'Monthly salary',0,1,'Salary',ids.hdfc,'DEMO · Salary credit');
+ add('Expense',18000,'Home loan EMI',0,3,'EMI',ids.hdfc);
+ add('Expense',6350,'Solar EMI',0,5,'EMI',ids.hdfc);
+ add('Expense',7300,'Household & groceries',0,7,'Groceries',ids.sbi);
+ add('Expense',4200,'Electricity and mobile bills',0,9,'Bills',ids.hdfc);
+ add('Expense',2800,'Fuel and transport',0,12,'Transport',ids.cash);
+ add('Investment',10000,'Index Fund SIP',0,15,'Mutual Funds',ids.hdfc);
+ add('Expense',3600,'Shopping',0,18,'Shopping',ids.hdfc);
+ add('Income',100000,'Monthly salary',-1,1,'Salary',ids.hdfc);
+ add('Expense',18000,'Home loan EMI',-1,3,'EMI',ids.hdfc);
+ add('Expense',6350,'Solar EMI',-1,5,'EMI',ids.hdfc);
+ add('Expense',9200,'Groceries and household',-1,8,'Groceries',ids.sbi);
+ add('Investment',10000,'Index Fund SIP',-1,15,'Mutual Funds',ids.hdfc);
+ add('Expense',5200,'Medical and insurance',-1,20,'Insurance',ids.sbi);
+ add('Income',100000,'Monthly salary',-2,1,'Salary',ids.hdfc);
+ add('Expense',18000,'Home loan EMI',-2,3,'EMI',ids.hdfc);
+ add('Expense',6350,'Solar EMI',-2,5,'EMI',ids.hdfc);
+ add('Expense',8400,'Groceries',-2,9,'Groceries',ids.sbi);
+ add('Investment',10000,'Index Fund SIP',-2,15,'Mutual Funds',ids.hdfc);
+ add('Expense',3100,'Dining and shopping',-2,21,'Shopping',ids.cash);
+ tx.push({id:'demo-transfer-1',kind:'Transfer',amount:5000,title:'Move to emergency savings',date:demoDate(0,10),category:'Transfer',accountId:ids.hdfc,toAccountId:ids.sbi,notes:'DEMO · Internal transfer'});
+ db={accounts,transactions:tx,
+  assets:[{id:'demo-asset-1',name:'Gold jewellery',category:'Gold',value:145000},{id:'demo-asset-2',name:'Home appliances',category:'Other',value:38000}],
+  liabilities:[{id:'demo-debt-1',name:'Home loan',kind:'Loan',amount:2850000,rate:10.85,emi:38284},{id:'demo-debt-2',name:'Credit card dues',kind:'Credit Card',amount:9000,rate:0,emi:0}],
+  investments:[{id:ids.mf,name:'Index Mutual Fund',type:'Mutual Fund',invested:30000,value:32600},{id:ids.stock,name:'Large-cap shares',type:'Stocks',invested:18000,value:19450}],
+  budgets:[{id:'demo-budget-1',month:demoDate(0,1).slice(0,7),category:'__overall__',amount:45000},{id:'demo-budget-2',month:demoDate(0,1).slice(0,7),category:'Groceries',amount:10000},{id:'demo-budget-3',month:demoDate(0,1).slice(0,7),category:'Shopping',amount:3000}],
+  recurring:[
+   {id:'demo-rec-1',kind:'Expense',amount:38284,title:'Home loan EMI reminder',category:'EMI',frequency:'monthly',accountId:ids.hdfc,nextDate:demoDate(0,2),active:true},
+   {id:'demo-rec-2',kind:'Expense',amount:6350,title:'Solar EMI reminder',category:'EMI',frequency:'monthly',accountId:ids.hdfc,nextDate:demoDate(0,8),active:true},
+   {id:'demo-rec-3',kind:'Expense',amount:7300,title:'Health insurance premium',category:'Insurance',frequency:'quarterly',accountId:ids.sbi,nextDate:demoDate(0,-3),active:true},
+   {id:'demo-rec-4',kind:'Income',amount:100000,title:'Salary reminder',category:'Salary',frequency:'monthly',accountId:ids.hdfc,nextDate:demoDate(0,1),active:true}
+  ]};
+ selectedMonth=demoDate(0,1).slice(0,7);
+ localStorage.setItem(KEY,JSON.stringify(db));render();alert('Sample data loaded. Explore Home, Activity, Accounts, Reports, Budgets, Calendar, Wealth, Investments and Recurring.');
+}
+function clearDemoData(){
+ if(!TEST_MODE)return;
+ if(!confirm('Clear only the isolated V3.6 demo records from this browser?'))return;
+ db=blank();localStorage.removeItem(KEY);render();alert('Test data cleared. Production data is untouched.');
+}
+
 function blank(){return {accounts:[],transactions:[],assets:[],liabilities:[],budgets:[],investments:[],recurring:[]}}
 function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));render();scheduleDriveBackup()}
@@ -955,7 +1025,7 @@ function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'appli
 function importData(e){const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!d||typeof d!=='object'||!['accounts','transactions','assets','liabilities'].every(k=>Array.isArray(d[k])))throw new Error('Required record lists are missing.');const budgets=Array.isArray(d.budgets)?d.budgets:[],investments=Array.isArray(d.investments)?d.investments:[],recurring=Array.isArray(d.recurring)?d.recurring:[];const summary='Backup contents: '+d.accounts.length+' accounts, '+d.transactions.length+' transactions, '+investments.length+' investments, '+recurring.length+' recurring templates.\\n\\nThis will REPLACE all current records on this device. Export your current data first if you may need it. Continue?';if(!confirm(summary))return;db={...blank(),...d,accounts:d.accounts,transactions:d.transactions,assets:d.assets,liabilities:d.liabilities,budgets,investments,recurring};save();alert('Backup restored successfully.')}catch(err){alert('Restore stopped: '+(err.message||'The backup file is invalid.'))}finally{e.target.value=''}};reader.readAsText(f)}
 function clearData(){if(confirm('Permanently delete all My Money records from this browser? Export a backup first if needed.')){db=blank();save()}}
 if(!TEST_MODE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-if(TEST_MODE){document.getElementById('driveBackupRow')?.remove();document.getElementById('cloudBackupRow')?.remove();const desc=document.getElementById('storageDescription');if(desc)desc.textContent='Isolated test data stored only in this browser. Google Drive and production database are disabled.';const mode=document.getElementById('storageMode');if(mode)mode.textContent='Test only';document.title='My Money V3.5 — Testing';}
+if(TEST_MODE){document.getElementById('demoDataTools')?.removeAttribute('hidden');document.getElementById('driveBackupRow')?.remove();document.getElementById('cloudBackupRow')?.remove();const desc=document.getElementById('storageDescription');if(desc)desc.textContent='Isolated test data stored only in this browser. Google Drive and production database are disabled.';const mode=document.getElementById('storageMode');if(mode)mode.textContent='Test only';document.title='My Money V3.6 — Demo Testing';}
 render();
 finishGoogleConnect();
 </script>
