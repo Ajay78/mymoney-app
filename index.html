@@ -196,6 +196,31 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 @media(max-width:360px){.period-select{max-width:145px;padding:8px}.overall-summary{gap:6px}.overall-summary .metric{padding:10px 8px}}
 
 
+
+/* V3.3 calendar and daily transaction drill-down */
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+.calendar-month-label{font-size:16px;font-weight:850;color:#26344b}
+.calendar-nav{display:flex;gap:7px}
+.calendar-nav button{border:1px solid var(--line);background:#fff;border-radius:10px;width:35px;height:35px;color:#405cc2;font-size:18px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.calendar-weekday{text-align:center;color:#8993a3;font-size:9px;font-weight:850;padding:7px 0}
+.calendar-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-height:54px;padding:8px 2px 5px;border:1px solid transparent;border-radius:12px;background:#fff;color:#26344b;font-size:12px}
+.calendar-day:disabled{background:transparent}
+.calendar-day.selected{background:#edf1ff;border-color:#9caceb;color:#304fae;font-weight:900}
+.calendar-day.today:not(.selected){border-color:#cbd5e7}
+.calendar-day .day-dot{width:5px;height:5px;border-radius:50%;background:#4969d8}
+.calendar-day.has-tx .day-total{font-size:8px;color:#64728a;max-width:100%;overflow:hidden;white-space:nowrap}
+.calendar-day.selected .day-total{color:#405cc2}
+.calendar-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.calendar-summary>div{padding:11px 9px;background:#f7f8fc;border:1px solid #edf0f5;border-radius:13px;min-width:0}
+.calendar-summary span{display:block;font-size:9px;color:#8490a2;font-weight:800;margin-bottom:5px}
+.calendar-summary strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.calendar-selected-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 1px 9px}
+.calendar-selected-head h3{font-size:15px;margin:0}
+.calendar-selected-head small{font-size:10px;color:var(--muted)}
+.calendar-transactions{padding:5px 12px;border-radius:17px}
+.calendar-transactions .row{padding:12px 0}
+@media(max-width:360px){.calendar-day{min-height:49px;padding-top:7px}.calendar-summary{gap:5px}.calendar-summary>div{padding:9px 6px}.calendar-summary strong{font-size:11px}}
 </style>
 </head>
 <body>
@@ -252,6 +277,21 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
   <div class="activity-period"><label for="activityMonth">SHOW PERIOD</label><select class="period-select" id="activityMonth" aria-label="Filter activity by month" onchange="updateActivityMonth(this.value)"></select></div>
   <div class="card v3-data-card" id="transactionList"></div>
 </section>
+
+<section id="calendar" class="page v3-list-page">
+  <div class="page-intro"><div class="page-kicker">YOUR DAILY MONEY TIMELINE</div><div class="page-title-row"><div><h2>Calendar</h2><p>Tap a date to see every transaction from that day.</p></div></div></div>
+  <div class="card">
+    <div class="calendar-toolbar"><div class="calendar-month-label" id="calendarMonthLabel"></div><div class="calendar-nav"><button onclick="shiftCalendarMonth(-1)" aria-label="Previous month">‹</button><button onclick="shiftCalendarMonth(1)" aria-label="Next month">›</button></div></div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+  <div class="calendar-selected-head"><div><h3 id="calendarSelectedLabel">Selected day</h3><small id="calendarTransactionCount">0 transactions</small></div><button class="linkbtn" onclick="openTransactionForSelectedDate()">＋ Add entry</button></div>
+  <div class="calendar-summary">
+    <div><span>INCOME</span><strong class="green" id="dayIncome">₹0</strong></div>
+    <div><span>EXPENSES</span><strong class="red" id="dayExpenses">₹0</strong></div>
+    <div><span>INVESTED</span><strong class="blue" id="dayInvested">₹0</strong></div>
+  </div>
+  <div class="card calendar-transactions" id="calendarTransactions"></div>
+</section>
 <section id="wealth" class="page"><div class="sectionhead"><h2>Assets</h2><button class="linkbtn" onclick="openModal('asset')">+ Add</button></div><div class="card" id="assetList"></div><div class="sectionhead"><h2>Liabilities</h2><button class="linkbtn" onclick="openModal('liability')">+ Add</button></div><div class="card" id="liabilityList"></div><div class="notice">For net worth accuracy, update each asset's current value and each liability's outstanding balance periodically. Record credit-card dues as liabilities, not positive bank balances.</div></section>
 <section id="settings" class="page"><div class="sectionhead"><h2>Settings & backups</h2></div><div class="card">
  <div class="settingsrow"><div><b>Export backup</b><small>Download all records as a JSON file.</small></div><button class="secondary" onclick="exportData()">Export</button></div>
@@ -268,6 +308,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <button class="active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span>Home</button>
 <button data-page="accounts" onclick="showPage('accounts')"><span>▤</span>Accounts</button>
 <button data-page="activity" onclick="showPage('activity')"><span>↕</span>Activity</button>
+<button data-page="calendar" onclick="showPage('calendar')"><span>▦</span>Calendar</button>
 <button data-page="wealth" onclick="showPage('wealth')"><span>◈</span>Wealth</button>
 </nav>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Add transaction</h2><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
@@ -313,6 +354,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const dateText=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 function accountBalance(a){return db.transactions.reduce((v,t)=>{if(t.kind==='Transfer')return v-(t.accountId===a.id?+t.amount:0)+(t.toAccountId===a.id?+t.amount:0);if(t.accountId!==a.id)return v;if(t.kind==='Income')return v+ +t.amount;return v- +t.amount},+a.opening||0)}
+let calendarMonth=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})(),selectedDate=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 let selectedMonth=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})(),activityMonth='all';
 function monthName(key){return new Date(key+'-01T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
 function availableMonths(){return [...new Set([selectedMonth,...db.transactions.map(t=>String(t.date||'').slice(0,7)).filter(k=>/^\d{4}-\d{2}$/.test(k))])].sort((a,b)=>b.localeCompare(a))}
@@ -325,9 +367,28 @@ function totals(month=selectedMonth){let ts=periodTransactions(month),all=db.tra
 function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));setText('overallIncome',money(t.overallIncome));setText('overallExpenses',money(t.overallExpenses));setText('overallInvested',money(t.overallInvested));setText('assetTotal',money(t.cash+t.assets));setText('liabilityTotal',money(t.debt));
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
 setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{return `<article class="account-card"><div class="account-card-top">${bankLogoHTML(a.bank)}<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.bank||'Custom account')} · ${esc(a.type)} account</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
-let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();
+let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();
 document.getElementById('assetList').innerHTML=db.assets.map(a=>rowHTML('📈',a.name,a.category,money(a.value),`<button class="tiny" onclick="deleteItem('assets','${a.id}')">Delete</button>`)).join('')||empty('Add mutual funds, stocks, EPF, gold or property.');document.getElementById('liabilityList').innerHTML=db.liabilities.map(a=>rowHTML('💳',a.name,a.kind,money(a.amount),`<button class="tiny" onclick="deleteItem('liabilities','${a.id}')">Delete</button>`)).join('')||empty('Add home loan, other loans and credit card dues.')}
 function renderActivity(){const select=document.getElementById('activityMonth');if(select){select.innerHTML=monthOptions(true,activityMonth);select.value=activityMonth;}const tx=[...periodTransactions(activityMonth)].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));document.getElementById('transactionList').innerHTML=tx.map(txHTML).join('')||empty(activityMonth==='all'?'No transactions recorded.':'No transactions for '+monthName(activityMonth)+'.');}
+
+function shiftCalendarMonth(delta){const [y,m]=calendarMonth.split('-').map(Number),d=new Date(y,m-1+delta,1);calendarMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');renderCalendar()}
+function selectCalendarDate(key){selectedDate=key;calendarMonth=key.slice(0,7);renderCalendar()}
+function openTransactionForSelectedDate(){openModal('transaction');const date=document.getElementById('txDate');if(date)date.value=selectedDate}
+function renderCalendar(){
+ const [year,month]=calendarMonth.split('-').map(Number),first=new Date(year,month-1,1),days=new Date(year,month,0).getDate(),offset=first.getDay();
+ const today=new Date(),todayKey=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+ const byDate={};db.transactions.forEach(t=>{const k=String(t.date||'');if(k.slice(0,7)===calendarMonth){(byDate[k]||(byDate[k]=[])).push(t)}});
+ setText('calendarMonthLabel',first.toLocaleDateString('en-IN',{month:'long',year:'numeric'}));
+ let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<div class="calendar-weekday">'+d+'</div>').join('');
+ for(let i=0;i<offset;i++)html+='<div></div>';
+ for(let day=1;day<=days;day++){const key=calendarMonth+'-'+String(day).padStart(2,'0'),list=byDate[key]||[],cls=['calendar-day',key===selectedDate?'selected':'',key===todayKey?'today':'',list.length?'has-tx':''].filter(Boolean).join(' ');const total=list.reduce((a,t)=>a+(Number(t.amount)||0),0);html+='<button class="'+cls+'" onclick="selectCalendarDate(\''+key+'\')"><span>'+day+'</span>'+(list.length?'<span class="day-dot"></span><small class="day-total">'+(list.length+' item'+(list.length===1?'':'s'))+'</small>':'')+'</button>'}
+ document.getElementById('calendarGrid').innerHTML=html;
+ const tx=[...(byDate[selectedDate]||[])].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ const label=new Date(selectedDate+'T00:00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ setText('calendarSelectedLabel',label);setText('calendarTransactionCount',tx.length+' transaction'+(tx.length===1?'':'s'));
+ setText('dayIncome',money(sumKind(tx,'Income')));setText('dayExpenses',money(sumKind(tx,'Expense')));setText('dayInvested',money(sumKind(tx,'Investment')));
+ document.getElementById('calendarTransactions').innerHTML=tx.map(txHTML).join('')||empty('No transactions on this date.');
+}
 function setText(id,v){document.getElementById(id).textContent=v}
 function empty(s){return `<div class="empty">${esc(s)}</div>`}
 function rowHTML(icon,title,sub,value,action=''){return `<div class="row"><div class="bubble">${icon}</div><div class="rowmain"><b>${esc(title)}</b><small>${esc(sub)}</small></div><div class="amount">${esc(value)}</div>${action?`<div class="actions">${action}</div>`:''}</div>`}
