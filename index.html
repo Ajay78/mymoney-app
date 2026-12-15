@@ -629,7 +629,7 @@ function buildReportPDF(){
   addText(380,totalY+12,'FREE SURPLUS',7,'F2','0.39 0.43 0.49');
   const val=fmt(surplus);addText(Math.max(490,548-val.length*4.1),totalY+11,val,8,'F2','0.12 0.15 0.20');
  }
- pages.forEach((pg,i)=>{addText(490,815,'Page '+(i+1)+' of '+pages.length,7,'F1','0.48 0.51 0.56')});
+ pages.forEach((pg,i)=>{page=pg;addText(490,815,'Page '+(i+1)+' of '+pages.length,7,'F1','0.48 0.51 0.56')});
  const objects=[],add=o=>(objects.push(o),objects.length);
  const catalogId=add(''),pagesId=add(''),fontId=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),boldId=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'),pageIds=[];
  pages.forEach(pg=>{
