@@ -15,6 +15,51 @@
 :root{--bg:#f4f6fa;--card:#fff;--ink:#182235;--muted:#718096;--line:#e7ebf2;--navy:#111c31;--blue:#4969d8;--green:#16845b;--red:#c54d53;--amber:#b87920;--shadow:0 8px 24px rgba(20,35,60,.06)}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:86px}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:900px;margin:auto;padding:env(safe-area-inset-top) 16px 20px}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 14px}.eyebrow{font-size:11px;letter-spacing:1.3px;font-weight:800;color:var(--muted)}h1{font-size:27px;margin:3px 0 0;letter-spacing:-.7px}.date{font-size:12px;color:var(--muted)}.iconbtn{border:0;background:#e9edfa;border-radius:14px;width:43px;height:43px;font-size:19px;color:#344b9b}.hero{background:linear-gradient(135deg,#111c31,#293d69);color:white;padding:22px;border-radius:23px;box-shadow:var(--shadow);margin-bottom:15px}.hero small{color:#bdc9df;font-weight:700;letter-spacing:1px;font-size:10px}.net{font-size:34px;font-weight:800;letter-spacing:-1px;margin:7px 0}.hero p{margin:0;color:#c1cce0;font-size:12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:12px 0 21px}.metric,.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow)}.metric span{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}.metric strong{font-size:19px}.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 1px 10px}.sectionhead h2{font-size:17px;margin:0}.linkbtn{border:0;background:none;color:var(--blue);font-size:13px;font-weight:700;padding:7px}.row{display:flex;align-items:center;gap:11px;padding:12px 2px;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.bubble{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#edf1ff;font-size:17px;flex-shrink:0}.rowmain{min-width:0;flex:1}.rowmain b{display:block;font-size:14px}.rowmain small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.amount{font-size:13px;font-weight:750;white-space:nowrap}.empty{padding:18px 5px;color:var(--muted);font-size:13px;text-align:center}.tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}.tabs button{border:0;background:none;color:#7a8496;display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;max-width:130px;font-size:10px;padding:5px}.tabs button span{font-size:19px}.tabs button.active{color:var(--blue);font-weight:800}.fab{position:fixed;right:max(20px,calc((100vw - 900px)/2 + 20px));bottom:86px;border:0;border-radius:18px;background:var(--blue);color:#fff;width:55px;height:55px;font-size:27px;box-shadow:0 8px 20px #4969d855;z-index:4}.page{display:none}.page.active{display:block}.pill{font-size:10px;padding:5px 8px;border-radius:99px;background:#edf1ff;color:#465bb0;font-weight:700}.actions{display:flex;gap:7px}.tiny{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 8px;color:var(--muted);font-size:11px}.modal{display:none;position:fixed;inset:0;background:#0c1529a8;z-index:10;align-items:flex-end;justify-content:center}.modal.show{display:flex}.sheet{background:#f8f9fc;border-radius:23px 23px 0 0;width:100%;max-width:650px;max-height:92vh;overflow:auto;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}.sheethead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.sheethead h2{font-size:19px;margin:0}.close{border:0;background:#e8ebf2;border-radius:50%;width:33px;height:33px;font-size:18px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}.field.full{grid-column:1/-1}.field label{font-size:11px;color:var(--muted);font-weight:750}.field input,.field select,.field textarea{width:100%;border:1px solid #dfe4ed;border-radius:11px;padding:12px;background:white;color:var(--ink);outline:none}.field textarea{min-height:65px}.primary{border:0;border-radius:12px;background:var(--blue);color:white;padding:13px 16px;font-weight:800;width:100%;margin-top:7px}.secondary{border:1px solid var(--line);border-radius:11px;background:#fff;padding:10px 12px;font-weight:700;color:var(--ink)}.notice{background:#fff7e8;color:#805a1c;border:1px solid #f2dfb8;border-radius:13px;padding:12px;font-size:12px;line-height:1.45;margin:12px 0}.purposehead{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.7px;margin:17px 0 5px;text-transform:uppercase}.bar{height:7px;background:#edf0f5;border-radius:99px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:#6d85e3;border-radius:99px}.settingsrow{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.settingsrow b{font-size:13px}.settingsrow small{display:block;color:var(--muted);font-size:11px;margin-top:3px}@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.tabs{top:0;bottom:auto;left:auto;right:calc((100vw - 900px)/2 + 12px);background:transparent;border:0;justify-content:flex-end}.tabs button{flex:0 0 auto;padding:14px 10px}.app{padding-top:65px}.fab{bottom:28px}.modal{align-items:center}.sheet{border-radius:22px}}
 
+
+/* V3 premium dashboard — presentation only; existing data/render logic is preserved */
+.dashboard-page{padding-bottom:8px}
+.dashboard-intro{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 1px 15px}
+.dashboard-intro h2{font-size:22px;letter-spacing:-.55px;margin:3px 0 3px}
+.dashboard-intro p{font-size:12px;color:var(--muted);margin:0}
+.dash-kicker,.dash-section-label{font-size:10px;font-weight:850;letter-spacing:1.15px;color:#7b879b}
+.dash-live{display:flex;align-items:center;gap:6px;border:1px solid #dce9e2;background:#f1f8f4;color:#387455;border-radius:99px;padding:7px 9px;font-size:9px;font-weight:800;white-space:nowrap}
+.dash-live i{width:6px;height:6px;background:#39a56c;border-radius:50%}
+.dashboard-hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#101b30 0%,#1b2d4c 58%,#30466f 100%);border:1px solid rgba(255,255,255,.08);border-radius:23px;padding:21px 20px 17px;margin-bottom:20px;box-shadow:0 13px 30px rgba(17,28,49,.16)}
+.dashboard-hero:after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(255,255,255,.07);border-radius:50%;right:-70px;top:-85px;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 44px rgba(255,255,255,.02)}
+.dash-hero-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
+.dashboard-hero .dash-hero-top small{font-size:10px;letter-spacing:1.3px;color:#b9c8df;font-weight:800}
+.dash-hero-mark{display:grid;place-items:center;width:29px;height:29px;border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#dbe5f5;font-size:15px;font-weight:700}
+.dashboard-hero .net{font-size:clamp(29px,8vw,37px);letter-spacing:-1.2px;margin:10px 0 5px;position:relative;z-index:1;overflow-wrap:anywhere}
+.dashboard-hero>p{font-size:11px;color:#bdc9dc;position:relative;z-index:1}
+.dash-wealth-split{display:flex;align-items:center;gap:18px;border-top:1px solid rgba(255,255,255,.15);margin-top:18px;padding-top:14px;position:relative;z-index:1}
+.dash-wealth-split>div:not(.dash-split-line){display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.dash-wealth-split span{font-size:10px;color:#b9c8df}
+.dash-wealth-split strong{font-size:14px;color:#fff;overflow-wrap:anywhere}
+.dash-split-line{width:1px;height:30px;background:rgba(255,255,255,.18)}
+.dash-section-label{display:flex;justify-content:space-between;margin:0 2px 9px}
+.dashboard-stats{gap:10px;margin:0 0 21px}
+.dash-metric{padding:13px 13px 12px;border-radius:16px;min-width:0;box-shadow:0 5px 17px rgba(20,35,60,.045)}
+.dash-metric-head{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.dash-metric-head>span:last-child{font-size:9px;font-weight:850;letter-spacing:.65px;color:#7b879b}
+.dash-metric-head .dash-metric-icon{width:25px;height:25px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:800}
+.income-icon{background:#e8f5ee;color:#16845b}.expense-icon{background:#fbecee;color:#c54d53}.invest-icon{background:#edf0ff;color:#4969d8}.surplus-icon{background:#f2eefb;color:#7858a6}
+.dash-metric strong{display:block;font-size:clamp(15px,4.1vw,19px);letter-spacing:-.35px;overflow-wrap:anywhere}
+.dash-metric>small{display:block;font-size:10px;color:#8993a3;margin-top:5px}
+.dashboard-sectionhead{margin:23px 1px 10px;align-items:center}
+.dashboard-sectionhead h2{font-size:16px;letter-spacing:-.2px}
+.dashboard-sectionhead p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.dashboard-sectionhead .linkbtn{white-space:nowrap}
+.dashboard-list-card{padding:4px 13px;border-radius:17px}
+.dashboard-list-card .row{padding:12px 0}
+.dashboard-list-card .row:last-child{border-bottom:0}
+.dash-footer-link{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin:18px 0 8px;cursor:pointer}
+.dash-footer-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:#edf1ff;color:#4969d8;font-size:19px}
+.dash-footer-link>span:nth-child(2){display:flex;flex-direction:column;gap:3px;flex:1}
+.dash-footer-link b{font-size:12px}.dash-footer-link small{font-size:10px;color:var(--muted)}
+.dash-footer-arrow{font-size:18px;color:#8290a5}
+@media(min-width:700px){.dashboard-page{max-width:900px}.dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr))}.dashboard-hero{padding:25px 26px}.dash-metric{padding:16px}}
+@media(max-width:360px){.dashboard-intro h2{font-size:20px}.dash-live{font-size:8px;padding:6px 7px}.dash-metric{padding:11px 10px}.dashboard-hero{padding:18px 16px}}
+
 /* Consistent page frame and iPhone safe-area handling */
 html{min-height:100%;-webkit-text-size-adjust:100%;scroll-behavior:auto}
 body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
@@ -37,23 +82,33 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <body>
 <div class="app">
 <header class="top"><div><div class="eyebrow">YOUR PERSONAL FINANCE</div><h1>My Money</h1><div class="date" id="today"></div></div><button class="iconbtn" onclick="showPage('settings')" aria-label="Settings">⚙</button></header>
-<section id="dashboard" class="page active">
-  <div class="hero"><small>TOTAL NET WORTH</small><div class="net" id="netWorth">₹0</div><p>Bank & cash + assets − loans & card dues</p></div>
-  <div class="grid">
-    <div class="metric"><span>Income this month</span><strong class="green" id="income">₹0</strong></div>
-    <div class="metric"><span>Expenses this month</span><strong class="red" id="expenses">₹0</strong></div>
-    <div class="metric"><span>Invested this month</span><strong class="blue" id="invested">₹0</strong></div>
-    <div class="metric"><span>Monthly surplus</span><strong id="surplus">₹0</strong></div>
+<section id="dashboard" class="page active dashboard-page">
+  <div class="dashboard-intro">
+    <div><div class="dash-kicker">YOUR FINANCIAL OVERVIEW</div><h2>At a glance</h2><p>Here’s how your money is looking.</p></div>
+    <span class="dash-live"><i></i> LIVE SUMMARY</span>
   </div>
-  <div class="sectionhead"><h2>Accounts</h2><button class="linkbtn" onclick="openModal('account')">+ Add account</button></div>
-  <div class="card" id="dashAccounts"></div>
-  <div class="sectionhead"><h2>Assets & liabilities</h2><button class="linkbtn" onclick="showPage('wealth')">View all →</button></div>
-  <div class="grid" style="margin-top:0">
-    <div class="metric"><span>Total assets</span><strong id="assetTotal">₹0</strong></div>
-    <div class="metric"><span>Total liabilities</span><strong id="liabilityTotal">₹0</strong></div>
+  <div class="hero dashboard-hero">
+    <div class="dash-hero-top"><small>TOTAL NET WORTH</small><span class="dash-hero-mark">₹</span></div>
+    <div class="net" id="netWorth">₹0</div>
+    <p>Bank & cash + assets − loans & card dues</p>
+    <div class="dash-wealth-split">
+      <div><span>Total assets</span><strong id="assetTotal">₹0</strong></div>
+      <div class="dash-split-line"></div>
+      <div><span>Total liabilities</span><strong id="liabilityTotal">₹0</strong></div>
+    </div>
   </div>
-  <div class="sectionhead"><h2>Recent activity</h2><button class="linkbtn" onclick="showPage('activity')">See all →</button></div>
-  <div class="card" id="recent"></div>
+  <div class="dash-section-label"><span>MONTHLY SNAPSHOT</span><span>THIS MONTH</span></div>
+  <div class="grid dashboard-stats">
+    <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon income-icon">↙</span><span>INCOME</span></div><strong class="green" id="income">₹0</strong><small>Money received</small></div>
+    <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon expense-icon">↗</span><span>EXPENSES</span></div><strong class="red" id="expenses">₹0</strong><small>Money spent</small></div>
+    <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon invest-icon">⌁</span><span>INVESTED</span></div><strong class="blue" id="invested">₹0</strong><small>Investments made</small></div>
+    <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon surplus-icon">＋</span><span>SURPLUS</span></div><strong id="surplus">₹0</strong><small>Income after outflow</small></div>
+  </div>
+  <div class="sectionhead dashboard-sectionhead"><div><h2>My accounts</h2><p>Your money across accounts</p></div><button class="linkbtn" onclick="openModal('account')">+ Add account</button></div>
+  <div class="card dashboard-list-card" id="dashAccounts"></div>
+  <div class="sectionhead dashboard-sectionhead"><div><h2>Recent activity</h2><p>Your latest transactions</p></div><button class="linkbtn" onclick="showPage('activity')">See all →</button></div>
+  <div class="card dashboard-list-card" id="recent"></div>
+  <div class="dash-footer-link" onclick="showPage('wealth')"><span class="dash-footer-icon">◈</span><span><b>Assets & liabilities</b><small>Review your overall financial position</small></span><span class="dash-footer-arrow">→</span></div>
 </section>
 <section id="accounts" class="page"><div class="sectionhead"><h2>Accounts by purpose</h2><button class="linkbtn" onclick="openModal('account')">+ Add</button></div><div id="accountList" class="card"></div></section>
 <section id="activity" class="page"><div class="sectionhead"><h2>Transactions</h2><button class="linkbtn" onclick="openModal('transaction')">+ Add</button></div><div class="card" id="transactionList"></div></section>
