@@ -183,6 +183,18 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 .bank-select-preview{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:-1px 0 11px;border:1px solid #e6eaf1;border-radius:12px;background:#fff}
 .bank-select-preview small{display:block;color:var(--muted);font-size:10px}
 .bank-select-preview b{display:block;font-size:12px;color:var(--ink)}
+/* V3.3 month and lifetime summaries */
+.period-select{border:1px solid #dfe5ef;background:#fff;color:#34425a;border-radius:10px;padding:8px 10px;font-size:11px;font-weight:750;max-width:170px}
+.summary-label-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 1px 10px}
+.summary-label-row>span{font-size:10px;letter-spacing:1.05px;font-weight:850;color:#7b879b}
+.overall-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 19px}
+.overall-summary .metric{padding:12px 11px;border-radius:15px;min-width:0}
+.overall-summary .metric span{font-size:9px;line-height:1.35;min-height:23px}
+.overall-summary .metric strong{font-size:clamp(13px,3.8vw,17px);overflow-wrap:anywhere}
+.activity-period{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 1px}
+.activity-period label{font-size:10px;letter-spacing:.8px;font-weight:850;color:#7b879b}
+@media(max-width:360px){.period-select{max-width:145px;padding:8px}.overall-summary{gap:6px}.overall-summary .metric{padding:10px 8px}}
+
 
 </style>
 </head>
@@ -204,7 +216,13 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
       <div><span>Total liabilities</span><strong id="liabilityTotal">₹0</strong></div>
     </div>
   </div>
-  <div class="dash-section-label"><span>MONTHLY SNAPSHOT</span><span>THIS MONTH</span></div>
+  <div class="summary-label-row"><span>OVERALL SUMMARY · ALL TIME</span></div>
+  <div class="overall-summary">
+    <div class="metric"><span>Total income</span><strong class="green" id="overallIncome">₹0</strong></div>
+    <div class="metric"><span>Total expenses</span><strong class="red" id="overallExpenses">₹0</strong></div>
+    <div class="metric"><span>Total invested</span><strong class="blue" id="overallInvested">₹0</strong></div>
+  </div>
+  <div class="summary-label-row"><span>MONTHLY SNAPSHOT</span><select class="period-select" id="dashboardMonth" aria-label="Choose summary month" onchange="updateSelectedMonth(this.value)"></select></div>
   <div class="grid dashboard-stats">
     <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon income-icon">↙</span><span>INCOME</span></div><strong class="green" id="income">₹0</strong><small>Money received</small></div>
     <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon expense-icon">↗</span><span>EXPENSES</span></div><strong class="red" id="expenses">₹0</strong><small>Money spent</small></div>
@@ -231,6 +249,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <section id="activity" class="page v3-list-page">
   <div class="page-intro"><div class="page-kicker">YOUR MONEY MOVEMENT</div><div class="page-title-row"><div><h2>Activity</h2><p>A clear timeline of where money goes.</p></div><button class="page-add" onclick="openModal('transaction')"><span>＋</span> Add entry</button></div></div>
   <div class="page-note"><span class="page-note-icon">↕</span><div><b>Transaction history</b><small>Income, expenses, investments and transfers — newest entries first.</small></div></div>
+  <div class="activity-period"><label for="activityMonth">SHOW PERIOD</label><select class="period-select" id="activityMonth" aria-label="Filter activity by month" onchange="updateActivityMonth(this.value)"></select></div>
   <div class="card v3-data-card" id="transactionList"></div>
 </section>
 <section id="wealth" class="page"><div class="sectionhead"><h2>Assets</h2><button class="linkbtn" onclick="openModal('asset')">+ Add</button></div><div class="card" id="assetList"></div><div class="sectionhead"><h2>Liabilities</h2><button class="linkbtn" onclick="openModal('liability')">+ Add</button></div><div class="card" id="liabilityList"></div><div class="notice">For net worth accuracy, update each asset's current value and each liability's outstanding balance periodically. Record credit-card dues as liabilities, not positive bank balances.</div></section>
@@ -294,12 +313,21 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const dateText=d=>new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
 function accountBalance(a){return db.transactions.reduce((v,t)=>{if(t.kind==='Transfer')return v-(t.accountId===a.id?+t.amount:0)+(t.toAccountId===a.id?+t.amount:0);if(t.accountId!==a.id)return v;if(t.kind==='Income')return v+ +t.amount;return v- +t.amount},+a.opening||0)}
-function totals(){let now=new Date(),m=now.getMonth(),y=now.getFullYear();let ts=db.transactions.filter(t=>{let d=new Date(t.date+'T00:00:00');return d.getMonth()===m&&d.getFullYear()===y});let sum=k=>ts.filter(t=>t.kind===k).reduce((s,t)=>s+ +t.amount,0);let cash=db.accounts.reduce((s,a)=>s+accountBalance(a),0),assets=db.assets.reduce((s,a)=>s+ +a.value,0),debt=db.liabilities.reduce((s,a)=>s+ +a.amount,0);return {income:sum('Income'),expenses:sum('Expense'),invested:sum('Investment'),cash,assets,debt,net:cash+assets-debt}}
-function render(){let t=totals();document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));setText('assetTotal',money(t.cash+t.assets));setText('liabilityTotal',money(t.debt));
+let selectedMonth=new Date().toISOString().slice(0,7),activityMonth='all';
+function monthName(key){return new Date(key+'-01T00:00:00').toLocaleDateString('en-IN',{month:'long',year:'numeric'})}
+function availableMonths(){return [...new Set([selectedMonth,...db.transactions.map(t=>String(t.date||'').slice(0,7)).filter(k=>/^\\d{4}-\\d{2}$/.test(k))])].sort((a,b)=>b.localeCompare(a))}
+function monthOptions(includeAll=false,value=selectedMonth){let months=availableMonths();return (includeAll?'<option value="all">All time</option>':'')+months.map(k=>'<option value="'+k+'">'+esc(monthName(k))+'</option>').join('')}
+function updateSelectedMonth(value){if(/^\\d{4}-\\d{2}$/.test(value)){selectedMonth=value;render()}}
+function updateActivityMonth(value){activityMonth=value;renderActivity()}
+function periodTransactions(key){return db.transactions.filter(t=>!key||key==='all'||String(t.date||'').slice(0,7)===key)}
+function sumKind(list,kind){return list.filter(t=>t.kind===kind).reduce((sum,t)=>sum+(Number(t.amount)||0),0)}
+function totals(month=selectedMonth){let ts=periodTransactions(month),all=db.transactions;let cash=db.accounts.reduce((s,a)=>s+accountBalance(a),0),assets=db.assets.reduce((s,a)=>s+ +a.value,0),debt=db.liabilities.reduce((s,a)=>s+ +a.amount,0);return {income:sumKind(ts,'Income'),expenses:sumKind(ts,'Expense'),invested:sumKind(ts,'Investment'),overallIncome:sumKind(all,'Income'),overallExpenses:sumKind(all,'Expense'),overallInvested:sumKind(all,'Investment'),cash,assets,debt,net:cash+assets-debt}}
+function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));setText('overallIncome',money(t.overallIncome));setText('overallExpenses',money(t.overallExpenses));setText('overallInvested',money(t.overallInvested));setText('assetTotal',money(t.cash+t.assets));setText('liabilityTotal',money(t.debt));
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
 setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{return `<article class="account-card"><div class="account-card-top">${bankLogoHTML(a.bank)}<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.bank||'Custom account')} · ${esc(a.type)} account</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
-let tx=[...db.transactions].sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');document.getElementById('transactionList').innerHTML=tx.map(txHTML).join('')||empty('No transactions recorded.');
+let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();
 document.getElementById('assetList').innerHTML=db.assets.map(a=>rowHTML('📈',a.name,a.category,money(a.value),`<button class="tiny" onclick="deleteItem('assets','${a.id}')">Delete</button>`)).join('')||empty('Add mutual funds, stocks, EPF, gold or property.');document.getElementById('liabilityList').innerHTML=db.liabilities.map(a=>rowHTML('💳',a.name,a.kind,money(a.amount),`<button class="tiny" onclick="deleteItem('liabilities','${a.id}')">Delete</button>`)).join('')||empty('Add home loan, other loans and credit card dues.')}
+function renderActivity(){const select=document.getElementById('activityMonth');if(select){select.innerHTML=monthOptions(true,activityMonth);select.value=activityMonth;}const tx=[...periodTransactions(activityMonth)].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));document.getElementById('transactionList').innerHTML=tx.map(txHTML).join('')||empty(activityMonth==='all'?'No transactions recorded.':'No transactions for '+monthName(activityMonth)+'.');}
 function setText(id,v){document.getElementById(id).textContent=v}
 function empty(s){return `<div class="empty">${esc(s)}</div>`}
 function rowHTML(icon,title,sub,value,action=''){return `<div class="row"><div class="bubble">${icon}</div><div class="rowmain"><b>${esc(title)}</b><small>${esc(sub)}</small></div><div class="amount">${esc(value)}</div>${action?`<div class="actions">${action}</div>`:''}</div>`}
