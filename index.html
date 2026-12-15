@@ -313,6 +313,27 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 .dashboard-sectionhead{margin-top:22px}
 @media(max-width:360px){.dashboard-lifetime{padding:12px 9px}.dashboard-lifetime .overall-summary{gap:5px}.dashboard-lifetime .overall-summary .metric{padding:9px 7px}.dashboard-lifetime-note{font-size:8px}}
 @media(min-width:700px){.dashboard-lifetime{padding:17px 18px}.dashboard-lifetime .overall-summary .metric{padding:12px}}
+
+/* V3.6 Phase 2 — monthly financial health */
+.financial-health-card{margin:0 0 20px;padding:16px 15px 13px;border:1px solid #e5eaf2;border-radius:18px;background:linear-gradient(150deg,#fff 0%,#f8faff 100%);box-shadow:0 7px 20px rgba(20,35,60,.045)}
+.financial-health-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.financial-health-head h2{font-size:16px;letter-spacing:-.25px;margin:4px 0 3px}
+.financial-health-head p{font-size:10px;line-height:1.45;color:var(--muted);margin:0}
+.health-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#edf1ff;color:#4969d8;font-size:19px}
+.health-rates{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0 14px}
+.health-rates>div{min-width:0;padding:12px 11px;border:1px solid #e9edf4;border-radius:13px;background:#fff}
+.health-rates span{display:block;font-size:9px;letter-spacing:.55px;font-weight:850;color:#8490a2}
+.health-rates strong{display:block;font-size:23px;letter-spacing:-.6px;margin:6px 0 3px;color:#263650;overflow-wrap:anywhere}
+.health-rates small{display:block;font-size:9px;line-height:1.35;color:#8993a3}
+.health-flow{padding:0 1px}
+.health-flow-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#536078}
+.health-flow-label b{font-size:12px;color:#263650}
+.health-track{height:8px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:8px 0 6px}
+.health-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6c83db,#8a9ce5);border-radius:99px;transition:width .2s ease}
+.health-flow-sub{font-size:9px;color:#8993a3}
+.health-compare{margin-top:13px;padding:10px 11px;border-radius:11px;background:#f0f4fc;color:#53648a;font-size:10px;line-height:1.45}
+@media(max-width:360px){.financial-health-card{padding:14px 11px}.health-rates{gap:6px}.health-rates>div{padding:10px 8px}.health-rates strong{font-size:20px}}
+@media(min-width:700px){.financial-health-card{padding:18px}.health-rates{max-width:520px}.health-flow{max-width:520px}}
 </style>
 </head>
 <body>
@@ -341,6 +362,19 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
     <div class="metric dash-metric"><div class="dash-metric-head"><span class="dash-metric-icon surplus-icon">＋</span><span>SURPLUS</span></div><strong id="surplus">₹0</strong><small>Income after outflow</small></div>
   </div>
   <div class="compare-line" id="monthComparison" aria-live="polite"></div>
+  <section class="financial-health-card" aria-label="Monthly financial health">
+    <div class="financial-health-head"><div><span class="dash-kicker">MONTHLY INSIGHT</span><h2>Financial health</h2><p>How much of your income is going out or staying with you.</p></div><span class="health-mark">◒</span></div>
+    <div class="health-rates">
+      <div><span>SAVINGS RATE</span><strong id="healthSavingsRate">—</strong><small>Income left after expenses</small></div>
+      <div><span>FREE SURPLUS RATE</span><strong id="healthFreeRate">—</strong><small>After expenses and investments</small></div>
+    </div>
+    <div class="health-flow">
+      <div class="health-flow-label"><span>Monthly outflow</span><b id="healthOutflowAmount">₹0</b></div>
+      <div class="health-track"><i id="healthOutflowBar"></i></div>
+      <div class="health-flow-label health-flow-sub"><span>Expenses + investments</span><span id="healthOutflowRate">—</span></div>
+    </div>
+    <div class="health-compare" id="healthComparison">Add income and expenses to see your monthly insight.</div>
+  </section>
   <div class="dashboard-lifetime">
     <div class="dashboard-lifetime-head"><div><span class="dash-kicker">YOUR BIG PICTURE</span><h2>All-time totals</h2></div><span class="dashboard-lifetime-note">Since you started tracking</span></div>
     <div class="overall-summary">
@@ -538,7 +572,14 @@ function applyActivityRange(){const from=document.getElementById("activityFrom")
 function periodTransactions(key){return db.transactions.filter(t=>!key||key==='all'||String(t.date||'').slice(0,7)===key)}
 function sumKind(list,kind){return list.filter(t=>t.kind===kind).reduce((sum,t)=>sum+(Number(t.amount)||0),0)}
 function totals(month=selectedMonth){let ts=periodTransactions(month),all=db.transactions;let cash=db.accounts.reduce((s,a)=>s+accountBalance(a),0),assets=db.assets.reduce((s,a)=>s+ +a.value,0),debt=db.liabilities.reduce((s,a)=>s+ +a.amount,0);const investmentValue=(db.investments||[]).reduce((sum,i)=>sum+(Number(i.value)||0),0);return {income:sumKind(ts,'Income'),expenses:sumKind(ts,'Expense'),invested:sumKind(ts,'Investment'),overallIncome:sumKind(all,'Income'),overallExpenses:sumKind(all,'Expense'),overallInvested:sumKind(all,'Investment'),cash,assets,investmentValue,debt,net:cash+assets+investmentValue-debt}}
-function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('overallIncome',money(t.overallIncome));setText('overallExpenses',money(t.overallExpenses));setText('overallInvested',money(t.overallInvested));setText('assetTotal',money(t.cash+t.assets+t.investmentValue));setText('liabilityTotal',money(t.debt));
+function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);
+const savingsRate=t.income>0?((t.income-t.expenses)/t.income)*100:null,freeRate=t.income>0?((t.income-t.expenses-t.invested)/t.income)*100:null,prevSavingsRate=prev.income>0?((prev.income-prev.expenses)/prev.income)*100:null;
+setText('healthSavingsRate',savingsRate===null?'—':savingsRate.toFixed(1)+'%');setText('healthFreeRate',freeRate===null?'—':freeRate.toFixed(1)+'%');
+const outflow=t.expenses+t.invested,outflowRate=t.income>0?outflow/t.income*100:null;
+setText('healthOutflowAmount',money(outflow));setText('healthOutflowRate',outflowRate===null?'—':outflowRate.toFixed(1)+'% of income');
+const outflowBar=document.getElementById('healthOutflowBar');if(outflowBar)outflowBar.style.width=(outflowRate===null?0:Math.max(0,Math.min(100,outflowRate)))+'%';
+const healthComparison=document.getElementById('healthComparison');
+if(healthComparison){if(savingsRate===null)healthComparison.textContent='No income recorded for '+monthName(selectedMonth)+'. Savings rates will appear once income is added.';else if(prevSavingsRate===null)healthComparison.textContent='Your savings rate is '+savingsRate.toFixed(1)+'%. No previous-month income is available for comparison.';else{const delta=savingsRate-prevSavingsRate;healthComparison.textContent='Savings rate '+(delta>0?'up ':delta<0?'down ':'unchanged ')+Math.abs(delta).toFixed(1)+' percentage points vs '+monthName(prevKey)+'.';}}setText('overallIncome',money(t.overallIncome));setText('overallExpenses',money(t.overallExpenses));setText('overallInvested',money(t.overallInvested));setText('assetTotal',money(t.cash+t.assets+t.investmentValue));setText('liabilityTotal',money(t.debt));
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
 setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{return `<article class="account-card"><div class="account-card-top">${bankLogoHTML(a.bank)}<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.bank||'Custom account')} · ${esc(a.type)} account</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
 let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderBudgets();renderInvestments();renderRecurring();
