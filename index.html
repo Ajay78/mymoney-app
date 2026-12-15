@@ -78,6 +78,17 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
  .fab{bottom:28px}
 }
 
+/* V3.1 Accounts overview */
+.accounts-overview{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(112px,.9fr);gap:12px;padding:16px;margin:0 0 14px;border:1px solid #e5eaf3;border-radius:19px;background:linear-gradient(125deg,#fff 0%,#f7f9ff 100%);box-shadow:0 7px 22px rgba(20,35,60,.045)}
+.accounts-total{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0}
+.accounts-total>span{font-size:9px;letter-spacing:.9px;font-weight:850;color:#8490a2}
+.accounts-total>strong{font-size:clamp(21px,6vw,28px);letter-spacing:-.7px;color:#1c2b45;margin:7px 0 3px;overflow-wrap:anywhere}
+.accounts-total>small{font-size:10px;color:#8993a3}
+.accounts-overview-stats{display:flex;flex-direction:column;justify-content:center;gap:10px;padding-left:13px;border-left:1px solid #e7ebf2}
+.accounts-overview-stats>div{display:flex;align-items:baseline;justify-content:space-between;gap:7px}
+.accounts-overview-stats strong{font-size:17px;color:#2b3d5c}
+.accounts-overview-stats span{font-size:10px;color:#7b879b}
+@media(max-width:360px){.accounts-overview{padding:13px;gap:8px}.accounts-overview-stats{padding-left:9px}.accounts-total>strong{font-size:20px}}
 /* V3 Accounts and Activity pages — visual-only layer */
 .v3-list-page{padding:4px 0 18px}
 .page-intro{margin:9px 1px 18px}
@@ -118,6 +129,42 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
  .v3-data-card{padding:10px 18px}
 }
 
+
+/* V3.1 premium Accounts redesign */
+.accounts-overview{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(112px,.9fr);gap:12px;padding:19px 17px;margin:0 0 23px;border:0;border-radius:21px;background:linear-gradient(125deg,#111c31 0%,#263b60 100%);box-shadow:0 12px 26px rgba(17,28,49,.14)}
+.accounts-overview:after{content:"";position:absolute;width:150px;height:150px;border:1px solid rgba(255,255,255,.08);border-radius:50%;right:-62px;top:-84px;box-shadow:0 0 0 20px rgba(255,255,255,.025),0 0 0 40px rgba(255,255,255,.018);pointer-events:none}
+.accounts-total,.accounts-overview-stats{position:relative;z-index:1}
+.accounts-total>span{color:#b8c6dc;font-size:9px;letter-spacing:1.05px}
+.accounts-total>strong{color:#fff;font-size:clamp(23px,6.2vw,30px);letter-spacing:-.8px;margin:8px 0 4px}
+.accounts-total>small{color:#b8c6dc;font-size:10px}
+.accounts-overview-stats{border-left:1px solid rgba(255,255,255,.18);padding-left:14px;gap:13px}
+.accounts-overview-stats>div{align-items:flex-start;flex-direction:column;gap:2px}
+.accounts-overview-stats strong{font-size:18px;color:#fff}
+.accounts-overview-stats span{font-size:10px;color:#b8c6dc}
+.accounts-list{display:flex;flex-direction:column;gap:21px}
+.account-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.account-group-head>div{display:flex;align-items:center;gap:8px;min-width:0}
+.account-group-dot{width:7px;height:7px;border-radius:50%;background:#617bd6;box-shadow:0 0 0 4px #edf0ff}
+.account-group-head h3{font-size:14px;letter-spacing:-.2px;margin:0;color:#26344b}
+.account-group-head>span{font-size:9px;letter-spacing:.7px;font-weight:800;color:#8b96a7;white-space:nowrap}
+.account-card-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.account-card{min-width:0;padding:15px 15px 12px;border:1px solid #e6eaf1;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#fbfcff 100%);box-shadow:0 6px 18px rgba(20,35,60,.045)}
+.account-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.account-icon{display:grid;place-items:center;width:37px;height:37px;border-radius:12px;background:#edf1ff;font-size:17px}
+.account-card-name{font-size:14px;font-weight:800;color:#26344b;overflow-wrap:anywhere}
+.account-card-type{font-size:10px;color:#8792a3;margin-top:3px}
+.account-card-balance-label{font-size:9px;letter-spacing:.85px;font-weight:800;color:#8994a5;margin-top:16px}
+.account-card-balance{font-size:22px;font-weight:850;letter-spacing:-.5px;color:#17263f;margin-top:3px;overflow-wrap:anywhere}
+.account-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #edf0f5;margin-top:12px;padding-top:10px;font-size:10px;color:#8993a3}
+.account-card-foot b{color:#536078;font-size:10px}
+.accounts-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:34px 20px;border:1px dashed #d9e0eb;border-radius:18px;background:#fbfcff}
+.accounts-empty-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:15px;background:#edf1ff;color:#4969d8;font-size:24px}
+.accounts-empty b{font-size:14px;color:#26344b}
+.accounts-empty>span{font-size:11px;color:#8792a3;max-width:230px;line-height:1.5}
+.accounts-empty .page-add{margin-top:5px}
+@media(min-width:600px){.account-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.accounts-overview{padding:22px}.account-card{padding:17px}}
+@media(max-width:360px){.accounts-overview{padding:15px 13px;gap:8px}.accounts-overview-stats{padding-left:10px}.accounts-total>strong{font-size:21px}.account-card{padding:13px}}
+
 </style>
 </head>
 <body>
@@ -153,8 +200,14 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 </section>
 <section id="accounts" class="page v3-list-page">
   <div class="page-intro"><div class="page-kicker">YOUR MONEY, ORGANISED</div><div class="page-title-row"><div><h2>My accounts</h2><p>Keep every account clear and purposeful.</p></div><button class="page-add" onclick="openModal('account')"><span>＋</span> Add account</button></div></div>
-  <div class="page-note"><span class="page-note-icon">▤</span><div><b>Accounts by purpose</b><small>Balances update automatically as you record income, expenses and transfers.</small></div></div>
-  <div id="accountList" class="card v3-data-card"></div>
+  <div class="accounts-overview">
+    <div class="accounts-total"><span>TOTAL ACCOUNT BALANCE</span><strong id="accountsTotalBalance">₹0</strong><small>Across all your accounts</small></div>
+    <div class="accounts-overview-stats">
+      <div><strong id="accountsCount">0</strong><span>Accounts</span></div>
+      <div><strong id="accountsPurposeCount">0</strong><span>Purposes</span></div>
+    </div>
+  </div>
+  <div class="accounts-list" id="accountList"></div>
 </section>
 <section id="activity" class="page v3-list-page">
   <div class="page-intro"><div class="page-kicker">YOUR MONEY MOVEMENT</div><div class="page-title-row"><div><h2>Activity</h2><p>A clear timeline of where money goes.</p></div><button class="page-add" onclick="openModal('transaction')"><span>＋</span> Add entry</button></div></div>
@@ -165,9 +218,9 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <section id="settings" class="page"><div class="sectionhead"><h2>Settings & backups</h2></div><div class="card">
  <div class="settingsrow"><div><b>Export backup</b><small>Download all records as a JSON file.</small></div><button class="secondary" onclick="exportData()">Export</button></div>
  <div class="settingsrow"><div><b>Restore backup</b><small>Replace current browser data from a JSON backup.</small></div><button class="secondary" onclick="document.getElementById('restoreFile').click()">Import</button><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="importData(event)"></div>
- <div class="settingsrow"><div><b>Google Drive automatic backup</b><small id="driveStatus">Not connected. Your records remain on this device.</small></div><button class="secondary" id="driveConnect" onclick="connectGoogleDrive()">Connect</button></div>
- <div class="settingsrow"><div><b>Cloud backup</b><small>Encrypted in transit; stored in your Google Drive app data area, not shared publicly.</small></div><span class="pill" id="cloudState">Local only</span></div>
- <div class="settingsrow"><div><b>Storage</b><small>Local copy plus Google Drive backup when connected.</small></div><span class="pill">Local + Drive</span></div>
+ <div class="settingsrow" id="driveBackupRow"><div><b>Google Drive automatic backup</b><small id="driveStatus">Not connected. Your records remain on this device.</small></div><button class="secondary" id="driveConnect" onclick="connectGoogleDrive()">Connect</button></div>
+ <div class="settingsrow" id="cloudBackupRow"><div><b>Cloud backup</b><small>Encrypted in transit; stored in your Google Drive app data area, not shared publicly.</small></div><span class="pill" id="cloudState">Local only</span></div>
+ <div class="settingsrow"><div><b>Storage</b><small id="storageDescription">Local copy plus Google Drive backup when connected.</small></div><span class="pill" id="storageMode">Local + Drive</span></div>
  <button class="primary" style="background:#b74750" onclick="clearData()">Delete all app data</button>
  </div><div class="notice"><b>Privacy note:</b> Your primary copy stays in this browser. When Google Drive is connected, changes are automatically backed up to a private app-data file. Google sign-in creates a device session. If browser data is cleared or the session expires, connect again to restore your records. Keep using Export as an additional offline backup.</div></section>
 <footer class="legal-links" style="max-width:900px;margin:12px auto 100px;padding:12px 18px;text-align:center;font-size:12px;color:#718096"><a href="./privacy.html" style="color:#4969d8;text-decoration:none">Privacy Policy</a><span style="padding:0 10px">·</span><a href="./terms.html" style="color:#4969d8;text-decoration:none">Terms of Service</a></footer>
@@ -181,18 +234,20 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 </nav>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="sheethead"><h2 id="modalTitle">Add transaction</h2><button class="close" onclick="closeModal()">×</button></div><div id="modalBody"></div></div></div>
 <script>
-const KEY='mymoney_v1_data';
+const TEST_MODE=new URLSearchParams(location.search).get('testing')==='1';
+// Testing uses a separate browser key and never reads or writes production records.
+const KEY=TEST_MODE?'mymoney_v3_1_test_data':'mymoney_v1_data';
 // Google OAuth is handled by the private Cloudflare Worker. Only a revocable device session is stored here.
 const BACKUP_API='https://mymoney-app.aixenon7.workers.dev';
 const SESSION_KEY='mymoney_backup_session_v1';
-let backupSession=localStorage.getItem(SESSION_KEY), driveTimer=null, driveBusy=false, driveDirty=false, pauseDriveBackup=false;
+let backupSession=TEST_MODE?null:localStorage.getItem(SESSION_KEY), driveTimer=null, driveBusy=false, driveDirty=false, pauseDriveBackup=false;
 function setDriveStatus(message,state){const el=document.getElementById('driveStatus');if(el)el.textContent=message;const pill=document.getElementById('cloudState');if(pill)pill.textContent=state||'Drive';}
-function connectGoogleDrive(){location.href=BACKUP_API+'/oauth/start';}
+function connectGoogleDrive(){if(TEST_MODE){alert('Google Drive is disabled in testing mode. Your real backup is protected.');return;}location.href=BACKUP_API+'/oauth/start';}
 async function backupApi(path,options={}){const response=await fetch(BACKUP_API+path,{...options,headers:{'Content-Type':'application/json',...(backupSession?{Authorization:'Bearer '+backupSession}:{}),...(options.headers||{})}});let data={};try{data=await response.json()}catch{}if(!response.ok)throw new Error(data.error||('Backup service error '+response.status));return data;}
 async function uploadDriveBackup(){if(!backupSession||pauseDriveBackup)return;if(driveBusy){driveDirty=true;return;}driveBusy=true;driveDirty=false;setDriveStatus('Backing up changes to Google Drive…','Syncing');try{await backupApi('/backup',{method:'PUT',body:JSON.stringify(db)});setDriveStatus('Automatically backed up at '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),'Backed up');}catch(err){console.error(err);if(/Session expired|authorization expired|revoked/i.test(err.message)){localStorage.removeItem(SESSION_KEY);backupSession=null;setDriveStatus('Google connection expired. Tap Connect to reconnect.','Reconnect');}else setDriveStatus(err.message,'Backup paused');}finally{driveBusy=false;if(driveDirty&&backupSession){driveDirty=false;scheduleDriveBackup()}}}
-function scheduleDriveBackup(){if(!backupSession||pauseDriveBackup)return;driveDirty=true;clearTimeout(driveTimer);setDriveStatus('Changes saved here. Cloud backup queued…','Pending');driveTimer=setTimeout(uploadDriveBackup,1800)}
+function scheduleDriveBackup(){if(TEST_MODE||!backupSession||pauseDriveBackup)return;driveDirty=true;clearTimeout(driveTimer);setDriveStatus('Changes saved here. Cloud backup queued…','Pending');driveTimer=setTimeout(uploadDriveBackup,1800)}
 async function initialiseDriveBackup(){const result=await backupApi('/backup');if(result.exists){const data=result.data;if(!data.accounts||!data.transactions||!data.assets||!data.liabilities)throw new Error('The cloud backup format is not recognised.');const choice=confirm('A My Money backup already exists in Google Drive.\\n\\nOK = Restore the cloud backup to this device (replaces local records).\\nCancel = Keep this device’s records and upload them to Google Drive.');if(choice){pauseDriveBackup=true;db={accounts:data.accounts,transactions:data.transactions,assets:data.assets,liabilities:data.liabilities};localStorage.setItem(KEY,JSON.stringify(db));render();pauseDriveBackup=false;setDriveStatus('Restored from Google Drive. Automatic backup is on.','Restored');}else await uploadDriveBackup();}else{if((db.accounts.length||db.transactions.length||db.assets.length||db.liabilities.length)&&!confirm('No My Money cloud backup was found. Upload the records currently on this device to Google Drive?')){setDriveStatus('Connected. Local records were not uploaded.','Connected');return;}await uploadDriveBackup();}}
-async function finishGoogleConnect(){const params=new URLSearchParams(location.search);const code=params.get('oauth_code');const authError=params.get('backup_error');if(authError){history.replaceState({},'',location.pathname);setDriveStatus('Google sign-in was not completed. Tap Connect to try again.','Not connected');alert('Google sign-in was not completed. Please tap Connect and try again.');return;}if(code){history.replaceState({},'',location.pathname);try{const result=await fetch(BACKUP_API+'/session/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const data=await result.json();if(!result.ok||!data.token)throw new Error(data.error||'Could not finish Google sign-in.');backupSession=data.token;localStorage.setItem(SESSION_KEY,backupSession);setDriveStatus('Connected. Checking your cloud backup…','Connected');await initialiseDriveBackup();}catch(err){console.error(err);setDriveStatus(err.message,'Needs attention');alert('Google Drive setup failed: '+err.message);}return;}if(backupSession){try{const status=await backupApi('/session/status');if(status.connected)setDriveStatus('Connected. Automatic backup is ready.','Connected');else{localStorage.removeItem(SESSION_KEY);backupSession=null;setDriveStatus('Not connected. Your records remain on this device.','Local only');}}catch(err){localStorage.removeItem(SESSION_KEY);backupSession=null;setDriveStatus('Not connected. Your records remain on this device.','Local only');}}}
+async function finishGoogleConnect(){if(TEST_MODE){setDriveStatus('Testing mode — cloud backup disabled','Testing only');return;}const params=new URLSearchParams(location.search);const code=params.get('oauth_code');const authError=params.get('backup_error');if(authError){history.replaceState({},'',location.pathname);setDriveStatus('Google sign-in was not completed. Tap Connect to try again.','Not connected');alert('Google sign-in was not completed. Please tap Connect and try again.');return;}if(code){history.replaceState({},'',location.pathname);try{const result=await fetch(BACKUP_API+'/session/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code})});const data=await result.json();if(!result.ok||!data.token)throw new Error(data.error||'Could not finish Google sign-in.');backupSession=data.token;localStorage.setItem(SESSION_KEY,backupSession);setDriveStatus('Connected. Checking your cloud backup…','Connected');await initialiseDriveBackup();}catch(err){console.error(err);setDriveStatus(err.message,'Needs attention');alert('Google Drive setup failed: '+err.message);}return;}if(backupSession){try{const status=await backupApi('/session/status');if(status.connected)setDriveStatus('Connected. Automatic backup is ready.','Connected');else{localStorage.removeItem(SESSION_KEY);backupSession=null;setDriveStatus('Not connected. Your records remain on this device.','Local only');}}catch(err){localStorage.removeItem(SESSION_KEY);backupSession=null;setDriveStatus('Not connected. Your records remain on this device.','Local only');}}}
 
 const purposes=['Emergency fund','Insurance fund','Home-loan prepayment','Daily spending','Investments','General savings','Other'];
 const categories=['Salary','Food','Groceries','Shopping','Bills','Transport','Home','Insurance','EMI','Mutual Funds','Stocks','Other'];
@@ -208,7 +263,7 @@ function accountBalance(a){return db.transactions.reduce((v,t)=>{if(t.kind==='Tr
 function totals(){let now=new Date(),m=now.getMonth(),y=now.getFullYear();let ts=db.transactions.filter(t=>{let d=new Date(t.date+'T00:00:00');return d.getMonth()===m&&d.getFullYear()===y});let sum=k=>ts.filter(t=>t.kind===k).reduce((s,t)=>s+ +t.amount,0);let cash=db.accounts.reduce((s,a)=>s+accountBalance(a),0),assets=db.assets.reduce((s,a)=>s+ +a.value,0),debt=db.liabilities.reduce((s,a)=>s+ +a.amount,0);return {income:sum('Income'),expenses:sum('Expense'),invested:sum('Investment'),cash,assets,debt,net:cash+assets-debt}}
 function render(){let t=totals();document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));setText('assetTotal',money(t.cash+t.assets));setText('liabilityTotal',money(t.debt));
 let accountRows=db.accounts.map(a=>rowHTML('🏦',a.name,a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
-let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<div class="purposehead">${esc(p)}</div>${list.map(a=>rowHTML('🏦',a.name,a.type,money(accountBalance(a)),`<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button>`)).join('')}`:''}).join('');document.getElementById('accountList').innerHTML=grouped||empty('No accounts added yet.');
+setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{let icon=a.type==='Cash'?'💵':a.type==='Investment'?'📈':'🏦';return `<article class="account-card"><div class="account-card-top"><span class="account-icon">${icon}</span><button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.type)} account</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
 let tx=[...db.transactions].sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');document.getElementById('transactionList').innerHTML=tx.map(txHTML).join('')||empty('No transactions recorded.');
 document.getElementById('assetList').innerHTML=db.assets.map(a=>rowHTML('📈',a.name,a.category,money(a.value),`<button class="tiny" onclick="deleteItem('assets','${a.id}')">Delete</button>`)).join('')||empty('Add mutual funds, stocks, EPF, gold or property.');document.getElementById('liabilityList').innerHTML=db.liabilities.map(a=>rowHTML('💳',a.name,a.kind,money(a.amount),`<button class="tiny" onclick="deleteItem('liabilities','${a.id}')">Delete</button>`)).join('')||empty('Add home loan, other loans and credit card dues.')}
 function setText(id,v){document.getElementById(id).textContent=v}
@@ -240,7 +295,8 @@ function deleteItem(collection,id){if(!confirm('Delete this record?'))return;if(
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-money-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.accounts||!d.transactions||!d.assets||!d.liabilities)throw Error();if(!confirm('This replaces all current My Money records. Continue?'))return;db=d;save();alert('Backup restored.')}catch(err){alert('That backup file is invalid.')}e.target.value=''};r.readAsText(f)}
 function clearData(){if(confirm('Permanently delete all My Money records from this browser? Export a backup first if needed.')){db=blank();save()}}
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(!TEST_MODE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(TEST_MODE){document.getElementById('driveBackupRow')?.remove();document.getElementById('cloudBackupRow')?.remove();const desc=document.getElementById('storageDescription');if(desc)desc.textContent='Isolated test data stored only in this browser. Google Drive and production database are disabled.';const mode=document.getElementById('storageMode');if(mode)mode.textContent='Test only';document.title='My Money V3.1 — Testing';}
 render();
 finishGoogleConnect();
 </script>
