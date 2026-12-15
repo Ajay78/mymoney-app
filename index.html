@@ -198,7 +198,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 
 
 /* V3.3 calendar and daily transaction drill-down */
-.calendar-month-picker{min-width:0;width:155px;max-width:55%;border:1px solid #dfe5ef;background:#fff;color:#34425a;border-radius:10px;padding:8px 9px;font-size:12px;font-weight:800}.calendar-today-btn{border:1px solid #dfe5ef;background:#fff;color:#4969d8;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:850;white-space:nowrap}.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+.calendar-month-picker{min-width:0;width:175px;max-width:65%;border:1px solid #dfe5ef;background:#fff;color:#34425a;border-radius:10px;padding:9px 10px;font-size:12px;font-weight:800}.calendar-today-btn{border:1px solid #dfe5ef;background:#fff;color:#4969d8;border-radius:9px;padding:9px 12px;font-size:10px;font-weight:850;white-space:nowrap}.calendar-toolbar{display:flex;flex-direction:column;gap:10px;margin:14px 0}.calendar-toolbar-top,.calendar-toolbar-controls{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0}.calendar-toolbar-controls{justify-content:flex-start}.calendar-month-label{font-size:16px;font-weight:850;color:#26344b}
 .calendar-month-label{font-size:16px;font-weight:850;color:#26344b}
 .calendar-nav{display:flex;gap:7px}
 .calendar-nav button{border:1px solid var(--line);background:#fff;border-radius:10px;width:35px;height:35px;color:#405cc2;font-size:18px}
@@ -311,7 +311,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <section id="calendar" class="page v3-list-page">
   <div class="page-intro"><div class="page-kicker">YOUR DAILY MONEY TIMELINE</div><div class="page-title-row"><div><h2>Calendar</h2><p>Tap a date to see every transaction from that day.</p></div></div></div>
   <div class="card">
-    <div class="calendar-toolbar"><input class="calendar-month-picker" id="calendarMonthPicker" type="month" aria-label="Jump to month and year" onchange="chooseCalendarMonth(this.value)"><div class="calendar-nav"><button class="calendar-today-btn" onclick="goToCalendarToday()">Today</button><button onclick="shiftCalendarMonth(-1)" aria-label="Previous month">‹</button><button onclick="shiftCalendarMonth(1)" aria-label="Next month">›</button></div></div>
+    <div class="calendar-toolbar"><div class="calendar-toolbar-top"><div class="calendar-month-label" id="calendarMonthLabel"></div><div class="calendar-nav"><button onclick="shiftCalendarMonth(-1)" aria-label="Previous month">‹</button><button onclick="shiftCalendarMonth(1)" aria-label="Next month">›</button></div></div><div class="calendar-toolbar-controls"><input class="calendar-month-picker" id="calendarMonthPicker" type="month" aria-label="Jump to month and year" onchange="chooseCalendarMonth(this.value)"><button class="calendar-today-btn" onclick="goToCalendarToday()">Today</button></div></div>
     <div class="calendar-grid" id="calendarGrid"></div>
   </div>
   <div class="calendar-selected-head"><div><h3 id="calendarSelectedLabel">Selected day</h3><small id="calendarTransactionCount">0 transactions</small></div><button class="linkbtn" onclick="openTransactionForSelectedDate()">＋ Add entry</button></div>
