@@ -253,7 +253,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 <script>
 const TEST_MODE=new URLSearchParams(location.search).get('testing')==='1';
 // Testing uses a separate browser key and never reads or writes production records.
-const KEY=TEST_MODE?'mymoney_v3_1_test_data':'mymoney_v1_data';
+const KEY=TEST_MODE?'mymoney_v3_2_test_data':'mymoney_v1_data';
 // Google OAuth is handled by the private Cloudflare Worker. Only a revocable device session is stored here.
 const BACKUP_API='https://mymoney-app.aixenon7.workers.dev';
 const SESSION_KEY='mymoney_backup_session_v1';
@@ -328,7 +328,7 @@ function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'appli
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.accounts||!d.transactions||!d.assets||!d.liabilities)throw Error();if(!confirm('This replaces all current My Money records. Continue?'))return;db=d;save();alert('Backup restored.')}catch(err){alert('That backup file is invalid.')}e.target.value=''};r.readAsText(f)}
 function clearData(){if(confirm('Permanently delete all My Money records from this browser? Export a backup first if needed.')){db=blank();save()}}
 if(!TEST_MODE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-if(TEST_MODE){document.getElementById('driveBackupRow')?.remove();document.getElementById('cloudBackupRow')?.remove();const desc=document.getElementById('storageDescription');if(desc)desc.textContent='Isolated test data stored only in this browser. Google Drive and production database are disabled.';const mode=document.getElementById('storageMode');if(mode)mode.textContent='Test only';document.title='My Money V3.1 — Testing';}
+if(TEST_MODE){document.getElementById('driveBackupRow')?.remove();document.getElementById('cloudBackupRow')?.remove();const desc=document.getElementById('storageDescription');if(desc)desc.textContent='Isolated test data stored only in this browser. Google Drive and production database are disabled.';const mode=document.getElementById('storageMode');if(mode)mode.textContent='Test only';document.title='My Money V3.2 — Testing';}
 render();
 finishGoogleConnect();
 </script>
