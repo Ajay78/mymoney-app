@@ -4,6 +4,13 @@
   "main": "src/index.js",
   "compatibility_date": "2026-12-15",
   "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mymoney-db",
+      "database_id": "cb2338d7-94ed-4934-8e63-f23972adc1a3"
+    }
+  ],
   "observability": {
     "enabled": true
   }
