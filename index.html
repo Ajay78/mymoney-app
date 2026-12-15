@@ -556,30 +556,85 @@ function pdfAscii(value){return String(value??'').replace(/₹/g,'INR ').replace
 function pdfEscape(value){return pdfAscii(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
 function buildReportPDF(){
  const list=reportPeriodTransactions().slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
- const label=reportMode==='fy'?'FY '+selectedFY:monthName(selectedMonth);
+ const label=reportMode==='fy'?'Financial Year '+selectedFY:monthName(selectedMonth);
  const income=sumKind(list,'Income'),expenses=sumKind(list,'Expense'),invested=sumKind(list,'Investment'),surplus=income-expenses-invested;
- const moneyPDF=n=> 'INR '+(Number(n)||0).toLocaleString('en-IN',{maximumFractionDigits:2});
- const lines=['MY MONEY - FINANCIAL REPORT',label,'','SUMMARY','Income: '+moneyPDF(income),'Expenses: '+moneyPDF(expenses),'Investments: '+moneyPDF(invested),'Free surplus: '+moneyPDF(surplus),'','TRANSACTIONS'];
- if(!list.length)lines.push('No transactions recorded for this period.');
- list.forEach(t=>{
-  const a=db.accounts.find(x=>x.id===t.accountId),to=db.accounts.find(x=>x.id===t.toAccountId);
-  const parts=[t.date||'',t.kind||'',t.title||'',t.category||'',a?.name||''];
-  if(to?.name)parts.push('To: '+to.name);
-  parts.push(moneyPDF(t.amount));
-  const line=pdfAscii(parts.join(' | '));
-  for(let i=0;i<line.length;i+=88)lines.push(line.slice(i,i+88));
-  if(t.notes){const note='Notes: '+pdfAscii(t.notes);for(let i=0;i<note.length;i+=88)lines.push(note.slice(i,i+88))}
+ const fmt=n=>'INR '+(Number(n)||0).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2});
+ const W=595,H=842,margin=42,commands=[],pages=[];
+ let page;
+ const esc=pdfEscape;
+ function addText(x,top,text,size=9,font='F1',color='0.16 0.19 0.24'){
+  const safe=esc(text);page.push('BT /'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x+' '+(H-top-size)+' Tm ('+safe+') Tj ET');
+ }
+ function addLine(x1,y1,x2,y2,color='0.86 0.88 0.91',width=0.7){
+  page.push(color+' RG '+width+' w '+x1+' '+(H-y1)+' m '+x2+' '+(H-y2)+' l S');
+ }
+ function addRect(x,top,w,h,fill,stroke=null){
+  page.push(fill+' rg '+(stroke?stroke+' RG 0.7 w ':'')+x+' '+(H-top-h)+' '+w+' '+h+' re '+(stroke?'B':'f'));
+ }
+ function wrap(value,max){
+  const words=pdfAscii(value||'').split(/\s+/).filter(Boolean),out=[];let line='';
+  words.forEach(word=>{if(!line)line=word;else if((line+' '+word).length<=max)line+=' '+word;else{out.push(line);line=word}});
+  if(line)out.push(line);return out.length?out:['—'];
+ }
+ function newPage(){
+  page=[];pages.push(page);
+  addText(margin,34,'MY MONEY',9,'F2','0.25 0.35 0.50');
+  addText(margin,54,'Financial Report',21,'F2','0.10 0.14 0.20');
+  addText(margin,83,label,10,'F1','0.39 0.43 0.49');
+  addLine(margin,105,W-margin,105);
+  addText(margin,119,'PERIOD SUMMARY',8,'F2','0.39 0.43 0.49');
+  const cards=[
+   ['INCOME',fmt(income),'0.91 0.97 0.93','0.10 0.42 0.25'],
+   ['EXPENSES',fmt(expenses),'0.99 0.94 0.93','0.68 0.22 0.18'],
+   ['INVESTMENTS',fmt(invested),'0.93 0.96 0.99','0.16 0.36 0.61'],
+   ['FREE SURPLUS',fmt(surplus),'0.95 0.95 0.97','0.18 0.22 0.29']
+  ];
+  const gap=9,cw=(W-margin*2-gap*3)/4;
+  cards.forEach((c,i)=>{const x=margin+i*(cw+gap);addRect(x,137,cw,61,c[2]);addText(x+9,149,c[0],7,'F2',c[3]);addText(x+9,169,c[1],10,'F2','0.12 0.15 0.20')});
+  addText(margin,218,'TRANSACTION DETAILS',8,'F2','0.39 0.43 0.49');
+  drawTableHeader(241);
+ }
+ function drawTableHeader(top){
+  addRect(margin,top,W-margin*2,25,'0.94 0.95 0.97');
+  addText(47,top+8,'DATE',7,'F2','0.35 0.39 0.45');
+  addText(99,top+8,'TYPE',7,'F2','0.35 0.39 0.45');
+  addText(153,top+8,'DESCRIPTION',7,'F2','0.35 0.39 0.45');
+  addText(295,top+8,'CATEGORY',7,'F2','0.35 0.39 0.45');
+  addText(380,top+8,'ACCOUNT',7,'F2','0.35 0.39 0.45');
+  addText(490,top+8,'AMOUNT',7,'F2','0.35 0.39 0.45');
+ }
+ newPage();
+ let y=266;
+ if(!list.length){addText(margin+8,y+12,'No transactions recorded for this period.',9,'F1','0.43 0.47 0.53');y+=35}
+ list.forEach((t,index)=>{
+  const account=db.accounts.find(a=>a.id===t.accountId),desc=wrap(t.title||'Untitled transaction',25),cat=wrap(t.category||'Uncategorised',14),acc=wrap(account?.name||'—',18);
+  const rows=Math.max(1,desc.length,cat.length,acc.length),rh=Math.max(31,rows*11+13);
+  if(y+rh>790){page.push('');addLine(margin,y,W-margin,y);newPage();y=266}
+  if(index%2===1)addRect(margin,y,W-margin*2,rh,'0.985 0.988 0.992');
+  addText(47,y+9,String(t.date||'—').slice(0,10),7.5,'F1','0.30 0.34 0.40');
+  const kind=pdfAscii(t.kind||'—').toUpperCase();
+  addText(99,y+9,kind.slice(0,10),7.2,'F2',kind==='INCOME'?'0.10 0.42 0.25':kind==='EXPENSE'?'0.68 0.22 0.18':'0.16 0.36 0.61');
+  desc.forEach((v,i)=>addText(153,y+8+i*11,v.slice(0,42),8,i===0?'F2':'F1','0.15 0.18 0.23'));
+  cat.forEach((v,i)=>addText(295,y+8+i*11,v.slice(0,16),7.5,'F1','0.35 0.39 0.45'));
+  acc.forEach((v,i)=>addText(380,y+8+i*11,v.slice(0,19),7.5,'F1','0.35 0.39 0.45'));
+  const amount=fmt(t.amount),approx=amount.length*4.1;
+  addText(Math.max(490,548-approx),y+9,amount,7.8,'F2','0.15 0.18 0.23');
+  addLine(margin,y+rh,W-margin,y+rh,'0.89 0.90 0.92',0.45);
+  y+=rh;
  });
- const chunks=[];for(let i=0;i<lines.length;i+=48)chunks.push(lines.slice(i,i+48));
- const objects=[];const add=o=>(objects.push(o),objects.length);
- const catalogId=add('');const pagesId=add('');const fontId=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');const pageIds=[];
- chunks.forEach((chunk,index)=>{
-  let stream='BT\n/F1 10 Tf\n50 790 Td\n';
-  chunk.forEach((line,j)=>{if(j)stream+='0 -15 Td\n';stream+='('+pdfEscape(line)+') Tj\n'});
-  stream+='ET\n';
-  const contentId=add('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
-  const pageId=add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 612 842] /Resources << /Font << /F1 '+fontId+' 0 R >> >> /Contents '+contentId+' 0 R >>');
-  pageIds.push(pageId);
+ const totalY=Math.min(y+18,790);
+ if(y+45<=800){
+  addRect(margin,totalY,W-margin*2,35,'0.94 0.95 0.97');
+  addText(margin+10,totalY+12,'TOTAL TRANSACTIONS: '+list.length,8,'F2','0.25 0.29 0.35');
+  addText(380,totalY+12,'FREE SURPLUS',7,'F2','0.39 0.43 0.49');
+  const val=fmt(surplus);addText(Math.max(490,548-val.length*4.1),totalY+11,val,8,'F2','0.12 0.15 0.20');
+ }
+ pages.forEach((pg,i)=>{page=pg;addText(490,815,'Page '+(i+1)+' of '+pages.length,7,'F1','0.48 0.51 0.56')});
+ const objects=[],add=o=>(objects.push(o),objects.length);
+ const catalogId=add(''),pagesId=add(''),fontId=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'),boldId=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>'),pageIds=[];
+ pages.forEach(pg=>{
+  const stream=pg.join('\n')+'\n',contentId=add('<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream');
+  pageIds.push(add('<< /Type /Page /Parent '+pagesId+' 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 '+fontId+' 0 R /F2 '+boldId+' 0 R >> >> /Contents '+contentId+' 0 R >>'));
  });
  objects[catalogId-1]='<< /Type /Catalog /Pages '+pagesId+' 0 R >>';
  objects[pagesId-1]='<< /Type /Pages /Kids ['+pageIds.map(id=>id+' 0 R').join(' ')+'] /Count '+pageIds.length+' >>';
