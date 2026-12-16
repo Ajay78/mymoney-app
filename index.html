@@ -1347,9 +1347,9 @@ function renderPersonalLending(){
 }
 function exportLendingPDF(){
  const loans=db.lendingLoans||[];if(!loans.length){alert('There are no lending records to export.');return}
- const groups=new Map();loans.forEach(l=>{const key=String(l.borrower||'').trim().toLowerCase()+'|'+String(l.borrowerPhone||'').replace(/\\D/g,'');if(!groups.has(key))groups.set(key,{borrower:l.borrower||'Unknown borrower',phone:l.borrowerPhone||'',loans:[]});groups.get(key).loans.push(l)});
- const clean=v=>String(v??'').replace(/₹/g,'Rs ').replace(/[–—]/g,'-').replace(/[•·]/g,'-').replace(/[→]/g,'to').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\x20-\\x7E]/g,'?');
- const escPdf=v=>clean(v).replace(/\\\\/g,'\\\\\\\\').replace(/\\(/g,'\\\\(').replace(/\\)/g,'\\\\)');
+ const groups=new Map();loans.forEach(l=>{const key=String(l.borrower||'').trim().toLowerCase()+'|'+String(l.borrowerPhone||'').replace(/\D/g,'');if(!groups.has(key))groups.set(key,{borrower:l.borrower||'Unknown borrower',phone:l.borrowerPhone||'',loans:[]});groups.get(key).loans.push(l)});
+ const clean=v=>String(v??'').replace(/₹/g,'Rs ').replace(/[–—]/g,'-').replace(/[•·]/g,'-').replace(/[→]/g,'to').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,'?');
+ const escPdf=v=>clean(v).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
  const pages=[],W=595,H=842,margin=42;let ops=[],y=0,pageNo=0;
  const txt=(v,x,yy,size=9,bold=false)=>ops.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf 0.13 0.18 0.27 rg 1 0 0 1 '+x+' '+(H-yy-size)+' Tm ('+escPdf(v)+') Tj ET');
  const rule=yy=>ops.push('0.84 0.87 0.91 RG 0.6 w '+margin+' '+(H-yy)+' m '+(W-margin)+' '+(H-yy)+' l S');
