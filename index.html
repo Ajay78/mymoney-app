@@ -741,8 +741,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="trend-panel"><div class="sectionhead" style="margin:0 0 8px"><div><h2 style="font-size:16px;margin:0">Cash flow</h2><p style="margin:4px 0 0">Income vs expenses</p></div><select class="period-select" id="dashboardTrendPeriod" aria-label="Chart period" onchange="setDashboardTrendPeriod(this.value)"><option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></div><div class="trend-chart" id="dashboardTrendChart" aria-label="Monthly income and expense chart"></div><div class="trend-legend"><span><i style="background:#76b99b"></i>Income</span><span><i style="background:#df8c7e"></i>Expenses</span><span>Tap a month to view it</span></div></div>
   </div></section>
 
-  </div></section>
-
   <section class="dashboard-upcoming" aria-label="Upcoming payments">
     <div class="dashboard-upcoming-head"><div><h2>Upcoming payments</h2><p>Next bills and recurring expenses</p></div><div class="dashboard-section-actions"><button class="linkbtn" type="button" onclick="openMorePage('recurring')">View all →</button><button class="dashboard-collapse-btn" data-collapse-toggle="upcomingPayments" type="button" aria-label="Minimise Upcoming payments" aria-expanded="true" onclick="toggleDashboardCollapse('upcomingPayments')">⌃</button></div></div>
     <div class="dashboard-collapsible" id="dashboardCollapseUpcomingPayments"><div class="dashboard-upcoming-list" id="dashboardUpcomingPayments" aria-live="polite"></div></div>
