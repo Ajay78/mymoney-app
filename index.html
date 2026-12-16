@@ -662,11 +662,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .data-health-footnote{font-size:10px;line-height:1.55;color:var(--muted);margin:15px 2px}
 
 .data-health-copy{flex:1;min-width:0}.data-health-view{align-self:center;flex:0 0 auto;white-space:nowrap}
+.top-actions{display:flex;align-items:center;gap:8px}.refreshbtn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--text);font-size:22px;line-height:1;box-shadow:var(--shadow);cursor:pointer}.refreshbtn:active{transform:scale(.96)}.refreshbtn:disabled{opacity:.55;cursor:wait}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="top"><div><div class="eyebrow">YOUR PERSONAL FINANCE</div><h1>My Money</h1><div class="date" id="today"></div></div><button class="iconbtn" onclick="showPage(document.getElementById('settings').classList.contains('active')?'dashboard':'settings')" aria-label="Toggle settings">⚙</button></header>
+<header class="top"><div><div class="eyebrow">YOUR PERSONAL FINANCE</div><h1>My Money</h1><div class="date" id="today"></div></div><div class="top-actions"><button class="refreshbtn" id="appRefreshButton" type="button" onclick="refreshApp()" aria-label="Refresh app" title="Refresh app">↻</button><button class="iconbtn" onclick="showPage(document.getElementById('settings').classList.contains('active')?'dashboard':'settings')" aria-label="Toggle settings">⚙</button></div></header>
 <section id="dashboard" class="page active dashboard-page">
   <div class="dashboard-intro">
     <div><div class="dash-kicker">YOUR FINANCIAL OVERVIEW</div><h2>At a glance</h2><p>Here’s how your money is looking.</p></div>
@@ -1094,6 +1095,15 @@ function renderDashboardInsights(){
  const legend=document.getElementById('dashboardWealthLegend');if(legend)legend.innerHTML=items.map(x=>'<button type="button" onclick="openMorePage(&quot;wealth&quot;)"><i style="background:'+x.color+'"></i><span>'+esc(x.name)+'</span><b style="margin-left:auto;color:#293d58">'+money(x.value)+'</b></button>').join('');
 }
 function selectDashboardChartMonth(key){selectedMonth=key;render()}
+
+
+function refreshApp(){
+ const button=document.getElementById('appRefreshButton');
+ if(button){if(button.disabled)return;button.disabled=true;button.textContent='…';button.setAttribute('aria-label','Refreshing app');button.title='Refreshing app';}
+ // The existing pagehide handler flushes any queued Drive backup with keepalive
+ // before the shortcut reloads. Financial records are already persisted locally.
+ window.location.reload();
+}
 
 function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('assetTotal',money(t.cash+t.assets+t.investmentValue+(t.lendingReceivable||0)));setText('liabilityTotal',money(t.debt));renderDashboardInsights();renderDashboardWidgets();
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
