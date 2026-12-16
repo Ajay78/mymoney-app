@@ -616,7 +616,7 @@ body:before{
   <div class="trend-panel"><div class="sectionhead" style="margin:0 0 8px"><div><h2 style="font-size:16px;margin:0">Cash flow</h2><p style="margin:4px 0 0">Income vs expenses</p></div><select class="period-select" id="dashboardTrendPeriod" aria-label="Chart period" onchange="setDashboardTrendPeriod(this.value)"><option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></div><div class="trend-chart" id="dashboardTrendChart" aria-label="Monthly income and expense chart"></div><div class="trend-legend"><span><i style="background:#76b99b"></i>Income</span><span><i style="background:#df8c7e"></i>Expenses</span><span>Tap a month to view it</span></div></div>
 
   <section class="dashboard-widgets" aria-label="Personal finance widgets">
-    <div class="dashboard-widgets-head"><div><h2>Your plan</h2><p>Key things to keep an eye on.</p></div><button class="linkbtn" type="button" onclick="openDashboardCustomize()">Customise</button></div>
+    <div class="dashboard-widgets-head"><div><h2>Your plan</h2><p>Key things to keep an eye on.</p></div><button class="linkbtn" id="dashboardCustomizeButton" type="button">Customise</button></div>
     <div class="dashboard-widget-grid" id="dashboardWidgets" aria-live="polite"></div>
   </section>
   <div class="dashboard-shortcuts"><button class="dashboard-shortcut" onclick="openModal('transaction')"><span>＋</span><b>Add transaction</b><small>Record money movement</small></button><button class="dashboard-shortcut" onclick="showPage('budgets')"><span>◷</span><b>Budgets</b><small>Track spending limits</small></button><button class="dashboard-shortcut" onclick="showPage('goals')"><span>◎</span><b>Savings goals</b><small>Track your targets</small></button></div>
@@ -1333,6 +1333,10 @@ render();
 try{setDriveLastBackup(localStorage.getItem(DRIVE_BACKUP_TIME_KEY))}catch(error){setDriveLastBackup(null)}
 finishGoogleConnect();
 
+
+// Bind the dashboard customiser directly after the page markup is available.
+const dashboardCustomizeButton=document.getElementById('dashboardCustomizeButton');
+if(dashboardCustomizeButton){dashboardCustomizeButton.addEventListener('click',function(event){event.preventDefault();openDashboardCustomize();});}
 </script>
 </body>
 </html>
