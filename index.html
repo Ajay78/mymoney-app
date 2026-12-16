@@ -1283,7 +1283,7 @@ function dashboardWidgetCard(id){
  if(id==='upcoming'){
   const one=(db.paymentCommitments||[]).filter(x=>x.status!=='paid'&&x.dueDate).map(x=>({name:x.name,date:x.dueDate,amount:Number(x.amount)||0,type:'Payment'}));
   const recurring=(db.recurringTemplates||[]).filter(x=>x.active!==false&&x.nextDue).map(x=>({name:x.name,date:x.nextDue,amount:Number(x.amount)||0,type:x.kind==='Investment'?'SIP reminder':'Recurring'}));
-  const items=one.concat(recurring).filter(x=>x.date>=today||x.date<today).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,2);
+  const items=one.concat(recurring).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,2);
   return {label:'UPCOMING PAYMENTS',value:items.length?money(items[0].amount):'All clear',note:items.length?items[0].name+' · '+(items[0].date<today?'Overdue':items[0].date===today?'Due today':dateText(items[0].date)):'No pending reminders',lines:items.slice(1).map(x=>moneyLine(x.name,(x.date<today?'Overdue · ': '')+dateText(x.date))),target:'recurring'};
  }
  if(id==='goals'){
@@ -1299,7 +1299,7 @@ function dashboardWidgetCard(id){
   const loans=db.liabilities||[],balance=loans.reduce((a,x)=>a+(Number(x.amount)||0),0),emi=loans.reduce((a,x)=>a+(Number(x.emi)||0),0);
   return {label:'LOAN SNAPSHOT',value:loans.length?money(balance):'No liabilities',note:loans.length?money(emi)+' combined monthly EMI · '+loans.length+' record'+(loans.length===1?'':'s'):'Add a liability to track repayment progress',target:'wealth'};
  }
- const holdings=db.investments||[],value=holdings.reduce((a,x)=>a+(Number(x.value)||0),0),invested=holdings.reduce((a,x)=>a+(Number(x.invested)||Number(x.amount)||0),0);
+ const holdings=db.investments||[],value=holdings.reduce((a,x)=>a+(Number(x.value)||0),0),invested=holdings.reduce((a,x)=>a+(Number(x.invested)||0),0);
  return {label:'INVESTMENTS',value:holdings.length?money(value):'No holdings',note:holdings.length?holdings.length+' holding'+(holdings.length===1?'':'s')+' · '+money(invested)+' invested':'Add holdings to see your portfolio snapshot',target:'investments'};
 }
 function renderDashboardWidgets(){
