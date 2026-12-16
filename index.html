@@ -1287,6 +1287,10 @@ function updateTransactionCategories(preserveLegacy=false){
  if(preserveLegacy&&current&&!options.includes(current))select.insertAdjacentHTML('beforeend','<option value="'+esc(current)+'">'+esc(current)+' (existing)</option>');
  select.value=(preserveLegacy&&current)?current:options[0];
 }
+function recurringCategoryOptions(existing){
+ const kind=existing?.kind||'Expense',options=transactionCategories[kind]||categories,selected=existing?.category||'';
+ return options.map(c=>'<option '+(selected===c?'selected':'')+'>'+esc(c)+'</option>').join('')+(selected&&!options.includes(selected)?'<option selected>'+esc(selected)+' (existing)</option>':'');
+}
 function updateRecurringCategories(preserveLegacy=false){
  const select=document.getElementById('rtCategory'),kind=document.getElementById('rtKind')?.value;
  if(!select)return;
@@ -1761,7 +1765,7 @@ if(type==='goal'||type==='goalProgress'){const existing=(db.goals||[]).find(g=>g
 <div class="field"><label>TYPE</label><select id="rtKind" onchange="updateRecurringCategories()">${['Expense','Income','Investment'].map(k=>'<option '+(existing?.kind===k?'selected':'')+'>'+k+'</option>').join('')}</select></div>
 <div class="field"><label>AMOUNT (₹)</label><input id="rtAmount" type="number" min="0.01" step="0.01" required value="${val('amount')}" placeholder="0"></div>
 <div class="field full"><label>DESCRIPTION</label><input id="rtTitle" required value="${val('title')}" placeholder="e.g. Monthly home loan EMI"></div>
-<div class="field"><label>CATEGORY</label><select id="rtCategory">${categories.map(c=>'<option '+(existing?.category===c?'selected':'')+'>'+esc(c)+'</option>').join('')}</select></div>
+<div class="field"><label>CATEGORY</label><select id="rtCategory">${recurringCategoryOptions(existing)}</select></div>
 <div class="field"><label>ACCOUNT</label><select id="rtAccount" required>${accountOptions||'<option value="">Add an account first</option>'}</select></div>
 <div class="field"><label>FREQUENCY</label><select id="rtFrequency">${['weekly','monthly','quarterly','yearly'].map(v=>'<option value="'+v+'" '+((existing?.frequency||'monthly')===v?'selected':'')+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>').join('')}</select></div>
 <div class="field"><label>NEXT DUE DATE</label><input id="rtDue" type="date" value="${val('nextDue',localToday())}" required></div>
