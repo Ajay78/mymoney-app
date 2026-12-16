@@ -1342,35 +1342,121 @@ function exportLendingPDF(name=''){
  if(!loans.length){alert(key?'No lending records found for this borrower.':'There are no lending records to export.');return}
  try{
   const clean=v=>String(v??'').replace(/₹/g,'Rs ').replace(/[^\x20-\x7E]/g,'?');
-  const escPdf=v=>clean(v).split('\\').join('\\\\').split('(').join('\\(').split(')').join('\\)');
-  const cash=v=>'Rs '+(Number(v)||0).toFixed(2);
-  const wrap=(v,n)=>{const out=[];let line='';String(v).split(/\s+/).forEach(w=>{const next=line?line+' '+w:w;if(next.length>n&&line){out.push(line);line=w}else line=next});if(line)out.push(line);return out.length?out:['']};
+  const escPdf=v=>clean(v).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const cash=v=>'Rs '+(Number(v)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
   const groups=[...new Map(loans.map(l=>[String(l.borrower||'').trim().toLowerCase(),String(l.borrower||'Unknown borrower')])).entries()];
-  const lent=loans.reduce((a,l)=>a+(Number(l.principal)||0),0),received=loans.reduce((a,l)=>a+(Number(l.principal)||0)-lendingOutstanding(l),0),outstanding=loans.reduce((a,l)=>a+lendingOutstanding(l),0),interest=loans.reduce((a,l)=>a+(l.repayments||[]).reduce((n,r)=>n+(Number(r.interest)||0),0),0);
-  const lines=[key?'BORROWER LENDING STATEMENT':'ALL BORROWERS - LENDING STATEMENT','Generated '+new Date().toLocaleDateString('en-IN'),'Separate loan records: '+loans.length+' | Borrowers: '+groups.length,'','TOTAL LENT '+cash(lent)+' | PRINCIPAL RECEIVED '+cash(received),'OUTSTANDING PRINCIPAL '+cash(outstanding)+' | INTEREST EARNED '+cash(interest),''];
-  groups.forEach(([k,borrower])=>{
-   const set=loans.filter(l=>String(l.borrower||'').trim().toLowerCase()===k);
-   lines.push('====================================================','BORROWER: '+borrower);
-   lines.push('Loan records: '+set.length+' | Outstanding: '+cash(set.reduce((n,l)=>n+lendingOutstanding(l),0)));
-   set.forEach((l,i)=>{
-    lines.push('','LOAN '+(i+1)+' | Principal '+cash(l.principal)+' | Lent '+(l.date||'')+' | Due '+(l.dueDate||'Not set'));
-    lines.push('Status: '+(lendingOutstanding(l)<=0?'Fully repaid':lendingOutstanding(l)<Number(l.principal)?'Partially repaid':l.dueDate&&l.dueDate<localToday()?'Overdue':'Outstanding'));
-    lines.push('Account: '+((db.accounts.find(a=>a.id===l.accountId)||{}).name||'Unavailable'));
-    if(l.borrowerPhone)lines.push('Mobile: '+l.borrowerPhone);
-    if(l.purpose)lines.push('Purpose: '+l.purpose);
-    if(l.notes)lines.push('Notes: '+l.notes);
-    lines.push('REPAYMENTS:');
-    const reps=l.repayments||[];
-    if(!reps.length)lines.push('No repayments recorded.');
-    reps.slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).forEach((r,j)=>lines.push((j+1)+'. '+(r.date||'')+' | Principal '+cash(r.principal)+' | Interest '+cash(r.interest)+' | Account '+((db.accounts.find(a=>a.id===r.accountId)||{}).name||'Unavailable')));
+  const lent=loans.reduce((a,l)=>a+(Number(l.principal)||0),0);
+  const received=loans.reduce((a,l)=>a+(Number(l.principal)||0)-lendingOutstanding(l),0);
+  const outstanding=loans.reduce((a,l)=>a+lendingOutstanding(l),0);
+  const interest=loans.reduce((a,l)=>a+(l.repayments||[]).reduce((n,r)=>n+(Number(r.interest)||0),0),0);
+  const W=842,H=595,pages=[];
+  let ops=[],y=0,pageNo=0;
+  const add=s=>ops.push(s);
+  const text=(x,yy,value,size=9,font='F1',color='0.15 0.20 0.29')=>add('BT /'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x+' '+yy+' Tm ('+escPdf(value)+') Tj ET');
+  const rect=(x,yy,w,h,fill,stroke='')=>{if(fill)add(fill+' rg '+x+' '+yy+' '+w+' '+h+' re f');if(stroke)add(stroke+' RG 0.7 w '+x+' '+yy+' '+w+' '+h+' re S')};
+  const rule=(x1,yy,x2,color='0.87 0.90 0.94')=>add(color+' RG 0.65 w '+x1+' '+yy+' m '+x2+' '+yy+' l S');
+  const wrap=(value,max)=>{const words=clean(value).split(/\s+/),out=[];let line='';words.forEach(word=>{let next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word}else line=next});if(line)out.push(line);return out.length?out:['']};
+  function newPage(){
+   if(ops.length)pages.push(ops.join('\n'));
+   ops=[];pageNo++;rect(0,H-9,W,9,'0.12 0.22 0.38');
+   text(38,H-35,'MY MONEY',10,'F2','0.20 0.38 0.66');
+   text(38,H-57,key?'PERSONAL LENDING STATEMENT':'ALL LENDING - PORTFOLIO STATEMENT',17,'F2','0.10 0.16 0.25');
+   text(38,H-73,'Generated '+new Date().toLocaleDateString('en-IN')+'  |  '+loans.length+' loan records  |  '+groups.length+' borrowers',8,'F1','0.43 0.49 0.57');
+   rule(38,H-86,804);
+   y=H-108;
+  }
+  function ensure(height){
+   if(y-height<48){newPage();y=H-108}
+  }
+  function sectionHeading(label){
+   ensure(27);rect(38,y-18,766,23,'0.93 0.96 0.99');
+   text(49,y-10,label,10,'F2','0.16 0.29 0.46');y-=32;
+  }
+  function labelValue(x,yy,label,value,width=170){
+   text(x,yy,label.toUpperCase(),6.5,'F2','0.48 0.54 0.62');
+   const lines=wrap(value||'-',Math.max(15,Math.floor(width/5.2)));
+   lines.slice(0,2).forEach((line,i)=>text(x,yy-14-i*11,line,8.5,'F2','0.15 0.20 0.29'));
+  }
+  function tableHeader(){
+   ensure(24);rect(48,y-17,746,20,'0.91 0.94 0.97');
+   text(57,y-10,'DATE',7,'F2','0.30 0.38 0.48');
+   text(190,y-10,'PRINCIPAL RECEIVED',7,'F2','0.30 0.38 0.48');
+   text(365,y-10,'INTEREST EARNED',7,'F2','0.30 0.38 0.48');
+   text(540,y-10,'ACCOUNT',7,'F2','0.30 0.38 0.48');
+   y-=22;
+  }
+  newPage();
+  const summary=[['TOTAL LENT',cash(lent)],['PRINCIPAL RECOVERED',cash(received)],['OUTSTANDING PRINCIPAL',cash(outstanding)],['INTEREST EARNED',cash(interest)]];
+  summary.forEach((item,i)=>{const x=38+i*193.5;rect(x,H-158,181,48,'0.96 0.97 0.99','0.88 0.91 0.94');text(x+11,H-128,item[0],6.5,'F2','0.47 0.53 0.61');text(x+11,H-146,item[1],10,'F2','0.13 0.22 0.34')});
+  text(40,H-181,'PORTFOLIO OVERVIEW',7,'F2','0.43 0.49 0.57');y=H-205;
+  groups.forEach(([groupKey,borrower])=>{
+   const set=loans.filter(l=>String(l.borrower||'').trim().toLowerCase()===groupKey);
+   const borrowerOut=set.reduce((n,l)=>n+lendingOutstanding(l),0);
+   sectionHeading('BORROWER  /  '+borrower);
+   const first=set[0]||{};
+   labelValue(49,y,'Mobile',first.borrowerPhone||'Not provided',150);
+   labelValue(235,y,'Purpose',first.purpose||'Not specified',170);
+   labelValue(445,y,'Loan records',String(set.length),100);
+   labelValue(590,y,'Outstanding',cash(borrowerOut),180);
+   y-=42;
+   set.forEach((l,index)=>{
+    const principal=Number(l.principal)||0,out=lendingOutstanding(l),back=principal-out;
+    const status=out<=0?'Fully repaid':l.dueDate&&l.dueDate<localToday()?'Overdue':back>0?'Partially repaid':'Outstanding';
+    ensure(112);
+    rect(48,y-88,746,84,'0.985 0.99 0.995','0.88 0.91 0.94');
+    text(60,y-22,'LOAN '+(index+1)+'  |  '+(l.date||'Date not set')+'  |  '+status.toUpperCase(),8.5,'F2','0.16 0.29 0.46');
+    labelValue(60,y-40,'Principal lent',cash(principal),145);
+    labelValue(225,y-40,'Principal repaid',cash(back),145);
+    labelValue(390,y-40,'Outstanding',cash(out),145);
+    labelValue(555,y-40,'Due date',l.dueDate||'Not set',150);
+    const account=(db.accounts.find(a=>a.id===l.accountId)||{}).name||'Unavailable';
+    text(60,y-77,'Account: '+account,7.5,'F1','0.39 0.45 0.53');
+    y-=100;
+    if(l.borrowerPhone||l.purpose||l.notes){
+     const details=[];if(l.borrowerPhone)details.push('Mobile: '+l.borrowerPhone);if(l.purpose)details.push('Purpose: '+l.purpose);if(l.notes)details.push('Notes: '+l.notes);
+     details.forEach(line=>{const chunks=wrap(line,118);chunks.forEach(part=>{ensure(13);text(60,y,part,7.5,'F1','0.39 0.45 0.53');y-=11})});
+     y-=3;
+    }
+    const reps=(l.repayments||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+    text(58,y,'REPAYMENT HISTORY',7.5,'F2','0.25 0.34 0.46');y-=14;
+    if(!reps.length){text(58,y,'No repayments recorded.',8,'F1','0.48 0.54 0.62');y-=17}
+    else{
+     tableHeader();
+     reps.forEach((r,j)=>{
+      if(y<55){newPage();text(48,y,'LOAN '+(index+1)+' - REPAYMENT HISTORY (CONTINUED)',8,'F2','0.16 0.29 0.46');y-=17;tableHeader()}
+      if(j%2===0)rect(48,y-11,746,18,'0.975 0.98 0.985');
+      text(57,y-5,r.date||'-',7.5);
+      text(190,y-5,cash(r.principal),7.5);
+      text(365,y-5,cash(r.interest),7.5);
+      text(540,y-5,(db.accounts.find(a=>a.id===r.accountId)||{}).name||'Unavailable',7.2);
+      y-=18;
+     });
+     y-=12;
+    }
    });
+   y-=5;
   });
-  const pages=[];let page=[];
-  lines.forEach(line=>wrap(line,112).forEach(part=>{if(page.length>=43){pages.push(page);page=[]}page.push(part)}));if(page.length||!pages.length)pages.push(page);
-  const W=842,H=595,objs=[];objs[1]='<< /Type /Catalog /Pages 2 0 R >>';objs[2]='<< /Type /Pages /Kids ['+pages.map((p,i)=>(4+i*2)+' 0 R').join(' ')+'] /Count '+pages.length+' >>';objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
-  pages.forEach((p,i)=>{const c=['0.08 0.13 0.22 rg 0 '+(H-7)+' '+W+' 7 re f','BT /F1 9 Tf 0.29 0.40 0.72 rg 1 0 0 1 42 '+(H-28)+' Tm (MY MONEY) Tj ET'];p.forEach((line,j)=>c.push('BT /F1 '+(j===0&&i===0?14:8)+' Tf 0.16 0.20 0.28 rg 1 0 0 1 42 '+(H-55-j*11)+' Tm ('+escPdf(line)+') Tj ET'));c.push('BT /F1 7 Tf 0.48 0.52 0.59 rg 1 0 0 1 42 20 Tm (PRIVATE FINANCIAL RECORDS) Tj ET');c.push('BT /F1 7 Tf 0.48 0.52 0.59 rg 1 0 0 1 735 20 Tm (Page '+(i+1)+' of '+pages.length+') Tj ET');const stream=c.join('\n'),pobj=4+i*2,cobj=pobj+1;objs[pobj]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+cobj+' 0 R >>';objs[cobj]='<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'});
-  let data='%PDF-1.4\n%MyMoney\n',offsets=[0];for(let i=1;i<objs.length;i++){offsets[i]=data.length;data+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}const xref=data.length;data+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';for(let i=1;i<objs.length;i++)data+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';data+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
-  const blob=new Blob([data],{type:'application/pdf'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=key?'my-money-lending-'+clean(name).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.pdf':'my-money-all-lending.pdf';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  if(ops.length)pages.push(ops.join('\n'));
+  const finalPages=pages.map((stream,i)=>stream+'\n'+
+   'BT /F1 7 Tf 0.48 0.53 0.60 rg 1 0 0 1 38 22 Tm (PRIVATE FINANCIAL RECORDS) Tj ET\n'+
+   'BT /F1 7 Tf 0.48 0.53 0.60 rg 1 0 0 1 750 22 Tm (PAGE '+(i+1)+' OF '+pages.length+') Tj ET');
+  const objs=[];objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2]='<< /Type /Pages /Kids ['+finalPages.map((p,i)=>(4+i*2)+' 0 R').join(' ')+'] /Count '+finalPages.length+' >>';
+  objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  finalPages.forEach((stream,i)=>{
+   const pobj=5+i*2,cobj=pobj+1;
+   objs[pobj]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents '+cobj+' 0 R >>';
+   objs[cobj]='<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream';
+  });
+  let data='%PDF-1.4\n%MyMoney\n',offsets=[0];
+  for(let i=1;i<objs.length;i++){offsets[i]=data.length;data+=i+' 0 obj\n'+objs[i]+'\nendobj\n'}
+  const xref=data.length;data+='xref\n0 '+objs.length+'\n0000000000 65535 f \n';
+  for(let i=1;i<objs.length;i++)data+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  data+='trailer\n<< /Size '+objs.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  const blob=new Blob([data],{type:'application/pdf'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download=key?'my-money-lending-'+clean(name).toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.pdf':'my-money-all-lending.pdf';
+  link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
  }catch(error){console.error('Lending PDF export failed',error);alert('Could not generate the PDF. Your records are unchanged.')}
 }
 window.exportLendingPDF=exportLendingPDF;
