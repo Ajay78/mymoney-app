@@ -32,38 +32,63 @@ export default {
         return json({ ok: true }, 200, headers);
       }
       if (url.pathname === "/backup/inspect" && request.method === "GET") {
-        const session = await getSession(request, env);
-        if (!session) return json({ ok: false, error: "Session expired. Inspection unavailable; do not reconnect just for this check." }, 401, headers);
-        const accessToken = await getAccessToken(session.google_sub, env);
-        const driveFiles = await listBackupFiles(accessToken);
-        const files = [];
-        for (let index = 0; index < driveFiles.length; index++) {
-          const file = driveFiles[index];
+        const diagnostic = { session: "not_checked", tokenRefresh: "not_attempted", driveList: "not_attempted", driveHttpStatus: null, driveErrorCode: null, driveError: null };
+        try {
+          const session = await getSession(request, env);
+          diagnostic.session = session ? "valid" : "missing_or_expired";
+          if (!session) return json({ ok: false, exists: false, diagnostic, error: "Session missing or expired. No reconnect was attempted." }, 200, headers);
+          let accessToken;
           try {
-            const data = await driveFetch("https://www.googleapis.com/drive/v3/files/" + file.id + "?alt=media", accessToken);
-            const arrayCount = key => Array.isArray(data?.[key]) ? data[key].length : 0;
-            files.push({
-              position: index + 1,
-              modifiedTime: file.modifiedTime || null,
-              backupUpdatedAt: data?._backupUpdatedAt || null,
-              recognized: validBackup(data),
-              counts: {
-                accounts: arrayCount("accounts"),
-                transactions: arrayCount("transactions"),
-                assets: arrayCount("assets"),
-                liabilities: arrayCount("liabilities"),
-                budgets: arrayCount("budgets"),
-                goals: arrayCount("goals"),
-                investments: arrayCount("investments"),
-                recurringTemplates: Array.isArray(data?.recurringTemplates) ? data.recurringTemplates.length : arrayCount("recurring"),
-                paymentCommitments: arrayCount("paymentCommitments")
-              }
-            });
+            accessToken = await getAccessToken(session.google_sub, env);
+            diagnostic.tokenRefresh = "success";
           } catch (error) {
-            files.push({ position: index + 1, modifiedTime: file.modifiedTime || null, error: "Could not read this backup file." });
+            diagnostic.tokenRefresh = "failed";
+            diagnostic.driveError = String(error?.message || "Token refresh failed").slice(0, 180);
+            return json({ ok: false, exists: false, diagnostic, error: "Google access token could not be refreshed." }, 200, headers);
           }
+          const q = encodeURIComponent("name='MyMoneyBackup.json' and 'appDataFolder' in parents and trashed=false");
+          const url = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" + q + "&fields=nextPageToken,files(id,name,modifiedTime)&pageSize=1000&orderBy=modifiedTime%20desc";
+          const response = await fetch(url, { headers: { Authorization: "Bearer " + accessToken } });
+          diagnostic.driveHttpStatus = response.status;
+          if (!response.ok) {
+            let apiError = {};
+            try { apiError = await response.json(); } catch {}
+            diagnostic.driveList = "failed";
+            diagnostic.driveErrorCode = apiError?.error?.code || response.status;
+            diagnostic.driveError = String(apiError?.error?.message || response.statusText || "Drive listing failed").slice(0, 180);
+            return json({ ok: false, exists: false, fileCount: 0, files: [], diagnostic, error: "Google Drive file listing failed." }, 200, headers);
+          }
+          diagnostic.driveList = "success";
+          const listed = await response.json();
+          const driveFiles = Array.isArray(listed.files) ? listed.files.filter(file => file && file.id) : [];
+          const files = [];
+          for (let index = 0; index < driveFiles.length; index++) {
+            const file = driveFiles[index];
+            try {
+              const data = await driveFetch("https://www.googleapis.com/drive/v3/files/" + file.id + "?alt=media", accessToken);
+              const arrayCount = key => Array.isArray(data?.[key]) ? data[key].length : 0;
+              files.push({
+                position: index + 1, modifiedTime: file.modifiedTime || null,
+                backupUpdatedAt: data?._backupUpdatedAt || null, recognized: validBackup(data),
+                counts: {
+                  accounts: arrayCount("accounts"), transactions: arrayCount("transactions"),
+                  assets: arrayCount("assets"), liabilities: arrayCount("liabilities"),
+                  budgets: arrayCount("budgets"), goals: arrayCount("goals"),
+                  investments: arrayCount("investments"),
+                  recurringTemplates: Array.isArray(data?.recurringTemplates) ? data.recurringTemplates.length : arrayCount("recurring"),
+                  paymentCommitments: arrayCount("paymentCommitments")
+                }
+              });
+            } catch (error) {
+              files.push({ position: index + 1, modifiedTime: file.modifiedTime || null, error: "Could not read this backup file." });
+            }
+          }
+          return json({ ok: true, exists: files.length > 0, fileCount: driveFiles.length, files, diagnostic }, 200, headers);
+        } catch (error) {
+          diagnostic.driveList = diagnostic.driveList === "not_attempted" ? "not_completed" : diagnostic.driveList;
+          diagnostic.driveError = String(error?.message || "Inspection failed").slice(0, 180);
+          return json({ ok: false, exists: false, fileCount: 0, files: [], diagnostic, error: "Inspection failed; no backup data was changed." }, 200, headers);
         }
-        return json({ exists: files.length > 0, fileCount: driveFiles.length, files }, 200, headers);
       }
       if (url.pathname === "/backup" && (request.method === "GET" || request.method === "PUT")) {
         const session = await getSession(request, env);
