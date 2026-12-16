@@ -1720,9 +1720,10 @@ function renderDataHealth(){
  const findings=[],today=localToday(),accountIds=new Set((db.accounts||[]).map(a=>a.id)),txs=Array.isArray(db.transactions)?db.transactions:[],loans=Array.isArray(db.lendingLoans)?db.lendingLoans:[];
  const add=(group,severity,title,detail)=>findings.push({group,severity,title,detail});
  const validDate=value=>{const v=String(value||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const parts=v.split('-').map(Number),d=new Date(parts[0],parts[1]-1,parts[2]);return d.getFullYear()===parts[0]&&d.getMonth()===parts[1]-1&&d.getDate()===parts[2]};
+ const validAmount=value=>value!==null&&value!==''&&Number.isFinite(Number(value))&&Number(value)>0;
  txs.forEach((t,i)=>{
   const label=String(t.title||t.kind||'Transaction');
-  if(!Number.isFinite(Number(t.amount))||Number(t.amount)<=0)add('Transactions','check','Invalid transaction amount',label+' · Entry '+(i+1));
+  if(!validAmount(t.amount))add('Transactions','check','Invalid transaction amount',label+' · Entry '+(i+1));
   if(!validDate(t.date))add('Transactions','check','Missing or invalid transaction date',label+' · Entry '+(i+1));
   if(!accountIds.has(t.accountId))add('Transactions','check','Transaction account not found',label+' · The linked account may have been renamed or removed.');
   if(t.kind==='Transfer'&&!accountIds.has(t.toAccountId))add('Transactions','check','Transfer destination not found',label+' · Choose a valid destination account when reviewing this entry.');
@@ -1730,37 +1731,54 @@ function renderDataHealth(){
  const duplicateMap=new Map();
  txs.forEach(t=>{const key=[t.kind,Number(t.amount),t.date,t.accountId,t.toAccountId||'',String(t.title||'').trim().toLowerCase()].join('|');if(!duplicateMap.has(key))duplicateMap.set(key,[]);duplicateMap.get(key).push(t)});
  duplicateMap.forEach(group=>{if(group.length>1)add('Transactions','review','Possible duplicate transactions',group.length+' entries share the same type, amount, date, account and title. Check whether these are intentional.')});
+ const repaymentIds=new Set();
  loans.forEach(l=>{
-  const principal=Number(l.principal)||0,repayments=Array.isArray(l.repayments)?l.repayments:[],repaid=repayments.reduce((sum,r)=>sum+(Number(r.principal)||0),0),name=String(l.borrower||'Borrower');
-  if(!Number.isFinite(Number(l.principal))||principal<=0)add('Personal Lending','check','Invalid loan principal',name+' · Review the original lending amount.');
+  const principal=Number(l.principal),repayments=Array.isArray(l.repayments)?l.repayments:[],repaid=repayments.reduce((sum,r)=>sum+(Number(r.principal)||0),0),name=String(l.borrower||'Borrower');
+  if(!validAmount(l.principal))add('Personal Lending','check','Invalid loan principal',name+' · Review the original lending amount.');
+  if(!validDate(l.date))add('Personal Lending','check','Missing or invalid lending date',name+' · Check the date the money was lent.');
+  if(l.dueDate&&!validDate(l.dueDate))add('Personal Lending','check','Invalid loan due date',name+' · Check the optional repayment due date.');
   if(!accountIds.has(l.accountId))add('Personal Lending','check','Loan account not found',name+' · The account used when lending may be unavailable.');
   if(repaid>principal+0.009)add('Personal Lending','check','Principal repayments exceed loan amount',name+' · Repaid '+money(repaid)+' against '+money(principal)+'.');
   repayments.forEach((rep,index)=>{
-   const p=Number(rep.principal)||0,it=Number(rep.interest)||0,linked=txs.filter(t=>t.lendingRepaymentId===rep.id);
-   if(p<0||it<0||!Number.isFinite(Number(rep.principal))||!Number.isFinite(Number(rep.interest)))add('Personal Lending','check','Invalid repayment amounts',name+' · Repayment '+(index+1));
-   if(!accountIds.has(rep.accountId))add('Personal Lending','check','Repayment account not found',name+' · Repayment '+(index+1)+' uses an unavailable account.');
-   if(it>0&&(linked.length!==1||linked[0].kind!=='Income'||Math.abs(Number(linked[0].amount)-it)>0.009||linked[0].accountId!==rep.accountId||linked[0].date!==rep.date))add('Personal Lending','check','Interest-income link needs review',name+' · Repayment '+(index+1)+' should have one matching Interest Received income entry.');
-   if(it===0&&linked.length)add('Personal Lending','review','Unexpected linked interest entry',name+' · Repayment '+(index+1)+' has a linked income entry although interest is zero.');
+   const p=Number(rep.principal),it=Number(rep.interest),linked=txs.filter(t=>t.lendingRepaymentId===rep.id),repLabel=name+' · Repayment '+(index+1);
+   if(!rep.id||repaymentIds.has(String(rep.id)))add('Personal Lending','check','Missing or duplicate repayment ID',repLabel+' · Each repayment should have its own unique reference.');
+   else repaymentIds.add(String(rep.id));
+   if(rep.principal===null||rep.principal===''||!Number.isFinite(p)||p<0||rep.interest===null||rep.interest===''||!Number.isFinite(it)||it<0||p+it<=0)add('Personal Lending','check','Invalid repayment amounts',repLabel+' · Principal and interest must be valid non-negative amounts, with a positive total.');
+   if(!validDate(rep.date))add('Personal Lending','check','Missing or invalid repayment date',repLabel+' · Check when the repayment was received.');
+   if(validDate(l.date)&&validDate(rep.date)&&rep.date<l.date)add('Personal Lending','check','Repayment predates the loan',repLabel+' · The repayment date is earlier than the lending date.');
+   if(!accountIds.has(rep.accountId))add('Personal Lending','check','Repayment account not found',repLabel+' · This repayment uses an unavailable account.');
+   if(it>0&&(linked.length!==1||linked[0].kind!=='Income'||Math.abs(Number(linked[0].amount)-it)>0.009||linked[0].accountId!==rep.accountId||linked[0].date!==rep.date))add('Personal Lending','check','Interest-income link needs review',repLabel+' · Expected one matching Interest Received income entry for '+money(it)+'.');
+   if(it===0&&linked.length)add('Personal Lending','review','Unexpected linked interest entry',repLabel+' · A linked income entry exists although recorded interest is zero.');
   });
  });
  (Array.isArray(db.paymentCommitments)?db.paymentCommitments:[]).forEach(p=>{
-  if(p.status==='paid'&&(!p.transactionId||!txs.some(t=>t.id===p.transactionId)))add('Payments & Recurring','check','Paid payment has no linked transaction',String(p.name||'Payment')+' · Check its Activity entry.');
-  if(p.status!=='paid'&&p.dueDate&&p.dueDate<today)add('Payments & Recurring','reminder','Overdue one-time payment',String(p.name||'Payment')+' · Due '+dateText(p.dueDate)+'.');
+  const name=String(p.name||'Payment');
+  if(!validAmount(p.amount))add('Payments & Recurring','check','Invalid one-time payment amount',name+' · Enter a positive amount.');
+  if(!validDate(p.dueDate))add('Payments & Recurring','check','Missing or invalid payment due date',name+' · Check the due date.');
+  if(!accountIds.has(p.accountId))add('Payments & Recurring','check','Payment account not found',name+' · Choose an existing account when reviewing this reminder.');
+  if(p.status==='paid'){
+   const linked=txs.find(t=>t.id===p.transactionId);
+   if(!linked)add('Payments & Recurring','check','Paid payment has no linked transaction',name+' · Check its Activity entry.');
+   else if(linked.kind!=='Expense'||Math.abs(Number(linked.amount)-Number(p.amount))>0.009||linked.accountId!==p.accountId)add('Payments & Recurring','check','Paid payment details do not match',name+' · Its linked Expense should match the reminder amount and payment account.');
+  }else if(validDate(p.dueDate)&&p.dueDate<today)add('Payments & Recurring','reminder','Overdue one-time payment',name+' · Due '+dateText(p.dueDate)+'.');
  });
  (Array.isArray(db.recurringTemplates)?db.recurringTemplates:[]).forEach(t=>{
-  if(t.active===false)add('Payments & Recurring','reminder','Paused recurring reminder',String(t.name||'Recurring item')+' · This reminder is currently paused.');
-  else if(t.nextDue&&t.nextDue<today)add('Payments & Recurring','reminder','Recurring reminder is past due',String(t.name||'Recurring item')+' · Next due '+dateText(t.nextDue)+'. No transaction is created automatically.');
-  if(t.accountId&&!accountIds.has(t.accountId))add('Payments & Recurring','check','Recurring account not found',String(t.name||'Recurring item')+' · The linked account is unavailable.');
+  const name=String(t.name||'Recurring item');
+  if(!validAmount(t.amount))add('Payments & Recurring','check','Invalid recurring amount',name+' · Enter a positive amount.');
+  if(!validDate(t.nextDue))add('Payments & Recurring','check','Missing or invalid next due date',name+' · Check when this reminder is next due.');
+  if(!t.frequency)add('Payments & Recurring','check','Recurring frequency missing',name+' · Choose a repeat frequency.');
+  if(!accountIds.has(t.accountId))add('Payments & Recurring','check','Recurring account not found',name+' · The linked account is unavailable.');
+  if(t.active===false)add('Payments & Recurring','reminder','Paused recurring reminder',name+' · This reminder is currently paused.');
+  else if(validDate(t.nextDue)&&t.nextDue<today)add('Payments & Recurring','reminder','Recurring reminder is past due',name+' · Next due '+dateText(t.nextDue)+'. No transaction is created automatically.');
  });
  const checks=findings.filter(x=>x.severity==='check').length,reviews=findings.filter(x=>x.severity==='review').length,reminders=findings.filter(x=>x.severity==='reminder').length;
- const summary='<div class="data-health-stats"><div><small>NEEDS CHECK</small><b>'+checks+'</b></div><div><small>REVIEW SUGGESTIONS</small><b>'+reviews+'</b></div><div><small>REMINDERS</small><b>'+reminders+'</b></div></div>';
+ const summary='<div class="data-health-stats"><div><small>DATA CHECKS</small><b>'+checks+'</b></div><div><small>REVIEW SUGGESTIONS</small><b>'+reviews+'</b></div><div><small>REMINDERS</small><b>'+reminders+'</b></div></div>';
  const groups=['Transactions','Personal Lending','Payments & Recurring'],cards=groups.map(group=>{
   const rows=findings.filter(x=>x.group===group);
   return '<section class="data-health-group"><h3>'+group+'</h3>'+(rows.length?rows.map(x=>'<div class="data-health-item '+x.severity+'"><span class="data-health-mark">'+(x.severity==='check'?'!':x.severity==='review'?'?':'◷')+'</span><div><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div></div>').join(''):'<p class="data-health-clear">No flags from these checks.</p>')+'</section>';
  }).join('');
- host.innerHTML=summary+(findings.length?cards:'<div class="data-health-clear data-health-all-clear"><b>No issues flagged by these checks.</b><span>Your records passed the available consistency checks.</span></div>')+'<p class="data-health-footnote">Read-only checks based on records stored in this browser. Possible duplicates are suggestions, not confirmed errors. Balances are calculated from opening balances, transactions and lending activity; this app does not store separate bank-statement balances, so this screen cannot reconcile against your bank. No records were changed.</p>';
+ host.innerHTML=summary+(findings.length?cards:'<div class="data-health-clear data-health-all-clear"><b>No issues flagged by these checks.</b><span>Your records passed the available consistency checks.</span></div>')+'<p class="data-health-footnote">Read-only checks based on records stored in this browser. Data checks indicate records worth investigating; review suggestions and reminders are not confirmed errors. Repeated transactions may be intentional. Balances are calculated from opening balances, transactions and lending activity; this screen cannot reconcile against bank statements because separate statement balances are not stored. No records were changed.</p>';
 }
-
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-money-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.accounts||!d.transactions||!d.assets||!d.liabilities)throw Error();if(!confirm('This replaces all current My Money records. Continue?'))return;db={...blank(),...d,budgets:Array.isArray(d.budgets)?d.budgets:[],investments:Array.isArray(d.investments)?d.investments:[]};save();alert('Backup restored.')}catch(err){alert('That backup file is invalid.')}e.target.value=''};r.readAsText(f)}
 function clearData(){if(confirm('Permanently delete all My Money records from this browser? Export a backup first if needed.')){db=blank();save()}}
