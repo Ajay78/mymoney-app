@@ -579,17 +579,82 @@ function exportReportsCSV(){
 function exportReportsPDF(){
  const rows=reportPeriodTransactions();
  if(!rows.length){alert('There are no transactions in '+monthName(selectedMonth)+' to export.');return}
- const popup=window.open('','_blank');
- if(!popup){alert('Your browser blocked the report window. Allow pop-ups for My Money and try again.');return}
- const accountName=id=>db.accounts.find(a=>a.id===id)?.name||'';
- const tableRows=rows.map(t=>'<tr><td>'+esc(t.date||'')+'</td><td>'+esc(t.kind||'')+'</td><td>'+esc(t.title||'')+'</td><td>'+esc(t.category||'')+'</td><td>'+esc(accountName(t.accountId))+(t.kind==='Transfer'?' → '+esc(accountName(t.toAccountId)):'')+'</td><td class="num">'+esc(money(Number(t.amount)||0))+'</td><td>'+esc(t.notes||'')+'</td></tr>').join('');
- const income=sumKind(rows,'Income'),expenses=sumKind(rows,'Expense'),invested=sumKind(rows,'Investment'),surplus=income-expenses-invested;
- const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Money — '+esc(monthName(selectedMonth))+'</title><style>'+
- ' *{box-sizing:border-box}body{font:13px -apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;color:#17212b;margin:24px}h1{font-size:22px;margin:0 0 4px}.sub{color:#65717c;margin:0 0 20px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 24px}.metric{border:1px solid #dce2e8;border-radius:8px;padding:10px}.metric span{display:block;font-size:10px;color:#65717c;text-transform:uppercase;margin-bottom:6px}.metric b{font-size:15px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:8px 6px;border-bottom:1px solid #e3e7eb;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#f3f5f7;font-size:10px;text-transform:uppercase}.num{text-align:right;white-space:nowrap}.toolbar{display:flex;justify-content:flex-end;margin-bottom:18px}.toolbar button{border:0;border-radius:7px;background:#17212b;color:white;padding:10px 16px;font-size:14px}.toolbar button+button{background:#e9edf3;color:#17212b}@media(max-width:650px){body{margin:14px}.summary{grid-template-columns:repeat(2,1fr)}table{font-size:10px}th,td{padding:6px 4px}}@media print{body{margin:10mm}.toolbar{display:none}.summary{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}h1{font-size:20px}}'+
- '</style></head><body><div class="toolbar"><button type="button" onclick="window.focus();window.print()">Print / Save as PDF</button><button type="button" onclick="if(window.opener){window.opener.focus();window.close()}else{location.href=&apos;https://ajay78.github.io/mymoney-app/&apos;}">Back to My Money</button></div><h1>My Money — Transaction Report</h1><p class="sub">'+esc(monthName(selectedMonth))+' · '+rows.length+' transactions · Generated '+esc(new Date().toLocaleDateString('en-IN'))+'</p><div class="summary"><div class="metric"><span>Income</span><b>'+esc(money(income))+'</b></div><div class="metric"><span>Expenses</span><b>'+esc(money(expenses))+'</b></div><div class="metric"><span>Investments</span><b>'+esc(money(invested))+'</b></div><div class="metric"><span>Free surplus</span><b>'+esc(money(surplus))+'</b></div></div><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Category</th><th>Account / Transfer</th><th class="num">Amount</th><th>Notes</th></tr></thead><tbody>'+tableRows+'</tbody></table></body></html>';
- popup.document.open();popup.document.write(html);popup.document.close();
+ try{
+  const W=842,H=595,margin=40,tableWidth=762;
+  const columns=[58,62,160,90,145,90,157],headers=['DATE','TYPE','DESCRIPTION','CATEGORY','ACCOUNT / TRANSFER','AMOUNT','NOTES'];
+  const accountName=id=>db.accounts.find(a=>a.id===id)?.name||'';
+  const income=sumKind(rows,'Income'),expenses=sumKind(rows,'Expense'),invested=sumKind(rows,'Investment'),surplus=income-expenses-invested;
+  const clean=value=>String(value??'').replace(/₹/g,'Rs ').replace(/[–—]/g,'-').replace(/[•·]/g,'-').replace(/[→]/g,'to').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\x20-\x7E]/g,'?');
+  const pdfText=value=>clean(value).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const wrap=(value,max)=>{const words=clean(value).split(/\s+/),out=[];let line='';words.forEach(word=>{if(!word)return;let next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word}else line=next});if(line)out.push(line);return out.length?out:['']};
+  const pages=[];
+  const rect=(a,x,y,w,h,color)=>{a.push(color+' rg '+x+' '+(H-y-h)+' '+w+' '+h+' re f')};
+  const line=(a,x1,y1,x2,y2,color,width=0.6)=>{a.push(color+' RG '+width+' w '+x1+' '+(H-y1)+' m '+x2+' '+(H-y2)+' l S')};
+  const text=(a,value,x,y,size,color='0.12 0.17 0.25')=>{a.push('BT /F1 '+size+' Tf '+color+' rg 1 0 0 1 '+x+' '+(H-y-size)+' Tm ('+pdfText(value)+') Tj ET')};
+  const newPage=(first)=>{
+   const a=[];
+   rect(a,0,0,W,8,'0.08 0.13 0.22');
+   text(a,'MY MONEY',margin,28,9,'0.29 0.40 0.72');
+   text(a,'FINANCIAL REPORT',W-164,29,8,'0.43 0.48 0.56');
+   text(a,'Monthly transaction statement',margin,53,21,'0.09 0.14 0.23');
+   text(a,monthName(selectedMonth)+'  |  '+rows.length+' transactions  |  Generated '+new Date().toLocaleDateString('en-IN'),margin,73,9,'0.42 0.47 0.55');
+   let y=first?105:101;
+   if(first){
+    const cards=[['INCOME',income,'0.91 0.96 0.93'],['EXPENSES',expenses,'0.99 0.93 0.93'],['INVESTMENTS',invested,'0.93 0.95 1.00'],['FREE SURPLUS',surplus,'0.95 0.94 0.98']];
+    const gap=10,cw=(tableWidth-gap*3)/4;
+    cards.forEach((c,i)=>{const x=margin+i*(cw+gap);rect(a,x,y,cw,61,c[2]);text(a,c[0],x+12,y+12,7,'0.43 0.48 0.56');text(a,money(c[1]),x+12,y+34,13,'0.10 0.16 0.25')});
+    y=188;
+   }
+   text(a,'TRANSACTION DETAILS',margin,y,8,'0.29 0.40 0.72');
+   y+=15;
+   rect(a,margin,y,tableWidth,23,'0.09 0.15 0.25');
+   let x=margin;headers.forEach((h,i)=>{text(a,h,x+6,y+8,6.4,'1 1 1');x+=columns[i]});
+   y+=23;
+   return {a,y};
+  };
+  let current=newPage(true);
+  const cells=t=>[t.date||'',t.kind||'',t.title||'',t.category||'',accountName(t.accountId)+(t.kind==='Transfer'?' -> '+accountName(t.toAccountId):''),money(Number(t.amount)||0),t.notes||''];
+  rows.forEach((item,index)=>{
+   const values=cells(item),wrapped=values.map((v,i)=>wrap(v,Math.max(8,Math.floor((columns[i]-12)/4.1))));
+   const maxLines=Math.min(5,Math.max(...wrapped.map(v=>v.length))),rowH=Math.max(27,maxLines*9+11);
+   if(current.y+rowH>H-43){
+    pages.push(current.a);
+    current=newPage(false);
+   }
+   if(index%2===0)rect(current.a,margin,current.y,tableWidth,rowH,'0.97 0.98 0.99');
+   line(current.a,margin,current.y+rowH,margin+tableWidth,current.y+rowH,'0.88 0.90 0.93',0.5);
+   let x=margin;
+   wrapped.forEach((lines,i)=>{
+    lines.slice(0,5).forEach((v,j)=>text(current.a,v,x+6,current.y+7+j*9,i===5?7:7.1,i===5?'0.12 0.17 0.25':'0.25 0.30 0.38'));
+    x+=columns[i];
+   });
+   current.y+=rowH;
+  });
+  pages.push(current.a);
+  const objects=[];
+  objects[1]='<< /Type /Catalog /Pages 2 0 R >>';
+  objects[2]='<< /Type /Pages /Kids ['+pages.map((_,i)=>(4+i*2)+' 0 R').join(' ')+'] /Count '+pages.length+' >>';
+  objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  pages.forEach((commands,i)=>{
+   const pageNo=i+1;
+   text(commands,'MY MONEY  |  PRIVATE FINANCIAL SUMMARY',margin,H-25,7,'0.48 0.52 0.59');
+   text(commands,'Page '+pageNo+' of '+pages.length,W-margin-55,H-25,7,'0.48 0.52 0.59');
+   const stream=commands.join('\n');
+   const pageObj=4+i*2,contentObj=pageObj+1;
+   objects[pageObj]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /Font << /F1 3 0 R >> >> /Contents '+contentObj+' 0 R >>';
+   objects[contentObj]='<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream';
+  });
+  let pdf='%PDF-1.4\n%MyMoney\n',offsets=[0];
+  for(let i=1;i<objects.length;i++){offsets[i]=pdf.length;pdf+=i+' 0 obj\n'+objects[i]+'\nendobj\n'}
+  const xref=pdf.length;pdf+='xref\n0 '+objects.length+'\n0000000000 65535 f \n';
+  for(let i=1;i<objects.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  pdf+='trailer\n<< /Size '+objects.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  const blob=new Blob([pdf],{type:'application/pdf'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+  link.href=url;link.download='my-money-report-'+selectedMonth+'.pdf';link.style.display='none';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(error){console.error('My Money PDF export failed:',error);alert('Could not generate the PDF. Your records are unchanged. Please try again.')}
 }
-
 function renderReports(){
  const monthSelect=document.getElementById('reportMonth');
  if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}
