@@ -439,6 +439,24 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 #dashboard .trend-legend{display:flex;gap:14px;margin-top:12px;font-size:10px;color:#74839a}
 #dashboard .trend-legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
 #dashboard .dashboard-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
+.dashboard-upcoming{margin:18px 0 20px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 5px 17px rgba(20,35,60,.045)}
+.dashboard-upcoming-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.dashboard-upcoming-head h2{font-size:16px;margin:0;letter-spacing:-.2px}
+.dashboard-upcoming-head p{font-size:10px;color:var(--muted);margin:4px 0 0}
+.dashboard-upcoming-list{display:grid;gap:0}
+.dashboard-upcoming-item{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);min-width:0}
+.dashboard-upcoming-date{width:42px;min-width:42px;height:44px;border-radius:12px;background:#f0f3fa;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#53627a}
+.dashboard-upcoming-date b{font-size:14px;line-height:1.1}
+.dashboard-upcoming-date small{font-size:8px;text-transform:uppercase;font-weight:800;margin-top:3px}
+.dashboard-upcoming-copy{flex:1;min-width:0}
+.dashboard-upcoming-copy b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-upcoming-copy small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.dashboard-upcoming-amount{text-align:right;white-space:nowrap;font-size:12px;font-weight:800}
+.dashboard-upcoming-status{display:inline-block;margin-top:4px;padding:3px 6px;border-radius:99px;background:#edf1f8;color:#64748b;font-size:8px;font-weight:800}
+.dashboard-upcoming-status.overdue{background:#fcebed;color:#b83d4a}
+.dashboard-upcoming-status.today{background:#fff3df;color:#9a641b}
+.dashboard-upcoming-empty{padding:12px 2px;color:var(--muted);font-size:11px}
+
 #dashboard .dashboard-shortcut{border:1px solid #e0e7f0;background:#fff;border-radius:17px;padding:13px 9px;text-align:left;box-shadow:0 5px 15px rgba(37,58,91,.045);cursor:pointer;color:#263b58}
 #dashboard .dashboard-shortcut span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#eaf0fa;color:#5278aa;font-size:19px;margin-bottom:9px}
 #dashboard .dashboard-shortcut b{display:block;font-size:11px}
@@ -709,6 +727,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="wealth-visual"><div class="wealth-donut" id="dashboardWealthDonut"><span>ASSET<br> MIX</span></div><div class="wealth-legend" id="dashboardWealthLegend"></div></div>
   <div class="trend-panel"><div class="sectionhead" style="margin:0 0 8px"><div><h2 style="font-size:16px;margin:0">Cash flow</h2><p style="margin:4px 0 0">Income vs expenses</p></div><select class="period-select" id="dashboardTrendPeriod" aria-label="Chart period" onchange="setDashboardTrendPeriod(this.value)"><option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></div><div class="trend-chart" id="dashboardTrendChart" aria-label="Monthly income and expense chart"></div><div class="trend-legend"><span><i style="background:#76b99b"></i>Income</span><span><i style="background:#df8c7e"></i>Expenses</span><span>Tap a month to view it</span></div></div>
 
+  <section class="dashboard-upcoming" aria-label="Upcoming payments">
+    <div class="dashboard-upcoming-head"><div><h2>Upcoming payments</h2><p>Next bills and recurring expenses</p></div><button class="linkbtn" type="button" onclick="openMorePage('recurring')">View all →</button></div>
+    <div class="dashboard-upcoming-list" id="dashboardUpcomingPayments" aria-live="polite"></div>
+  </section>
   <section class="dashboard-widgets" aria-label="Personal finance widgets">
     <div class="dashboard-widgets-head"><div><h2>Your plan</h2><p>Key things to keep an eye on.</p></div><button class="linkbtn" type="button" onclick="openDashboardCustomize()">Customise</button></div>
     <div class="dashboard-widget-grid" id="dashboardWidgets" aria-live="polite"></div>
@@ -1111,7 +1133,7 @@ function refreshApp(){
  window.location.reload();
 }
 
-function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('assetTotal',money(t.cash+t.assets+t.investmentValue+(t.lendingReceivable||0)));setText('liabilityTotal',money(t.debt));renderDashboardInsights();renderDashboardWidgets();
+function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('assetTotal',money(t.cash+t.assets+t.investmentValue+(t.lendingReceivable||0)));setText('liabilityTotal',money(t.debt));renderDashboardInsights();renderDashboardWidgets();renderDashboardUpcomingPayments();
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
 setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{return `<article class="account-card"><div class="account-card-top">${bankLogoHTML(a.bank)}<span class="account-card-type">${esc(a.type)} account</span></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.bank||'Custom account')} · ${esc(a.purpose||'General')}</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div><div class="account-card-actions"><button class="secondary" onclick="viewAccount('${a.id}')">Activity</button><button class="tiny" onclick="editAccount('${a.id}')">Edit details</button><button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
 let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||db.transactions.indexOf(b)-db.transactions.indexOf(a));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderBudgets();renderFinancialHealth();renderWealthOverview();renderLiabilities();renderSavingsGoals();renderInvestments();renderPersonalLending();renderPaymentCommitments();renderRecurringTemplates();renderCashflowForecast();renderDataHealth();
@@ -1881,6 +1903,18 @@ function dashboardWidgetCard(id){
  }
  const holdings=db.investments||[],value=holdings.reduce((a,x)=>a+(Number(x.value)||0),0),invested=holdings.reduce((a,x)=>a+(Number(x.invested)||0),0);
  return {label:'INVESTMENTS',value:holdings.length?money(value):'No holdings',note:holdings.length?holdings.length+' holding'+(holdings.length===1?'':'s')+' · '+money(invested)+' invested':'Add holdings to see your portfolio snapshot',target:'investments'};
+}
+function renderDashboardUpcomingPayments(){
+ const host=document.getElementById('dashboardUpcomingPayments');if(!host)return;
+ const today=localToday(),validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(String(value||''))&&(()=>{const p=String(value).split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]})();
+ const oneTime=(Array.isArray(db.paymentCommitments)?db.paymentCommitments:[]).filter(x=>x.status!=='paid'&&validDate(x.dueDate)).map(x=>({name:x.name||'Payment',date:x.dueDate,amount:Number(x.amount)||0,kind:'One-time payment'}));
+ const recurring=(Array.isArray(db.recurringTemplates)?db.recurringTemplates:[]).filter(x=>x.active!==false&&x.kind==='Expense'&&validDate(x.nextDue)).map(x=>({name:x.name||'Recurring expense',date:x.nextDue,amount:Number(x.amount)||0,kind:'Recurring'}));
+ const items=oneTime.concat(recurring).sort((a,b)=>String(a.date).localeCompare(String(b.date))||a.name.localeCompare(b.name)).slice(0,3);
+ if(!items.length){host.innerHTML='<div class="dashboard-upcoming-empty">You’re all clear. Upcoming bills and recurring expenses will appear here.</div>';return;}
+ host.innerHTML=items.map(x=>{
+  const date=new Date(x.date+'T00:00:00'),day=String(date.getDate()),month=date.toLocaleDateString('en-IN',{month:'short'}),overdue=x.date<today,dueToday=x.date===today,status=overdue?'Overdue':dueToday?'Due today':'Due '+dateText(x.date),statusClass=overdue?'overdue':dueToday?'today':'';
+  return '<div class="dashboard-upcoming-item"><div class="dashboard-upcoming-date"><b>'+day+'</b><small>'+esc(month)+'</small></div><div class="dashboard-upcoming-copy"><b>'+esc(x.name)+'</b><small>'+esc(x.kind)+' · '+esc(status)+'</small></div><div class="dashboard-upcoming-amount">'+money(x.amount)+'<span class="dashboard-upcoming-status '+statusClass+'">'+(overdue?'OVERDUE':dueToday?'TODAY':'UPCOMING')+'</span></div></div>';
+ }).join('');
 }
 function renderDashboardWidgets(){
  const el=document.getElementById('dashboardWidgets');if(!el)return;
