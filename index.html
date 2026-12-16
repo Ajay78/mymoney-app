@@ -621,7 +621,7 @@ if(type==='recurring'){const existing=db.recurringTemplates.find(t=>t.id===inves
 <div class="field"><label>CATEGORY</label><select id="rtCategory">${categories.map(c=>'<option '+(existing?.category===c?'selected':'')+'>'+esc(c)+'</option>').join('')}</select></div>
 <div class="field"><label>ACCOUNT</label><select id="rtAccount" required>${accountOptions||'<option value="">Add an account first</option>'}</select></div>
 <div class="field"><label>FREQUENCY</label><select id="rtFrequency">${['weekly','monthly','quarterly','yearly'].map(v=>'<option value="'+v+'" '+((existing?.frequency||'monthly')===v?'selected':'')+'>'+v.charAt(0).toUpperCase()+v.slice(1)+'</option>').join('')}</select></div>
-<div class="field"><label>NEXT DUE DATE</label><input id="rtDue" type="date" value="${val('nextDue',new Date().toLocaleDateString('en-CA'))}" required></div>
+<div class="field"><label>NEXT DUE DATE</label><input id="rtDue" type="date" value="${val('nextDue',localToday())}" required></div>
 <div class="field full"><label>NOTES (OPTIONAL)</label><textarea id="rtNotes">${val('notes')}</textarea></div></div><button class="primary" type="submit">Save template</button></form>`;}
 if(type==='transaction'){title='Add transaction';html=`<form id="entryForm" onsubmit="saveTransaction(event)"><div class="formgrid">
 <div class="field"><label>TYPE</label><select id="txKind" onchange="toggleTransfer()"><option>Expense</option><option>Income</option><option>Investment</option><option>Transfer</option></select></div>
