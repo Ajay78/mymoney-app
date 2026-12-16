@@ -1719,7 +1719,7 @@ function renderDataHealth(){
  const host=document.getElementById('dataHealthContent');if(!host)return;
  const findings=[],today=localToday(),accountIds=new Set((db.accounts||[]).map(a=>a.id)),txs=Array.isArray(db.transactions)?db.transactions:[],loans=Array.isArray(db.lendingLoans)?db.lendingLoans:[];
  const add=(group,severity,title,detail)=>findings.push({group,severity,title,detail});
- const validDate=value=>{const v=String(value||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===v};
+ const validDate=value=>{const v=String(value||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const parts=v.split('-').map(Number),d=new Date(parts[0],parts[1]-1,parts[2]);return d.getFullYear()===parts[0]&&d.getMonth()===parts[1]-1&&d.getDate()===parts[2]};
  txs.forEach((t,i)=>{
   const label=String(t.title||t.kind||'Transaction');
   if(!Number.isFinite(Number(t.amount))||Number(t.amount)<=0)add('Transactions','check','Invalid transaction amount',label+' · Entry '+(i+1));
