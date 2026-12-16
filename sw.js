@@ -23,6 +23,8 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  // Never cache API responses: session and backup inspection data must be fresh.
+  if (url.origin === 'https://mymoney-app.aixenon7.workers.dev') return;
   const isAppPage = event.request.mode === 'navigate' ||
     url.pathname.endsWith('/index.html') ||
     url.pathname.endsWith('/mymoney-app/');
