@@ -1448,7 +1448,7 @@ function exportLendingPDF(name=''){
    'BT /F1 7 Tf 0.48 0.53 0.60 rg 1 0 0 1 38 22 Tm (PRIVATE FINANCIAL RECORDS) Tj ET\n'+
    'BT /F1 7 Tf 0.48 0.53 0.60 rg 1 0 0 1 750 22 Tm (PAGE '+(i+1)+' OF '+pages.length+') Tj ET');
   const objs=[];objs[1]='<< /Type /Catalog /Pages 2 0 R >>';
-  objs[2]='<< /Type /Pages /Kids ['+finalPages.map((p,i)=>(4+i*2)+' 0 R').join(' ')+'] /Count '+finalPages.length+' >>';
+  objs[2]='<< /Type /Pages /Kids ['+finalPages.map((p,i)=>(5+i*2)+' 0 R').join(' ')+'] /Count '+finalPages.length+' >>';
   objs[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
   objs[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
   finalPages.forEach((stream,i)=>{
