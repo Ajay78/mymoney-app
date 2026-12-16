@@ -1351,11 +1351,12 @@ function previewExistingBorrower(){
  const name=input.value.trim(),matches=(db.lendingLoans||[]).filter(l=>String(l.borrower||'').trim().toLowerCase()===name.toLowerCase());
  if(!name||!matches.length){hint.style.display='none';hint.textContent='';return}
  const phone=[...matches].reverse().find(l=>l.borrowerPhone)?.borrowerPhone||'',purpose=[...matches].reverse().find(l=>l.purpose)?.purpose||'';
- const outstanding=matches.reduce((s,l)=>s+lendingOutstanding(l),0),active=matches.filter(l=>lendingOutstanding(l)>0).length,total=matches.length;
+ const outstanding=matches.reduce((s,l)=>s+lendingOutstanding(l),0),active=matches.filter(l=>lendingOutstanding(l)>0).length,paid=matches.length-active,total=matches.length;
+ const latest=[...matches].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0],latestStatus=lendingOutstanding(latest)>0?'Latest loan has '+money(lendingOutstanding(latest))+' outstanding':'Latest loan fully repaid';
  const phoneInput=document.getElementById('lendPhone'),purposeInput=document.getElementById('lendPurpose');
  if(phoneInput&&!phoneInput.value.trim()&&phone)phoneInput.value=phone;
  if(purposeInput&&!purposeInput.value&&purpose)purposeInput.value=purpose;
- hint.innerHTML='<b>Existing borrower found</b><br>'+total+' previous lending record'+(total===1?'':'s')+' · '+active+' currently outstanding · Outstanding principal: '+money(outstanding)+'.<br><small>A new loan will be recorded separately; previous loans and repayments will remain unchanged.</small>';
+ hint.innerHTML='<b>Existing borrower found</b><br>'+total+' previous record'+(total===1?'':'s')+' · '+active+' active · '+paid+' fully repaid.<br>'+latestStatus+'. Total outstanding principal: '+money(outstanding)+'.<br><small>A new loan will be recorded separately; previous loans and repayments will remain unchanged.</small>';
  hint.style.display='';
 }
 function saveLendingLoan(e){e.preventDefault();const f=document.getElementById('lendForm');if(!f||f.dataset.busy)return;const borrower=document.getElementById('lendBorrower').value.trim(),principal=Number(document.getElementById('lendAmount').value),date=document.getElementById('lendDate').value,accountId=document.getElementById('lendAccount').value,dueDate=document.getElementById('lendDue').value;if(!borrower||!Number.isFinite(principal)||principal<=0||!date||!db.accounts.some(a=>a.id===accountId)||(dueDate&&dueDate<date)){alert('Check borrower, amount, dates and account.');return}f.dataset.busy='1';const loan={id:uid(),borrower,principal,date,accountId,dueDate,borrowerPhone:document.getElementById('lendPhone').value.trim(),purpose:document.getElementById('lendPurpose').value,notes:document.getElementById('lendNotes').value.trim(),repayments:[]};db.lendingLoans=db.lendingLoans||[];db.lendingLoans.push(loan);try{save();closeModal()}catch(err){db.lendingLoans=db.lendingLoans.filter(x=>x.id!==loan.id);alert('Could not save lending record. Please try again.')}}
