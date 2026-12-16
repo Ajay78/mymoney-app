@@ -596,9 +596,9 @@ function exportReportsPDF(){
    rect(a,0,0,W,8,'0.08 0.13 0.22');
    text(a,'MY MONEY',margin,28,9,'0.29 0.40 0.72');
    text(a,'FINANCIAL REPORT',W-164,29,8,'0.43 0.48 0.56');
-   text(a,'Monthly transaction statement',margin,53,21,'0.09 0.14 0.23');
-   text(a,monthName(selectedMonth)+'  |  '+rows.length+' transactions  |  Generated '+new Date().toLocaleDateString('en-IN'),margin,73,9,'0.42 0.47 0.55');
-   let y=first?105:101;
+   text(a,'Monthly transaction statement',margin,50,19,'0.09 0.14 0.23');
+   text(a,monthName(selectedMonth)+'  |  '+rows.length+' transactions  |  Generated '+new Date().toLocaleDateString('en-IN'),margin,82,8.5,'0.42 0.47 0.55');
+   let y=first?112:112;
    if(first){
     const cards=[['INCOME',income,'0.91 0.96 0.93'],['EXPENSES',expenses,'0.99 0.93 0.93'],['INVESTMENTS',invested,'0.93 0.95 1.00'],['FREE SURPLUS',surplus,'0.95 0.94 0.98']];
     const gap=10,cw=(tableWidth-gap*3)/4;
