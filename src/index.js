@@ -187,8 +187,18 @@ async function getAccessToken(sub, env) {
 }
 async function findBackup(token) {
   const q = encodeURIComponent("name='MyMoneyBackup.json' and 'appDataFolder' in parents and trashed=false");
-  const data = await driveFetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" + q + "&fields=files(id,name,modifiedTime)&pageSize=10", token);
-  return data.files?.[0] || null;
+  const data = await driveFetch(
+    "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" + q +
+    "&fields=files(id,name,modifiedTime)&pageSize=1000&orderBy=modifiedTime%20desc",
+    token
+  );
+  const files = Array.isArray(data.files) ? data.files : [];
+  if (files.length > 1) {
+    console.warn("Multiple MyMoneyBackup.json files found in Drive appDataFolder; selecting the newest by modifiedTime.");
+  }
+  return files
+    .filter(file => file && file.id)
+    .sort((a, b) => (Date.parse(b.modifiedTime || "") || 0) - (Date.parse(a.modifiedTime || "") || 0))[0] || null;
 }
 async function driveFetch(url, token, options = {}) {
   const response = await fetch(url, { ...options, headers: { Authorization: "Bearer " + token, ...(options.headers || {}) } });
