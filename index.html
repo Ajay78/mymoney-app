@@ -336,6 +336,239 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 .loan-card{padding:14px 13px;border-bottom:1px solid var(--line)}.loan-card:last-child{border-bottom:0}.loan-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.loan-card-head b{font-size:13px}.loan-card-head small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.loan-card-head>strong{font-size:15px;white-space:nowrap}.loan-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}.loan-metrics>div{background:#f6f8fc;border-radius:10px;padding:9px 8px;min-width:0}.loan-metrics span{display:block;color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.4px}.loan-metrics b{display:block;font-size:11px;margin-top:5px;overflow-wrap:anywhere}.loan-plan{background:#f7f8fc;border-radius:11px;padding:11px;margin-top:10px}.loan-plan>b{font-size:11px}.loan-plan>small{display:block;color:var(--muted);font-size:10px;line-height:1.45;margin-top:4px}.loan-plan-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}.loan-plan-results span{font-size:9px;color:var(--muted);line-height:1.35}.loan-plan-results strong{display:block;color:var(--ink);font-size:11px;margin-top:4px;overflow-wrap:anywhere}.loan-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:11px}@media(max-width:360px){.loan-metrics{gap:5px}.loan-metrics>div{padding:8px 6px}.loan-plan-results{gap:5px}}
 
 .goal-plan-card{padding:14px 12px;border-bottom:1px solid var(--line)}.goal-plan-card:last-child{border-bottom:0}.goal-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0 8px}.goal-plan-grid>div,.loan-progress-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0}.goal-plan-grid span,.loan-progress-grid span{font-size:9px;font-weight:800;letter-spacing:.5px;color:#8792a3}.goal-plan-grid b{font-size:12px;overflow-wrap:anywhere}.loan-progress{margin-top:12px;padding:12px;border-radius:13px;background:#f7f8fc;border:1px solid #e9edf4}.loan-progress> b{font-size:12px}.loan-progress-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:11px 0}.loan-progress-grid strong{font-size:13px;overflow-wrap:anywhere}.loan-history{margin-top:9px;border-top:1px solid #e6eaf1;padding-top:5px}.loan-history>div{display:flex;justify-content:space-between;padding:6px 0;font-size:10px;color:var(--muted)}.loan-history b{color:var(--ink)}
+
+/* V4.0.1 — dashboard visual redesign: editorial hierarchy, rich surfaces, calm colour */
+#dashboard.dashboard-page{
+ position:relative;isolation:isolate;margin:0 -10px;padding:18px 12px 28px;border-radius:30px;
+ background:linear-gradient(180deg,#e8eef7 0%,#eff3f9 34%,#f4f6fa 100%);
+}
+#dashboard.dashboard-page:before{
+ content:"";position:absolute;z-index:-1;inset:0;border-radius:30px;pointer-events:none;
+ background:radial-gradient(ellipse at 0% 0%,rgba(94,132,190,.22),transparent 36%),
+ radial-gradient(ellipse at 100% 22%,rgba(135,130,180,.16),transparent 32%),
+ linear-gradient(180deg,rgba(255,255,255,.12),transparent 44%);
+}
+#dashboard .dashboard-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:4px 4px 18px}
+#dashboard .dashboard-intro h2{font-size:30px;line-height:1.05;letter-spacing:-1.15px;font-weight:800;color:#17263d;margin:7px 0 6px}
+#dashboard .dashboard-intro p{font-size:13px;color:#687991;margin:0}
+#dashboard .dash-kicker{font-size:10px;letter-spacing:1.55px;font-weight:800;color:#637b9d}
+#dashboard .dash-live{font-size:9px;letter-spacing:.8px;font-weight:800;padding:8px 10px;background:#fff;border:1px solid #dce5f0;border-radius:30px;box-shadow:0 4px 12px rgba(34,55,87,.06);white-space:nowrap}
+#dashboard .dashboard-hero{
+ position:relative;overflow:hidden;padding:22px 21px 18px;border-radius:25px;
+ background:radial-gradient(ellipse at 100% 0%,rgba(106,164,190,.34),transparent 42%),
+ linear-gradient(125deg,#14243d 0%,#203a5b 56%,#315875 100%);
+ border:1px solid rgba(255,255,255,.2);box-shadow:0 16px 32px rgba(25,48,79,.22);
+}
+#dashboard .dashboard-hero:before{content:"";position:absolute;width:210px;height:210px;border:1px solid rgba(255,255,255,.10);border-radius:50%;right:-72px;top:-112px;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.018);pointer-events:none}
+#dashboard .dash-hero-top{position:relative;z-index:1}
+#dashboard .dash-hero-top small{font-size:10px;letter-spacing:1.6px;font-weight:800;color:#b8c9df}
+#dashboard .dash-hero-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);color:#e6f2fb;font-size:20px}
+#dashboard .dashboard-hero .net{position:relative;z-index:1;font-size:clamp(32px,8vw,42px);font-weight:800;letter-spacing:-1.6px;line-height:1.18;color:#fff;margin:9px 0 5px}
+#dashboard .dashboard-hero>p{position:relative;z-index:1;color:#c2d0e1;font-size:11px;margin:0 0 19px}
+#dashboard .dash-wealth-split{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.16);padding-top:14px;display:flex;gap:18px}
+#dashboard .dash-wealth-split span{display:block;color:#aebfd4;font-size:10px;margin-bottom:5px}
+#dashboard .dash-wealth-split strong{font-size:15px;color:#fff;font-weight:750}
+#dashboard .dash-split-line{width:1px;background:rgba(255,255,255,.18)}
+#dashboard .summary-label-row{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 12px}
+#dashboard .summary-label-row>span{font-size:10px;letter-spacing:1.45px;font-weight:850;color:#536b8d}
+#dashboard .period-select{background:rgba(255,255,255,.9);border:1px solid #d8e1ed;border-radius:12px;padding:8px 11px;color:#34465f;font-weight:700;font-size:12px}
+#dashboard .dashboard-stats{gap:10px}
+#dashboard .dash-metric{padding:15px 14px 14px;border-radius:19px;background:#fff;border:1px solid #e0e7f0;box-shadow:0 7px 18px rgba(37,58,91,.065);min-height:105px}
+#dashboard .dash-metric-head{display:flex;align-items:center;gap:8px;color:#71819a;font-size:9px;font-weight:850;letter-spacing:1.05px}
+#dashboard .dash-metric-icon{width:29px;height:29px;border-radius:10px;display:grid;place-items:center;font-size:15px;font-weight:800}
+#dashboard .income-icon{background:#e4f5ee;color:#16865f}
+#dashboard .expense-icon{background:#fff0ec;color:#d46a54}
+#dashboard .invest-icon{background:#eaf0ff;color:#5578c6}
+#dashboard .surplus-icon{background:#f1eefe;color:#8068bd}
+#dashboard .dash-metric>strong{display:block;font-size:clamp(17px,4.6vw,21px);letter-spacing:-.55px;font-weight:800;margin:11px 0 3px;color:#1d2d44;white-space:nowrap}
+#dashboard .dash-metric>small{font-size:10px;color:#8491a4}
+#dashboard .compare-line{margin:11px 3px 20px;font-size:11px;color:#6c7b91}
+#dashboard .financial-health-card{padding:19px;border-radius:23px;background:linear-gradient(145deg,#fff 0%,#f8faff 100%);border:1px solid #dce5f0;box-shadow:0 9px 24px rgba(38,57,87,.07);margin:0 0 25px}
+#dashboard .financial-health-head h2{font-size:19px;letter-spacing:-.45px;color:#1c2d45;margin:5px 0}
+#dashboard .financial-health-head p{font-size:11px;line-height:1.5;color:#77869b}
+#dashboard .health-mark{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#e8f0fa;color:#5278a9;font-size:20px}
+#dashboard .health-rates{background:#edf3fa;border-radius:16px;padding:14px;margin:14px 0}
+#dashboard .health-rates span,.health-flow-label{font-size:10px;letter-spacing:.45px;color:#71819a}
+#dashboard .health-rates strong{font-size:25px;color:#203653;letter-spacing:-.7px}
+#dashboard .health-track{height:8px;border-radius:20px;background:#e8edf4;overflow:hidden}
+#dashboard .health-track i{border-radius:20px}
+#dashboard .health-budget{border-top:1px solid #e6ebf2;padding-top:14px;margin-top:14px}
+#dashboard .dashboard-sectionhead{margin:25px 3px 12px;align-items:flex-end}
+#dashboard .dashboard-sectionhead h2{font-size:19px;letter-spacing:-.45px;color:#1d2d44}
+#dashboard .dashboard-sectionhead p{font-size:11px;color:#7b899d}
+#dashboard .dashboard-sectionhead .linkbtn{font-size:11px;font-weight:750;color:#426b9d}
+#dashboard .dashboard-list-card,#dashboard .card{background:#fff;border:1px solid #e0e7f0;border-radius:19px;box-shadow:0 7px 18px rgba(37,58,91,.055);padding:5px 14px}
+#dashboard .dash-footer-link{display:flex;align-items:center;gap:12px;padding:16px;border-radius:18px;background:#e5edf7;border:1px solid #d6e1ef;margin-top:22px;color:#263b58}
+#dashboard .dash-footer-icon{width:36px;height:36px;display:grid;place-items:center;background:#fff;border-radius:12px;color:#5578a7}
+#dashboard .dash-footer-link small{display:block;color:#71829a;font-size:10px;margin-top:3px}
+#dashboard .dash-footer-arrow{margin-left:auto;font-size:20px;color:#58779d}
+@media(min-width:700px){#dashboard.dashboard-page{padding:22px 18px 32px;margin:0 -16px}#dashboard .dashboard-intro h2{font-size:34px}#dashboard .dashboard-hero{padding:25px 26px}#dashboard .dashboard-stats{gap:14px}}
+@media(prefers-reduced-motion:no-preference){#dashboard .dash-metric,#dashboard .dashboard-list-card{transition:transform .18s ease,box-shadow .18s ease}#dashboard .dash-metric:active{transform:scale(.985);box-shadow:0 3px 10px rgba(35,52,82,.08)}}
+
+
+/* V4.0 interactive dashboard components */
+#dashboard .wealth-visual{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;padding:17px;border-radius:22px;background:#fff;border:1px solid #e0e7f0;box-shadow:0 8px 22px rgba(37,58,91,.06);margin:16px 0}
+#dashboard .wealth-donut{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(#6e9fce 0 45%,#76b99b 45% 78%,#b59bd7 78% 100%)}
+#dashboard .wealth-donut:before{content:"";position:absolute;inset:13px;background:#fff;border-radius:50%}
+#dashboard .wealth-donut span{position:relative;font-size:10px;font-weight:800;color:#334760;text-align:center}
+#dashboard .wealth-legend{display:grid;gap:9px}
+#dashboard .wealth-legend button{display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;text-align:left;color:#53647b;font-size:11px;cursor:pointer}
+#dashboard .wealth-legend i{width:9px;height:9px;border-radius:3px;flex:none}
+#dashboard .trend-panel{padding:17px;border-radius:22px;background:#fff;border:1px solid #e0e7f0;box-shadow:0 8px 22px rgba(37,58,91,.06);margin:16px 0}
+#dashboard .trend-chart{height:142px;display:flex;align-items:stretch;gap:7px;padding:8px 0 0;border-bottom:1px solid #e9edf3}
+#dashboard .trend-month{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;border:0;background:none;padding:0 1px;cursor:pointer}
+#dashboard .trend-bars{height:112px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+#dashboard .trend-bar{width:38%;min-height:3px;border-radius:5px 5px 2px 2px}
+#dashboard .trend-month small{font-size:9px;color:#8491a4;padding-bottom:7px}
+#dashboard .trend-legend{display:flex;gap:14px;margin-top:12px;font-size:10px;color:#74839a}
+#dashboard .trend-legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
+#dashboard .dashboard-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+#dashboard .dashboard-shortcut{border:1px solid #e0e7f0;background:#fff;border-radius:17px;padding:13px 9px;text-align:left;box-shadow:0 5px 15px rgba(37,58,91,.045);cursor:pointer;color:#263b58}
+#dashboard .dashboard-shortcut span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#eaf0fa;color:#5278aa;font-size:19px;margin-bottom:9px}
+#dashboard .dashboard-shortcut b{display:block;font-size:11px}
+#dashboard .dashboard-shortcut small{display:block;font-size:9px;color:#8290a3;margin-top:3px}
+@media(max-width:370px){#dashboard .wealth-visual{grid-template-columns:94px 1fr;gap:12px;padding:13px}#dashboard .wealth-donut{width:90px;height:90px}#dashboard .trend-chart{gap:4px}}
+
+/* V4.0 visual direction: calm, spacious, modern fintech */
+:root{
+ --bg:#eef2f8;--card:rgba(255,255,255,.94);--ink:#17243a;--muted:#748198;
+ --line:#e4eaf2;--shadow:0 8px 28px rgba(37,55,84,.055);
+}
+html{background:#eef2f8}
+body{
+ background:
+  radial-gradient(ellipse at 8% 4%,rgba(169,195,235,.28),transparent 34rem),
+  radial-gradient(ellipse at 94% 25%,rgba(190,207,226,.24),transparent 32rem),
+  linear-gradient(180deg,#f3f6fb 0%,#edf2f8 48%,#f4f6fa 100%);
+ background-attachment:fixed;
+}
+body:before{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+ background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.72),transparent 58%);
+}
+.app{max-width:880px;padding-left:18px;padding-right:18px}
+.top{padding-top:20px;padding-bottom:18px}
+.top h1{font-size:25px;letter-spacing:-.8px}
+.dashboard-page{padding-top:3px}
+.dashboard-intro{margin:8px 2px 19px;align-items:flex-end}
+.dashboard-intro h2{font-size:24px;letter-spacing:-.8px;margin-top:5px}
+.dashboard-intro p{font-size:12px;color:#7d899d}
+.dash-live{background:rgba(255,255,255,.72);border-color:#dce8e2}
+.dashboard-hero{
+ background:linear-gradient(132deg,#17263f 0%,#243b5e 64%,#385477 100%);
+ border-radius:25px;padding:25px 23px 19px;margin-bottom:24px;
+ box-shadow:0 15px 34px rgba(25,43,69,.13);
+}
+.dashboard-hero:after{opacity:.65}
+.dashboard-hero .net{font-size:clamp(31px,8vw,39px);margin:12px 0 6px}
+.dash-wealth-split{margin-top:20px;padding-top:16px}
+.summary-label-row{margin:0 2px 10px}
+.summary-label-row>span{font-size:10px;letter-spacing:1.1px;color:#79869a;font-weight:850}
+.summary-label-row .period-select{background:rgba(255,255,255,.82);border-color:#e0e7f0}
+.dashboard-stats{gap:12px;margin:0 0 23px}
+.dash-metric{background:rgba(255,255,255,.9);border:1px solid rgba(222,230,240,.92);border-radius:18px;padding:15px;box-shadow:0 5px 18px rgba(37,55,84,.035)}
+.dash-metric strong{font-size:clamp(16px,4.3vw,20px)}
+.financial-health-card{
+ margin:0 0 25px!important;padding:19px!important;border-radius:20px!important;
+ background:rgba(255,255,255,.92)!important;border:1px solid #e3eaf3!important;
+ box-shadow:0 7px 24px rgba(37,55,84,.045)!important;
+}
+.financial-health-head h2{font-size:17px!important}
+.dashboard-sectionhead{margin:27px 2px 11px}
+.dashboard-sectionhead h2{font-size:17px}
+#dashboard .wealth-visual{
+ display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:19px;
+ padding:18px;border:1px solid #e4eaf2;border-radius:20px;
+ background:rgba(255,255,255,.92);box-shadow:0 7px 24px rgba(37,55,84,.04);
+}
+#dashboard .wealth-donut{width:106px;height:106px}
+#dashboard .wealth-legend{gap:12px}
+#dashboard .wealth-legend button{font-size:11px;padding:2px 0}
+#dashboard .trend-panel{
+ padding:19px;border-radius:20px;background:rgba(255,255,255,.93);
+ border:1px solid #e4eaf2;box-shadow:0 7px 24px rgba(37,55,84,.04);
+ margin:13px 0 22px;
+}
+#dashboard .trend-chart{height:132px}
+#dashboard .trend-bars{height:103px}
+#dashboard .trend-month small{font-size:10px}
+#dashboard .dashboard-shortcuts{gap:10px;margin:17px 0 27px}
+#dashboard .dashboard-shortcut{
+ border:1px solid #e3eaf3;background:rgba(255,255,255,.9);border-radius:17px;
+ padding:14px 11px;box-shadow:0 5px 17px rgba(37,55,84,.035);
+}
+#dashboard .dashboard-shortcut span{width:32px;height:32px;background:#edf2fa;color:#4e6c9b}
+#dashboard .dashboard-shortcut b{font-size:11px;line-height:1.35}
+#dashboard .dashboard-shortcut small{font-size:9px;line-height:1.4}
+.dashboard-list-card{background:rgba(255,255,255,.92);border-color:#e4eaf2;box-shadow:0 7px 24px rgba(37,55,84,.04);padding:5px 15px}
+#dashboard .dash-footer-link{display:none}
+#dashboard .dashboard-sectionhead{margin-top:29px}
+.tabs{background:rgba(249,251,254,.9);backdrop-filter:blur(20px);border-top-color:rgba(220,228,239,.9)}
+@media(max-width:380px){
+ .app{padding-left:14px;padding-right:14px}
+ .dashboard-hero{padding:21px 18px 17px}
+ #dashboard .wealth-visual{grid-template-columns:94px minmax(0,1fr);gap:13px;padding:14px}
+ #dashboard .wealth-donut{width:90px;height:90px}
+ #dashboard .dashboard-shortcut{padding:12px 8px}
+ #dashboard .dashboard-shortcut small{font-size:8px}
+}
+@media(min-width:700px){
+ .dashboard-page{max-width:880px}
+ .dashboard-hero{padding:27px 28px 20px}
+ .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+
+/* V4.0 dashboard widgets and accessible customisation */
+.dashboard-widgets{margin:24px 0 28px}
+.dashboard-widgets-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.dashboard-widgets-head h2{font-size:18px;margin:0;color:#233650}
+.dashboard-widgets-head p{font-size:12px;color:#7d8ba0;margin:4px 0 0}
+.dashboard-widget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.dash-widget{min-width:0;border:1px solid rgba(211,221,233,.8);border-radius:17px;background:rgba(255,255,255,.88);padding:15px;box-shadow:0 5px 18px rgba(38,57,82,.045);transition:transform .18s ease,box-shadow .18s ease}
+.dash-widget-action{display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:inherit;cursor:pointer}
+.dash-widget-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.dash-widget-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#edf3fa;color:#55749a;font-size:15px}
+.dash-widget-label{font-size:10px;letter-spacing:.09em;font-weight:750;color:#7d8ba0}
+.dash-widget-value{display:block;font-size:19px;line-height:1.25;font-weight:760;color:#263b58;letter-spacing:-.035em;overflow-wrap:anywhere}
+.dash-widget-note{display:block;margin-top:5px;color:#8491a2;font-size:11px;line-height:1.45}
+.dash-widget-progress{height:5px;background:#edf1f6;border-radius:9px;overflow:hidden;margin-top:11px}
+.dash-widget-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#83b6a4,#79a9c7)}
+.dash-widget-list{display:grid;gap:7px;margin-top:10px}
+.dash-widget-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#64758b}
+.dash-widget-line b{color:#344b68;font-weight:650;text-align:right}
+.dash-widget-empty{font-size:12px;color:#8491a2;line-height:1.5;margin-top:8px}
+.dash-customize{position:fixed;inset:0;z-index:1000;display:none;align-items:flex-end;justify-content:center;padding:16px;background:rgba(26,42,63,.38);backdrop-filter:blur(5px)}
+.dash-customize.show{display:flex}
+.dash-customize-panel{width:min(100%,480px);max-height:min(82vh,680px);overflow:auto;background:#fbfcfe;border:1px solid #e1e8f0;border-radius:24px;padding:22px;box-shadow:0 24px 80px rgba(20,37,60,.22)}
+.dash-customize-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:8px}
+.dash-customize-head h3{margin:0;color:#253a55;font-size:19px}
+.dash-customize-head p{margin:5px 0 0;color:#7e8da0;font-size:12px;line-height:1.5}
+.dash-customize-close{border:0;background:#edf2f7;color:#52657e;width:34px;height:34px;border-radius:11px;font-size:20px}
+.dash-customize-list{display:grid;gap:8px;margin:18px 0}
+.dash-customize-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:9px;padding:11px 12px;border:1px solid #e5ebf2;border-radius:13px;background:white}
+.dash-customize-row label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650;color:#344a66}
+.dash-customize-row input{accent-color:#668caf;width:17px;height:17px}
+.dash-order-buttons{display:flex;gap:5px}
+.dash-order-buttons button{border:1px solid #e1e8f0;background:#f7f9fc;color:#60738d;border-radius:8px;min-width:30px;height:29px}
+.dash-customize-footer{display:flex;gap:9px}
+.dash-customize-footer button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:700}
+.dash-customize-reset{background:#edf2f7;color:#52657e}
+.dash-customize-done{background:#2e496a;color:white}
+.dash-widget button:focus-visible,.dash-customize button:focus-visible,.dash-customize input:focus-visible{outline:3px solid rgba(99,145,190,.45);outline-offset:3px}
+@media(hover:hover){.dash-widget:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(38,57,82,.08)}}
+@media(max-width:360px){.dashboard-widget-grid{gap:8px}.dash-widget{padding:12px}.dash-widget-value{font-size:17px}.dash-widget-note{font-size:10px}}
+@media(min-width:760px){.dashboard-widget-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.dash-customize{align-items:center}}
+@media(prefers-reduced-motion:reduce){.dash-widget{transition:none}.dash-widget:hover{transform:none}}
+
+
+.trend-month.is-selected{background:rgba(230,238,247,.75);border-radius:11px}
+.trend-month.is-selected small{color:#365675;font-weight:750}
+.dashboard-widgets{scroll-margin-top:18px}
+.dash-widget-action:active{transform:scale(.99)}
+.dash-customize-row button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:420px){.dashboard-widgets-head h2{font-size:17px}.dashboard-widget-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -377,12 +610,31 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
     </div>
     <div class="health-budget"><div><b id="healthBudgetTitle">Budget health</b><small id="healthBudgetDetail">Set a monthly budget to track progress here.</small></div><span class="health-budget-status" id="healthBudgetStatus">Not set</span></div>
   </section>
+
+  <div class="sectionhead dashboard-sectionhead"><div><h2>Explore your wealth</h2><p>See how your money is distributed</p></div><button class="linkbtn" onclick="openMorePage('wealth')">Details →</button></div>
+  <div class="wealth-visual"><div class="wealth-donut" id="dashboardWealthDonut"><span>ASSET<br> MIX</span></div><div class="wealth-legend" id="dashboardWealthLegend"></div></div>
+  <div class="trend-panel"><div class="sectionhead" style="margin:0 0 8px"><div><h2 style="font-size:16px;margin:0">Cash flow</h2><p style="margin:4px 0 0">Income vs expenses</p></div><select class="period-select" id="dashboardTrendPeriod" aria-label="Chart period" onchange="setDashboardTrendPeriod(this.value)"><option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></div><div class="trend-chart" id="dashboardTrendChart" aria-label="Monthly income and expense chart"></div><div class="trend-legend"><span><i style="background:#76b99b"></i>Income</span><span><i style="background:#df8c7e"></i>Expenses</span><span>Tap a month to view it</span></div></div>
+
+  <section class="dashboard-widgets" aria-label="Personal finance widgets">
+    <div class="dashboard-widgets-head"><div><h2>Your plan</h2><p>Key things to keep an eye on.</p></div><button class="linkbtn" type="button" onclick="openDashboardCustomize()">Customise</button></div>
+    <div class="dashboard-widget-grid" id="dashboardWidgets" aria-live="polite"></div>
+  </section>
+  <div class="dashboard-shortcuts"><button class="dashboard-shortcut" onclick="openModal('transaction')"><span>＋</span><b>Add transaction</b><small>Record money movement</small></button><button class="dashboard-shortcut" onclick="showPage('budgets')"><span>◷</span><b>Budgets</b><small>Track spending limits</small></button><button class="dashboard-shortcut" onclick="showPage('goals')"><span>◎</span><b>Savings goals</b><small>Track your targets</small></button></div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>My accounts</h2><p>Your money across accounts</p></div><button class="linkbtn" onclick="openModal('account')">+ Add account</button></div>
   <div class="card dashboard-list-card" id="dashAccounts"></div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>Recent activity</h2><p>Your latest transactions</p></div><button class="linkbtn" onclick="showPage('activity')">See all →</button></div>
   <div class="card dashboard-list-card" id="recent"></div>
   <div class="dash-footer-link" onclick="openMorePage('wealth')"><span class="dash-footer-icon">◈</span><span><b>Assets & liabilities</b><small>Review your overall financial position</small></span><span class="dash-footer-arrow">→</span></div>
 </section>
+
+<div class="dash-customize" id="dashboardCustomize" role="dialog" aria-modal="true" aria-labelledby="dashboardCustomizeTitle" onclick="if(event.target===this)closeDashboardCustomize()">
+  <div class="dash-customize-panel">
+    <div class="dash-customize-head"><div><h3 id="dashboardCustomizeTitle">Customise dashboard</h3><p>Choose which widgets appear and change their order. Your preferences stay on this device.</p></div><button class="dash-customize-close" type="button" aria-label="Close" onclick="closeDashboardCustomize()">×</button></div>
+    <div class="dash-customize-list" id="dashboardCustomizeList"></div>
+    <div class="dash-customize-footer"><button class="dash-customize-reset" type="button" onclick="resetDashboardCustomize()">Reset</button><button class="dash-customize-done" type="button" onclick="closeDashboardCustomize()">Done</button></div>
+  </div>
+</div>
+
 <section id="reports" class="page reports-page">
   <div class="page-intro"><div class="page-kicker">UNDERSTAND YOUR MONEY</div><div class="page-title-row"><div><h2>Reports</h2><p>See where your money goes and what remains.</p></div></div></div>
   <div class="report-period"><div><label for="reportMonth">REPORTING PERIOD</label><select class="period-select" id="reportMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose reports month"></select></div><div class="report-export-actions"><button class="linkbtn" type="button" onclick="exportReportsCSV()">Export CSV ↓</button><button class="linkbtn" type="button" onclick="exportReportsPDF()">Export PDF ↓</button></div></div>
@@ -653,7 +905,24 @@ function openLoanBalanceUpdate(id){openModal('loanBalance',id)}
 function saveLoanBalance(e,id){e.preventDefault();const form=document.getElementById('loanBalanceForm'),loan=(db.liabilities||[]).find(x=>x.id===id);if(!form||form.dataset.submitting==='true'||!loan)return;const amount=Number(document.getElementById('lbAmount').value),date=document.getElementById('lbDate').value;if(!Number.isFinite(amount)||amount<0||!date){alert('Enter a valid outstanding balance and date.');return}const history=Array.isArray(loan.balanceHistory)?loan.balanceHistory:[],previous=history.length?history[history.length-1]:null;if(previous&&date<previous.date){alert('Choose a date on or after the latest recorded balance.');return}form.dataset.submitting='true';const button=form.querySelector('button[type="submit"]');if(button)button.disabled=true;const snapshot={amount:loan.amount,balanceHistory:history,progressBaseline:loan.progressBaseline};if(!loan.progressBaseline)loan.progressBaseline={amount:Number(loan.amount)||0,date,rate:Number(loan.rate)||0,emi:Number(loan.emi)||0,monthlyExtra:Number(loan.monthlyExtra)||0,annualExtra:Number(loan.annualExtra)||0};loan.balanceHistory=history.filter(x=>x.date!==date);loan.balanceHistory.push({date,amount});loan.balanceHistory.sort((a,b)=>a.date.localeCompare(b.date));loan.amount=amount;try{save();closeModal()}catch(error){loan.amount=snapshot.amount;loan.balanceHistory=snapshot.balanceHistory;if(snapshot.progressBaseline)loan.progressBaseline=snapshot.progressBaseline;else delete loan.progressBaseline;form.dataset.submitting='false';if(button)button.disabled=false;alert('Could not save this balance update. Please try again.')}}
 function renderLiabilities(){const el=document.getElementById('liabilityList');if(!el)return;const items=Array.isArray(db.liabilities)?db.liabilities:[];el.innerHTML=items.map(a=>{const principal=Number(a.amount)||0,rate=Number(a.rate)||0,emi=Number(a.emi)||0,monthly=Number(a.monthlyExtra)||0,annual=Number(a.annualExtra)||0,baseline=loanPayoffEstimate(principal,rate,emi),planned=loanPayoffEstimate(principal,rate,emi,monthly,annual),loan=emi>0||rate>0||a.kind!=='Credit card',saved=baseline.valid&&planned.valid?Math.max(0,baseline.interest-planned.interest):0,monthsReduced=baseline.valid&&planned.valid?Math.max(0,baseline.months-planned.months):0,history=Array.isArray(a.balanceHistory)?a.balanceHistory:[],first=history[0],last=history[history.length-1],start=a.progressBaseline,elapsed=start&&last?monthDistance(start.date,last.date):0,expected=start?loanBalanceAfterMonths(start.amount,start.rate,start.emi,start.monthlyExtra,start.annualExtra,elapsed):null,actualProgress=start?Math.max(0,start.amount-principal):0,plannedProgress=start&&expected!==null?Math.max(0,start.amount-expected):0,variance=start?plannedProgress-actualProgress:0;return '<article class="loan-card"><div class="loan-card-head"><div><b>'+esc(a.name)+'</b><small>'+esc(a.kind||'Liability')+' · '+(Number(a.remainingMonths)>0?esc(a.remainingMonths)+' months entered':'Tenure not entered')+'</small></div><strong>'+money(principal)+'</strong></div>'+(loan&&emi>0?'<div class="loan-metrics"><div><span>MONTHLY EMI</span><b>'+money(emi)+'</b></div><div><span>RATE</span><b>'+rate.toFixed(2)+'%</b></div><div><span>EST. EMIS LEFT</span><b>'+(baseline.valid?baseline.months:'—')+'</b></div><div><span>EST. PAYOFF</span><b>'+(baseline.valid?loanPayoffDate(baseline.months):'—')+'</b></div></div>'+(monthly||annual?'<div class="loan-plan"><b>Prepayment scenario</b><small>Extra monthly '+money(monthly)+' · Extra yearly '+money(annual)+'</small><div class="loan-plan-results"><span>Interest saved <strong>'+money(saved)+'</strong></span><span>Time saved <strong>'+monthsReduced+' months</strong></span><span>New payoff <strong>'+(planned.valid?loanPayoffDate(planned.months):'Not estimated')+'</strong></span></div></div>':'<div class="loan-plan"><small>Set an extra monthly or annual amount while editing to compare a prepayment scenario.</small></div>'):'<div class="loan-plan"><small>Add an EMI and interest rate to estimate the repayment timeline.</small></div>')+(start?'<div class="loan-progress"><b>Repayment progress since tracking began</b><div class="loan-progress-grid"><div><span>PRINCIPAL REDUCED</span><strong>'+money(actualProgress)+'</strong></div><div><span>PROGRESS</span><strong>'+((start.amount>0?Math.min(100,actualProgress/start.amount*100):0).toFixed(1))+'%</strong></div><div><span>VS ESTIMATED PLAN</span><strong class="'+(variance>1?'red':'green')+'">'+(variance>1?'Behind by ':'Ahead by ')+money(Math.abs(variance))+'</strong></div></div><small>Tracking baseline '+dateText(start.date)+' · '+history.length+' balance update'+(history.length===1?'':'s')+'</small>'+(history.length?'<div class="loan-history">'+history.slice(-4).reverse().map(h=>'<div><span>'+dateText(h.date)+'</span><b>'+money(h.amount)+'</b></div>').join('')+'</div>':'')+'</div>':'<div class="loan-progress"><small>Record balance updates over time to track principal reduction and compare it with the estimated repayment plan.</small></div>')+'<div class="loan-actions"><button class="tiny" onclick="openLoanBalanceUpdate(\''+esc(a.id)+'\')">Update balance</button><button class="tiny" onclick="openModal(\'liability\',\''+esc(a.id)+'\')">Edit loan</button><button class="tiny" onclick="deleteItem(\'liabilities\',\''+esc(a.id)+'\')">Delete</button></div></article>'}).join('')||empty('No liabilities recorded. Add a loan or other outstanding balance.');}
 function renderWealthOverview(){const cash=db.accounts.reduce((sum,a)=>sum+accountBalance(a),0),manual=(db.assets||[]).reduce((sum,a)=>sum+(Number(a.value)||0),0),investments=(db.investments||[]).reduce((sum,a)=>sum+(Number(a.value)||0),0),debt=(db.liabilities||[]).reduce((sum,a)=>sum+(Number(a.amount)||0),0),assets=cash+manual+investments,net=assets-debt,parts=[{name:"Bank & cash accounts",value:cash},{name:"Investments",value:investments},{name:"Other assets",value:manual}];setText("wealthNetWorth",money(net));setText("wealthNetWorthNote",net<0?"Liabilities currently exceed recorded assets":"Assets minus outstanding liabilities");setText("wealthTotalAssets",money(assets));setText("wealthTotalLiabilities",money(debt));setText("wealthAssetCount",parts.filter(x=>x.value!==0).length+" asset categories");setText("wealthLiabilityCount",(db.liabilities||[]).length+" recorded liabilities");const el=document.getElementById("wealthAssetBreakdown");if(el){el.innerHTML=assets>0?parts.map(x=>{const pct=Math.max(0,Math.min(100,x.value/assets*100));return '<div class="wealth-breakdown-row"><div class="wealth-breakdown-head"><span>'+esc(x.name)+'</span><b>'+money(x.value)+'</b></div><div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div></div>'}).join(""):'<div class="wealth-empty">Add account balances, investments or assets to see your breakdown.</div>'}}
-function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('assetTotal',money(t.cash+t.assets+t.investmentValue));setText('liabilityTotal',money(t.debt));
+
+let dashboardTrendMonths=6;
+function setDashboardTrendPeriod(value){dashboardTrendMonths=[3,6,12].includes(Number(value))?Number(value):6;renderDashboardInsights()}
+function renderDashboardInsights(){
+ const period=document.getElementById('dashboardTrendPeriod');if(period)period.value=String(dashboardTrendMonths);
+ const parts=selectedMonth.split('-').map(Number),end=new Date(parts[0],parts[1]-1,1),months=[];
+ for(let n=dashboardTrendMonths-1;n>=0;n--){const d=new Date(end.getFullYear(),end.getMonth()-n,1);months.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+ const data=months.map(key=>{const list=periodTransactions(key);return {key,income:sumKind(list,'Income'),expenses:sumKind(list,'Expense')}});
+ const max=Math.max(1,...data.flatMap(x=>[x.income,x.expenses])),chart=document.getElementById('dashboardTrendChart');
+ if(chart)chart.innerHTML=data.map(x=>{const a=Math.max(3,x.income/max*100),b=Math.max(3,x.expenses/max*100),label=new Date(Number(x.key.slice(0,4)),Number(x.key.slice(5,7))-1,1).toLocaleDateString('en-IN',{month:'short'});return '<button class="trend-month'+(x.key===selectedMonth?' is-selected':'')+'" type="button" aria-pressed="'+(x.key===selectedMonth?'true':'false')+'" onclick="selectDashboardChartMonth(&quot;'+x.key+'&quot;)" aria-label="'+label+', income '+money(x.income)+', expenses '+money(x.expenses)+'"><span class="trend-bars"><i class="trend-bar" style="height:'+a+'%;background:#76b99b"></i><i class="trend-bar" style="height:'+b+'%;background:#df8c7e"></i></span><small>'+label+'</small></button>'}).join('');
+ const t=totals(selectedMonth),items=[{name:'Bank & cash',value:t.cash,color:'#76b99b'},{name:'Investments',value:t.investmentValue,color:'#6e9fce'},{name:'Other assets',value:t.assets,color:'#b59bd7'}],total=items.reduce((a,x)=>a+x.value,0);let cursor=0;
+ const stops=items.map(x=>{const start=cursor;cursor+=total>0?x.value/total*100:0;return x.color+' '+start+'% '+cursor+'%'}).join(', ');
+ const donut=document.getElementById('dashboardWealthDonut');if(donut){donut.style.background=total>0?'conic-gradient('+stops+')':'conic-gradient(#dfe5ed 0 100%)';donut.innerHTML='<span>'+money(total)+'</span>'}
+ const legend=document.getElementById('dashboardWealthLegend');if(legend)legend.innerHTML=items.map(x=>'<button type="button" onclick="openMorePage(&quot;wealth&quot;)"><i style="background:'+x.color+'"></i><span>'+esc(x.name)+'</span><b style="margin-left:auto;color:#293d58">'+money(x.value)+'</b></button>').join('');
+}
+function selectDashboardChartMonth(key){selectedMonth=key;render()}
+
+function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('assetTotal',money(t.cash+t.assets+t.investmentValue));setText('liabilityTotal',money(t.debt));renderDashboardInsights();renderDashboardWidgets();
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
 setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{return `<article class="account-card"><div class="account-card-top">${bankLogoHTML(a.bank)}<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.bank||'Custom account')} · ${esc(a.type)} account</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
 let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||db.transactions.indexOf(b)-db.transactions.indexOf(a));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderBudgets();renderFinancialHealth();renderWealthOverview();renderLiabilities();renderSavingsGoals();renderInvestments();renderPaymentCommitments();renderRecurringTemplates();
@@ -992,9 +1261,75 @@ function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader
 function clearData(){if(confirm('Permanently delete all My Money records from this browser? Export a backup first if needed.')){db=blank();save()}}
 if(!TEST_MODE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 if(TEST_MODE){document.getElementById('driveBackupRow')?.remove();document.getElementById('cloudBackupRow')?.remove();const desc=document.getElementById('storageDescription');if(desc)desc.textContent='Isolated test data stored only in this browser. Google Drive and production database are disabled.';const mode=document.getElementById('storageMode');if(mode)mode.textContent='Test only';document.title='My Money V3.4 — Testing';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('dashboardCustomize')?.classList.contains('show'))closeDashboardCustomize()});
 render();
 try{setDriveLastBackup(localStorage.getItem(DRIVE_BACKUP_TIME_KEY))}catch(error){setDriveLastBackup(null)}
 finishGoogleConnect();
+
+const DASHBOARD_PREFS_KEY='mymoney_dashboard_preferences_v1';
+const DASHBOARD_WIDGETS=[
+ {id:'upcoming',label:'Upcoming payments',icon:'◷'},
+ {id:'goals',label:'Savings goals',icon:'◎'},
+ {id:'budgets',label:'Budget progress',icon:'▤'},
+ {id:'loans',label:'Loan snapshot',icon:'⌂'},
+ {id:'investments',label:'Investment snapshot',icon:'↗'}
+];
+function defaultDashboardPrefs(){return {order:DASHBOARD_WIDGETS.map(x=>x.id),hidden:[]}}
+function getDashboardPrefs(){
+ const fallback=defaultDashboardPrefs();
+ try{
+  const raw=JSON.parse(localStorage.getItem(DASHBOARD_PREFS_KEY)||'null');
+  if(!raw||typeof raw!=='object')return fallback;
+  const valid=new Set(fallback.order),order=Array.isArray(raw.order)?raw.order.filter((x,i,a)=>valid.has(x)&&a.indexOf(x)===i):[];
+  fallback.order=[...order,...fallback.order.filter(x=>!order.includes(x))];
+  fallback.hidden=Array.isArray(raw.hidden)?raw.hidden.filter(x=>valid.has(x)):[];
+ }catch(error){return fallback}
+ return fallback;
+}
+function saveDashboardPrefs(prefs){try{localStorage.setItem(DASHBOARD_PREFS_KEY,JSON.stringify(prefs))}catch(error){console.warn('Dashboard preferences could not be saved.',error)}}
+function dashboardWidgetCard(id){
+ const today=localToday(),moneyLine=(label,value)=>'<div class="dash-widget-line"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>';
+ if(id==='upcoming'){
+  const one=(db.paymentCommitments||[]).filter(x=>x.status!=='paid'&&x.dueDate).map(x=>({name:x.name,date:x.dueDate,amount:Number(x.amount)||0,type:'Payment'}));
+  const recurring=(db.recurringTemplates||[]).filter(x=>x.active!==false&&x.nextDue).map(x=>({name:x.name,date:x.nextDue,amount:Number(x.amount)||0,type:x.kind==='Investment'?'SIP reminder':'Recurring'}));
+  const items=one.concat(recurring).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,2);
+  return {label:'UPCOMING PAYMENTS',value:items.length?money(items[0].amount):'All clear',note:items.length?items[0].name+' · '+(items[0].date<today?'Overdue':items[0].date===today?'Due today':dateText(items[0].date)):'No pending reminders',lines:items.slice(1).map(x=>moneyLine(x.name,(x.date<today?'Overdue · ': '')+dateText(x.date))),target:'recurring'};
+ }
+ if(id==='goals'){
+  const goals=db.goals||[],target=goals.reduce((a,g)=>a+(Number(g.target)||0),0),saved=goals.reduce((a,g)=>a+(Number(g.saved)||0),0),pct=target>0?Math.min(100,saved/target*100):0;
+  return {label:'SAVINGS GOALS',value:goals.length?money(saved):'No goals yet',note:goals.length?money(Math.max(0,target-saved))+' left across '+goals.length+' goal'+(goals.length===1?'':'s'):'Create a target and track progress',progress:pct,target:'goals'};
+ }
+ if(id==='budgets'){
+  const budgets=(db.budgets||[]).filter(x=>x.month===selectedMonth),overall=budgets.find(x=>x.category==='__overall__'),actual=budgetActual('__overall__'),limit=overall?Number(overall.amount)||0:0,pct=limit>0?Math.min(100,actual/limit*100):0;
+  const over=limit>0&&actual>limit;
+  return {label:'BUDGET PROGRESS',value:overall?money(Math.max(0,limit-actual))+' left':'Not set',note:overall?(over?money(actual-limit)+' over budget':pct.toFixed(0)+'% of monthly limit used'):(budgets.length?budgets.length+' category limits set':'Set a monthly spending limit'),progress:pct,target:'budgets'};
+ }
+ if(id==='loans'){
+  const loans=db.liabilities||[],balance=loans.reduce((a,x)=>a+(Number(x.amount)||0),0),emi=loans.reduce((a,x)=>a+(Number(x.emi)||0),0);
+  return {label:'LOAN SNAPSHOT',value:loans.length?money(balance):'No liabilities',note:loans.length?money(emi)+' combined monthly EMI · '+loans.length+' record'+(loans.length===1?'':'s'):'Add a liability to track repayment progress',target:'wealth'};
+ }
+ const holdings=db.investments||[],value=holdings.reduce((a,x)=>a+(Number(x.value)||0),0),invested=holdings.reduce((a,x)=>a+(Number(x.invested)||0),0);
+ return {label:'INVESTMENTS',value:holdings.length?money(value):'No holdings',note:holdings.length?holdings.length+' holding'+(holdings.length===1?'':'s')+' · '+money(invested)+' invested':'Add holdings to see your portfolio snapshot',target:'investments'};
+}
+function renderDashboardWidgets(){
+ const el=document.getElementById('dashboardWidgets');if(!el)return;
+ const prefs=getDashboardPrefs();
+ el.innerHTML=prefs.order.filter(id=>!prefs.hidden.includes(id)).map(id=>{
+  const w=dashboardWidgetCard(id),meta=DASHBOARD_WIDGETS.find(x=>x.id===id);
+  return '<article class="dash-widget"><button type="button" class="dash-widget-action" onclick="showPage(\''+w.target+'\')"><span class="dash-widget-top"><span class="dash-widget-icon">'+meta.icon+'</span><span class="dash-widget-label">'+w.label+'</span></span><strong class="dash-widget-value">'+esc(w.value)+'</strong><span class="dash-widget-note">'+esc(w.note)+'</span>'+(w.progress!==undefined?'<span class="dash-widget-progress"><i style="width:'+w.progress.toFixed(1)+'%"></i></span>':'')+(w.lines&&w.lines.length?'<span class="dash-widget-list">'+w.lines.join('')+'</span>':'')+'</button></article>';
+ }).join('')||'<div class="dash-widget-empty">All widgets are hidden. Use Customise to add them back.</div>';
+}
+let dashboardCustomizeReturnFocus=null;
+function openDashboardCustomize(){dashboardCustomizeReturnFocus=document.activeElement;const el=document.getElementById('dashboardCustomize');if(!el)return;/* Keep the dialog outside dashboard stacking/overflow contexts on iOS Safari. */if(el.parentElement!==document.body)document.body.appendChild(el);renderDashboardCustomize();el.classList.add('show');document.body.style.overflow='hidden';requestAnimationFrame(()=>el.querySelector('input')?.focus())}
+function closeDashboardCustomize(){const el=document.getElementById('dashboardCustomize');if(el)el.classList.remove('show');document.body.style.overflow='';dashboardCustomizeReturnFocus?.focus?.();dashboardCustomizeReturnFocus=null}
+function renderDashboardCustomize(){
+ const el=document.getElementById('dashboardCustomizeList');if(!el)return;const prefs=getDashboardPrefs();
+ el.innerHTML=prefs.order.map((id,index)=>{const item=DASHBOARD_WIDGETS.find(x=>x.id===id);return '<div class="dash-customize-row"><label><input type="checkbox" '+(!prefs.hidden.includes(id)?'checked':'')+' onchange="toggleDashboardWidget(\''+id+'\',this.checked)"><span>'+item.label+'</span></label><span class="dash-order-buttons"><button type="button" aria-label="Move '+item.label+' up" '+(index===0?'disabled':'')+' onclick="moveDashboardWidget(\''+id+'\',-1)">↑</button><button type="button" aria-label="Move '+item.label+' down" '+(index===prefs.order.length-1?'disabled':'')+' onclick="moveDashboardWidget(\''+id+'\',1)">↓</button></span></div>'}).join('');
+}
+function toggleDashboardWidget(id,visible){const prefs=getDashboardPrefs();prefs.hidden=visible?prefs.hidden.filter(x=>x!==id):[...new Set(prefs.hidden.concat(id))];saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
+function moveDashboardWidget(id,delta){const prefs=getDashboardPrefs(),from=prefs.order.indexOf(id),to=from+delta;if(from<0||to<0||to>=prefs.order.length)return;[prefs.order[from],prefs.order[to]]=[prefs.order[to],prefs.order[from]];saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
+function resetDashboardCustomize(){const prefs=defaultDashboardPrefs();saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
+
 </script>
 </body>
 </html>
