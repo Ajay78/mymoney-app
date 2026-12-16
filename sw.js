@@ -1,4 +1,4 @@
-const CACHE='my-money-cache-v3';
+const CACHE='my-money-cache-v4';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png'];
 
 self.addEventListener('install', event => {
