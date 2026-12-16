@@ -341,7 +341,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 </section>
 <section id="reports" class="page reports-page">
   <div class="page-intro"><div class="page-kicker">UNDERSTAND YOUR MONEY</div><div class="page-title-row"><div><h2>Reports</h2><p>See where your money goes and what remains.</p></div></div></div>
-  <div class="report-period"><div><label for="reportMonth">REPORTING PERIOD</label><select class="period-select" id="reportMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose reports month"></select></div><button class="linkbtn" type="button" onclick="exportReportsCSV()">Export CSV ↓</button></div>
+  <div class="report-period"><div><label for="reportMonth">REPORTING PERIOD</label><select class="period-select" id="reportMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose reports month"></select></div><div class="report-export-actions"><button class="linkbtn" type="button" onclick="exportReportsCSV()">Export CSV ↓</button><button class="linkbtn" type="button" onclick="exportReportsPDF()">Export PDF ↓</button></div></div>
   <div class="report-grid">
     <div class="report-metric"><span>INCOME</span><strong class="green" id="reportIncome">₹0</strong><small id="reportIncomeHint">Selected month</small></div>
     <div class="report-metric"><span>EXPENSES</span><strong class="red" id="reportExpenses">₹0</strong><small id="reportExpenseHint">Selected month</small></div>
@@ -573,6 +573,21 @@ function exportReportsCSV(){
  document.body.appendChild(link);
  try{link.click()}catch(error){window.open(url,'_blank')}
  link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
+
+function exportReportsPDF(){
+ const rows=reportPeriodTransactions();
+ if(!rows.length){alert('There are no transactions in '+monthName(selectedMonth)+' to export.');return}
+ const popup=window.open('','_blank');
+ if(!popup){alert('Your browser blocked the report window. Allow pop-ups for My Money and try again.');return}
+ const accountName=id=>db.accounts.find(a=>a.id===id)?.name||'';
+ const tableRows=rows.map(t=>'<tr><td>'+esc(t.date||'')+'</td><td>'+esc(t.kind||'')+'</td><td>'+esc(t.title||'')+'</td><td>'+esc(t.category||'')+'</td><td>'+esc(accountName(t.accountId))+(t.kind==='Transfer'?' → '+esc(accountName(t.toAccountId)):'')+'</td><td class="num">'+esc(money(Number(t.amount)||0))+'</td><td>'+esc(t.notes||'')+'</td></tr>').join('');
+ const income=sumKind(rows,'Income'),expenses=sumKind(rows,'Expense'),invested=sumKind(rows,'Investment'),surplus=income-expenses-invested;
+ const html='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Money — '+esc(monthName(selectedMonth))+'</title><style>'+
+ ' *{box-sizing:border-box}body{font:13px -apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif;color:#17212b;margin:24px}h1{font-size:22px;margin:0 0 4px}.sub{color:#65717c;margin:0 0 20px}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 24px}.metric{border:1px solid #dce2e8;border-radius:8px;padding:10px}.metric span{display:block;font-size:10px;color:#65717c;text-transform:uppercase;margin-bottom:6px}.metric b{font-size:15px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{padding:8px 6px;border-bottom:1px solid #e3e7eb;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#f3f5f7;font-size:10px;text-transform:uppercase}.num{text-align:right;white-space:nowrap}.toolbar{display:flex;justify-content:flex-end;margin-bottom:18px}.toolbar button{border:0;border-radius:7px;background:#17212b;color:white;padding:10px 16px;font-size:14px}@media(max-width:650px){body{margin:14px}.summary{grid-template-columns:repeat(2,1fr)}table{font-size:10px}th,td{padding:6px 4px}}@media print{body{margin:10mm}.toolbar{display:none}.summary{break-inside:avoid}thead{display:table-header-group}tr{break-inside:avoid}h1{font-size:20px}}'+
+ '</style></head><body><div class="toolbar"><button onclick="window.print()">Print / Save as PDF</button></div><h1>My Money — Transaction Report</h1><p class="sub">'+esc(monthName(selectedMonth))+' · '+rows.length+' transactions · Generated '+esc(new Date().toLocaleDateString('en-IN'))+'</p><div class="summary"><div class="metric"><span>Income</span><b>'+esc(money(income))+'</b></div><div class="metric"><span>Expenses</span><b>'+esc(money(expenses))+'</b></div><div class="metric"><span>Investments</span><b>'+esc(money(invested))+'</b></div><div class="metric"><span>Free surplus</span><b>'+esc(money(surplus))+'</b></div></div><table><thead><tr><th>Date</th><th>Type</th><th>Description</th><th>Category</th><th>Account / Transfer</th><th class="num">Amount</th><th>Notes</th></tr></thead><tbody>'+tableRows+'</tbody></table></body></html>';
+ popup.document.open();popup.document.write(html);popup.document.close();
 }
 
 function renderReports(){
