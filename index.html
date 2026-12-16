@@ -569,6 +569,24 @@ body:before{
 .dash-customize-row button:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:420px){.dashboard-widgets-head h2{font-size:17px}.dashboard-widget-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* V4.1.1 Smart monthly summary */
+.smart-monthly-card{margin:17px 0 20px;padding:16px;border:1px solid #e3e9f2;border-radius:19px;background:linear-gradient(145deg,#fff 0%,#f7f9fd 100%);box-shadow:0 7px 22px rgba(20,35,60,.045)}
+.smart-monthly-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:13px}
+.smart-monthly-head h2{font-size:16px;letter-spacing:-.2px;margin:3px 0 4px}
+.smart-monthly-head p{font-size:10px;color:var(--muted);margin:0;line-height:1.45}
+.smart-monthly-status{flex-shrink:0;padding:6px 9px;border-radius:99px;background:#edf5f0;color:#367653;font-size:9px;font-weight:850;letter-spacing:.35px}
+.smart-monthly-status.caution{background:#fff3e7;color:#9a6425}
+.smart-monthly-status.neutral{background:#eef1f6;color:#68758a}
+.smart-monthly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.smart-monthly-stat{padding:11px;border:1px solid #e9edf3;border-radius:13px;background:#fff;min-width:0}
+.smart-monthly-stat span{display:block;color:#8490a2;font-size:9px;font-weight:800;letter-spacing:.55px}
+.smart-monthly-stat strong{display:block;margin-top:6px;font-size:17px;letter-spacing:-.3px;overflow-wrap:anywhere}
+.smart-monthly-stat small{display:block;margin-top:4px;color:#8993a3;font-size:10px;line-height:1.35}
+.smart-monthly-note{display:flex;gap:9px;align-items:flex-start;margin-top:11px;padding:11px 12px;border-radius:12px;background:#f0f4fa;color:#53627a;font-size:11px;line-height:1.5}
+.smart-monthly-note b{color:#2d405e}
+.smart-monthly-empty{padding:13px;border:1px dashed #dce3ed;border-radius:13px;color:#7b879b;font-size:11px;line-height:1.5;background:#fbfcfe}
+@media(max-width:360px){.smart-monthly-card{padding:13px}.smart-monthly-stat{padding:9px}.smart-monthly-stat strong{font-size:15px}}
 </style>
 </head>
 <body>
@@ -609,6 +627,12 @@ body:before{
       <div class="health-flow-label health-flow-sub"><span>Monthly expenses</span><span id="healthExpenseRate">—</span></div>
     </div>
     <div class="health-budget"><div><b id="healthBudgetTitle">Budget health</b><small id="healthBudgetDetail">Set a monthly budget to track progress here.</small></div><span class="health-budget-status" id="healthBudgetStatus">Not set</span></div>
+  </section>
+
+
+  <section class="smart-monthly-card" aria-label="Smart monthly summary" aria-live="polite">
+    <div class="smart-monthly-head"><div><span class="dash-kicker">V4.1 · MONEY INTELLIGENCE</span><h2>Monthly money summary</h2><p id="smartMonthlyPeriod">Selected month compared with previous month</p></div><span class="smart-monthly-status neutral" id="smartMonthlyStatus">Building insight</span></div>
+    <div id="smartMonthlyContent"><div class="smart-monthly-empty">Your monthly summary will appear here.</div></div>
   </section>
 
   <div class="sectionhead dashboard-sectionhead"><div><h2>Explore your wealth</h2><p>See how your money is distributed</p></div><button class="linkbtn" onclick="openMorePage('wealth')">Details →</button></div>
@@ -908,6 +932,34 @@ function renderWealthOverview(){const cash=db.accounts.reduce((sum,a)=>sum+accou
 
 let dashboardTrendMonths=6;
 function setDashboardTrendPeriod(value){dashboardTrendMonths=[3,6,12].includes(Number(value))?Number(value):6;renderDashboardInsights()}
+
+function renderDashboardMonthlySummary(){
+ const el=document.getElementById('smartMonthlyContent');if(!el)return;
+ const current=periodTransactions(selectedMonth),[year,month]=selectedMonth.split('-').map(Number),previousDate=new Date(year,month-2,1),previousKey=previousDate.getFullYear()+'-'+String(previousDate.getMonth()+1).padStart(2,'0'),previous=periodTransactions(previousKey);
+ const currentIncome=sumKind(current,'Income'),currentExpense=sumKind(current,'Expense'),currentInvested=sumKind(current,'Investment'),currentSavings=currentIncome-currentExpense,currentFree=currentSavings-currentInvested;
+ const previousIncome=sumKind(previous,'Income'),previousExpense=sumKind(previous,'Expense'),previousInvested=sumKind(previous,'Investment'),previousFree=previousIncome-previousExpense-previousInvested;
+ const pctChange=(now,before)=>before>0?((now-before)/before*100):null;
+ const delta=(now,before)=>{const diff=now-before;return (diff>0?'+':diff<0?'−':'')+money(Math.abs(diff))+' vs previous month'};
+ const expenseChange=pctChange(currentExpense,previousExpense),freeChange=currentFree-previousFree;
+ const categoryTotals={};current.filter(t=>t.kind==='Expense').forEach(t=>{const name=String(t.category||'').trim()||'Uncategorised';categoryTotals[name]=(categoryTotals[name]||0)+(Number(t.amount)||0)});
+ const top=Object.entries(categoryTotals).sort((a,b)=>b[1]-a[1])[0]||null;
+ const status=document.getElementById('smartMonthlyStatus'),period=document.getElementById('smartMonthlyPeriod');
+ if(period)period.textContent=monthName(selectedMonth)+' · compared with '+monthName(previousKey);
+ let label='INSUFFICIENT DATA',tone='neutral',headline='Add more activity to build a trend.';
+ if(current.length){if(previous.length){label=freeChange>0?'IMPROVING':freeChange<0?'NEEDS ATTENTION':'STEADY';tone=freeChange>0?'':'caution';headline=freeChange>0?'Free surplus improved by '+money(freeChange)+'.':freeChange<0?'Free surplus fell by '+money(Math.abs(freeChange))+'.':'Free surplus is unchanged from last month.'}else{label='FIRST MONTH';tone='neutral';headline='This is the first month with activity in the comparison. Next month, you’ll see a clearer trend.'}}
+ if(status){status.textContent=label;status.className='smart-monthly-status '+tone}
+ if(!current.length){el.innerHTML='<div class="smart-monthly-empty">No transactions are recorded for '+esc(monthName(selectedMonth))+'. Add activity to see income, spending, savings and month-to-month changes. Your existing records are not affected.</div>';return}
+ const savingsRate=currentIncome>0?(currentSavings/currentIncome*100):null;
+ const incomeDetail=previous.length?delta(currentIncome,previousIncome):'No previous-month comparison';
+ const expenseDetail=previous.length?delta(currentExpense,previousExpense):'No previous-month comparison';
+ const investDetail=previous.length?delta(currentInvested,previousInvested):'No previous-month comparison';
+ const savingsDetail=savingsRate===null?'Income not recorded':savingsRate.toFixed(1)+'% of recorded income retained after expenses';
+ const trend=previous.length?(expenseChange===null?'Previous month had no recorded expenses':(expenseChange>0?'Expenses rose '+expenseChange.toFixed(1)+'%':expenseChange<0?'Expenses fell '+Math.abs(expenseChange).toFixed(1)+'%':'Expenses were unchanged')):'Comparison starts next month';
+ const categoryNote=top?'Largest expense category: <b>'+esc(top[0])+'</b> · '+money(top[1]):'No expense categories recorded this month.';
+ const stat=(name,value,detail,cls='')=>'<div class="smart-monthly-stat"><span>'+name+'</span><strong class="'+cls+'">'+value+'</strong><small>'+detail+'</small></div>';
+ el.innerHTML='<div class="smart-monthly-grid">'+stat('INCOME',money(currentIncome),incomeDetail,'green')+stat('EXPENSES',money(currentExpense),expenseDetail,'red')+stat('INVESTMENTS',money(currentInvested),investDetail,'blue')+stat('FREE SURPLUS',money(currentFree),previous.length?delta(currentFree,previousFree):'Income − expenses − investments',currentFree<0?'red':'')+'</div><div class="smart-monthly-note"><span>◈</span><span><b>'+esc(headline)+'</b> '+esc(trend)+'. Savings after expenses: '+(savingsRate===null?'not available':savingsRate.toFixed(1)+'%')+'. '+categoryNote+'</span></div>';
+}
+
 function renderDashboardInsights(){
  const period=document.getElementById('dashboardTrendPeriod');if(period)period.value=String(dashboardTrendMonths);
  const parts=selectedMonth.split('-').map(Number),end=new Date(parts[0],parts[1]-1,1),months=[];
@@ -925,7 +977,7 @@ function selectDashboardChartMonth(key){selectedMonth=key;render()}
 function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('assetTotal',money(t.cash+t.assets+t.investmentValue));setText('liabilityTotal',money(t.debt));renderDashboardInsights();renderDashboardWidgets();
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
 setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{return `<article class="account-card"><div class="account-card-top">${bankLogoHTML(a.bank)}<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.bank||'Custom account')} · ${esc(a.type)} account</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
-let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||db.transactions.indexOf(b)-db.transactions.indexOf(a));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderBudgets();renderFinancialHealth();renderWealthOverview();renderLiabilities();renderSavingsGoals();renderInvestments();renderPaymentCommitments();renderRecurringTemplates();
+let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||db.transactions.indexOf(b)-db.transactions.indexOf(a));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderBudgets();renderFinancialHealth();renderDashboardMonthlySummary();renderWealthOverview();renderLiabilities();renderSavingsGoals();renderInvestments();renderPaymentCommitments();renderRecurringTemplates();
 document.getElementById('assetList').innerHTML=db.assets.map(a=>rowHTML('📈',a.name,a.category,money(a.value),`<button class="tiny" onclick="deleteItem('assets','${a.id}')">Delete</button>`)).join('')||empty('Add mutual funds, stocks, EPF, gold or property.');renderLiabilities()}
 function updateActivitySearch(value){activitySearch=value;renderActivity()}
 function updateActivityFilter(type,value){if(type==='kind')activityKind=value;else if(type==='account')activityAccount=value;else if(type==='category')activityCategory=value;renderActivity()}
