@@ -341,7 +341,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 </section>
 <section id="reports" class="page reports-page">
   <div class="page-intro"><div class="page-kicker">UNDERSTAND YOUR MONEY</div><div class="page-title-row"><div><h2>Reports</h2><p>See where your money goes and what remains.</p></div></div></div>
-  <div class="report-period"><label for="reportMonth">REPORTING PERIOD</label><select class="period-select" id="reportMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose reports month"></select></div>
+  <div class="report-period"><div><label for="reportMonth">REPORTING PERIOD</label><select class="period-select" id="reportMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose reports month"></select></div><button class="linkbtn" type="button" onclick="exportReportsCSV()">Export CSV ↓</button></div>
   <div class="report-grid">
     <div class="report-metric"><span>INCOME</span><strong class="green" id="reportIncome">₹0</strong><small id="reportIncomeHint">Selected month</small></div>
     <div class="report-metric"><span>EXPENSES</span><strong class="red" id="reportExpenses">₹0</strong><small id="reportExpenseHint">Selected month</small></div>
@@ -558,6 +558,23 @@ function renderBudgets(){
  list.innerHTML=budgets.length?budgets.map(b=>{const used=budgetActual(b.category),cap=Number(b.amount)||0,ratio=cap>0?used/cap*100:0,over=ratio>=100,near=ratio>=80,label=b.category==='__overall__'?'Overall expenses':b.category,status=over?'Over budget':near?'Near limit':'On track';return '<div class="budget-item"><div class="budget-item-top"><div><b>'+esc(label)+'</b><small>'+money(used)+' spent of '+money(cap)+'</small></div><div class="budget-item-actions"><span class="budget-status '+(over?'over':near?'near':'ok')+'">'+status+'</span><button class="tiny" onclick="deleteBudget(\''+esc(b.id)+'\')">Delete</button></div></div><div class="budget-track"><i class="'+(over?'over':near?'near':'')+'" style="width:'+Math.min(100,ratio).toFixed(1)+'%"></i></div><div class="budget-item-foot"><span>'+Math.min(999,ratio).toFixed(1)+'% used</span><b>'+(cap-used>=0?money(cap-used)+' left':money(used-cap)+' over')+'</b></div></div>'}).join(''):'<div class="empty">No budgets set for '+esc(monthName(selectedMonth))+'. Add an overall limit or a category budget above.</div>';
 }
 function reportPeriodTransactions(){return periodTransactions(selectedMonth)}
+
+function exportReportsCSV(){
+ const rows=reportPeriodTransactions();
+ if(!rows.length){alert('There are no transactions in '+monthName(selectedMonth)+' to export.');return}
+ const cell=value=>{const text=String(value??'');return '"'+text.replace(/"/g,'""')+'"';};
+ const accountName=id=>db.accounts.find(a=>a.id===id)?.name||'';
+ const header=['Date','Type','Description','Category','Account','Transfer to','Amount (INR)','Notes'];
+ const lines=[header,...rows.map(t=>[t.date||'',t.kind||'',t.title||'',t.category||'',accountName(t.accountId),t.kind==='Transfer'?accountName(t.toAccountId):'',Number(t.amount)||0,t.notes||''])].map(row=>row.map(cell).join(','));
+ const csv='\\uFEFF'+lines.join('\\r\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='my-money-transactions-'+selectedMonth+'.csv';link.style.display='none';
+ document.body.appendChild(link);
+ try{link.click()}catch(error){window.open(url,'_blank')}
+ link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+
 function renderReports(){
  const monthSelect=document.getElementById('reportMonth');
  if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}
