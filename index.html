@@ -815,6 +815,80 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .month-trend-surplus{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:10px;color:var(--muted)}.month-trend-surplus b{font-weight:800}
 .month-trend-footnote{font-size:9px;line-height:1.5;color:#929bab;margin:8px 1px 0}
 @media(min-width:650px){.month-trend-summary{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* V4.5.1 — focused iPhone usability polish; layout only, no data or behaviour changes */
+@media(max-width:600px){
+  .reports-page,.budgets-page{padding-left:0;padding-right:0}
+  .reports-page .page-intro,.budgets-page .page-intro{margin-bottom:14px}
+  .report-period{align-items:flex-start;flex-wrap:wrap;gap:8px;padding:11px 12px;margin-bottom:11px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .report-period>div:first-child{display:flex;flex:1 1 145px;flex-direction:column;gap:5px;min-width:0}
+  .report-period select{max-width:100%;min-width:0}
+  .report-export-actions{width:100%;justify-content:flex-start;border-top:1px solid #eef1f5;padding-top:6px}
+  .report-export-actions .linkbtn{padding:7px 10px}
+  .report-grid{gap:8px;margin-bottom:11px}
+  .report-metric{padding:12px;border-radius:14px}
+  .report-metric span{font-size:9px;margin-bottom:5px}
+  .report-metric small{font-size:9px;line-height:1.35}
+  .report-card{padding:13px;margin-bottom:10px;border-radius:15px;box-shadow:0 3px 12px rgba(20,35,60,.035)}
+  .report-card-head{gap:8px;margin-bottom:10px}
+  .report-card-head h3{font-size:13px}
+  .report-card-head p{font-size:10px;line-height:1.4}
+  .report-columns{gap:0}
+  .report-analysis-section .report-period{background:#f8f9fc}
+  .spending-summary{gap:8px}
+  .spending-metric{padding:11px;border-radius:13px}
+  .spending-panel{padding:12px;border-radius:15px;box-shadow:0 3px 12px rgba(20,35,60,.035)}
+  .spending-panel-head{gap:7px}
+  .spending-panel-head .pill{font-size:8px;white-space:nowrap}
+  .spending-category{padding:10px 7px}
+  .trend-list{gap:11px}
+  .trend-month{grid-template-columns:58px minmax(0,1fr);gap:8px}
+  .trend-legend{gap:9px}
+  .budget-period{flex-wrap:wrap;gap:8px;padding:11px 12px;border-radius:13px}
+  .budget-period label{flex:0 0 auto}
+  .budget-period select{flex:1 1 120px;min-width:0}
+  .budget-period .tiny{flex:1 1 100%;min-height:38px}
+  .budget-overview{gap:8px;padding:14px;border-radius:16px}
+  .budget-overview>div+div{padding-left:10px}
+  .budget-card{padding:13px;margin:10px 0;border-radius:15px;box-shadow:0 3px 12px rgba(20,35,60,.035)}
+  .budget-card-head{align-items:flex-start;margin-bottom:11px}
+  .budget-card-head h3{font-size:14px}
+  .budget-form-grid{grid-template-columns:1fr;gap:2px}
+  .budget-form-grid .field{margin-bottom:8px}
+  .budget-form-grid .field input,.budget-form-grid .field select{min-height:44px}
+  .budget-card .primary{min-height:44px}
+  .budget-item{padding:12px 0}
+  .budget-item-top{flex-wrap:wrap}
+  .budget-item-actions{justify-content:flex-start}
+  .budget-item-foot{font-size:9px}
+  .smart-spending-panel{padding:12px;margin-bottom:11px;border-radius:15px;box-shadow:0 3px 12px rgba(20,35,60,.035)}
+  .smart-spending-alert{padding:10px;gap:8px}
+  .smart-spending-alert-copy b{font-size:11px}
+  .smart-spending-alert-copy small{font-size:10px}
+  #dashboard .dashboard-intro{margin-bottom:12px}
+  #dashboard .dashboard-hero{margin-bottom:14px}
+  #dashboard .dashboard-stats{gap:8px;margin-bottom:15px}
+  #dashboard .dashboard-sectionhead{margin-top:14px!important}
+  #dashboard .financial-health-card{margin-bottom:13px!important}
+  #dashboard .dashboard-upcoming{margin-top:10px;margin-bottom:12px}
+  #dashboard .dashboard-widgets{margin-top:11px}
+  #dashboard .dashboard-shortcuts{margin-top:10px;margin-bottom:14px}
+  .reports-page button,.budgets-page button{touch-action:manipulation}
+}
+@media(max-width:380px){
+  .report-export-actions{gap:0}
+  .report-export-actions .linkbtn{font-size:11px;padding-left:8px;padding-right:8px}
+  .report-card{padding:11px}
+  .budget-overview strong{font-size:18px}
+  .smart-spending-panel .spending-panel-head{flex-wrap:wrap}
+}
+@media(min-width:650px){
+  .reports-page .report-period{padding:12px 14px}
+  .reports-page .report-card{padding:17px}
+  .budgets-page .budget-card{padding:17px}
+  .budgets-page .budget-form-grid{grid-template-columns:1fr 1fr}
+}
+
 </style>
 </head>
 <body>
