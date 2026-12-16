@@ -758,6 +758,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  #dashboard .wealth-donut{width:96px!important;height:96px!important}
 }
 
+
+/* V4.4.3 Smart Spending Alerts */
+.smart-spending-panel{margin:0 0 14px;padding:15px;border:1px solid var(--line);border-radius:17px;background:#fff;box-shadow:var(--shadow)}
+.smart-spending-alert-list{display:grid;gap:9px}
+.smart-spending-alert{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #f0dfbd;border-radius:13px;background:#fffaf0}
+.smart-spending-alert.high{border-color:#f0c9cb;background:#fff5f5}
+.smart-spending-alert.neutral{border-color:var(--line);background:#f8f9fc}
+.smart-spending-alert-mark{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:9px;background:#f7e8c9;color:#8b5d18;font-weight:900}
+.smart-spending-alert.high .smart-spending-alert-mark{background:#f8dfe1;color:#b23e49}
+.smart-spending-alert-copy{min-width:0;flex:1}
+.smart-spending-alert-copy b{display:block;font-size:12px;color:#26334a}
+.smart-spending-alert-copy small{display:block;margin-top:4px;font-size:11px;line-height:1.45;color:#748096}
+.smart-spending-alert .tiny{flex-shrink:0}
+.smart-spending-note{margin:10px 1px 0;color:var(--muted);font-size:10px;line-height:1.5}
+@media(min-width:700px){.smart-spending-panel{padding:18px}}
 /* V4.4.1 Spending Analysis */
 .spending-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 13px}
 .spending-metric{padding:13px;border:1px solid var(--line);border-radius:15px;background:#fff;min-width:0}
@@ -905,6 +920,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="page-intro"><div class="page-kicker">UNDERSTAND YOUR SPENDING</div><div class="page-title-row"><div><h2>Spending analysis</h2><p>See which categories account for your expenses.</p></div></div></div>
   <div class="report-period"><div><label for="spendingMonth">ANALYSIS PERIOD</label><select class="period-select" id="spendingMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose spending analysis month"></select></div><span class="pill">EXPENSES ONLY</span></div>
   <div class="spending-summary"><div class="spending-metric"><span>TOTAL SPENDING</span><strong id="spendingTotal">₹0</strong><small id="spendingPeriodLabel">Selected month</small></div><div class="spending-metric"><span>DAILY AVERAGE</span><strong id="spendingDailyAverage">₹0</strong><small id="spendingDaysLabel">Per calendar day</small></div><div class="spending-metric"><span>CATEGORIES USED</span><strong id="spendingCategoryCount">0</strong><small>With recorded expenses</small></div><div class="spending-metric"><span>VS PREVIOUS MONTH</span><strong id="spendingChange">—</strong><small id="spendingChangeHint">No comparison yet</small></div></div>
+  <section class="spending-panel smart-spending-panel"><div class="spending-panel-head"><div><h3>Smart spending alerts</h3><p>Meaningful increases compared with the previous month.</p></div><span class="pill">AUTO-ANALYSIS</span></div><div id="smartSpendingAlerts" class="smart-spending-alert-list"><div class="spending-empty">Spending insights will appear here.</div></div><p class="smart-spending-note">Highlights are based on recorded Expense transactions. An increase is a prompt to review, not proof of a problem. No notifications or record changes are made.</p></section>
   <div class="spending-layout"><section class="spending-panel"><div class="spending-panel-head"><div><h3>Where your money went</h3><p>Tap a category to inspect its transactions.</p></div></div><div id="spendingCategoryList" class="spending-category-list"><div class="spending-empty">Your category breakdown will appear here.</div></div></section>
   <section class="spending-panel"><div class="spending-panel-head"><div><h3 id="spendingDetailTitle">Category transactions</h3><p id="spendingDetailSubtitle">Choose a category to see its expenses.</p></div><button class="linkbtn" type="button" onclick="selectSpendingCategory('')">Top category</button></div><div id="spendingDetailList" class="spending-detail-list"><div class="spending-empty">No category selected.</div></div></section></div>
   <p class="report-footnote">Calculated from Expense transactions recorded in this browser. Transfers, income, investment contributions and personal-lending principal are not counted as spending. Categories are descriptive labels and may include older custom values.</p>
@@ -1545,6 +1561,18 @@ function renderMonthlyTrends(){
 
 let spendingSelectedCategory='';
 function selectSpendingCategory(category){spendingSelectedCategory=String(category||'');renderSpendingAnalysis()}
+
+function renderSmartSpendingAlerts(currentRows,previousRows){
+ const host=document.getElementById('smartSpendingAlerts');if(!host)return;
+ const sumByCategory=rows=>{const out={};rows.forEach(t=>{const name=String(t.category||'').trim()||'Uncategorised';out[name]=(out[name]||0)+(Number(t.amount)||0)});return out};
+ const current=sumByCategory(currentRows),previous=sumByCategory(previousRows),currentTotal=currentRows.reduce((n,t)=>n+(Number(t.amount)||0),0),previousTotal=previousRows.reduce((n,t)=>n+(Number(t.amount)||0),0),alerts=[];
+ if(previousTotal>0&&currentTotal-previousTotal>=1000&&(currentTotal-previousTotal)/previousTotal>=0.2){alerts.push({level:'high',title:'Overall spending increased',detail:'Up '+money(currentTotal-previousTotal)+' ('+((currentTotal-previousTotal)/previousTotal*100).toFixed(0)+'%) compared with the previous month.'})}
+ Object.keys(current).forEach(name=>{const now=current[name],before=previous[name]||0,diff=now-before;if(diff>=500&&(before===0||diff/before>=0.25)){alerts.push({level:diff>=2000?'high':'near',title:before===0?'New spending: '+name:name+' spending rose',detail:before===0?money(now)+' recorded this month; no spending was recorded in the previous month.':'Up '+money(diff)+' ('+(diff/before*100).toFixed(0)+'%) from '+money(before)+' to '+money(now)+'.',category:name})}});
+ alerts.sort((a,b)=>(b.level==='high'?1:0)-(a.level==='high'?1:0));
+ const shown=alerts.slice(0,5);
+ host.innerHTML=shown.length?shown.map(a=>'<div class="smart-spending-alert '+(a.level==='high'?'high':'')+'"><span class="smart-spending-alert-mark">'+(a.level==='high'?'!':'↗')+'</span><div class="smart-spending-alert-copy"><b>'+esc(a.title)+'</b><small>'+esc(a.detail)+'</small></div>'+(a.category?'<button type="button" class="tiny" onclick="selectSpendingCategory('+esc(JSON.stringify(a.category))+')">Review</button>':'')+'</div>').join(''):'<div class="smart-spending-alert neutral"><span class="smart-spending-alert-mark">✓</span><div class="smart-spending-alert-copy"><b>No significant increases detected</b><small>'+(previousTotal>0?'No category rose by at least ₹500 and 25%, and overall spending did not rise by at least ₹1,000 and 20%.':'A previous month with recorded expenses is needed for a meaningful comparison.')+'</small></div></div>';
+}
+
 function renderSpendingAnalysis(){
  const monthSelect=document.getElementById('spendingMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}
  const expenseRows=periodTransactions(selectedMonth).filter(t=>t.kind==='Expense');
@@ -1560,6 +1588,7 @@ function renderSpendingAnalysis(){
  setText('spendingCategoryCount',String(rows.length));
  const previousDate=new Date(year,month-2,1),previousKey=previousDate.getFullYear()+'-'+String(previousDate.getMonth()+1).padStart(2,'0');
  const previousTotal=sumKind(periodTransactions(previousKey),'Expense'),change=total-previousTotal;
+ renderSmartSpendingAlerts(expenseRows,periodTransactions(previousKey).filter(t=>t.kind==='Expense'));
  const changeEl=document.getElementById('spendingChange'),changeHint=document.getElementById('spendingChangeHint');
  if(changeEl){changeEl.textContent=(change>0?'+':change<0?'−':'')+money(Math.abs(change));changeEl.className=change>0?'red':change<0?'green':'';}
  if(changeHint)changeHint.textContent='Compared with '+monthName(previousKey)+(previousTotal===0?' · no prior expenses':change>0?' · spending increased':change<0?' · spending decreased':' · unchanged');
