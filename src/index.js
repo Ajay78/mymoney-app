@@ -197,8 +197,8 @@ async function findBackup(token) {
     console.warn("Multiple MyMoneyBackup.json files found in Drive appDataFolder; selecting the newest by modifiedTime.");
   }
   return files
-    .filter(file => file && file.id && file.modifiedTime)
-    .sort((a, b) => Date.parse(b.modifiedTime) - Date.parse(a.modifiedTime))[0] || null;
+    .filter(file => file && file.id)
+    .sort((a, b) => (Date.parse(b.modifiedTime || "") || 0) - (Date.parse(a.modifiedTime || "") || 0))[0] || null;
 }
 async function driveFetch(url, token, options = {}) {
   const response = await fetch(url, { ...options, headers: { Authorization: "Bearer " + token, ...(options.headers || {}) } });
