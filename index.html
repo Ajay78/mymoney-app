@@ -541,7 +541,7 @@ async function inspectDriveBackup(){
  box.textContent='Inspecting all Google Drive backup files… (read-only)';
  try{
   const result=await backupApi('/backup/inspect');
-  if(!result.exists||!Array.isArray(result.files)||!result.files.length){box.textContent='No My Money backup files were found in the Google Drive app-data folder. No data was changed.';return;}
+  if(!result.exists||!Array.isArray(result.files)||!result.files.length){const d=result.diagnostic||{};box.innerHTML='<b>Drive inspection diagnostic · Read-only</b><p>Session: <b>'+String(d.session||'unknown')+'</b></p><p>Google token refresh: <b>'+String(d.tokenRefresh||'unknown')+'</b></p><p>Drive listing: <b>'+String(d.driveList||'unknown')+'</b></p><p>Google Drive HTTP status: <b>'+String(d.driveHttpStatus??'Not available')+'</b></p><p>Google error code: <b>'+String(d.driveErrorCode??'None')+'</b></p><p>Details: '+String(d.driveError||result.error||'No matching files returned.')+'</p><p>No data was changed.</p>';return;}
   const reference={accounts:4,transactions:9,assets:1,liabilities:1,budgets:1,goals:1,investments:0,recurringTemplates:1,paymentCommitments:1};
   const labels={accounts:'Accounts',transactions:'Transactions',assets:'Assets',liabilities:'Liabilities',budgets:'Budgets',goals:'Savings goals',investments:'Investments',recurringTemplates:'Recurring templates',paymentCommitments:'One-time payments'};
   const fmt=value=>{const date=value?new Date(value):null;return date&&!Number.isNaN(date.getTime())?date.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+' IST':'Not available';};
