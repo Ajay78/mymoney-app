@@ -518,6 +518,49 @@ body:before{
  .dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
+
+/* V4.0 dashboard widgets and accessible customisation */
+.dashboard-widgets{margin:24px 0 28px}
+.dashboard-widgets-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.dashboard-widgets-head h2{font-size:18px;margin:0;color:#233650}
+.dashboard-widgets-head p{font-size:12px;color:#7d8ba0;margin:4px 0 0}
+.dashboard-widget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.dash-widget{min-width:0;border:1px solid rgba(211,221,233,.8);border-radius:17px;background:rgba(255,255,255,.88);padding:15px;box-shadow:0 5px 18px rgba(38,57,82,.045);transition:transform .18s ease,box-shadow .18s ease}
+.dash-widget-action{display:block;width:100%;padding:0;border:0;background:none;text-align:left;color:inherit;cursor:pointer}
+.dash-widget-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px}
+.dash-widget-icon{width:29px;height:29px;display:grid;place-items:center;border-radius:10px;background:#edf3fa;color:#55749a;font-size:15px}
+.dash-widget-label{font-size:10px;letter-spacing:.09em;font-weight:750;color:#7d8ba0}
+.dash-widget-value{display:block;font-size:19px;line-height:1.25;font-weight:760;color:#263b58;letter-spacing:-.035em;overflow-wrap:anywhere}
+.dash-widget-note{display:block;margin-top:5px;color:#8491a2;font-size:11px;line-height:1.45}
+.dash-widget-progress{height:5px;background:#edf1f6;border-radius:9px;overflow:hidden;margin-top:11px}
+.dash-widget-progress i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#83b6a4,#79a9c7)}
+.dash-widget-list{display:grid;gap:7px;margin-top:10px}
+.dash-widget-line{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#64758b}
+.dash-widget-line b{color:#344b68;font-weight:650;text-align:right}
+.dash-widget-empty{font-size:12px;color:#8491a2;line-height:1.5;margin-top:8px}
+.dash-customize{position:fixed;inset:0;z-index:1000;display:none;align-items:flex-end;justify-content:center;padding:16px;background:rgba(26,42,63,.38);backdrop-filter:blur(5px)}
+.dash-customize.show{display:flex}
+.dash-customize-panel{width:min(100%,480px);max-height:min(82vh,680px);overflow:auto;background:#fbfcfe;border:1px solid #e1e8f0;border-radius:24px;padding:22px;box-shadow:0 24px 80px rgba(20,37,60,.22)}
+.dash-customize-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:8px}
+.dash-customize-head h3{margin:0;color:#253a55;font-size:19px}
+.dash-customize-head p{margin:5px 0 0;color:#7e8da0;font-size:12px;line-height:1.5}
+.dash-customize-close{border:0;background:#edf2f7;color:#52657e;width:34px;height:34px;border-radius:11px;font-size:20px}
+.dash-customize-list{display:grid;gap:8px;margin:18px 0}
+.dash-customize-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:9px;padding:11px 12px;border:1px solid #e5ebf2;border-radius:13px;background:white}
+.dash-customize-row label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650;color:#344a66}
+.dash-customize-row input{accent-color:#668caf;width:17px;height:17px}
+.dash-order-buttons{display:flex;gap:5px}
+.dash-order-buttons button{border:1px solid #e1e8f0;background:#f7f9fc;color:#60738d;border-radius:8px;min-width:30px;height:29px}
+.dash-customize-footer{display:flex;gap:9px}
+.dash-customize-footer button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:700}
+.dash-customize-reset{background:#edf2f7;color:#52657e}
+.dash-customize-done{background:#2e496a;color:white}
+.dash-widget button:focus-visible,.dash-customize button:focus-visible,.dash-customize input:focus-visible{outline:3px solid rgba(99,145,190,.45);outline-offset:3px}
+@media(hover:hover){.dash-widget:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(38,57,82,.08)}}
+@media(max-width:360px){.dashboard-widget-grid{gap:8px}.dash-widget{padding:12px}.dash-widget-value{font-size:17px}.dash-widget-note{font-size:10px}}
+@media(min-width:760px){.dashboard-widget-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.dash-customize{align-items:center}}
+@media(prefers-reduced-motion:reduce){.dash-widget{transition:none}.dash-widget:hover{transform:none}}
+
 </style>
 </head>
 <body>
@@ -563,6 +606,11 @@ body:before{
   <div class="sectionhead dashboard-sectionhead"><div><h2>Explore your wealth</h2><p>See how your money is distributed</p></div><button class="linkbtn" onclick="openMorePage('wealth')">Details →</button></div>
   <div class="wealth-visual"><div class="wealth-donut" id="dashboardWealthDonut"><span>ASSET<br> MIX</span></div><div class="wealth-legend" id="dashboardWealthLegend"></div></div>
   <div class="trend-panel"><div class="sectionhead" style="margin:0 0 8px"><div><h2 style="font-size:16px;margin:0">Cash flow</h2><p style="margin:4px 0 0">Income vs expenses</p></div><select class="period-select" id="dashboardTrendPeriod" aria-label="Chart period" onchange="setDashboardTrendPeriod(this.value)"><option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></div><div class="trend-chart" id="dashboardTrendChart" aria-label="Monthly income and expense chart"></div><div class="trend-legend"><span><i style="background:#76b99b"></i>Income</span><span><i style="background:#df8c7e"></i>Expenses</span><span>Tap a month to view it</span></div></div>
+
+  <section class="dashboard-widgets" aria-label="Personal finance widgets">
+    <div class="dashboard-widgets-head"><div><h2>Your plan</h2><p>Key things to keep an eye on.</p></div><button class="linkbtn" type="button" onclick="openDashboardCustomize()">Customise</button></div>
+    <div class="dashboard-widget-grid" id="dashboardWidgets"></div>
+  </section>
   <div class="dashboard-shortcuts"><button class="dashboard-shortcut" onclick="openModal('transaction')"><span>＋</span><b>Add transaction</b><small>Record money movement</small></button><button class="dashboard-shortcut" onclick="showPage('budgets')"><span>◷</span><b>Budgets</b><small>Track spending limits</small></button><button class="dashboard-shortcut" onclick="showPage('goals')"><span>◎</span><b>Savings goals</b><small>Track your targets</small></button></div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>My accounts</h2><p>Your money across accounts</p></div><button class="linkbtn" onclick="openModal('account')">+ Add account</button></div>
   <div class="card dashboard-list-card" id="dashAccounts"></div>
@@ -570,6 +618,15 @@ body:before{
   <div class="card dashboard-list-card" id="recent"></div>
   <div class="dash-footer-link" onclick="openMorePage('wealth')"><span class="dash-footer-icon">◈</span><span><b>Assets & liabilities</b><small>Review your overall financial position</small></span><span class="dash-footer-arrow">→</span></div>
 </section>
+
+<div class="dash-customize" id="dashboardCustomize" role="dialog" aria-modal="true" aria-labelledby="dashboardCustomizeTitle" onclick="if(event.target===this)closeDashboardCustomize()">
+  <div class="dash-customize-panel">
+    <div class="dash-customize-head"><div><h3 id="dashboardCustomizeTitle">Customise dashboard</h3><p>Choose which widgets appear and change their order. Your preferences stay on this device.</p></div><button class="dash-customize-close" type="button" aria-label="Close" onclick="closeDashboardCustomize()">×</button></div>
+    <div class="dash-customize-list" id="dashboardCustomizeList"></div>
+    <div class="dash-customize-footer"><button class="dash-customize-reset" type="button" onclick="resetDashboardCustomize()">Reset</button><button class="dash-customize-done" type="button" onclick="closeDashboardCustomize()">Done</button></div>
+  </div>
+</div>
+
 <section id="reports" class="page reports-page">
   <div class="page-intro"><div class="page-kicker">UNDERSTAND YOUR MONEY</div><div class="page-title-row"><div><h2>Reports</h2><p>See where your money goes and what remains.</p></div></div></div>
   <div class="report-period"><div><label for="reportMonth">REPORTING PERIOD</label><select class="period-select" id="reportMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose reports month"></select></div><div class="report-export-actions"><button class="linkbtn" type="button" onclick="exportReportsCSV()">Export CSV ↓</button><button class="linkbtn" type="button" onclick="exportReportsPDF()">Export PDF ↓</button></div></div>
@@ -857,7 +914,7 @@ function renderDashboardInsights(){
 }
 function selectDashboardChartMonth(key){selectedMonth=key;render()}
 
-function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('assetTotal',money(t.cash+t.assets+t.investmentValue));setText('liabilityTotal',money(t.debt));renderDashboardInsights();
+function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('assetTotal',money(t.cash+t.assets+t.investmentValue));setText('liabilityTotal',money(t.debt));renderDashboardInsights();renderDashboardWidgets();
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
 setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{return `<article class="account-card"><div class="account-card-top">${bankLogoHTML(a.bank)}<button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.bank||'Custom account')} · ${esc(a.type)} account</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
 let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||db.transactions.indexOf(b)-db.transactions.indexOf(a));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderBudgets();renderFinancialHealth();renderWealthOverview();renderLiabilities();renderSavingsGoals();renderInvestments();renderPaymentCommitments();renderRecurringTemplates();
@@ -1199,6 +1256,70 @@ if(TEST_MODE){document.getElementById('driveBackupRow')?.remove();document.getEl
 render();
 try{setDriveLastBackup(localStorage.getItem(DRIVE_BACKUP_TIME_KEY))}catch(error){setDriveLastBackup(null)}
 finishGoogleConnect();
+
+const DASHBOARD_PREFS_KEY='mymoney_dashboard_preferences_v1';
+const DASHBOARD_WIDGETS=[
+ {id:'upcoming',label:'Upcoming payments',icon:'◷'},
+ {id:'goals',label:'Savings goals',icon:'◎'},
+ {id:'budgets',label:'Budget progress',icon:'▤'},
+ {id:'loans',label:'Loan snapshot',icon:'⌂'},
+ {id:'investments',label:'Investment snapshot',icon:'↗'}
+];
+function defaultDashboardPrefs(){return {order:DASHBOARD_WIDGETS.map(x=>x.id),hidden:[]}}
+function getDashboardPrefs(){
+ const fallback=defaultDashboardPrefs();
+ try{
+  const raw=JSON.parse(localStorage.getItem(DASHBOARD_PREFS_KEY)||'null');
+  if(!raw||typeof raw!=='object')return fallback;
+  const valid=new Set(fallback.order),order=Array.isArray(raw.order)?raw.order.filter((x,i,a)=>valid.has(x)&&a.indexOf(x)===i):[];
+  fallback.order=[...order,...fallback.order.filter(x=>!order.includes(x))];
+  fallback.hidden=Array.isArray(raw.hidden)?raw.hidden.filter(x=>valid.has(x)):[];
+ }catch(error){return fallback}
+ return fallback;
+}
+function saveDashboardPrefs(prefs){try{localStorage.setItem(DASHBOARD_PREFS_KEY,JSON.stringify(prefs))}catch(error){console.warn('Dashboard preferences could not be saved.',error)}}
+function dashboardWidgetCard(id){
+ const today=localToday(),moneyLine=(label,value)=>'<div class="dash-widget-line"><span>'+esc(label)+'</span><b>'+esc(value)+'</b></div>';
+ if(id==='upcoming'){
+  const one=(db.paymentCommitments||[]).filter(x=>x.status!=='paid'&&x.dueDate).map(x=>({name:x.name,date:x.dueDate,amount:Number(x.amount)||0,type:'Payment'}));
+  const recurring=(db.recurringTemplates||[]).filter(x=>x.active!==false&&x.nextDue).map(x=>({name:x.name,date:x.nextDue,amount:Number(x.amount)||0,type:x.kind==='Investment'?'SIP reminder':'Recurring'}));
+  const items=one.concat(recurring).filter(x=>x.date>=today||x.date<today).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(0,2);
+  return {label:'UPCOMING PAYMENTS',value:items.length?money(items[0].amount):'All clear',note:items.length?items[0].name+' · '+(items[0].date<today?'Overdue':items[0].date===today?'Due today':dateText(items[0].date)):'No pending reminders',lines:items.slice(1).map(x=>moneyLine(x.name,(x.date<today?'Overdue · ': '')+dateText(x.date))),target:'recurring'};
+ }
+ if(id==='goals'){
+  const goals=db.goals||[],target=goals.reduce((a,g)=>a+(Number(g.target)||0),0),saved=goals.reduce((a,g)=>a+(Number(g.saved)||0),0),pct=target>0?Math.min(100,saved/target*100):0;
+  return {label:'SAVINGS GOALS',value:goals.length?money(saved):'No goals yet',note:goals.length?money(Math.max(0,target-saved))+' left across '+goals.length+' goal'+(goals.length===1?'':'s'):'Create a target and track progress',progress:pct,target:'goals'};
+ }
+ if(id==='budgets'){
+  const budgets=(db.budgets||[]).filter(x=>x.month===selectedMonth),overall=budgets.find(x=>x.category==='__overall__'),actual=budgetActual('__overall__'),limit=overall?Number(overall.amount)||0:0,pct=limit>0?Math.min(100,actual/limit*100):0;
+  const over=limit>0&&actual>limit;
+  return {label:'BUDGET PROGRESS',value:overall?money(Math.max(0,limit-actual))+' left':'Not set',note:overall?(over?money(actual-limit)+' over budget':pct.toFixed(0)+'% of monthly limit used'):(budgets.length?budgets.length+' category limits set':'Set a monthly spending limit'),progress:pct,target:'budgets'};
+ }
+ if(id==='loans'){
+  const loans=db.liabilities||[],balance=loans.reduce((a,x)=>a+(Number(x.amount)||0),0),emi=loans.reduce((a,x)=>a+(Number(x.emi)||0),0);
+  return {label:'LOAN SNAPSHOT',value:loans.length?money(balance):'No liabilities',note:loans.length?money(emi)+' combined monthly EMI · '+loans.length+' record'+(loans.length===1?'':'s'):'Add a liability to track repayment progress',target:'wealth'};
+ }
+ const holdings=db.investments||[],value=holdings.reduce((a,x)=>a+(Number(x.value)||0),0),invested=holdings.reduce((a,x)=>a+(Number(x.invested)||Number(x.amount)||0),0);
+ return {label:'INVESTMENTS',value:holdings.length?money(value):'No holdings',note:holdings.length?holdings.length+' holding'+(holdings.length===1?'':'s')+' · '+money(invested)+' invested':'Add holdings to see your portfolio snapshot',target:'investments'};
+}
+function renderDashboardWidgets(){
+ const el=document.getElementById('dashboardWidgets');if(!el)return;
+ const prefs=getDashboardPrefs();
+ el.innerHTML=prefs.order.filter(id=>!prefs.hidden.includes(id)).map(id=>{
+  const w=dashboardWidgetCard(id),meta=DASHBOARD_WIDGETS.find(x=>x.id===id);
+  return '<article class="dash-widget"><button type="button" class="dash-widget-action" onclick="showPage(\''+w.target+'\')"><span class="dash-widget-top"><span class="dash-widget-icon">'+meta.icon+'</span><span class="dash-widget-label">'+w.label+'</span></span><strong class="dash-widget-value">'+esc(w.value)+'</strong><span class="dash-widget-note">'+esc(w.note)+'</span>'+(w.progress!==undefined?'<span class="dash-widget-progress"><i style="width:'+w.progress.toFixed(1)+'%"></i></span>':'')+(w.lines&&w.lines.length?'<span class="dash-widget-list">'+w.lines.join('')+'</span>':'')+'</button></article>';
+ }).join('')||'<div class="dash-widget-empty">All widgets are hidden. Use Customise to add them back.</div>';
+}
+function openDashboardCustomize(){renderDashboardCustomize();const el=document.getElementById('dashboardCustomize');if(el){el.classList.add('show');document.body.style.overflow='hidden'}}
+function closeDashboardCustomize(){const el=document.getElementById('dashboardCustomize');if(el)el.classList.remove('show');document.body.style.overflow=''}
+function renderDashboardCustomize(){
+ const el=document.getElementById('dashboardCustomizeList');if(!el)return;const prefs=getDashboardPrefs();
+ el.innerHTML=prefs.order.map((id,index)=>{const item=DASHBOARD_WIDGETS.find(x=>x.id===id);return '<div class="dash-customize-row"><label><input type="checkbox" '+(!prefs.hidden.includes(id)?'checked':'')+' onchange="toggleDashboardWidget(\''+id+'\',this.checked)"><span>'+item.label+'</span></label><span class="dash-order-buttons"><button type="button" aria-label="Move '+item.label+' up" '+(index===0?'disabled':'')+' onclick="moveDashboardWidget(\''+id+'\',-1)">↑</button><button type="button" aria-label="Move '+item.label+' down" '+(index===prefs.order.length-1?'disabled':'')+' onclick="moveDashboardWidget(\''+id+'\',1)">↓</button></span></div>'}).join('');
+}
+function toggleDashboardWidget(id,visible){const prefs=getDashboardPrefs();prefs.hidden=visible?prefs.hidden.filter(x=>x!==id):[...new Set(prefs.hidden.concat(id))];saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
+function moveDashboardWidget(id,delta){const prefs=getDashboardPrefs(),from=prefs.order.indexOf(id),to=from+delta;if(from<0||to<0||to>=prefs.order.length)return;[prefs.order[from],prefs.order[to]]=[prefs.order[to],prefs.order[from]];saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
+function resetDashboardCustomize(){const prefs=defaultDashboardPrefs();saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
+
 </script>
 </body>
 </html>
