@@ -913,6 +913,43 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .wealth-upcoming-total strong{display:block;font-size:25px;letter-spacing:-.6px;color:#23385e;margin:5px 0}
 .wealth-upcoming-total p,.small-note{font-size:10px;line-height:1.45;color:var(--muted);margin:4px 0 0}
 #wealthUpcomingCommitments .row{padding:11px 2px}
+
+/* Dashboard Recent Activity — prevent action buttons from squeezing transaction text on mobile */
+@media(max-width:600px){
+ #recent .activity-transaction-row{
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:10px;
+  row-gap:8px;
+  padding:13px 0;
+ }
+ #recent .activity-transaction-row .rowmain{min-width:0}
+ #recent .activity-transaction-row .rowmain b{
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.3;
+ }
+ #recent .activity-transaction-row .rowmain small{
+  max-width:none;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+ }
+ #recent .activity-transaction-row .amount{align-self:center}
+ #recent .activity-transaction-row .actions{
+  grid-column:2 / -1;
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  min-width:0;
+ }
+ #recent .activity-transaction-row .actions .tiny{
+  min-height:36px;
+  padding:7px 11px;
+  font-size:11px;
+ }
+}
+
 </style>
 </head>
 <body>
