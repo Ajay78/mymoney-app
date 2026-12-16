@@ -438,7 +438,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 #dashboard .trend-month small{font-size:9px;color:#8491a4;padding-bottom:7px}
 #dashboard .trend-legend{display:flex;gap:14px;margin-top:12px;font-size:10px;color:#74839a}
 #dashboard .trend-legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
-#dashboard .dashboard-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0}
+#dashboard .dashboard-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
 #dashboard .dashboard-shortcut{border:1px solid #e0e7f0;background:#fff;border-radius:17px;padding:13px 9px;text-align:left;box-shadow:0 5px 15px rgba(37,58,91,.045);cursor:pointer;color:#263b58}
 #dashboard .dashboard-shortcut span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#eaf0fa;color:#5278aa;font-size:19px;margin-bottom:9px}
 #dashboard .dashboard-shortcut b{display:block;font-size:11px}
@@ -713,7 +713,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     <div class="dashboard-widgets-head"><div><h2>Your plan</h2><p>Key things to keep an eye on.</p></div><button class="linkbtn" type="button" onclick="openDashboardCustomize()">Customise</button></div>
     <div class="dashboard-widget-grid" id="dashboardWidgets" aria-live="polite"></div>
   </section>
-  <div class="dashboard-shortcuts"><button class="dashboard-shortcut" onclick="openModal('transaction')"><span>＋</span><b>Add transaction</b><small>Record money movement</small></button><button class="dashboard-shortcut" onclick="showPage('budgets')"><span>◷</span><b>Budgets</b><small>Track spending limits</small></button><button class="dashboard-shortcut" onclick="showPage('goals')"><span>◎</span><b>Savings goals</b><small>Track your targets</small></button></div>
+  <div class="dashboard-shortcuts" aria-label="Quick actions"><button class="dashboard-shortcut" onclick="openQuickTransaction('Expense')"><span>↗</span><b>Add expense</b><small>Record money spent</small></button><button class="dashboard-shortcut" onclick="openQuickTransaction('Income')"><span>↙</span><b>Add income</b><small>Record money received</small></button><button class="dashboard-shortcut" onclick="openLendingModal()"><span>₹</span><b>Lend money</b><small>Record a borrower loan</small></button><button class="dashboard-shortcut" onclick="openMorePage('recurring')"><span>◷</span><b>Payments</b><small>View upcoming dues</small></button></div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>My accounts</h2><p>Your money across accounts</p></div><button class="linkbtn" onclick="openModal('account')">+ Add account</button></div>
   <div class="card dashboard-list-card" id="dashAccounts"></div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>Recent activity</h2><p>Your latest transactions</p></div><button class="linkbtn" onclick="showPage('activity')">See all →</button></div>
@@ -1096,6 +1096,12 @@ function renderDashboardInsights(){
 }
 function selectDashboardChartMonth(key){selectedMonth=key;render()}
 
+
+function openQuickTransaction(kind){
+ openModal('transaction');
+ const select=document.getElementById('txKind');
+ if(select){select.value=kind;updateTransactionCategories();toggleTransfer();}
+}
 
 function refreshApp(){
  const button=document.getElementById('appRefreshButton');
