@@ -826,6 +826,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  <div class="settingsrow"><div><b>Restore backup</b><small>Replace current browser data from a JSON backup.</small></div><button class="secondary" onclick="document.getElementById('restoreFile').click()">Import</button><input id="restoreFile" type="file" accept=".json,application/json" hidden onchange="importData(event)"></div>
  <div class="settingsrow" id="driveBackupRow"><div><b>Google Drive automatic backup</b><small id="driveStatus">Not connected. Your records remain on this device.</small><small id="driveLastBackup" style="display:block;margin-top:5px;color:var(--muted)">Last successful backup: Not recorded on this device yet.</small></div><div class="actions"><button class="secondary" onclick="backupNow()">Back up now</button><button class="secondary" id="driveConnect" onclick="connectGoogleDrive()">Connect</button></div></div>
  <div class="settingsrow"><div><b>Inspect Google Drive backup</b><small>Read-only check of the newest cloud backup. Does not restore or upload.</small></div><button class="secondary" id="driveInspectButton" onclick="inspectDriveBackup()">Inspect</button></div>
+ <div class="settingsrow" id="driveRestoreRow"><div><b>Load latest from Google Drive</b><small>Preview the newest cloud backup, then choose whether to replace records in this browser.</small></div><button class="secondary" id="driveRestoreButton" onclick="previewLatestDriveBackup()">Preview latest</button></div>
+ <div id="driveRestorePreview" class="notice" hidden style="margin:10px 0 14px"></div>
  <div id="driveInspectResult" class="notice" hidden style="margin:10px 0 14px"></div>
  <div class="settingsrow" id="cloudBackupRow"><div><b>Cloud backup</b><small>Encrypted in transit; stored in your Google Drive app data area, not shared publicly.</small></div><span class="pill" id="cloudState">Local only</span></div>
  <div class="settingsrow"><div><b>Storage</b><small id="storageDescription">Local copy plus Google Drive backup when connected.</small></div><span class="pill" id="storageMode">Local + Drive</span></div>
@@ -850,6 +852,7 @@ const KEY=TEST_MODE?'mymoney_v3_4_test_data':'mymoney_v1_data';
 const BACKUP_API='https://mymoney-app.aixenon7.workers.dev';
 const SESSION_KEY='mymoney_backup_session_v1';
 let backupSession=TEST_MODE?null:localStorage.getItem(SESSION_KEY), driveTimer=null, driveBusy=false, driveDirty=false, pauseDriveBackup=false;
+let pendingDriveRestore=null;
 function setDriveStatus(message,state){const el=document.getElementById('driveStatus');if(el)el.textContent=message;const pill=document.getElementById('cloudState');if(pill)pill.textContent=state||'Drive';}
 const DRIVE_BACKUP_TIME_KEY='mymoney_drive_last_successful_backup_v1';
 function setDriveLastBackup(value){const el=document.getElementById('driveLastBackup');let date=value?new Date(value):null;if(!date||Number.isNaN(date.getTime())){if(el)el.textContent='Last successful backup: Not recorded on this device yet.';return;}const iso=date.toISOString();try{localStorage.setItem(DRIVE_BACKUP_TIME_KEY,iso)}catch(error){console.warn('Could not save backup display timestamp.',error)}if(el)el.textContent='Last successful backup: '+date.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});}
@@ -892,6 +895,64 @@ async function inspectDriveBackup(){
   box.textContent='Inspection could not complete: '+error.message+'. No reconnect, restore or upload was attempted.';
  }finally{if(button)button.disabled=false;}
 }
+function driveRecordCounts(data){
+ const keys=['accounts','transactions','assets','liabilities','budgets','goals','investments','recurringTemplates','paymentCommitments','lendingLoans'];
+ const labels={accounts:'Accounts',transactions:'Transactions',assets:'Assets',liabilities:'Liabilities',budgets:'Budgets',goals:'Savings goals',investments:'Investments',recurringTemplates:'Recurring templates',paymentCommitments:'One-time payments',lendingLoans:'Personal lending loans'};
+ return keys.map(key=>({key,label:labels[key],count:Array.isArray(data&&data[key])?data[key].length:0}));
+}
+async function previewLatestDriveBackup(){
+ const box=document.getElementById('driveRestorePreview'),button=document.getElementById('driveRestoreButton');
+ if(!box)return;
+ box.hidden=false;pendingDriveRestore=null;
+ if(TEST_MODE){box.textContent='Loading a real Google Drive backup is disabled in testing mode.';return;}
+ if(!backupSession){box.textContent='No active Google Drive session in this browser. Connect first; reconnect will not restore data.';return;}
+ if(driveBusy){box.textContent='A backup upload is in progress. Wait for it to finish, then preview again.';return;}
+ if(button)button.disabled=true;
+ box.textContent='Fetching the latest recognised backup from Google Drive… This is read-only.';
+ try{
+  const result=await backupApi('/backup');
+  const cloud=result&&result.data;
+  if(!result||!result.exists||!cloud){box.textContent='No My Money backup was found in Google Drive. No browser records were changed.';return;}
+  if(!Array.isArray(cloud.accounts)||!Array.isArray(cloud.transactions)||!Array.isArray(cloud.assets)||!Array.isArray(cloud.liabilities)){
+   box.textContent='The newest cloud backup is incomplete or has an unrecognised format. It cannot be loaded. No records were changed.';return;
+  }
+  const defaults=blank(),restored={...defaults,...cloud};
+  Object.keys(defaults).forEach(key=>{if(Array.isArray(defaults[key])&&!Array.isArray(restored[key]))restored[key]=defaults[key]});
+  const localRows=driveRecordCounts(db),cloudRows=driveRecordCounts(restored);
+  const timestamp=cloud._backupUpdatedAt||result.modifiedTime||'Timestamp unavailable';
+  const parsed=timestamp==='Timestamp unavailable'?null:new Date(timestamp);
+  const displayTime=parsed&&!Number.isNaN(parsed.getTime())?parsed.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+' IST':String(timestamp);
+  const rows=cloudRows.map((item,index)=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)"><span>'+esc(item.label)+'</span><b>'+localRows[index].count+' → '+item.count+'</b></div>').join('');
+  pendingDriveRestore={data:restored,timestamp:parsed&&!Number.isNaN(parsed.getTime())?parsed.toISOString():null};
+  box.innerHTML='<b>Latest Google Drive backup · Preview only</b><p style="margin:6px 0">Backup timestamp: <b>'+esc(displayTime)+'</b></p><p style="margin:6px 0">Counts show <b>this browser → Google Drive</b>.</p>'+rows+'<p style="margin:10px 0"><b>Important:</b> Loading this backup replaces all My Money records in this browser. It does not change the Google Drive backup or other devices.</p><div class="actions" style="margin-top:10px"><button class="secondary" type="button" onclick="exportData()">Export current browser data first</button><button class="primary" type="button" onclick="confirmLoadLatestDriveBackup()">Replace this browser with Drive backup</button></div><small style="display:block;margin-top:8px">Nothing has been restored yet. Export first if this browser contains records you may need.</small>';
+ }catch(error){
+  pendingDriveRestore=null;
+  box.textContent='Could not preview the latest Google Drive backup: '+error.message+'. No browser records were changed.';
+ }finally{if(button)button.disabled=false;}
+}
+function confirmLoadLatestDriveBackup(){
+ if(!pendingDriveRestore||!pendingDriveRestore.data){alert('Please preview the latest Google Drive backup again before loading it.');return;}
+ const data=pendingDriveRestore.data,timestamp=pendingDriveRestore.timestamp;
+ const counts=driveRecordCounts(data),summary=counts.map(item=>item.label+': '+item.count).join(', ');
+ if(!confirm('FINAL CHECK — REPLACE THIS BROWSER\\n\\nThis will replace all current records in THIS browser with the latest Google Drive backup.\\n\\nBackup time: '+(timestamp?new Date(timestamp).toLocaleString('en-IN'):'Unavailable')+'\\n'+summary+'\\n\\nGoogle Drive and your Home Screen shortcut will not be changed. Continue?'))return;
+ if(!confirm('Are you absolutely sure? Current browser records will be replaced. Export them first if you may need them.'))return;
+ try{
+  const next={...blank(),...data};
+  Object.keys(blank()).forEach(key=>{if(Array.isArray(blank()[key])&&!Array.isArray(next[key]))next[key]=[]});
+  localStorage.setItem(KEY,JSON.stringify(next));
+  db=next;
+  pendingDriveRestore=null;
+  render();
+  if(timestamp)setDriveLastBackup(timestamp);
+  setDriveStatus('Loaded latest Google Drive backup into this browser. No cloud upload was performed.','Restored');
+  const box=document.getElementById('driveRestorePreview');
+  if(box){box.hidden=false;box.textContent='Restore completed. This browser now contains the Google Drive backup. The Drive file and Home Screen shortcut were not changed.';}
+ }catch(error){
+  setDriveStatus('Restore failed. Existing browser records were not intentionally changed.','Needs attention');
+  alert('Could not load the Google Drive backup: '+error.message+'. Please inspect this browser before trying again.');
+ }
+}
+
 async function uploadDriveBackup(options={}){if(!backupSession||pauseDriveBackup)return;if(driveBusy){driveDirty=true;return;}driveBusy=true;driveDirty=false;const payload=JSON.stringify(db);setDriveStatus(options.manual?'Uploading current device records to Google Drive…':'Backing up changes to Google Drive…','Syncing');try{const result=await backupApi('/backup',{method:'PUT',body:payload,...(options.keepalive?{keepalive:true}:{})});if(result.modifiedTime){setDriveLastBackup(result.modifiedTime);const confirmedTime=new Date(result.modifiedTime);setDriveStatus((options.manual?'Manual backup completed at ':'Automatically backed up at ')+confirmedTime.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),'Backed up');}else{setDriveStatus('Upload accepted; Google Drive confirmation time unavailable.','Backed up');}}catch(err){console.error(err);if(/Session expired|authorization expired|revoked/i.test(err.message)){localStorage.removeItem(SESSION_KEY);backupSession=null;setDriveStatus('Google connection expired. Tap Connect to reconnect.','Reconnect');}else setDriveStatus('Backup failed: '+err.message+'. Your device records are still saved here.','Backup paused');}finally{driveBusy=false;if(driveDirty&&backupSession){driveDirty=false;scheduleDriveBackup()}}}
 function scheduleDriveBackup(){if(TEST_MODE||!backupSession||pauseDriveBackup)return;driveDirty=true;clearTimeout(driveTimer);setDriveStatus('Changes saved here. Cloud backup queued…','Pending');driveTimer=setTimeout(()=>uploadDriveBackup(),1800)}
 function backupNow(){if(TEST_MODE||!backupSession){alert('Connect Google Drive on this device before uploading a backup.');return;}if(driveTimer){clearTimeout(driveTimer);driveTimer=null;}driveDirty=false;uploadDriveBackup({manual:true})}
@@ -1636,7 +1697,7 @@ function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'appli
 function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.accounts||!d.transactions||!d.assets||!d.liabilities)throw Error();if(!confirm('This replaces all current My Money records. Continue?'))return;db={...blank(),...d,budgets:Array.isArray(d.budgets)?d.budgets:[],investments:Array.isArray(d.investments)?d.investments:[]};save();alert('Backup restored.')}catch(err){alert('That backup file is invalid.')}e.target.value=''};r.readAsText(f)}
 function clearData(){if(confirm('Permanently delete all My Money records from this browser? Export a backup first if needed.')){db=blank();save()}}
 if(!TEST_MODE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-if(TEST_MODE){document.getElementById('driveBackupRow')?.remove();document.getElementById('cloudBackupRow')?.remove();const desc=document.getElementById('storageDescription');if(desc)desc.textContent='Isolated test data stored only in this browser. Google Drive and production database are disabled.';const mode=document.getElementById('storageMode');if(mode)mode.textContent='Test only';document.title='My Money V3.4 — Testing';}
+if(TEST_MODE){document.getElementById('driveBackupRow')?.remove();document.getElementById('driveRestoreRow')?.remove();document.getElementById('cloudBackupRow')?.remove();const desc=document.getElementById('storageDescription');if(desc)desc.textContent='Isolated test data stored only in this browser. Google Drive and production database are disabled.';const mode=document.getElementById('storageMode');if(mode)mode.textContent='Test only';document.title='My Money V3.4 — Testing';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('dashboardCustomize')?.classList.contains('show'))closeDashboardCustomize()});
 // App startup is intentionally deferred until all dashboard constants and helpers are initialized.
 
