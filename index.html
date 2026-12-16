@@ -393,6 +393,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
     <div class="report-metric"><span>FREE SURPLUS</span><strong id="reportSurplus">₹0</strong><small id="reportSurplusHint">After expenses and investments</small></div>
   </div>
   <div class="report-card"><div class="report-card-head"><div><h3>Monthly insights</h3><p>What changed compared with the previous month.</p></div></div><div id="reportInsights"><p class="report-footnote">Insights will appear when monthly transaction data is available.</p></div></div>
+  <div class="report-card"><div class="report-card-head"><div><h3>Spending breakdown</h3><p>Where this month’s expenses are going.</p></div></div><div id="reportSpending"><p class="report-footnote">Spending details will appear when expenses are recorded.</p></div></div>
   <div class="report-columns">
     <div>
       <div class="report-card"><div class="report-card-head"><div><h3>Cash-flow summary</h3><p>Transfers between your own accounts are excluded.</p></div></div><div id="reportCashflow"></div></div>
@@ -777,6 +778,19 @@ function renderReports(){
    const categoryInsight=driver?'<p class="report-insight-copy">Biggest category movement: <b>'+esc(driver.name)+'</b> '+(driver.delta>0?'increased by ':'decreased by ')+'<b>'+money(Math.abs(driver.delta))+'</b> versus '+esc(monthName(previousKey))+'.</p>':'<p class="report-insight-copy">Expense categories are unchanged compared with '+esc(monthName(previousKey))+'.</p>';
    insightEl.innerHTML='<div class="report-insights">'+metric('INCOME',incomeChange.label,monthName(previousKey)+' · '+(incomeChange.delta>=0?'higher':'lower'),incomeChange.tone)+metric('EXPENSES',expenseChange.label,monthName(previousKey)+' · '+(expenseChange.delta>=0?'higher':'lower'),expenseChange.tone)+metric('INVESTMENTS',investChange.label,monthName(previousKey)+' · '+(investChange.delta>=0?'higher':'lower'),investChange.tone)+'</div><div class="report-flow"><span>Free surplus change</span><b class="'+surplusChange.tone+'">'+(surplusChange.delta>0?'+ ':surplusChange.delta<0?'− ':'')+money(Math.abs(surplusChange.delta))+'</b></div>'+categoryInsight+'<p class="report-footnote">Changes are absolute amounts, not forecasts. A higher expense amount means more spending; transfers are excluded.</p>';
   }
+ }
+ const spendingEl=document.getElementById('reportSpending');
+ if(spendingEl){
+  const expenseRows=list.filter(t=>t.kind==='Expense'),categoryTotals={};
+  expenseRows.forEach(t=>{const name=String(t.category||'').trim()||'Uncategorised';categoryTotals[name]=(categoryTotals[name]||0)+(Number(t.amount)||0)});
+  const topCategories=Object.entries(categoryTotals).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const topTransactions=[...expenseRows].sort((a,b)=>(Number(b.amount)||0)-(Number(a.amount)||0)).slice(0,3);
+  const categoryHtml=topCategories.length?topCategories.map(([name,value])=>{const pct=expenses>0?value/expenses*100:0;return '<div class="report-row"><div class="report-row-top"><b>'+esc(name)+'</b><span>'+money(value)+' · '+pct.toFixed(1)+'%</span></div><div class="report-track"><i style="width:'+Math.min(100,pct).toFixed(2)+'%"></i></div></div>'}).join(''):'<p class="report-footnote">No expenses recorded for this month.</p>';
+  const largestHtml=topTransactions.length?'<div class="report-flow"><b>Largest recorded expenses</b><span>Amount</span></div>'+topTransactions.map(t=>'<div class="report-flow"><span>'+esc(t.title||'Untitled expense')+' <small>· '+esc(t.category||'Uncategorised')+'</small></span><b>'+money(t.amount)+'</b></div>').join(''):'';
+  const frequencyMonths={weekly:52/12,monthly:1,quarterly:1/3,yearly:1/12};
+  const recurring=(db.recurringTemplates||[]).filter(t=>t.kind==='Expense'&&t.active!==false),monthlyRecurring=recurring.reduce((sum,t)=>sum+(Number(t.amount)||0)*(frequencyMonths[String(t.frequency||'monthly').toLowerCase()]||1),0);
+  const recurringHtml='<div class="report-flow"><span>Active recurring expense templates</span><b>'+recurring.length+'</b></div><div class="report-flow"><span>Estimated monthly equivalent</span><b>'+money(monthlyRecurring)+'</b></div><p class="report-footnote">Estimate based on active expense reminders only; it is not actual spending and excludes one-time payments.</p>';
+  spendingEl.innerHTML='<h4 style="font-size:11px;margin:0 0 8px">Top expense categories</h4>'+categoryHtml+(largestHtml?'<div style="margin-top:14px">'+largestHtml+'</div>':'')+'<div style="margin-top:14px"><h4 style="font-size:11px;margin:0 0 5px">Recurring expense outlook</h4>'+recurringHtml+'</div>';
  }
  const flow=document.getElementById('reportCashflow');
  if(flow)flow.innerHTML='<div class="report-flow"><span>Income</span><b class="green">'+money(income)+'</b></div><div class="report-flow"><span>Expenses</span><b class="red">− '+money(expenses)+'</b></div><div class="report-flow"><span>Investment contributions</span><b class="blue">− '+money(invested)+'</b></div><div class="report-flow"><span>Free surplus</span><b>'+money(surplus)+'</b></div><div class="report-flow"><span>All-time income</span><b>'+money(lifetimeIncome)+'</b></div><div class="report-flow"><span>All-time expenses</span><b>'+money(lifetimeExpenses)+'</b></div><div class="report-flow"><span>All-time investments</span><b>'+money(lifetimeInvested)+'</b></div>';
