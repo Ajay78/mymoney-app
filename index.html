@@ -541,6 +541,7 @@ async function verifyDriveBackup(){
  driveVerifyBusy=true;if(button)button.disabled=true;show('Checking the cloud backup…');
  try{
   const result=await backupApi('/backup');
+  if(driveBusy){show('A backup started during verification. Please verify again after it finishes. No records were changed.');return;}
   if(!result.exists||!result.data){show('No cloud backup was found. No records were changed.');return;}
   const cloud=result.data;
   for(const key of ['accounts','transactions','assets','liabilities'])if(!Array.isArray(cloud[key]))throw new Error('The cloud backup format could not be verified.');
