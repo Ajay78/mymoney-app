@@ -1296,7 +1296,7 @@ function updateTransactionCategories(preserveLegacy=false){
 }
 function recurringCategoryOptions(existing){
  const kind=existing?.kind||'Expense',options=transactionCategories[kind]||categories,selected=existing?.category||'';
- return options.map(c=>'<option '+(selected===c?'selected':'')+'>'+esc(c)+'</option>').join('')+(selected&&!options.includes(selected)?'<option selected>'+esc(selected)+' (existing)</option>':'');
+ return options.map(c=>'<option value="'+esc(c)+'" '+(selected===c?'selected':'')+'>'+esc(c)+'</option>').join('')+(selected&&!options.includes(selected)?'<option value="'+esc(selected)+'" selected>'+esc(selected)+' (existing)</option>':'');
 }
 function updateRecurringCategories(preserveLegacy=false){
  const select=document.getElementById('rtCategory'),kind=document.getElementById('rtKind')?.value;
