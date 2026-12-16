@@ -337,33 +337,73 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 
 .goal-plan-card{padding:14px 12px;border-bottom:1px solid var(--line)}.goal-plan-card:last-child{border-bottom:0}.goal-plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:13px 0 8px}.goal-plan-grid>div,.loan-progress-grid>div{display:flex;flex-direction:column;gap:4px;min-width:0}.goal-plan-grid span,.loan-progress-grid span{font-size:9px;font-weight:800;letter-spacing:.5px;color:#8792a3}.goal-plan-grid b{font-size:12px;overflow-wrap:anywhere}.loan-progress{margin-top:12px;padding:12px;border-radius:13px;background:#f7f8fc;border:1px solid #e9edf4}.loan-progress> b{font-size:12px}.loan-progress-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:11px 0}.loan-progress-grid strong{font-size:13px;overflow-wrap:anywhere}.loan-history{margin-top:9px;border-top:1px solid #e6eaf1;padding-top:5px}.loan-history>div{display:flex;justify-content:space-between;padding:6px 0;font-size:10px;color:var(--muted)}.loan-history b{color:var(--ink)}
 
-/* V4.0.1 — clearly visible, restrained dashboard background */
+/* V4.0.1 — dashboard visual redesign: editorial hierarchy, rich surfaces, calm colour */
 #dashboard.dashboard-page{
- position:relative;isolation:isolate;margin:0 -10px;padding:12px 10px 24px;border-radius:26px;
- background:#edf2f9;
+ position:relative;isolation:isolate;margin:0 -10px;padding:18px 12px 28px;border-radius:30px;
+ background:linear-gradient(180deg,#e8eef7 0%,#eff3f9 34%,#f4f6fa 100%);
 }
-#dashboard.dashboard-page::before{
- content:"";position:absolute;z-index:-1;inset:0;border-radius:26px;pointer-events:none;
- background:
-  radial-gradient(ellipse at 4% 8%,rgba(112,145,196,.22),transparent 38%),
-  radial-gradient(ellipse at 96% 34%,rgba(157,151,190,.15),transparent 34%),
-  linear-gradient(155deg,#eaf0f8 0%,#f1f4f9 48%,#e9eff7 100%);
+#dashboard.dashboard-page:before{
+ content:"";position:absolute;z-index:-1;inset:0;border-radius:30px;pointer-events:none;
+ background:radial-gradient(ellipse at 0% 0%,rgba(94,132,190,.22),transparent 36%),
+ radial-gradient(ellipse at 100% 22%,rgba(135,130,180,.16),transparent 32%),
+ linear-gradient(180deg,rgba(255,255,255,.12),transparent 44%);
 }
-#dashboard .dashboard-intro{padding:2px 2px 0}
-#dashboard .dash-kicker{color:#687c9b}
-#dashboard .dash-live{background:rgba(255,255,255,.88);border-color:#d4e0e9;box-shadow:0 2px 8px rgba(35,55,85,.045)}
+#dashboard .dashboard-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:4px 4px 18px}
+#dashboard .dashboard-intro h2{font-size:30px;line-height:1.05;letter-spacing:-1.15px;font-weight:800;color:#17263d;margin:7px 0 6px}
+#dashboard .dashboard-intro p{font-size:13px;color:#687991;margin:0}
+#dashboard .dash-kicker{font-size:10px;letter-spacing:1.55px;font-weight:800;color:#637b9d}
+#dashboard .dash-live{font-size:9px;letter-spacing:.8px;font-weight:800;padding:8px 10px;background:#fff;border:1px solid #dce5f0;border-radius:30px;box-shadow:0 4px 12px rgba(34,55,87,.06);white-space:nowrap}
 #dashboard .dashboard-hero{
- background:radial-gradient(ellipse at 94% 4%,rgba(139,164,202,.27),transparent 42%),linear-gradient(128deg,#17243b 0%,#223653 62%,#304768 100%);
- border:1px solid rgba(255,255,255,.16);box-shadow:0 13px 25px rgba(30,48,78,.16)
+ position:relative;overflow:hidden;padding:22px 21px 18px;border-radius:25px;
+ background:radial-gradient(ellipse at 100% 0%,rgba(106,164,190,.34),transparent 42%),
+ linear-gradient(125deg,#14243d 0%,#203a5b 56%,#315875 100%);
+ border:1px solid rgba(255,255,255,.2);box-shadow:0 16px 32px rgba(25,48,79,.22);
 }
-#dashboard .dashboard-hero:after{border-color:rgba(255,255,255,.07);box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 44px rgba(255,255,255,.016)}
-#dashboard .dash-metric{background:#fff;border-color:#dce5f0;box-shadow:0 6px 16px rgba(42,59,88,.065)}
-#dashboard .dashboard-list-card,#dashboard .card{background:#fff;border-color:#dce5f0;box-shadow:0 7px 18px rgba(42,59,88,.06)}
-#dashboard .dashboard-sectionhead h2{color:#24334b}
-#dashboard .dash-section-label{color:#687c9b}
-#dashboard .dash-footer-link{background:#fff;border-color:#dce5f0;box-shadow:0 5px 14px rgba(42,59,88,.045)}
-@media(min-width:700px){#dashboard.dashboard-page{padding:14px 16px 28px;margin:0 -16px}}
-@media(prefers-reduced-motion:no-preference){#dashboard .dash-metric,#dashboard .dashboard-list-card{transition:box-shadow .18s ease,border-color .18s ease}#dashboard .dash-metric:active{box-shadow:0 2px 8px rgba(35,52,82,.06)}}
+#dashboard .dashboard-hero:before{content:"";position:absolute;width:210px;height:210px;border:1px solid rgba(255,255,255,.10);border-radius:50%;right:-72px;top:-112px;box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.018);pointer-events:none}
+#dashboard .dash-hero-top{position:relative;z-index:1}
+#dashboard .dash-hero-top small{font-size:10px;letter-spacing:1.6px;font-weight:800;color:#b8c9df}
+#dashboard .dash-hero-mark{width:34px;height:34px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);color:#e6f2fb;font-size:20px}
+#dashboard .dashboard-hero .net{position:relative;z-index:1;font-size:clamp(32px,8vw,42px);font-weight:800;letter-spacing:-1.6px;line-height:1.18;color:#fff;margin:9px 0 5px}
+#dashboard .dashboard-hero>p{position:relative;z-index:1;color:#c2d0e1;font-size:11px;margin:0 0 19px}
+#dashboard .dash-wealth-split{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.16);padding-top:14px;display:flex;gap:18px}
+#dashboard .dash-wealth-split span{display:block;color:#aebfd4;font-size:10px;margin-bottom:5px}
+#dashboard .dash-wealth-split strong{font-size:15px;color:#fff;font-weight:750}
+#dashboard .dash-split-line{width:1px;background:rgba(255,255,255,.18)}
+#dashboard .summary-label-row{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 12px}
+#dashboard .summary-label-row>span{font-size:10px;letter-spacing:1.45px;font-weight:850;color:#536b8d}
+#dashboard .period-select{background:rgba(255,255,255,.9);border:1px solid #d8e1ed;border-radius:12px;padding:8px 11px;color:#34465f;font-weight:700;font-size:12px}
+#dashboard .dashboard-stats{gap:10px}
+#dashboard .dash-metric{padding:15px 14px 14px;border-radius:19px;background:#fff;border:1px solid #e0e7f0;box-shadow:0 7px 18px rgba(37,58,91,.065);min-height:105px}
+#dashboard .dash-metric-head{display:flex;align-items:center;gap:8px;color:#71819a;font-size:9px;font-weight:850;letter-spacing:1.05px}
+#dashboard .dash-metric-icon{width:29px;height:29px;border-radius:10px;display:grid;place-items:center;font-size:15px;font-weight:800}
+#dashboard .income-icon{background:#e4f5ee;color:#16865f}
+#dashboard .expense-icon{background:#fff0ec;color:#d46a54}
+#dashboard .invest-icon{background:#eaf0ff;color:#5578c6}
+#dashboard .surplus-icon{background:#f1eefe;color:#8068bd}
+#dashboard .dash-metric>strong{display:block;font-size:clamp(17px,4.6vw,21px);letter-spacing:-.55px;font-weight:800;margin:11px 0 3px;color:#1d2d44;white-space:nowrap}
+#dashboard .dash-metric>small{font-size:10px;color:#8491a4}
+#dashboard .compare-line{margin:11px 3px 20px;font-size:11px;color:#6c7b91}
+#dashboard .financial-health-card{padding:19px;border-radius:23px;background:linear-gradient(145deg,#fff 0%,#f8faff 100%);border:1px solid #dce5f0;box-shadow:0 9px 24px rgba(38,57,87,.07);margin:0 0 25px}
+#dashboard .financial-health-head h2{font-size:19px;letter-spacing:-.45px;color:#1c2d45;margin:5px 0}
+#dashboard .financial-health-head p{font-size:11px;line-height:1.5;color:#77869b}
+#dashboard .health-mark{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#e8f0fa;color:#5278a9;font-size:20px}
+#dashboard .health-rates{background:#edf3fa;border-radius:16px;padding:14px;margin:14px 0}
+#dashboard .health-rates span,.health-flow-label{font-size:10px;letter-spacing:.45px;color:#71819a}
+#dashboard .health-rates strong{font-size:25px;color:#203653;letter-spacing:-.7px}
+#dashboard .health-track{height:8px;border-radius:20px;background:#e8edf4;overflow:hidden}
+#dashboard .health-track i{border-radius:20px}
+#dashboard .health-budget{border-top:1px solid #e6ebf2;padding-top:14px;margin-top:14px}
+#dashboard .dashboard-sectionhead{margin:25px 3px 12px;align-items:flex-end}
+#dashboard .dashboard-sectionhead h2{font-size:19px;letter-spacing:-.45px;color:#1d2d44}
+#dashboard .dashboard-sectionhead p{font-size:11px;color:#7b899d}
+#dashboard .dashboard-sectionhead .linkbtn{font-size:11px;font-weight:750;color:#426b9d}
+#dashboard .dashboard-list-card,#dashboard .card{background:#fff;border:1px solid #e0e7f0;border-radius:19px;box-shadow:0 7px 18px rgba(37,58,91,.055);padding:5px 14px}
+#dashboard .dash-footer-link{display:flex;align-items:center;gap:12px;padding:16px;border-radius:18px;background:#e5edf7;border:1px solid #d6e1ef;margin-top:22px;color:#263b58}
+#dashboard .dash-footer-icon{width:36px;height:36px;display:grid;place-items:center;background:#fff;border-radius:12px;color:#5578a7}
+#dashboard .dash-footer-link small{display:block;color:#71829a;font-size:10px;margin-top:3px}
+#dashboard .dash-footer-arrow{margin-left:auto;font-size:20px;color:#58779d}
+@media(min-width:700px){#dashboard.dashboard-page{padding:22px 18px 32px;margin:0 -16px}#dashboard .dashboard-intro h2{font-size:34px}#dashboard .dashboard-hero{padding:25px 26px}#dashboard .dashboard-stats{gap:14px}}
+@media(prefers-reduced-motion:no-preference){#dashboard .dash-metric,#dashboard .dashboard-list-card{transition:transform .18s ease,box-shadow .18s ease}#dashboard .dash-metric:active{transform:scale(.985);box-shadow:0 3px 10px rgba(35,52,82,.08)}}
 
 </style>
 </head>
