@@ -1320,7 +1320,7 @@ function renderDashboardWidgets(){
  }).join('')||'<div class="dash-widget-empty">All widgets are hidden. Use Customise to add them back.</div>';
 }
 let dashboardCustomizeReturnFocus=null;
-function openDashboardCustomize(){dashboardCustomizeReturnFocus=document.activeElement;renderDashboardCustomize();const el=document.getElementById('dashboardCustomize');if(el){el.classList.add('show');document.body.style.overflow='hidden';el.querySelector('input')?.focus()}}
+function openDashboardCustomize(){dashboardCustomizeReturnFocus=document.activeElement;const el=document.getElementById('dashboardCustomize');if(!el)return;/* Keep the dialog outside dashboard stacking/overflow contexts on iOS Safari. */if(el.parentElement!==document.body)document.body.appendChild(el);renderDashboardCustomize();el.classList.add('show');document.body.style.overflow='hidden';requestAnimationFrame(()=>el.querySelector('input')?.focus())}
 function closeDashboardCustomize(){const el=document.getElementById('dashboardCustomize');if(el)el.classList.remove('show');document.body.style.overflow='';dashboardCustomizeReturnFocus?.focus?.();dashboardCustomizeReturnFocus=null}
 function renderDashboardCustomize(){
  const el=document.getElementById('dashboardCustomizeList');if(!el)return;const prefs=getDashboardPrefs();
