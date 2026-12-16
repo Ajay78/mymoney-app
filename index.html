@@ -1046,6 +1046,54 @@ img,svg,canvas,video{max-width:100%}
   .sheet,.dash-customize-panel{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 }
 
+
+
+/* Dashboard Recent Activity — keep transaction descriptions readable on iPhone */
+@media(max-width:600px){
+ #recent .activity-transaction-row{
+  display:grid;
+  grid-template-columns:38px minmax(0,1fr) auto;
+  align-items:center;
+  column-gap:10px;
+  row-gap:8px;
+  padding:13px 0;
+ }
+ #recent .activity-transaction-row .rowmain{
+  grid-column:2;
+  grid-row:1;
+  min-width:0;
+ }
+ #recent .activity-transaction-row .rowmain b{
+  white-space:normal;
+  overflow-wrap:anywhere;
+  line-height:1.3;
+ }
+ #recent .activity-transaction-row .rowmain small{
+  max-width:none;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+ }
+ #recent .activity-transaction-row .amount{
+  grid-column:3;
+  grid-row:1;
+  align-self:center;
+ }
+ #recent .activity-transaction-row .actions{
+  grid-column:2 / -1;
+  grid-row:2;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+  gap:7px;
+  min-width:0;
+ }
+ #recent .activity-transaction-row .actions .tiny{
+  min-height:36px;
+  padding:7px 11px;
+  font-size:11px;
+ }
+}
+
 </style>
 </head>
 <body>
