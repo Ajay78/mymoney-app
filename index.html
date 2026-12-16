@@ -402,7 +402,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 </section>
 <section id="budgets" class="page budgets-page">
   <div class="page-intro"><div class="page-kicker">PLAN WITH CONFIDENCE</div><div class="page-title-row"><div><h2>Budgets</h2><p>Set monthly limits and keep spending on track.</p></div></div></div>
-  <div class="budget-period"><label for="budgetMonth">BUDGET MONTH</label><select class="period-select" id="budgetMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose budget month"></select></div>
+  <div class="budget-period"><label for="budgetMonth">BUDGET MONTH</label><select class="period-select" id="budgetMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose budget month"></select><button class="tiny" type="button" onclick="copyPreviousMonthBudgets()" title="Copy previous month limits without changing existing budgets">Copy previous month</button></div>
   <div id="budgetAlerts" aria-live="polite"></div>
   <div class="budget-overview">
     <div><span>MONTHLY EXPENSES</span><strong id="budgetActualTotal">₹0</strong><small id="budgetOverallHint">Set an overall limit to track progress.</small></div>
@@ -613,6 +613,19 @@ const tx=[...list].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'
 function budgetCategoryOptions(){return '<option value="__overall__">Overall expenses</option>'+categories.filter(c=>!['Salary','Mutual Funds','Stocks'].includes(c)).map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('')}
 function budgetActual(category,month=selectedMonth){const expenses=periodTransactions(month).filter(t=>t.kind==='Expense');return expenses.filter(t=>category==='__overall__'||String(t.category||'').trim()===category).reduce((sum,t)=>sum+(Number(t.amount)||0),0)}
 function saveBudget(e){e.preventDefault();const category=document.getElementById('budgetCategory').value,amount=Number(document.getElementById('budgetAmount').value);if(!Number.isFinite(amount)||amount<=0){alert('Enter a budget amount greater than zero.');return}db.budgets=db.budgets||[];const existing=db.budgets.find(b=>b.month===selectedMonth&&b.category===category);if(existing){existing.amount=amount}else{db.budgets.push({id:uid(),month:selectedMonth,category,amount})}document.getElementById('budgetAmount').value='';save()}
+function copyPreviousMonthBudgets(){
+ const parts=selectedMonth.split('-').map(Number),previousDate=new Date(parts[0],parts[1]-2,1),previousMonth=previousDate.getFullYear()+'-'+String(previousDate.getMonth()+1).padStart(2,'0');
+ const source=(db.budgets||[]).filter(b=>b.month===previousMonth&&b.category&&Number.isFinite(Number(b.amount))&&Number(b.amount)>0);
+ if(!source.length){alert('No budgets were found for '+monthName(previousMonth)+'.');return}
+ const existing=new Set((db.budgets||[]).filter(b=>b.month===selectedMonth).map(b=>b.category));
+ const seen=new Set(),missing=source.filter(b=>{if(existing.has(b.category)||seen.has(b.category))return false;seen.add(b.category);return true});
+ if(!missing.length){alert('All budgets from '+monthName(previousMonth)+' already exist for '+monthName(selectedMonth)+'. Nothing was changed.');return}
+ if(!confirm('Copy '+missing.length+' budget '+(missing.length===1?'limit':'limits')+' from '+monthName(previousMonth)+' to '+monthName(selectedMonth)+'? Any budgets already set for '+monthName(selectedMonth)+' will be left unchanged.'))return;
+ db.budgets=db.budgets||[];
+ missing.forEach(b=>db.budgets.push({id:uid(),month:selectedMonth,category:b.category,amount:Number(b.amount)}));
+ save();
+ alert('Copied '+missing.length+' budget '+(missing.length===1?'limit':'limits')+' to '+monthName(selectedMonth)+'.');
+}
 function deleteBudget(id){if(!confirm('Delete this budget limit? Your transactions will not be affected.'))return;db.budgets=(db.budgets||[]).filter(b=>b.id!==id);save()}
 function renderBudgets(){
  const monthSelect=document.getElementById('budgetMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}
