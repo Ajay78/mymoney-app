@@ -1394,7 +1394,7 @@ function exportLendingPDF(name=''){
    const set=loans.filter(l=>String(l.borrower||'').trim().toLowerCase()===groupKey);
    const borrowerOut=set.reduce((n,l)=>n+lendingOutstanding(l),0);
    sectionHeading('BORROWER  /  '+borrower);
-   const first=set[0]||{};
+   const first=[...set].reverse().find(l=>l.borrowerPhone||l.purpose)||set[0]||{};
    labelValue(49,y,'Mobile',first.borrowerPhone||'Not provided',150);
    labelValue(235,y,'Purpose',first.purpose||'Not specified',170);
    labelValue(445,y,'Loan records',String(set.length),100);
