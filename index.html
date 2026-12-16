@@ -1344,6 +1344,7 @@ function exportLendingPDF(name=''){
   const clean=v=>String(v??'').replace(/₹/g,'Rs ').replace(/[^\x20-\x7E]/g,'?');
   const escPdf=v=>clean(v).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
   const cash=v=>'Rs '+(Number(v)||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const prettyDate=v=>{if(!v)return '-';const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return clean(v);return new Date(Number(m[1]),Number(m[2])-1,Number(m[3])).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})};
   const groups=[...new Map(loans.map(l=>[String(l.borrower||'').trim().toLowerCase(),String(l.borrower||'Unknown borrower')])).entries()];
   const lent=loans.reduce((a,l)=>a+(Number(l.principal)||0),0);
   const received=loans.reduce((a,l)=>a+(Number(l.principal)||0)-lendingOutstanding(l),0);
@@ -1355,7 +1356,7 @@ function exportLendingPDF(name=''){
   const text=(x,yy,value,size=9,font='F1',color='0.15 0.20 0.29')=>add('BT /'+font+' '+size+' Tf '+color+' rg 1 0 0 1 '+x+' '+yy+' Tm ('+escPdf(value)+') Tj ET');
   const rect=(x,yy,w,h,fill,stroke='')=>{if(fill)add(fill+' rg '+x+' '+yy+' '+w+' '+h+' re f');if(stroke)add(stroke+' RG 0.7 w '+x+' '+yy+' '+w+' '+h+' re S')};
   const rule=(x1,yy,x2,color='0.87 0.90 0.94')=>add(color+' RG 0.65 w '+x1+' '+yy+' m '+x2+' '+yy+' l S');
-  const wrap=(value,max)=>{const words=clean(value).split(/\s+/),out=[];let line='';words.forEach(word=>{let next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word}else line=next});if(line)out.push(line);return out.length?out:['']};
+  const wrap=(value,max)=>{const words=clean(value).split(/\s+/),out=[];let line='';words.forEach(raw=>{let parts=[];for(let p=0;p<raw.length;p+=max)parts.push(raw.slice(p,p+max));parts.forEach(word=>{let next=line?line+' '+word:word;if(next.length>max&&line){out.push(line);line=word}else line=next})});if(line)out.push(line);return out.length?out:['']};
   function newPage(){
    if(ops.length)pages.push(ops.join('\n'));
    ops=[];pageNo++;rect(0,H-9,W,9,'0.12 0.22 0.38');
@@ -1400,18 +1401,19 @@ function exportLendingPDF(name=''){
    labelValue(590,y,'Outstanding',cash(borrowerOut),180);
    y-=42;
    set.forEach((l,index)=>{
-    const principal=Number(l.principal)||0,out=lendingOutstanding(l),back=principal-out;
+    const principal=Number(l.principal)||0,out=lendingOutstanding(l),back=principal-out,interestEarned=(l.repayments||[]).reduce((n,r)=>n+(Number(r.interest)||0),0);
     const status=out<=0?'Fully repaid':l.dueDate&&l.dueDate<localToday()?'Overdue':back>0?'Partially repaid':'Outstanding';
-    ensure(112);
-    rect(48,y-88,746,84,'0.985 0.99 0.995','0.88 0.91 0.94');
-    text(60,y-22,'LOAN '+(index+1)+'  |  '+(l.date||'Date not set')+'  |  '+status.toUpperCase(),8.5,'F2','0.16 0.29 0.46');
-    labelValue(60,y-40,'Principal lent',cash(principal),145);
-    labelValue(225,y-40,'Principal repaid',cash(back),145);
-    labelValue(390,y-40,'Outstanding',cash(out),145);
-    labelValue(555,y-40,'Due date',l.dueDate||'Not set',150);
+    ensure(124);
+    rect(48,y-98,746,94,'0.985 0.99 0.995','0.88 0.91 0.94');
+    text(60,y-22,'LOAN '+(index+1)+'  |  '+prettyDate(l.date)+'  |  '+status.toUpperCase(),8.5,'F2','0.16 0.29 0.46');
+    labelValue(60,y-40,'Principal lent',cash(principal),130);
+    labelValue(205,y-40,'Principal repaid',cash(back),130);
+    labelValue(350,y-40,'Outstanding',cash(out),130);
+    labelValue(495,y-40,'Interest earned',cash(interestEarned),130);
+    labelValue(640,y-40,'Due date',prettyDate(l.dueDate),130);
     const account=(db.accounts.find(a=>a.id===l.accountId)||{}).name||'Unavailable';
-    text(60,y-77,'Account: '+account,7.5,'F1','0.39 0.45 0.53');
-    y-=100;
+    text(60,y-83,'Account: '+account,7.5,'F1','0.39 0.45 0.53');
+    y-=110;
     if(l.borrowerPhone||l.purpose||l.notes){
      const details=[];if(l.borrowerPhone)details.push('Mobile: '+l.borrowerPhone);if(l.purpose)details.push('Purpose: '+l.purpose);if(l.notes)details.push('Notes: '+l.notes);
      details.forEach(line=>{const chunks=wrap(line,118);chunks.forEach(part=>{ensure(13);text(60,y,part,7.5,'F1','0.39 0.45 0.53');y-=11})});
@@ -1425,13 +1427,18 @@ function exportLendingPDF(name=''){
      reps.forEach((r,j)=>{
       if(y<55){newPage();text(48,y,'LOAN '+(index+1)+' - REPAYMENT HISTORY (CONTINUED)',8,'F2','0.16 0.29 0.46');y-=17;tableHeader()}
       if(j%2===0)rect(48,y-11,746,18,'0.975 0.98 0.985');
-      text(57,y-5,r.date||'-',7.5);
+      text(57,y-5,prettyDate(r.date),7.5);
       text(190,y-5,cash(r.principal),7.5);
       text(365,y-5,cash(r.interest),7.5);
       text(540,y-5,(db.accounts.find(a=>a.id===r.accountId)||{}).name||'Unavailable',7.2);
       y-=18;
      });
-     y-=12;
+     ensure(22);
+     rect(48,y-11,746,18,'0.92 0.95 0.98');
+     text(57,y-5,'TOTAL',7.5,'F2','0.16 0.29 0.46');
+     text(190,y-5,cash(reps.reduce((n,r)=>n+(Number(r.principal)||0),0)),7.5,'F2','0.16 0.29 0.46');
+     text(365,y-5,cash(interestEarned),7.5,'F2','0.16 0.29 0.46');
+     y-=30;
     }
    });
    y-=5;
