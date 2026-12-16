@@ -838,7 +838,7 @@ function toggleRecurringTemplate(id){const t=db.recurringTemplates.find(x=>x.id=
 function deleteRecurringTemplate(id){if(!confirm('Delete this recurring template? Existing transactions will remain unchanged.'))return;db.recurringTemplates=db.recurringTemplates.filter(t=>t.id!==id);save()}
 function renderUpcomingCommitments(){
  const today=localToday(),parts=today.split('-').map(Number),todayDate=new Date(parts[0],parts[1]-1,parts[2]),cutoff=new Date(parts[0],parts[1]-1,parts[2]+30),templates=(db.recurringTemplates||[]).filter(t=>t&&t.active!==false&&t.kind==='Expense'&&/^\d{4}-\d{2}-\d{2}$/.test(String(t.nextDue||''))&&String(t.nextDue)<=commitmentDateKey(cutoff)).sort((a,b)=>String(a.nextDue).localeCompare(String(b.nextDue)));
- const due=templates.filter(t=>String(t.nextDue)<=dateKey(cutoff)),total=due.reduce((sum,t)=>sum+(Number(t.amount)||0),0),count=document.getElementById('commitmentCount');
+ const due=templates.filter(t=>String(t.nextDue)<=commitmentDateKey(cutoff)),total=due.reduce((sum,t)=>sum+(Number(t.amount)||0),0),count=document.getElementById('commitmentCount');
  if(count)count.textContent=due.length+' due / overdue';
  setText('commitmentTotal',money(total));
  const list=document.getElementById('upcomingCommitments');
