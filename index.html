@@ -681,6 +681,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 .data-health-copy{flex:1;min-width:0}.data-health-view{align-self:center;flex:0 0 auto;white-space:nowrap}
 .top-actions{display:flex;align-items:center;gap:8px}.refreshbtn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--text);font-size:22px;line-height:1;box-shadow:var(--shadow);cursor:pointer}.refreshbtn:active{transform:scale(.96)}.refreshbtn:disabled{opacity:.55;cursor:wait}
+
+/* Compact dashboard sections with user-controlled collapse */
+.dashboard-collapse-btn{flex:0 0 auto;width:30px;height:30px;border:1px solid var(--line);border-radius:10px;background:#f7f9fc;color:#65738a;font-size:17px;line-height:1;font-weight:800;display:grid;place-items:center;padding:0}
+.dashboard-section-actions{display:flex;align-items:center;gap:5px}
+.dashboard-collapsible[hidden]{display:none!important}
+.dashboard-collapsible-section{margin:0 0 18px}
+.dashboard-collapsible-section>.sectionhead{margin-top:18px}
+.dashboard-upcoming-head .dashboard-section-actions,.dashboard-widgets-head .dashboard-section-actions{display:flex;align-items:center;gap:4px}
+.financial-health-head{align-items:center}
 </style>
 </head>
 <body>
@@ -711,7 +720,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="compare-line" id="monthComparison" aria-live="polite"></div>
 
   <section class="financial-health-card" aria-label="Monthly financial health">
-    <div class="financial-health-head"><div><span class="dash-kicker">MONTHLY INSIGHT</span><h2>Financial health</h2><p>Savings performance and budget progress for the selected month.</p></div><span class="health-mark">◒</span></div>
+    <div class="financial-health-head"><div><span class="dash-kicker">MONTHLY INSIGHT</span><h2>Financial health</h2><p>Savings performance and budget progress for the selected month.</p></div><button class="dashboard-collapse-btn" data-collapse-toggle="financialHealth" type="button" aria-label="Minimise Financial health" aria-expanded="true" onclick="toggleDashboardCollapse('financialHealth')">⌃</button></div>
+    <div class="dashboard-collapsible" id="dashboardCollapseFinancialHealth">
     <div class="health-rates">
       <div><span>SAVINGS RATE</span><strong id="healthSavingsRate">—</strong><small id="healthSavingsAmount">Income left after expenses</small></div>
     </div>
@@ -721,19 +731,25 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <div class="health-flow-label health-flow-sub"><span>Monthly expenses</span><span id="healthExpenseRate">—</span></div>
     </div>
     <div class="health-budget"><div><b id="healthBudgetTitle">Budget health</b><small id="healthBudgetDetail">Set a monthly budget to track progress here.</small></div><span class="health-budget-status" id="healthBudgetStatus">Not set</span></div>
+    </div>
   </section>
 
-  <div class="sectionhead dashboard-sectionhead"><div><h2>Explore your wealth</h2><p>See how your money is distributed</p></div><button class="linkbtn" onclick="openMorePage('wealth')">Details →</button></div>
+  <section class="dashboard-collapsible-section" aria-label="Explore your wealth">
+  <div class="sectionhead dashboard-sectionhead"><div><h2>Explore your wealth</h2><p>See how your money is distributed</p></div><div class="dashboard-section-actions"><button class="linkbtn" onclick="openMorePage('wealth')">Details →</button><button class="dashboard-collapse-btn" data-collapse-toggle="wealth" type="button" aria-label="Minimise Explore your wealth" aria-expanded="true" onclick="toggleDashboardCollapse('wealth')">⌃</button></div></div>
+  <div class="dashboard-collapsible" id="dashboardCollapseWealth">
   <div class="wealth-visual"><div class="wealth-donut" id="dashboardWealthDonut"><span>ASSET<br> MIX</span></div><div class="wealth-legend" id="dashboardWealthLegend"></div></div>
   <div class="trend-panel"><div class="sectionhead" style="margin:0 0 8px"><div><h2 style="font-size:16px;margin:0">Cash flow</h2><p style="margin:4px 0 0">Income vs expenses</p></div><select class="period-select" id="dashboardTrendPeriod" aria-label="Chart period" onchange="setDashboardTrendPeriod(this.value)"><option value="3">3 months</option><option value="6" selected>6 months</option><option value="12">12 months</option></select></div><div class="trend-chart" id="dashboardTrendChart" aria-label="Monthly income and expense chart"></div><div class="trend-legend"><span><i style="background:#76b99b"></i>Income</span><span><i style="background:#df8c7e"></i>Expenses</span><span>Tap a month to view it</span></div></div>
+  </div></section>
+
+  </div></section>
 
   <section class="dashboard-upcoming" aria-label="Upcoming payments">
-    <div class="dashboard-upcoming-head"><div><h2>Upcoming payments</h2><p>Next bills and recurring expenses</p></div><button class="linkbtn" type="button" onclick="openMorePage('recurring')">View all →</button></div>
-    <div class="dashboard-upcoming-list" id="dashboardUpcomingPayments" aria-live="polite"></div>
+    <div class="dashboard-upcoming-head"><div><h2>Upcoming payments</h2><p>Next bills and recurring expenses</p></div><div class="dashboard-section-actions"><button class="linkbtn" type="button" onclick="openMorePage('recurring')">View all →</button><button class="dashboard-collapse-btn" data-collapse-toggle="upcomingPayments" type="button" aria-label="Minimise Upcoming payments" aria-expanded="true" onclick="toggleDashboardCollapse('upcomingPayments')">⌃</button></div></div>
+    <div class="dashboard-collapsible" id="dashboardCollapseUpcomingPayments"><div class="dashboard-upcoming-list" id="dashboardUpcomingPayments" aria-live="polite"></div></div>
   </section>
   <section class="dashboard-widgets" aria-label="Personal finance widgets">
-    <div class="dashboard-widgets-head"><div><h2>Your plan</h2><p>Key things to keep an eye on.</p></div><button class="linkbtn" type="button" onclick="openDashboardCustomize()">Customise</button></div>
-    <div class="dashboard-widget-grid" id="dashboardWidgets" aria-live="polite"></div>
+    <div class="dashboard-widgets-head"><div><h2>Your plan</h2><p>Key things to keep an eye on.</p></div><div class="dashboard-section-actions"><button class="linkbtn" type="button" onclick="openDashboardCustomize()">Customise</button><button class="dashboard-collapse-btn" data-collapse-toggle="yourPlan" type="button" aria-label="Minimise Your plan" aria-expanded="true" onclick="toggleDashboardCollapse('yourPlan')">⌃</button></div></div>
+    <div class="dashboard-collapsible" id="dashboardCollapseYourPlan"><div class="dashboard-widget-grid" id="dashboardWidgets" aria-live="polite"></div></div>
   </section>
   <div class="dashboard-shortcuts" aria-label="Quick actions"><button class="dashboard-shortcut" onclick="openQuickTransaction('Expense')"><span>↗</span><b>Add expense</b><small>Record money spent</small></button><button class="dashboard-shortcut" onclick="openQuickTransaction('Income')"><span>↙</span><b>Add income</b><small>Record money received</small></button><button class="dashboard-shortcut" onclick="openLendingModal()"><span>₹</span><b>Lend money</b><small>Record a borrower loan</small></button><button class="dashboard-shortcut" onclick="openMorePage('recurring')"><span>◷</span><b>Payments</b><small>View upcoming dues</small></button></div>
   <div class="sectionhead dashboard-sectionhead"><div><h2>My accounts</h2><p>Your money across accounts</p></div><button class="linkbtn" onclick="openModal('account')">+ Add account</button></div>
@@ -1867,6 +1883,13 @@ const DASHBOARD_WIDGETS=[
  {id:'loans',label:'Loan snapshot',icon:'⌂'},
  {id:'investments',label:'Investment snapshot',icon:'↗'}
 ];
+
+const DASHBOARD_COLLAPSE_KEY="mymoney_dashboard_collapsed_v1";
+const DASHBOARD_COLLAPSE_TARGETS={financialHealth:"dashboardCollapseFinancialHealth",wealth:"dashboardCollapseWealth",upcomingPayments:"dashboardCollapseUpcomingPayments",yourPlan:"dashboardCollapseYourPlan"};
+function getDashboardCollapsePrefs(){try{const v=JSON.parse(localStorage.getItem(DASHBOARD_COLLAPSE_KEY)||"{}");return v&&typeof v==="object"?v:{}}catch(error){return {}}}
+function applyDashboardCollapse(){const prefs=getDashboardCollapsePrefs(),labels={financialHealth:"Financial health",wealth:"Explore your wealth",upcomingPayments:"Upcoming payments",yourPlan:"Your plan"};Object.entries(DASHBOARD_COLLAPSE_TARGETS).forEach(([key,id])=>{const body=document.getElementById(id),button=document.querySelector('[data-collapse-toggle="'+key+'"]');if(!body||!button)return;const collapsed=prefs[key]===true;body.hidden=collapsed;button.setAttribute("aria-expanded",String(!collapsed));button.setAttribute("aria-label",(collapsed?"Expand ":"Minimise ")+labels[key]);button.textContent=collapsed?"⌄":"⌃";});}
+function toggleDashboardCollapse(key){if(!Object.prototype.hasOwnProperty.call(DASHBOARD_COLLAPSE_TARGETS,key))return;const prefs=getDashboardCollapsePrefs();prefs[key]=!prefs[key];try{localStorage.setItem(DASHBOARD_COLLAPSE_KEY,JSON.stringify(prefs))}catch(error){console.warn("Dashboard display preference could not be saved.",error)}applyDashboardCollapse()}
+
 function defaultDashboardPrefs(){return {order:DASHBOARD_WIDGETS.map(x=>x.id),hidden:[]}}
 function getDashboardPrefs(){
  const fallback=defaultDashboardPrefs();
@@ -1939,6 +1962,7 @@ document.addEventListener('click',function(event){const button=event.target.clos
 
 // Initialise only after dashboard constants/helpers are defined; otherwise render() hits a TDZ error.
 render();
+applyDashboardCollapse();
 try{setDriveLastBackup(localStorage.getItem(DRIVE_BACKUP_TIME_KEY))}catch(error){setDriveLastBackup(null)}
 finishGoogleConnect();
 
