@@ -758,6 +758,63 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  #dashboard .wealth-donut{width:96px!important;height:96px!important}
 }
 
+
+/* V4.4.3 Smart Spending Alerts */
+.smart-spending-panel{margin:0 0 14px;padding:15px;border:1px solid var(--line);border-radius:17px;background:#fff;box-shadow:var(--shadow)}
+.smart-spending-alert-list{display:grid;gap:9px}
+.smart-spending-alert{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #f0dfbd;border-radius:13px;background:#fffaf0}
+.smart-spending-alert.high{border-color:#f0c9cb;background:#fff5f5}
+.smart-spending-alert.neutral{border-color:var(--line);background:#f8f9fc}
+.smart-spending-alert-mark{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:9px;background:#f7e8c9;color:#8b5d18;font-weight:900}
+.smart-spending-alert.high .smart-spending-alert-mark{background:#f8dfe1;color:#b23e49}
+.smart-spending-alert-copy{min-width:0;flex:1}
+.smart-spending-alert-copy b{display:block;font-size:12px;color:#26334a}
+.smart-spending-alert-copy small{display:block;margin-top:4px;font-size:11px;line-height:1.45;color:#748096}
+.smart-spending-alert .tiny{flex-shrink:0}
+.smart-spending-note{margin:10px 1px 0;color:var(--muted);font-size:10px;line-height:1.5}
+@media(min-width:700px){.smart-spending-panel{padding:18px}}
+/* V4.4.1 Spending Analysis */
+.spending-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 13px}
+.spending-metric{padding:13px;border:1px solid var(--line);border-radius:15px;background:#fff;min-width:0}
+.spending-metric span{display:block;font-size:9px;letter-spacing:.6px;font-weight:850;color:#8290a4}
+.spending-metric strong{display:block;font-size:clamp(17px,4.8vw,22px);margin-top:6px;overflow-wrap:anywhere}
+.spending-metric small{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.35}
+.spending-panel{padding:14px;margin:0 0 12px;border:1px solid var(--line);border-radius:17px;background:#fff;box-shadow:var(--shadow)}
+.spending-panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.spending-panel-head h3{font-size:14px;margin:0}.spending-panel-head p{font-size:10px;color:var(--muted);margin:4px 0 0;line-height:1.4}
+.spending-category-list{display:flex;flex-direction:column;gap:3px}
+.spending-category{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:11px;padding:9px 8px;color:var(--ink)}
+.spending-category.selected{background:#f0f3ff}
+.spending-category-top{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:11px}
+.spending-category-top b{font-weight:800}.spending-category-top span{font-weight:750;white-space:nowrap;color:#536078}
+.spending-category-track{height:7px;background:#edf0f5;border-radius:99px;overflow:hidden;margin-top:7px}
+.spending-category-track i{display:block;height:100%;border-radius:99px;background:#6d85e3}
+.spending-category-meta{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:9px;color:#8993a3}
+.spending-detail-list .row{padding:11px 0}.spending-detail-list .rowmain small{line-height:1.4}
+.spending-empty{padding:20px 10px;text-align:center;color:var(--muted);font-size:11px;line-height:1.5}
+@media(min-width:650px){.spending-summary{grid-template-columns:repeat(4,minmax(0,1fr))}.spending-layout{display:grid;grid-template-columns:1fr 1fr;gap:13px;align-items:start}.spending-panel{margin-bottom:0}}
+/* V4.4.2 Monthly Trends */
+.month-trend-range{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 13px}
+.month-trend-range button{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:10px;padding:8px 13px;font-size:10px;font-weight:800}
+.month-trend-range button.active{background:#edf2ff;border-color:#cbd8f6;color:#34558d}
+.month-trend-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 13px}
+.month-trend-metric{padding:13px;border:1px solid var(--line);border-radius:15px;background:#fff;min-width:0}
+.month-trend-metric span{display:block;font-size:9px;letter-spacing:.5px;font-weight:850;color:#8290a4}
+.month-trend-metric strong{display:block;font-size:clamp(17px,4.8vw,22px);margin-top:6px;overflow-wrap:anywhere}
+.month-trend-metric small{display:block;font-size:10px;color:var(--muted);margin-top:4px;line-height:1.35}
+.month-trend-card{padding:14px;margin:0 0 12px;border:1px solid var(--line);border-radius:17px;background:#fff;box-shadow:var(--shadow)}
+.month-trend-card h3{font-size:14px;margin:0}.month-trend-card>p{font-size:10px;color:var(--muted);margin:4px 0 12px;line-height:1.45}
+.month-trend-row{padding:11px 0;border-top:1px solid #edf0f5}.month-trend-row:first-child{border-top:0}
+.month-trend-row-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;margin-bottom:8px}
+.month-trend-row-head b{font-weight:800}.month-trend-row-head span{color:var(--muted);font-size:10px}
+.month-trend-bars{display:grid;gap:5px}
+.month-trend-barline{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:9px;color:#758196}
+.month-trend-bartrack{height:7px;border-radius:99px;background:#edf0f5;overflow:hidden}.month-trend-bartrack i{display:block;height:100%;border-radius:99px}
+.month-trend-barline.income i{background:#39a77b}.month-trend-barline.expense i{background:#d87970}.month-trend-barline.investment i{background:#718bd8}
+.month-trend-barline strong{font-size:9px;color:#526078;white-space:nowrap}
+.month-trend-surplus{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:10px;color:var(--muted)}.month-trend-surplus b{font-weight:800}
+.month-trend-footnote{font-size:9px;line-height:1.5;color:#929bab;margin:8px 1px 0}
+@media(min-width:650px){.month-trend-summary{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -858,11 +915,31 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="report-card"><div class="report-card-head"><div><h3>Monthly trends</h3><p>Six months ending with the selected reporting month.</p></div></div><div id="reportTrends"></div><div class="trend-legend"><span><i class="trend-income"></i>Income</span><span><i class="trend-expense"></i>Expenses</span><span><i class="trend-invest"></i>Investments</span></div></div>
   <div class="report-card"><div class="report-card-head"><div><h3>Savings performance</h3><p>Monthly savings rate and free surplus across the same six-month period.</p></div></div><div id="reportSavingsTrend"><p class="report-footnote">Savings trends will appear when transaction history is available.</p></div></div>
   <p class="report-footnote">Reports are calculated from transactions saved in this browser. Investment contributions are shown separately from expenses; current portfolio value is managed under Wealth.</p>
+<div id="spending" class="report-card report-analysis-section">
+  <div class="report-card-head"><div><h3>Spending analysis</h3><p>Category breakdown and transaction-level review.</p></div></div>
+  <div class="report-period"><div><label for="spendingMonth">ANALYSIS PERIOD</label><select class="period-select" id="spendingMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose spending analysis month"></select></div><span class="pill">EXPENSES ONLY</span></div>
+  <div class="spending-summary"><div class="spending-metric"><span>TOTAL SPENDING</span><strong id="spendingTotal">₹0</strong><small id="spendingPeriodLabel">Selected month</small></div><div class="spending-metric"><span>DAILY AVERAGE</span><strong id="spendingDailyAverage">₹0</strong><small id="spendingDaysLabel">Per calendar day</small></div><div class="spending-metric"><span>CATEGORIES USED</span><strong id="spendingCategoryCount">0</strong><small>With recorded expenses</small></div><div class="spending-metric"><span>VS PREVIOUS MONTH</span><strong id="spendingChange">—</strong><small id="spendingChangeHint">No comparison yet</small></div></div>
+  
+  <div class="spending-layout"><section class="spending-panel"><div class="spending-panel-head"><div><h3>Where your money went</h3><p>Tap a category to inspect its transactions.</p></div></div><div id="spendingCategoryList" class="spending-category-list"><div class="spending-empty">Your category breakdown will appear here.</div></div></section>
+  <section class="spending-panel"><div class="spending-panel-head"><div><h3 id="spendingDetailTitle">Category transactions</h3><p id="spendingDetailSubtitle">Choose a category to see its expenses.</p></div><button class="linkbtn" type="button" onclick="selectSpendingCategory('')">Top category</button></div><div id="spendingDetailList" class="spending-detail-list"><div class="spending-empty">No category selected.</div></div></section></div>
+  <p class="report-footnote">Calculated from Expense transactions recorded in this browser. Transfers, income, investment contributions and personal-lending principal are not counted as spending. Categories are descriptive labels and may include older custom values.</p>
+</div>
+<div id="trends" class="report-card report-analysis-section">
+<div class="report-card-head"><div><h3>Monthly trends</h3><p>Compare 3, 6 or 12 months of activity.</p></div></div>
+<div class="report-period"><div><label for="trendsEndMonth">ENDING MONTH</label><select class="period-select" id="trendsEndMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose ending month for trends"></select></div><span class="pill">RECORDED ACTIVITY</span></div>
+<div class="month-trend-range" role="group" aria-label="Trend period"><button type="button" data-trend-range="3" onclick="setMonthlyTrendRange(3)">3 months</button><button type="button" data-trend-range="6" onclick="setMonthlyTrendRange(6)">6 months</button><button type="button" data-trend-range="12" onclick="setMonthlyTrendRange(12)">12 months</button></div>
+<div class="month-trend-summary"><div class="month-trend-metric"><span>TOTAL INCOME</span><strong id="trendTotalIncome">₹0</strong><small id="trendIncomePeriod">Selected period</small></div><div class="month-trend-metric"><span>TOTAL EXPENSES</span><strong id="trendTotalExpenses">₹0</strong><small>Recorded expenses</small></div><div class="month-trend-metric"><span>INVESTED</span><strong id="trendTotalInvested">₹0</strong><small>Recorded contributions</small></div><div class="month-trend-metric"><span>FREE SURPLUS</span><strong id="trendTotalSurplus">₹0</strong><small>Income less expenses and investments</small></div></div>
+<section class="month-trend-card"><h3>Month-by-month comparison</h3><p>Bar lengths use a shared scale, making changes easier to compare.</p><div id="monthlyTrendRows"><div class="spending-empty">Monthly trends will appear here.</div></div></section>
+<section class="month-trend-card"><h3>Savings performance</h3><p>Savings rate is income minus expenses, divided by income. Investment contributions are shown separately.</p><div id="monthlyTrendSavings"><div class="spending-empty">Savings performance will appear here.</div></div></section>
+<p class="month-trend-footnote">Only recorded Income, Expense and Investment transactions are included. Transfers and personal-lending principal are excluded. Missing months are shown as zero; these figures are historical summaries, not forecasts.</p>
+</div>
+
 </section>
 <section id="budgets" class="page budgets-page">
   <div class="page-intro"><div class="page-kicker">PLAN WITH CONFIDENCE</div><div class="page-title-row"><div><h2>Budgets</h2><p>Set monthly limits and keep spending on track.</p></div></div></div>
   <div class="budget-period"><label for="budgetMonth">BUDGET MONTH</label><select class="period-select" id="budgetMonth" onchange="updateSelectedMonth(this.value)" aria-label="Choose budget month"></select><button class="tiny" type="button" onclick="copyPreviousMonthBudgets()" title="Copy previous month limits without changing existing budgets">Copy previous month</button></div>
   <div id="budgetAlerts" aria-live="polite"></div>
+<section class="spending-panel smart-spending-panel"><div class="spending-panel-head"><div><h3>Smart spending alerts</h3><p>Meaningful increases compared with the previous month.</p></div><span class="pill">AUTO-ANALYSIS</span></div><div id="smartSpendingAlerts" class="smart-spending-alert-list"><div class="spending-empty">Spending insights will appear here.</div></div><p class="smart-spending-note">Highlights are based on recorded Expense transactions. An increase is a prompt to review, not proof of a problem. No notifications or record changes are made.</p></section>
   <div class="budget-overview">
     <div><span>MONTHLY EXPENSES</span><strong id="budgetActualTotal">₹0</strong><small id="budgetOverallHint">Set an overall limit to track progress.</small></div>
     <div><span>OVERALL BUDGET</span><strong id="budgetLimitTotal">Not set</strong><small id="budgetRemaining">No monthly limit yet</small></div>
@@ -932,7 +1009,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div class="more-grid">
     <button class="more-tile" onclick="openMorePage('investments')"><span class="more-icon wealth-icon">₹</span><span><b>Investments</b><small>Portfolio value and returns</small></span><i>›</i></button><button class="more-tile" onclick="openMorePage('lending')"><span class="more-icon wealth-icon">↔</span><span><b>Personal Lending</b><small>Money lent, repayments and interest</small></span><i>›</i></button>
     <button class="more-tile" onclick="openMorePage('recurring')"><span class="more-icon calendar-icon">↻</span><span><b>Payments &amp; Recurring</b><small>One-time payments and regular reminders</small></span><i>›</i></button>
-    <button class="more-tile" onclick="openMorePage('reports')"><span class="more-icon reports-icon">▥</span><span><b>Reports</b><small>Cash flow and spending insights</small></span><i>›</i></button>
+    <button class="more-tile" onclick="openMorePage('reports')"><span class="more-icon reports-icon">▥</span><span><b>Reports</b><small>Cash flow, spending and monthly trends</small></span><i>›</i></button>
     <button class="more-tile" onclick="openMorePage('budgets')"><span class="more-icon budgets-icon">◷</span><span><b>Budgets</b><small>Monthly limits and alerts</small></span><i>›</i></button>
     <button class="more-tile" onclick="openMorePage('goals')"><span class="more-icon wealth-icon">◎</span><span><b>Savings goals</b><small>Targets and progress</small></span><i>›</i></button>
     <button class="more-tile" onclick="openMorePage('calendar')"><span class="more-icon calendar-icon">▦</span><span><b>Calendar</b><small>Daily transaction timeline</small></span><i>›</i></button>
@@ -1218,7 +1295,7 @@ function refreshApp(){
 function render(){let t=totals(selectedMonth);document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});const monthSelect=document.getElementById('dashboardMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}setText('netWorth',money(t.net));setText('income',money(t.income));setText('expenses',money(t.expenses));setText('invested',money(t.invested));setText('surplus',money(t.income-t.expenses-t.invested));const [sy,sm]=selectedMonth.split('-').map(Number),prevDate=new Date(sy,sm-2,1),prevKey=prevDate.getFullYear()+'-'+String(prevDate.getMonth()+1).padStart(2,'0'),prev=totals(prevKey),comparison=document.getElementById('monthComparison');if(comparison)comparison.textContent='Compared with '+monthName(prevKey)+': Income '+money(t.income-prev.income)+' · Expenses '+money(t.expenses-prev.expenses)+' · Investments '+money(t.invested-prev.invested);setText('assetTotal',money(t.cash+t.assets+t.investmentValue+(t.lendingReceivable||0)));setText('liabilityTotal',money(t.debt));renderDashboardInsights();renderDashboardWidgets();renderDashboardUpcomingPayments();
 let accountRows=db.accounts.map(a=>rowHTML(bankLogoHTML(a.bank),a.name,(a.bank?a.bank+' · ':'')+a.purpose,money(accountBalance(a)))).join('');document.getElementById('dashAccounts').innerHTML=accountRows||empty('No accounts yet. Add your first account.');
 setText('accountsTotalBalance',money(db.accounts.reduce((sum,a)=>sum+accountBalance(a),0)));setText('accountsCount',String(db.accounts.length));setText('accountsPurposeCount',String(new Set(db.accounts.map(a=>a.purpose)).size));let grouped=purposes.map(p=>{let list=db.accounts.filter(a=>a.purpose===p);return list.length?`<section class="account-group"><div class="account-group-head"><div><span class="account-group-dot"></span><h3>${esc(p)}</h3></div><span>${list.length} ${list.length===1?'ACCOUNT':'ACCOUNTS'}</span></div><div class="account-card-grid">${list.map(a=>{return `<article class="account-card"><div class="account-card-top">${bankLogoHTML(a.bank)}<span class="account-card-type">${esc(a.type)} account</span></div><div class="account-card-name">${esc(a.name)}</div><div class="account-card-type">${esc(a.bank||'Custom account')} · ${esc(a.purpose||'General')}</div><div class="account-card-balance-label">CURRENT BALANCE</div><div class="account-card-balance">${money(accountBalance(a))}</div><div class="account-card-foot"><span>Opening balance</span><b>${money(+a.opening||0)}</b></div><div class="account-card-actions"><button class="secondary" onclick="viewAccount('${a.id}')">Activity</button><button class="tiny" onclick="editAccount('${a.id}')">Edit details</button><button class="tiny" onclick="deleteItem('accounts','${a.id}')">Delete</button></div></article>`}).join('')}</div></section>`:''}).join('');document.getElementById('accountList').innerHTML=grouped||`<div class="accounts-empty"><div class="accounts-empty-icon">＋</div><b>No accounts yet</b><span>Add your first account to start organising your money.</span><button class="page-add" onclick="openModal('account')">＋ Add account</button></div>`;
-let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||db.transactions.indexOf(b)-db.transactions.indexOf(a));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderBudgets();renderFinancialHealth();renderWealthOverview();renderLiabilities();renderSavingsGoals();renderInvestments();renderPersonalLending();renderPaymentCommitments();renderRecurringTemplates();renderCashflowForecast();renderDataHealth();
+let tx=[...db.transactions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||db.transactions.indexOf(b)-db.transactions.indexOf(a));document.getElementById('recent').innerHTML=tx.slice(0,5).map(txHTML).join('')||empty('No transactions yet. Add salary, expenses or transfers.');renderActivity();renderCalendar();renderReports();renderSpendingAnalysis();renderMonthlyTrends();renderBudgets();renderFinancialHealth();renderWealthOverview();renderLiabilities();renderSavingsGoals();renderInvestments();renderPersonalLending();renderPaymentCommitments();renderRecurringTemplates();renderCashflowForecast();renderDataHealth();
 document.getElementById('assetList').innerHTML=db.assets.map(a=>rowHTML('📈',a.name,a.category,money(a.value),`<button class="tiny" onclick="deleteItem('assets','${a.id}')">Delete</button>`)).join('')||empty('Add mutual funds, stocks, EPF, gold or property.');renderLiabilities()}
 function updateActivitySearch(value){activitySearch=value;renderActivity()}
 function updateActivityFilter(type,value){if(type==='kind')activityKind=value;else if(type==='account')activityAccount=value;else if(type==='category')activityCategory=value;renderActivity()}
@@ -1466,6 +1543,66 @@ function renderReports(){
  }
 }
 
+let monthlyTrendRange=6;
+function setMonthlyTrendRange(value){monthlyTrendRange=[3,6,12].includes(Number(value))?Number(value):6;renderMonthlyTrends()}
+function renderMonthlyTrends(){
+ const monthSelect=document.getElementById('trendsEndMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}
+ document.querySelectorAll('[data-trend-range]').forEach(button=>button.classList.toggle('active',Number(button.dataset.trendRange)===monthlyTrendRange));
+ const [year,month]=selectedMonth.split('-').map(Number),months=[];
+ for(let n=monthlyTrendRange-1;n>=0;n--){const d=new Date(year,month-1-n,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),tx=periodTransactions(key);months.push({key,label:d.toLocaleDateString('en-IN',{month:'short',year:monthlyTrendRange===12?'2-digit':undefined}),income:sumKind(tx,'Income'),expenses:sumKind(tx,'Expense'),invested:sumKind(tx,'Investment')})}
+ const sums=months.reduce((a,m)=>({income:a.income+m.income,expenses:a.expenses+m.expenses,invested:a.invested+m.invested}),{income:0,expenses:0,invested:0}),surplus=sums.income-sums.expenses-sums.invested;
+ setText('trendTotalIncome',money(sums.income));setText('trendTotalExpenses',money(sums.expenses));setText('trendTotalInvested',money(sums.invested));setText('trendTotalSurplus',money(surplus));setText('trendIncomePeriod',months[0].label+' – '+months[months.length-1].label);
+ const max=Math.max(1,...months.flatMap(m=>[m.income,m.expenses,m.invested]));
+ const rowsHost=document.getElementById('monthlyTrendRows');
+ if(rowsHost)rowsHost.innerHTML=months.map(m=>{const free=m.income-m.expenses-m.invested,rate=m.income>0?(m.income-m.expenses)/m.income*100:null;return '<div class="month-trend-row"><div class="month-trend-row-head"><b>'+esc(m.label)+'</b><span>'+money(free)+' free surplus</span></div><div class="month-trend-bars"><div class="month-trend-barline income"><span>Income</span><div class="month-trend-bartrack"><i style="width:'+(m.income/max*100).toFixed(2)+'%"></i></div><strong>'+money(m.income)+'</strong></div><div class="month-trend-barline expense"><span>Expenses</span><div class="month-trend-bartrack"><i style="width:'+(m.expenses/max*100).toFixed(2)+'%"></i></div><strong>'+money(m.expenses)+'</strong></div><div class="month-trend-barline investment"><span>Invested</span><div class="month-trend-bartrack"><i style="width:'+(m.invested/max*100).toFixed(2)+'%"></i></div><strong>'+money(m.invested)+'</strong></div></div><div class="month-trend-surplus"><span>Savings rate</span><b class="'+(rate!==null&&rate>=0?'green':rate!==null?'red':'')+'">'+(rate===null?'Not available':rate.toFixed(1)+'%')+'</b></div></div>'}).join('');
+ const savingsHost=document.getElementById('monthlyTrendSavings');
+ if(savingsHost){const valid=months.filter(m=>m.income>0),avg=valid.length?valid.reduce((sum,m)=>sum+(m.income-m.expenses)/m.income*100,0)/valid.length:null;savingsHost.innerHTML='<div class="month-trend-surplus"><span>Average savings rate · months with recorded income</span><b>'+(avg===null?'—':avg.toFixed(1)+'%')+'</b></div><div class="month-trend-surplus"><span>Months with income recorded</span><b>'+valid.length+' of '+months.length+'</b></div><div class="month-trend-surplus"><span>Positive free-surplus months</span><b>'+months.filter(m=>m.income-m.expenses-m.invested>=0&&m.income>0).length+'</b></div>'}
+}
+
+let spendingSelectedCategory='';
+function selectSpendingCategory(category){spendingSelectedCategory=String(category||'');renderSpendingAnalysis()}
+
+function renderSmartSpendingAlerts(currentRows,previousRows){
+ const host=document.getElementById('smartSpendingAlerts');if(!host)return;
+ const sumByCategory=rows=>{const out={};rows.forEach(t=>{const name=String(t.category||'').trim()||'Uncategorised';out[name]=(out[name]||0)+(Number(t.amount)||0)});return out};
+ const current=sumByCategory(currentRows),previous=sumByCategory(previousRows),currentTotal=currentRows.reduce((n,t)=>n+(Number(t.amount)||0),0),previousTotal=previousRows.reduce((n,t)=>n+(Number(t.amount)||0),0),alerts=[];
+ if(previousTotal>0&&currentTotal-previousTotal>=1000&&(currentTotal-previousTotal)/previousTotal>=0.2){alerts.push({level:'high',title:'Overall spending increased',detail:'Up '+money(currentTotal-previousTotal)+' ('+((currentTotal-previousTotal)/previousTotal*100).toFixed(0)+'%) compared with the previous month.'})}
+ Object.keys(current).forEach(name=>{const now=current[name],before=previous[name]||0,diff=now-before;if(diff>=500&&(before===0||diff/before>=0.25)){alerts.push({level:diff>=2000?'high':'near',title:before===0?'New spending: '+name:name+' spending rose',detail:before===0?money(now)+' recorded this month; no spending was recorded in the previous month.':'Up '+money(diff)+' ('+(diff/before*100).toFixed(0)+'%) from '+money(before)+' to '+money(now)+'.',category:name})}});
+ alerts.sort((a,b)=>(b.level==='high'?1:0)-(a.level==='high'?1:0));
+ const shown=alerts.slice(0,5);
+ host.innerHTML=shown.length?shown.map(a=>'<div class="smart-spending-alert '+(a.level==='high'?'high':'')+'"><span class="smart-spending-alert-mark">'+(a.level==='high'?'!':'↗')+'</span><div class="smart-spending-alert-copy"><b>'+esc(a.title)+'</b><small>'+esc(a.detail)+'</small></div>'+(a.category?'<button type="button" class="tiny" onclick="selectSpendingCategory('+esc(JSON.stringify(a.category))+')">Review</button>':'')+'</div>').join(''):'<div class="smart-spending-alert neutral"><span class="smart-spending-alert-mark">✓</span><div class="smart-spending-alert-copy"><b>No significant increases detected</b><small>'+(previousTotal>0?'No category rose by at least ₹500 and 25%, and overall spending did not rise by at least ₹1,000 and 20%.':'A previous month with recorded expenses is needed for a meaningful comparison.')+'</small></div></div>';
+}
+
+function renderSpendingAnalysis(){
+ const monthSelect=document.getElementById('spendingMonth');if(monthSelect){monthSelect.innerHTML=monthOptions(false);monthSelect.value=selectedMonth;}
+ const expenseRows=periodTransactions(selectedMonth).filter(t=>t.kind==='Expense');
+ const totalsByCategory={};
+ expenseRows.forEach(t=>{const name=String(t.category||'').trim()||'Uncategorised';totalsByCategory[name]=(totalsByCategory[name]||0)+(Number(t.amount)||0)});
+ const rows=Object.entries(totalsByCategory).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+ const total=expenseRows.reduce((sum,t)=>sum+(Number(t.amount)||0),0);
+ const [year,month]=selectedMonth.split('-').map(Number),daysInMonth=new Date(year,month,0).getDate();
+ const now=new Date(),isCurrent=now.getFullYear()===year&&now.getMonth()+1===month,daysElapsed=isCurrent?Math.max(1,now.getDate()):daysInMonth;
+ const average=daysElapsed?total/daysElapsed:0;
+ setText('spendingTotal',money(total));setText('spendingDailyAverage',money(average));
+ setText('spendingPeriodLabel',monthName(selectedMonth));setText('spendingDaysLabel','Across '+daysElapsed+' calendar day'+(daysElapsed===1?'':'s'));
+ setText('spendingCategoryCount',String(rows.length));
+ const previousDate=new Date(year,month-2,1),previousKey=previousDate.getFullYear()+'-'+String(previousDate.getMonth()+1).padStart(2,'0');
+ const previousTotal=sumKind(periodTransactions(previousKey),'Expense'),change=total-previousTotal;
+ renderSmartSpendingAlerts(expenseRows,periodTransactions(previousKey).filter(t=>t.kind==='Expense'));
+ const changeEl=document.getElementById('spendingChange'),changeHint=document.getElementById('spendingChangeHint');
+ if(changeEl){changeEl.textContent=(change>0?'+':change<0?'−':'')+money(Math.abs(change));changeEl.className=change>0?'red':change<0?'green':'';}
+ if(changeHint)changeHint.textContent='Compared with '+monthName(previousKey)+(previousTotal===0?' · no prior expenses':change>0?' · spending increased':change<0?' · spending decreased':' · unchanged');
+ const categoryHost=document.getElementById('spendingCategoryList'),detailHost=document.getElementById('spendingDetailList');
+ if(!categoryHost||!detailHost)return;
+ if(!rows.length){spendingSelectedCategory='';categoryHost.innerHTML='<div class="spending-empty">No expenses recorded for '+esc(monthName(selectedMonth))+'.</div>';setText('spendingDetailTitle','Category transactions');setText('spendingDetailSubtitle','No expenses to inspect for this month.');detailHost.innerHTML='<div class="spending-empty">Your expense transactions will appear here when recorded.</div>';return;}
+ if(!rows.some(([name])=>name===spendingSelectedCategory))spendingSelectedCategory=rows[0][0];
+ categoryHost.innerHTML=rows.map(([name,value])=>{const pct=total>0?value/total*100:0,selected=name===spendingSelectedCategory;return '<button type="button" class="spending-category'+(selected?' selected':'')+'" aria-pressed="'+selected+'" onclick="selectSpendingCategory('+esc(JSON.stringify(name))+')"><span class="spending-category-top"><b>'+esc(name)+'</b><span>'+money(value)+'</span></span><span class="spending-category-track"><i style="width:'+Math.min(100,pct).toFixed(2)+'%"></i></span><span class="spending-category-meta"><span>'+pct.toFixed(1)+'% of spending</span><span>'+expenseRows.filter(t=>(String(t.category||'').trim()||'Uncategorised')===name).length+' transactions</span></span></button>'}).join('');
+ const selectedRows=expenseRows.filter(t=>(String(t.category||'').trim()||'Uncategorised')===spendingSelectedCategory).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ const selectedTotal=selectedRows.reduce((sum,t)=>sum+(Number(t.amount)||0),0);
+ setText('spendingDetailTitle',spendingSelectedCategory);setText('spendingDetailSubtitle',selectedRows.length+' transaction'+(selectedRows.length===1?'':'s')+' · '+money(selectedTotal));
+ detailHost.innerHTML=selectedRows.map(t=>'<div class="row"><div class="bubble">↗</div><div class="rowmain"><b>'+esc(t.title||'Untitled expense')+'</b><small>'+esc(dateText(t.date))+(t.notes?' · '+esc(t.notes):'')+'</small></div><div class="amount red">'+money(Number(t.amount)||0)+'</div><div class="actions"><button class="tiny" type="button" onclick="openEditTransaction('+esc(JSON.stringify(t.id))+')">Edit</button></div></div>').join('')||'<div class="spending-empty">No transactions in this category.</div>';
+}
+
 function shiftCalendarMonth(delta){const [y,m]=calendarMonth.split('-').map(Number),d=new Date(y,m-1+delta,1);calendarMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');const day=Math.min(Number(selectedDate.slice(8,10))||1,new Date(d.getFullYear(),d.getMonth()+1,0).getDate());selectedDate=calendarMonth+'-'+String(day).padStart(2,'0');renderCalendar()}
 function chooseCalendarMonth(value){if(!/^\d{4}-\d{2}$/.test(value))return;const [y,m]=value.split('-').map(Number);if(m<1||m>12)return;calendarMonth=value;const day=Math.min(Number(selectedDate.slice(8,10))||1,new Date(y,m,0).getDate());selectedDate=value+'-'+String(day).padStart(2,'0');renderCalendar()}
 function goToCalendarToday(){const d=new Date();calendarMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');selectedDate=calendarMonth+'-'+String(d.getDate()).padStart(2,'0');renderCalendar()}
@@ -1492,7 +1629,7 @@ function rowHTML(icon,title,sub,value,action=''){return `<div class="row"><div c
 
 function txHTML(t){let sign=t.kind==='Income'?'+':t.kind==='Transfer'?'↔':'−';let ac=db.accounts.find(a=>a.id===t.accountId);let extra=t.kind==='Transfer'?` → ${esc(db.accounts.find(a=>a.id===t.toAccountId)?.name||'account')}`:(ac?' · '+esc(ac.name):'');return `<div class="row"><div class="bubble">${t.kind==='Income'?'↙':t.kind==='Transfer'?'⇄':t.kind==='Investment'?'↗':'↗'}</div><div class="rowmain"><b>${esc(t.title)}</b><small>${esc(t.category)} · ${dateText(t.date)}${extra}</small></div><div class="amount ${t.kind==='Income'?'green':''}">${sign}${money(t.amount)}</div><div class="actions"><button class="tiny" onclick="openEditTransaction('${t.id}')">Edit</button><button class="tiny" onclick="deleteItem('transactions','${t.id}')">Delete</button></div></div>`}
 
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));const morePages=['reports','budgets','goals','calendar','wealth','investments','lending','recurring','datahealth','settings'];const activeTab=morePages.includes(id)?(id===dynamicMorePage?'dynamic':'more'):id;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===activeTab));document.getElementById('fab').style.display=['dashboard','activity'].includes(id)?'block':'none';if(id==='settings')document.getElementById('fab').style.display='none';const legal=document.querySelector('.legal-links');if(legal)legal.style.display=id==='settings'?'block':'none';window.scrollTo(0,0)}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));const morePages=['reports','spending','trends','budgets','goals','calendar','wealth','investments','lending','recurring','datahealth','settings'];const activeTab=morePages.includes(id)?(id===dynamicMorePage?'dynamic':'more'):id;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.page===activeTab));document.getElementById('fab').style.display=['dashboard','activity'].includes(id)?'block':'none';if(id==='settings')document.getElementById('fab').style.display='none';const legal=document.querySelector('.legal-links');if(legal)legal.style.display=id==='settings'?'block':'none';window.scrollTo(0,0)}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 function openModal(type,investmentId=''){let title='',html='';const accountOptions=db.accounts.map(a=>`<option value="${a.id}">${esc(a.name)} · ${esc(a.purpose)}</option>`).join('');
 if(type==='goal'||type==='goalProgress'){const existing=(db.goals||[]).find(g=>g.id===investmentId),val=(key,fallback='')=>esc(existing?.[key]??fallback);if(type==='goalProgress'){if(!existing)return;title='Update saved amount';html=`<form onsubmit="saveGoalProgress(event,'${esc(existing.id)}')"><div class="formgrid"><div class="field full"><label>GOAL</label><input value="${val('name')}" disabled></div><div class="field full"><label>TOTAL AMOUNT SAVED SO FAR (₹)</label><input id="goalSaved" type="number" min="0" step="0.01" required value="${val('saved','0')}"></div></div><button class="primary" type="submit">Update progress</button></form>`;}else{title=existing?'Edit savings goal':'Add savings goal';html=`<form onsubmit="saveSavingsGoal(event,'${esc(existing?.id||'')}')"><div class="formgrid"><div class="field full"><label>GOAL NAME</label><input id="goalName" required maxlength="80" value="${val('name')}" placeholder="e.g. Emergency fund"></div><div class="field"><label>TARGET AMOUNT (₹)</label><input id="goalTarget" type="number" min="0.01" step="0.01" required value="${val('target')}" placeholder="e.g. 150000"></div><div class="field"><label>ALREADY SAVED (₹)</label><input id="goalSaved" type="number" min="0" step="0.01" required value="${val('saved','0')}"></div><div class="field"><label>TARGET DATE (OPTIONAL)</label><input id="goalDate" type="date" value="${val('targetDate')}"></div><div class="field"><label>PLANNED SAVING / MONTH (₹)</label><input id="goalMonthly" type="number" min="0" step=".01" value="${val('monthlyContribution','0')}" placeholder="0"></div></div><div class="notice">Planning only. The tracker does not move money or change account balances.</div><button class="primary" type="submit">${existing?'Save changes':'Add goal'}</button></form>`;}}if(type==='commitment'){const existing=(db.paymentCommitments||[]).find(x=>x.id===investmentId),val=(key,fallback='')=>esc(existing?.[key]??fallback);title=existing?'Edit one-time payment':'Add one-time payment';html=`<form id="commitmentForm" onsubmit="saveCommitment(event,'${esc(existing?.id||'')}')"><div class="formgrid"><div class="field full"><label>PAYMENT NAME</label><input id="pcName" required value="${val('name')}" placeholder="e.g. Annual insurance premium"></div><div class="field"><label>AMOUNT (₹)</label><input id="pcAmount" type="number" min="0.01" step="0.01" required value="${val('amount')}" placeholder="0"></div><div class="field"><label>DUE DATE</label><input id="pcDue" type="date" required value="${val('dueDate',localToday())}"></div><div class="field"><label>CATEGORY</label><select id="pcCategory">${categories.map(c=>'<option '+((existing?.category||'Other')===c?'selected':'')+'>'+esc(c)+'</option>').join('')}</select></div><div class="field"><label>PAY FROM</label><select id="pcAccount" required>${accountOptions||'<option value="">Add an account first</option>'}</select></div><div class="field full"><label>NOTES (OPTIONAL)</label><textarea id="pcNotes">${val('notes')}</textarea></div></div><button class="primary" type="submit">Save payment</button></form>`;}if(type==='recurring'){const existing=db.recurringTemplates.find(t=>t.id===investmentId),val=(key,fallback='')=>esc(existing?.[key]??fallback);title=existing?'Edit recurring template':'Add recurring template';html=`<form id="recurringForm" onsubmit="saveRecurringTemplate(event,'${esc(existing?.id||'')}')"><div class="formgrid">
