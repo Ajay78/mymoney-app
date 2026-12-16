@@ -486,7 +486,7 @@ const morePageLabels={reports:'Reports',budgets:'Budgets',calendar:'Calendar',we
 function openMorePage(id){dynamicMorePage=id;const tab=document.getElementById('dynamicTab');if(tab){tab.hidden=false;tab.querySelector('b').textContent=morePageLabels[id]||'Section';tab.querySelector('span').textContent=({reports:'▥',budgets:'◷',calendar:'▦',wealth:'◈',investments:'₹',settings:'⚙'})[id]||'•';}showPage(id)}
 function blank(){return {accounts:[],transactions:[],assets:[],liabilities:[],budgets:[],investments:[]}}
 function load(){try{return {...blank(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return blank()}}
-function save(){localStorage.setItem(KEY,JSON.stringify(db));scheduleDriveBackup();try{render()}catch(error){console.error('My Money: records were saved, but the screen refresh failed.',error)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));try{scheduleDriveBackup()}catch(error){console.error('My Money: local records were saved, but Drive backup could not be queued.',error)}try{render()}catch(error){console.error('My Money: records were saved, but the screen refresh failed.',error)}}
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
