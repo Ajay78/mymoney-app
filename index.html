@@ -1262,9 +1262,7 @@ function clearData(){if(confirm('Permanently delete all My Money records from th
 if(!TEST_MODE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 if(TEST_MODE){document.getElementById('driveBackupRow')?.remove();document.getElementById('cloudBackupRow')?.remove();const desc=document.getElementById('storageDescription');if(desc)desc.textContent='Isolated test data stored only in this browser. Google Drive and production database are disabled.';const mode=document.getElementById('storageMode');if(mode)mode.textContent='Test only';document.title='My Money V3.4 — Testing';}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('dashboardCustomize')?.classList.contains('show'))closeDashboardCustomize()});
-render();
-try{setDriveLastBackup(localStorage.getItem(DRIVE_BACKUP_TIME_KEY))}catch(error){setDriveLastBackup(null)}
-finishGoogleConnect();
+// App startup is intentionally deferred until all dashboard constants and helpers are initialized.
 
 const DASHBOARD_PREFS_KEY='mymoney_dashboard_preferences_v1';
 const DASHBOARD_WIDGETS=[
@@ -1329,6 +1327,11 @@ function renderDashboardCustomize(){
 function toggleDashboardWidget(id,visible){const prefs=getDashboardPrefs();prefs.hidden=visible?prefs.hidden.filter(x=>x!==id):[...new Set(prefs.hidden.concat(id))];saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
 function moveDashboardWidget(id,delta){const prefs=getDashboardPrefs(),from=prefs.order.indexOf(id),to=from+delta;if(from<0||to<0||to>=prefs.order.length)return;[prefs.order[from],prefs.order[to]]=[prefs.order[to],prefs.order[from]];saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
 function resetDashboardCustomize(){const prefs=defaultDashboardPrefs();saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
+
+// Initialise only after dashboard constants/helpers are defined; otherwise render() hits a TDZ error.
+render();
+try{setDriveLastBackup(localStorage.getItem(DRIVE_BACKUP_TIME_KEY))}catch(error){setDriveLastBackup(null)}
+finishGoogleConnect();
 
 </script>
 </body>
