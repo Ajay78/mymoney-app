@@ -31,6 +31,35 @@ export default {
         if (raw) await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha256(raw)).run();
         return json({ ok: true }, 200, headers);
       }
+      if (url.pathname === "/backup/inspect" && request.method === "GET") {
+        const session = await getSession(request, env);
+        if (!session) return json({ ok: false, error: "Session expired. Inspection unavailable; do not reconnect just for this check." }, 401, headers);
+        const accessToken = await getAccessToken(session.google_sub, env);
+        const files = await listBackupFiles(accessToken);
+        const file = files[0] || null;
+        if (!file) return json({ exists: false, fileCount: 0, counts: null }, 200, headers);
+        const data = await driveFetch("https://www.googleapis.com/drive/v3/files/" + file.id + "?alt=media", accessToken);
+        const arrayCount = key => Array.isArray(data?.[key]) ? data[key].length : 0;
+        const counts = {
+          accounts: arrayCount("accounts"),
+          transactions: arrayCount("transactions"),
+          assets: arrayCount("assets"),
+          liabilities: arrayCount("liabilities"),
+          budgets: arrayCount("budgets"),
+          goals: arrayCount("goals"),
+          investments: arrayCount("investments"),
+          recurringTemplates: Array.isArray(data?.recurringTemplates) ? data.recurringTemplates.length : arrayCount("recurring"),
+          paymentCommitments: arrayCount("paymentCommitments")
+        };
+        return json({
+          exists: true,
+          fileCount: files.length,
+          modifiedTime: file.modifiedTime || null,
+          backupUpdatedAt: data?._backupUpdatedAt || null,
+          recognized: validBackup(data),
+          counts
+        }, 200, headers);
+      }
       if (url.pathname === "/backup" && (request.method === "GET" || request.method === "PUT")) {
         const session = await getSession(request, env);
         if (!session) return json({ ok: false, error: "Session expired. Connect Google Drive again." }, 401, headers);
@@ -185,20 +214,25 @@ async function getAccessToken(sub, env) {
   if (!response.ok || !data.access_token) throw new Error("Google authorization expired or was revoked. Connect Google Drive again.");
   return data.access_token;
 }
-async function findBackup(token) {
+async function listBackupFiles(token) {
   const q = encodeURIComponent("name='MyMoneyBackup.json' and 'appDataFolder' in parents and trashed=false");
-  const data = await driveFetch(
-    "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" + q +
-    "&fields=files(id,name,modifiedTime)&pageSize=1000&orderBy=modifiedTime%20desc",
-    token
-  );
-  const files = Array.isArray(data.files) ? data.files : [];
+  const base = "https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=" + q +
+    "&fields=nextPageToken,files(id,name,modifiedTime)&pageSize=1000&orderBy=modifiedTime%20desc";
+  const files = [];
+  let pageToken = null;
+  do {
+    const data = await driveFetch(base + (pageToken ? "&pageToken=" + encodeURIComponent(pageToken) : ""), token);
+    if (Array.isArray(data.files)) files.push(...data.files.filter(file => file && file.id));
+    pageToken = data.nextPageToken || null;
+  } while (pageToken && files.length < 10000);
+  return files.sort((a, b) => (Date.parse(b.modifiedTime || "") || 0) - (Date.parse(a.modifiedTime || "") || 0));
+}
+async function findBackup(token) {
+  const files = await listBackupFiles(token);
   if (files.length > 1) {
     console.warn("Multiple MyMoneyBackup.json files found in Drive appDataFolder; selecting the newest by modifiedTime.");
   }
-  return files
-    .filter(file => file && file.id)
-    .sort((a, b) => (Date.parse(b.modifiedTime || "") || 0) - (Date.parse(a.modifiedTime || "") || 0))[0] || null;
+  return files[0] || null;
 }
 async function driveFetch(url, token, options = {}) {
   const response = await fetch(url, { ...options, headers: { Authorization: "Bearer " + token, ...(options.headers || {}) } });
