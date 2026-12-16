@@ -571,7 +571,7 @@ function renderFinancialHealth(){
  const savingsRate=t.income>0?savings/t.income*100:null,expenseRate=t.income>0?t.expenses/t.income*100:null;
  setText('healthSavingsRate',savingsRate===null?'—':savingsRate.toFixed(1)+'%');
  setText('healthSavingsAmount',t.income>0?money(savings)+' saved after expenses':'Add income to calculate your savings rate.');
- setText('healthMonthlySurplus',t.income>0?money(surplus):'—');
+ setText('healthMonthlySurplus',money(surplus));
  setText('healthExpenseAmount',money(t.expenses));
  setText('healthExpenseRate',expenseRate===null?'—':expenseRate.toFixed(1)+'% of income');
  const bar=document.getElementById('healthExpenseBar');
