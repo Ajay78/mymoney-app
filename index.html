@@ -566,7 +566,7 @@ function exportReportsCSV(){
  const accountName=id=>db.accounts.find(a=>a.id===id)?.name||'';
  const header=['Date','Type','Description','Category','Account','Transfer to','Amount (INR)','Notes'];
  const lines=[header,...rows.map(t=>[t.date||'',t.kind||'',t.title||'',t.category||'',accountName(t.accountId),t.kind==='Transfer'?accountName(t.toAccountId):'',Number(t.amount)||0,t.notes||''])].map(row=>row.map(cell).join(','));
- const csv='\\uFEFF'+lines.join('\\r\\n');
+ const csv=String.fromCharCode(0xFEFF)+lines.join(String.fromCharCode(13,10));
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='my-money-transactions-'+selectedMonth+'.csv';link.style.display='none';
