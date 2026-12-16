@@ -1266,7 +1266,7 @@ function setCashflowForecastDays(days){cashflowForecastDays=[30,60,90].includes(
 function renderCashflowForecast(){
  const host=document.getElementById('cashflowForecastContent');if(!host)return;
  document.querySelectorAll('[data-cashflow-days]').forEach(button=>button.classList.toggle('active',Number(button.dataset.cashflowDays)===cashflowForecastDays));
- const today=localToday(),end=cashflowShiftDate(today,cashflowForecastDays),events=[];let unlinked=0;
+ const today=localToday(),end=cashflowShiftDate(today,cashflowForecastDays-1),events=[];let unlinked=0;
  const add=(date,kind,amount,name,accountId,source)=>{if(!date||date>end||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;const value=Number(amount),account=db.accounts.find(a=>a.id===accountId);if(!Number.isFinite(value)||value<=0)return;if(!account){unlinked++;return}events.push({date,kind,amount:value,name:String(name||'Payment'),account:account.name,source})};
  (Array.isArray(db.paymentCommitments)?db.paymentCommitments:[]).filter(x=>x.status!=='paid').forEach(x=>{const due=String(x.dueDate||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(due))return;add(due<today?today:due,'Expense',x.amount,x.name,x.accountId,'One-time payment')});
  (Array.isArray(db.recurringTemplates)?db.recurringTemplates:[]).filter(x=>x.active!==false).forEach(t=>{let due=String(t.nextDue||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(due)||!['Income','Expense','Investment'].includes(t.kind))return;if(due<today)due=today;let count=0;while(due&&due<=end&&count<100){add(due,t.kind,t.amount,t.name||t.title,t.accountId,'Recurring · '+String(t.frequency||'monthly'));count++;try{const next=advanceRecurringDate(due,t.frequency||'monthly');if(next<=due)break;due=next}catch(error){break}}});
