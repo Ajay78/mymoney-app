@@ -811,9 +811,11 @@ function renderReports(){
  trend.innerHTML='<div class="trend-list">'+months.map(m=>'<div class="trend-month"><span>'+esc(m.label)+'</span><div class="trend-bars"><div class="trend-line"><i class="trend-income" style="width:'+(m.income/max*100).toFixed(2)+'%"></i></div><div class="trend-line"><i class="trend-expense" style="width:'+(m.expenses/max*100).toFixed(2)+'%"></i></div><div class="trend-line"><i class="trend-invest" style="width:'+(m.invested/max*100).toFixed(2)+'%"></i></div><small class="report-sub">In '+money(m.income)+' · Out '+money(m.expenses)+' · Invested '+money(m.invested)+'</small></div></div>').join('')+'</div>';}
  const savingsTrend=document.getElementById('reportSavingsTrend');
  if(savingsTrend){
-  const validRates=months.filter(m=>m.income>0).map(m=>(m.income-m.expenses)/m.income*100);
+  const [sy,sm]=selectedMonth.split('-').map(Number),savingsMonths=[];
+  for(let n=5;n>=0;n--){const d=new Date(sy,sm-1-n,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),tx=periodTransactions(key);savingsMonths.push({key,label:d.toLocaleDateString('en-IN',{month:'short'}),income:sumKind(tx,'Income'),expenses:sumKind(tx,'Expense'),invested:sumKind(tx,'Investment')})}
+  const validRates=savingsMonths.filter(m=>m.income>0).map(m=>(m.income-m.expenses)/m.income*100);
   const averageRate=validRates.length?validRates.reduce((a,b)=>a+b,0)/validRates.length:null;
-  const rows=months.map(m=>{
+  const rows=savingsMonths.map(m=>{
    const rate=m.income>0?(m.income-m.expenses)/m.income*100:null;
    const free=m.income-m.expenses-m.invested;
    const rateText=rate===null?'—':rate.toFixed(1)+'%';
