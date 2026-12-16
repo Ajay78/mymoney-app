@@ -35,30 +35,35 @@ export default {
         const session = await getSession(request, env);
         if (!session) return json({ ok: false, error: "Session expired. Inspection unavailable; do not reconnect just for this check." }, 401, headers);
         const accessToken = await getAccessToken(session.google_sub, env);
-        const files = await listBackupFiles(accessToken);
-        const file = files[0] || null;
-        if (!file) return json({ exists: false, fileCount: 0, counts: null }, 200, headers);
-        const data = await driveFetch("https://www.googleapis.com/drive/v3/files/" + file.id + "?alt=media", accessToken);
-        const arrayCount = key => Array.isArray(data?.[key]) ? data[key].length : 0;
-        const counts = {
-          accounts: arrayCount("accounts"),
-          transactions: arrayCount("transactions"),
-          assets: arrayCount("assets"),
-          liabilities: arrayCount("liabilities"),
-          budgets: arrayCount("budgets"),
-          goals: arrayCount("goals"),
-          investments: arrayCount("investments"),
-          recurringTemplates: Array.isArray(data?.recurringTemplates) ? data.recurringTemplates.length : arrayCount("recurring"),
-          paymentCommitments: arrayCount("paymentCommitments")
-        };
-        return json({
-          exists: true,
-          fileCount: files.length,
-          modifiedTime: file.modifiedTime || null,
-          backupUpdatedAt: data?._backupUpdatedAt || null,
-          recognized: validBackup(data),
-          counts
-        }, 200, headers);
+        const driveFiles = await listBackupFiles(accessToken);
+        const files = [];
+        for (let index = 0; index < driveFiles.length; index++) {
+          const file = driveFiles[index];
+          try {
+            const data = await driveFetch("https://www.googleapis.com/drive/v3/files/" + file.id + "?alt=media", accessToken);
+            const arrayCount = key => Array.isArray(data?.[key]) ? data[key].length : 0;
+            files.push({
+              position: index + 1,
+              modifiedTime: file.modifiedTime || null,
+              backupUpdatedAt: data?._backupUpdatedAt || null,
+              recognized: validBackup(data),
+              counts: {
+                accounts: arrayCount("accounts"),
+                transactions: arrayCount("transactions"),
+                assets: arrayCount("assets"),
+                liabilities: arrayCount("liabilities"),
+                budgets: arrayCount("budgets"),
+                goals: arrayCount("goals"),
+                investments: arrayCount("investments"),
+                recurringTemplates: Array.isArray(data?.recurringTemplates) ? data.recurringTemplates.length : arrayCount("recurring"),
+                paymentCommitments: arrayCount("paymentCommitments")
+              }
+            });
+          } catch (error) {
+            files.push({ position: index + 1, modifiedTime: file.modifiedTime || null, error: "Could not read this backup file." });
+          }
+        }
+        return json({ exists: files.length > 0, fileCount: driveFiles.length, files }, 200, headers);
       }
       if (url.pathname === "/backup" && (request.method === "GET" || request.method === "PUT")) {
         const session = await getSession(request, env);

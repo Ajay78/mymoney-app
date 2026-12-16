@@ -538,26 +538,31 @@ async function inspectDriveBackup(){
  if(!backupSession){box.textContent='No active Google Drive session on this device. No sign-in or reconnect was started.';return;}
  if(driveBusy){box.textContent='A backup upload is currently in progress. Wait for it to finish, then inspect again.';return;}
  if(button)button.disabled=true;
- box.textContent='Inspecting the newest Google Drive backup… (read-only)';
+ box.textContent='Inspecting all Google Drive backup files… (read-only)';
  try{
   const result=await backupApi('/backup/inspect');
-  if(!result.exists){box.textContent='No My Money backup file was found in the Google Drive app-data folder. No data was changed.';return;}
+  if(!result.exists||!Array.isArray(result.files)||!result.files.length){box.textContent='No My Money backup files were found in the Google Drive app-data folder. No data was changed.';return;}
   const reference={accounts:4,transactions:9,assets:1,liabilities:1,budgets:1,goals:1,investments:0,recurringTemplates:1,paymentCommitments:1};
   const labels={accounts:'Accounts',transactions:'Transactions',assets:'Assets',liabilities:'Liabilities',budgets:'Budgets',goals:'Savings goals',investments:'Investments',recurringTemplates:'Recurring templates',paymentCommitments:'One-time payments'};
-  const counts=result.counts||{};
-  const keys=Object.keys(reference);
-  const differences=keys.filter(key=>Number(counts[key]||0)!==reference[key]);
   const fmt=value=>{const date=value?new Date(value):null;return date&&!Number.isNaN(date.getTime())?date.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'})+' IST':'Not available';};
-  const rows=keys.map(key=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line, #e5e7eb)"><span>'+labels[key]+'</span><b>'+Number(counts[key]||0)+' / '+reference[key]+'</b></div>').join('');
-  const match=differences.length===0;
-  box.innerHTML='<b>Newest Google Drive backup</b>'+
-   '<p style="margin:6px 0">Drive files found: <b>'+Number(result.fileCount||0)+'</b></p>'+
-   '<p style="margin:6px 0">Google Drive modified: <b>'+fmt(result.modifiedTime)+'</b></p>'+
-   '<p style="margin:6px 0">Backup payload timestamp: <b>'+fmt(result.backupUpdatedAt)+'</b></p>'+
-   '<p style="margin:6px 0">Backup format: <b>'+(result.recognized?'Recognised':'Unrecognised or incomplete')+'</b></p>'+
-   '<div style="margin-top:10px">'+rows+'</div>'+
-   '<p style="margin:10px 0 0"><b>'+(match?'All 9 record counts match':'Count differences: '+differences.map(key=>labels[key]).join(', '))+'</b></p>'+
-   '<small>Reference is your December 16 export. Matching counts do not prove that individual records are identical. This inspection did not restore, upload, delete or modify any Drive file or local record.</small>';
+  const cards=result.files.map(file=>{
+   if(file.error)return '<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>Backup '+Number(file.position||0)+'</b><p>Drive modified: '+fmt(file.modifiedTime)+'</p><b>Could not inspect this file.</b></div>';
+   const counts=file.counts||{},keys=Object.keys(reference);
+   const differences=keys.filter(key=>Number(counts[key]||0)!==reference[key]);
+   const rows=keys.map(key=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid var(--line, #e5e7eb)"><span>'+labels[key]+'</span><b>'+Number(counts[key]||0)+' / '+reference[key]+'</b></div>').join('');
+   return '<div style="padding:11px 0;border-bottom:1px solid var(--line)">'+
+    '<b>Backup '+Number(file.position||0)+(Number(file.position)===1?' · Newest':'')+'</b>'+
+    '<p style="margin:6px 0">Google Drive modified: <b>'+fmt(file.modifiedTime)+'</b></p>'+
+    '<p style="margin:6px 0">Payload timestamp: <b>'+fmt(file.backupUpdatedAt)+'</b></p>'+
+    '<p style="margin:6px 0">Format: <b>'+(file.recognized?'Recognised':'Unrecognised or incomplete')+'</b></p>'+
+    '<div style="margin-top:8px">'+rows+'</div>'+
+    '<p style="margin:8px 0 0"><b>'+(differences.length?'Differences: '+differences.map(key=>labels[key]).join(', '):'All 9 record counts match')+'</b></p></div>';
+  }).join('');
+  box.innerHTML='<b>All Google Drive backups · Read-only</b>'+
+   '<p style="margin:6px 0">Drive files found: <b>'+Number(result.fileCount||result.files.length)+'</b></p>'+
+   '<small>Each backup is compared with your preserved December 16 export. Files are listed newest first.</small>'+
+   cards+
+   '<small>Counts alone cannot prove individual records are identical. This inspection did not restore, upload, delete or modify any Drive file or local record.</small>';
  }catch(error){
   box.textContent='Inspection could not complete: '+error.message+'. No reconnect, restore or upload was attempted.';
  }finally{if(button)button.disabled=false;}
