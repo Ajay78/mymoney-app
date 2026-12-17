@@ -33,3 +33,16 @@ Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](d
 ## Continuity
 
 At the start of each development session, read all three product documents and inspect current `main` plus open PRs. After implementation, report Feature ID, delivered scope, PR, validation, limitations and next task. After merge, verify it, update tracking documents and give a practical test checklist. Keep the reusable development prompt aligned with these documents.
+
+
+## Change traceability and documentation maintenance
+
+- Classify every new request or discovered issue before implementation: defect/data-safety blocker, agreed core requirement, backlog enhancement, or approved roadmap change.
+- Give each accepted enhancement a stable `EN-...` ID in `docs/ENHANCEMENT_BACKLOG.md` before or alongside implementation. Include related feature, user value/rationale, priority, status, dependencies/risks and PR evidence when applicable.
+- Record material product decisions, explicit scope changes, priority changes and rejected/deferred proposals in `docs/DECISION_LOG.md`. Include date, decision, rationale, affected IDs/documents and approval context. Do not record routine code details or private financial data.
+- Every PR must use `.github/PULL_REQUEST_TEMPLATE.md`. Link its feature/enhancement/decision IDs and state changed files/systems, tests performed, tests not performed, data-safety impact, mobile verification and docs updated.
+- Before opening a PR, check whether roadmap, register, backlog, decision log, README or this file needs an update. Update all affected documents in the same PR where practical; do not update unrelated documents mechanically.
+- After a merge, verify the merge commit and update tracking with the actual result. Never record a PR as merged based on approval or an open/closed state alone.
+- At each phase exit, review all open PRs (including old branches), stale or conflicting work, deferred/rejected backlog items, completed-feature limitations and document consistency. Do not silently close, merge or discard old PRs; assess and ask for direction where needed.
+- If a PR or prior implementation is found to conflict with current roadmap direction, flag it before building on it. Do not treat old open PRs as approved current scope.
+- Keep the roadmap's immediate next steps and current tracking baseline synchronized with the Feature Register. The Feature Register is authoritative for feature status; the Roadmap is authoritative for sequence and direction.

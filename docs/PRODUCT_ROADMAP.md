@@ -1,7 +1,7 @@
 # My Money — Product Roadmap & Direction
 
 **Document status:** Product direction and development guardrails  
-**Roadmap version:** 1.0  
+**Roadmap version:** 1.1  
 **Last reviewed:** 17 December 2026  
 **Repository:** `Ajay78/mymoney-app`
 
@@ -257,13 +257,12 @@ High-risk scenarios to include in tests:
 
 ## 8. Immediate next steps
 
-1. **Phase 1A — Account reconciliation design and implementation.**
-2. Phase 1B — Duplicate transaction detection.
-3. Phase 1C — Audit trail and safe corrections.
-4. Phase 1 exit review and regression testing.
-5. Proceed to Phase 2 Cash Wallet only after Phase 1 is stable.
+1. **P1C — Audit trail and safe corrections.** P1A and P1B are Completed; P1C is the next active Phase 1 feature.
+2. Complete P1C implementation, scenario testing and iPhone Safari/Home Screen validation through a reviewed PR.
+3. **P1D — Phase 1 exit review and regression testing** across P1A–P1C.
+4. Proceed to Phase 2 Cash Wallet only after the Phase 1 exit gate passes.
 
-Do not jump to loan management, Lending Pool expansion or more dashboard features before the Phase 1 foundation is complete, unless the user explicitly changes priorities.
+Do not jump to later phases or unrelated feature work before the Phase 1 foundation is complete, unless the user explicitly changes priorities. Review existing open PRs before adopting any older work; an open PR is not automatically part of the active roadmap.
 
 ## 9. Current project continuity notes
 
@@ -305,4 +304,4 @@ Companion documents:
 
 ### Current tracking baseline
 
-Phase 1 is active. Account Reconciliation (`P1A`) is Completed: its agreed core scope is merged to `main` via PR #83, the isolated staging sample-data support is merged via PR #84, syntax/calculation scenario checks passed, and the user confirmed staging testing is complete. Known limitations are documented in the Feature Register. Optional reconciliation improvements remain in the Enhancement Backlog and do not block P1A completion. Next priority: Duplicate Transaction Detection (`P1B`), followed by Audit Trail and Safe Corrections (`P1C`) and the Phase 1 exit review (`P1D`).
+Phase 1 is active. Account Reconciliation (`P1A`) is Completed: its agreed core scope is merged to `main` via PR #83, the isolated staging sample-data support is merged via PR #84, syntax/calculation scenario checks passed, and the user confirmed staging testing is complete. Known limitations are documented in the Feature Register. Optional reconciliation improvements remain in the Enhancement Backlog and do not block P1A completion. Next priority: Audit Trail and Safe Corrections (`P1C`), followed by the Phase 1 exit review (`P1D`). P1B is Completed and must not be shown as pending.
