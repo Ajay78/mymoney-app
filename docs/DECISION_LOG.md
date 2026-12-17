@@ -176,3 +176,13 @@ Each entry should include:
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/ENHANCEMENT_BACKLOG.md`, `docs/DECISION_LOG.md`.
 - **Approval / verification reference:** User confirmation in chat on 17 December 2026: “All working on prod”. Merge commits: PR #98 `8888ae8a01ff5f344a6b5146538c0ade3d4efa7e`; PR #99 `c02a169b4c26a8eab4d0e5dae0fa4a2753e5cb83`; PR #101 `acc34806f6f4ac2b6ffb9423cb4f0a882e251c8c`.
 - **Consequences / follow-up:** P2 is Completed. EN-P2-01 is implemented and production-verified. No unresolved critical/high issues were reported in this exit review. Optional backlog items remain separate and do not reopen the completed core scope. Phase 3 is now the next roadmap phase.
+
+
+### DEC-018 — Defer Complete Loan Management and reprioritise Personal Lending
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** Put Phase 3 — Complete loan management on hold until the user has gathered sufficient reliable lender information to validate its full agreed scope. Do not reduce the phase to a limited feature set merely to proceed. Make Phase 4 — Personal Lending intelligence the active next roadmap priority.
+- **Context and rationale:** The user may have difficulty obtaining a lender repayment schedule and may not be able to update EMI and loan details regularly. Accurate loan principal/interest treatment and outstanding-balance calculations require dependable source information; an intentionally incomplete approximation risks false precision. The existing loan/liability functionality remains available and unchanged.
+- **Affected documents:** `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** User agreed to hold Phase 3 and move to the next phase on 17 December 2026.
+- **Consequences / follow-up:** Phase 3 remains Not started and on hold; it is not cancelled and its agreed scope is not reduced. Phase 4 becomes the next priority. The current Personal Lending implementation was inspected: borrower records, principal/interest repayments, due-date status, basic analytics/PDF export and Lending Pool funding/activity already exist. Define Phase 4 slices against this baseline before coding. No app code, financial records or backup systems were changed by this decision.

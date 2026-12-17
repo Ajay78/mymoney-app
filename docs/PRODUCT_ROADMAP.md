@@ -1,7 +1,7 @@
 # My Money — Product Roadmap & Direction
 
 **Document status:** Product direction and development guardrails  
-**Roadmap version:** 1.2  
+**Roadmap version:** 1.3  
 **Last reviewed:** 17 December 2026  
 **Repository:** `Ajay78/mymoney-app`
 
@@ -102,7 +102,9 @@ Required behaviour:
 
 **Important:** Cash Wallet must not double-count existing bank balances or the existing Lending Pool. The Lending Pool remains a separate earmarked pool and is not the same as general household cash.
 
-### Phase 3 — Complete loan management
+### Phase 3 — Complete loan management (On hold)
+
+**Status and reason (17 December 2026):** This phase is deliberately deferred until the user has gathered enough reliable lender information to validate the complete loan workflow. In particular, a lender repayment schedule and dependable principal/interest details may not be readily available, and the user may not be able to update loan details or EMI records regularly. Do not reduce the agreed scope to a limited approximation just to advance the roadmap. Preserve the existing loan/liability functionality. Revisit this phase when the required information and validation approach are ready.
 
 **Goal:** Link loan liabilities, EMI payments and principal reduction accurately.
 
@@ -126,7 +128,9 @@ Rules:
 - Never reduce liability by the full EMI automatically.
 - Reconcile the app's calculated outstanding amount against the lender's actual statement.
 
-### Phase 4 — Personal Lending intelligence
+### Phase 4 — Personal Lending intelligence (Next priority)
+
+**Status and sequencing (17 December 2026):** This is the active roadmap phase while Phase 3 is on hold. Improve and integrate the existing Personal Lending and Lending Pool implementation; do not create a duplicate lending module. Inspect current code and data structures before defining implementation slices.
 
 **Goal:** Make borrower receivables and the revolving Lending Pool easy to reconcile.
 
@@ -263,7 +267,8 @@ High-risk scenarios to include in tests:
 
 1. **Phase 1 (P1A–P1D): Completed 17 December 2026.** P1A account reconciliation, P1B duplicate detection, P1C audit trail/safe corrections and P1D combined exit review have passed their documented gates. See `FEATURE_REGISTER.md` and DEC-008. Optional backlog items remain separate and do not block the phase.
 2. **Phase 2 — Proper Cash Wallet: Completed 17 December 2026.** Core scope, historical-link balance treatment, staging/iPhone regression and post-merge production verification passed. See `FEATURE_REGISTER.md` (P2) and DEC-017.
-3. **Phase 3 — Complete loan management: Next.** Begin with current-code and data-model inspection; preserve actual lender-confirmed principal/interest values and label projections clearly.
+3. **Phase 3 — Complete loan management: On hold.** Resume only when sufficient reliable lender information is available to validate the full agreed scope. Do not narrow the scope merely to keep the phase moving.
+4. **Phase 4 — Personal Lending intelligence: Next priority.** Inspect the existing borrower, repayment and Lending Pool flows; define testable feature scope before implementation.
 
 Do not jump to later phases or unrelated feature work before the Phase 1 foundation is complete, unless the user explicitly changes priorities. Review existing open PRs before adopting any older work; an open PR is not automatically part of the active roadmap.
 
@@ -307,4 +312,4 @@ Companion documents:
 
 ### Current tracking baseline
 
-Phase 1 is Completed as of 17 December 2026. Account Reconciliation (`P1A`) is Completed: its agreed core scope is merged to `main` via PR #83, the isolated staging sample-data support is merged via PR #84, syntax/calculation scenario checks passed, and the user confirmed staging testing is complete. Known limitations are documented in the Feature Register. Optional reconciliation improvements remain in the Enhancement Backlog and do not block P1A completion. Duplicate Detection (`P1B`) is Completed via PR #85. Audit Trail and Safe Corrections (`P1C`) is Completed: implementation merged via PR #94 (merge commit `1c389980b9dae9ef638f40c4a48daebdc3567911`), and the user confirmed all planned P1C checks completed successfully on production on 17 December 2026. The Phase 1 exit review (`P1D`) is Completed after automated checks and user-confirmed combined iPhone staging regression. Phase 2 Proper Cash Wallet is Completed as of 17 December 2026. Core wallet functionality merged via PR #98 (`8888ae8a01ff5f344a6b5146538c0ade3d4efa7e`), historical-link balance treatment via PR #99 (`c02a169b4c26a8eab4d0e5dae0fa4a2753e5cb83`), and Audit History CSV completeness/account labels via PR #101 (`acc34806f6f4ac2b6ffb9423cb4f0a882e251c8c`). The user confirmed staging/iPhone regression and, after merge, that all recent changes work on production. Phase 2 exit review passed; see P2 in `FEATURE_REGISTER.md` and DEC-017. PR #102 (`b9fcbaacc51f75098e5aea97d8112e25b2899376`) established the revised documentation and post-merge completion workflow. Phase 3 Complete loan management is next. P1C remains Completed. Its CSV export defect correction was merged via PR #101 (`acc34806f6f4ac2b6ffb9423cb4f0a882e251c8c`), ensuring every retained audit event exports at least one row and account IDs resolve to display names. PR #100 was superseded and closed unmerged after the two branches conflicted on `index.html`. Optional CSV presentation polish remains tracked separately as EN-P1C-02 and does not block P1C or Phase 1 completion. P1B is Completed and must not be shown as pending.
+Phase 1 is Completed as of 17 December 2026. Account Reconciliation (`P1A`) is Completed: its agreed core scope is merged to `main` via PR #83, the isolated staging sample-data support is merged via PR #84, syntax/calculation scenario checks passed, and the user confirmed staging testing is complete. Known limitations are documented in the Feature Register. Optional reconciliation improvements remain in the Enhancement Backlog and do not block P1A completion. Duplicate Detection (`P1B`) is Completed via PR #85. Audit Trail and Safe Corrections (`P1C`) is Completed: implementation merged via PR #94 (merge commit `1c389980b9dae9ef638f40c4a48daebdc3567911`), and the user confirmed all planned P1C checks completed successfully on production on 17 December 2026. The Phase 1 exit review (`P1D`) is Completed after automated checks and user-confirmed combined iPhone staging regression. Phase 2 Proper Cash Wallet is Completed as of 17 December 2026. Core wallet functionality merged via PR #98 (`8888ae8a01ff5f344a6b5146538c0ade3d4efa7e`), historical-link balance treatment via PR #99 (`c02a169b4c26a8eab4d0e5dae0fa4a2753e5cb83`), and Audit History CSV completeness/account labels via PR #101 (`acc34806f6f4ac2b6ffb9423cb4f0a882e251c8c`). The user confirmed staging/iPhone regression and, after merge, that all recent changes work on production. Phase 2 exit review passed; see P2 in `FEATURE_REGISTER.md` and DEC-017. PR #102 (`b9fcbaacc51f75098e5aea97d8112e25b2899376`) established the revised documentation and post-merge completion workflow. Phase 3 Complete loan management is on hold pending sufficient lender information; Phase 4 Personal Lending intelligence is the active next priority. P1C remains Completed. Its CSV export defect correction was merged via PR #101 (`acc34806f6f4ac2b6ffb9423cb4f0a882e251c8c`), ensuring every retained audit event exports at least one row and account IDs resolve to display names. PR #100 was superseded and closed unmerged after the two branches conflicted on `index.html`. Optional CSV presentation polish remains tracked separately as EN-P1C-02 and does not block P1C or Phase 1 completion. P1B is Completed and must not be shown as pending.
