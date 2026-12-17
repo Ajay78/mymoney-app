@@ -4,7 +4,7 @@ Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](d
 
 ## Mandatory rules
 
-- Follow the roadmap's phase order. The immediate priority is Phase 1: financial accuracy and integrity. Do not jump to unrelated features or add scope without the user's explicit reprioritisation.
+- Follow the roadmap's current phase order and immediate next step. Do not jump to unrelated features or add scope without the user's explicit reprioritisation.
 - Inspect current `main`, relevant code and open PRs before changing anything. Never assume an earlier chat summary describes current code exactly.
 - Prefer focused PRs with one coherent purpose. Avoid unnecessary tabs, duplicate workflows and unrelated refactors.
 - Preserve all existing financial data. Never clear localStorage/Safari website data, reset the app, silently migrate/delete/deduplicate records, or restore/overwrite a backup without explicit informed approval.
