@@ -148,3 +148,21 @@ Each entry should include:
 - **Affected documents:** `index.html`, `docs/ENHANCEMENT_BACKLOG.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
 - **Approval reference:** User requested this choice and authorised creation of a PR on 17 December 2026.
 - **Consequences / follow-up:** Proposed in PR #99. Existing links and legacy records retain current behaviour; no bulk migration or production-data mutation. Default is balance-neutral. Validate transaction income/expense signs, repayment principal plus linked interest exactly once, dates before/after opening date, and mobile review usability before merge.
+
+### DEC-015 — Implement historical Cash link balance treatment
+- **Date:** 17 December 2026
+- **Status:** Implemented
+- **Decision:** Deliver the approved EN-P2-01 treatment choices for each historical Cash link: **Link only** (default; preserve the current wallet balance) or **Link and include** (apply the historical event's balance effect). Show the current and projected wallet balance and record the selected treatment in Audit History. Apply consistent treatment to lending repayments and linked interest income.
+- **Context and rationale:** Linking legacy records for traceability must not silently change today's physical cash balance. Users need an explicit, understandable choice at the point of linking.
+- **Affected documents:** `index.html`, `docs/FEATURE_REGISTER.md`, `docs/ENHANCEMENT_BACKLOG.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; EN-P2-01 and Feature P2 Proper Cash Wallet.
+- **Approval reference:** User requested the balance-impact choice and authorised PR creation on 17 December 2026; user confirmed PR #99 works on staging.
+- **Consequences / follow-up:** Merged via PR #99 (merge commit `c02a169b4c26a8eab4d0e5dae0fa4a2753e5cb83`). EN-P2-01 is Implemented. No bulk migration or automatic balance mutation is performed. Phase 2 remains In progress pending post-merge verification and formal phase-exit review.
+
+### DEC-016 — Correct Audit History CSV completeness and account labels
+- **Date:** 17 December 2026
+- **Status:** Implemented
+- **Decision:** Correct the Audit History CSV export so every retained audit event contributes at least one row, and account references are exported using account display names rather than internal IDs. Preserve meaningful changed-field rows when an event has multiple exportable changes.
+- **Context and rationale:** Production testing identified that some audit events were omitted from CSV and historical Cash links exposed an opaque account ID. This was a defect correction to existing P1C behaviour, not a new feature or a change to financial records.
+- **Affected documents:** `index.html`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Feature P1C Audit Trail and Safe Corrections.
+- **Approval reference:** User reported the CSV discrepancy and confirmed the changes work on staging on 17 December 2026.
+- **Consequences / follow-up:** Implemented on PR #101 (merge commit `acc34806f6f4ac2b6ffb9423cb4f0a882e251c8c`). PR #100 was closed unmerged because it conflicted with the subsequently merged PR #99; its CSV fix was carried forward on top of current `main` in PR #101. This is export-only: no audit records, transactions, balances or backup data are rewritten. Optional CSV presentation polish remains EN-P1C-02.
