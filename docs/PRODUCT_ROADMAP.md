@@ -305,4 +305,4 @@ Companion documents:
 
 ### Current tracking baseline
 
-Phase 1 is active and Account Reconciliation (`P1A`) is next. Phase 1 features remain Not started until their acceptance criteria are delivered and verified. Do not infer completion from prior feature history without checking current code and test evidence.
+Phase 1 is active. Account Reconciliation (`P1A`) is Completed: its agreed core scope is merged to `main` via PR #83, the isolated staging sample-data support is merged via PR #84, syntax/calculation scenario checks passed, and the user confirmed staging testing is complete. Known limitations are documented in the Feature Register. Optional reconciliation improvements remain in the Enhancement Backlog and do not block P1A completion. Next priority: Duplicate Transaction Detection (`P1B`), followed by Audit Trail and Safe Corrections (`P1C`) and the Phase 1 exit review (`P1D`).
