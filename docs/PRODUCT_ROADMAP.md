@@ -83,9 +83,11 @@ The sequence below is intentional. Complete and validate each phase before movin
 
 **Exit criteria:** Reconciliation math is tested; duplicate warnings are non-destructive; edits/deletes and linked records remain consistent; existing data is preserved. **Exit review passed 17 December 2026:** automated calculation, duplicate-detection, audit-retention and syntax checks passed; user confirmed the complete combined iPhone staging regression checklist passed using isolated sample data. No unresolved critical/high defects were identified in the review. Evidence is recorded in `FEATURE_REGISTER.md` (P1D) and DEC-008.
 
-### Phase 2 — Proper Cash Wallet
+### Phase 2 — Proper Cash Wallet (In progress)
 
 **Goal:** Track physical cash as a real balance, distinct from a payment-mode label.
+
+**Implementation status (17 December 2026):** Initial implementation is underway: wallet-linked income, expenses and Personal Lending flows are being connected to existing Cash accounts. Dated opening balances, auditable physical-cash adjustments and safe historical-entry review remain to be completed and validated before Phase 2 can be marked complete.
 
 Required behaviour:
 - Maintain a Cash Wallet balance and transaction history.
