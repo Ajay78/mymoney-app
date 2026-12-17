@@ -128,7 +128,7 @@ Rules:
 - Never reduce liability by the full EMI automatically.
 - Reconcile the app's calculated outstanding amount against the lender's actual statement.
 
-### Phase 4 — Personal Lending intelligence (Next priority)
+### Phase 4 — Personal Lending intelligence (In progress)
 
 **Status and sequencing (17 December 2026):** This is the active roadmap phase while Phase 3 is on hold. Improve and integrate the existing Personal Lending and Lending Pool implementation; do not create a duplicate lending module. Inspect current code and data structures before defining implementation slices.
 
