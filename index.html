@@ -3387,7 +3387,7 @@ function resetDashboardCustomize(){const prefs=defaultDashboardPrefs();saveDashb
 document.addEventListener('click',function(event){const button=event.target.closest('[data-export-lending]');if(!button)return;event.preventDefault();const borrower=button.dataset.exportLending==='borrower'?(button.dataset.borrower||''):'';exportLendingPDF(borrower)});
 
 // Deterministic staging fixtures. These are only ever written to the isolated staging key.
-const STAGING_SAMPLE_VERSION=1;
+const STAGING_SAMPLE_VERSION=2;
 function buildStagingSampleData(){
  const mainId='staging-sample-main-bank',savingsId='staging-sample-savings',cashId='staging-sample-cash';
  return {...blank(),
@@ -3401,11 +3401,14 @@ function buildStagingSampleData(){
    {id:'staging-sample-income',kind:'Income',amount:5000,title:'Sample salary credit',date:'2026-12-02',category:'Salary',accountId:mainId,toAccountId:null,paymentMode:'Account',notes:'STAGING SAMPLE'},
    {id:'staging-sample-expense',kind:'Expense',amount:1200,title:'Sample grocery expense',date:'2026-12-03',category:'Groceries',accountId:mainId,toAccountId:null,paymentMode:'Account',notes:'STAGING SAMPLE'},
    {id:'staging-sample-transfer',kind:'Transfer',amount:1000,title:'Sample transfer to savings',date:'2026-12-04',category:'Transfer',accountId:mainId,toAccountId:savingsId,paymentMode:'Account',notes:'STAGING SAMPLE'},
-   {id:'staging-sample-undated',kind:'Expense',amount:100,title:'Sample undated transaction',date:'',category:'Other',accountId:mainId,toAccountId:null,paymentMode:'Account',notes:'STAGING SAMPLE — tests historical-date warning'}
+   {id:'staging-sample-undated',kind:'Expense',amount:100,title:'Sample undated transaction',date:'',category:'Other',accountId:mainId,toAccountId:null,paymentMode:'Account',notes:'STAGING SAMPLE — tests historical-date warning'},
+   {id:'staging-sample-legacy-cash-expense',kind:'Expense',amount:85,title:'Sample legacy cash expense',date:'2026-12-08',category:'Groceries',accountId:null,toAccountId:null,paymentMode:'Cash',notes:'STAGING SAMPLE — deliberately unlinked legacy Cash entry'},
+   {id:'staging-sample-legacy-cash-income',kind:'Income',amount:250,title:'Sample legacy cash income',date:'2026-12-09',category:'Other Income',accountId:null,toAccountId:null,paymentMode:'Cash',notes:'STAGING SAMPLE — deliberately unlinked legacy Cash entry'}
   ],
   lendingLoans:[
    {id:'staging-sample-loan',borrower:'Sample Borrower',principal:800,date:'2026-12-04',accountId:mainId,paymentMode:'Account',balanceAffecting:true,repayments:[
-    {id:'staging-sample-repayment',principal:200,interest:0,date:'2026-12-06',accountId:mainId,paymentMode:'Account',balanceAffecting:true}
+    {id:'staging-sample-repayment',principal:200,interest:0,date:'2026-12-06',accountId:mainId,paymentMode:'Account',balanceAffecting:true},
+    {id:'staging-sample-legacy-cash-repayment',principal:150,interest:0,date:'2026-12-10',accountId:null,paymentMode:'Cash',balanceAffecting:true}
    ]}
   ],
   assets:[
