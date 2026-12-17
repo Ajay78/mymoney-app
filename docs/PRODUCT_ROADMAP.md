@@ -259,7 +259,7 @@ High-risk scenarios to include in tests:
 
 ## 8. Immediate next steps
 
-1. **P1C — Audit trail and safe corrections.** P1A and P1B are Completed; P1C is the next active Phase 1 feature.
+1. **P1C — Audit trail and safe corrections (In progress; PR #94).** P1A and P1B are Completed; P1C is the active Phase 1 implementation.
 2. Complete P1C implementation, scenario testing and iPhone Safari/Home Screen validation through a reviewed PR.
 3. **P1D — Phase 1 exit review and regression testing** across P1A–P1C.
 4. Proceed to Phase 2 Cash Wallet only after the Phase 1 exit gate passes.
