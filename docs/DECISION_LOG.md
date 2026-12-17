@@ -166,3 +166,13 @@ Each entry should include:
 - **Affected documents:** `index.html`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Feature P1C Audit Trail and Safe Corrections.
 - **Approval reference:** User reported the CSV discrepancy and confirmed the changes work on staging on 17 December 2026.
 - **Consequences / follow-up:** Implemented on PR #101 (merge commit `acc34806f6f4ac2b6ffb9423cb4f0a882e251c8c`). PR #100 was closed unmerged because it conflicted with the subsequently merged PR #99; its CSV fix was carried forward on top of current `main` in PR #101. This is export-only: no audit records, transactions, balances or backup data are rewritten. Optional CSV presentation polish remains EN-P1C-02.
+
+
+### DEC-017 — Complete Phase 2 after production verification
+- **Date:** 17 December 2026
+- **Status:** Completed
+- **Decision:** Mark P2 Proper Cash Wallet Completed and advance the active roadmap to Phase 3 — Complete loan management.
+- **Context and rationale:** The Cash Wallet core scope (PR #98), historical-link balance treatment (PR #99), and Audit History CSV correction (PR #101) are merged. The combined Phase 2 staging/iPhone regression and automated calculation/scenario checks had passed. The user then confirmed on 17 December 2026 that all recent changes work on production, satisfying the post-merge verification checkpoint.
+- **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/ENHANCEMENT_BACKLOG.md`, `docs/DECISION_LOG.md`.
+- **Approval / verification reference:** User confirmation in chat on 17 December 2026: “All working on prod”. Merge commits: PR #98 `8888ae8a01ff5f344a6b5146538c0ade3d4efa7e`; PR #99 `c02a169b4c26a8eab4d0e5dae0fa4a2753e5cb83`; PR #101 `acc34806f6f4ac2b6ffb9423cb4f0a882e251c8c`.
+- **Consequences / follow-up:** P2 is Completed. EN-P2-01 is implemented and production-verified. No unresolved critical/high issues were reported in this exit review. Optional backlog items remain separate and do not reopen the completed core scope. Phase 3 is now the next roadmap phase.
