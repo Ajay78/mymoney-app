@@ -3098,7 +3098,7 @@ function exportLendingPoolStatementCSV(){
   rows.push([x.date||'','Reconciliation snapshot','Physical count','Lending Pool','', '',0,'Snapshot only',Number(x.countedBalance)||0,Number(x.calculatedBalance)||0,Number(x.difference)||0,x.note||'']);
  });
  rows.sort((a,b)=>String(a[0]||'').localeCompare(String(b[0]||''))||((a[1]==='Opening balance')?-1:(b[1]==='Opening balance'?1:0)));
- const csv='\\uFEFF'+[headers,...rows].map(row=>row.map(auditExportCell).join(',')).join('\\r\\n');
+ const csv='\uFEFF'+[headers,...rows].map(row=>row.map(auditExportCell).join(',')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='lending-pool-statement-'+new Date().toISOString().slice(0,10)+'.csv';
  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
