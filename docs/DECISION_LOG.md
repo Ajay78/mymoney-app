@@ -91,3 +91,50 @@ Each entry should include:
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User confirmation in chat on 17 December 2026: “All passed”.
 - **Consequences / follow-up:** P1D is Completed. Phase 2 Proper Cash Wallet is the next roadmap task. This decision records the Phase 1 exit gate; it does not approve merging any future implementation PR. Existing financial data and backup infrastructure were not modified by the review.
+
+
+### DEC-009 — Use existing Cash accounts as the Cash Wallet ledger
+- **Date:** 17 December 2026
+- **Status:** In progress
+- **Decision:** Build the Cash Wallet on the existing `accounts` collection and Cash account type rather than introducing a parallel wallet balance store. New cash income, expenses, lending and repayments should reference a selected Cash account so the existing account-balance, activity, reconciliation and net-worth calculations can be reused. Bank-to-cash and cash-to-bank movements remain ordinary transfers between account IDs.
+- **Context and rationale:** Cash accounts already exist, but previous Cash payment-mode entries generally have no `accountId`, so they do not affect a real wallet balance. Reusing account IDs keeps the ledger single-sourced and avoids duplicate balances. New wallet-linked entries are explicitly associated with a selected Cash account; existing historical Cash-labelled entries with no account reference remain unchanged and do not gain an inferred balance effect.
+- **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** Phase 2 Proper Cash Wallet implementation was authorised in chat on 17 December 2026.
+- **Consequences / follow-up:** Initial implementation connects cash income, expenses, cash-funded lending and cash repayments (including linked interest income) to a Cash account. Synthetic tests confirm wallet and bank balances, transfer neutrality, principal-versus-interest treatment and date-aware balance calculation. Remaining core work: dated opening-balance semantics, physical cash adjustment with an auditable reason, safe review of historical Cash entries, broader regression tests and iPhone manual validation. This decision does not authorise automatic migration or any backup/storage infrastructure changes.
+
+
+### DEC-010 — Date Cash Wallet opening balances and audit physical-cash adjustments
+- **Date:** 17 December 2026
+- **Status:** In progress
+- **Decision:** A newly created Cash Wallet's opening amount is its balance at the start of an explicit opening date. Transactions and balance-affecting lending/pool events dated before that date are excluded from that wallet's dated balance. Cash wallets created before this change and lacking an `openingDate` retain their previous baseline semantics. Physical count differences are recorded as separate dated Cash Wallet adjustments with a mandatory reason and audit event; they are not income, expenses or transfers. Reconciliation remains comparison-only.
+- **Context and rationale:** A dated baseline is necessary for meaningful historical balances. A physical count difference must be traceable without distorting income/expense reporting or inventing a transaction.
+- **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** Phase 2 Cash Wallet implementation authorised in chat on 17 December 2026.
+- **Consequences / follow-up:** Implemented on the open PR #98 branch using the existing account ledger and additive `cashAdjustments` collection. Existing Cash accounts without an opening date and historical Cash entries without account IDs are preserved. Synthetic tests cover pre-opening exclusion, opening-date inclusion, adjustment signs/date boundaries and legacy-account behaviour. Historical Cash review and broader manual regression remain outstanding. No merge or deployment is implied.
+
+### DEC-011 — Give physical-cash adjustments a dedicated audit presentation
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** In Audit History, identify physical-cash adjustments as **Physical cash increased/decreased** with an **Adjusted** status, and show the Cash Wallet name, amount and adjustment date in a dedicated summary. Keep the recorded reason visible through the existing audit reason field.
+- **Context and rationale:** A physical count adjustment is not an ordinary new financial record. Showing it as generic **Created** obscures the balance correction and makes the audit timeline harder to understand.
+- **Affected documents:** index.html, docs/DECISION_LOG.md; related feature P2 Proper Cash Wallet.
+- **Approval reference:** User accepted the proposed audit-history readability correction in chat on 17 December 2026.
+- **Consequences / follow-up:** Implemented on PR #98. The adjustment remains in its separate cashAdjustments collection, does not become income or expense, and does not change the underlying balance logic. Verify the dedicated presentation in staging as part of PR #98 manual regression.
+
+### DEC-012 — Review historical unlinked Cash entries individually
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** Surface historical Income/Expense transactions and Personal Lending repayments with `paymentMode=Cash` and no linked account in Data Health. Each item can be linked explicitly to a Cash Wallet or marked as intentionally left unlinked. No bulk or automatic migration is allowed.
+- **Context and rationale:** Older Cash-labelled records predate the Cash Wallet ledger. Linking them can affect wallet balances, so each decision must be visible, reversible only through normal record editing, and auditable.
+- **Affected documents:** `index.html`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
+- **Approval reference:** User authorised the historical Cash review workflow in chat on 17 December 2026.
+- **Consequences / follow-up:** Implemented on PR #98. Linking a transaction assigns its selected Cash Wallet; linking a repayment also links its associated interest-income transaction when present. Each link is recorded in Audit History. Marking an entry as intentionally unlinked stores only the review decision and does not alter the financial record or balance. Manual staging regression remains required.
+
+
+### DEC-013 — Record Phase 2 Cash Wallet staging regression results
+- **Date:** 17 December 2026
+- **Status:** Verified; merge pending
+- **Decision / evidence:** User confirmed all combined Phase 2 Cash Wallet staging checks passed, including cash income and expenses, bank-to-cash and cash-to-bank transfers, cash lending and repayment, dated opening balance, physical-cash adjustments and audit history, historical Cash review, Lending Pool separation, and iPhone usability.
+- **Context and rationale:** The full integrated regression is the manual acceptance evidence for the current Cash Wallet implementation.
+- **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
+- **Consequences / follow-up:** PR #98 remains open and unmerged. P2 and Phase 2 must remain In progress until the PR is explicitly approved, merged, and post-merge verification is completed. No production deployment or production-data test is implied by this staging result.
