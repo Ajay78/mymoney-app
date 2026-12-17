@@ -87,7 +87,7 @@ The sequence below is intentional. Complete and validate each phase before movin
 
 **Goal:** Track physical cash as a real balance, distinct from a payment-mode label.
 
-**Implementation status (17 December 2026):** Initial implementation is underway: wallet-linked income, expenses and Personal Lending flows are being connected to existing Cash accounts. Dated opening balances, auditable physical-cash adjustments and safe historical-entry review remain to be completed and validated before Phase 2 can be marked complete.
+**Implementation status (17 December 2026):** Wallet-linked income, expenses and Personal Lending flows are implemented in the open PR #98. The same branch now adds a dated opening balance for newly created Cash wallets and a separate, reason-required physical-cash adjustment record with audit history. Safe historical-entry review, broader regression and iPhone validation remain before Phase 2 can be marked complete.
 
 Required behaviour:
 - Maintain a Cash Wallet balance and transaction history.
