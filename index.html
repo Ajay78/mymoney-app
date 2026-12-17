@@ -2882,6 +2882,30 @@ function updateInvestmentInvested(id){const item=(db.investments||[]).find(x=>x.
 function lendingOutstanding(l){return Math.max(0,(Number(l.principal)||0)-(l.repayments||[]).reduce((v,r)=>v+(Number(r.principal)||0),0))}
 function lendingAccountOptions(){return db.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.type)+'</option>').join('')}
 
+function buildBorrowerStatementEvents(loans){
+ const events=[];
+ (Array.isArray(loans)?loans:[]).forEach((loan,loanIndex)=>{
+  const loanNumber=loanIndex+1,principal=Math.max(0,Number(loan.principal)||0);
+  const validDate=value=>{const s=String(value||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s};
+  const modeLabel=(mode,accountId)=>mode==='Lending Pool'?'Lending Pool':mode==='Cash'?'Cash':(db.accounts.find(a=>a.id===accountId)||{}).name||'Account unavailable';
+  events.push({date:validDate(loan.date)?loan.date:'',event:'Principal lent',loanNumber,principalLent:principal,principalRecovered:0,interest:0,mode:modeLabel(loan.paymentMode,loan.accountId),historical:loan.balanceAffecting===false,sequence:events.length});
+  (Array.isArray(loan.repayments)?loan.repayments:[]).forEach(repayment=>events.push({date:validDate(repayment.date)?repayment.date:'',event:'Repayment received',loanNumber,principalLent:0,principalRecovered:Math.max(0,Number(repayment.principal)||0),interest:Math.max(0,Number(repayment.interest)||0),mode:modeLabel(repayment.paymentMode,repayment.accountId),historical:repayment.balanceAffecting===false,sequence:events.length}));
+ });
+ events.sort((a,b)=>{if(!a.date&&!b.date)return a.sequence-b.sequence;if(!a.date)return 1;if(!b.date)return -1;return a.date.localeCompare(b.date)||(a.event==='Principal lent'?-1:1)-(b.event==='Principal lent'?-1:1)||a.sequence-b.sequence});
+ let running=0;events.forEach(event=>{if(event.date){running+=event.principalLent-event.principalRecovered;event.runningBalance=running}else event.runningBalance=null});
+ return events;
+}
+function exportLendingCSV(name=''){
+ const all=Array.isArray(db.lendingLoans)?db.lendingLoans:[],key=String(name||'').trim().toLowerCase(),loans=key?all.filter(l=>String(l.borrower||'').trim().toLowerCase()===key):all;
+ if(!loans.length){alert(key?'No lending records found for this borrower.':'There are no lending records to export.');return}
+ const borrower=String(loans[0].borrower||'Unknown borrower').trim(),events=buildBorrowerStatementEvents(loans);
+ const csvCell=value=>{let s=String(value??'');if(/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+ const rows=[['Borrower',borrower],['Statement generated',localToday()],['Total principal lent',loans.reduce((n,l)=>n+(Number(l.principal)||0),0)],['Principal recovered',loans.reduce((n,l)=>n+(l.repayments||[]).reduce((v,r)=>v+(Number(r.principal)||0),0),0)],['Current outstanding principal',loans.reduce((n,l)=>n+lendingOutstanding(l),0)],['Interest received',loans.reduce((n,l)=>n+(l.repayments||[]).reduce((v,r)=>v+(Number(r.interest)||0),0),0)],[],['Date','Event','Loan #','Principal lent','Principal recovered','Interest received','Running principal outstanding','Received via / paid from','Account balance treatment']];
+ events.forEach(e=>rows.push([e.date||'Undated',e.event,e.loanNumber,e.principalLent,e.principalRecovered,e.interest,e.runningBalance===null?'Not calculated':e.runningBalance,e.mode,e.historical?'Historical · account balance unchanged':'Balance-affecting / standard']));
+ const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='my-money-lending-'+(borrower||'borrower').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-statement.csv';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+window.exportLendingCSV=exportLendingCSV;
 function exportLendingPDF(name=''){
  const all=Array.isArray(db.lendingLoans)?db.lendingLoans:[],key=String(name||'').trim().toLowerCase();
  const loans=key?all.filter(l=>String(l.borrower||'').trim().toLowerCase()===key):all;
@@ -2935,6 +2959,26 @@ function exportLendingPDF(name=''){
   newPage();
   const summary=[['TOTAL LENT',cash(lent)],['PRINCIPAL RECOVERED',cash(received)],['OUTSTANDING PRINCIPAL',cash(outstanding)],['INTEREST EARNED',cash(interest)]];
   summary.forEach((item,i)=>{const x=38+i*193.5;rect(x,H-158,181,48,'0.96 0.97 0.99','0.88 0.91 0.94');text(x+11,H-128,item[0],6.5,'F2','0.47 0.53 0.61');text(x+11,H-146,item[1],10,'F2','0.13 0.22 0.34')});
+  if(key){
+   const events=buildBorrowerStatementEvents(loans);
+   sectionHeading('CHRONOLOGICAL PRINCIPAL STATEMENT');
+   const statementHeader=()=>{text(49,y,'DATE',6.2,'F2');text(116,y,'EVENT',6.2,'F2');text(218,y,'LOAN',6.2,'F2');text(270,y,'LENT',6.2,'F2');text(350,y,'RECOVERED',6.2,'F2');text(445,y,'INTEREST',6.2,'F2');text(540,y,'RUNNING OUTSTANDING',6.2,'F2');y-=16};
+   statementHeader();rule(48,y,794);y-=7;
+   events.forEach((event,i)=>{
+    if(y<58){newPage();text(48,y,'CHRONOLOGICAL PRINCIPAL STATEMENT (CONTINUED)',8,'F2','0.16 0.29 0.46');y-=18;statementHeader()}
+    if(i%2===0)rect(48,y-9,746,15,'0.975 0.98 0.985');
+    text(49,y-4,event.date?prettyDate(event.date):'Undated',6.3);
+    text(116,y-4,event.event,6.3);text(218,y-4,'#'+event.loanNumber,6.3);
+    text(270,y-4,event.principalLent?cash(event.principalLent):'-',6.3);
+    text(350,y-4,event.principalRecovered?cash(event.principalRecovered):'-',6.3);
+    text(445,y-4,event.interest?cash(event.interest):'-',6.3);
+    text(540,y-4,event.runningBalance===null?'Not calculated':cash(event.runningBalance),6.3);y-=15;
+    if(event.historical){text(116,y+1,'Historical · account balance unchanged',5.8,'F1','0.48 0.54 0.62');y-=8}
+   });
+   y-=10;const undated=events.filter(event=>!event.date).length;
+   if(undated){text(49,y,'Note: '+undated+' undated event(s) are listed but excluded from the chronological running balance.',7,'F1','0.48 0.34 0.16');y-=16}
+   text(49,y,'Interest is shown separately and does not reduce principal outstanding.',7,'F1','0.39 0.45 0.53');y-=18;
+  }
   text(40,H-181,'PORTFOLIO OVERVIEW',7,'F2','0.43 0.49 0.57');y=H-205;
   groups.forEach(([groupKey,borrower])=>{
    const set=loans.filter(l=>String(l.borrower||'').trim().toLowerCase()===groupKey);
@@ -3115,7 +3159,7 @@ function renderPersonalLending(){
  const activeLoans=matches.filter(l=>lendingOutstanding(l)>0),paidLoans=matches.filter(l=>lendingOutstanding(l)<=0);setText('lendingActiveCount',activeLoans.length+' active record'+(activeLoans.length===1?'':'s')+(search?' · filtered':''));
  const renderLoanCard=l=>{
   const out=lendingOutstanding(l),back=Number(l.principal)-out,history=(l.repayments||[]).map(r=>'<div class="settingsrow lending-repayment-row"><span><b>'+dateText(r.date)+'</b><small>Principal '+money(r.principal)+' · Interest '+money(r.interest)+' · '+esc(r.paymentMode==='Lending Pool'?'Lending Pool':r.paymentMode==='Cash'?'Cash':(db.accounts.find(a=>a.id===r.accountId)||{}).name||'Account')+(r.balanceAffecting===false?' · Historical (balance unchanged)':'')+'</small></span><div class="actions"><button type="button" class="tiny" onclick="openEditLendingRepayment(\''+esc(l.id)+'\',\''+esc(r.id)+'\')">Edit</button><button type="button" class="tiny" onclick="deleteLendingRepayment(\''+esc(l.id)+'\',\''+esc(r.id)+'\')">Delete</button></div></div>').join(''),late=out>0&&l.dueDate&&l.dueDate<today,status=out<=0?'Fully repaid':late?'Overdue':back>0?'Partially repaid':'Outstanding';
-  return '<article class="lending-card" data-borrower="'+esc(l.borrower)+'" data-lending-loan="'+esc(l.id)+'"><div class="lending-card-head"><div class="lending-borrower"><b>'+esc(l.borrower)+'</b><small>'+esc(l.borrowerPhone||'No phone added')+(l.purpose?' · '+esc(l.purpose):'')+'</small></div><span class="pill">'+status+'</span></div><div class="lending-meta">Lent '+dateText(l.date)+' · '+esc((l.paymentMode==='Lending Pool'?'Lending Pool':l.paymentMode==='Cash'?'Cash':(db.accounts.find(a=>a.id===l.accountId)||{}).name||'Account')+(l.dueDate?' · Due '+dateText(l.dueDate):''))+'</div><div class="lending-figures"><div><small>PRINCIPAL LENT</small><b>'+money(l.principal)+'</b></div><div><small>PRINCIPAL BACK</small><b>'+money(back)+'</b></div><div class="lending-outstanding"><small>OUTSTANDING</small><b>'+money(out)+'</b></div></div><div class="lending-card-actions"><button class="secondary" type="button" data-export-lending="borrower" data-borrower="'+esc(l.borrower)+'">Download borrower PDF</button></div>'+(out>0?'<button class="primary lending-repay" onclick="openLendingRepayment(\''+esc(l.id)+'\')">Record repayment / interest</button>':'<div class="notice lending-paid-note">Fully repaid · No outstanding principal</div>')+(history?'<details class="lending-details"><summary>Repayment history ('+(l.repayments||[]).length+')</summary>'+history+'</details>':'<div class="lending-empty-history">No repayments recorded yet</div>')+(l.notes?'<details class="lending-details"><summary>Notes</summary><p>'+esc(l.notes)+'</p></details>':'')+'<details class="lending-more"><summary>More actions</summary><div class="lending-more-actions"><button class="secondary" onclick="openEditLendingDetails(\''+esc(l.id)+'\')">Edit borrower details</button>'+((l.repayments||[]).length===0?'<button class="tiny" onclick="deleteLendingLoan(\''+esc(l.id)+'\')">Delete lending record</button>':'')+'</div></details></article>';
+  return '<article class="lending-card" data-borrower="'+esc(l.borrower)+'" data-lending-loan="'+esc(l.id)+'"><div class="lending-card-head"><div class="lending-borrower"><b>'+esc(l.borrower)+'</b><small>'+esc(l.borrowerPhone||'No phone added')+(l.purpose?' · '+esc(l.purpose):'')+'</small></div><span class="pill">'+status+'</span></div><div class="lending-meta">Lent '+dateText(l.date)+' · '+esc((l.paymentMode==='Lending Pool'?'Lending Pool':l.paymentMode==='Cash'?'Cash':(db.accounts.find(a=>a.id===l.accountId)||{}).name||'Account')+(l.dueDate?' · Due '+dateText(l.dueDate):''))+'</div><div class="lending-figures"><div><small>PRINCIPAL LENT</small><b>'+money(l.principal)+'</b></div><div><small>PRINCIPAL BACK</small><b>'+money(back)+'</b></div><div class="lending-outstanding"><small>OUTSTANDING</small><b>'+money(out)+'</b></div></div><div class="lending-card-actions"><button class="secondary" type="button" data-export-lending="borrower" data-borrower="'+esc(l.borrower)+'">Download borrower PDF</button><button class="tiny" type="button" data-export-lending-csv="1" data-borrower="'+esc(l.borrower)+'">Download CSV</button></div>'+(out>0?'<button class="primary lending-repay" onclick="openLendingRepayment(\''+esc(l.id)+'\')">Record repayment / interest</button>':'<div class="notice lending-paid-note">Fully repaid · No outstanding principal</div>')+(history?'<details class="lending-details"><summary>Repayment history ('+(l.repayments||[]).length+')</summary>'+history+'</details>':'<div class="lending-empty-history">No repayments recorded yet</div>')+(l.notes?'<details class="lending-details"><summary>Notes</summary><p>'+esc(l.notes)+'</p></details>':'')+'<details class="lending-more"><summary>More actions</summary><div class="lending-more-actions"><button class="secondary" onclick="openEditLendingDetails(\''+esc(l.id)+'\')">Edit borrower details</button>'+((l.repayments||[]).length===0?'<button class="tiny" onclick="deleteLendingLoan(\''+esc(l.id)+'\')">Delete lending record</button>':'')+'</div></details></article>';
  };
  const activeEl=document.getElementById('lendingList'),paidEl=document.getElementById('lendingPaidList');
  if(activeEl)activeEl.innerHTML=activeLoans.length?activeLoans.map(renderLoanCard).join(''):empty(search?'No active lending records match your search.':'No active loans.');
@@ -3516,7 +3560,7 @@ function toggleDashboardWidget(id,visible){const prefs=getDashboardPrefs();prefs
 function moveDashboardWidget(id,delta){const prefs=getDashboardPrefs(),from=prefs.order.indexOf(id),to=from+delta;if(from<0||to<0||to>=prefs.order.length)return;[prefs.order[from],prefs.order[to]]=[prefs.order[to],prefs.order[from]];saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
 function resetDashboardCustomize(){const prefs=defaultDashboardPrefs();saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
 
-document.addEventListener('click',function(event){const button=event.target.closest('[data-export-lending]');if(!button)return;event.preventDefault();const borrower=button.dataset.exportLending==='borrower'?(button.dataset.borrower||''):'';exportLendingPDF(borrower)});
+document.addEventListener('click',function(event){const csvButton=event.target.closest('[data-export-lending-csv]');if(csvButton){event.preventDefault();exportLendingCSV(csvButton.dataset.borrower||'');return}const button=event.target.closest('[data-export-lending]');if(!button)return;event.preventDefault();const borrower=button.dataset.exportLending==='borrower'?(button.dataset.borrower||''):'';exportLendingPDF(borrower)});
 
 // Deterministic staging fixtures. These are only ever written to the isolated staging key.
 const STAGING_SAMPLE_VERSION=3;
