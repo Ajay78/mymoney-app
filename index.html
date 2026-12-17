@@ -2890,9 +2890,9 @@ function buildStagingSampleData(){
  return {...blank(),
   stagingSampleVersion:STAGING_SAMPLE_VERSION,
   accounts:[
-   {id:mainId,bank:'HDFC Bank',name:'Sample Main Bank',type:'Savings',purpose:'Daily use',opening:10000,notes:'STAGING SAMPLE — safe to edit or reset'},
-   {id:savingsId,bank:'SBI',name:'Sample Savings',type:'Savings',purpose:'Savings',opening:5000,notes:'STAGING SAMPLE — safe to edit or reset'},
-   {id:cashId,bank:'Cash',name:'Sample Cash Wallet',type:'Cash',purpose:'Cash testing',opening:2000,notes:'STAGING SAMPLE — safe to edit or reset'}
+   {id:mainId,bank:'HDFC Bank',name:'Sample Main Bank',type:'Savings',purpose:'Daily spending',opening:10000,notes:'STAGING SAMPLE — safe to edit or reset'},
+   {id:savingsId,bank:'SBI',name:'Sample Savings',type:'Savings',purpose:'General savings',opening:5000,notes:'STAGING SAMPLE — safe to edit or reset'},
+   {id:cashId,bank:'Cash',name:'Sample Cash Wallet',type:'Cash',purpose:'Other',opening:2000,notes:'STAGING SAMPLE — safe to edit or reset'}
   ],
   transactions:[
    {id:'staging-sample-income',kind:'Income',amount:5000,title:'Sample salary credit',date:'2026-12-02',category:'Salary',accountId:mainId,toAccountId:null,paymentMode:'Account',notes:'STAGING SAMPLE'},
