@@ -1466,6 +1466,42 @@ img,svg,canvas,video{max-width:100%}
 }
 
  
+/* Standalone mode detection is initialized after the stylesheet, in the document head. */
+@media (display-mode:standalone),(-webkit-display-mode:standalone){
+ html.standalone-mode,html.standalone-mode body{height:100%;min-height:100%;overscroll-behavior-y:none}
+ html.standalone-mode body{padding-top:0;overflow-x:hidden;overflow-y:auto}
+ html.standalone-mode .modal{
+  z-index:100; /* Keep the modal above the fixed add button and navigation. */
+  height:100%;height:100dvh;min-height:0;overflow:hidden;
+  align-items:flex-end;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:0;
+ }
+ html.standalone-mode .modal .sheet{
+  width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - 76px - env(safe-area-inset-bottom));
+  min-height:0;margin:0 0 calc(76px + env(safe-area-inset-bottom));
+  padding-top:0;padding-bottom:calc(12px + env(safe-area-inset-bottom));
+  overflow:hidden;display:flex;flex-direction:column;
+ }
+ html.standalone-mode .modal .sheethead{
+  position:relative;top:auto;z-index:10;flex:0 0 auto;
+  min-height:48px;padding:8px 0 12px;margin:0 0 8px;
+  background:#f8f9fc;backdrop-filter:none;-webkit-backdrop-filter:none;
+  transform:none;-webkit-transform:none;will-change:auto;
+ }
+ html.standalone-mode .modal .sheethead h2,
+ html.standalone-mode .modal .sheethead .close{
+  filter:none;-webkit-filter:none;opacity:1;transform:none;-webkit-transform:none;
+ }
+ html.standalone-mode .modal #modalBody{flex:1 1 auto;min-height:0;overflow:hidden}
+ html.standalone-mode .modal #modalBody.modal-form-body>form{min-height:0;max-height:100%;overflow:hidden}
+ html.standalone-mode .modal #modalBody.modal-form-body>form>.modal-form-content,
+ html.standalone-mode .modal #modalBody.modal-form-body>form>.account-form-content,
+ html.standalone-mode .modal #modalBody.modal-form-body>form>.reconcile-form-content{
+  min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+ }
+}
+
 /* Keep modal title and close control crisp above the scrolling form on iOS Safari. */
 .modal .sheet{position:relative;isolation:isolate;background:#f8f9fc;filter:none;-webkit-filter:none}
 .modal .sheethead{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;min-height:42px;margin:0 0 14px;padding:2px 0 10px;background:#f8f9fc;opacity:1;filter:none;-webkit-filter:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:translateZ(0)}
@@ -1507,6 +1543,13 @@ img,svg,canvas,video{max-width:100%}
 .investment-item .tiny{flex:0 1 auto;white-space:nowrap;min-height:38px}
 
 </style>
+<script>
+/* Detect iOS Home Screen / standalone mode without changing Safari website mode. */
+(function(){
+ const standalone=window.navigator.standalone===true||!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+ document.documentElement.classList.toggle('standalone-mode',standalone);
+})();
+</script>
 </head>
 <body>
 <div class="app">
