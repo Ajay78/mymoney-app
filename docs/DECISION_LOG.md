@@ -137,4 +137,14 @@ Each entry should include:
 - **Decision / evidence:** User confirmed all combined Phase 2 Cash Wallet staging checks passed, including cash income and expenses, bank-to-cash and cash-to-bank transfers, cash lending and repayment, dated opening balance, physical-cash adjustments and audit history, historical Cash review, Lending Pool separation, and iPhone usability.
 - **Context and rationale:** The full integrated regression is the manual acceptance evidence for the current Cash Wallet implementation.
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
-- **Consequences / follow-up:** PR #98 remains open and unmerged. P2 and Phase 2 must remain In progress until the PR is explicitly approved, merged, and post-merge verification is completed. No production deployment or production-data test is implied by this staging result.
+- **Consequences / follow-up:** PR #98 was subsequently merged (merge commit `8888ae8a01ff5f344a6b5146538c0ade3d4efa7e`). The Cash Wallet remains in Phase 2 In progress pending post-merge verification and the separately tracked historical-link balance-treatment enhancement EN-P2-01. The staging result itself did not imply production-data testing.
+
+
+### DEC-014 — Let users choose the balance effect of historical Cash links
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** When an individual historical Cash entry is linked to a Cash Wallet, provide two explicit treatments: **Link only** (do not affect the wallet balance) and **Link and include** (include the historical balance effect in the current wallet balance). Default to Link only. Preview the current and resulting balance and record the selected treatment in Audit History. Apply the same treatment to a lending repayment and its linked interest-income transaction.
+- **Context and rationale:** Historical records may predate a newly created wallet's opening date. Linking them for traceability should not automatically rewrite today's physical cash position; the user must explicitly choose whether to include them.
+- **Affected documents:** `index.html`, `docs/ENHANCEMENT_BACKLOG.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
+- **Approval reference:** User requested this choice and authorised creation of a PR on 17 December 2026.
+- **Consequences / follow-up:** Proposed in PR #99. Existing links and legacy records retain current behaviour; no bulk migration or production-data mutation. Default is balance-neutral. Validate transaction income/expense signs, repayment principal plus linked interest exactly once, dates before/after opening date, and mobile review usability before merge.
