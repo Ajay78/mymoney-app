@@ -2330,7 +2330,7 @@ function lendingPoolBalanceAsOf(asOfDate){
 function lendingPoolBalance(){
  const opening=db.lendingPoolOpeningBalance;
  if(opening&&opening.date)return lendingPoolBalanceAsOf(localToday());
- const funds=(db.lendingPoolFunds||[]).reduce((n,x)=>n+(Number(x.amount)||0),0),lent=(db.lendingLoans||[]).filter(l=>l.paymentMode==='Lending Pool'&&l.balanceAffecting!==false).reduce((n,l)=>n+(Number(l.principal)||0),0),received=(db.lendingLoans||[]).flatMap(l=>l.repayments||[]).filter(r=>r.paymentMode==='Lending Pool'&&r.balanceAffecting!==false).reduce((n,r)=>n+(Number(r.principal)||0)+(Number(r.interest)||0),0);return funds+received-lent;
+ const funds=(db.lendingPoolFunds||[]).reduce((n,x)=>n+(Number(x.amount)||0),0),lent=(db.lendingLoans||[]).filter(l=>l.paymentMode==='Lending Pool'&&l.balanceAffecting!==false).reduce((n,l)=>n+(Number(l.principal)||0),0),received=(db.lendingLoans||[]).flatMap(l=>l.repayments||[]).filter(r=>r.paymentMode==='Lending Pool'&&r.balanceAffecting!==false).reduce((n,r)=>n+(Number(r.principal)||0)+(Number(r.interest)||0),0),adjustments=(db.lendingPoolAdjustments||[]).reduce((n,x)=>n+(x.direction==='decrease'?-1:1)*(Number(x.amount)||0),0);return funds+received-lent+adjustments;
 }
 function openLendingPoolAdjustmentModal(){
  const today=localToday();
@@ -2344,7 +2344,7 @@ function saveLendingPoolAdjustment(e){
  const match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(date||''));let valid=false;
  if(match){const y=Number(match[1]),m=Number(match[2]),d=Number(match[3]),check=new Date(y,m-1,d);valid=check.getFullYear()===y&&check.getMonth()===m-1&&check.getDate()===d}
  if(!Number.isFinite(amount)||amount<=0||!['increase','decrease'].includes(direction)||!valid||date>localToday()||!note){alert('Enter a valid amount, date and reason for this adjustment.');return}
- if(direction==='decrease'&&amount>lendingPoolBalanceAsOf(localToday())){alert('The decrease cannot exceed the current calculated Lending Pool balance. No records were changed.');return}
+ if(direction==='decrease'&&amount>lendingPoolBalanceAsOf(date)){alert('The decrease cannot exceed the calculated Lending Pool balance on the selected date. No records were changed.');return}
  form.dataset.busy='1';db.lendingPoolAdjustments=Array.isArray(db.lendingPoolAdjustments)?db.lendingPoolAdjustments:[];
  const entry={id:uid(),amount,direction,date,note,createdAt:new Date().toISOString()};
  db.lendingPoolAdjustments.push(entry);
