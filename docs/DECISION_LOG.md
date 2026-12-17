@@ -120,3 +120,12 @@ Each entry should include:
 - **Affected documents:** index.html, docs/DECISION_LOG.md; related feature P2 Proper Cash Wallet.
 - **Approval reference:** User accepted the proposed audit-history readability correction in chat on 17 December 2026.
 - **Consequences / follow-up:** Implemented on PR #98. The adjustment remains in its separate cashAdjustments collection, does not become income or expense, and does not change the underlying balance logic. Verify the dedicated presentation in staging as part of PR #98 manual regression.
+
+### DEC-012 — Review historical unlinked Cash entries individually
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** Surface historical Income/Expense transactions and Personal Lending repayments with `paymentMode=Cash` and no linked account in Data Health. Each item can be linked explicitly to a Cash Wallet or marked as intentionally left unlinked. No bulk or automatic migration is allowed.
+- **Context and rationale:** Older Cash-labelled records predate the Cash Wallet ledger. Linking them can affect wallet balances, so each decision must be visible, reversible only through normal record editing, and auditable.
+- **Affected documents:** `index.html`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
+- **Approval reference:** User authorised the historical Cash review workflow in chat on 17 December 2026.
+- **Consequences / follow-up:** Implemented on PR #98. Linking a transaction assigns its selected Cash Wallet; linking a repayment also links its associated interest-income transaction when present. Each link is recorded in Audit History. Marking an entry as intentionally unlinked stores only the review decision and does not alter the financial record or balance. Manual staging regression remains required.
