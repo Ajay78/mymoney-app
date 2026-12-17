@@ -138,3 +138,13 @@ Each entry should include:
 - **Context and rationale:** The full integrated regression is the manual acceptance evidence for the current Cash Wallet implementation.
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
 - **Consequences / follow-up:** PR #98 remains open and unmerged. P2 and Phase 2 must remain In progress until the PR is explicitly approved, merged, and post-merge verification is completed. No production deployment or production-data test is implied by this staging result.
+
+
+### DEC-014 — Let users choose the balance effect of historical Cash links
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** When an individual historical Cash entry is linked to a Cash Wallet, provide two explicit treatments: **Link only** (do not affect the wallet balance) and **Link and include** (include the historical balance effect in the current wallet balance). Default to Link only. Preview the current and resulting balance and record the selected treatment in Audit History. Apply the same treatment to a lending repayment and its linked interest-income transaction.
+- **Context and rationale:** Historical records may predate a newly created wallet's opening date. Linking them for traceability should not automatically rewrite today's physical cash position; the user must explicitly choose whether to include them.
+- **Affected documents:** `index.html`, `docs/ENHANCEMENT_BACKLOG.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
+- **Approval reference:** User requested this choice and authorised creation of a PR on 17 December 2026.
+- **Consequences / follow-up:** Proposed in PR #99. Existing links and legacy records retain current behaviour; no bulk migration or production-data mutation. Default is balance-neutral. Validate transaction income/expense signs, repayment principal plus linked interest exactly once, dates before/after opening date, and mobile review usability before merge.
