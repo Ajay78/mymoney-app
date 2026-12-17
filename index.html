@@ -2960,6 +2960,7 @@ function exportLendingPDF(name=''){
   const summary=[['TOTAL LENT',cash(lent)],['PRINCIPAL RECOVERED',cash(received)],['OUTSTANDING PRINCIPAL',cash(outstanding)],['INTEREST EARNED',cash(interest)]];
   summary.forEach((item,i)=>{const x=38+i*193.5;rect(x,H-158,181,48,'0.96 0.97 0.99','0.88 0.91 0.94');text(x+11,H-128,item[0],6.5,'F2','0.47 0.53 0.61');text(x+11,H-146,item[1],10,'F2','0.13 0.22 0.34')});
   if(key){
+   y=H-190; // Keep the borrower statement below the summary cards.
    const events=buildBorrowerStatementEvents(loans);
    sectionHeading('CHRONOLOGICAL PRINCIPAL STATEMENT');
    const statementHeader=()=>{text(49,y,'DATE',6.2,'F2');text(116,y,'EVENT',6.2,'F2');text(218,y,'LOAN',6.2,'F2');text(270,y,'LENT',6.2,'F2');text(350,y,'RECOVERED',6.2,'F2');text(445,y,'INTEREST',6.2,'F2');text(510,y,'MODE',6.2,'F2');text(660,y,'RUNNING BALANCE',6.2,'F2');y-=16};
