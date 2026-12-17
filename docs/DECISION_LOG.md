@@ -82,3 +82,12 @@ Each entry should include:
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User confirmation in chat on 17 December 2026: “All checks completed on prod”.
 - **Consequences / follow-up:** P1C is Completed. EN-P1C-02 remains an optional P3 CSV presentation enhancement and does not block core completion. P1D Phase 1 exit review is now the immediate next roadmap task.
+
+### DEC-008 — Pass the Phase 1 exit gate
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** Record Phase 1 (P1A–P1D) as Completed and advance the active roadmap to Phase 2 Proper Cash Wallet after the combined exit review passed.
+- **Context and rationale:** P1A–P1C were already merged and individually validated. The P1D review passed automated JavaScript syntax checks, synthetic account/historical balance calculations, duplicate-detection edge cases and the 250-event audit retention check. The user then confirmed that every item in the combined iPhone staging regression checklist passed using the isolated preloaded sample dataset, including reconciliation, duplicate review, audit history/CSV, lending/pool, dashboard/net-worth, module loading, persistence and mobile usability. No unresolved critical/high defects were identified in the review; no open PRs remained at review time.
+- **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** User confirmation in chat on 17 December 2026: “All passed”.
+- **Consequences / follow-up:** P1D is Completed. Phase 2 Proper Cash Wallet is the next roadmap task. This decision records the Phase 1 exit gate; it does not approve merging any future implementation PR. Existing financial data and backup infrastructure were not modified by the review.
