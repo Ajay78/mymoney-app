@@ -2210,8 +2210,9 @@ function auditExportContext(entry){
  if(Number.isFinite(amount)&&((repayment)||(record.amount!==undefined||record.value!==undefined||record.currentValue!==undefined||record.principal!==undefined)))parts.push(money(amount));
  if(record.category)parts.push(String(record.category));
  if(repayment&&source.linkedInterestTransaction){const linked=source.linkedInterestTransaction;parts.push('Linked interest income '+money(linked.amount||0)+(linked.category?' ('+linked.category+')':''))}
- const accountId=record.accountId||record.toAccountId||'';
- const account=accountId?((db.accounts||[]).find(a=>a.id===accountId)?.name||'Account'):((record.paymentMode==='Lending Pool'||repayment?.paymentMode==='Lending Pool')?'Lending Pool':record.paymentMode==='Cash'?'Cash':'');
+ const accountName=id=>id?((db.accounts||[]).find(a=>a.id===id)?.name||'Account'):'';
+ const fromAccount=accountName(record.accountId),toAccount=accountName(record.toAccountId);
+ const account=fromAccount&&toAccount?fromAccount+' → '+toAccount:fromAccount||toAccount||((record.paymentMode==='Lending Pool'||repayment?.paymentMode==='Lending Pool')?'Lending Pool':record.paymentMode==='Cash'?'Cash':'');
  return {details:parts.join(' · '),date:record.date||record.dueDate||'',account};
 }
 function auditExportChanges(entry){
