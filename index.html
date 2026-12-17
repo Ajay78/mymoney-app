@@ -1467,7 +1467,8 @@ img,svg,canvas,video{max-width:100%}
 
  
 /* Standalone mode detection is initialized after the stylesheet, in the document head. */
-@media (display-mode:standalone),(-webkit-display-mode:standalone){
+/* iOS Home Screen detection is set by JS; use that class directly because iOS standalone may not match CSS display-mode queries. */
+
  html.standalone-mode,html.standalone-mode body{height:100%;min-height:100%;overscroll-behavior-y:none}
  html.standalone-mode body{padding-top:0;overflow-x:hidden;overflow-y:auto}
  html.standalone-mode .modal{
@@ -1500,7 +1501,6 @@ img,svg,canvas,video{max-width:100%}
  html.standalone-mode .modal #modalBody.modal-form-body>form>.reconcile-form-content{
   min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
  }
-}
 
 /* Keep modal title and close control crisp above the scrolling form on iOS Safari. */
 .modal .sheet{position:relative;isolation:isolate;background:#f8f9fc;filter:none;-webkit-filter:none}
