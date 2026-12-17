@@ -87,7 +87,7 @@ The sequence below is intentional. Complete and validate each phase before movin
 
 **Goal:** Track physical cash as a real balance, distinct from a payment-mode label.
 
-**Implementation status (17 December 2026):** Wallet-linked income, expenses and Personal Lending flows are implemented in the open PR #98. The same branch adds a dated opening balance for newly created Cash wallets, a separate reason-required physical-cash adjustment record with audit history, and individual review of historical unlinked Cash entries. Staging sample dataset version 2 includes deliberately unlinked legacy Cash income, expense and lending repayment examples so this review workflow can be tested. Broader regression and iPhone validation remain before Phase 2 can be marked complete.
+**Implementation status (17 December 2026):** Wallet-linked income, expenses and Personal Lending flows were merged via PR #98 (merge commit `8888ae8a01ff5f344a6b5146538c0ade3d4efa7e`). The implementation also adds dated opening balances, reason-required physical-cash adjustments with audit history, and individual review of historical unlinked Cash entries. User confirmed the combined Phase 2 staging regression and iPhone checks passed before merge. Follow-up enhancement EN-P2-01 is proposed in PR #99: during historical linking, explicitly choose whether the entry should affect the current Cash Wallet balance. Phase 2 remains In progress pending review, testing and post-merge verification.
 
 Required behaviour:
 - Maintain a Cash Wallet balance and transaction history.
