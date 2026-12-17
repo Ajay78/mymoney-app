@@ -259,7 +259,7 @@ High-risk scenarios to include in tests:
 
 ## 8. Immediate next steps
 
-1. **P1C — Audit trail and safe corrections (implementation delivered in PR #94; merge approved).** P1A and P1B are Completed. P1C remains In progress until full staging and iPhone Safari/Home Screen regression checks are completed and documented.
+1. **P1C — Audit trail and safe corrections (merged via PR #94; merge commit `1c389980b9dae9ef638f40c4a48daebdc3567911`).** The core implementation is in `main`; P1C remains In progress until full staging and iPhone Safari/Home Screen regression checks are completed and documented.
 2. Complete the remaining P1C manual validation on staging using sample data; fix any core defects found. Optional CSV presentation polish is tracked separately as EN-P1C-02 and does not block the core scope unless it reveals a correctness or data-safety issue.
 3. **P1D — Phase 1 exit review and regression testing** across P1A–P1C.
 4. Proceed to Phase 2 Cash Wallet only after the Phase 1 exit gate passes.
