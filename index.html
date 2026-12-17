@@ -2886,7 +2886,7 @@ function buildBorrowerStatementEvents(loans){
  const events=[];
  (Array.isArray(loans)?loans:[]).forEach((loan,loanIndex)=>{
   const loanNumber=loanIndex+1,principal=Math.max(0,Number(loan.principal)||0);
-  const validDate=value=>{const s=String(value||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s};
+  const validDate=value=>{const s=String(value||''),m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return false;const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));return d.getFullYear()===Number(m[1])&&d.getMonth()===Number(m[2])-1&&d.getDate()===Number(m[3])};
   const modeLabel=(mode,accountId)=>mode==='Lending Pool'?'Lending Pool':mode==='Cash'?'Cash':(db.accounts.find(a=>a.id===accountId)||{}).name||'Account unavailable';
   events.push({date:validDate(loan.date)?loan.date:'',event:'Principal lent',loanNumber,principalLent:principal,principalRecovered:0,interest:0,mode:modeLabel(loan.paymentMode,loan.accountId),historical:loan.balanceAffecting===false,sequence:events.length});
   (Array.isArray(loan.repayments)?loan.repayments:[]).forEach(repayment=>events.push({date:validDate(repayment.date)?repayment.date:'',event:'Repayment received',loanNumber,principalLent:0,principalRecovered:Math.max(0,Number(repayment.principal)||0),interest:Math.max(0,Number(repayment.interest)||0),mode:modeLabel(repayment.paymentMode,repayment.accountId),historical:repayment.balanceAffecting===false,sequence:events.length}));
@@ -2899,7 +2899,7 @@ function exportLendingCSV(name=''){
  const all=Array.isArray(db.lendingLoans)?db.lendingLoans:[],key=String(name||'').trim().toLowerCase(),loans=key?all.filter(l=>String(l.borrower||'').trim().toLowerCase()===key):all;
  if(!loans.length){alert(key?'No lending records found for this borrower.':'There are no lending records to export.');return}
  const borrower=String(loans[0].borrower||'Unknown borrower').trim(),events=buildBorrowerStatementEvents(loans);
- const csvCell=value=>{let s=String(value??'');if(/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+ const csvCell=value=>{let s=String(value??'');if(typeof value==='string'&&/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
  const rows=[['Borrower',borrower],['Statement generated',localToday()],['Total principal lent',loans.reduce((n,l)=>n+(Number(l.principal)||0),0)],['Principal recovered',loans.reduce((n,l)=>n+(l.repayments||[]).reduce((v,r)=>v+(Number(r.principal)||0),0),0)],['Current outstanding principal',loans.reduce((n,l)=>n+lendingOutstanding(l),0)],['Interest received',loans.reduce((n,l)=>n+(l.repayments||[]).reduce((v,r)=>v+(Number(r.interest)||0),0),0)],[],['Date','Event','Loan #','Principal lent','Principal recovered','Interest received','Running principal outstanding','Received via / paid from','Account balance treatment']];
  events.forEach(e=>rows.push([e.date||'Undated',e.event,e.loanNumber,e.principalLent,e.principalRecovered,e.interest,e.runningBalance===null?'Not calculated':e.runningBalance,e.mode,e.historical?'Historical · account balance unchanged':'Balance-affecting / standard']));
  const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
