@@ -61,4 +61,4 @@ Each entry should include:
 - **Context and rationale:** The audit history, readable change summaries, access to all retained events, lending repayment grouping and compact export are working at the agreed implementation level. Further CSV layout/presentation improvements can be delivered independently and should not delay the core audit trail.
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/ENHANCEMENT_BACKLOG.md`, `docs/PRODUCT_ROADMAP.md`.
 - **Approval reference:** User explicitly instructed on 17 December 2026 to merge PR #94 while updating the necessary project documentation.
-- **Consequences / follow-up:** Merge PR #94; verify its merge commit; complete the remaining staging/mobile validation before marking P1C Completed. Track CSV presentation polish as EN-P1C-02 (P3, Proposed).
+- **Consequences / follow-up:** PR #94 merged to `main` with commit `1c389980b9dae9ef638f40c4a48daebdc3567911`. Complete the remaining staging/mobile validation before marking P1C Completed. Track CSV presentation polish as EN-P1C-02 (P3, Proposed).
