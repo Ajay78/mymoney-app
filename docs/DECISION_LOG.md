@@ -62,3 +62,13 @@ Each entry should include:
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/ENHANCEMENT_BACKLOG.md`, `docs/PRODUCT_ROADMAP.md`.
 - **Approval reference:** User explicitly instructed on 17 December 2026 to merge PR #94 while updating the necessary project documentation.
 - **Consequences / follow-up:** PR #94 merged to `main` with commit `1c389980b9dae9ef638f40c4a48daebdc3567911`. Complete the remaining staging/mobile validation before marking P1C Completed. Track CSV presentation polish as EN-P1C-02 (P3, Proposed).
+
+
+### DEC-006 — Add reversible review controls to Data Health
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** Add per-finding **Mark expected** and **Dismiss** actions to existing Data Health checks. Both actions move the finding out of the active list into a visible Reviewed checks section, with a **Show again** action. Preserve the review status and a small finding snapshot without changing the underlying financial record.
+- **Context and rationale:** Some health-check findings can be legitimate for a user's setup or already reviewed. Repeatedly showing them creates noise, but silently suppressing them or changing transaction data is not acceptable. A visible, reversible review state preserves user control.
+- **Affected documents:** `docs/ENHANCEMENT_BACKLOG.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** User explicitly approved implementing this as an enhancement on 17 December 2026.
+- **Consequences / follow-up:** Track as EN-DH-01 (P2). Review decisions are stored additively in the app's existing local data model and included in normal app data persistence; they do not affect balances, reports or underlying financial records. Duplicate candidate pairs retain their existing separate Keep both workflow.

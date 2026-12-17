@@ -700,6 +700,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .data-health-footnote{font-size:10px;line-height:1.55;color:var(--muted);margin:15px 2px}
 
 .data-health-copy{flex:1;min-width:0}.data-health-view{align-self:center;flex:0 0 auto;white-space:nowrap}
+.data-health-review-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;flex:0 1 auto}
+.data-health-reviewed{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.data-health-reviewed>summary{font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between}
+.data-health-reviewed-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.data-health-reviewed-item>div{min-width:0;flex:1}
+.data-health-reviewed-item b,.data-health-reviewed-item small{display:block}
+.data-health-reviewed-item b{font-size:12px}
+.data-health-reviewed-item small{font-size:11px;color:var(--muted);line-height:1.4;margin-top:3px;overflow-wrap:anywhere}
+.data-health-reviewed-meta{font-size:10px!important}
+@media(max-width:520px){.data-health-item{flex-wrap:wrap}.data-health-review-actions{width:100%;justify-content:flex-start;padding-left:35px}.data-health-reviewed-item{align-items:flex-start;flex-wrap:wrap}.data-health-reviewed-item button{margin-left:0}}
+
 .top-actions{display:flex;align-items:center;gap:8px}.refreshbtn{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--line);border-radius:13px;background:var(--card);color:var(--text);font-size:22px;line-height:1;box-shadow:var(--shadow);cursor:pointer}.refreshbtn:active{transform:scale(.96)}.refreshbtn:disabled{opacity:.55;cursor:wait}
 
 /* Compact dashboard sections with user-controlled collapse */
@@ -2172,7 +2183,7 @@ let db=load();
 let dynamicMorePage='';
 const morePageLabels={reports:'Reports',budgets:'Budgets',goals:'Savings goals',calendar:'Calendar',wealth:'Wealth',investments:'Investments',lending:'Personal Lending',recurring:'Payments & Recurring',datahealth:'Data Health',settings:'Settings'};
 function openMorePage(id){dynamicMorePage=id;const tab=document.getElementById('dynamicTab');if(tab){tab.hidden=false;tab.querySelector('b').textContent=morePageLabels[id]||'Section';tab.querySelector('span').textContent=({reports:'▥',budgets:'◷',goals:'◎',calendar:'▦',wealth:'◈',investments:'₹',lending:'↔',recurring:'↻',datahealth:'✓',settings:'⚙'})[id]||'•';}showPage(id)}
-function blank(){return {accounts:[],transactions:[],assets:[],liabilities:[],budgets:[],goals:[],investments:[],recurringTemplates:[],recurringOccurrences:[],paymentCommitments:[],lendingLoans:[],accountReconciliations:[],duplicateReviews:[],auditLog:[],recurring:[]}}
+function blank(){return {accounts:[],transactions:[],assets:[],liabilities:[],budgets:[],goals:[],investments:[],recurringTemplates:[],recurringOccurrences:[],paymentCommitments:[],lendingLoans:[],accountReconciliations:[],duplicateReviews:[],dataHealthReviews:[],auditLog:[],recurring:[]}}
 function load(){try{const data=JSON.parse(localStorage.getItem(KEY)||'{}')||{},templates=Array.isArray(data.recurringTemplates)?data.recurringTemplates:[],legacy=Array.isArray(data.recurring)?data.recurring:[],ids=new Set(templates.map(t=>t.id));legacy.forEach(item=>{if(!item||(item.id&&ids.has(item.id)))return;const migratedId=item.id||('legacy-recurring-'+templates.length);ids.add(migratedId);templates.push({id:migratedId,name:item.title||item.name||'Recurring reminder',title:item.title||item.name||'Recurring reminder',amount:Number(item.amount)||0,kind:item.kind||'Expense',category:item.category||'Other',accountId:item.accountId||'',frequency:item.frequency||'monthly',nextDue:item.nextDate||item.nextDue||'',notes:item.notes||'',lastAdded:item.lastAdded||'',active:item.active!==false});});data.recurringTemplates=templates;data.recurring=[];return {...blank(),...data}}catch(e){return blank()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));try{scheduleDriveBackup()}catch(error){console.error('My Money: local records were saved, but Drive backup could not be queued.',error)}try{render()}catch(error){console.error('My Money: records were saved, but the screen refresh failed.',error)}}
 function auditClone(value){if(value===undefined||value===null)return null;try{return JSON.parse(JSON.stringify(value))}catch(error){return null}}
@@ -3158,6 +3169,18 @@ function resolveDuplicatePair(aId,bId){
  if(!db.duplicateReviews.some(x=>x&&x.pairKey===key&&x.status==='intentional'))db.duplicateReviews.push({id:uid(),pairKey:key,status:'intentional',reviewedAt:new Date().toISOString()});
  save();
 }
+let dataHealthCurrentFindings=[];
+function dataHealthFindingKey(f){const t=f.target||{};return JSON.stringify([f.group||'',f.title||'',t.type||'',t.id||'',t.loanId||'',t.repaymentId||''])}
+function setDataHealthReview(key,status){
+ db.dataHealthReviews=Array.isArray(db.dataHealthReviews)?db.dataHealthReviews:[];
+ db.dataHealthReviews=db.dataHealthReviews.filter(r=>r&&r.key!==key);
+ if(status==='expected'||status==='dismissed'){
+  const finding=dataHealthCurrentFindings.find(f=>f.key===key);
+  if(!finding)return;
+  db.dataHealthReviews.push({key,status,group:finding.group,title:finding.title,detail:finding.detail,target:finding.target||null,reviewedAt:new Date().toISOString()});
+ }
+ save();
+}
 function renderDataHealth(){
  const host=document.getElementById('dataHealthContent');if(!host)return;
  const findings=[],today=localToday(),accountIds=new Set((db.accounts||[]).map(a=>a.id)),txs=Array.isArray(db.transactions)?db.transactions:[],loans=Array.isArray(db.lendingLoans)?db.lendingLoans:[];
@@ -3212,13 +3235,18 @@ function renderDataHealth(){
   if(t.active===false)add('Payments & Recurring','reminder','Paused recurring reminder',name+' · This reminder is currently paused.',{type:'recurring',id:t.id});
   else if(validDate(t.nextDue)&&t.nextDue<today)add('Payments & Recurring','reminder','Recurring reminder is past due',name+' · Next due '+dateText(t.nextDue)+'. No transaction is created automatically.',{type:'recurring',id:t.id});
  });
- const checks=findings.filter(x=>x.severity==='check').length,reviews=findings.filter(x=>x.severity==='review').length+duplicateCandidates.length,reminders=findings.filter(x=>x.severity==='reminder').length;
+ const reviewStore=Array.isArray(db.dataHealthReviews)?db.dataHealthReviews:[];
+ dataHealthCurrentFindings=findings.map(f=>({...f,key:dataHealthFindingKey(f)}));
+ const activeFindings=dataHealthCurrentFindings.filter(f=>!reviewStore.some(r=>r&&r.key===f.key));
+ const reviewedFindings=reviewStore.slice().sort((a,b)=>String(b.reviewedAt||'').localeCompare(String(a.reviewedAt||'')));
+ const checks=activeFindings.filter(x=>x.severity==='check').length,reviews=activeFindings.filter(x=>x.severity==='review').length+duplicateCandidates.length,reminders=activeFindings.filter(x=>x.severity==='reminder').length;
  const summary='<div class="data-health-stats"><div><small>DATA CHECKS</small><b>'+checks+'</b></div><div><small>REVIEW SUGGESTIONS</small><b>'+reviews+'</b></div><div><small>REMINDERS</small><b>'+reminders+'</b></div></div>';
  const groups=['Transactions','Personal Lending','Payments & Recurring'],cards=groups.map(group=>{
-  const rows=findings.filter(x=>x.group===group);
-  return '<section class="data-health-group"><h3>'+group+'</h3>'+(rows.length?rows.map(x=>'<div class="data-health-item '+x.severity+'"><span class="data-health-mark">'+(x.severity==='check'?'!':x.severity==='review'?'?':'◷')+'</span><div class="data-health-copy"><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div>'+(x.target?'<button type="button" class="tiny data-health-view" onclick="navigateDataHealthRecord('+esc(JSON.stringify(x.target.type))+','+esc(JSON.stringify(x.target.id||''))+','+esc(JSON.stringify(x.target.loanId||''))+','+esc(JSON.stringify(x.target.repaymentId||''))+')">View record</button>':'')+'</div>').join(''):'<p class="data-health-clear">No flags from these checks.</p>')+'</section>';
+  const rows=activeFindings.filter(x=>x.group===group);
+  return '<section class="data-health-group"><h3>'+group+'</h3>'+(rows.length?rows.map(x=>'<div class="data-health-item '+x.severity+'"><span class="data-health-mark">'+(x.severity==='check'?'!':x.severity==='review'?'?':'◷')+'</span><div class="data-health-copy"><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div>'+'<div class="data-health-review-actions">'+(x.target?'<button type="button" class="tiny data-health-view" onclick="navigateDataHealthRecord('+esc(JSON.stringify(x.target.type))+','+esc(JSON.stringify(x.target.id||''))+','+esc(JSON.stringify(x.target.loanId||''))+','+esc(JSON.stringify(x.target.repaymentId||''))+')">View record</button>':'')+'<button type="button" class="tiny" onclick="setDataHealthReview('+esc(JSON.stringify(x.key))+',\'expected\')">Mark expected</button><button type="button" class="tiny" onclick="setDataHealthReview('+esc(JSON.stringify(x.key))+',\'dismissed\')">Dismiss</button></div></div>').join(''):'<p class="data-health-clear">No flags from these checks.</p>')+'</section>';
  }).join('');
- host.innerHTML=summary+renderDuplicateCandidates(duplicateCandidates)+(findings.length?cards:'')+(!findings.length&&!duplicateCandidates.length?'<div class="data-health-clear data-health-all-clear"><b>No issues flagged by these checks.</b><span>Your records passed the available consistency checks.</span></div>':'')+'<p class="data-health-footnote">Checks are based on records stored in this browser. Duplicate matches are suggestions only: compare both entries, edit either record, delete an entry only after confirmation, or choose Keep both when the transactions are intentional. Balances are calculated from opening balances, transactions and lending activity; this screen cannot reconcile against bank statements because separate statement balances are not stored. No records were changed.</p>'+renderAuditHistory();
+ const reviewedPanel=reviewedFindings.length?'<details class="data-health-reviewed"><summary>Reviewed checks <span class="pill">'+reviewedFindings.length+'</span></summary>'+reviewedFindings.map(r=>'<div class="data-health-reviewed-item"><div><b>'+esc(r.title||'Health check')+'</b><small>'+esc(r.detail||'')+'</small><small class="data-health-reviewed-meta">'+(r.status==='expected'?'Marked expected':'Dismissed')+' · '+esc(r.reviewedAt?new Date(r.reviewedAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'Date not recorded')+'</small></div><button type="button" class="tiny" onclick="setDataHealthReview('+esc(JSON.stringify(r.key))+',\'\')">Show again</button></div>').join('')+'</details>':'';
+ host.innerHTML=summary+renderDuplicateCandidates(duplicateCandidates)+(activeFindings.length?cards:'')+(!activeFindings.length&&!duplicateCandidates.length?'<div class="data-health-clear data-health-all-clear"><b>No active issues flagged.</b><span>Your records passed the available checks or the findings have been reviewed.</span></div>':'')+reviewedPanel+'<p class="data-health-footnote">Checks are based on records stored in this browser. Mark expected or dismiss to hide a reviewed finding from active checks; it remains listed under Reviewed checks and can be shown again. These actions do not change financial records or balances. Duplicate matches remain reviewable separately: compare both entries, edit either record, delete only after confirmation, or choose Keep both when intentional. No financial records were changed.</p>'+renderAuditHistory();
 }
 
 
