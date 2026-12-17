@@ -276,3 +276,33 @@ Do not jump to loan management, Lending Pool expansion or more dashboard feature
 
 ---
 This roadmap is intentionally a living document. Update it only when implementation status changes or the user explicitly approves a change in product direction.
+
+
+## 10. Feature completion and enhancement governance
+
+Companion documents:
+- [Feature Register](FEATURE_REGISTER.md): stable feature IDs, core scope, acceptance criteria, status, PR/merge references, validation and limitations.
+- [Enhancement Backlog](ENHANCEMENT_BACKLOG.md): optional improvements kept separate from agreed core scope.
+
+### Status definitions
+
+- **Not started:** agreed work has not begun.
+- **In progress:** implementation or validation is underway.
+- **Completed:** agreed core scope is merged to `main`; acceptance criteria, scenario tests and regression checks pass; limitations and references are recorded.
+- **Blocked:** a dependency, decision or defect prevents safe progress.
+
+**Completed means the agreed scope works reliably.** Later improvements remain valid backlog items and do not reopen the feature automatically.
+
+### Scope and completion rules
+
+1. Give each roadmap feature a stable ID and document its core requirements and testable acceptance criteria before implementation.
+2. Keep each PR limited to its approved scope. Record optional ideas in the Enhancement Backlog.
+3. Treat defects, missing agreed requirements, financial inaccuracies and data-safety issues as blockers, not optional enhancements.
+4. Do not mark work Completed until merged to `main` and acceptance/regression evidence is recorded.
+5. Do not mark old functionality Completed based only on its presence; verify scope and evidence.
+6. A phase exit requires all core features Completed, calculation and regression tests passing, no unresolved critical/high defects, and current documentation. Backlog-only items do not block phase completion.
+7. Update the Feature Register after relevant merges; update the Roadmap for status/priority/direction changes; maintain the Backlog as ideas are added or resolved.
+
+### Current tracking baseline
+
+Phase 1 is active and Account Reconciliation (`P1A`) is next. Phase 1 features remain Not started until their acceptance criteria are delivered and verified. Do not infer completion from prior feature history without checking current code and test evidence.

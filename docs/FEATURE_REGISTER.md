@@ -1,0 +1,35 @@
+# My Money — Feature Register
+
+**Purpose:** Track agreed feature scope and evidence-based delivery status. The Product Roadmap defines direction and sequence; this register tracks core delivery; the Enhancement Backlog holds optional future improvements.
+
+## Status definitions
+
+- **Not started** — agreed work has not begun.
+- **In progress** — implementation or validation is underway.
+- **Completed** — agreed core scope is merged to `main`; acceptance criteria, scenario tests and regression checks pass; limitations and references are recorded.
+- **Blocked** — a dependency, decision or defect prevents safe progress.
+
+Backlog enhancements do not reopen or block a Completed feature unless they expose a defect, missing core requirement, financial-accuracy issue or data-safety risk.
+
+## Active roadmap register
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| P1A | Account reconciliation | Select account and statement date; enter actual statement/physical balance; calculate app balance on that date; show difference and transparent breakdown; preserve history; never silently alter transactions. Test historical dates, transfers, lending/pool movements, empty and legacy records, and difference signs. | Not started | Next feature; no implementation PR yet. |
+| P1B | Duplicate transaction detection | Identify likely duplicates using multiple signals; show both records; allow keep/edit/explicit removal; dismiss false positives; never auto-delete. Test near-matches and legitimate repeated payments. | Not started | Pending P1A. |
+| P1C | Audit trail and safe corrections | Trace important edits/deletes and balance-affecting changes; record before/after values, timestamp and reason where practical; audit data must not affect balances. Test linked repayments and related records. | Not started | Pending P1B. |
+| P1D | Phase 1 exit review | Validate P1A–P1C together; pass financial calculation and regression scenarios; resolve critical/high defects; update documentation. | Not started | After P1A–P1C. |
+| P2 | Proper Cash Wallet | Real cash balance/ledger; bank-cash transfers; income/expense/lending flows; dated opening balance; physical reconciliation; safe review of historical Cash labels; no double counting with Lending Pool. | Not started | Starts only after Phase 1 exit gate. |
+
+## Existing baseline references
+
+Do not backfill Completed status solely because a feature appears in the app or a historical PR exists. Verify current implementation, agreed scope, merged PR and acceptance/regression evidence first.
+
+| Reference | Area | Evidence/status note |
+|---|---|---|
+| BASE-REC-01 | Recurring duration and Calendar occurrence lifecycle | PR #80 was reported merged on 17 December 2026. Treat as existing baseline; verify current `main` and acceptance behaviour before extending. Does not imply Phase 1 completion. |
+| DOC-GOV-01 | Roadmap governance documentation | Proposed by this PR. Treat as adopted only after this PR is merged. |
+
+## Update protocol
+
+For each status update record date, exact scope/criteria passed, PR and merge commit (only after verified merge), tests performed/not performed, known limitations/backlog IDs, and next roadmap task. Keep this register concise; do not turn every backlog idea into a mandatory acceptance criterion.
