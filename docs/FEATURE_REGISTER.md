@@ -28,7 +28,13 @@ Do not backfill Completed status solely because a feature appears in the app or 
 | Reference | Area | Evidence/status note |
 |---|---|---|
 | BASE-REC-01 | Recurring duration and Calendar occurrence lifecycle | PR #80 was reported merged on 17 December 2026. Treat as existing baseline; verify current `main` and acceptance behaviour before extending. Does not imply Phase 1 completion. |
-| DOC-GOV-01 | Roadmap governance documentation | Proposed by this PR. Treat as adopted only after this PR is merged. |
+| DOC-GOV-01 | Roadmap governance documentation | Proposed by this PR. Adopted through the project governance documentation PR; see the Decision Log for the governance baseline. |
+
+## PR and change traceability
+
+Every implementation PR must identify its Feature ID and, where relevant, Enhancement ID and Decision Log entry. It must record scope, changed files/systems, acceptance scenarios, syntax/calculation tests, mobile testing status, data-safety impact, limitations and documentation updates. Use `.github/PULL_REQUEST_TEMPLATE.md`.
+
+Feature status is authoritative here. Roadmap wording about current status and immediate next steps must agree with this register. Open PRs do not change a feature's status to Completed. Older open PRs must be reviewed for relevance and conflicts before reuse; they are not automatically active roadmap work.
 
 ## Update protocol
 
