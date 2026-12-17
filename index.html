@@ -1393,7 +1393,7 @@ img,svg,canvas,video{max-width:100%}
 .sheet.reconcile-modal-sheet{display:flex;flex-direction:column;overflow:hidden;max-height:min(88dvh,760px)}
 
 /* Add-account modal: scroll fields independently and keep Save account reachable. */
-.sheet.account-modal-sheet{display:flex;flex-direction:column;overflow:hidden;max-height:min(88dvh,760px);width:min(100%,650px);min-width:0}
+.sheet.account-modal-sheet{display:flex;position:relative;z-index:20;flex-direction:column;overflow:hidden;max-height:min(calc(100dvh - 112px - env(safe-area-inset-bottom)),680px);width:min(100%,650px);min-width:0;margin-bottom:calc(76px + env(safe-area-inset-bottom));border-radius:23px}
 .account-modal-sheet #modalBody{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
 .account-modal-sheet #accountForm{display:flex;flex:1 1 auto;flex-direction:column;min-height:0}
 .account-modal-sheet .account-form-content{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 1px 14px}
