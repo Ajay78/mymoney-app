@@ -1699,6 +1699,9 @@ html.standalone-mode .modal #modalBody.modal-form-body>form>.reconcile-form-acti
 .audit-panel-stats>div{padding:9px 10px;border:1px solid rgba(255,255,255,.15);border-radius:11px;background:rgba(255,255,255,.08)}
 .audit-panel-stats strong{display:block;font-size:18px;line-height:1.2;color:#fff}
 .audit-panel-stats span{display:block;margin-top:4px;font-size:8px;letter-spacing:.7px;font-weight:800;color:#c7d2e5}
+.audit-export-button{display:block;width:100%;margin-top:12px;padding:11px 13px;border:1px solid rgba(255,255,255,.28);border-radius:10px;background:#fff;color:#1b2d4c;font-size:12px;font-weight:800;text-align:center}
+.audit-export-note{margin:7px 1px 0!important;color:#c7d2e5!important;font-size:10px!important;line-height:1.4}
+
 .audit-history-item{margin:0 12px;border:1px solid var(--line);border-radius:13px;padding:0;background:var(--card);overflow:hidden}
 .audit-history-item+.audit-history-item{margin-top:9px}
 .audit-history-section>.audit-history-item:first-of-type{margin-top:12px}
@@ -2192,7 +2195,59 @@ function auditLendingRepaymentMarkup(entry){
  if(linked){html+='<div class="audit-linked-transaction"><span class="audit-linked-icon">↗</span><div><b>Linked interest income</b><strong>'+esc(money(linked.amount||0))+'</strong><small>'+esc(linked.category||'Interest Received')+' · '+esc(linked.date||repayment.date||'')+'</small><p>This is the linked income record for the interest above, not a second repayment.</p></div></div>'}
  return html;
 }
-function renderAuditHistory(){const all=Array.isArray(db.auditLog)?db.auditLog:[],total=all.length,visible=Math.min(total,auditHistoryVisibleCount),entries=all.slice(-visible).reverse();const rows=entries.map(entry=>{const when=new Date(entry.timestamp);const stamp=Number.isNaN(when.getTime())?String(entry.timestamp||'Unknown date'):when.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});const meta=auditActionMeta(entry.action),isLendingRepayment=entry.entityType==='lending_repayment',repayment=entry.after?.repayment||entry.before?.repayment||{},principal=Number(repayment.principal)||0,interest=Number(repayment.interest)||0,label=isLendingRepayment?(interest>0&&principal===0?'Interest received · '+money(interest):principal>0&&interest===0?'Principal received · '+money(principal):'Repayment received · '+money(principal+interest)):String(entry.label||entry.entityType||'Record'),before=entry.before===null?'—':JSON.stringify(entry.before,null,2),after=entry.after===null?'—':JSON.stringify(entry.after,null,2),changes=auditChangedFields(entry),changeSummary=isLendingRepayment?auditLendingRepaymentMarkup(entry):(changes.length?'<div class="audit-change-list">'+changes.map(change=>'<div class="audit-change-row"><b>'+esc(change.label)+'</b><div><span>'+esc(change.before)+'</span><i>→</i><strong>'+esc(change.after)+'</strong></div></div>').join('')+'</div>':(meta.tone==='create'?'<div class="audit-event-note">New record added to your financial records.</div>':meta.tone==='delete'?'<div class="audit-event-note">This record was deleted. Its saved details remain available below.</div>':'<div class="audit-event-note">This event was recorded. Open the full details to inspect its saved data.</div>'));const entity=isLendingRepayment?'Personal lending · '+String(entry.label||'').replace(/\s+repayment$/i,''):auditEntityLabel(entry.entityType);return '<details class="audit-history-item audit-tone-'+meta.tone+'"><summary><span class="audit-event-icon">'+meta.icon+'</span><span class="audit-event-main"><b>'+esc(label)+'</b><small>'+esc(entity)+' <i>·</i> '+esc(stamp)+'</small></span><span class="audit-action-pill">'+meta.label+'</span><span class="audit-history-chevron">⌄</span></summary><div class="audit-history-detail"><div class="audit-change-summary"><b class="audit-subheading">'+(isLendingRepayment?'REPAYMENT OVERVIEW':'CHANGE SUMMARY')+'</b>'+changeSummary+'</div><details class="audit-raw-details"><summary>View technical Before / After records</summary><div class="audit-raw-grid"><div><b>BEFORE</b><pre>'+esc(before)+'</pre></div><div><b>AFTER</b><pre>'+esc(after)+'</pre></div></div></details>'+(entry.reason?'<p class="audit-reason"><b>Reason:</b> '+esc(entry.reason)+'</p>':'')+'</div></details>'}).join('');const more=visible<total?'<button type="button" class="secondary audit-load-more" onclick="loadMoreAuditHistory()">Load older entries <span>+'+(total-visible)+'</span></button>':'';return '<section class="audit-history-section"><div class="audit-panel-head"><div class="audit-panel-title"><span class="audit-panel-icon">↺</span><div><h2>Audit history</h2><p>A timeline of important changes to your financial records</p></div></div><div class="audit-panel-stats"><div><strong>'+total+'</strong><span>EVENTS SAVED</span></div><div><strong>'+visible+'</strong><span>SHOWN</span></div><div><strong>250</strong><span>MAX RETAINED</span></div></div></div>'+(rows||'<div class="data-health-clear audit-empty"><b>No audit events yet</b><span>When you add, edit or delete an important record, its history will appear here.</span></div>')+more+'<p class="data-health-footnote audit-footnote">History is read-only and never changes your balances. Up to 250 recent events are kept on this device; older events roll off as new ones are recorded.</p></section>'}
+function auditExportCell(value){
+ let text=String(value??'');
+ if(/^[=+\-@\t\r]/.test(text))text="'"+text;
+ return '"'+text.replace(/"/g,'""')+'"';
+}
+function auditExportContext(entry){
+ const source=entry.after||entry.before||{},type=String(entry.entityType||'').toLowerCase();
+ const repayment=type==='lending_repayment'?(source.repayment||{}):null;
+ const record=repayment||source;
+ const label=String(entry.label||record.title||record.borrower||record.name||record.bank||auditEntityLabel(type));
+ const amount=repayment?(Number(repayment.principal)||0)+(Number(repayment.interest)||0):Number(record.amount??record.value??record.currentValue??record.principal);
+ const parts=[label];
+ if(Number.isFinite(amount)&&((repayment)||(record.amount!==undefined||record.value!==undefined||record.currentValue!==undefined||record.principal!==undefined)))parts.push(money(amount));
+ if(record.category)parts.push(String(record.category));
+ if(repayment&&source.linkedInterestTransaction){const linked=source.linkedInterestTransaction;parts.push('Linked interest income '+money(linked.amount||0)+(linked.category?' ('+linked.category+')':''))}
+ const accountId=record.accountId||record.toAccountId||'';
+ const account=accountId?((db.accounts||[]).find(a=>a.id===accountId)?.name||'Account'):((record.paymentMode==='Lending Pool'||repayment?.paymentMode==='Lending Pool')?'Lending Pool':record.paymentMode==='Cash'?'Cash':'');
+ return {details:parts.join(' · '),date:record.date||record.dueDate||'',account};
+}
+function auditExportChanges(entry){
+ if(entry.entityType==='lending_repayment'){
+  const before=entry.before?.repayment||null,after=entry.after?.repayment||null;
+  if(before&&after){return ['principal','interest','date','paymentMode','accountId','balanceAffecting'].filter(key=>JSON.stringify(before[key]??null)!==JSON.stringify(after[key]??null)).map(key=>({label:auditFieldLabel(key),before:auditFieldValue(key,before[key]),after:auditFieldValue(key,after[key])}))}
+  const r=after||before||{};
+  return [{label:entry.action&&String(entry.action).toLowerCase().includes('delete')?'Repayment deleted':'Repayment created',before:'',after:[money((Number(r.principal)||0)+(Number(r.interest)||0)),r.date||'',r.paymentMode||''].filter(Boolean).join(' · ')}];
+ }
+ const meta=auditActionMeta(entry.action),before=entry.before,after=entry.after;
+ if(!before||!after){
+  const summary=auditExportContext(entry).details;
+  return [{label:meta.tone==='delete'?'Record deleted':meta.tone==='create'?'Record created':'Record details',before:'',after:summary}];
+ }
+ const safeKeys=new Set(['date','amount','title','kind','category','accountId','toAccountId','paymentMode','notes','name','borrower','principal','interest','dueDate','status','active','frequency','nextDue','opening','balanceAffecting','currentValue','totalInvested','rate','emi','remainingMonths','value','target','saved']);
+ return auditChangedFields(entry).filter(change=>safeKeys.has(change.key)&&typeof before[change.key]!=='object'&&typeof after[change.key]!=='object').map(change=>({label:change.label,before:change.before,after:change.after}));
+}
+function exportAuditChangesCSV(){
+ const all=Array.isArray(db.auditLog)?db.auditLog:[];
+ if(!all.length){alert('There are no audit changes to export yet.');return}
+ const headers=['Date & time','Action','Record type','Record details','Record date','Account / destination','What changed','Previous value','New value'];
+ const rows=[];
+ all.slice().reverse().forEach(entry=>{
+  const when=new Date(entry.timestamp),stamp=Number.isNaN(when.getTime())?String(entry.timestamp||''):when.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+  const meta=auditActionMeta(entry.action),context=auditExportContext(entry),changes=auditExportChanges(entry);
+  (changes.length?changes:[{label:meta.tone==='create'?'Record created':meta.tone==='delete'?'Record deleted':'Event recorded',before:'',after:context.details}]).forEach(change=>{
+   rows.push([stamp,meta.label,auditEntityLabel(entry.entityType),context.details,context.date,context.account,change.label,change.before,change.after]);
+  });
+ });
+ const csv='\uFEFF'+[headers,...rows].map(row=>row.map(auditExportCell).join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='my-money-audit-changes-'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function renderAuditHistory(){const all=Array.isArray(db.auditLog)?db.auditLog:[],total=all.length,visible=Math.min(total,auditHistoryVisibleCount),entries=all.slice(-visible).reverse();const rows=entries.map(entry=>{const when=new Date(entry.timestamp);const stamp=Number.isNaN(when.getTime())?String(entry.timestamp||'Unknown date'):when.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});const meta=auditActionMeta(entry.action),isLendingRepayment=entry.entityType==='lending_repayment',repayment=entry.after?.repayment||entry.before?.repayment||{},principal=Number(repayment.principal)||0,interest=Number(repayment.interest)||0,label=isLendingRepayment?(interest>0&&principal===0?'Interest received · '+money(interest):principal>0&&interest===0?'Principal received · '+money(principal):'Repayment received · '+money(principal+interest)):String(entry.label||entry.entityType||'Record'),before=entry.before===null?'—':JSON.stringify(entry.before,null,2),after=entry.after===null?'—':JSON.stringify(entry.after,null,2),changes=auditChangedFields(entry),changeSummary=isLendingRepayment?auditLendingRepaymentMarkup(entry):(changes.length?'<div class="audit-change-list">'+changes.map(change=>'<div class="audit-change-row"><b>'+esc(change.label)+'</b><div><span>'+esc(change.before)+'</span><i>→</i><strong>'+esc(change.after)+'</strong></div></div>').join('')+'</div>':(meta.tone==='create'?'<div class="audit-event-note">New record added to your financial records.</div>':meta.tone==='delete'?'<div class="audit-event-note">This record was deleted. Its saved details remain available below.</div>':'<div class="audit-event-note">This event was recorded. Open the full details to inspect its saved data.</div>'));const entity=isLendingRepayment?'Personal lending · '+String(entry.label||'').replace(/\s+repayment$/i,''):auditEntityLabel(entry.entityType);return '<details class="audit-history-item audit-tone-'+meta.tone+'"><summary><span class="audit-event-icon">'+meta.icon+'</span><span class="audit-event-main"><b>'+esc(label)+'</b><small>'+esc(entity)+' <i>·</i> '+esc(stamp)+'</small></span><span class="audit-action-pill">'+meta.label+'</span><span class="audit-history-chevron">⌄</span></summary><div class="audit-history-detail"><div class="audit-change-summary"><b class="audit-subheading">'+(isLendingRepayment?'REPAYMENT OVERVIEW':'CHANGE SUMMARY')+'</b>'+changeSummary+'</div><details class="audit-raw-details"><summary>View technical Before / After records</summary><div class="audit-raw-grid"><div><b>BEFORE</b><pre>'+esc(before)+'</pre></div><div><b>AFTER</b><pre>'+esc(after)+'</pre></div></div></details>'+(entry.reason?'<p class="audit-reason"><b>Reason:</b> '+esc(entry.reason)+'</p>':'')+'</div></details>'}).join('');const more=visible<total?'<button type="button" class="secondary audit-load-more" onclick="loadMoreAuditHistory()">Load older entries <span>+'+(total-visible)+'</span></button>':'';return '<section class="audit-history-section"><div class="audit-panel-head"><div class="audit-panel-title"><span class="audit-panel-icon">↺</span><div><h2>Audit history</h2><p>A timeline of important changes to your financial records</p></div></div><div class="audit-panel-stats"><div><strong>'+total+'</strong><span>EVENTS SAVED</span></div><div><strong>'+visible+'</strong><span>SHOWN</span></div><div><strong>250</strong><span>MAX RETAINED</span></div></div><button type="button" class="audit-export-button" onclick="exportAuditChangesCSV()">↓ Export changes (CSV)</button><p class="audit-export-note">Exports all retained events with record details and changed fields only.</p></div>'+(rows||'<div class="data-health-clear audit-empty"><b>No audit events yet</b><span>When you add, edit or delete an important record, its history will appear here.</span></div>')+more+'<p class="data-health-footnote audit-footnote">History is read-only and never changes your balances. Up to 250 recent events are kept on this device; older events roll off as new ones are recorded.</p></section>'}
 
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(n)||0);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
