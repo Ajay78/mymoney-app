@@ -1655,6 +1655,23 @@ html.standalone-mode .modal #modalBody.modal-form-body>form>.reconcile-form-acti
  margin:0 !important; padding:12px 16px !important;
 }
 
+
+/* Keep the submit action at the actual bottom edge of the standalone bottom sheet. */
+html.standalone-mode .modal .sheet{
+ padding-bottom:0 !important;
+}
+html.standalone-mode .modal #modalBody.modal-form-body>form>.modal-form-actions,
+html.standalone-mode .modal #modalBody.modal-form-body>form>.account-form-actions,
+html.standalone-mode .modal #modalBody.modal-form-body>form>.reconcile-form-actions{
+ padding-bottom:calc(6px + env(safe-area-inset-bottom)) !important;
+ margin-bottom:0 !important;
+}
+html.standalone-mode .modal #modalBody.modal-form-body>form>.modal-form-actions .primary,
+html.standalone-mode .modal #modalBody.modal-form-body>form>.account-form-actions .primary,
+html.standalone-mode .modal #modalBody.modal-form-body>form>.reconcile-form-actions .primary{
+ margin-bottom:0 !important;
+}
+
 </style>
 <script>
 /* Detect iOS Home Screen / standalone mode without changing Safari website mode. */
