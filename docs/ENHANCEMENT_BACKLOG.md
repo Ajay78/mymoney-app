@@ -32,3 +32,16 @@ Priorities are provisional; confirm dependencies and current implementation befo
 - Do not silently move an item into core scope. If needed for correctness or acceptance, revise scope explicitly before implementation.
 - Revisit priorities at phase reviews or when the user asks; low-priority ideas do not interrupt roadmap order.
 - Keep old decisions traceable by marking items Deferred or Rejected with a brief reason rather than silently removing them.
+
+
+## Intake and lifecycle control
+
+When a new improvement is suggested or discovered:
+1. First classify it as a defect/data-safety blocker, missing agreed core requirement, optional enhancement, or approved roadmap change. Do not hide defects in this backlog.
+2. For an optional enhancement, assign a unique stable ID and record the related feature, expected user value, priority, status and dependencies/risks. Add the relevant PR/decision reference as it progresses.
+3. If several ideas are bundled, split them into independently reviewable items when they can be delivered separately.
+4. Before starting an item, check current `main`, open PRs and dependencies; change status to Prioritised/In progress only when work is actually selected.
+5. After merge, mark Implemented and record PR/merge evidence. If deferred or rejected, retain the item and state why; do not silently erase it.
+6. Review the backlog at each phase exit and when the user asks for roadmap planning. Reassess priority and stale dependencies, but do not automatically promote items or expand active scope.
+
+The [Decision Log](DECISION_LOG.md) records material decisions to accept, defer, reject or reprioritise proposals. The Feature Register records whether agreed core scope is complete; this backlog records optional work that remains.
