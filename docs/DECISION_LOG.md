@@ -101,3 +101,13 @@ Each entry should include:
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** Phase 2 Proper Cash Wallet implementation was authorised in chat on 17 December 2026.
 - **Consequences / follow-up:** Initial implementation connects cash income, expenses, cash-funded lending and cash repayments (including linked interest income) to a Cash account. Synthetic tests confirm wallet and bank balances, transfer neutrality, principal-versus-interest treatment and date-aware balance calculation. Remaining core work: dated opening-balance semantics, physical cash adjustment with an auditable reason, safe review of historical Cash entries, broader regression tests and iPhone manual validation. This decision does not authorise automatic migration or any backup/storage infrastructure changes.
+
+
+### DEC-010 — Date Cash Wallet opening balances and audit physical-cash adjustments
+- **Date:** 17 December 2026
+- **Status:** In progress
+- **Decision:** A newly created Cash Wallet's opening amount is its balance at the start of an explicit opening date. Transactions and balance-affecting lending/pool events dated before that date are excluded from that wallet's dated balance. Cash wallets created before this change and lacking an `openingDate` retain their previous baseline semantics. Physical count differences are recorded as separate dated Cash Wallet adjustments with a mandatory reason and audit event; they are not income, expenses or transfers. Reconciliation remains comparison-only.
+- **Context and rationale:** A dated baseline is necessary for meaningful historical balances. A physical count difference must be traceable without distorting income/expense reporting or inventing a transaction.
+- **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** Phase 2 Cash Wallet implementation authorised in chat on 17 December 2026.
+- **Consequences / follow-up:** Implemented on the open PR #98 branch using the existing account ledger and additive `cashAdjustments` collection. Existing Cash accounts without an opening date and historical Cash entries without account IDs are preserved. Synthetic tests cover pre-opening exclusion, opening-date inclusion, adjustment signs/date boundaries and legacy-account behaviour. Historical Cash review and broader manual regression remain outstanding. No merge or deployment is implied.
