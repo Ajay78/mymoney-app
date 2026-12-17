@@ -1466,6 +1466,12 @@ img,svg,canvas,video{max-width:100%}
 }
 
  
+/* Keep modal title and close control crisp above the scrolling form on iOS Safari. */
+.modal .sheet{position:relative;isolation:isolate;background:#f8f9fc;filter:none;-webkit-filter:none}
+.modal .sheethead{position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;min-height:42px;margin:0 0 14px;padding:2px 0 10px;background:#f8f9fc;opacity:1;filter:none;-webkit-filter:none;backdrop-filter:none;-webkit-backdrop-filter:none;transform:translateZ(0)}
+.modal .sheethead h2{color:#26344b;opacity:1;filter:none;-webkit-filter:none;text-shadow:none}
+.modal .sheethead .close{position:relative;z-index:9;flex:0 0 36px;width:36px;height:36px;background:#e8edf8;color:#3158bd;opacity:1;filter:none;-webkit-filter:none;box-shadow:0 1px 3px rgba(20,35,60,.08)}
+
 /* Normalize legacy commitment/recurring sheets to the shared scroll-content + compact-action layout. */
 @media(max-width:699px){
  .modal .sheet.commitment-modal-sheet,.modal .sheet.recurring-modal-sheet,.modal .sheet.lending-modal-sheet{display:flex;flex-direction:column;min-height:0;overflow:hidden;max-height:calc(100dvh - 112px - env(safe-area-inset-bottom));}
