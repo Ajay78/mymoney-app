@@ -1835,7 +1835,7 @@ let db=load();
 let dynamicMorePage='';
 const morePageLabels={reports:'Reports',budgets:'Budgets',goals:'Savings goals',calendar:'Calendar',wealth:'Wealth',investments:'Investments',lending:'Personal Lending',recurring:'Payments & Recurring',datahealth:'Data Health',settings:'Settings'};
 function openMorePage(id){dynamicMorePage=id;const tab=document.getElementById('dynamicTab');if(tab){tab.hidden=false;tab.querySelector('b').textContent=morePageLabels[id]||'Section';tab.querySelector('span').textContent=({reports:'▥',budgets:'◷',goals:'◎',calendar:'▦',wealth:'◈',investments:'₹',lending:'↔',recurring:'↻',datahealth:'✓',settings:'⚙'})[id]||'•';}showPage(id)}
-function blank(){return {accounts:[],transactions:[],assets:[],liabilities:[],budgets:[],goals:[],investments:[],recurringTemplates:[],recurringOccurrences:[],paymentCommitments:[],lendingLoans:[],accountReconciliations:[],recurring:[]}}
+function blank(){return {accounts:[],transactions:[],assets:[],liabilities:[],budgets:[],goals:[],investments:[],recurringTemplates:[],recurringOccurrences:[],paymentCommitments:[],lendingLoans:[],accountReconciliations:[],duplicateReviews:[],recurring:[]}}
 function load(){try{const data=JSON.parse(localStorage.getItem(KEY)||'{}')||{},templates=Array.isArray(data.recurringTemplates)?data.recurringTemplates:[],legacy=Array.isArray(data.recurring)?data.recurring:[],ids=new Set(templates.map(t=>t.id));legacy.forEach(item=>{if(!item||(item.id&&ids.has(item.id)))return;const migratedId=item.id||('legacy-recurring-'+templates.length);ids.add(migratedId);templates.push({id:migratedId,name:item.title||item.name||'Recurring reminder',title:item.title||item.name||'Recurring reminder',amount:Number(item.amount)||0,kind:item.kind||'Expense',category:item.category||'Other',accountId:item.accountId||'',frequency:item.frequency||'monthly',nextDue:item.nextDate||item.nextDue||'',notes:item.notes||'',lastAdded:item.lastAdded||'',active:item.active!==false});});data.recurringTemplates=templates;data.recurring=[];return {...blank(),...data}}catch(e){return blank()}}
 function save(){localStorage.setItem(KEY,JSON.stringify(db));try{scheduleDriveBackup()}catch(error){console.error('My Money: local records were saved, but Drive backup could not be queued.',error)}try{render()}catch(error){console.error('My Money: records were saved, but the screen refresh failed.',error)}}
 const money=n=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(Number(n)||0);
@@ -2693,6 +2693,54 @@ function recurringRemainingCount(t){if(!t?.nextDue)return 0;let d=t.nextDue,n=0,
 function openRecurringInCalendar(id){const t=(db.recurringTemplates||[]).find(x=>x.id===id);if(!t)return;const d=t.nextDue||localToday();calendarMonth=d.slice(0,7);selectedDate=d;showPage('calendar');renderCalendar()}
 function renderRecurringTemplates(){const el=document.getElementById('recurringTemplateList');if(!el)return;const ts=db.recurringTemplates||[];if(!ts.length){el.innerHTML=empty('No recurring templates yet. Add regular bills as reminders.');renderRecurringHistory();return}el.innerHTML=[...ts].sort((a,b)=>String(a.nextDue||'').localeCompare(String(b.nextDue||''))).map(t=>{const account=db.accounts.find(a=>a.id===t.accountId),d=t.nextDue,s=d?recurringStatus(t,d):'Not scheduled',r=d?recurringOccurrenceRecord(t.id,d):null,remaining=recurringRemainingCount(t),duration=t.endMode==='months'?' · '+t.durationMonths+' months':t.endMode==='date'?' · Until '+dateText(recurringEndDate(t)):' · Ongoing',actions=d&&!['paid','missed'].includes(s)?(t.kind==='Investment'?'<button class="tiny" onclick="markRecurringSIPRecorded(&quot;'+esc(t.id)+'&quot;,&quot;'+d+'&quot;)">SIP recorded</button>':'<button class="tiny" onclick="addRecurringTransaction(&quot;'+esc(t.id)+'&quot;,&quot;'+d+'&quot;)">Mark paid</button>')+(d<=localToday()?'<button class="tiny secondary" onclick="markRecurringMissed(&quot;'+esc(t.id)+'&quot;,&quot;'+d+'&quot;)">Mark missed</button>':''):'';return '<div class="recurring-template-card"><div class="recurring-template-head"><div class="rowmain"><b>'+esc(t.name)+'</b><small>'+esc(t.kind)+' · '+money(t.amount)+' · '+esc(t.frequency)+' · '+(account?esc(account.name):'Account unavailable')+duration+'</small><small>Next due: '+(d?dateText(d):'Date not set')+' · '+s+'</small><small>'+(t.endMode==='forever'||!t.endMode?'No end date':remaining+' scheduled payment'+(remaining===1?'':'s')+' remaining')+'</small></div><div class="actions"><button class="tiny" onclick="openModal(&quot;recurring&quot;,&quot;'+esc(t.id)+'&quot;)">Edit</button><button class="tiny" onclick="toggleRecurringTemplate(&quot;'+esc(t.id)+'&quot;)">'+(t.active===false?'Resume':'Pause')+'</button><button class="tiny" onclick="deleteRecurringTemplate(&quot;'+esc(t.id)+'&quot;)">Delete</button></div></div><div class="recurring-occurrence-row"><div><b>'+(d?dateText(d):'No upcoming date')+'</b><small>'+s+(r?.transactionId?' · Linked transaction':'')+'</small></div><div class="recurring-occurrence-actions">'+actions+'<button class="tiny secondary" onclick="openRecurringInCalendar(&quot;'+esc(t.id)+'&quot;)">View calendar</button></div></div></div>'}).join('');renderRecurringHistory()}
 function renderRecurringHistory(){const host=document.getElementById('recurringOccurrenceHistory'),summary=document.getElementById('recurringAnnualSummary');if(!host||!summary)return;const ys=document.getElementById('recurringHistoryYear');if(ys&&!ys.options.length){const now=new Date().getFullYear();for(let yr=now;yr>=now-9;yr--){const op=document.createElement('option');op.value=String(yr);op.textContent=String(yr);ys.appendChild(op)}}const y=Number(ys?.value||new Date().getFullYear()),records=(db.recurringOccurrences||[]).filter(x=>(x.dueDate||'').slice(0,4)===String(y)),paid=records.filter(x=>x.status==='paid'),missed=records.filter(x=>x.status==='missed'),amount=x=>Number(x.amount)||Number(db.recurringTemplates.find(t=>t.id===x.templateId)?.amount)||0,overdue=(db.recurringTemplates||[]).reduce((n,t)=>n+recurringDatesBetween(t,t.nextDue||localToday(),localToday()).filter(d=>recurringStatus(t,d)==='Overdue').length,0);summary.innerHTML='<div class="recurring-annual-card"><span>PAID</span><b>'+paid.length+'</b><small>'+money(paid.reduce((n,x)=>n+amount(x),0))+'</small></div><div class="recurring-annual-card"><span>MISSED</span><b>'+missed.length+'</b><small>'+money(missed.reduce((n,x)=>n+amount(x),0))+'</small></div><div class="recurring-annual-card"><span>OVERDUE</span><b>'+overdue+'</b><small>Needs attention</small></div>';host.innerHTML=records.slice().sort((a,b)=>b.dueDate.localeCompare(a.dueDate)).map(x=>'<div class="row"><div class="rowmain"><b>'+esc(db.recurringTemplates.find(t=>t.id===x.templateId)?.name||'Recurring payment')+'</b><small>'+dateText(x.dueDate)+' · '+x.status+'</small></div><span class="amount">'+money(amount(x))+'</span></div>').join('')||empty('No paid or missed recurring occurrences recorded for '+y+'.')}
+function buildTransactionDuplicateCandidates(transactions,reviews){
+ const rows=Array.isArray(transactions)?transactions:[],reviewRows=Array.isArray(reviews)?reviews:[];
+ const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+ const day=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||'')))return NaN;const p=v.split('-').map(Number),d=new Date(p[0],p[1]-1,p[2]);return d.getFullYear()===p[0]&&d.getMonth()===p[1]-1&&d.getDate()===p[2]?Math.floor(Date.UTC(p[0],p[1]-1,p[2])/86400000):NaN};
+ const signature=t=>[String(t.id||''),String(t.kind||''),Number(t.amount)||0,String(t.date||''),String(t.accountId||''),String(t.toAccountId||''),String(t.paymentMode||''),norm(t.title),norm(t.category)].join('~');
+ const pairKey=(a,b)=>'dup:'+([a,b].sort((x,y)=>String(x.id).localeCompare(String(y.id))).map(signature).join('||'));
+ const dismissed=new Set(reviewRows.filter(x=>x&&x.status==='intentional').map(x=>x.pairKey)),candidates=[];
+ for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){
+  const a=rows[i],b=rows[j];if(!a||!b||!a.id||!b.id||a.id===b.id||a.lendingLoanId||b.lendingLoanId||a.lendingRepaymentId||b.lendingRepaymentId)continue;
+  if(a.kind!==b.kind)continue;
+  const aa=Number(a.amount),ba=Number(b.amount);if(!Number.isFinite(aa)||!Number.isFinite(ba)||aa<=0||ba<=0)continue;
+  const amountDiff=Math.abs(aa-ba),amountTolerance=Math.max(1,Math.max(aa,ba)*0.01);if(amountDiff>amountTolerance)continue;
+  if(String(a.accountId||'')!==String(b.accountId||'')||String(a.paymentMode||'Account')!==String(b.paymentMode||'Account'))continue;
+  if(a.kind==='Transfer'&&String(a.toAccountId||'')!==String(b.toAccountId||''))continue;
+  const ad=day(a.date),bd=day(b.date);if(!Number.isFinite(ad)||!Number.isFinite(bd))continue;
+  const dateGap=Math.abs(ad-bd);if(dateGap>3)continue;
+  let score=10+(amountDiff<0.01?30:22)+25+(dateGap===0?25:dateGap===1?20:dateGap===2?14:8);
+  const at=norm(a.title),bt=norm(b.title),tokens=x=>new Set(x.split(' ').filter(Boolean));let titleSimilarity=false;
+  if(at&&bt&&at===bt){score+=10;titleSimilarity=true;}
+  else if(at&&bt){const A=tokens(at),B=tokens(bt),intersection=[...A].filter(x=>B.has(x)).length,union=new Set([...A,...B]).size;if(union&&intersection/union>=0.5){score+=7;titleSimilarity=true;}}
+  if(norm(a.category)&&norm(a.category)===norm(b.category))score+=3;
+  if(score<65)continue;
+  const key=pairKey(a,b);if(dismissed.has(key))continue;
+  const reasons=[a.kind+' type matches',amountDiff<0.01?'Exact amount match':'Amounts are within 1%','Same account and payment mode',dateGap===0?'Same date':dateGap+' day date difference'];
+  if(titleSimilarity)reasons.push(at===bt?'Same description':'Similar descriptions');
+  candidates.push({a,b,score,key,reasons});
+ }
+ return candidates.sort((x,y)=>y.score-x.score||String(y.a.date).localeCompare(String(x.a.date))).slice(0,100);
+}
+function renderDuplicateCandidates(candidates){
+ if(!candidates.length)return '';
+ return '<section class="data-health-group"><h3>Possible duplicate transactions <span class="pill">'+candidates.length+' to review</span></h3>'+candidates.map((x,index)=>{
+  const account=db.accounts.find(a=>a.id===x.a.accountId),accountName=account?account.name:(x.a.paymentMode==='Cash'?'Cash':'Unknown account'),confidence=x.score>=85?'High':x.score>=75?'Medium':'Possible',aId=JSON.stringify(x.a.id),bId=JSON.stringify(x.b.id);
+  return `<div class="data-health-item review" style="align-items:flex-start;flex-wrap:wrap"><span class="data-health-mark">?</span><div class="data-health-copy" style="min-width:180px;flex:1 1 220px"><b>Match ${index+1} · ${confidence} confidence (${x.score}/100)</b><small><b>A:</b> ${esc(x.a.title||x.a.kind)} · ${dateText(x.a.date)} · ${money(x.a.amount)}</small><small><b>B:</b> ${esc(x.b.title||x.b.kind)} · ${dateText(x.b.date)} · ${money(x.b.amount)}</small><small>${esc(accountName)} · ${esc(x.a.category||x.a.kind)} · ${esc(x.reasons.join(' • '))}</small></div><div class="actions" style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="tiny data-health-view" onclick="navigateDataHealthRecord('transaction',${aId},'','')">Edit A</button><button type="button" class="tiny data-health-view" onclick="navigateDataHealthRecord('transaction',${bId},'','')">Edit B</button><button type="button" class="tiny data-health-view" onclick="deleteItem('transactions',${aId})">Delete A</button><button type="button" class="tiny data-health-view" onclick="deleteItem('transactions',${bId})">Delete B</button><button type="button" class="tiny data-health-view" onclick="resolveDuplicatePair(${aId},${bId})">Keep both</button></div></div>`;
+ }).join('')+'</section>';
+}
+function duplicatePairReviewKey(a,b){
+ const norm=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+ const signature=t=>[String(t.id||''),String(t.kind||''),Number(t.amount)||0,String(t.date||''),String(t.accountId||''),String(t.toAccountId||''),String(t.paymentMode||''),norm(t.title),norm(t.category)].join('~');
+ return 'dup:'+([a,b].sort((x,y)=>String(x.id).localeCompare(String(y.id))).map(signature).join('||'));
+}
+function resolveDuplicatePair(aId,bId){
+ const a=(db.transactions||[]).find(t=>t.id===aId),b=(db.transactions||[]).find(t=>t.id===bId);
+ if(!a||!b){alert('One of these transactions is no longer available. Refresh Data Health and review again.');return;}
+ const key=duplicatePairReviewKey(a,b);db.duplicateReviews=Array.isArray(db.duplicateReviews)?db.duplicateReviews:[];
+ if(!db.duplicateReviews.some(x=>x&&x.pairKey===key&&x.status==='intentional'))db.duplicateReviews.push({id:uid(),pairKey:key,status:'intentional',reviewedAt:new Date().toISOString()});
+ save();
+}
 function renderDataHealth(){
  const host=document.getElementById('dataHealthContent');if(!host)return;
  const findings=[],today=localToday(),accountIds=new Set((db.accounts||[]).map(a=>a.id)),txs=Array.isArray(db.transactions)?db.transactions:[],loans=Array.isArray(db.lendingLoans)?db.lendingLoans:[];
@@ -2706,9 +2754,7 @@ function renderDataHealth(){
   if(!accountIds.has(t.accountId))add('Transactions','check','Transaction account not found',label+' · The linked account may have been renamed or removed.',{type:'transaction',id:t.id});
   if(t.kind==='Transfer'&&!accountIds.has(t.toAccountId))add('Transactions','check','Transfer destination not found',label+' · Choose a valid destination account when reviewing this entry.',{type:'transaction',id:t.id});
  });
- const duplicateMap=new Map();
- txs.forEach(t=>{const key=[t.kind,Number(t.amount),t.date,t.accountId,t.toAccountId||'',String(t.title||'').trim().toLowerCase()].join('|');if(!duplicateMap.has(key))duplicateMap.set(key,[]);duplicateMap.get(key).push(t)});
- duplicateMap.forEach(group=>{if(group.length>1)add('Transactions','review','Possible duplicate transactions',group.length+' entries share the same type, amount, date, account and title. Check whether these are intentional.',{type:'transaction',id:group[0].id})});
+ const duplicateCandidates=buildTransactionDuplicateCandidates(txs,db.duplicateReviews);
  const repaymentIds=new Set();
  loans.forEach(l=>{
   const principal=Number(l.principal),repayments=Array.isArray(l.repayments)?l.repayments:[],repaid=repayments.reduce((sum,r)=>sum+(Number(r.principal)||0),0),name=String(l.borrower||'Borrower');
@@ -2749,13 +2795,13 @@ function renderDataHealth(){
   if(t.active===false)add('Payments & Recurring','reminder','Paused recurring reminder',name+' · This reminder is currently paused.',{type:'recurring',id:t.id});
   else if(validDate(t.nextDue)&&t.nextDue<today)add('Payments & Recurring','reminder','Recurring reminder is past due',name+' · Next due '+dateText(t.nextDue)+'. No transaction is created automatically.',{type:'recurring',id:t.id});
  });
- const checks=findings.filter(x=>x.severity==='check').length,reviews=findings.filter(x=>x.severity==='review').length,reminders=findings.filter(x=>x.severity==='reminder').length;
+ const checks=findings.filter(x=>x.severity==='check').length,reviews=findings.filter(x=>x.severity==='review').length+duplicateCandidates.length,reminders=findings.filter(x=>x.severity==='reminder').length;
  const summary='<div class="data-health-stats"><div><small>DATA CHECKS</small><b>'+checks+'</b></div><div><small>REVIEW SUGGESTIONS</small><b>'+reviews+'</b></div><div><small>REMINDERS</small><b>'+reminders+'</b></div></div>';
  const groups=['Transactions','Personal Lending','Payments & Recurring'],cards=groups.map(group=>{
   const rows=findings.filter(x=>x.group===group);
   return '<section class="data-health-group"><h3>'+group+'</h3>'+(rows.length?rows.map(x=>'<div class="data-health-item '+x.severity+'"><span class="data-health-mark">'+(x.severity==='check'?'!':x.severity==='review'?'?':'◷')+'</span><div class="data-health-copy"><b>'+esc(x.title)+'</b><small>'+esc(x.detail)+'</small></div>'+(x.target?'<button type="button" class="tiny data-health-view" onclick="navigateDataHealthRecord('+esc(JSON.stringify(x.target.type))+','+esc(JSON.stringify(x.target.id||''))+','+esc(JSON.stringify(x.target.loanId||''))+','+esc(JSON.stringify(x.target.repaymentId||''))+')">View record</button>':'')+'</div>').join(''):'<p class="data-health-clear">No flags from these checks.</p>')+'</section>';
  }).join('');
- host.innerHTML=summary+(findings.length?cards:'<div class="data-health-clear data-health-all-clear"><b>No issues flagged by these checks.</b><span>Your records passed the available consistency checks.</span></div>')+'<p class="data-health-footnote">Read-only checks based on records stored in this browser. Data checks indicate records worth investigating; review suggestions and reminders are not confirmed errors. Repeated transactions may be intentional. Balances are calculated from opening balances, transactions and lending activity; this screen cannot reconcile against bank statements because separate statement balances are not stored. No records were changed.</p>';
+ host.innerHTML=summary+renderDuplicateCandidates(duplicateCandidates)+(findings.length?cards:'')+(!findings.length&&!duplicateCandidates.length?'<div class="data-health-clear data-health-all-clear"><b>No issues flagged by these checks.</b><span>Your records passed the available consistency checks.</span></div>':'')+'<p class="data-health-footnote">Checks are based on records stored in this browser. Duplicate matches are suggestions only: compare both entries, edit either record, delete an entry only after confirmation, or choose Keep both when the transactions are intentional. Balances are calculated from opening balances, transactions and lending activity; this screen cannot reconcile against bank statements because separate statement balances are not stored. No records were changed.</p>';
 }
 
 
