@@ -1,4 +1,7 @@
-# My Money — Web App Version 1
+# My Money — Personal Finance App
+
+> **Project roadmap:** See [docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md) for the long-term product direction, priorities, financial rules and release safeguards. Contributors and AI coding agents must read [AGENTS.md](AGENTS.md) before making changes.
+
 
 A responsive personal finance tracker designed for iPhone Safari and desktop browsers.
 
