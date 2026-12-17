@@ -23,6 +23,8 @@ Priorities are provisional; confirm dependencies and current implementation befo
 | EN-P1B-01 | P1B Duplicate detection | Explain why two records were flagged and tune confidence | Makes warnings understandable and reduces false-positive fatigue. | P2 | Proposed |
 | EN-P1B-02 | P1B Duplicate detection | Bulk review of duplicate candidates | Could help review larger historical sets; no automatic deletion. | P3 | Proposed |
 | EN-P1C-01 | P1C Audit trail | Exportable audit history | Helps review or document important corrections. | P3 | Proposed |
+| EN-P6-01 | Phase 6 Financial intelligence | Add a concise monthly insight summary that explains free surplus movement, savings rate, largest expense category and month-over-month changes, with clear insufficient-data handling. | Turns existing totals into an understandable monthly review; investment contributions remain separate from expenses and gains. Inspired by the concept in closed PR #44; rebuild against current calculations rather than reuse its old branch. | P2 | Proposed |
+| EN-UX-01 | Dashboard / Recent Activity | Improve mobile Recent Activity rows so transaction descriptions remain readable and Details/Edit/Delete actions wrap below without squeezing amounts or causing horizontal overflow. | Addresses the iPhone layout issue targeted by closed PR #71. Verify current iPhone Safari and Home Screen behaviour before implementation; reuse the current transaction markup and shared modal conventions. | P2 | Proposed |
 
 ## Backlog rules
 
