@@ -138,6 +138,8 @@ Improve existing Personal Lending rather than creating a duplicate lending modul
 - Pool movement ledger with source/destination and linked borrower events.
 - Exportable borrower statement and pool statement.
 
+Review note (17 December 2026): Closed PR #72 explored pool-funded lending/repayments and a separate linked movement-entry collection. Its branch uses an older, incompatible data model; do not merge or cherry-pick it. The underlying requirement is already retained in this Phase 4 scope: an explicit, traceable pool movement ledger with source/destination and linked borrower events. Verify the current `lendingPoolFunds` and linked loan/repayment implementation before extending it.
+
 Rules:
 - Lending principal is a receivable asset, not an expense or investment.
 - Principal repayment reduces receivable; it is not income.
