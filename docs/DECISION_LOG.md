@@ -91,3 +91,13 @@ Each entry should include:
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User confirmation in chat on 17 December 2026: “All passed”.
 - **Consequences / follow-up:** P1D is Completed. Phase 2 Proper Cash Wallet is the next roadmap task. This decision records the Phase 1 exit gate; it does not approve merging any future implementation PR. Existing financial data and backup infrastructure were not modified by the review.
+
+
+### DEC-009 — Use existing Cash accounts as the Cash Wallet ledger
+- **Date:** 17 December 2026
+- **Status:** In progress
+- **Decision:** Build the Cash Wallet on the existing `accounts` collection and Cash account type rather than introducing a parallel wallet balance store. New cash income, expenses, lending and repayments should reference a selected Cash account so the existing account-balance, activity, reconciliation and net-worth calculations can be reused. Bank-to-cash and cash-to-bank movements remain ordinary transfers between account IDs.
+- **Context and rationale:** Cash accounts already exist, but previous Cash payment-mode entries generally have no `accountId`, so they do not affect a real wallet balance. Reusing account IDs keeps the ledger single-sourced and avoids duplicate balances. New wallet-linked entries are explicitly associated with a selected Cash account; existing historical Cash-labelled entries with no account reference remain unchanged and do not gain an inferred balance effect.
+- **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** Phase 2 Proper Cash Wallet implementation was authorised in chat on 17 December 2026.
+- **Consequences / follow-up:** Initial implementation connects cash income, expenses, cash-funded lending and cash repayments (including linked interest income) to a Cash account. Synthetic tests confirm wallet and bank balances, transfer neutrality, principal-versus-interest treatment and date-aware balance calculation. Remaining core work: dated opening-balance semantics, physical cash adjustment with an auditable reason, safe review of historical Cash entries, broader regression tests and iPhone manual validation. This decision does not authorise automatic migration or any backup/storage infrastructure changes.
