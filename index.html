@@ -3476,7 +3476,7 @@ function resetDashboardCustomize(){const prefs=defaultDashboardPrefs();saveDashb
 document.addEventListener('click',function(event){const button=event.target.closest('[data-export-lending]');if(!button)return;event.preventDefault();const borrower=button.dataset.exportLending==='borrower'?(button.dataset.borrower||''):'';exportLendingPDF(borrower)});
 
 // Deterministic staging fixtures. These are only ever written to the isolated staging key.
-const STAGING_SAMPLE_VERSION=2;
+const STAGING_SAMPLE_VERSION=3;
 function buildStagingSampleData(){
  const mainId='staging-sample-main-bank',savingsId='staging-sample-savings',cashId='staging-sample-cash';
  return {...blank(),
@@ -3498,7 +3498,18 @@ function buildStagingSampleData(){
    {id:'staging-sample-loan',borrower:'Sample Borrower',principal:800,date:'2026-12-04',accountId:mainId,paymentMode:'Account',balanceAffecting:true,repayments:[
     {id:'staging-sample-repayment',principal:200,interest:0,date:'2026-12-06',accountId:mainId,paymentMode:'Account',balanceAffecting:true},
     {id:'staging-sample-legacy-cash-repayment',principal:150,interest:0,date:'2026-12-10',accountId:null,paymentMode:'Cash',balanceAffecting:true}
-   ]}
+   ]},
+   {id:'staging-sample-pool-prebaseline-loan',borrower:'Sample Pre-Baseline Borrower',principal:200,date:'2026-12-07',accountId:null,paymentMode:'Lending Pool',balanceAffecting:true,notes:'STAGING SAMPLE — movement before the independent opening balance',repayments:[
+    {id:'staging-sample-pool-prebaseline-repayment',principal:50,interest:10,date:'2026-12-08',accountId:null,paymentMode:'Lending Pool',balanceAffecting:true}
+   ]},
+   {id:'staging-sample-pool-loan-a',borrower:'Sample Pool Borrower A',principal:700,date:'2026-12-13',accountId:null,paymentMode:'Lending Pool',balanceAffecting:true,dueDate:'2026-12-22',notes:'STAGING SAMPLE — partial repayment with interest',repayments:[
+    {id:'staging-sample-pool-loan-a-repayment-1',principal:200,interest:30,date:'2026-12-14',accountId:null,paymentMode:'Lending Pool',balanceAffecting:true},
+    {id:'staging-sample-pool-loan-a-repayment-2',principal:50,interest:0,date:'2026-12-15',accountId:null,paymentMode:'Lending Pool',balanceAffecting:false}
+   ]},
+   {id:'staging-sample-pool-loan-b',borrower:'Sample Pool Borrower B',principal:400,date:'2026-12-15',accountId:null,paymentMode:'Lending Pool',balanceAffecting:true,dueDate:'2026-12-25',notes:'STAGING SAMPLE — interest-only repayment',repayments:[
+    {id:'staging-sample-pool-loan-b-interest',principal:0,interest:25,date:'2026-12-16',accountId:null,paymentMode:'Lending Pool',balanceAffecting:true}
+   ]},
+   {id:'staging-sample-pool-historical-loan',borrower:'Sample Historical Pool Borrower',principal:150,date:'2026-12-12',accountId:null,paymentMode:'Lending Pool',balanceAffecting:false,notes:'STAGING SAMPLE — linked historical loan; should not change current pool balance',repayments:[]}
   ],
   assets:[
    {id:'staging-sample-asset-home',name:'Sample Household Gold',category:'Gold',value:45000},
@@ -3531,7 +3542,15 @@ function buildStagingSampleData(){
    {id:'staging-sample-commitment-insurance',name:'Sample Insurance Premium',amount:7300,dueDate:'2027-01-10',category:'Insurance',accountId:savingsId,notes:'STAGING SAMPLE',status:'pending',paidAt:'',transactionId:''}
   ],
   lendingPoolFunds:[
-   {id:'staging-sample-pool-fund',amount:500,date:'2026-12-05',sourceMode:'Account',accountId:savingsId,note:'STAGING SAMPLE — account-funded Lending Pool movement',balanceAffecting:true}
+   {id:'staging-sample-pool-fund-prebaseline',amount:500,date:'2026-12-05',sourceMode:'Account',accountId:savingsId,note:'STAGING SAMPLE — pre-opening bank funding; visible but excluded by the later opening balance',balanceAffecting:true},
+   {id:'staging-sample-pool-legacy-opening',amount:100,date:'2026-12-06',sourceMode:'Opening balance',accountId:null,note:'STAGING SAMPLE — legacy opening entry retained for compatibility testing',balanceAffecting:true},
+   {id:'staging-sample-pool-fund-bank',amount:1000,date:'2026-12-11',sourceMode:'Account',accountId:savingsId,note:'STAGING SAMPLE — post-opening bank funding',balanceAffecting:true},
+   {id:'staging-sample-pool-fund-cash',amount:300,date:'2026-12-12',sourceMode:'Cash',accountId:null,note:'STAGING SAMPLE — post-opening own-cash funding',balanceAffecting:true}
+  ],
+  lendingPoolOpeningBalance:{id:'staging-sample-pool-opening',amount:2500,date:'2026-12-10',note:'STAGING SAMPLE — independent opening balance at start of date',createdAt:'2026-12-10T09:00:00.000Z',updatedAt:'2026-12-10T09:00:00.000Z'},
+  lendingPoolReconciliations:[
+   {id:'staging-sample-pool-reconcile-before',date:'2026-12-09',countedBalance:450,calculatedBalance:460,difference:-10,note:'STAGING SAMPLE — pre-opening shortage snapshot',createdAt:'2026-12-09T18:00:00.000Z'},
+   {id:'staging-sample-pool-reconcile-after',date:'2026-12-16',countedBalance:2975,calculatedBalance:2955,difference:20,note:'STAGING SAMPLE — post-opening surplus snapshot',createdAt:'2026-12-16T18:00:00.000Z'}
   ],
   accountReconciliations:[]
  };
