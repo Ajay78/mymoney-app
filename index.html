@@ -1410,6 +1410,40 @@ img,svg,canvas,video{max-width:100%}
 .reconcile-modal-sheet .reconcile-form-actions .secondary{width:100%;min-height:44px}
 @media(min-width:700px){.sheet.reconcile-modal-sheet{max-height:88vh}}
 
+/* Shared mobile modal standard: every form popup stays above bottom tabs; fields scroll while actions remain reachable. */
+@media(max-width:699px){
+ .modal{align-items:flex-end;padding-bottom:0}
+ .modal .sheet{
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  max-height:calc(100dvh - 112px - env(safe-area-inset-bottom));
+  margin:0 0 calc(76px + env(safe-area-inset-bottom));
+  border-radius:21px;width:min(100%,650px)
+ }
+ .modal .sheethead{flex:0 0 auto}
+ .modal #modalBody:has(>form){display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
+ .modal #modalBody>form{
+  display:flex;flex:1 1 auto;flex-direction:column;min-height:0;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;padding-bottom:calc(12px + env(safe-area-inset-bottom))
+ }
+ .modal #modalBody>form>.formgrid{flex:0 0 auto}
+ .modal #modalBody>form>button[type="submit"],
+ .modal #modalBody>form>.primary,
+ .modal #modalBody>form>.account-form-actions,
+ .modal #modalBody>form>.reconcile-form-actions{
+  position:sticky;bottom:0;z-index:4;flex:0 0 auto;
+  margin-top:10px;padding-top:10px;padding-bottom:calc(8px + env(safe-area-inset-bottom));
+  background:#f8f9fc;box-shadow:0 -8px 18px rgba(248,249,252,.97)
+ }
+ .modal #modalBody>form>button[type="submit"],
+ .modal #modalBody>form>.primary{min-height:48px;margin-bottom:0}
+ .modal #modalBody>form>.account-form-actions,
+ .modal #modalBody>form>.reconcile-form-actions{margin-bottom:0}
+}
+@media(min-width:700px){
+ .modal .sheet{margin-bottom:0;max-height:88vh}
+}
+ 
 /* Mobile reconciliation layout: constrain width and wrap long calculation labels instead of sideways scrolling. */
 .sheet.reconcile-modal-sheet{width:min(100%,650px);min-width:0;overflow-x:hidden}
 .reconcile-modal-sheet #modalTitle,.reconcile-modal-sheet #modalBody,
