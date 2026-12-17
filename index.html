@@ -2714,6 +2714,7 @@ function buildTransactionDuplicateCandidates(transactions,reviews){
   if(at&&bt&&at===bt){score+=10;titleSimilarity=true;}
   else if(at&&bt){const A=tokens(at),B=tokens(bt),intersection=[...A].filter(x=>B.has(x)).length,union=new Set([...A,...B]).size;if(union&&intersection/union>=0.5){score+=7;titleSimilarity=true;}}
   if(norm(a.category)&&norm(a.category)===norm(b.category))score+=3;
+  score=Math.min(100,score);
   if(score<65)continue;
   const key=pairKey(a,b);if(dismissed.has(key))continue;
   const reasons=[a.kind+' type matches',amountDiff<0.01?'Exact amount match':'Amounts are within 1%','Same account and payment mode',dateGap===0?'Same date':dateGap+' day date difference'];
