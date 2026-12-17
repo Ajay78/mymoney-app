@@ -72,3 +72,13 @@ Each entry should include:
 - **Affected documents:** `docs/ENHANCEMENT_BACKLOG.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User explicitly approved implementing this as an enhancement on 17 December 2026.
 - **Consequences / follow-up:** Track as EN-DH-01 (P2). Review decisions are stored additively in the app's existing local data model and included in normal app data persistence; they do not affect balances, reports or underlying financial records. Duplicate candidate pairs retain their existing separate Keep both workflow. PR #95 merged to `main` with commit `6c2771950ed36abac6f61394ef85788d8eeb1b5f`; EN-DH-01 is marked Implemented. Complete staging and iPhone Safari/Home Screen regression before relying on the UI in daily use.
+
+
+### DEC-007 — Complete P1C after production validation
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** Mark P1C Audit Trail and Safe Corrections Completed after the user confirmed that all planned P1C checks were completed successfully on the production app.
+- **Context and rationale:** The implementation was already merged in PR #94 and automated syntax/helper/scenario checks had passed. The remaining manual validation gate has now been confirmed by the user.
+- **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** User confirmation in chat on 17 December 2026: “All checks completed on prod”.
+- **Consequences / follow-up:** P1C is Completed. EN-P1C-02 remains an optional P3 CSV presentation enhancement and does not block core completion. P1D Phase 1 exit review is now the immediate next roadmap task.
