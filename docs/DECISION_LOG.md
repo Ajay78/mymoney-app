@@ -129,3 +129,12 @@ Each entry should include:
 - **Affected documents:** `index.html`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
 - **Approval reference:** User authorised the historical Cash review workflow in chat on 17 December 2026.
 - **Consequences / follow-up:** Implemented on PR #98. Linking a transaction assigns its selected Cash Wallet; linking a repayment also links its associated interest-income transaction when present. Each link is recorded in Audit History. Marking an entry as intentionally unlinked stores only the review decision and does not alter the financial record or balance. Manual staging regression remains required.
+
+
+### DEC-013 — Record Phase 2 Cash Wallet staging regression results
+- **Date:** 17 December 2026
+- **Status:** Verified; merge pending
+- **Decision / evidence:** User confirmed all combined Phase 2 Cash Wallet staging checks passed, including cash income and expenses, bank-to-cash and cash-to-bank transfers, cash lending and repayment, dated opening balance, physical-cash adjustments and audit history, historical Cash review, Lending Pool separation, and iPhone usability.
+- **Context and rationale:** The full integrated regression is the manual acceptance evidence for the current Cash Wallet implementation.
+- **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
+- **Consequences / follow-up:** PR #98 remains open and unmerged. P2 and Phase 2 must remain In progress until the PR is explicitly approved, merged, and post-merge verification is completed. No production deployment or production-data test is implied by this staging result.
