@@ -259,10 +259,9 @@ High-risk scenarios to include in tests:
 
 ## 8. Immediate next steps
 
-1. **P1C — Audit trail and safe corrections (merged via PR #94; merge commit `1c389980b9dae9ef638f40c4a48daebdc3567911`).** The core implementation is in `main`; P1C remains In progress until full staging and iPhone Safari/Home Screen regression checks are completed and documented.
-2. Complete the remaining P1C manual validation on staging using sample data; fix any core defects found. Optional CSV presentation polish is tracked separately as EN-P1C-02 and does not block the core scope unless it reveals a correctness or data-safety issue.
-3. **P1D — Phase 1 exit review and regression testing** across P1A–P1C.
-4. Proceed to Phase 2 Cash Wallet only after the Phase 1 exit gate passes.
+1. **P1C — Audit trail and safe corrections: Completed.** Core implementation merged via PR #94 (merge commit `1c389980b9dae9ef638f40c4a48daebdc3567911`). User confirmed all planned P1C checks completed successfully on production on 17 December 2026. Optional CSV presentation polish remains in EN-P1C-02 and does not block core completion.
+2. **P1D — Phase 1 exit review and regression testing.** Review P1A–P1C together, verify cross-module financial calculations and regression scenarios, confirm no unresolved critical/high defects, review open PRs/backlog dependencies, and update the phase documentation.
+3. Proceed to Phase 2 Cash Wallet only after the Phase 1 exit gate passes.
 
 Do not jump to later phases or unrelated feature work before the Phase 1 foundation is complete, unless the user explicitly changes priorities. Review existing open PRs before adopting any older work; an open PR is not automatically part of the active roadmap.
 
@@ -306,4 +305,4 @@ Companion documents:
 
 ### Current tracking baseline
 
-Phase 1 is active. Account Reconciliation (`P1A`) is Completed: its agreed core scope is merged to `main` via PR #83, the isolated staging sample-data support is merged via PR #84, syntax/calculation scenario checks passed, and the user confirmed staging testing is complete. Known limitations are documented in the Feature Register. Optional reconciliation improvements remain in the Enhancement Backlog and do not block P1A completion. Duplicate Detection (`P1B`) is Completed via PR #85. Audit Trail and Safe Corrections (`P1C`) is implemented and merged via PR #94 (merge commit `1c389980b9dae9ef638f40c4a48daebdc3567911`), but remains In progress until full staging and iPhone Safari/Home Screen regression checks are documented. The next major roadmap task after that validation is the Phase 1 exit review (`P1D`). Optional CSV presentation polish is tracked as EN-P1C-02 and does not block the P1C core scope. P1B is Completed and must not be shown as pending.
+Phase 1 is active. Account Reconciliation (`P1A`) is Completed: its agreed core scope is merged to `main` via PR #83, the isolated staging sample-data support is merged via PR #84, syntax/calculation scenario checks passed, and the user confirmed staging testing is complete. Known limitations are documented in the Feature Register. Optional reconciliation improvements remain in the Enhancement Backlog and do not block P1A completion. Duplicate Detection (`P1B`) is Completed via PR #85. Audit Trail and Safe Corrections (`P1C`) is Completed: implementation merged via PR #94 (merge commit `1c389980b9dae9ef638f40c4a48daebdc3567911`), and the user confirmed all planned P1C checks completed successfully on production on 17 December 2026. The immediate next task is the Phase 1 exit review (`P1D`). Optional CSV presentation polish is tracked as EN-P1C-02 and does not block the P1C core scope. P1B is Completed and must not be shown as pending.
