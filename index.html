@@ -1433,13 +1433,17 @@ img,svg,canvas,video{max-width:100%}
  .modal #modalBody>form>.account-form-actions,
  .modal #modalBody>form>.reconcile-form-actions{
   position:sticky;bottom:0;z-index:4;flex:0 0 auto;
-  margin-top:10px;padding-top:10px;padding-bottom:calc(8px + env(safe-area-inset-bottom));
-  background:#f8f9fc;box-shadow:0 -8px 18px rgba(248,249,252,.97)
+  margin-top:10px;padding-top:10px;padding-bottom:calc(8px + env(safe-area-inset-bottom))
  }
  .modal #modalBody>form>button[type="submit"],
- .modal #modalBody>form>.primary{min-height:48px;margin-bottom:0}
+ .modal #modalBody>form>.primary{
+  min-height:48px;margin-bottom:0;background:var(--blue)!important;color:#fff!important;
+  border:0;box-shadow:0 5px 14px rgba(73,105,216,.24)
+ }
  .modal #modalBody>form>.account-form-actions,
- .modal #modalBody>form>.reconcile-form-actions{margin-bottom:0}
+ .modal #modalBody>form>.reconcile-form-actions{
+  margin-bottom:0;background:#f8f9fc;box-shadow:0 -8px 18px rgba(248,249,252,.97)
+ }
 }
 @media(min-width:700px){
  .modal .sheet{margin-bottom:0;max-height:88vh}
