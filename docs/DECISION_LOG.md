@@ -42,3 +42,13 @@ Each entry should include:
 - **Affected documents:** `AGENTS.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/ENHANCEMENT_BACKLOG.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `README.md`.
 - **Approval reference:** User requested the necessary governance and continuity improvements on 17 December 2026.
 - **Consequences:** Material decisions are logged; every PR explains related IDs and documentation updates; phase reviews include stale PR and backlog checks.
+
+
+### DEC-004 — Review and close legacy open pull requests
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** Close the five reviewed legacy PRs (#41, #43, #44, #71 and #72) without merging their old branches. Preserve useful ideas in the relevant product documents rather than carrying forward divergent implementations.
+- **Context and rationale:** The branches were substantially behind or diverged from current `main`. The two dashboard customiser PRs (#41 and #43) duplicated an old event-binding workaround; current main already has the customiser control and handler. PR #44 proposed a monthly insight summary; its useful concept is recorded as EN-P6-01. PR #71 proposed a mobile Recent Activity layout improvement; its useful concept is recorded as EN-UX-01. PR #72 proposed a Lending Pool movement-entry model that is incompatible with the current data structure; its core movement-ledger requirement is already included in Phase 4 of the Roadmap, so the old code must not be reused.
+- **Affected documents:** `docs/ENHANCEMENT_BACKLOG.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** User explicitly instructed on 17 December 2026 to close all open PRs and record any important improvements in the appropriate project documents.
+- **Consequences:** All five PRs are closed unmerged. EN-P6-01 and EN-UX-01 remain Proposed; they do not change the active Phase 1 priority. Phase 4 Lending Pool ledger requirements remain core roadmap scope.
