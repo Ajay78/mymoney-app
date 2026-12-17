@@ -52,3 +52,13 @@ Each entry should include:
 - **Affected documents:** `docs/ENHANCEMENT_BACKLOG.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User explicitly instructed on 17 December 2026 to close all open PRs and record any important improvements in the appropriate project documents.
 - **Consequences:** All five PRs are closed unmerged. EN-P6-01 and EN-UX-01 remain Proposed; they do not change the active Phase 1 priority. Phase 4 Lending Pool ledger requirements remain core roadmap scope.
+
+
+### DEC-005 — Deliver audit trail core scope and defer CSV presentation polish
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** Approve merging PR #94 for the audit trail and safe-corrections implementation, while keeping optional CSV formatting/readability refinements separate in EN-P1C-02. Keep P1C In progress until full staging and iPhone Safari/Home Screen regression checks are completed and recorded.
+- **Context and rationale:** The audit history, readable change summaries, access to all retained events, lending repayment grouping and compact export are working at the agreed implementation level. Further CSV layout/presentation improvements can be delivered independently and should not delay the core audit trail.
+- **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/ENHANCEMENT_BACKLOG.md`, `docs/PRODUCT_ROADMAP.md`.
+- **Approval reference:** User explicitly instructed on 17 December 2026 to merge PR #94 while updating the necessary project documentation.
+- **Consequences / follow-up:** Merge PR #94; verify its merge commit; complete the remaining staging/mobile validation before marking P1C Completed. Track CSV presentation polish as EN-P1C-02 (P3, Proposed).
