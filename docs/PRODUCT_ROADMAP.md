@@ -134,6 +134,9 @@ Rules:
 
 **Goal:** Make borrower receivables and the revolving Lending Pool easy to reconcile.
 
+**P4A implementation status (17 December 2026):** PR #105 is in staging-validated, pre-merge review. It adds an independent dated Lending Pool opening balance, snapshot-only reconciliation (counted balance, calculated balance and difference; no automatic correction), and a complete classified movement ledger for own funds added, principal lent, principal recovered and interest received. The user confirmed all 43 staging scenarios passed using the isolated sample dataset. This is partial delivery of Phase 4, not phase completion. Explicit auditable adjustment movements and exportable pool statements remain outstanding, alongside the borrower statement/schedule/settlement and edit/delete consistency scope. See P4 in `FEATURE_REGISTER.md` and DEC-019.
+
+
 Improve existing Personal Lending rather than creating a duplicate lending module:
 - Borrower-wise statement of account.
 - Separate principal outstanding, principal recovered and interest received.
