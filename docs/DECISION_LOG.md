@@ -186,3 +186,13 @@ Each entry should include:
 - **Affected documents:** `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User agreed to hold Phase 3 and move to the next phase on 17 December 2026.
 - **Consequences / follow-up:** Phase 3 remains Not started and on hold; it is not cancelled and its agreed scope is not reduced. Phase 4 becomes the next priority. The current Personal Lending implementation was inspected: borrower records, principal/interest repayments, due-date status, basic analytics/PDF export and Lending Pool funding/activity already exist. Define Phase 4 slices against this baseline before coding. No app code, financial records or backup systems were changed by this decision.
+
+
+### DEC-019 — Keep Lending Pool reconciliation snapshot-only and establish a dated opening baseline
+- **Date:** 17 December 2026
+- **Status:** Approved; staging validation passed
+- **Decision:** Maintain the Lending Pool as a separately tracked pool with its own manually entered opening balance and effective date. Reconciliation records the counted balance, date, calculated balance and difference as a snapshot only; it must not automatically change the pool, loans, repayments, bank accounts or Cash Wallet. Any correction must be a separate, described and auditable adjustment movement.
+- **Context and rationale:** The pool must be independently reconcilable without conflating it with bank accounts or general household cash. A reconciliation difference is evidence for review, not permission to silently rewrite financial history. Interest received increases pool cash but remains separately classified as interest income, not principal recovery.
+- **Affected documents:** `index.html`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** User explicitly approved the snapshot-only reconciliation approach during P4A scope definition on 17 December 2026 and confirmed all PR #105 staging scenarios passed on 17 December 2026.
+- **Consequences / follow-up:** PR #105 implements the dated opening baseline, dated snapshot-only reconciliation history, classified Lending Pool movement ledger, explicit auditable increase/decrease adjustment movements, and CSV pool statement export. Automated syntax, calculation, ledger and export checks passed. The user confirmed the 43 core P4A staging scenarios, focused adjustment workflow checks, and statement export checks passed on 17 December 2026 using isolated sample data. PR #105 remains open and unmerged; production verification is not claimed. Broader borrower statements/schedules/settlement and edit/delete consistency remain in Phase 4 scope. No production financial data or backup infrastructure was changed.
