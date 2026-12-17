@@ -1,0 +1,34 @@
+# My Money — Enhancement Backlog
+
+**Purpose:** Preserve useful future improvements without expanding active scope or preventing an otherwise complete feature from being marked Completed.
+
+Items are proposals, not commitments. They become active only when prioritised and explicitly selected. Defects, missing agreed requirements, financial inaccuracies and data-safety issues belong in active scope/blocker tracking, not here.
+
+## Priority definitions
+
+- **P0 — Critical:** data loss, incorrect balances or security/privacy risk.
+- **P1 — High:** materially improves financial correctness or prevents common user harm.
+- **P2 — Medium:** meaningful workflow/usability improvement.
+- **P3 — Low:** convenience or polish.
+
+Priorities are provisional; confirm dependencies and current implementation before scheduling.
+
+## Initial backlog
+
+| ID | Related feature | Enhancement idea | Rationale / expected value | Priority | Status |
+|---|---|---|---|---|---|
+| EN-P1A-01 | P1A Account reconciliation | Identify likely missing transactions in the reconciliation date range | Helps explain statement/app differences without silently changing records. | P1 | Proposed |
+| EN-P1A-02 | P1A Account reconciliation | Import bank statements (for example CSV) for review and matching | Reduces manual comparison; requires careful parsing and user-confirmed imports. | P2 | Proposed |
+| EN-P1A-03 | P1A Account reconciliation | Assisted/automated transaction matching | Speeds repeat reconciliations while remaining reviewable and non-destructive. | P2 | Proposed |
+| EN-P1B-01 | P1B Duplicate detection | Explain why two records were flagged and tune confidence | Makes warnings understandable and reduces false-positive fatigue. | P2 | Proposed |
+| EN-P1B-02 | P1B Duplicate detection | Bulk review of duplicate candidates | Could help review larger historical sets; no automatic deletion. | P3 | Proposed |
+| EN-P1C-01 | P1C Audit trail | Exportable audit history | Helps review or document important corrections. | P3 | Proposed |
+
+## Backlog rules
+
+- Record related feature, user value, priority and status for each item.
+- Use statuses: Proposed, Prioritised, In progress, Implemented, Deferred or Rejected.
+- Link implemented items to their PR and update the Feature Register.
+- Do not silently move an item into core scope. If needed for correctness or acceptance, revise scope explicitly before implementation.
+- Revisit priorities at phase reviews or when the user asks; low-priority ideas do not interrupt roadmap order.
+- Keep old decisions traceable by marking items Deferred or Rejected with a brief reason rather than silently removing them.
