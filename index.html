@@ -2239,20 +2239,23 @@ function auditExportContext(entry){
  const account=fromAccount&&toAccount?fromAccount+' → '+toAccount:fromAccount||toAccount||((record.paymentMode==='Lending Pool'||repayment?.paymentMode==='Lending Pool')?'Lending Pool':record.paymentMode==='Cash'?'Cash':'');
  return {details:parts.join(' · '),date:record.date||record.dueDate||'',account};
 }
+function auditExportFieldValue(key,value){if(key==='accountId'||key==='toAccountId'){if(!value)return '—';return (db.accounts||[]).find(a=>a.id===value)?.name||'Account not found'}if(key==='cashBalanceTreatment')return value==='include'?'Included in balance':value==='exclude'?'Link only':auditFieldValue(key,value);return auditFieldValue(key,value)}
+
 function auditExportChanges(entry){
+ const meta=auditActionMeta(entry.action),context=auditExportContext(entry);
  if(entry.entityType==='lending_repayment'){
   const before=entry.before?.repayment||null,after=entry.after?.repayment||null;
-  if(before&&after){return ['principal','interest','date','paymentMode','accountId','balanceAffecting'].filter(key=>JSON.stringify(before[key]??null)!==JSON.stringify(after[key]??null)).map(key=>({label:auditFieldLabel(key),before:auditFieldValue(key,before[key]),after:auditFieldValue(key,after[key])}))}
-  const r=after||before||{};
-  return [{label:entry.action&&String(entry.action).toLowerCase().includes('delete')?'Repayment deleted':'Repayment created',before:'',after:[money((Number(r.principal)||0)+(Number(r.interest)||0)),r.date||'',r.paymentMode||''].filter(Boolean).join(' · ')}];
+  if(before&&after){
+   const changes=['principal','interest','date','paymentMode','accountId','balanceAffecting'].filter(key=>JSON.stringify(before[key]??null)!==JSON.stringify(after[key]??null)).map(key=>({label:auditFieldLabel(key),before:auditExportFieldValue(key,before[key]),after:auditExportFieldValue(key,after[key])}));
+   if(changes.length)return changes;
+  }else{const r=after||before||{};return [{label:meta.tone==='delete'?'Repayment deleted':'Repayment created',before:'',after:[money((Number(r.principal)||0)+(Number(r.interest)||0)),r.date||'',r.paymentMode||''].filter(Boolean).join(' · ')}];}
  }
- const meta=auditActionMeta(entry.action),before=entry.before,after=entry.after;
- if(!before||!after){
-  const summary=auditExportContext(entry).details;
-  return [{label:meta.tone==='delete'?'Record deleted':meta.tone==='create'?'Record created':'Record details',before:'',after:summary}];
- }
- const safeKeys=new Set(['date','amount','title','kind','category','accountId','toAccountId','paymentMode','notes','name','borrower','purpose','borrowerPhone','principal','interest','dueDate','status','active','frequency','nextDue','opening','balanceAffecting','currentValue','totalInvested','rate','emi','remainingMonths','value','target','saved']);
- return auditChangedFields(entry).filter(change=>safeKeys.has(change.key)).map(change=>({label:change.label,before:change.before,after:change.after}));
+ const before=entry.before,after=entry.after;
+ if(!before||!after)return [{label:meta.tone==='delete'?'Record deleted':meta.tone==='create'?'Record created':'Record details',before:'',after:context.details}];
+ const safeKeys=new Set(['date','amount','title','kind','category','accountId','toAccountId','paymentMode','cashBalanceTreatment','notes','name','borrower','purpose','borrowerPhone','principal','interest','dueDate','status','active','frequency','nextDue','opening','balanceAffecting','currentValue','totalInvested','rate','emi','remainingMonths','value','target','saved']);
+ const changes=auditChangedFields(entry).filter(change=>safeKeys.has(change.key)).map(change=>({label:change.key==='cashBalanceTreatment'?'Cash balance treatment':change.label,before:auditExportFieldValue(change.key,before[change.key]),after:auditExportFieldValue(change.key,after[change.key])}));
+ if(changes.length)return changes;
+ return [{label:meta.tone==='create'?'Record created':meta.tone==='delete'?'Record deleted':'Audit event',before:'',after:context.details||entry.label||auditEntityLabel(entry.entityType)}];
 }
 function exportAuditChangesCSV(){
  const all=Array.isArray(db.auditLog)?db.auditLog:[];
@@ -2262,8 +2265,7 @@ function exportAuditChangesCSV(){
  all.slice().reverse().forEach(entry=>{
   const when=new Date(entry.timestamp),stamp=Number.isNaN(when.getTime())?String(entry.timestamp||''):when.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
   const meta=auditActionMeta(entry.action),context=auditExportContext(entry),changes=auditExportChanges(entry);
-  if(changes.length){changes.forEach(change=>rows.push([stamp,meta.label,auditEntityLabel(entry.entityType),context.details,context.date,context.account,change.label,change.before,change.after]));}
-  else if(meta.tone==='create'||meta.tone==='delete'){const change={label:meta.tone==='create'?'Record created':'Record deleted',before:'',after:context.details};rows.push([stamp,meta.label,auditEntityLabel(entry.entityType),context.details,context.date,context.account,change.label,change.before,change.after]);}
+  changes.forEach(change=>rows.push([stamp,meta.label,auditEntityLabel(entry.entityType),context.details,context.date,context.account,change.label,change.before,change.after]));
  });
  const csv='\uFEFF'+[headers,...rows].map(row=>row.map(auditExportCell).join(',')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
