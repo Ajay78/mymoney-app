@@ -111,3 +111,12 @@ Each entry should include:
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** Phase 2 Cash Wallet implementation authorised in chat on 17 December 2026.
 - **Consequences / follow-up:** Implemented on the open PR #98 branch using the existing account ledger and additive `cashAdjustments` collection. Existing Cash accounts without an opening date and historical Cash entries without account IDs are preserved. Synthetic tests cover pre-opening exclusion, opening-date inclusion, adjustment signs/date boundaries and legacy-account behaviour. Historical Cash review and broader manual regression remain outstanding. No merge or deployment is implied.
+
+### DEC-011 — Give physical-cash adjustments a dedicated audit presentation
+- **Date:** 17 December 2026
+- **Status:** Approved
+- **Decision:** In Audit History, identify physical-cash adjustments as **Physical cash increased/decreased** with an **Adjusted** status, and show the Cash Wallet name, amount and adjustment date in a dedicated summary. Keep the recorded reason visible through the existing audit reason field.
+- **Context and rationale:** A physical count adjustment is not an ordinary new financial record. Showing it as generic **Created** obscures the balance correction and makes the audit timeline harder to understand.
+- **Affected documents:** index.html, docs/DECISION_LOG.md; related feature P2 Proper Cash Wallet.
+- **Approval reference:** User accepted the proposed audit-history readability correction in chat on 17 December 2026.
+- **Consequences / follow-up:** Implemented on PR #98. The adjustment remains in its separate cashAdjustments collection, does not become income or expense, and does not change the underlying balance logic. Verify the dedicated presentation in staging as part of PR #98 manual regression.
