@@ -2900,7 +2900,7 @@ function exportLendingCSV(name=''){
  if(!loans.length){alert(key?'No lending records found for this borrower.':'There are no lending records to export.');return}
  const borrower=String(loans[0].borrower||'Unknown borrower').trim(),events=buildBorrowerStatementEvents(loans);
  const csvCell=value=>{let s=String(value??'');if(typeof value==='string'&&/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
- const rows=[['Borrower',borrower],['Statement generated',localToday()],['Total principal lent',loans.reduce((n,l)=>n+(Number(l.principal)||0),0)],['Principal recovered',loans.reduce((n,l)=>n+(l.repayments||[]).reduce((v,r)=>v+(Number(r.principal)||0),0),0)],['Current outstanding principal',loans.reduce((n,l)=>n+lendingOutstanding(l),0)],['Interest received',loans.reduce((n,l)=>n+(l.repayments||[]).reduce((v,r)=>v+(Number(r.interest)||0),0),0)],[],['Date','Event','Loan #','Principal lent','Principal recovered','Interest received','Running principal outstanding','Received via / paid from','Account balance treatment']];
+ const rows=[['Borrower',borrower],['Statement generated',localToday()],['Statement note','Same-day events are ordered with lending before repayments because event times are not stored.'],['Total principal lent',loans.reduce((n,l)=>n+(Number(l.principal)||0),0)],['Principal recovered',loans.reduce((n,l)=>n+(l.repayments||[]).reduce((v,r)=>v+(Number(r.principal)||0),0),0)],['Current outstanding principal',loans.reduce((n,l)=>n+lendingOutstanding(l),0)],['Interest received',loans.reduce((n,l)=>n+(l.repayments||[]).reduce((v,r)=>v+(Number(r.interest)||0),0),0)],[],['Date','Event','Loan #','Principal lent','Principal recovered','Interest received','Running principal outstanding','Received via / paid from','Account balance treatment']];
  events.forEach(e=>rows.push([e.date||'Undated',e.event,e.loanNumber,e.principalLent,e.principalRecovered,e.interest,e.runningBalance===null?'Not calculated':e.runningBalance,e.mode,e.historical?'Historical · account balance unchanged':'Balance-affecting / standard']));
  const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');
  link.href=url;link.download='my-money-lending-'+(borrower||'borrower').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-statement.csv';link.style.display='none';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -2962,7 +2962,7 @@ function exportLendingPDF(name=''){
   if(key){
    const events=buildBorrowerStatementEvents(loans);
    sectionHeading('CHRONOLOGICAL PRINCIPAL STATEMENT');
-   const statementHeader=()=>{text(49,y,'DATE',6.2,'F2');text(116,y,'EVENT',6.2,'F2');text(218,y,'LOAN',6.2,'F2');text(270,y,'LENT',6.2,'F2');text(350,y,'RECOVERED',6.2,'F2');text(445,y,'INTEREST',6.2,'F2');text(540,y,'RUNNING OUTSTANDING',6.2,'F2');y-=16};
+   const statementHeader=()=>{text(49,y,'DATE',6.2,'F2');text(116,y,'EVENT',6.2,'F2');text(218,y,'LOAN',6.2,'F2');text(270,y,'LENT',6.2,'F2');text(350,y,'RECOVERED',6.2,'F2');text(445,y,'INTEREST',6.2,'F2');text(510,y,'MODE',6.2,'F2');text(660,y,'RUNNING BALANCE',6.2,'F2');y-=16};
    statementHeader();rule(48,y,794);y-=7;
    events.forEach((event,i)=>{
     if(y<58){newPage();text(48,y,'CHRONOLOGICAL PRINCIPAL STATEMENT (CONTINUED)',8,'F2','0.16 0.29 0.46');y-=18;statementHeader()}
@@ -2972,12 +2972,12 @@ function exportLendingPDF(name=''){
     text(270,y-4,event.principalLent?cash(event.principalLent):'-',6.3);
     text(350,y-4,event.principalRecovered?cash(event.principalRecovered):'-',6.3);
     text(445,y-4,event.interest?cash(event.interest):'-',6.3);
-    text(540,y-4,event.runningBalance===null?'Not calculated':cash(event.runningBalance),6.3);y-=15;
+    text(510,y-4,String(event.mode||'-').slice(0,20),6.1);text(660,y-4,event.runningBalance===null?'Not calculated':cash(event.runningBalance),6.1);y-=15;
     if(event.historical){text(116,y+1,'Historical · account balance unchanged',5.8,'F1','0.48 0.54 0.62');y-=8}
    });
    y-=10;const undated=events.filter(event=>!event.date).length;
    if(undated){text(49,y,'Note: '+undated+' undated event(s) are listed but excluded from the chronological running balance.',7,'F1','0.48 0.34 0.16');y-=16}
-   text(49,y,'Interest is shown separately and does not reduce principal outstanding.',7,'F1','0.39 0.45 0.53');y-=18;
+   text(49,y,'Interest is shown separately and does not reduce principal outstanding.',7,'F1','0.39 0.45 0.53');y-=12;text(49,y,'Same-day events are ordered with lending before repayments; event times are not stored.',6.5,'F1','0.48 0.54 0.62');y-=12;
   }
   if(key){y-=6;sectionHeading('LOAN DETAILS')}else{text(40,H-181,'PORTFOLIO OVERVIEW',7,'F2','0.43 0.49 0.57');y=H-205;}
   groups.forEach(([groupKey,borrower])=>{
