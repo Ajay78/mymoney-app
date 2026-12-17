@@ -22,6 +22,7 @@
 .staging-banner{margin:10px 0 14px;padding:11px 13px;border:1px solid #e6b95c;border-radius:12px;background:#fff4d6;color:#704b0b;display:flex;flex-direction:column;gap:3px;font-size:11px;line-height:1.35}
 .staging-banner strong{font-size:12px;letter-spacing:.45px}
 .staging-banner[hidden]{display:none!important}
+.staging-banner button{align-self:flex-start;margin-top:5px;padding:7px 10px;border:1px solid #b8892f;border-radius:8px;background:#fffaf0;color:#704b0b;font-size:11px;font-weight:750}
 
 /* V3 premium dashboard — presentation only; existing data/render logic is preserved */
 .dashboard-page{padding-bottom:8px}
@@ -1437,7 +1438,7 @@ img,svg,canvas,video{max-width:100%}
 </head>
 <body>
 <div class="app">
-<div id="stagingBanner" class="staging-banner" role="status" hidden><strong>STAGING · TEST DATA ONLY</strong><span>Isolated browser data. Google Drive and production records are disabled.</span></div>
+<div id="stagingBanner" class="staging-banner" role="status" hidden><strong>STAGING · TEST DATA ONLY</strong><span>Isolated browser data. Google Drive and production records are disabled.</span><button type="button" id="restoreStagingSamples" onclick="restoreStagingSampleData()">Restore sample data</button></div>
 <header class="top"><div><div class="eyebrow">YOUR PERSONAL FINANCE</div><h1>My Money</h1><div class="date" id="today"></div></div><div class="top-actions"><button class="refreshbtn" id="appRefreshButton" type="button" onclick="refreshApp()" aria-label="Refresh app" title="Refresh app">↻</button><button class="iconbtn" onclick="showPage(document.getElementById('settings').classList.contains('active')?'dashboard':'settings')" aria-label="Toggle settings">⚙</button></div></header>
 <section id="dashboard" class="page active dashboard-page">
   <div class="dashboard-intro">
@@ -2881,6 +2882,88 @@ function moveDashboardWidget(id,delta){const prefs=getDashboardPrefs(),from=pref
 function resetDashboardCustomize(){const prefs=defaultDashboardPrefs();saveDashboardPrefs(prefs);renderDashboardWidgets();renderDashboardCustomize()}
 
 document.addEventListener('click',function(event){const button=event.target.closest('[data-export-lending]');if(!button)return;event.preventDefault();const borrower=button.dataset.exportLending==='borrower'?(button.dataset.borrower||''):'';exportLendingPDF(borrower)});
+
+// Deterministic staging fixtures. These are only ever written to the isolated staging key.
+const STAGING_SAMPLE_VERSION=1;
+function buildStagingSampleData(){
+ const mainId='staging-sample-main-bank',savingsId='staging-sample-savings',cashId='staging-sample-cash';
+ return {...blank(),
+  stagingSampleVersion:STAGING_SAMPLE_VERSION,
+  accounts:[
+   {id:mainId,bank:'HDFC Bank',name:'Sample Main Bank',type:'Savings',purpose:'Daily spending',opening:10000,notes:'STAGING SAMPLE — safe to edit or reset'},
+   {id:savingsId,bank:'SBI',name:'Sample Savings',type:'Savings',purpose:'General savings',opening:5000,notes:'STAGING SAMPLE — safe to edit or reset'},
+   {id:cashId,bank:'Cash',name:'Sample Cash Wallet',type:'Cash',purpose:'Other',opening:2000,notes:'STAGING SAMPLE — safe to edit or reset'}
+  ],
+  transactions:[
+   {id:'staging-sample-income',kind:'Income',amount:5000,title:'Sample salary credit',date:'2026-12-02',category:'Salary',accountId:mainId,toAccountId:null,paymentMode:'Account',notes:'STAGING SAMPLE'},
+   {id:'staging-sample-expense',kind:'Expense',amount:1200,title:'Sample grocery expense',date:'2026-12-03',category:'Groceries',accountId:mainId,toAccountId:null,paymentMode:'Account',notes:'STAGING SAMPLE'},
+   {id:'staging-sample-transfer',kind:'Transfer',amount:1000,title:'Sample transfer to savings',date:'2026-12-04',category:'Transfer',accountId:mainId,toAccountId:savingsId,paymentMode:'Account',notes:'STAGING SAMPLE'},
+   {id:'staging-sample-undated',kind:'Expense',amount:100,title:'Sample undated transaction',date:'',category:'Other',accountId:mainId,toAccountId:null,paymentMode:'Account',notes:'STAGING SAMPLE — tests historical-date warning'}
+  ],
+  lendingLoans:[
+   {id:'staging-sample-loan',borrower:'Sample Borrower',principal:800,date:'2026-12-04',accountId:mainId,paymentMode:'Account',balanceAffecting:true,repayments:[
+    {id:'staging-sample-repayment',principal:200,interest:0,date:'2026-12-06',accountId:mainId,paymentMode:'Account',balanceAffecting:true}
+   ]}
+  ],
+  assets:[
+   {id:'staging-sample-asset-home',name:'Sample Household Gold',category:'Gold',value:45000},
+   {id:'staging-sample-asset-electronics',name:'Sample Laptop',category:'Electronics',value:35000}
+  ],
+  liabilities:[
+   {id:'staging-sample-liability-home',name:'Sample Home Loan',kind:'Home Loan',amount:1250000,rate:9.5,emi:12500,remainingMonths:144,monthlyExtra:0,annualExtra:0,recurringTemplateId:'staging-sample-recurring-home-loan'},
+   {id:'staging-sample-liability-card',name:'Sample Credit Card Due',kind:'Credit Card',amount:8500,rate:0,emi:0,remainingMonths:0,monthlyExtra:0,annualExtra:0}
+  ],
+  budgets:[
+   {id:'staging-sample-budget-groceries',month:'2026-12',category:'Groceries',amount:6000},
+   {id:'staging-sample-budget-transport',month:'2026-12',category:'Transport',amount:2500},
+   {id:'staging-sample-budget-overall',month:'2026-12',category:'__overall__',amount:18000}
+  ],
+  goals:[
+   {id:'staging-sample-goal-emergency',name:'Sample Emergency Fund',target:100000,saved:25000,targetDate:'2027-12-31',monthlyContribution:5000,planStartDate:'2026-12-01',planStartSaved:25000,notes:'STAGING SAMPLE'},
+   {id:'staging-sample-goal-travel',name:'Sample Holiday Fund',target:60000,saved:12000,targetDate:'2027-06-30',monthlyContribution:4000,planStartDate:'2026-12-01',planStartSaved:12000,notes:'STAGING SAMPLE'}
+  ],
+  investments:[
+   {id:'staging-sample-investment-mf',name:'Sample Nifty Index Fund',type:'Mutual Fund',invested:30000,value:32500},
+   {id:'staging-sample-investment-fd',name:'Sample Bank FD',type:'Fixed Deposit',invested:50000,value:52000}
+  ],
+  recurringTemplates:[
+   {id:'staging-sample-recurring-home-loan',name:'Sample Home Loan EMI',title:'Sample Home Loan EMI',amount:12500,kind:'Expense',category:'Loan EMI',accountId:mainId,frequency:'monthly',nextDue:'2027-01-05',startDate:'2026-12-05',endMode:'forever',durationMonths:null,endDate:'',notes:'STAGING SAMPLE — linked to sample liability',lastAdded:'',active:true,liabilityId:'staging-sample-liability-home'},
+   {id:'staging-sample-recurring-salary',name:'Sample Salary',title:'Sample Salary Credit',amount:50000,kind:'Income',category:'Salary',accountId:mainId,frequency:'monthly',nextDue:'2027-01-01',startDate:'2026-12-01',endMode:'forever',durationMonths:null,endDate:'',notes:'STAGING SAMPLE',lastAdded:'',active:true}
+  ],
+  recurringOccurrences:[],
+  paymentCommitments:[
+   {id:'staging-sample-commitment-electricity',name:'Sample Electricity Bill',amount:1200,dueDate:'2026-12-25',category:'Utilities',accountId:mainId,notes:'STAGING SAMPLE — unpaid one-time commitment',status:'pending',paidAt:'',transactionId:''},
+   {id:'staging-sample-commitment-insurance',name:'Sample Insurance Premium',amount:7300,dueDate:'2027-01-10',category:'Insurance',accountId:savingsId,notes:'STAGING SAMPLE',status:'pending',paidAt:'',transactionId:''}
+  ],
+  lendingPoolFunds:[
+   {id:'staging-sample-pool-fund',amount:500,date:'2026-12-05',sourceMode:'Account',accountId:savingsId,note:'STAGING SAMPLE — account-funded Lending Pool movement',balanceAffecting:true}
+  ],
+  accountReconciliations:[]
+ };
+}
+function stagingHasExistingData(data){
+ return ['accounts','transactions','assets','liabilities','budgets','goals','investments','recurringTemplates','recurringOccurrences','paymentCommitments','lendingLoans','lendingPoolFunds','accountReconciliations'].some(key=>Array.isArray(data&&data[key])&&data[key].length>0);
+}
+function seedStagingSampleDataIfEmpty(){
+ if(!IS_STAGING_HOST||!TEST_MODE||KEY!=='mymoney_v3_4_test_data'||KEY==='mymoney_v1_data')return;
+ let stored=null;
+ try{stored=JSON.parse(localStorage.getItem(KEY)||'null')}catch(error){stored=null}
+ if(stagingHasExistingData(stored))return;
+ db=buildStagingSampleData();
+ localStorage.setItem(KEY,JSON.stringify(db));
+}
+function restoreStagingSampleData(){
+ if(!IS_STAGING_HOST||!TEST_MODE||KEY!=='mymoney_v3_4_test_data'||KEY==='mymoney_v1_data'){
+  alert('Sample data can only be restored on the isolated staging site.');
+  return;
+ }
+ if(!confirm('Replace the current staging test data with the standard sample dataset? This affects only staging data in this browser.'))return;
+ db=buildStagingSampleData();
+ localStorage.setItem(KEY,JSON.stringify(db));
+ render();
+ alert('Staging sample data restored. Production data and Google Drive were not touched.');
+}
+seedStagingSampleDataIfEmpty();
 
 // Initialise only after dashboard constants/helpers are defined; otherwise render() hits a TDZ error.
 render();
