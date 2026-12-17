@@ -1,6 +1,6 @@
 # Development instructions for My Money
 
-Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md)**, **[docs/FEATURE_REGISTER.md](docs/FEATURE_REGISTER.md)** and **[docs/ENHANCEMENT_BACKLOG.md](docs/ENHANCEMENT_BACKLOG.md)**. Together they are the durable source of truth for direction, status, agreed scope and future improvements.
+Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md)**, **[docs/FEATURE_REGISTER.md](docs/FEATURE_REGISTER.md)** and **[docs/ENHANCEMENT_BACKLOG.md](docs/ENHANCEMENT_BACKLOG.md)**. Also read this file and the Decision Log when making or evaluating material product decisions. Together they are the durable source of truth for direction, status, agreed scope and future improvements.
 
 ## Mandatory rules
 
@@ -22,27 +22,63 @@ Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](d
 
 - The Feature Register is the status ledger. Every roadmap feature needs a stable ID, agreed core scope, acceptance criteria, status and implementation/test references.
 - Use only: **Not started**, **In progress**, **Completed**, **Blocked**. Keep optional ideas in the Enhancement Backlog, not as unfinished requirements in a completed feature.
-- Mark a feature **Completed** only when its agreed core scope is implemented, scenario-tested, regression-checked and merged to `main`. An open PR or branch is not completion.
+- A feature is **not Completed merely because its PR was approved or merged**. Mark it Completed only after its agreed core scope is implemented, scenario-tested, regression-checked, merged to `main`, and passed the post-merge verification review described below.
+- An enhancement is **not Completed merely because its implementation is merged**. Mark its backlog status Implemented/Completed only after post-merge verification confirms the delivered behaviour. Use the status vocabulary already defined in the Backlog and keep its evidence current.
 - Completion means the agreed scope works reliably; it does not mean the feature can never improve. Record optional improvements in the backlog with rationale, priority and dependencies.
-- A backlog item does not block completion unless it reveals a defect, missing agreed core requirement, financial-accuracy/data-safety risk or failed acceptance criterion.
+- A backlog item does not block feature completion unless it reveals a defect, missing agreed core requirement, financial-accuracy/data-safety risk or failed acceptance criterion.
 - Classify new ideas as (a) defect/core requirement, (b) backlog enhancement, or (c) explicitly approved roadmap change. Do not silently expand an active PR.
-- Update the Feature Register after each relevant merge. Update the Roadmap when phase status, priority or direction changes. Update the Backlog as ideas are added, prioritised, implemented or withdrawn.
+- Update the Feature Register after each relevant merge and after post-merge completion verification. Update the Roadmap when phase status, priority or direction changes. Update the Backlog as ideas are added, prioritised, implemented, verified, deferred or withdrawn.
 - Do not mark historical features complete merely because they exist; verify scope and acceptance evidence first.
 - A phase is complete only when all core features are Completed, calculations and regression tests pass, no critical/high defects remain, and documentation is current. Backlog-only enhancements do not block the phase gate.
 
-## Continuity
+## Required PR workflow
 
-At the start of each development session, read all three product documents and inspect current `main` plus open PRs. After implementation, report Feature ID, delivered scope, PR, validation, limitations and next task. After merge, verify it, update tracking documents and give a practical test checklist. Keep the reusable development prompt aligned with these documents.
+Follow these checkpoints in order. Do not force documentation updates during every development iteration.
 
+1. **Development and iteration**
+   - Implement and refine the agreed scope in the same PR where practical.
+   - Run relevant automated checks as changes are made.
+   - Documentation may remain pending while implementation is actively changing; do not create repeated documentation churn for every small iteration.
+   - Keep a clear note of the feature/enhancement/decision IDs and likely documentation impact.
+
+2. **Staging validation**
+   - Once the implementation is ready, provide the user with a focused staging checklist.
+   - Test the complete PR on staging, including relevant iPhone Safari and Home Screen shortcut scenarios.
+   - Fix issues and repeat staging validation as needed. Documentation does not have to be finalized before this testing.
+
+3. **Mandatory pre-merge documentation review**
+   - After staging validation is accepted and before requesting merge approval, compare the final PR diff with the current versions of the project documents.
+   - Update the relevant Feature Register, Enhancement Backlog, Product Roadmap, Decision Log, README and/or contributor instructions. Update only documents genuinely affected; do not mechanically touch every document.
+   - Include the documentation changes in the same PR where practical. Do not require a separate documentation PR merely to complete the same feature's traceability.
+   - If no documentation change is warranted, explicitly record **"No documentation update required"** in the PR with a brief rationale (for example, a narrowly scoped defect correction that changes no agreed scope, status, roadmap direction or material decision).
+   - Documentation must be complete and reviewed before merge approval is requested. Do not mark the feature or enhancement Completed at this checkpoint.
+
+4. **Final merge readiness**
+   - Confirm staging approval, automated syntax/scenario/regression checks, mobile checks, data-safety review, final PR diff and required documentation are all satisfactory.
+   - Explain any untested areas or known limitations.
+   - Ask the user for explicit approval to merge that specific PR. Never infer approval from "proceed", staging approval or general agreement.
+
+5. **Post-merge verification and completion**
+   - After the user approves merge, verify the PR is actually merged and record the real merge commit.
+   - Verify the production deployment for the merge commit; do not assume merge means deployment succeeded.
+   - Perform the relevant post-merge production smoke/behaviour checks when feasible, and obtain the user's confirmation for any checks that require their device or real-world workflow.
+   - Review the feature/enhancement acceptance criteria against the merged implementation and post-merge evidence. Check for regressions or outstanding critical/high issues.
+   - Only after this review passes, update the Feature Register and/or Enhancement Backlog to **Completed** (or the appropriate completed/implemented status), with the merge reference and post-merge verification evidence. Update Roadmap phase status only when its exit criteria are also satisfied.
+   - If deployment or post-merge verification fails or remains incomplete, keep the item **In progress** or mark it **Blocked** with the reason. Do not prematurely mark it Completed.
+   - Post-merge tracking updates may be made in a small follow-up documentation PR when the final merge SHA or verification evidence was not available before the implementation PR merged.
 
 ## Change traceability and documentation maintenance
 
 - Classify every new request or discovered issue before implementation: defect/data-safety blocker, agreed core requirement, backlog enhancement, or approved roadmap change.
 - Give each accepted enhancement a stable `EN-...` ID in `docs/ENHANCEMENT_BACKLOG.md` before or alongside implementation. Include related feature, user value/rationale, priority, status, dependencies/risks and PR evidence when applicable.
 - Record material product decisions, explicit scope changes, priority changes and rejected/deferred proposals in `docs/DECISION_LOG.md`. Include date, decision, rationale, affected IDs/documents and approval context. Do not record routine code details or private financial data.
-- Every PR must use `.github/PULL_REQUEST_TEMPLATE.md`. Link its feature/enhancement/decision IDs and state changed files/systems, tests performed, tests not performed, data-safety impact, mobile verification and docs updated.
-- Before opening a PR, check whether roadmap, register, backlog, decision log, README or this file needs an update. Update all affected documents in the same PR where practical; do not update unrelated documents mechanically.
-- After a merge, verify the merge commit and update tracking with the actual result. Never record a PR as merged based on approval or an open/closed state alone.
+- Every PR must use `.github/PULL_REQUEST_TEMPLATE.md`. Link its feature/enhancement/decision IDs and state changed files/systems, tests performed, tests not performed, data-safety impact, mobile verification and documentation status.
+- Documentation timing is governed by the Required PR workflow above: defer final documentation edits during iterative development/staging; complete the documentation review before merge approval; record completion evidence after merge verification.
+- After a merge, verify the merge commit and deployment separately. Update tracking with the actual result; never record a PR as merged based on approval or an open/closed state alone.
 - At each phase exit, review all open PRs (including old branches), stale or conflicting work, deferred/rejected backlog items, completed-feature limitations and document consistency. Do not silently close, merge or discard old PRs; assess and ask for direction where needed.
 - If a PR or prior implementation is found to conflict with current roadmap direction, flag it before building on it. Do not treat old open PRs as approved current scope.
 - Keep the roadmap's immediate next steps and current tracking baseline synchronized with the Feature Register. The Feature Register is authoritative for feature status; the Roadmap is authoritative for sequence and direction.
+
+## Continuity
+
+At the start of each development session, read the product roadmap, Feature Register, Enhancement Backlog, this file and current open PRs. After implementation, report Feature ID, delivered scope, PR, validation, limitations and next task. After merge, complete the post-merge verification checkpoint before changing status to Completed. Keep the reusable development prompt aligned with these documents.
