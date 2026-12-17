@@ -137,7 +137,7 @@ Each entry should include:
 - **Decision / evidence:** User confirmed all combined Phase 2 Cash Wallet staging checks passed, including cash income and expenses, bank-to-cash and cash-to-bank transfers, cash lending and repayment, dated opening balance, physical-cash adjustments and audit history, historical Cash review, Lending Pool separation, and iPhone usability.
 - **Context and rationale:** The full integrated regression is the manual acceptance evidence for the current Cash Wallet implementation.
 - **Affected documents:** `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Feature P2 Proper Cash Wallet.
-- **Consequences / follow-up:** PR #98 remains open and unmerged. P2 and Phase 2 must remain In progress until the PR is explicitly approved, merged, and post-merge verification is completed. No production deployment or production-data test is implied by this staging result.
+- **Consequences / follow-up:** PR #98 was subsequently merged (merge commit `8888ae8a01ff5f344a6b5146538c0ade3d4efa7e`). The Cash Wallet remains in Phase 2 In progress pending post-merge verification and the separately tracked historical-link balance-treatment enhancement EN-P2-01. The staging result itself did not imply production-data testing.
 
 
 ### DEC-014 — Let users choose the balance effect of historical Cash links
