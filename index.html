@@ -1420,8 +1420,8 @@ img,svg,canvas,video{max-width:100%}
   border-radius:21px;width:min(100%,650px)
  }
  .modal .sheethead{flex:0 0 auto}
- .modal #modalBody:has(>form){display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
- .modal #modalBody>form{
+ .modal .sheet:not(.account-modal-sheet):not(.reconcile-modal-sheet) #modalBody:has(>form){display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
+ .modal .sheet:not(.account-modal-sheet):not(.reconcile-modal-sheet) #modalBody>form{
   display:flex;flex:1 1 auto;flex-direction:column;min-height:0;
   overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   -webkit-overflow-scrolling:touch;padding-bottom:calc(12px + env(safe-area-inset-bottom))
