@@ -1,0 +1,278 @@
+# My Money — Product Roadmap & Direction
+
+**Document status:** Product direction and development guardrails  
+**Roadmap version:** 1.0  
+**Last reviewed:** 17 December 2026  
+**Repository:** `Ajay78/mymoney-app`
+
+This document is the durable source of truth for the product direction discussed and agreed for My Money. It exists to preserve continuity across development sessions and prevent feature drift. Before proposing or implementing a new feature, read this document and check the current application and open pull requests.
+
+## 1. Product vision
+
+My Money should become a dependable personal financial management system, not merely an expense tracker.
+
+The app should help its user understand and manage:
+- Where money is held (bank accounts and cash).
+- Where money goes (income, expenses, transfers and investments).
+- What is owed to the user (personal lending receivables).
+- What the user owes (loans and other liabilities).
+- What the user's assets are worth.
+- What payments are coming due and whether they were paid.
+- How current decisions affect cash flow and net worth over time.
+
+The central product promise is:
+
+> Every financial event should be recorded once, affect the correct balances, remain traceable, and appear consistently everywhere in the app.
+
+Accuracy, understandable workflows, data safety and continuity are more important than feature count or visual novelty.
+
+## 2. Current product foundation
+
+The application already has substantial functionality. Treat these as existing product areas to improve and integrate, not reasons to create duplicate sections:
+- Dashboard, Financial Health, cash-flow forecast and monthly reporting.
+- Accounts, transactions, transfers, Activity search/details and exports.
+- Budgets, savings goals and recurring templates.
+- Calendar and recurring payment occurrence tracking (PR #80 merged).
+- Wealth overview, investments, assets and liabilities.
+- Loan/EMI planning and recurring EMI association with liabilities.
+- Personal Lending, borrower records, repayments, analytics and Lending Pool.
+- Data Health and existing backup/recovery mechanisms.
+
+Verify current `main` before changing any feature; this list is a product map, not a substitute for code inspection.
+
+## 3. Product principles — non-negotiable
+
+1. **One event, one financial effect.** Avoid duplicate transactions, double-counted income/expenses, or repeated balance movements.
+2. **Separate concepts clearly.** Transfers are not income/expenses; loan principal is not interest; lending principal received is not income; investment contributions are not investment returns; future reminders are not actual transactions.
+3. **Traceability.** Important financial changes must be explainable and reviewable. Prefer reversible corrections and audit history over silent destructive edits.
+4. **No silent data mutation.** Never automatically delete, merge, relabel, backfill or overwrite user financial records without explicit user review and approval.
+5. **Preserve legacy data.** New fields and calculations must handle existing records safely. Missing optional fields should retain the established legacy behaviour.
+6. **No false precision.** Clearly distinguish estimates from actual lender/bank/investment values. Never silently infer actual principal, interest or balances.
+7. **Mobile-first.** The primary experience is iPhone Safari and the iOS Home Screen shortcut. Forms, modals, scrolling, navigation and text must work on a phone.
+8. **Keep navigation lean.** Improve existing pages and group related functions. Do not add new tabs or More-menu items unless there is a strong, approved reason.
+9. **No automatic financial actions.** Reminders and forecasts do not create transactions, deduct money or change balances on their own.
+10. **Protect existing data and infrastructure.** Do not reset localStorage, clear Safari website data, alter backups, restore cloud data, or change Worker/D1/OAuth/Drive/service-worker behaviour as part of unrelated feature work.
+
+## 4. Prioritised roadmap
+
+The sequence below is intentional. Complete and validate each phase before moving to the next. A later phase may be refined after learning from real use, but work should not drift into unrelated features.
+
+### Phase 1 — Financial accuracy and integrity (first priority)
+
+**Goal:** Make every balance and financial record trustworthy.
+
+#### 1A. Account reconciliation
+- Let the user enter the actual statement/physical balance for an account as of a chosen date.
+- Compare actual balance with the app's calculated balance.
+- Show the difference and a transparent calculation breakdown.
+- Help locate missing, duplicate or incorrectly classified transactions.
+- Preserve reconciliation history.
+- Never silently create, delete or alter transactions to force a match.
+
+#### 1B. Duplicate transaction detection
+- Warn about likely duplicates using date, amount, account, type and description/category signals.
+- Show both records for comparison.
+- Allow the user to keep both, edit one, or explicitly remove one.
+- False positives must be possible to dismiss; detection must never auto-delete.
+
+#### 1C. Audit trail and safe corrections
+- Preserve a trace of important edits, deletions, repayment changes and balance-affecting adjustments.
+- Where practical, record before/after values, timestamp and optional reason.
+- Prefer reversible correction/reversal flows for important financial events.
+- Audit data must not itself change financial balances.
+
+**Exit criteria:** Reconciliation math is tested; duplicate warnings are non-destructive; edits/deletes and linked records remain consistent; existing data is preserved.
+
+### Phase 2 — Proper Cash Wallet
+
+**Goal:** Track physical cash as a real balance, distinct from a payment-mode label.
+
+Required behaviour:
+- Maintain a Cash Wallet balance and transaction history.
+- Cash withdrawal from a bank account is a transfer: decrease bank, increase cash; it is not an expense.
+- Cash deposit into a bank is a transfer: decrease cash, increase bank; it is not income.
+- Cash expenses reduce cash and count as expenses once.
+- Cash income increases cash and counts as income once.
+- Cash lending and repayments must use the same clearly defined source/destination rules as other lending flows.
+- Support an opening cash balance with a date and clear meaning.
+- Support physical cash reconciliation and adjustment with an auditable reason.
+- Existing historical entries labelled Cash must not be automatically migrated or guessed into wallet movements. Provide a safe review/import path if needed.
+
+**Important:** Cash Wallet must not double-count existing bank balances or the existing Lending Pool. The Lending Pool remains a separate earmarked pool and is not the same as general household cash.
+
+### Phase 3 — Complete loan management
+
+**Goal:** Link loan liabilities, EMI payments and principal reduction accurately.
+
+For each loan, support:
+- Original/sanctioned principal and disbursed amount where relevant.
+- Current outstanding principal (actual lender-confirmed value).
+- Interest rate, rate type and rate revision history.
+- EMI amount, frequency and due date.
+- Remaining tenure and lender-provided amortisation schedule where available.
+- Principal/interest split for each actual payment.
+- Part-prepayments and their dates/amounts.
+- Revised estimated tenure/closure date and interest cost after prepayment.
+- Loan statement and repayment history.
+
+Rules:
+- EMI expense and loan liability are different concepts.
+- Only the principal component reduces outstanding principal.
+- Interest is an expense, not principal repayment.
+- When recording an EMI, allow actual principal and interest values from lender records to override estimates.
+- Any projected amortisation must be labelled as an estimate and must disclose assumptions (especially floating rates).
+- Never reduce liability by the full EMI automatically.
+- Reconcile the app's calculated outstanding amount against the lender's actual statement.
+
+### Phase 4 — Personal Lending intelligence
+
+**Goal:** Make borrower receivables and the revolving Lending Pool easy to reconcile.
+
+Improve existing Personal Lending rather than creating a duplicate lending module:
+- Borrower-wise statement of account.
+- Separate principal outstanding, principal recovered and interest received.
+- Repayment schedule and overdue/partial repayment tracking.
+- Explicit partial repayment and settlement handling.
+- Lending Pool opening balance and reconciliation.
+- Clear distinction between own funds added to the pool and funds recycled from repayments.
+- Pool movement ledger with source/destination and linked borrower events.
+- Exportable borrower statement and pool statement.
+
+Rules:
+- Lending principal is a receivable asset, not an expense or investment.
+- Principal repayment reduces receivable; it is not income.
+- Interest received is income.
+- Lending Pool balance is separate from total outstanding borrower receivables.
+- Historical loans/repayments must not affect current balances unless the user explicitly records a balance-affecting event.
+- Editing/deleting a linked repayment must update all linked records consistently, without duplicate interest transactions.
+
+### Phase 5 — Recurring payment lifecycle
+
+**Goal:** Build on the recurring occurrence and Calendar foundation (PR #80) to handle real-world exceptions.
+
+Potential improvements:
+- Mark paid using a new transaction or link an existing transaction.
+- Partial payments and outstanding remainder.
+- Late payments with scheduled due date and actual paid date preserved separately.
+- Skip, cancel or defer an occurrence without rewriting history.
+- Carry forward unpaid amounts only when explicitly configured/confirmed.
+- Separate overdue occurrences from the next upcoming occurrence.
+- Annual and financial-year reports for paid, paid late, partially paid, missed, skipped and overdue occurrences.
+- Calendar should distinguish projected future occurrences from actual recorded payments.
+
+Rules:
+- Future occurrences are reminders/projections, not financial transactions.
+- Never deduct account balances automatically when a due date arrives.
+- Do not generate hundreds of saved placeholder transactions for long-duration schedules.
+- Preserve due date, actual payment date, status and linked transaction.
+- Avoid duplicate transactions when linking an existing payment.
+- Do not fabricate historical payment records for legacy templates.
+
+### Phase 6 — Financial intelligence and review
+
+**Goal:** Turn existing reporting into clear, actionable explanations.
+
+Monthly review should explain:
+- Income, expenses and free surplus.
+- Investment contributions separately from investment gains.
+- Loan principal paid separately from interest paid.
+- Cash-flow changes and upcoming commitments.
+- Expense increases and the categories driving them.
+- Savings rate and progress toward goals.
+- Changes in assets, liabilities and net worth.
+- Possible cash shortages, with transparent calculation details.
+
+Additional capabilities to consider:
+- Investment performance and XIRR using dated cash flows and current valuation.
+- Financial-year tax report and categorised export.
+- Net-worth history.
+- Multi-month budgets and goal contribution tracking.
+- Subscription/recurring service review.
+- Global search across transactions, borrowers and liabilities.
+
+These should follow the integrity work; do not present estimates as verified financial advice or actual returns.
+
+## 5. Cross-app calculation contract
+
+The following figures must use consistent underlying records and definitions across Dashboard, Accounts, Wealth, Reports, Calendar, Payments and Personal Lending:
+
+- Bank account balances.
+- Cash Wallet balance (when implemented).
+- Lending Pool balance.
+- Borrower principal receivables.
+- Loan and other liability balances.
+- Investment current values and contributions.
+- Income and expenses.
+- Cash flow and savings rate.
+- Net worth.
+
+A change to a financial event must update every affected view exactly once. Unrelated balances must remain unchanged.
+
+Suggested conceptual rules:
+- **Net worth** = bank balances + general cash + asset values + lending receivables − liabilities. Do not add the Lending Pool again if its funds are already represented in bank/cash balances; define and document its accounting treatment before implementation to avoid double counting.
+- **Transfers** change the location of money, not income or expense totals.
+- **Investment contribution** is a movement from cash/account to an investment asset, not consumption expense. Portfolio gain/loss is reflected through valuation/performance.
+- **Loan EMI** is split into principal (liability reduction) and interest (expense).
+- **Lending repayment** is split into principal (receivable reduction) and interest (income).
+- **Future recurring reminder** has no balance effect until paid and recorded.
+
+## 6. Quality and release gates
+
+Every implementation PR should:
+1. State the user scenario and expected behaviour.
+2. Inspect current `main` and relevant existing code before editing.
+3. Be focused; avoid unrelated refactors and feature creep.
+4. Preserve existing local financial records and legacy data shapes.
+5. Explain any data migration; default to non-destructive compatibility.
+6. Validate all inline JavaScript syntax (including compiling each inline script with `new Function(script)` where applicable).
+7. Test financial calculations and edge cases, not only the happy path.
+8. Check iPhone Safari/Home Screen layout, modal scrolling, form controls and navigation.
+9. Check that no duplicate income/expense, transaction, balance movement or net-worth component is introduced.
+10. State exactly which files and systems changed.
+11. Remain in a PR for review. **Do not merge without the user's explicit approval for that PR.**
+12. Verify merge and deployment separately; never claim the live app is updated until confirmed.
+
+High-risk scenarios to include in tests:
+- Edit/delete a transaction linked to a repayment, recurring occurrence or liability.
+- Partial and full repayment; cash vs bank vs Lending Pool.
+- Historical events that must not change current balances.
+- Duplicate transaction candidates.
+- Month-end dates, leap years, paused templates and long recurring durations.
+- Floating interest-rate changes and part-prepayments.
+- Reconciliation differences and adjustments.
+- Empty, legacy and partially populated records.
+- Multiple views displaying the same underlying financial event.
+
+## 7. Scope control and change management
+
+- This roadmap is the default direction. Do not substitute a different roadmap because a new idea seems attractive.
+- Before each new phase, inspect what is already implemented and what remains open/in progress.
+- Do not implement all phases in one PR.
+- Do not add a new navigation tab by default. First look for a natural place within existing pages.
+- Visual redesign is secondary to financial correctness and mobile usability.
+- Do not reopen backup work unless the user explicitly requests it.
+- Do not modify Worker, D1, OAuth, Google Drive backup or service-worker logic for unrelated product features.
+- If a requested feature conflicts with a principle here, explain the conflict and ask before changing the roadmap.
+- The user may reprioritise the roadmap explicitly; record that decision in this document through a separate reviewed change.
+
+## 8. Immediate next steps
+
+1. **Phase 1A — Account reconciliation design and implementation.**
+2. Phase 1B — Duplicate transaction detection.
+3. Phase 1C — Audit trail and safe corrections.
+4. Phase 1 exit review and regression testing.
+5. Proceed to Phase 2 Cash Wallet only after Phase 1 is stable.
+
+Do not jump to loan management, Lending Pool expansion or more dashboard features before the Phase 1 foundation is complete, unless the user explicitly changes priorities.
+
+## 9. Current project continuity notes
+
+- PR #80 (recurring duration, Calendar schedule visibility and occurrence paid/missed tracking) was merged on 17 December 2026. Treat it as part of the current baseline, but verify the live code before building on it.
+- The existing app has a separate Personal Lending Pool. Do not conflate it with general household cash.
+- Cash has historically existed as a payment mode; that is not equivalent to a reconciled Cash Wallet ledger.
+- Liability records and recurring EMI templates are linked, but the actual outstanding principal must be maintained from lender-confirmed data or a clearly labelled estimate.
+- The user's primary device is iPhone 15 using Safari and a Home Screen shortcut. Mobile usability is a release requirement.
+- Existing financial records are valuable and must be preserved. Never suggest clearing site data, resetting localStorage or restoring an older backup as a generic troubleshooting step.
+
+---
+This roadmap is intentionally a living document. Update it only when implementation status changes or the user explicitly approves a change in product direction.
