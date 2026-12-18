@@ -2947,6 +2947,7 @@ function exportLendingPDF(name=''){
   newPage();
   const summary=[['TOTAL LENT',cash(lent)],['PRINCIPAL RECOVERED',cash(received)],['OUTSTANDING PRINCIPAL',cash(outstanding)],['INTEREST DUE',cash(interestDue)],['INTEREST RECEIVED',cash(interest)],['INTEREST PENDING',cash(interestPending)]];
   summary.forEach((item,i)=>{const x=38+i*128;rect(x,H-158,120,48,'0.96 0.97 0.99','0.88 0.91 0.94');text(x+8,H-128,item[0],6.2,'F2','0.47 0.53 0.61');text(x+8,H-146,item[1],9,'F2','0.13 0.22 0.34')});
+  if(interestCredit>0)text(38,H-174,'ADVANCE INTEREST CREDIT: '+cash(interestCredit),7,'F2','0.25 0.38 0.53');
   if(key){
    y=H-190; // Keep the borrower statement below the summary cards.
    const events=buildBorrowerStatementEvents(loans);
