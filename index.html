@@ -3135,7 +3135,7 @@ let lendingListFilter='active';
 function setLendingListFilter(filter){if(!['active','all','settled'].includes(filter))return;lendingListFilter=filter;document.querySelectorAll('[data-lending-filter]').forEach(button=>button.classList.toggle('active',button.dataset.lendingFilter===filter));renderPersonalLending()}
 function renderPersonalLending(){
  const loans=Array.isArray(db.lendingLoans)?db.lendingLoans:[],lent=loans.reduce((v,l)=>v+(Number(l.principal)||0),0),received=loans.reduce((v,l)=>v+(Number(l.principal)||0)-lendingOutstanding(l),0),interest=loans.reduce((v,l)=>v+(l.repayments||[]).reduce((n,r)=>n+(Number(r.interest)||0),0),0),interestPending=loans.reduce((v,l)=>v+lendingInterestPending(l),0);
- setText('lendingPoolAvailable',money(lendingPoolBalance()));setText('lendingTotalLent',money(lent));setText('lendingTotalReceived',money(received));setText('lendingOutstanding',money(lent-received));setText('lendingInterest',money(interest));setText('lendingPendingInterest',money(interestPending));renderLendingAnalytics();
+ setText('lendingPoolAvailable',money(lendingPoolBalance()));setText('lendingTotalLent',money(lent));setText('lendingTotalReceived',money(received));setText('lendingOutstanding',money(lent-received));setText('lendingInterest',money(interest));setText('lendingPendingInterest',money(interestPending));setText('lendingActiveLoans',String(loans.filter(l=>lendingOutstanding(l)>0).length));setText('lendingRecoveryRate',(lent>0?Math.min(100,received/lent*100):0).toFixed(1)+'%');
  const el=document.getElementById('lendingList');if(!el)return;
  const poolPanel=document.getElementById('lendingPoolPanel');
  const poolOpening=db.lendingPoolOpeningBalance||null,poolEvents=buildLendingPoolLedgerEvents();
