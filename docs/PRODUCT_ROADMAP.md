@@ -163,19 +163,25 @@ Rules:
 - Historical loans/repayments must not affect current balances unless the user explicitly records a balance-affecting event.
 - Editing/deleting a linked repayment must update all linked records consistently, without duplicate interest transactions.
 
-### Phase 5 — Recurring payment lifecycle
+### Phase 5 — Recurring payment lifecycle (In progress)
 
-**Goal:** Build on the recurring occurrence and Calendar foundation (PR #80) to handle real-world exceptions.
+**Goal:** Build on the recurring occurrence and Calendar foundation (PR #80) to handle real-world exceptions without creating duplicate financial effects or losing the distinction between scheduled and actual payments.
 
-Potential improvements:
-- Mark paid using a new transaction or link an existing transaction.
-- Partial payments and outstanding remainder.
-- Late payments with scheduled due date and actual paid date preserved separately.
+**P5A — Partial payments and actual payment dates (PR #120, staging validated; merge pending):**
+- Allow multiple actual payments against one recurring Income/Expense occurrence.
+- Preserve scheduled due date separately from each actual payment date.
+- Show paid and remaining amounts; keep a partial occurrence open and hold the schedule pointer until fully paid.
+- Link an exact matching existing transaction rather than creating a duplicate.
+- Keep occurrence amounts and schedule state consistent when linked Activity transactions are edited or deleted, with rollback on failed saves.
+- Reflect the unpaid remainder in Calendar and cash-flow forecast.
+- Keep the existing Investment SIP recording flow unchanged.
+- No automatic deductions and no automatic carry-forward of unpaid remainder to the next occurrence.
+
+**Remaining Phase 5 candidates (not yet committed):**
 - Skip, cancel or defer an occurrence without rewriting history.
-- Carry forward unpaid amounts only when explicitly configured/confirmed.
-- Separate overdue occurrences from the next upcoming occurrence.
+- Separate overdue occurrences from the next upcoming occurrence where the current presentation needs it.
 - Annual and financial-year reports for paid, paid late, partially paid, missed, skipped and overdue occurrences.
-- Calendar should distinguish projected future occurrences from actual recorded payments.
+- Improve Calendar distinction between projected future occurrences and actual recorded payments.
 
 Rules:
 - Future occurrences are reminders/projections, not financial transactions.
