@@ -1851,6 +1851,31 @@ html.standalone-mode .modal #modalBody.modal-form-body>form>.reconcile-form-acti
  }
 }
 
+
+/* iOS standalone: cover the physical bottom safe-area even when WebKit reports a zero inset. */
+html.standalone-mode{
+ --standalone-bottom-extension:max(env(safe-area-inset-bottom, 0px), 34px);
+}
+@supports (-webkit-touch-callout:none){
+ html.standalone-mode .tabs{
+  bottom:calc(-1 * var(--standalone-bottom-extension)) !important;
+  padding-bottom:calc(7px + var(--standalone-bottom-extension)) !important;
+ }
+ html.standalone-mode .modal{
+  bottom:calc(-1 * var(--standalone-bottom-extension)) !important;
+  height:auto !important;
+ }
+ html.standalone-mode .modal .sheet{
+  height:calc(min(74dvh,680px) + var(--standalone-bottom-extension)) !important;
+  max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 12px + var(--standalone-bottom-extension)) !important;
+ }
+ html.standalone-mode .modal #modalBody.modal-form-body>form>.modal-form-actions,
+ html.standalone-mode .modal #modalBody.modal-form-body>form>.account-form-actions,
+ html.standalone-mode .modal #modalBody.modal-form-body>form>.reconcile-form-actions{
+  padding-bottom:calc(6px + var(--standalone-bottom-extension)) !important;
+ }
+}
+
 </style>
 <script>
 /* Detect iOS Home Screen / standalone mode without changing Safari website mode. */
