@@ -2417,7 +2417,7 @@ function accountBalanceAsOf(a,asOfDate){return accountBalanceBreakdown(a,asOfDat
 
 function lendingPoolMovementBalanceAsOf(asOfDate,fromDate='',excludeLegacyOpening=false){
  const inRange=date=>!!date&&date<=asOfDate&&(!fromDate||date>=fromDate);
- const funds=(db.lendingPoolFunds||[]).filter(x=>(!excludeLegacyOpening||x.sourceMode!=='Opening balance')&&inRange(x.date)).reduce((n,x)=>n+(Number(x.amount)||0),0);
+ const funds=(db.lendingPoolFunds||[]).filter(x=>x.balanceAffecting!==false&&(!excludeLegacyOpening||x.sourceMode!=='Opening balance')&&inRange(x.date)).reduce((n,x)=>n+(Number(x.amount)||0),0);
  const lent=(db.lendingLoans||[]).filter(l=>l.paymentMode==='Lending Pool'&&l.balanceAffecting!==false&&inRange(l.date)).reduce((n,l)=>n+(Number(l.principal)||0),0);
  const received=(db.lendingLoans||[]).flatMap(l=>l.repayments||[]).filter(r=>r.paymentMode==='Lending Pool'&&r.balanceAffecting!==false&&inRange(r.date)).reduce((n,r)=>n+(Number(r.principal)||0)+(Number(r.interest)||0),0);
  const adjustments=(db.lendingPoolAdjustments||[]).filter(x=>inRange(x.date)).reduce((n,x)=>n+(x.direction==='decrease'?-1:1)*(Number(x.amount)||0),0);
@@ -2429,9 +2429,7 @@ function lendingPoolBalanceAsOf(asOfDate){
  return lendingPoolMovementBalanceAsOf(asOfDate);
 }
 function lendingPoolBalance(){
- const opening=db.lendingPoolOpeningBalance;
- if(opening&&opening.date)return lendingPoolBalanceAsOf(localToday());
- const funds=(db.lendingPoolFunds||[]).reduce((n,x)=>n+(Number(x.amount)||0),0),lent=(db.lendingLoans||[]).filter(l=>l.paymentMode==='Lending Pool'&&l.balanceAffecting!==false).reduce((n,l)=>n+(Number(l.principal)||0),0),received=(db.lendingLoans||[]).flatMap(l=>l.repayments||[]).filter(r=>r.paymentMode==='Lending Pool'&&r.balanceAffecting!==false).reduce((n,r)=>n+(Number(r.principal)||0)+(Number(r.interest)||0),0),adjustments=(db.lendingPoolAdjustments||[]).reduce((n,x)=>n+(x.direction==='decrease'?-1:1)*(Number(x.amount)||0),0);return funds+received-lent+adjustments;
+ return lendingPoolBalanceAsOf(localToday());
 }
 function openLendingPoolAdjustmentModal(){
  const today=localToday();
