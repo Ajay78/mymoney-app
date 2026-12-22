@@ -3275,9 +3275,10 @@ function openEditLendingRepayment(loanId,repaymentId){const l=(db.lendingLoans||
 function deleteLendingRepayment(loanId,repaymentId){
  const l=(db.lendingLoans||[]).find(x=>x.id===loanId),list=l?.repayments||[],index=list.findIndex(x=>x.id===repaymentId);if(!l||index<0)return;
  const r=list[index];if(!confirm('Delete this repayment? The principal received and linked interest income will be reversed from the selected account and reports.'))return;
- const txIndex=db.transactions.findIndex(t=>t.lendingRepaymentId===repaymentId),removedTx=txIndex>=0?db.transactions[txIndex]:null;
- list.splice(index,1);if(txIndex>=0)db.transactions.splice(txIndex,1);const auditId=recordAuditEvent('delete','lending_repayment',repaymentId,{repayment:r,linkedInterestTransaction:removedTx},{repayment:null,linkedInterestTransaction:null},'',l.borrower+' repayment');
- try{save()}catch(err){removeAuditEvent(auditId);list.splice(index,0,r);if(removedTx)db.transactions.splice(Math.max(0,txIndex),0,removedTx);alert('Could not delete repayment. Please try again.')}
+ const removedTxs=db.transactions.map((t,i)=>({t,i})).filter(x=>x.t.lendingRepaymentId===repaymentId),removedTransactions=removedTxs.map(x=>x.t);
+ list.splice(index,1);for(let i=db.transactions.length-1;i>=0;i--)if(db.transactions[i].lendingRepaymentId===repaymentId)db.transactions.splice(i,1);
+ const auditId=recordAuditEvent('delete','lending_repayment',repaymentId,{repayment:r,linkedInterestTransactions:removedTransactions},{repayment:null,linkedInterestTransactions:[]},'',l.borrower+' repayment');
+ try{save()}catch(err){removeAuditEvent(auditId);list.splice(index,0,r);removedTxs.forEach(x=>db.transactions.splice(Math.min(x.i,db.transactions.length),0,x.t));alert('Could not delete repayment. Please try again.')}
 }
 function deleteLendingLoan(id){const l=(db.lendingLoans||[]).find(x=>x.id===id);if(!l||(l.repayments||[]).length)return;if(!confirm(l.balanceAffecting===false?'Delete this historical lending record? The current account balance will remain unchanged.':'Delete this lending record? The principal will be added back to the account balance.'))return;const before=auditClone(l),index=db.lendingLoans.indexOf(l);db.lendingLoans=db.lendingLoans.filter(x=>x.id!==id);const auditId=recordAuditEvent('delete','lending_loan',id,before,null,'',l.borrower);try{save()}catch(error){removeAuditEvent(auditId);db.lendingLoans.splice(Math.max(0,index),0,l);alert('Could not delete this lending record. Please try again.')}}
 function renderInvestments(){const list=db.investments||[],invested=list.reduce((s,i)=>s+(Number(i.invested)||0),0),value=list.reduce((s,i)=>s+(Number(i.value)||0),0),gain=value-invested;setText('investmentTotalInvested',money(invested));setText('investmentCurrentValue',money(value));setText('investmentGain',money(gain));setText('investmentGainPct',invested?(gain/invested*100).toFixed(1)+'%':'—');const el=document.getElementById('investmentList');if(el)el.innerHTML=list.map(i=>{const g=(Number(i.value)||0)-(Number(i.invested)||0);return '<div class="investment-item"><div><b>'+esc(i.name)+'</b><small>'+esc(i.type)+' · Invested '+money(i.invested)+'</small></div><div class="investment-item-value"><b>'+money(i.value)+'</b><small class="'+(g>=0?'green':'red')+'">'+(g>=0?'+':'−')+money(Math.abs(g))+'</small></div><button class="tiny" onclick="openInvestmentSIP(\''+esc(i.id)+'\')">Add SIP</button><button class="tiny" onclick="updateInvestmentValue(\''+esc(i.id)+'\')">Update value</button><button class="tiny" onclick="updateInvestmentInvested(\''+esc(i.id)+'\')">Edit invested</button><button class="tiny" onclick="deleteItem(\'investments\',\''+esc(i.id)+'\')">×</button></div>'}).join('')||empty('No investments added yet. Add a holding to track its invested amount and latest value.') ;}
@@ -3406,6 +3407,7 @@ function renderCashLegacyReview(){const items=cashLegacyReviewItems(),wallets=(d
 function renderDataHealth(){
  const host=document.getElementById('dataHealthContent');if(!host)return;
  const findings=[],today=localToday(),accountIds=new Set((db.accounts||[]).map(a=>a.id)),txs=Array.isArray(db.transactions)?db.transactions:[],loans=Array.isArray(db.lendingLoans)?db.lendingLoans:[];
+ const lendingRepaymentById=new Map();loans.forEach(l=>(l.repayments||[]).forEach(r=>{if(r.id)lendingRepaymentById.set(String(r.id),{loan:l,repayment:r});}));
  const add=(group,severity,title,detail,target)=>findings.push({group,severity,title,detail,target:target||null});
  const validDate=value=>{const v=String(value||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const parts=v.split('-').map(Number),d=new Date(parts[0],parts[1]-1,parts[2]);return d.getFullYear()===parts[0]&&d.getMonth()===parts[1]-1&&d.getDate()===parts[2]};
  const validAmount=value=>value!==null&&value!==''&&Number.isFinite(Number(value))&&Number(value)>0;
@@ -3413,7 +3415,8 @@ function renderDataHealth(){
   const label=String(t.title||t.kind||'Transaction');
   if(!validAmount(t.amount))add('Transactions','check','Invalid transaction amount',label+' · Entry '+(i+1),{type:'transaction',id:t.id});
   if(!validDate(t.date))add('Transactions','check','Missing or invalid transaction date',label+' · Entry '+(i+1),{type:'transaction',id:t.id});
-  if(!accountIds.has(t.accountId))add('Transactions','check','Transaction account not found',label+' · The linked account may have been renamed or removed.',{type:'transaction',id:t.id});
+  const lendingLink=t.lendingRepaymentId?lendingRepaymentById.get(String(t.lendingRepaymentId)):null,rep=lendingLink?.repayment,expectedUnlinkedLendingInterest=!!(rep&&!rep.accountId&&(rep.paymentMode==='Lending Pool'||rep.balanceAffecting===false||rep.paymentMode==='Cash'));
+  if(t.accountId?!accountIds.has(t.accountId):!expectedUnlinkedLendingInterest)add('Transactions','check','Transaction account not found',label+' · The linked account may have been renamed or removed.',{type:'transaction',id:t.id});
   if(t.kind==='Transfer'&&!accountIds.has(t.toAccountId))add('Transactions','check','Transfer destination not found',label+' · Choose a valid destination account when reviewing this entry.',{type:'transaction',id:t.id});
  });
  const duplicateCandidates=buildTransactionDuplicateCandidates(txs,db.duplicateReviews);
@@ -3423,7 +3426,7 @@ function renderDataHealth(){
   if(!validAmount(l.principal))add('Personal Lending','check','Invalid loan principal',name+' · Review the original lending amount.',{type:'loan',id:l.id});
   if(!validDate(l.date))add('Personal Lending','check','Missing or invalid lending date',name+' · Check the date the money was lent.',{type:'loan',id:l.id});
   if(l.dueDate&&!validDate(l.dueDate))add('Personal Lending','check','Invalid loan due date',name+' · Check the optional repayment due date.',{type:'loan',id:l.id});
-  if(!accountIds.has(l.accountId))add('Personal Lending','check','Loan account not found',name+' · The account used when lending may be unavailable.',{type:'loan',id:l.id});
+  if(['Account','Cash'].includes(l.paymentMode)&&l.accountId&&!accountIds.has(l.accountId))add('Personal Lending','check','Loan account not found',name+' · The account used when lending may be unavailable.',{type:'loan',id:l.id});
   if(repaid>principal+0.009)add('Personal Lending','check','Principal repayments exceed loan amount',name+' · Repaid '+money(repaid)+' against '+money(principal)+'.',{type:'loan',id:l.id});
   repayments.forEach((rep,index)=>{
    const p=Number(rep.principal),it=Number(rep.interest),linked=txs.filter(t=>t.lendingRepaymentId===rep.id),repLabel=name+' · Repayment '+(index+1);
@@ -3432,8 +3435,10 @@ function renderDataHealth(){
    if(rep.principal===null||rep.principal===''||!Number.isFinite(p)||p<0||rep.interest===null||rep.interest===''||!Number.isFinite(it)||it<0||p+it<=0)add('Personal Lending','check','Invalid repayment amounts',repLabel+' · Principal and interest must be valid non-negative amounts, with a positive total.',{type:'repayment',loanId:l.id,repaymentId:rep.id});
    if(!validDate(rep.date))add('Personal Lending','check','Missing or invalid repayment date',repLabel+' · Check when the repayment was received.',{type:'repayment',loanId:l.id,repaymentId:rep.id});
    if(validDate(l.date)&&validDate(rep.date)&&rep.date<l.date)add('Personal Lending','check','Repayment predates the loan',repLabel+' · The repayment date is earlier than the lending date.',{type:'repayment',loanId:l.id,repaymentId:rep.id});
-   if(!accountIds.has(rep.accountId))add('Personal Lending','check','Repayment account not found',repLabel+' · This repayment uses an unavailable account.',{type:'repayment',loanId:l.id,repaymentId:rep.id});
-   if(it>0&&(linked.length!==1||linked[0].kind!=='Income'||Math.abs(Number(linked[0].amount)-it)>0.009||linked[0].accountId!==rep.accountId||linked[0].date!==rep.date))add('Personal Lending','check','Interest-income link needs review',repLabel+' · Expected one matching Interest Received income entry for '+money(it)+'.',{type:'repayment',loanId:l.id,repaymentId:rep.id});
+   if(['Account','Cash'].includes(rep.paymentMode)&&rep.accountId&&!accountIds.has(rep.accountId))add('Personal Lending','check','Repayment account not found',repLabel+' · This repayment uses an unavailable account.',{type:'repayment',loanId:l.id,repaymentId:rep.id});
+   const expectedInterestAccount=rep.accountId&&(rep.cashBalanceTreatment||(rep.balanceAffecting!==false&&['Account','Cash'].includes(rep.paymentMode)))?rep.accountId:null;
+   if(it>0&&(linked.length!==1||linked[0].kind!=='Income'||Math.abs(Number(linked[0].amount)-it)>0.009||linked[0].accountId!==expectedInterestAccount||linked[0].date!==rep.date))add('Personal Lending','check','Interest-income link needs review',repLabel+' · Expected one matching Interest Received income entry for '+money(it)+'.',{type:'repayment',loanId:l.id,repaymentId:rep.id});
+   if(linked.length>1)add('Personal Lending','check','Duplicate linked interest transactions',repLabel+' · More than one income transaction is linked to this repayment. Review the duplicates; none have been removed automatically.',{type:'repayment',loanId:l.id,repaymentId:rep.id});
    if(it===0&&linked.length)add('Personal Lending','review','Unexpected linked interest entry',repLabel+' · A linked income entry exists although recorded interest is zero.',{type:'repayment',loanId:l.id,repaymentId:rep.id});
   });
  });
