@@ -447,7 +447,11 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;padding-bottom:calc(76
 #dashboard .trend-legend{display:flex;gap:14px;margin-top:12px;font-size:10px;color:#74839a}
 #dashboard .trend-legend i{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
 #dashboard .dashboard-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0}
-.dashboard-upcoming{margin:18px 0 20px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 5px 17px rgba(20,35,60,.045)}
+.dashboard-upcoming{margin:18px 0 30px;background:linear-gradient(145deg,#fff 0%,#f7faff 100%);border:1px solid #d9e3f0;border-radius:18px;padding:16px;box-shadow:0 6px 20px rgba(35,58,91,.07);position:relative}
+.dashboard-upcoming:after{content:"";display:block;height:1px;background:linear-gradient(90deg,transparent,#d8e1ed 18%,#d8e1ed 82%,transparent);position:absolute;left:16px;right:16px;bottom:-16px}
+.dashboard-upcoming+.dashboard-widgets{margin-top:30px;padding-top:4px}
+.dashboard-upcoming-head{padding-bottom:9px;border-bottom:1px solid #e7edf5;margin-bottom:2px}
+.dashboard-upcoming-list{padding-top:2px}
 .dashboard-upcoming-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .dashboard-upcoming-head h2{font-size:16px;margin:0;letter-spacing:-.2px}
 .dashboard-upcoming-head p{font-size:10px;color:var(--muted);margin:4px 0 0}
