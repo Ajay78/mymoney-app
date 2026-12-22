@@ -3424,7 +3424,7 @@ function syncRecurringOccurrenceFromTransactions(templateId,due){
  const t=(db.recurringTemplates||[]).find(x=>x.id===templateId);if(!t||!due)return;
  if(!Array.isArray(db.recurringOccurrences))db.recurringOccurrences=[];
  let r=recurringOccurrenceRecord(templateId,due),txs=db.transactions.filter(x=>x.recurringTemplateId===templateId&&x.recurringDueDate===due);
- if(!txs.length){const priorBase=r?.originalDueDate||recurringBaseDateForEffective(t,due);db.recurringOccurrences=db.recurringOccurrences.filter(x=>!(x.templateId===templateId&&x.dueDate===due));if(t.nextDue&&t.nextDue>due){t.nextDueBase=priorBase;t.nextDue=due;t.active=true}return}
+ if(!txs.length){const priorBase=r?.originalDueDate||recurringBaseDateForEffective(t,due);if(r?.deferredFrom){r.status='deferred';r.paidAmount=0;r.remainingAmount=Number(r.amount??t.amount);r.payments=[];r.transactionIds=[];r.transactionId='';r.paidAt=''}else db.recurringOccurrences=db.recurringOccurrences.filter(x=>!(x.templateId===templateId&&x.dueDate===due));if(t.nextDue&&t.nextDue>due){t.nextDueBase=priorBase;t.nextDue=due;t.active=true}return}
  if(!r){r={id:uid(),templateId,dueDate:due,amount:Number(t.amount),payments:[]};db.recurringOccurrences.push(r)}
  const total=Number(txs.reduce((n,x)=>n+(Number(x.amount)||0),0).toFixed(2));
  r.payments=txs.map(x=>({transactionId:x.id,amount:Number(x.amount)||0,paidAt:x.date||'',linkedExisting:true}));
