@@ -206,3 +206,13 @@ Each entry should include:
 - **Affected documents:** `index.html`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`; Phase 4 Personal Lending (P4C), PR #109.
 - **Approval / validation reference:** User confirmed all PR #109 staging scenarios passed on 18 December 2026, including interest calculation and month-window boundaries, manual half-month counts, principal-only and interest-only receipts, edit/delete linked-income consistency, borrower PDF/CSV, legacy-loan compatibility, Bank/Cash Wallet/Lending Pool treatment and iPhone Safari/Home Screen checks.
 - **Consequences / follow-up:** Implemented and merged via PR #109 as merge commit `9aa45e58bef9ed5a6f16721a8d4f354c628c568d`. Cloudflare Pages staging preview deployed successfully. The user confirmed all staging scenarios passed and subsequently confirmed the merged production app is working on 22 December 2026; P4C is Completed. A separate Cloudflare Worker build check had failed and its root cause remains unidentified; it is not represented as resolved by the production confirmation. No Worker/D1/OAuth, Google Drive backup or service-worker code was changed, and no production financial records were touched by the PR. Phase 4 remains In progress for explicit settlement workflow and broader edit/delete/regression consistency.
+
+
+### DEC-021 — Defer a dedicated Personal Lending settlement workflow
+- **Date:** 22 December 2026
+- **Status:** Deferred
+- **Decision:** Do not implement a separate P4D explicit settlement workflow for Personal Lending at this time. Keep the existing flexible principal and interest repayment flows; do not add a new settlement action or require settlement-specific steps. Broader edit/delete consistency and integrated financial regression remain the next Phase 4 work.
+- **Context and rationale:** After P4A, P4B and P4C were delivered and production-verified, the user said a dedicated P4D settlement workflow is not needed for now. Building an unused workflow would add unnecessary complexity to the lending experience.
+- **Affected documents:** `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** User explicitly deferred P4D in chat on 22 December 2026 and approved updating the roadmap documentation.
+- **Consequences / follow-up:** P4D is deferred, not cancelled. It is removed from current Phase 4 core acceptance criteria and does not block Phase 4 completion for now. The next Phase 4 focus is P4E-style edit/delete consistency and cross-ledger regression, after inspecting current `main` and open PRs. Reconsider settlement only if the user later requests it or real use reveals a concrete need.
