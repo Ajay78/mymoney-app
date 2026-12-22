@@ -167,7 +167,7 @@ Rules:
 
 **Goal:** Build on the recurring occurrence and Calendar foundation (PR #80) to handle real-world exceptions without creating duplicate financial effects or losing the distinction between scheduled and actual payments.
 
-**P5A — Partial payments and actual payment dates (PR #120, staging validated; merge pending):**
+**P5A — Partial payments and actual payment dates (PR #120, merged and production-verified 22 December 2026):**
 - Allow multiple actual payments against one recurring Income/Expense occurrence.
 - Preserve scheduled due date separately from each actual payment date.
 - Show paid and remaining amounts; keep a partial occurrence open and hold the schedule pointer until fully paid.
