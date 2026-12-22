@@ -177,8 +177,15 @@ Rules:
 - Keep the existing Investment SIP recording flow unchanged.
 - No automatic deductions and no automatic carry-forward of unpaid remainder to the next occurrence.
 
+**P5B — Recurring occurrence exception management (PR #124, implementation and staging validation in progress):**
+- Skip or cancel an unpaid occurrence without creating a transaction or changing an account balance; preserve the occurrence status in Calendar/history and advance the schedule appropriately.
+- Defer an occurrence either by itself or together with all future occurrences; ask which scope applies and preview the date changes before confirmation.
+- Keep future schedule shifts anchored to original recurrence dates so month-end dates, Calendar, cash-flow forecast and schedule advancement remain consistent.
+- Preserve existing partial payments, actual payment dates and linked transactions when deferring. Disable Skip/Cancel while money has already been paid; a deferred unpaid occurrence may still be cancelled.
+- Keep recurring actions compact and visually differentiated, including existing Edit, Pause/Resume and Delete controls.
+- No automatic deductions, balance changes or synthetic transactions for Skip/Cancel/Defer.
+
 **Remaining Phase 5 candidates (not yet committed):**
-- Skip, cancel or defer an occurrence without rewriting history.
 - Separate overdue occurrences from the next upcoming occurrence where the current presentation needs it.
 - Annual and financial-year reports for paid, paid late, partially paid, missed, skipped and overdue occurrences.
 - Improve Calendar distinction between projected future occurrences and actual recorded payments.
