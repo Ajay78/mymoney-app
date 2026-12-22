@@ -1843,6 +1843,14 @@ html.standalone-mode .modal #modalBody.modal-form-body>form>.reconcile-form-acti
  .lending-group-head>div>b{font-size:14px}
 }
 
+/* iOS Home Screen: extend the fixed navigation backdrop through the bottom safe area. */
+@supports (-webkit-touch-callout:none){
+ html.standalone-mode .tabs{
+  bottom:calc(-1 * env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom:calc(7px + env(safe-area-inset-bottom, 0px)) !important;
+ }
+}
+
 </style>
 <script>
 /* Detect iOS Home Screen / standalone mode without changing Safari website mode. */
