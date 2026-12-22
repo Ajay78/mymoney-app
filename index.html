@@ -3192,7 +3192,7 @@ function buildLendingPoolLedgerEvents(){
   const excluded=l.balanceAffecting===false;
   events.push({id:'loan:'+l.id,date:l.date,category:'Principal lent',source:'Lending Pool',destination:l.borrower||'Borrower',borrower:l.borrower||'',amount:-(Number(l.principal)||0),excluded,note:l.purpose||l.notes||''});
   (l.repayments||[]).filter(r=>r.paymentMode==='Lending Pool').forEach(r=>{
-   const repaymentExcluded=excluded||r.balanceAffecting===false,principal=Number(r.principal)||0,interest=Number(r.interest)||0;
+   const repaymentExcluded=r.balanceAffecting===false,principal=Number(r.principal)||0,interest=Number(r.interest)||0;
    if(principal>0)events.push({id:'repay-principal:'+r.id,date:r.date,category:'Principal recovered',source:l.borrower||'Borrower',destination:'Lending Pool',borrower:l.borrower||'',amount:principal,excluded:repaymentExcluded,note:'Repayment'});
    if(interest>0)events.push({id:'repay-interest:'+r.id,date:r.date,category:'Interest received',source:l.borrower||'Borrower',destination:'Lending Pool',borrower:l.borrower||'',amount:interest,excluded:repaymentExcluded,note:'Interest income · separate from principal'});
   });
