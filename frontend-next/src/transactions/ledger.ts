@@ -63,18 +63,19 @@ export function createTransaction(
   const paymentMode = input.kind === "Income" || input.kind === "Expense" ? input.paymentMode ?? "Account" : "Account";
   if (input.kind !== "Transfer" && paymentMode === "Cash" && source.type !== "Cash") throw new Error("Choose a Cash Wallet for Cash transactions.");
   if (input.kind !== "Transfer" && paymentMode === "Account" && source.type === "Cash") throw new Error("Choose a bank or other account for Account transactions.");
+  let destination: Account | undefined;
+  if (input.kind === "Transfer") {
+    if (!input.toAccountId || input.toAccountId === input.accountId) throw new Error("Choose a different destination account.");
+    destination = accounts.find((account) => account.id === input.toAccountId);
+    if (!destination) throw new Error("Choose a valid destination account.");
+    if (input.date < destination.openingDate) throw new Error("Transfer date cannot be before the destination account opening date.");
+  }
   const isOutgoing = input.kind === "Expense" || input.kind === "Investment" || input.kind === "Transfer";
   if (isOutgoing) {
     const available = accountBalanceOnDate(source, existingTransactions, input.date);
     if (input.amount > available) {
       throw new Error(`Insufficient balance in ${source.name}. Available: ₹${available.toLocaleString("en-IN")}; required: ₹${input.amount.toLocaleString("en-IN")}.`);
     }
-  }
-  if (input.kind === "Transfer") {
-    if (!input.toAccountId || input.toAccountId === input.accountId) throw new Error("Choose a different destination account.");
-    const destination = accounts.find((account) => account.id === input.toAccountId);
-    if (!destination) throw new Error("Choose a valid destination account.");
-    if (input.date < destination.openingDate) throw new Error("Transfer date cannot be before the destination account opening date.");
   }
   return { ...input, paymentMode, title: input.title.trim(), category: input.category.trim() || "Uncategorised", id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
 }
