@@ -169,3 +169,30 @@ This table is an open parity checklist, not a claim that these gaps are fixed. K
 The feature branch now contains the legacy bank options, custom Other bank name, eight SVG logo assets copied from `main`, logo preview/account-list marks, legacy account-type choices, Cash-only opening-date field, and a session-scoped mock ledger store so Accounts and Activity can share newly created accounts after navigation. Transaction account selectors now label choices with account name, institution and type and show the selected institution mark.
 
 Automated tests were added for supported-bank logo rendering, custom-bank entry, Cash treatment and account-selector continuity after workspace unmount/remount. **These changes are not yet validated**: the latest Pages deployment/build is still in progress, and the test suite has not yet been confirmed passing. The legacy payment-mode selector (Account/Cash) is implemented in this follow-up slice: Income and Expense can target only non-Cash accounts in Account mode or the Cash Wallet in Cash mode; Investment and Transfer retain their legacy account-selection behaviour. Full account selector behaviour across all other modules and complete account-form validation parity remain open review items. Do not treat the checklist above as accepted until CI/build and preview verification complete.
+
+
+## 10. Mandatory product-preservation and parity gate (DEC-036)
+
+This module is an upgrade of the existing Transactions and Accounts product, not a reduced replacement. Current `main` remains the functional reference. The existing scope and known gaps above must be interpreted as outstanding work to investigate and deliver, not permission to discard legacy functionality.
+
+Before expanding implementation:
+1. Re-inspect the complete current `main` transactions/accounts workflows at an exact commit, including all account types, bank/institution options and logos, account purpose/notes, opening-balance dates, validation, account edit/delete safeguards, transaction categories, payment modes, Activity filters, Cash Wallet, reconciliation, audit history, lending/recurring linked records, exports and cross-module balance effects.
+2. Create and maintain a module parity inventory using [`MODULE_PARITY_TEMPLATE.md`](MODULE_PARITY_TEMPLATE.md). Record legacy paths and source commit, and classify every capability as Preserve, Improve, New, Change (explicit user approval required) or Deferred (reason and revisit milestone required).
+3. Distinguish visual improvements (layout, styling, navigation, interaction, responsive behaviour) from changes to transaction meaning, account behaviour, calculations, data semantics or financial effects.
+4. Do not mark a capability complete because a similar-looking screen exists. Compare the legacy and Next outcomes using scenario tests and verify all affected screens/modules.
+5. Keep mock-only boundaries intact. Any data-model change needs field-level mapping, legacy compatibility and loss-prevention tests; no real-data migration is in scope or authorised here.
+
+### Current implementation slice classification (to be refreshed against the exact PR head)
+
+| Capability | Classification | Current known position |
+|---|---|---|
+| Existing transaction kinds, category catalogues and type-dependent category selection | Preserve | Category catalogue parity has been added to the open implementation PR; latest exact preview still requires user validation. |
+| Account/Cash payment mode and eligible account selectors | Preserve | Added in the staging implementation sequence; continue parity testing against every relevant legacy flow. |
+| Bank list, custom Other institution, bank logos and legacy account types | Preserve | Added in prior staging slices; verify complete account-form and asset parity. |
+| Transaction detail, edit and safe delete | Improve | Implemented in the current slice; linked/system-managed records remain protected. |
+| Account edit/delete, full account details and account-linked history | Preserve / Improve | Still open; inspect legacy behaviour before implementation. |
+| Full Activity filters and audit/history presentation | Preserve / Improve | Still open; current basic search/type filter is not full parity. |
+| Cash adjustment, historical Cash review and dated reconciliation | Preserve | Requirements are documented; verify each against main and implement without duplicate financial effects. |
+| Lending/recurring-linked activity and Dashboard totals from the shared ledger | Preserve | Still open; integration and duplicate-effect safeguards are required. |
+
+This table is a handoff snapshot, not a substitute for the full inventory. Re-check the exact source and branch before relying on any status. All Deferred items must retain an explicit reason and revisit milestone; none is implicitly dropped by this implementation slice.
