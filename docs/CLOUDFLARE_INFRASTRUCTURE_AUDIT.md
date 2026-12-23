@@ -241,3 +241,118 @@ This confirms the production frontend is published from `main`. It does not esta
 ### 10.7 Approval boundary
 
 This follow-up documents observed settings only; it does not authorize remediation. Any future change to Cloudflare Access, D1 bindings, Worker environments, Pages settings, deployment triggers, GitHub branch protection, or production deployment configuration requires separate explicit approval from the project owner. Until then, avoid production Worker endpoint probes and use synthetic data only.
+
+
+## 11. Direct Cloudflare API verification — 23 December 2026
+
+**Verification method:** Read-only Cloudflare account API inspection using the connected Cloudflare integration. This section supplements (and does not erase) the dashboard evidence above. No settings, bindings, secrets, resources, deployments, or database contents were changed or queried.
+
+### 11.1 Account identity and account security
+
+| Setting | Live API observation | Assessment |
+|---|---|---|
+| Account | Aixenon7 Gmail account's Cloudflare account | Connected account confirmed |
+| Account type | Standard | Observed |
+| Enforce two-factor authentication | `false` | Security hardening recommendation: enable account-level 2FA after reviewing access impact; no change made |
+| API access enabled | `null` | Not interpreted as enabled or disabled |
+| Account creation | 15 December 2026 | Observed |
+
+### 11.2 Pages project — `mymoney-staging`
+
+The live API confirms the project is still present and connected to `Ajay78/mymoney-app`.
+
+| Setting | Live API observation |
+|---|---|
+| Project URL | `https://mymoney-staging.pages.dev` |
+| Production branch | `main` |
+| Git deployments | Enabled |
+| Production deployments | Enabled |
+| Preview deployment setting | All branches |
+| Preview branch include | `*` |
+| Preview branch exclude | None |
+| Build watch include | `*` |
+| Build watch exclude | None |
+| Root directory | Repository root (empty API value) |
+| Build command | Blank |
+| Output directory | `.` |
+| Build image major version | 3 |
+| Compatibility date | `2026-12-17` |
+| Compatibility flags | None |
+| Pages Functions | Not used by this project (`uses_functions=false`) |
+| Preview and production environment variables | API returned null at project configuration level; latest deployment returned an empty environment-variable object |
+
+**Latest deployment observed:** successful deployment `0f00c760-de9a-45e9-be9a-7b7d9809ea27`, URL `https://0f00c760.mymoney-staging.pages.dev`, triggered by a push to `main` at commit `b04a6a21ae2c541ffadd0efc55594f055a0912f7`. Cloudflare classifies this deployment as environment `production` for the Pages project. This is the existing project's production deployment slot; it does not make this project the approved My Money Next staging environment.
+
+**Interpretation:** This live state confirms the earlier concern: the existing Pages project is not a branch-isolated staging lane. It deploys from `main`, allows all preview branches, and watches all repository paths. Per the approved FM-02 decision, leave this project unchanged and do not repurpose it for My Money Next.
+
+### 11.3 Production Worker — `mymoney-app`
+
+| Setting | Live API observation |
+|---|---|
+| Worker name | `mymoney-app` |
+| workers.dev hostname | `mymoney-app.aixenon7.workers.dev` (enabled) |
+| Preview URL observed | `https://275c91fa-mymoney-app.aixenon7.workers.dev` |
+| Compatibility date | `2026-12-15` |
+| Compatibility flags | None |
+| Usage model | Standard |
+| Observability | Enabled |
+| Log persistence | Enabled |
+| Invocation logs | Enabled |
+| Log head sampling rate | 1.0 (100%) |
+| Query-string redaction | Disabled (`redact_query_string=false`) |
+| Trace collection | Disabled |
+| Logpush | Disabled |
+| Cron schedules | None observed |
+| Routes/custom domains | No Worker routes/custom domains returned by the architecture inspection |
+
+**Security/privacy recommendation (not an instruction to change now):** review whether query strings can contain OAuth codes, tokens, identifiers, or other sensitive values. With query-string redaction disabled and persisted invocation logs enabled, avoid putting secrets or personal/financial data in URL query parameters. Evaluate enabling redaction as a separately approved security change. Do not disable or alter logging as part of this documentation update.
+
+### 11.4 Worker resource binding and preview exposure
+
+The live Worker architecture inspection identifies the Worker preview endpoint and a D1 resource binding named `DB` targeting `mymoney-db`. The database identifier matches the production D1 database recorded below and in `wrangler.jsonc`.
+
+This is consistent with the previously captured dashboard evidence that the Worker Preview binding also targets the production database. **Treat the preview Worker as production-connected and unsafe for staging backend tests.** The architecture diagram is a configuration snapshot, not proof that the preview endpoint has been invoked or that any production records were changed.
+
+### 11.5 D1 database — `mymoney-db`
+
+| Setting | Live API observation |
+|---|---|
+| Database name | `mymoney-db` |
+| Database ID | `cb2338d7-94ed-4934-8e63-f23972adc1a3` |
+| Created | 15 December 2026 |
+| Jurisdiction | None specified in returned metadata |
+| Reported table count | 0 |
+| Reported file size | 45,056 bytes |
+
+**Important discrepancy:** The earlier Cloudflare dashboard screenshot showed 4 tables and approximately 45.06 kB of storage, while the current database-list API response reports 0 tables and 45,056 bytes. The storage figure is broadly consistent, but the table-count difference is unresolved. No SQL, schema inspection, export, or data query was performed. Do not infer that the database is empty or that its schema has been deleted. Resolve the discrepancy only through a separately approved, read-only schema verification step.
+
+### 11.6 Confirmed findings, risks, and recommended treatment
+
+| Finding | Status | Treatment |
+|---|---|---|
+| Existing Pages project deploys production slot from `main` | Confirmed by live API | Leave untouched; create a separate Pages project for My Money Next only after implementation approval |
+| Pages previews accept all branches and watch all paths | Confirmed | Do not rely on this project for isolated staging |
+| Production Worker preview endpoint is enabled and architecture shows production D1 binding | Confirmed | Do not use for staging tests |
+| Worker logs persist and query-string redaction is disabled | Confirmed | Avoid sensitive query parameters; consider separately approved redaction hardening |
+| Account-level 2FA enforcement is false | Confirmed | Recommend account-security review and explicit approval before changing |
+| Cloudflare Access policy protecting Pages preview URLs | Not established by these API calls | Continue treating preview URLs as public until policy coverage is independently verified |
+| D1 table count differs from prior dashboard screenshot | Unresolved | No data/schema action; request approved read-only verification |
+| Dedicated My Money Next staging Pages/Worker/D1 resources | Not present in returned inventory | Create only under a separately approved FM-02 implementation step |
+
+### 11.7 Updated implementation sequence
+
+The approved FM-02 design remains authoritative. The next safe sequence is:
+
+1. Review this documentation update in GitHub; do not merge without the owner's review/approval.
+2. If separately approved, perform FM-02A read-only preflight: confirm naming availability, account capabilities, Access options, and exact staging deployment controls.
+3. Obtain separate explicit approval before creating any staging resources or changing any Cloudflare setting.
+4. Create the dedicated staging D1, Worker, and Pages project only under that approval; bind the staging Worker exclusively to staging D1.
+5. Configure staging-only credentials and Access protection; keep OAuth and Google Drive backup disabled initially.
+6. Prove branch/deployment separation and run the approved isolation acceptance checks with synthetic data only.
+7. Only after acceptance passes, seek approval for the frontend scaffold.
+
+**No implementation authorisation is implied by this audit.** Production Pages, production Worker, production D1, production OAuth/Drive backup, the existing `mymoney-staging` project, and all current Cloudflare settings remain out of scope for this documentation-only change.
+
+---
+
+*Evidence boundary: API values above are the values returned during the read-only inspection on 23 December 2026. Secrets and secret values were not read. D1 SQL/data were not queried. Access policies were not verified by this inspection. The Cloudflare API response and the prior dashboard screenshots are retained as separate evidence sources where their observations differ.*
