@@ -114,7 +114,10 @@ export default function AuditHistory({ onBack }: { onBack: () => void }) {
     </div>
     <div className="audit-toolbar">
       <div><strong>{events.length}</strong><span> retained events · newest first · maximum 250</span></div>
-      <button type="button" className="ds-button ds-button--secondary" disabled={!events.length} onClick={() => exportAuditCsv(events, accountNames)}>Export CSV</button>
+      <div className="audit-export-actions">
+        <button type="button" className="ds-button ds-button--secondary" disabled={!events.length} onClick={() => exportAuditCsv(events, accountNames, "summary")}>Export summary CSV</button>
+        <button type="button" className="ds-button ds-button--secondary" disabled={!events.length} onClick={() => exportAuditCsv(events, accountNames, "detailed")}>Export detailed CSV</button>
+      </div>
     </div>
     {!events.length ? <div className="panel audit-empty"><span aria-hidden="true">✓</span><h2>No audit events yet</h2><p>Changes to accounts, transactions, cash adjustments and reconciliations will appear here.</p></div> :
       <div className="audit-list">{events.slice(0, visibleCount).map((event) => {
