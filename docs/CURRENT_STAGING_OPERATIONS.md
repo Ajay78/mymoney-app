@@ -1,0 +1,124 @@
+# Current My Money Next staging operations
+
+**Verified:** 23 December 2026  
+**Repository:** `Ajay78/mymoney-app`  
+**Purpose:** The current operational source of truth for testing My Money Next changes. This document supersedes earlier planning-stage statements in older notes that said the new Pages project was disconnected or had not deployed. Historical audit observations remain historical; do not rewrite them as if they were never true.
+
+## 1. The one place to test frontend changes
+
+Use the Cloudflare Pages project **`mymoney-next-staging`**:
+
+- Project dashboard: https://dash.cloudflare.com/99a5015199b9e6194a79f1e160d4017f/pages/view/mymoney-next-staging
+- Latest verified preview at the time of this update: https://09ce66a5.mymoney-next-staging.pages.dev
+- Latest deployment ID: `09ce66a5-e526-479c-b3c4-8c38d095d981`
+- Latest deployment commit: `22809e8fecce9b6ef9edb6372b75a664270683ca`
+- Branch: `fix/worker-preview-staging-d1-2026-12-23`
+- Cloudflare reported the Preview deployment's final `deploy` stage as `success`.
+
+The short hash in a Pages preview hostname identifies a particular deployment. A later commit can produce a different preview URL. Always use the newest successful Preview deployment shown in this project; do not assume an older URL contains later changes.
+
+The Pages project is configured with:
+- Git repository: `Ajay78/mymoney-app`
+- Production branch setting: `main`
+- Root directory: `frontend-next`
+- Build command: `npm run build`
+- Output directory: `dist`
+- Compatibility date: `2026-12-23`
+- Preview deployments: enabled for branches
+- Production deployments: disabled
+- Path include/exclude filters: empty (no path filter)
+- Pages Functions: not used by the current frontend build.
+
+**Important:** Although `main` is configured as the production branch identifier, production deployments are explicitly disabled for this Pages project. Do not enable them as part of ordinary testing.
+
+## 2. Automatic frontend preview workflow
+
+1. Create or update a feature branch; do not develop the new frontend on `main`.
+2. Push/commit the change to GitHub.
+3. Cloudflare Pages automatically builds a Preview deployment from that branch.
+4. Wait until the deployment's final `deploy` stage says `success`.
+5. Open the newest successful preview URL from the `mymoney-next-staging` deployment list and test it.
+6. Fix issues on the same feature branch; each new commit may produce a new preview URL.
+7. Record the tested commit and URL in the PR/checklist.
+8. Merge only after the user explicitly approves that specific PR.
+
+Pages previews are for frontend review. A Pages deployment succeeding does not prove that a Worker Preview build succeeded or that an API/database integration is safe.
+
+## 3. Mock-data and privacy boundary
+
+The current `frontend-next/` foundation is a standalone React/TypeScript/Vite mock-only frontend. Keep it mock-only:
+
+- No real financial data, production API, production Worker, production D1, production OAuth credentials, or Google Drive backup.
+- No secrets or real user records in preview environments.
+- Cloudflare Access is not enabled. Treat preview URLs as public.
+- Do not use a preview URL for private financial information or as a production app.
+- Do not connect frontend mock repositories to a live backend until staging isolation has been independently verified and the user has separately approved integration.
+
+## 4. Cloudflare resources and isolation
+
+| Resource | Identity | Verified role |
+|---|---|---|
+| Existing production frontend | `https://ajay78.github.io/mymoney-app` | Current production app; unchanged |
+| Production Worker | `mymoney-app` / `mymoney-app.aixenon7.workers.dev` | Existing backend; unchanged |
+| Production D1 | `mymoney-db` / `cb2338d7-94ed-4934-8e63-f23972adc1a3` | Production database; must never be used for staging |
+| Existing Pages project | `mymoney-staging` / `mymoney-staging.pages.dev` | Legacy staging project; leave untouched |
+| New Pages project | `mymoney-next-staging` / `a93fd758-4f95-40fc-9c73-c434d3bcc259` | Frontend preview/testing |
+| New staging Worker | `mymoney-next-staging-api` | Separate Worker placeholder; no app API integration |
+| New staging D1 | `mymoney-staging-db` / `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3` | Dedicated staging database |
+
+The staging D1 was provisioned separately and was initially empty. The staging Worker was created as a fail-closed HTTP 503 placeholder and bound to the staging D1 only. Its `workers.dev` and preview subdomains were disabled at provisioning. No production records or credentials were copied.
+
+The new Pages project is a separate static frontend deployment. It currently has no Pages Functions and no environment variables. The frontend preview does not require the Worker Preview build to be operational.
+
+## 5. Worker Preview status — separate from Pages
+
+A separate automatic Cloudflare Worker Preview Builds trigger exists:
+
+- Name: `My Money automatic Worker previews`
+- Trigger UUID: `19d3c99e-4277-4879-aaea-3d5cc06fc720`
+- Worker script identity: `187996e0e209475c903dd87716501608`
+- Deploy command: `npx wrangler preview`
+- Branch include: `*`
+- Branch exclude: `main`
+- Path include: `*`
+- Path exclude: none
+- Build token label: `mymoney-preview-build-token`
+
+The trigger fired for commit `22809e8fecce9b6ef9edb6372b75a664270683ca`, but the resulting Worker build `59d4b14b-1556-4334-bc01-746a5a99142f` ended with `build_outcome: fail`. The logs reported that the build token belonged to a user who had left the organisation and was no longer valid/manageable. Although a replacement token label/UUID was attached to the trigger, the subsequent build still failed with the same token ownership error. Treat Worker Preview as **not working / unresolved** until a successful build is independently verified.
+
+The production Worker Build trigger remains scoped to `main` and uses `npx wrangler deploy`. Do not change it to troubleshoot Preview.
+
+The Worker Preview configuration in `wrangler.jsonc` is proposed in open PR #134, not merged. It preserves the production top-level `DB` binding and points the Preview `DB` binding at the dedicated staging D1. Do not claim this binding is active in a deployed Worker until PR review/merge and a successful Worker Preview deployment establish that fact.
+
+## 6. Current relevant pull requests
+
+Verify live PR status before acting; this table is a dated snapshot.
+
+| PR | Purpose | Base | State at verification |
+|---|---|---|---|
+| #133 | Staging isolation audit, lockfile, frontend documentation | `staging-next` | Open, unmerged |
+| #134 | Worker Preview D1 isolation configuration and documentation | `staging-next` | Open, unmerged |
+| #131 | Staging provisioning/preflight documentation | `staging-next` | Open, unmerged |
+
+Do not merge any of these PRs without the user's explicit approval for that PR.
+
+## 7. Current next step and approval boundaries
+
+The user has clarified that the Cloudflare Pages preview is the only URL needed for current frontend change testing. Therefore:
+
+- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview.
+- Do not spend more time troubleshooting Worker Preview unless backend/API testing becomes necessary.
+- Keep the UI mock-only; no backend/API connection or real data.
+- Do not change Cloudflare Access, production triggers, production Pages, production Worker, production D1, OAuth, Google Drive backup, DNS, or production deployment settings.
+- Do not merge PRs, enable Pages production deployments, or cut over the production app without separate explicit approval.
+
+## 8. Verification checklist for each change
+
+- [ ] Correct feature branch and PR target (`staging-next`).
+- [ ] Newest Pages Preview belongs to the expected branch and commit.
+- [ ] Final Pages `deploy` stage is `success`.
+- [ ] UI reviewed on iPhone Safari; test Home Screen shortcut only when applicable.
+- [ ] No production API calls, secrets, real financial data or persistent writes.
+- [ ] Automated checks pass and are linked in the PR.
+- [ ] PR documentation updated before merge approval.
+- [ ] User explicitly approves merge of the specific PR.
