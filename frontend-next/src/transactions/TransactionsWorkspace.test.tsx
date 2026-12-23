@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import TransactionsWorkspace from "./TransactionsWorkspace";
+import { resetTransactionWorkspaceStore } from "./store";
 
 describe("FM-01E accounts and activity workspace", () => {
-  afterEach(() => cleanup());
+  afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
 
   it("shows separate bank and Cash Wallet balances", () => {
     render(<TransactionsWorkspace mode="accounts" />);
@@ -16,11 +17,42 @@ describe("FM-01E accounts and activity workspace", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Travel account" } });
-    fireEvent.change(screen.getByLabelText("Bank / institution"), { target: { value: "Sample Credit Union" } });
+    fireEvent.change(screen.getByLabelText("Bank"), { target: { value: "Other" } });
+    fireEvent.change(screen.getByLabelText("Custom bank name"), { target: { value: "Sample Credit Union" } });
     fireEvent.change(screen.getByLabelText("Opening balance (₹)"), { target: { value: "12000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
     expect(screen.getByText("Travel account")).toBeInTheDocument();
     expect(screen.getAllByText("₹12,000")).toHaveLength(2);
+    expect(screen.getByText("Sample Credit Union")).toBeInTheDocument();
+  });
+
+
+  it("shows the selected bank logo in the account form and account list", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
+    fireEvent.change(screen.getByLabelText("Bank"), { target: { value: "HDFC" } });
+    expect(screen.getByAltText("HDFC logo")).toHaveAttribute("src", "/bank-logos/hdfc.svg");
+    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Salary account" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save account" }));
+    expect(screen.getByAltText("HDFC logo")).toBeInTheDocument();
+  });
+
+  it("keeps a newly created account available after navigating to Activity", () => {
+    const { unmount } = render(<TransactionsWorkspace mode="accounts" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
+    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "New HDFC account" } });
+    fireEvent.change(screen.getByLabelText("Bank"), { target: { value: "HDFC" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save account" }));
+    unmount();
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    const accountPicker = screen.getByLabelText("Account");
+    expect(within(accountPicker).getByRole("option", { name: /New HDFC account/ })).toBeInTheDocument();
+  });
+
+  it("uses a non-bank cash mark for Cash Wallet", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    expect(screen.getByLabelText("Cash wallet")).toBeInTheDocument();
   });
 
   it("creates a transfer without changing the combined account total", () => {
