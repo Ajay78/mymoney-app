@@ -1,5 +1,6 @@
 export type AccountType = "Savings" | "Current" | "Cash" | "Investment";
 export type TransactionKind = "Income" | "Expense" | "Investment" | "Transfer";
+export type PaymentMode = "Account" | "Cash";
 export interface Account {
   id: string;
   name: string;
@@ -18,6 +19,7 @@ export interface Transaction {
   category: string;
   accountId: string;
   toAccountId?: string;
+  paymentMode?: PaymentMode;
   notes?: string;
 }
 export const sampleAccounts: Account[] = [
@@ -51,11 +53,14 @@ export function createTransaction(
   const source = accounts.find((account) => account.id === input.accountId);
   if (!source) throw new Error("Choose a valid source account.");
   if (input.date < source.openingDate) throw new Error("Transaction date cannot be before the source account opening date.");
+  const paymentMode = input.kind === "Income" || input.kind === "Expense" ? input.paymentMode ?? "Account" : "Account";
+  if (input.kind !== "Transfer" && paymentMode === "Cash" && source.type !== "Cash") throw new Error("Choose a Cash Wallet for Cash transactions.");
+  if (input.kind !== "Transfer" && paymentMode === "Account" && source.type === "Cash") throw new Error("Choose a bank or other account for Account transactions.");
   if (input.kind === "Transfer") {
     if (!input.toAccountId || input.toAccountId === input.accountId) throw new Error("Choose a different destination account.");
     const destination = accounts.find((account) => account.id === input.toAccountId);
     if (!destination) throw new Error("Choose a valid destination account.");
     if (input.date < destination.openingDate) throw new Error("Transfer date cannot be before the destination account opening date.");
   }
-  return { ...input, title: input.title.trim(), category: input.category.trim() || "Uncategorised", id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
+  return { ...input, paymentMode, title: input.title.trim(), category: input.category.trim() || "Uncategorised", id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
 }
