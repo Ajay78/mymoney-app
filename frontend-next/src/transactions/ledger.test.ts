@@ -19,6 +19,9 @@ describe("FM-01E ledger invariants", () => {
     expect(accountBalance(sampleAccounts[1], [...sampleTransactions, transfer])).toBe(11150);
     expect(after).toBe(before);
   });
+  it("rejects transactions dated before an account opens", () => {
+    expect(() => createTransaction({ kind: "Expense", amount: 100, date: "2025-12-31", title: "Before opening", category: "", accountId: "acc-bank-1" }, sampleAccounts)).toThrow(/before the source account opening date/);
+  });
   it("rejects zero amounts and same-account transfers", () => {
     expect(() => createTransaction({ kind: "Expense", amount: 0, date: "2026-12-10", title: "Invalid", category: "", accountId: "acc-bank-1" }, sampleAccounts)).toThrow(/greater than zero/);
     expect(() => createTransaction({ kind: "Transfer", amount: 100, date: "2026-12-10", title: "Invalid", category: "", accountId: "acc-bank-1", toAccountId: "acc-bank-1" }, sampleAccounts)).toThrow(/different destination/);
