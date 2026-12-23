@@ -2,11 +2,11 @@
 
 **Date:** 23 December 2026  
 **Programme:** FM-01 — Premium frontend modernisation  
-**Status:** Dashboard visual and iPhone review passed; initial milestone PR #135 merged to `staging-next`; refinement PR #137 prepared on a clean follow-up branch, with its own CI/preview verification pending  
+**Status:** Dashboard visual and iPhone review passed; PR #135 and refinement PR #137 merged to `staging-next`; all automated checks and dedicated Pages Previews passed. Desktop and 320px manual checks remain unconfirmed.  
 **Initial feature branch:** `fm01d/dashboard-first-visual-milestone-2026-12-23`  
-**Refinement branch:** `fm01e/dashboard-refinement-clean-2026-12-23`  
+**Refinement branch:** `fm01e/dashboard-refinement-clean-2026-12-23` (merged via PR #137)  
 **PR target:** `staging-next`  
-**Branch relationship:** The original refinement branch was stacked on the Dashboard branch. PR #135 has now been squash-merged to `staging-next`; the follow-up refinement has been replayed onto the updated `staging-next` so the new PR contains only the incremental refinement.  
+**Branch relationship:** The original refinement branch was stacked on the Dashboard branch. PR #135 was squash-merged to `staging-next`; the follow-up refinement was replayed onto the updated `staging-next` in a clean branch and merged separately via PR #137.  
 **Related decision:** DEC-028
 
 ## 1. Purpose and boundary
@@ -124,6 +124,6 @@ All values remain invented local fixtures. No persistence, API, Worker, D1, OAut
 
 ## 9. Next step and release gate
 
-**Automated/preview evidence (23 December 2026):** PR #136 head `47a9a1586d03677d1994ae0004dce56006fb9ddf` passed TypeScript, ESLint, all six component tests and production build in GitHub Actions run `51296661863`. Dedicated Cloudflare Pages deployment `17c4f2a2-f8eb-4f38-8f58-cbef779291aa` reached `deploy: success` at `https://17c4f2a2.mymoney-next-staging.pages.dev` for the exact same branch and commit.
+**Automated/preview evidence (23 December 2026):** The clean incremental PR #137 head `4fd2cd03b5a106804750fae991c402f116ced156` passed TypeScript, ESLint, all six component tests and production build in GitHub Actions run `51297943832`. Dedicated Cloudflare Pages deployment `cc3cec68-f7e9-44e7-bf6a-f54bbb176ee8` reached `deploy: success` at `https://cc3cec68.mymoney-next-staging.pages.dev` for the exact same branch and commit. PR #137 was squash-merged as `166b8ca4b653916f5b465a5628cd0246cb36d05f`.
 
-**Review evidence:** The user confirmed the iPhone review passed. Automated checks and a fresh Pages Preview must pass for PR #137's clean head before its merge. The desktop and narrow 320px checks should remain noted if not explicitly exercised. No backend integration, production data or production deployment is included.
+**Review evidence:** The user confirmed the iPhone review passed. Desktop and narrow 320px checks remain unconfirmed and should be performed before a broader device acceptance claim. No backend integration, production data or production deployment is included.
