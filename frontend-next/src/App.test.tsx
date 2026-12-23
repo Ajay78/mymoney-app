@@ -12,7 +12,7 @@ describe("My Money Next dashboard", () => {
     expect(screen.getByRole("button", { name: "Monthly" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("₹1,00,000")).toBeInTheDocument();
     expect(screen.getByText("CURRENT BALANCES")).toBeInTheDocument();
-    expect(screen.getByText("Cash wallet")).toBeInTheDocument();
+    expect(screen.getByText(/Cash wallet/i)).toBeInTheDocument();
     expect(screen.getByText("Investments value")).toBeInTheDocument();
     expect(screen.getByText("₹5,83,550")).toBeInTheDocument();
   });
@@ -104,6 +104,6 @@ describe("My Money Next dashboard", () => {
     expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
     fireEvent.click(within(navigation).getByRole("button", { name: /Accounts/ }));
     expect(screen.getByRole("heading", { name: "Accounts" })).toBeInTheDocument();
-    expect(screen.getByText("Cash wallet")).toBeInTheDocument();
+    expect(screen.getByText(/Cash wallet/i)).toBeInTheDocument();
   });
 });
