@@ -248,7 +248,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Category filter"), { target: { value: "Household" } });
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
     expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
-    expect(screen.getByText("1 item found")).toBeInTheDocument();
+    expect(document.querySelector(".tw-filter-count")).toHaveTextContent("1 item");
   });
 
   it("filters Activity by inclusive minimum and maximum amounts", () => {
