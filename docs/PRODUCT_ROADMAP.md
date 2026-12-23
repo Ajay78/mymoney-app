@@ -15,7 +15,7 @@ The highest active priority is FM-01, documented in [the My Money Next modernisa
 
 Current operating state (23 December 2026; verify live GitHub state before acting):
 - FM-01 remains In progress. The latest verified staging merge is PR #151 at `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`.
-- FM-01E is the active canonical module. PRs #141–#151 are merged to `staging-next`, except none of the closed-unmerged PRs #134/#136 is part of the baseline. See the PR history ledger and FM-01E scope document.
+- FM-01E is the active canonical module. PRs #141–#151 are merged to `staging-next`. PRs #134 and #136 are closed unmerged and are not part of the baseline. See the PR history ledger and FM-01E scope document.
 - The current mobile navigation is Home / Activity / Accounts / More, with a contextual module tab. More remains the final primary destination.
 - The current Next workspace is mock/synthetic-only and uses browser-local persistence on the dedicated staging origin. It is not encrypted, synced, or a production backup; never enter private financial data.
 - Do not connect APIs, Worker, D1, OAuth, Google Drive or production data. Do not alter Cloudflare settings or production infrastructure as part of module work.
