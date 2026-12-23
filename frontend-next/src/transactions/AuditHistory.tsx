@@ -40,11 +40,11 @@ function eventChanges(event: AuditEvent): { key: string; label: string; before: 
 }
 function csvCell(value: unknown): string {
   let text = value === null || value === undefined ? "" : String(value);
-  if (/^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
+  if (/^[=+@\-\t\r]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 function csvText(rows: unknown[][]): string {
-  return "\\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\\r\\n");
+  return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
 function exportAuditCsv(events: AuditEvent[], accountNames: Map<string, string>, format: "summary" | "detailed") {
   const ordered = events.slice().sort((a, b) => b.timestamp.localeCompare(a.timestamp));
