@@ -1,0 +1,60 @@
+name: Frontend Next verification
+
+on:
+  pull_request:
+    branches:
+      - staging-next
+    paths:
+      - "frontend-next/**"
+      - ".github/workflows/frontend-next-verify.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-next-verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, lint, test, and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-next
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate lockfile for review
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test -- --run
+
+      - name: Production build
+        run: npm run build
+
+      - name: Upload generated lockfile for review
+        if: always() && hashFiles('frontend-next/package-lock.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-next-package-lock
+          path: frontend-next/package-lock.json
+          if-no-files-found: error
+          retention-days: 7
