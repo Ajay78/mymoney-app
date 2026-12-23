@@ -369,3 +369,27 @@ Each entry should include:
 - **Affected documents:** `AGENTS.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `.github/PULL_REQUEST_TEMPLATE.md`, `README.md`, and all FM-01 module parity/scope documents.
 - **Approval reference:** User instruction in chat on 23 December 2026: “Update development process and documentation”.
 - **Consequences / follow-up:** Apply this standard to every current and future FM-01 module and cross-cutting PR. Update each module's parity inventory before implementation and keep deferred legacy capabilities visible. No code, production branch, real financial data, backend, Worker, D1, OAuth, backup or Cloudflare infrastructure is changed by this decision/documentation update.
+
+### DEC-037 — Add safe transaction detail, edit and delete flows in FM-01E
+
+- **Date:** 23 December 2026
+- **Status:** Implementation in progress; PR review, staging acceptance and merge pending
+- **Decision:** Continue FM-01E with a focused mock-only Activity slice for transaction details, editing and confirmation-based deletion. Editing must preserve record identity and reuse ledger validation. Deletion must require confirmation and derive balances from the remaining ledger. Generic actions must reject records marked as system-managed or linked to lending, recurring or liability records.
+- **Context and rationale:** After the user confirmed the Account/Cash payment-mode restoration preview passed and approved PR #142 merge to `staging-next`, the next agreed FM-01E gap is ordinary transaction management and safe handling of linked records.
+- **Safety and non-goals:** Synthetic in-memory fixtures only. This does not implement real cross-module linkage, persistence, audit history, backend/API, Worker/D1, production data, Cloudflare configuration, account edit/delete or production deployment. It does not authorise merge to `main` or production cutover.
+- **Affected files:** `frontend-next/src/transactions/ledger.ts`, `ledger.test.ts`, `TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, and this decision log.
+- **Approval reference:** User instructed “Continue” on 23 December 2026 after PR #142 was merged into `staging-next`. The instruction authorises continuing the existing mock-only FM-01E implementation sequence, not merging this new PR.
+- **Consequences / follow-up:** Work is on `fm01e-transaction-edit-delete-2026-12-23`, based on `staging-next`, and must target `staging-next`. Run exact-head typecheck, ESLint, unit tests and build; verify the matching Pages Preview; then request user testing and separate explicit merge approval. Account editing/deletion, actual linked-record integration, advanced filters, Cash adjustments, reconciliation, lending-linked Activity and Dashboard-ledger integration remain open.
+
+
+### DEC-038 — Restore legacy transaction category dropdowns in FM-01E
+
+- **Date:** 23 December 2026
+- **Status:** Implementation in progress; exact-preview validation and user acceptance pending
+- **Decision:** Carry forward the exact type-specific category catalogues from `main` into the Next transaction form. Expense, Income and Investment each receive their own dropdown options. Transfer has no category selector. Editing a historical transaction with a category no longer in the catalogue must preserve that value as an explicit existing option rather than silently replacing it.
+- **Context and rationale:** After testing the transaction edit/delete preview, the user asked about the category dropdown available in `main`. Inspection of `main/index.html` at source commit `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f` confirmed `transactionCategories` and `updateTransactionCategories` define these exact behaviours. Category parity is part of the existing FM-01E legacy-parity requirement, not a new unrelated feature.
+- **Safety and non-goals:** Synthetic/mock-only UI and ledger fixtures. No legacy `main` files, production data, persistence, backend/API, Worker, D1, Cloudflare configuration or production deployment changes. This does not authorise merging PR #143.
+- **Affected files:** `frontend-next/src/transactions/TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, and this decision log.
+- **Approval reference:** User reported the category dropdown gap after confirming the transaction edit/delete preview was working and asked that it match `main`.
+- **Consequences / follow-up:** Implement the exact category arrays and type-switch behaviour, preserve legacy custom category values on edit, and test all transaction kinds. Run typecheck, ESLint, unit tests, production build and exact-head Pages Preview; then request user acceptance and separate explicit merge approval. Account edit/delete, actual linked-record integration, advanced filters, reconciliation, cash adjustments and lending-linked Activity remain open.
+
