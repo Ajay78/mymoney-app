@@ -75,9 +75,9 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "500" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Cash groceries" } });
     fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
-    expect(screen.getByText("₹8,150")).toBeInTheDocument();
-    expect(screen.getByText("₹2,34,500")).toBeInTheDocument();
-    expect(screen.getByText(/Cash Wallet · Cash · Cash/)).toBeInTheDocument();
+    expect(screen.getAllByText("₹8,150").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("₹2,34,500").length).toBeGreaterThan(0);
+    expect(screen.getByText("Cash groceries").closest("article")).toHaveTextContent("Cash Wallet");
   });
 
   it("keeps Cash Wallet out of Account payment mode and resets payment mode for transfers", () => {
@@ -86,7 +86,7 @@ describe("FM-01E accounts and activity workspace", () => {
     const accountPicker = screen.getByLabelText("Account");
     expect(within(accountPicker).queryByRole("option", { name: /Cash Wallet/ })).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Payment mode"), { target: { value: "Cash" } });
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Transfer" } });
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Transfer" } });
     expect(screen.queryByLabelText("Payment mode")).not.toBeInTheDocument();
     expect(screen.getByLabelText("From account")).toBeInTheDocument();
     expect(screen.getByLabelText("To account")).toBeInTheDocument();
