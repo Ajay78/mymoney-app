@@ -79,7 +79,7 @@
 .tw-filter-count { color: var(--color-text-muted); font-size: 10px; font-weight: 650; }
 .tw-filter-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 36px; height: 32px; border: 1px solid var(--color-border); border-radius: 9px; color: var(--color-text); background: var(--color-surface-subtle); font-size: 17px; cursor: pointer; }
 .tw-filter-chevron { font-size: 14px; line-height: 1; }
-.tw-transaction-edit-form { position: relative; z-index: 5; isolation: isolate; scroll-margin-top: 24px; }
+.tw-transaction-edit-form { scroll-margin-top: 24px; }
 .tw-filter-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
 .tw-filter-grid label,.tw-date-range label { display: grid; min-width: 0; gap: 6px; color: var(--color-text); font-size: 10px; font-weight: 700; }
 .tw-filter-grid .ds-input,.tw-date-range .ds-input { min-width: 0; width: 100%; font-size: 16px; }
