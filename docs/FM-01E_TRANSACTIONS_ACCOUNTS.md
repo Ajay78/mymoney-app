@@ -113,7 +113,10 @@ Implemented on the feature branch so far (not yet merged):
 - Transaction entry for Income, Expense, Investment and Transfer.
 - Transfers validate distinct source/destination accounts and preserve combined account balances.
 - Activity list with free-text search and transaction-kind filter.
-- Transaction creation, detail inspection, editing and confirmed deletion are available from Activity only; Accounts is limited to account management.\n- Editing preserves the transaction ID and revalidates account, date, amount, transfer and payment-mode rules.\n- Deletion requires explicit confirmation and recalculates derived balances from the remaining ledger records.\n- Generic edit/delete controls are disabled for records marked as system-managed or linked to lending, recurring or liability records; ledger operations independently reject those actions.
+- Transaction creation, detail inspection, editing and confirmed deletion are available from Activity only; Accounts is limited to account management.
+- Editing preserves the transaction ID and revalidates account, date, amount, transfer and payment-mode rules.
+- Deletion requires explicit confirmation and recalculates derived balances from the remaining ledger records.
+- Generic edit/delete controls are disabled for records marked as system-managed or linked to lending, recurring or liability records; ledger operations independently reject those actions.
 - Open account/transaction forms are dismissed when navigating between Accounts and Activity.
 - The last opened More module remains available as a contextual tab while visiting Home, Activity or Accounts, and can be reopened without returning to the More hub.
 - Unit tests for Cash separation, opening balance calculation, transfer invariants, invalid amounts, account creation, Activity filtering and account details.
