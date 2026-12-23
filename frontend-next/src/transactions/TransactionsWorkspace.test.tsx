@@ -67,6 +67,31 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
   });
 
+  it("records Cash income and expenses against the Cash Wallet only", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getByLabelText("Payment mode"), { target: { value: "Cash" } });
+    expect(within(screen.getByLabelText("Cash Wallet")).getByRole("option", { name: /Cash Wallet/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "500" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Cash groceries" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(screen.getAllByText("₹8,150").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("₹2,34,500").length).toBeGreaterThan(0);
+    expect(screen.getByText("Cash groceries").closest("article")).toHaveTextContent("Cash Wallet");
+  });
+
+  it("keeps Cash Wallet out of Account payment mode and resets payment mode for transfers", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    const accountPicker = screen.getByLabelText("Account");
+    expect(within(accountPicker).queryByRole("option", { name: /Cash Wallet/ })).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Payment mode"), { target: { value: "Cash" } });
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Transfer" } });
+    expect(screen.queryByLabelText("Payment mode")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("From account")).toBeInTheDocument();
+    expect(screen.getByLabelText("To account")).toBeInTheDocument();
+  });
+
   it("keeps transaction entry on Activity and not on Accounts", () => {
     const { rerender } = render(<TransactionsWorkspace mode="accounts" />);
     expect(screen.queryByRole("button", { name: /Add transaction/i })).not.toBeInTheDocument();

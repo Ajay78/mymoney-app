@@ -41,6 +41,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [openingBalance, setOpeningBalance] = useState("0");
   const [openingDate, setOpeningDate] = useState(today);
   const [transactionKind, setTransactionKind] = useState<TransactionKind>("Expense");
+  const [paymentMode, setPaymentMode] = useState<"Account" | "Cash">("Account");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(today);
   const [title, setTitle] = useState("");
@@ -55,10 +56,13 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setFormError("");
   }, [mode]);
 
+  const sourceOptions = transactionKind === "Transfer" ? accounts : accounts.filter((account) => paymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash");
+  const destinationOptions = accounts;
+
   useEffect(() => {
-    if (!accounts.some((account) => account.id === sourceId)) setSourceId(accounts[0]?.id ?? "");
-    if (!accounts.some((account) => account.id === destinationId)) setDestinationId(accounts.find((account) => account.id !== sourceId)?.id ?? "");
-  }, [accounts, sourceId, destinationId]);
+    if (!sourceOptions.some((account) => account.id === sourceId)) setSourceId(sourceOptions[0]?.id ?? "");
+    if (!destinationOptions.some((account) => account.id === destinationId)) setDestinationId(destinationOptions.find((account) => account.id !== sourceId)?.id ?? "");
+  }, [accounts, sourceOptions, destinationOptions, sourceId, destinationId]);
 
   const filteredTransactions = useMemo(() => transactions.filter((transaction) => {
     const account = accounts.find((item) => item.id === transaction.accountId);
@@ -90,7 +94,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   function submitTransaction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      const transaction = createTransaction({ kind: transactionKind, amount: Number(amount), date, title, category, accountId: sourceId, ...(transactionKind === "Transfer" ? { toAccountId: destinationId } : {}) }, accounts);
+      const transaction = createTransaction({ kind: transactionKind, amount: Number(amount), date, title, category, accountId: sourceId, ...(transactionKind === "Transfer" ? { toAccountId: destinationId } : { paymentMode: transactionKind === "Expense" || transactionKind === "Income" ? paymentMode : "Account" }) }, accounts);
       setTransactions((current) => [...current, transaction]);
       setAmount(""); setTitle(""); setCategory(""); setShowTransactionForm(false); setFormError("");
     } catch (error) {
@@ -134,15 +138,16 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     {mode === "activity" && showTransactionForm && <form className="tw-form" onSubmit={submitTransaction}>
       <div className="tw-form-heading"><h3>New transaction</h3><Badge tone="info">Preview only</Badge></div>
       <div className="tw-form-grid">
-        <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => setTransactionKind(event.target.value as TransactionKind)}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
+        <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => { const nextKind = event.target.value as TransactionKind; setTransactionKind(nextKind); if (nextKind !== "Income" && nextKind !== "Expense") setPaymentMode("Account"); }}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
+        {(transactionKind === "Income" || transactionKind === "Expense") && <label>Payment mode<select className="ds-input" value={paymentMode} onChange={(event) => setPaymentMode(event.target.value as "Account" | "Cash")}><option value="Account">Account</option><option value="Cash">Cash</option></select></label>}
         <label>Amount (₹)<input className="ds-input" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" required /></label>
         <label>Description<input className="ds-input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What was this for?" required /></label>
         <label>Date<input className="ds-input" type="date" max={today} value={date} onChange={(event) => setDate(event.target.value)} required /></label>
         <label>Category<input className="ds-input" value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Household" /></label>
-        <label><span className="tw-picker-label">Account <BankMark institution={sourceAccount?.institution ?? ""} cash={sourceAccount?.type === "Cash"} /></span><select aria-label="Account" className="ds-input" value={sourceId} onChange={(event) => setSourceId(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select></label>
+        <label><span className="tw-picker-label">{transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} <BankMark institution={sourceAccount?.institution ?? ""} cash={sourceAccount?.type === "Cash"} /></span><select aria-label={transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} className="ds-input" value={sourceId} onChange={(event) => setSourceId(event.target.value)}>{sourceOptions.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select>{sourceOptions.length === 0 && <small className="tw-form-hint">Add a {paymentMode === "Cash" ? "Cash Wallet" : "bank or other"} account first.</small>}</label>
         {transactionKind === "Transfer" && <label><span className="tw-picker-label">To account <BankMark institution={destinationAccount?.institution ?? ""} cash={destinationAccount?.type === "Cash"} /></span><select aria-label="To account" className="ds-input" value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select></label>}
       </div>
-      <p className="tw-form-hint">Transfers move money between accounts. They do not count as income or expense.</p>
+      <p className="tw-form-hint">{transactionKind === "Transfer" ? "Transfers move money between accounts. They do not count as income or expense." : paymentMode === "Cash" ? "Cash transactions are recorded against your Cash Wallet balance." : "Account transactions are recorded against a bank or other non-cash account."}</p>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setShowTransactionForm(false)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save transaction</button></div>
     </form>}
     {mode === "accounts" && <div className="tw-account-list">{accounts.map((account) => <article className="tw-account-card" key={account.id}>
