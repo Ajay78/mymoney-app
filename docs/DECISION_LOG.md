@@ -270,6 +270,16 @@ Each entry should include:
 - **Consequences / follow-up:** PR #132 merged to `staging-next` as `99d9ff025e23cd5ed75516328fe2f2b68c4220fe`. PR #133 merged the lockfile and staging-isolation/operations documentation as `5254529d6e4514b3392e4a05b72d4999831ccf06`. The foundation remains mock-only; no backend integration or production cutover occurred.
 
 
+### DEC-027 — Record the unmerged Worker Preview D1 isolation proposal
+
+- **Date:** 23 December 2026
+- **Status:** Historical proposal only; PR #134 closed unmerged. No Worker/D1 configuration change is attributed to this proposal.
+- **Proposal:** If a Worker Preview is separately authorised and its effective configuration is verified, its `DB` binding must point only to the dedicated staging D1 database. The production top-level `DB` binding must remain unchanged. A Preview URL is public unless separately protected; synthetic data only.
+- **Context and evidence:** PR #134 was opened to address a failed Worker Builds check caused by the absence of a Wrangler `previews` block. Its proposed `wrangler.jsonc` change was checked against the production and staging database identifiers, but the PR's own validation notes state that its branch was not included in the configured Worker Preview trigger and that no manual Preview deployment or D1 request was run.
+- **Scope boundary:** PR #134 was closed without merge. Its proposed `wrangler.jsonc` change and `docs/WORKER_PREVIEW_D1_ISOLATION.md` file are not part of `staging-next` through that PR. Do not infer that Worker Preview isolation was implemented or accepted, and do not change Cloudflare settings, bindings, triggers, D1 or Worker resources without separate explicit approval.
+- **Affected documents:** `docs/FM-01_PR_HISTORY_AUDIT.md`, `docs/DECISION_LOG.md`; PR #134 historical record.
+- **Follow-up:** Any future Worker Preview isolation work requires a fresh read-only inspection of current Cloudflare state, a documented isolation plan and separate approval for each configuration or deployment action. This entry records the proposal's disposition; it does not authorise implementation.
+
 ### DEC-028 — Make Dashboard the first major visual milestone in My Money Next
 - **Date:** 23 December 2026
 - **Status:** Dashboard delivered to `staging-next` via PR #135 and refined via PR #137; staging-only, not production-released
