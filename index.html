@@ -1888,6 +1888,59 @@ html.standalone-mode{
  document.documentElement.classList.toggle('standalone-mode',standalone);
 })();
 </script>
+
+<style id="ios-lending-modal-scroll-fix">
+/* Keep Personal Lending repayment forms scrollable in iOS Home Screen shortcuts. */
+@media(max-width:699px){
+  .modal .sheet.lending-modal-sheet{
+    display:flex;
+    flex:0 1 auto;
+    flex-direction:column;
+    min-height:0;
+    overflow:hidden;
+    max-height:calc(100dvh - env(safe-area-inset-top) - 76px - env(safe-area-inset-bottom));
+    margin:0 0 calc(76px + env(safe-area-inset-bottom));
+  }
+  .modal .sheet.lending-modal-sheet #modalBody.modal-form-body{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    min-height:0;
+    overflow:hidden;
+  }
+  .modal .sheet.lending-modal-sheet #modalBody.modal-form-body>form{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    min-height:0;
+    max-height:100%;
+    overflow:hidden;
+  }
+  .modal .sheet.lending-modal-sheet #modalBody.modal-form-body>form>.modal-form-content{
+    display:block;
+    flex:1 1 auto;
+    min-height:0;
+    max-height:100%;
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-y:contain;
+    touch-action:pan-y;
+    padding:0 1px 16px;
+  }
+  .modal .sheet.lending-modal-sheet #modalBody.modal-form-body>form>.modal-form-actions{
+    display:flex;
+    flex:0 0 auto;
+    padding:9px 0 calc(4px + env(safe-area-inset-bottom));
+    background:#f8f9fc;
+    box-shadow:0 -8px 18px rgba(248,249,252,.97);
+  }
+}
+@media(min-width:700px){
+  .modal .sheet.lending-modal-sheet{max-height:88vh}
+}
+</style>
+
 </head>
 <body>
 <div class="app">
