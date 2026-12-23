@@ -13,6 +13,14 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getAllByText("Cash Wallet").length).toBeGreaterThanOrEqual(2);
   });
 
+  it("keeps account balance summary cards off the Activity page", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    expect(screen.queryByText("Bank & other accounts")).not.toBeInTheDocument();
+    expect(screen.queryByText("Total account balances")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Transaction activity" })).toBeInTheDocument();
+  });
+
   it("adds a bank account with an opening balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
