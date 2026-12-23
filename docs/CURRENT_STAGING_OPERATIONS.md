@@ -9,11 +9,12 @@
 Use the Cloudflare Pages project **`mymoney-next-staging`**:
 
 - Project dashboard: https://dash.cloudflare.com/99a5015199b9e6194a79f1e160d4017f/pages/view/mymoney-next-staging
-- Latest verified preview at the time of this update: https://09ce66a5.mymoney-next-staging.pages.dev
-- Latest deployment ID: `09ce66a5-e526-479c-b3c4-8c38d095d981`
-- Latest deployment commit: `22809e8fecce9b6ef9edb6372b75a664270683ca`
-- Branch: `fix/worker-preview-staging-d1-2026-12-23`
+- Latest verified FM-01C preview: https://c0d21f73.mymoney-next-staging.pages.dev
+- Latest deployment ID: `c0d21f73-e791-4268-8753-17e1f7683358`
+- Latest deployment commit: `33370fac9ccf40a1e0f8b754fa8dcb876418b703`
+- Branch: `fm01c/design-system-foundation-2026-12-23`
 - Cloudflare reported the Preview deployment's final `deploy` stage as `success`.
+- Design-system catalogue: append `?showcase=design-system` to the latest Preview URL.
 
 The short hash in a Pages preview hostname identifies a particular deployment. A later commit can produce a different preview URL. Always use the newest successful Preview deployment shown in this project; do not assume an older URL contains later changes.
 
@@ -26,7 +27,9 @@ The Pages project is configured with:
 - Compatibility date: `2026-12-23`
 - Preview deployments: enabled for branches
 - Production deployments: disabled
-- Path include/exclude filters: empty (no path filter)
+- Preview branch setting: `all` (all branches).
+- Build-watch paths: include `*`, exclude none (all repository commits/paths can trigger a Preview build).
+- PR comments: disabled on this project; ignore comments/URLs emitted by the separate legacy `mymoney-staging` project.
 - Pages Functions: not used by the current frontend build.
 
 **Important:** Although `main` is configured as the production branch identifier, production deployments are explicitly disabled for this Pages project. Do not enable them as part of ordinary testing.
@@ -96,9 +99,9 @@ Verify live PR status before acting; this table is a dated snapshot.
 
 | PR | Purpose | Base | State at verification |
 |---|---|---|---|
-| #133 | Staging isolation audit, lockfile, frontend documentation | `staging-next` | Open, unmerged |
-| #134 | Worker Preview D1 isolation configuration and documentation | `staging-next` | Open, unmerged |
-| #131 | Staging provisioning/preflight documentation | `staging-next` | Open, unmerged |
+| #138 | FM-01C design-system foundation | `staging-next` | Open; CI and Pages Preview passed; user device review pending |
+| #134 | Worker Preview D1 isolation configuration and documentation | `staging-next` | Open, unmerged; Worker Preview remains unresolved |
+| #131 | Staging provisioning/preflight documentation | `main` | Open, unmerged |
 
 Do not merge any of these PRs without the user's explicit approval for that PR.
 
@@ -106,10 +109,10 @@ Do not merge any of these PRs without the user's explicit approval for that PR.
 
 The user has clarified that the Cloudflare Pages preview is the only URL needed for current frontend change testing. Therefore:
 
-- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview.
+- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview. The build-watch include filter is now `*`; previous commits were skipped as `path_config` before this filter was corrected. Verify a post-change automatic deployment before treating the fix as fully proven.
 - Do not spend more time troubleshooting Worker Preview unless backend/API testing becomes necessary.
 - Keep the UI mock-only; no backend/API connection or real data.
-- Do not change Cloudflare Access, production triggers, production Pages, production Worker, production D1, OAuth, Google Drive backup, DNS, or production deployment settings.
+- Do not change Cloudflare Access, production triggers, production Pages, production Worker, production D1, OAuth, Google Drive backup, DNS, or production deployment settings. The only recent Pages setting change was the staging-only `mymoney-next-staging` build-watch include filter `*` to fulfil the requested all-commit Preview workflow; do not broaden this exception.
 - Do not merge PRs, enable Pages production deployments, or cut over the production app without separate explicit approval.
 
 ## 8. Verification checklist for each change
