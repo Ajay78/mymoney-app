@@ -192,7 +192,9 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setEditAccountName(account.name);
     setEditAccountPurpose(account.purpose || (account.type === "Cash" ? "Physical cash" : "General"));
     setEditAccountNotes(account.notes ?? "");
-    setSelectedAccount(account.id);
+    setSelectedAccount(null);
+    setCashAdjustmentOpen(false);
+    setReconciliationOpen(false);
     setFormError("");
   }
 
