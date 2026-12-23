@@ -215,3 +215,8 @@ The Next transaction form now carries forward the exact legacy category catalogu
 Changing transaction type updates the available options and chooses the first valid category for the new type. When editing a historical transaction whose category is no longer in the current catalogue, its saved value is retained as an explicit `(existing)` option rather than silently replacing it. This preserves legacy records while keeping new entries within the recognised catalogue.
 
 Automated workspace coverage checks Expense, Income and Investment option sets and verifies that Transfer hides the category selector. Exact-preview validation and user acceptance are still pending; do not describe this code as merged or production-ready.
+
+
+### Preview review checkpoint
+
+A fresh Pages Preview is requested for this PR head so the user can verify the transaction category dropdown on iPhone Safari. This is a documentation-only checkpoint; it does not change application behaviour, financial logic, data, or production configuration. Record the exact deployed commit and preview URL in the PR before requesting user testing.
