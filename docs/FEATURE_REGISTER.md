@@ -66,3 +66,6 @@ PR #146 is merged to `staging-next` (merge commit `1b7f5d9173b72df6e8c99e9df48e0
 ### FM-01E Activity implementation status — 23 December 2026
 
 The production-main Activity parity audit and first mock-only filter implementation are combined in PR #147. The implementation adds all-time/month/custom date range, account/category/minimum/maximum amount, type filters, complete transaction search fields, clear-all, result count and deterministic ordering, with automated component coverage. Exact-head CI/Pages validation and user iPhone review are pending. Lending-linked events, recurring occurrence constraints, audit history/rollback and legacy unlinked Cash support remain explicitly deferred until their true domain models are integrated. FM-01E remains In progress.
+
+
+Activity UX refinement in PR #147: filter controls start collapsed behind a compact icon/chevron toggle with result count visible; the transaction edit form is layered above the filter panel. Filter semantics unchanged.
