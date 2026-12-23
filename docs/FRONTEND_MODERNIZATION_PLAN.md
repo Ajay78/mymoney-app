@@ -45,7 +45,7 @@ A lower-level document cannot silently override a higher-level decision. If two 
 - FM-03 implementation branch: `fm03/frontend-foundation-mock-only-2026-12-23`, created from `staging-next`; review PR targets `staging-next`.
 - New app directory: `frontend-next/`; scaffold is being added by the FM-03 mock-only PR.
 - Dedicated My Money Next staging Pages project, Worker and D1 resources have been provisioned separately; Pages remains disconnected/undeployed, Worker remains fail-closed, and end-to-end isolation/Access acceptance is not complete. See the FM-02 workstream records.
-- New frontend code, production API integration, data migration and production cutover: not authorised.
+- Mock-only frontend foundation scaffold: authorised in the FM-03 review PR. Production API integration, data migration and production cutover: not authorised.
 - PR #117 and PR #124: closed unmerged on 23 December 2026. Their code is not part of `main`. PR #124's occurrence-management work is deferred for possible future reconsideration, not active scope.
 - Branch protection: not confirmed/configured; do not describe either `main` or the preservation branch as technically protected.
 
