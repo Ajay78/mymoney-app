@@ -1,6 +1,7 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** In progress on `staging-next`. PR #147 (Activity filter parity and UX) and PR #148 (account details, Cash Wallet adjustments and reconciliation) are merged. Account editing, transaction safeguards, expanded account details, Cash adjustment history and non-mutating reconciliation are now present in the mock-only staging frontend. Durable persistence, complete audit history/rollback, lending-linked references and movements, full export parity and remaining linked-record integration are still open. Latest verified baseline: `d716900588acf488de0a56913e442dc642957db7`.  
+**Status:** In progress on `staging-next`. PRs #141–#151 have delivered the first mock-only workspace slices; latest merge is PR #151, commit `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`. The user reported the audit-history preview passed and the matching merged staging deployment succeeded. Production `main` remains untouched. Full legacy parity and cross-module acceptance remain open. See [FM-01 PR history and documentation audit](FM-01_PR_HISTORY_AUDIT.md) for the full delivery ledger.  
+
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
 **Data mode:** Synthetic/mock-only fixtures.  
@@ -390,3 +391,22 @@ The audit toolbar provides two separate downloads:
 - **Export detailed CSV:** one row per changed field, preserving the original audit detail. Every field row from one action shares an export-local Event ID. A readable export-local Record reference remains the same across events for the same underlying record, including create followed by update or delete. Raw internal record IDs are never exported.
 
 Both files cover all retained events (not only the 30 currently displayed), retain event and record context, use display account names, and escape spreadsheet-formula-leading values. Export-local references are intentionally scoped to one downloaded file; they are not permanent application identifiers. The summary is optimised for readability; the detailed export is for field-level audit analysis.
+
+
+## 17. Consolidated delivery checkpoint — 23 December 2026
+
+PRs #141–#151 are merged to `staging-next`; the complete historical record for PRs #132–#151, including closed-unmerged #134 and #136, is in [FM-01 PR history and documentation audit](FM-01_PR_HISTORY_AUDIT.md).
+
+Current delivered slices include:
+- Account/transaction workspace and typed ledger rules (#141).
+- Account/Cash payment-mode parity (#142).
+- Transaction details, edit/delete safeguards and category parity (#143).
+- Account editing, free-text purpose and transaction-reference deletion protection (#146).
+- Activity filter/search parity (#147).
+- Account details, Cash Wallet physical adjustments and non-mutating reconciliation (#148).
+- Isolated browser-local persistence design (#149), followed by implementation of versioned localStorage persistence and atomic audit capture (#150).
+- Readable audit history, snapshots, pagination and Summary/Detailed CSV export (#151).
+
+**Latest verified staging checkpoint:** PR #151 merge commit `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; matching Pages deployment succeeded; user reported “Preview passed”. Stable alias: `https://staging-next.mymoney-next-staging.pages.dev`. Production `main`, Worker/D1, OAuth, Drive backup and Cloudflare settings were not changed by these FM-01E slices.
+
+**Remaining parity and release gaps:** real Personal Lending/Recurring linked-record models and read-only Activity/audit events; lending-reference account deletion protection; historical unlinked Cash handling; full legacy Data Health checks and safe review/correction workflows; audit rollback/restore; any remaining legacy export/report behaviours; Dashboard-ledger integration; broader cross-module regression and any unconfirmed desktop/320px/Home Screen shortcut checks. The parity inventory must be completed and all deferrals explicitly reasoned and accepted before FM-01E can exit. Earlier sections that describe PR #147–#151 as pending are historical snapshots and are superseded by this checkpoint.
