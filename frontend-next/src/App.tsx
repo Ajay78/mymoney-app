@@ -8,9 +8,14 @@ type DashboardTotals = {
   investments: number;
 };
 
-const totals: Record<Period, DashboardTotals> = {
-  overall: { income: 845000, expenses: 382500, investments: 165000 },
-  monthly: { income: 100000, expenses: 46280, investments: 20000 },
+const overallTotals: DashboardTotals = { income: 845000, expenses: 382500, investments: 165000 };
+const monthlyTotals: Record<string, DashboardTotals> = {
+  "Dec 2026": { income: 100000, expenses: 46280, investments: 20000 },
+  "Nov 2026": { income: 92000, expenses: 43800, investments: 18000 },
+  "Oct 2026": { income: 98000, expenses: 51000, investments: 22000 },
+  "Sep 2026": { income: 88000, expenses: 44000, investments: 18000 },
+  "Aug 2026": { income: 90000, expenses: 48000, investments: 20000 },
+  "Jul 2026": { income: 85000, expenses: 42000, investments: 16000 },
 };
 
 const money = (amount: number) =>
@@ -24,7 +29,7 @@ const surplus = ({ income, expenses, investments }: DashboardTotals) =>
   income - expenses - investments;
 
 const activity = [
-  { title: "Monthly salary", detail: "HDFC Bank · Income", date: "Today, 9:42 AM", amount: 100000, kind: "income" },
+  { title: "Monthly salary", detail: "Primary account · Income", date: "Today, 9:42 AM", amount: 100000, kind: "income" },
   { title: "Groceries", detail: "Household · HDFC Bank", date: "Yesterday", amount: -2840, kind: "expense" },
   { title: "Mutual fund SIP", detail: "Investments · Auto debit", date: "21 Dec 2026", amount: -10000, kind: "investment" },
   { title: "Electricity bill", detail: "Utilities · UPI", date: "19 Dec 2026", amount: -1250, kind: "expense" },
@@ -41,8 +46,9 @@ const months = [
 
 function App() {
   const [period, setPeriod] = useState<Period>("monthly");
+  const [selectedMonth, setSelectedMonth] = useState("Dec 2026");
   const [healthOpen, setHealthOpen] = useState(false);
-  const current = totals[period];
+  const current = period === "overall" ? overallTotals : monthlyTotals[selectedMonth];
   const currentSurplus = useMemo(() => surplus(current), [current]);
   const isOverall = period === "overall";
 
@@ -72,12 +78,12 @@ function App() {
         <header className="topbar">
           <div className="mobile-brand"><span className="brand-symbol">m</span><strong>my money<span className="brand-light">.</span></strong></div>
           <div className="breadcrumb">Workspace <span>/</span> <strong>Dashboard</strong></div>
-          <div className="top-actions"><span className="date-chip">◷ &nbsp; December 2026</span><button className="icon-button" aria-label="Notifications">♧</button><span className="avatar top-avatar">A</span></div>
+          <div className="top-actions">{!isOverall && <label className="date-chip">◷ &nbsp;<select aria-label="Select month" value={selectedMonth} onChange={(event) => setSelectedMonth(event.target.value)}>{Object.keys(monthlyTotals).map((month) => <option key={month} value={month}>{month}</option>)}</select></label>}<button className="icon-button" aria-label="Notifications">♧</button><span className="avatar top-avatar">A</span></div>
         </header>
 
         <div className="content">
           <section className="welcome-row">
-            <div><p className="eyebrow">MONDAY, 23 DECEMBER 2026</p><h1>Your money, in focus.</h1><p className="welcome-copy">A simple view of where things stand and where they're going.</p></div>
+            <div><p className="eyebrow">WEDNESDAY, 23 DECEMBER 2026</p><h1>Your money, in focus.</h1><p className="welcome-copy">A simple view of where things stand and where they're going.</p></div>
             <div className="period-control" role="group" aria-label="Dashboard time period">
               <button className={period === "overall" ? "selected" : ""} onClick={() => setPeriod("overall")} aria-pressed={period === "overall"}>Overall</button>
               <button className={period === "monthly" ? "selected" : ""} onClick={() => setPeriod("monthly")} aria-pressed={period === "monthly"}>Monthly</button>
@@ -111,7 +117,7 @@ function App() {
             </section>
 
             <section className="panel spending-panel">
-              <div className="panel-heading"><div><h2>Where it goes</h2><p>Expense breakdown · December</p></div><button className="more-button" aria-label="More spending options">···</button></div>
+              <div className="panel-heading"><div><h2>Where it goes</h2><p>Expense breakdown · {selectedMonth}</p></div><button className="more-button" aria-label="More spending options">···</button></div>
               <div className="spending-total"><strong>{money(46280)}</strong><span>total spent</span></div>
               <div className="spend-list">
                 <div className="spend-row"><span className="spend-dot home-dot" /><span className="spend-name">Home & bills</span><strong>{money(18400)}</strong><small>40%</small></div>
@@ -135,16 +141,16 @@ function App() {
             <section className="panel upcoming-panel">
               <div className="panel-heading"><div><h2>Coming up</h2><p>Payments to keep on your radar</p></div><button className="more-button" aria-label="More upcoming payments">···</button></div>
               <div className="upcoming-list">
-                <div className="upcoming-row"><span className="due-date"><strong>25</strong><small>DEC</small></span><span><strong>Home loan EMI</strong><small>Tomorrow · Aadhar Housing</small></span><b>{money(38284)}</b></div>
-                <div className="upcoming-row"><span className="due-date"><strong>28</strong><small>DEC</small></span><span><strong>Solar EMI</strong><small>In 5 days · Loan payment</small></span><b>{money(6350)}</b></div>
-                <div className="upcoming-row"><span className="due-date"><strong>30</strong><small>DEC</small></span><span><strong>Credit card bill</strong><small>In 7 days · ICICI</small></span><b>{money(9000)}</b></div>
+                <div className="upcoming-row"><span className="due-date"><strong>25</strong><small>DEC</small></span><span><strong>Home loan EMI</strong><small>Tomorrow · Monthly repayment</small></span><b>{money(24600)}</b></div>
+                <div className="upcoming-row"><span className="due-date"><strong>28</strong><small>DEC</small></span><span><strong>Solar EMI</strong><small>In 5 days · Loan payment</small></span><b>{money(3250)}</b></div>
+                <div className="upcoming-row"><span className="due-date"><strong>30</strong><small>DEC</small></span><span><strong>Credit card bill</strong><small>In 7 days · Card payment</small></span><b>{money(6700)}</b></div>
               </div>
             </section>
           </div>
 
           <section className="health-panel">
             <button className="health-toggle" onClick={() => setHealthOpen(!healthOpen)} aria-expanded={healthOpen}><span className="health-symbol">✳</span><span><strong>Financial health</strong><small>A quick pulse check on your money habits</small></span><span className="health-status">Looking steady</span><span className="chevron">{healthOpen ? "⌃" : "⌄"}</span></button>
-            {healthOpen && <div className="health-details"><div><small>Monthly savings rate</small><strong>33.7%</strong><span>Surplus as a share of income</span></div><div><small>Budget status</small><strong>Within plan</strong><span>Sample budget tracking</span></div><div><small>Upcoming commitments</small><strong>{money(53634)}</strong><span>Next 7 days · sample data</span></div></div>}
+            {healthOpen && <div className="health-details"><div><small>Monthly savings rate</small><strong>33.7%</strong><span>Surplus as a share of income</span></div><div><small>Budget status</small><strong>Within plan</strong><span>Sample budget tracking</span></div><div><small>Upcoming commitments</small><strong>{money(34550)}</strong><span>Next 7 days · sample data</span></div></div>}
           </section>
           <footer className="page-footer"><span>My Money Next</span><span>Sample data only · No account connected</span></footer>
         </div>
