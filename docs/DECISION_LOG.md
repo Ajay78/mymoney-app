@@ -290,3 +290,12 @@ Each entry should include:
 - **Affected IDs/documents:** FM-01/FM-01D/FM-01E; `frontend-next/src/App.tsx`, `frontend-next/src/styles.css`, `frontend-next/src/App.test.tsx`, `docs/FM-01D_DASHBOARD.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User explicitly instructed “proceed with the Dashboard refinement phase” on 23 December 2026, after reviewing and liking the initial Dashboard preview.
 - **Consequences / follow-up:** Implement on `fm01e/dashboard-refinement-2026-12-23`; run typecheck, lint, tests and build; verify a Pages Preview for the exact PR head; retain iPhone/desktop manual review as a release gate. Do not merge without separate explicit approval.
+
+
+### DEC-030 — Merge the reviewed Dashboard milestone and incremental refinement
+- **Date:** 23 December 2026
+- **Status:** Executed on `staging-next`
+- **Decision:** After the user confirmed the iPhone review passed and approved the proposed sequence, merge the initial Dashboard milestone first, then merge the incremental refinement only after checking its clean diff, CI and isolated Pages Preview.
+- **Execution:** PR #135 was squash-merged as `194f8d1edf41b3d0fa8a5bb5da454c039a3f3996`. Because the original refinement PR #136 was stacked on the pre-squash Dashboard branch and GitHub reported a non-mergeable comparison after retargeting, a clean branch was created from the updated `staging-next`; the incremental changes were transferred and verified in PR #137. PR #137 passed TypeScript, ESLint, six component tests, production build and dedicated Pages Preview for head `4fd2cd03b5a106804750fae991c402f116ced156`, then was squash-merged as `166b8ca4b653916f5b465a5628cd0246cb36d05f`. Superseded PR #136 was closed without merging.
+- **Safety and non-goals:** Both merges target only `staging-next`. No merge to `main`, production deployment, API/backend integration, real financial data, persistence, legacy app change or infrastructure modification was performed.
+- **Follow-up:** Preserve manual desktop and 320px review as outstanding until explicitly confirmed. Continue the next My Money Next milestone only after its scope and acceptance criteria are documented.
