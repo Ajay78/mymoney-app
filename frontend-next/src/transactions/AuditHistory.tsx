@@ -40,7 +40,7 @@ function eventChanges(event: AuditEvent): { key: string; label: string; before: 
 }
 function csvCell(value: unknown): string {
   let text = value === null || value === undefined ? "" : String(value);
-  if (/^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
+  if (/^[=+@\-\t\r]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
 function exportAuditCsv(events: AuditEvent[], accountNames: Map<string, string>) {
@@ -62,7 +62,7 @@ function exportAuditCsv(events: AuditEvent[], accountNames: Map<string, string>)
         displayValue(change.key, change.before, accountNames), displayValue(change.key, change.after, accountNames)]);
     });
   });
-  const csv = "\\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\\r\\n");
+  const csv = "\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
