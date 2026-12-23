@@ -73,7 +73,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save details" }));
     expect(screen.getByText("Salary and bills")).toBeInTheDocument();
     const updatedCard = screen.getByText("Salary and bills").closest("article") as HTMLElement;
-    expect(within(updatedCard).getByText("₹2,34,500")).toBeInTheDocument();
+    expect(within(updatedCard).getAllByText("₹2,34,500")).toHaveLength(2);
     expect(within(updatedCard).getByText("Notes: Main salary account")).toBeInTheDocument();
     expect(within(updatedCard).getByText("Purpose: Salary account plus emergency buffer")).toBeInTheDocument();
     expect(screen.queryByText("Primary savings")).not.toBeInTheDocument();
@@ -130,28 +130,33 @@ describe("FM-01E accounts and activity workspace", () => {
   });
 
   it("creates a transfer without changing the combined account total", () => {
-    render(<TransactionsWorkspace mode="activity" />);
+    const { unmount } = render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
     fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Transfer" } });
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "2500" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Move to wallet" } });
     fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
-    expect(screen.getByText("₹2,32,000")).toBeInTheDocument();
-    expect(screen.getByText("₹11,150")).toBeInTheDocument();
+    expect(screen.queryByText("Total account balances")).not.toBeInTheDocument();
+    unmount();
+    render(<TransactionsWorkspace mode="accounts" />);
+    expect(screen.getAllByText("₹2,32,000").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("₹11,150").length).toBeGreaterThan(0);
     expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
   });
 
   it("records Cash income and expenses against the Cash Wallet only", () => {
-    render(<TransactionsWorkspace mode="activity" />);
+    const { unmount } = render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
     fireEvent.change(screen.getByLabelText("Payment mode"), { target: { value: "Cash" } });
     expect(within(screen.getByLabelText("Cash Wallet")).getByRole("option", { name: /Cash Wallet/ })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "500" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Cash groceries" } });
     fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(screen.getByText("Cash groceries").closest("article")).toHaveTextContent("Cash Wallet");
+    unmount();
+    render(<TransactionsWorkspace mode="accounts" />);
     expect(screen.getAllByText("₹8,150").length).toBeGreaterThan(0);
     expect(screen.getAllByText("₹2,34,500").length).toBeGreaterThan(0);
-    expect(screen.getByText("Cash groceries").closest("article")).toHaveTextContent("Cash Wallet");
   });
 
   it("keeps Cash Wallet out of Account payment mode and resets payment mode for transfers", () => {
@@ -205,6 +210,7 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("filters activity by search text and transaction kind", () => {
     render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
     fireEvent.change(screen.getByLabelText("Search"), { target: { value: "salary" } });
     expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
@@ -231,12 +237,15 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("confirms transaction deletion and updates the account balance", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
-    render(<TransactionsWorkspace mode="activity" />);
+    const { unmount } = render(<TransactionsWorkspace mode="activity" />);
     const row = screen.getByText("Household expenses").closest("article");
     fireEvent.click(within(row as HTMLElement).getByRole("button", { name: "Delete Household expenses" }));
     expect(confirm).toHaveBeenCalled();
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
-    expect(screen.getByText("₹2,50,000")).toBeInTheDocument();
+    expect(screen.queryByText("Total account balances")).not.toBeInTheDocument();
+    unmount();
+    render(<TransactionsWorkspace mode="accounts" />);
+    expect(screen.getAllByText("₹2,50,000").length).toBeGreaterThan(0);
     confirm.mockRestore();
   });
 
@@ -317,6 +326,31 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
     fireEvent.change(screen.getByLabelText("Account filter"), { target: { value: "acc-cash-1" } });
     expect(screen.getByText("Test transfer")).toBeInTheDocument();
+  });
+
+  it("records reasoned physical-cash adjustments and reflects them in the wallet balance", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const cashCard = screen.getAllByText("Cash Wallet").find((element) => element.closest(".tw-account-card"))?.closest(".tw-account-card") as HTMLElement;
+    fireEvent.click(within(cashCard).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(cashCard).getByRole("button", { name: "Adjust physical cash" }));
+    fireEvent.change(within(cashCard).getByLabelText("Amount (₹)"), { target: { value: "1000" } });
+    fireEvent.change(within(cashCard).getByLabelText("Reason (required)"), { target: { value: "Physical cash count found extra notes" } });
+    fireEvent.click(within(cashCard).getByRole("button", { name: "Save adjustment" }));
+    expect(within(cashCard).getAllByText("₹9,650")).toHaveLength(2);
+    expect(within(cashCard).getByText(/Physical cash count found extra notes/)).toBeInTheDocument();
+  });
+
+  it("saves reconciliation history without changing the account balance", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Reconcile balance" }));
+    fireEvent.change(within(bankCard).getByLabelText("Actual closing balance (₹)"), { target: { value: "235000" } });
+    expect(within(bankCard).getByText(/Difference:/)).toBeInTheDocument();
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Save reconciliation" }));
+    expect(within(bankCard).getAllByText("₹2,34,500")).toHaveLength(2);
+    expect(within(bankCard).getByText(/Actual ₹2,35,000 · App ₹2,34,500/)).toBeInTheDocument();
+    expect(within(bankCard).getByText("+₹500")).toBeInTheDocument();
   });
 
   it("shows account details without hiding the account balance", () => {

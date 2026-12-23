@@ -72,3 +72,8 @@ Activity UX refinement in PR #147: filter controls start collapsed behind a comp
 
 
 Activity page presentation correction (PR #147): the three account-balance summary cards are now restricted to the Accounts view. They remain visible on Accounts and are omitted from Activity, where they were unrelated duplicated context. The balance calculations and ledger behaviour are unchanged; this is a presentation-only correction.
+
+
+### FM-01E account detail and balance-control implementation — 23 December 2026
+
+A mock-only feature slice is in progress on `fm01e-account-cash-reconciliation-2026-12-23`: expanded account details and recent activity; Cash Wallet-only physical-cash adjustments with required reason/date/amount validation and non-negative balance guard; and saved account reconciliation comparisons that do not mutate ledger balances. Adjustment and reconciliation histories are visible in the account detail panel. Preview-session memory only; durable persistence, audit-event/rollback integration, lending-linked references and exports remain open. Automated tests added; exact-head CI and staging preview validation pending. FM-01E remains In progress.

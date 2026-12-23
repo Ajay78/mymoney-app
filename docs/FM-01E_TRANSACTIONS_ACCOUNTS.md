@@ -328,3 +328,14 @@ Following staging UX feedback, Activity filters now start collapsed behind a com
 ### Activity page account-summary visibility correction
 
 The bank/other-account, Cash Wallet and combined balance summary is an Accounts-page overview, not Activity content. Render the summary only when `mode === "accounts"`; Activity begins with its own transaction toolbar and filters. Keep the underlying balance calculations unchanged because Accounts still uses them. This is a presentation-only correction and does not change ledger data, calculations or filter behaviour.
+### Account details, physical-cash adjustments and reconciliation — implementation slice
+
+This mock-only slice restores the account-detail workflows observed in current `main` and keeps the account ledger as the source of truth:
+
+- **Account details:** expanded account view shows opening date, purpose, notes, current derived balance, recent linked transactions, physical-cash adjustment history (Cash Wallet only), and saved reconciliation comparisons.
+- **Physical-cash adjustment:** only available for a Cash Wallet. Requires direction, positive amount, date within the wallet's opening-date/current-date range, and a non-empty reason. A decrease is rejected if it would make the wallet balance negative on that date. Adjustments are separate balance movements; they are not Income or Expense transactions and do not appear as ordinary Activity entries.
+- **Reconciliation:** compares the account's derived balance on a selected valid date with a non-negative actual statement/count balance. Shows the difference and saves an immutable comparison record. Saving a reconciliation never changes transactions, adjustments or account balance.
+- **Historical calculation:** account balance is opening balance plus dated transactions and dated cash adjustments through the selected date; transactions before account opening are excluded by the existing ledger calculation. The current mock account model has only an opening date and does not model statement imports, bank pending items, or historical lending-pool movements.
+- **Scope/limitations:** state is in-memory for the preview session only. There is no durable persistence, audit-event/rollback integration, lending references, adjustment editing/deletion, reconciliation deletion, or export in this slice. These are not claimed as complete legacy parity and remain explicit follow-up work. The account balance cards and account list use the same adjustment-aware derived balance.
+
+Automated component tests cover a reasoned Cash Wallet increase and a saved reconciliation that leaves the bank balance unchanged. Exact-head typecheck, lint, unit tests, production build and the matching staging Pages Preview must pass before user review. FM-01E remains In progress.

@@ -379,3 +379,8 @@ PR #147 combines the current-main Activity parity audit with the first mock-only
 
 
 Activity UX refinement in PR #147: compact collapsed filter control (icon + chevron, result count retained) and transaction edit form stacking above the filter panel; no change to financial behaviour.
+
+
+### FM-01E next implementation slice — 23 December 2026
+
+Account details, Cash Wallet physical-cash adjustments and non-mutating reconciliation comparisons are being restored from the current `main` behaviour in a mock-only feature branch. Adjustment history and reconciliation history are visible per account; adjustments are not ordinary income/expense transactions; reconciliation is comparison-only. Durable storage, audit-event integration, lending/pool movements, exports and the remaining linked-record parity stay open. Do not close FM-01E until the complete parity inventory is accounted for and staging acceptance is obtained.

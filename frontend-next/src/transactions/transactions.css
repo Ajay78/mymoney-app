@@ -89,3 +89,19 @@
 @media (max-width: 600px) { .tw-filter-grid { grid-template-columns: 1fr; } .tw-date-range { grid-template-columns: 1fr; } .tw-date-range > button { width: 100%; } }
 
 @media (max-width: 600px) { .tw-transaction-edit-form { padding: 14px; } }
+
+.tw-account-detail-panel { grid-column: 1/-1; display: grid; gap: 13px; padding-top: 13px; border-top: 1px solid var(--color-border); }
+.tw-account-detail-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.tw-account-detail-grid span { display: grid; gap: 4px; color: var(--color-text-muted); font-size: 10px; }
+.tw-account-detail-grid strong { color: var(--color-text); font-size: 11px; font-weight: 650; overflow-wrap: anywhere; }
+.tw-account-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.tw-subform { display: grid; gap: 11px; padding: 13px; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-surface-subtle); }
+.tw-subform h4,.tw-detail-history h4 { margin: 0; font-size: 12px; font-weight: 750; }
+.tw-subform > p,.tw-detail-history > p { margin: 0; color: var(--color-text-muted); font-size: 10px; line-height: 1.5; }
+.tw-subform .tw-form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.tw-reconcile-preview { padding: 9px; border-radius: 8px; background: var(--color-surface); }
+.tw-detail-history { display: grid; gap: 8px; }
+.tw-detail-history > div { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--color-border); font-size: 10px; }
+.tw-detail-history > div span { color: var(--color-text-muted); }
+.tw-detail-history > div strong { white-space: nowrap; }
+@media (max-width: 600px) { .tw-account-detail-grid,.tw-subform .tw-form-grid { grid-template-columns: 1fr; } .tw-account-detail-actions > button { flex: 1 1 100%; } }
