@@ -56,3 +56,8 @@ Feature status is authoritative here. Roadmap wording about current status and i
 ## Update protocol
 
 For each status update record date, exact scope/criteria passed, PR and merge commit (only after verified merge), tests performed/not performed, known limitations/backlog IDs, and next roadmap task. Keep this register concise; do not turn every backlog idea into a mandatory acceptance criterion.
+
+
+## FM-01E Activity audit update — 23 December 2026
+
+PR #146 is merged to `staging-next` (merge commit `1b7f5d9173b72df6e8c99e9df48e0287d5c80f79`); account name/purpose/notes editing, safe transaction-reference deletion protection and free-text purpose are now in the staging baseline. Production `main` remains unchanged. The Activity parity audit is recorded in [FM-01E Transactions & Accounts](FM-01E_TRANSACTIONS_ACCOUNTS.md#13-activity-legacy-parity-audit--23-december-2026). The audit confirms the current Next Activity has only basic search and kind filtering. Period/month/custom date range, account/category/amount filters, clear-all, result count, full search fields and deterministic tie ordering are core carry-forward requirements. Lending read-only events, recurring-linked constraints, audit-event history/rollback and historical unlinked Cash compatibility require their real cross-module models and remain explicitly deferred to integration work; they are not to be simulated as ordinary transactions. FM-01E remains In progress.
