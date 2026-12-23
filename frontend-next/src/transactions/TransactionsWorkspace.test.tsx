@@ -124,9 +124,10 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("shows transaction details and edits an ordinary transaction", () => {
     render(<TransactionsWorkspace mode="activity" />);
-    fireEvent.click(screen.getAllByRole("button", { name: "Details" })[0]);
+    const salaryRow = screen.getByText("Sample salary credit").closest("article");
+    fireEvent.click(within(salaryRow as HTMLElement).getByRole("button", { name: "Details" }));
     expect(screen.getByText("Type: Income")).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+    fireEvent.click(within(salaryRow as HTMLElement).getByRole("button", { name: "Edit" }));
     expect(screen.getByRole("heading", { name: "Edit transaction" })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "52000" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Corrected salary" } });
