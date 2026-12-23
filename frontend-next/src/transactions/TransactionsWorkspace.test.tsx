@@ -30,8 +30,8 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "2500" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Move to wallet" } });
     fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
-    expect(screen.getByText("₹2,32,000")).toBeInTheDocument();
-    expect(screen.getByText("₹11,150")).toBeInTheDocument();
+    expect(screen.getAllByText("₹2,32,000")).toHaveLength(2);
+    expect(screen.getAllByText("₹11,150")).toHaveLength(2);
     expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
   });
 
