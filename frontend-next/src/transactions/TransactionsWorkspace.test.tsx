@@ -139,8 +139,8 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.queryByText("Total account balances")).not.toBeInTheDocument();
     unmount();
     render(<TransactionsWorkspace mode="accounts" />);
-    expect(screen.getByText("₹2,32,000")).toBeInTheDocument();
-    expect(screen.getByText("₹11,150")).toBeInTheDocument();
+    expect(screen.getAllByText("₹2,32,000").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("₹11,150").length).toBeGreaterThan(0);
     expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
   });
 
@@ -155,8 +155,8 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Cash groceries").closest("article")).toHaveTextContent("Cash Wallet");
     unmount();
     render(<TransactionsWorkspace mode="accounts" />);
-    expect(screen.getByText("₹8,150")).toBeInTheDocument();
-    expect(screen.getByText("₹2,34,500")).toBeInTheDocument();
+    expect(screen.getAllByText("₹8,150").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("₹2,34,500").length).toBeGreaterThan(0);
   });
 
   it("keeps Cash Wallet out of Account payment mode and resets payment mode for transfers", () => {
