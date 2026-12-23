@@ -66,7 +66,7 @@ This is a source map, not permission to reuse legacy code wholesale. The current
 ## 4. Explicit non-goals
 
 - No backend/API, Worker, D1, OAuth, Google Drive, cloud backup, production data or external bank connection.
-- No persistence or localStorage/IndexedDB integration in the first mock-only milestone.
+- **Superseded 23 December 2026:** Browser-local localStorage persistence is approved and implemented for synthetic FM-01E staging data only. No backend or production persistence is included.
 - No automatic migration, import, deletion, deduplication, relinking or mutation of historical records.
 - No redesign or implementation of Budgets, Savings Goals, Recurring Payments, Personal Lending, Investments, Wealth, Reports, Data Health or Settings.
 - No live market data or automatic bank feeds.
@@ -350,3 +350,22 @@ The implementation is still preview-session memory only. The next work is split 
 The design proposal is based on current `main` HEAD `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`. It recommends browser-local storage only on the stable `https://staging-next.mymoney-next-staging.pages.dev` origin, with a versioned envelope and atomic record-plus-audit commits. It explicitly excludes production data, the legacy storage key, Worker, D1, OAuth, Google Drive and Cloudflare configuration. The Pages preview remains public; synthetic data only. This is a proposal, not implementation approval.
 
 Until the design is reviewed and approved, the current in-memory behaviour remains unchanged. FM-01E remains In progress.
+
+## 14. Browser-local persistence and audit capture — implementation in progress
+
+**Design approval:** User approved the browser-local, staging-only design in chat on 23 December 2026. Documentation proposal PR #149 was merged to `staging-next`; implementation is on `fm01e-persistence-audit-implementation-2026-12-23`.
+
+Implemented in the current implementation branch:
+- A dedicated namespaced key, `mymoney-next:fm01e:workspace:v1`, stores one schema-versioned envelope containing Accounts, Transactions, Cash adjustments, Reconciliations and Audit events.
+- First-run synthetic fixtures are seeded only when the key is absent. Existing empty collections remain empty.
+- The envelope and record collections are validated on load. Malformed/unsupported data is left untouched; the UI reports a storage issue and writes are blocked rather than replacing the original value.
+- Account, transaction, cash-adjustment and reconciliation mutations use one commit path. The next record state and audit events are serialized together; React state is published only after localStorage accepts the write.
+- Audit snapshots include create/update/delete action, entity type, entity ID, label, timestamp, before/after snapshots and optional reason. Cash-adjustment reasons are included in the full after snapshot. Retention is capped at 250 events.
+- Storage write failure leaves the in-memory committed snapshot unchanged and surfaces an error.
+- Synthetic data only. The key is isolated by browser origin and is not shared with the legacy application.
+
+Automated tests added for module-reload restoration, intentionally empty collections, malformed-data preservation, failed-write atomicity and 250-event retention. Existing FM-01E transaction/account tests remain in scope and must pass on the exact PR head.
+
+**Not yet included:** Audit-history presentation, readable field-level change summaries, expandable snapshots, reason-focused history UI and CSV export parity. These are the next separately reviewable audit-presentation slice. Cross-module lending/recurring linked-record integration remains deferred until the real domain models are implemented. Historical unlinked Cash review and account deletion protection against lending references also remain open.
+
+**Safety and acceptance limits:** This is browser-local storage on the staging origin, not encrypted, backed up or synced. The Pages preview is public; never enter private financial information. The user must test refresh persistence on the stable staging alias, confirm data isolation, and complete the storage-failure and existing financial regression scenarios before merge. No Worker, D1, OAuth, Google Drive, Cloudflare settings, production data, `main` or production deployment is changed.
