@@ -22,7 +22,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Opening balance (₹)"), { target: { value: "12000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
     expect(screen.getByText("Travel account")).toBeInTheDocument();
-    expect(screen.getAllByText("₹12,000")).toHaveLength(2);
+    expect(screen.getByText("₹12,000")).toBeInTheDocument();
     expect(screen.getByText("Sample Credit Union")).toBeInTheDocument();
   });
 
@@ -31,7 +31,7 @@ describe("FM-01E accounts and activity workspace", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
     fireEvent.change(screen.getByLabelText("Bank"), { target: { value: "HDFC" } });
-    expect(screen.getByAltText("HDFC logo")).toHaveAttribute("src", "/bank-logos/hdfc.svg");
+    expect(screen.getAllByAltText("HDFC logo")[0]).toHaveAttribute("src", "/bank-logos/hdfc.svg");
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Salary account" } });
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
     expect(screen.getAllByAltText("HDFC logo").length).toBeGreaterThanOrEqual(2);
@@ -52,13 +52,13 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("uses a non-bank cash mark for Cash Wallet", () => {
     render(<TransactionsWorkspace mode="accounts" />);
-    expect(screen.getByLabelText("Cash wallet")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Cash wallet" })).toBeInTheDocument();
   });
 
   it("creates a transfer without changing the combined account total", () => {
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Transfer" } });
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Transfer" } });
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "2500" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Move to wallet" } });
     fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
@@ -92,7 +92,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Search"), { target: { value: "" } });
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Expense" } });
+    fireEvent.change(screen.getAllByLabelText("Type")[1], { target: { value: "Expense" } });
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
     expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
   });
