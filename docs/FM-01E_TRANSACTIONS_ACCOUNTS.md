@@ -323,3 +323,8 @@ The initial mock-only Activity filter slice is now implemented on the same branc
 ### Activity filter and edit-form UX refinement
 
 Following staging UX feedback, Activity filters now start collapsed behind a compact icon/chevron control; the result count remains visible while collapsed. Expanding reveals the full filter set, and the control toggles back to the compact state. The Activity layout keeps the filter section first. When a transaction is edited, the edit form is rendered directly below the filters and above the transaction list; it is no longer layered over the filter panel. Component tests now expand the panel before exercising filter controls. This is a presentation improvement only; filter semantics and transaction data behaviour are unchanged.
+
+
+### Activity page account-summary visibility correction
+
+The bank/other-account, Cash Wallet and combined balance summary is an Accounts-page overview, not Activity content. Render the summary only when `mode === "accounts"`; Activity begins with its own transaction toolbar and filters. Keep the underlying balance calculations unchanged because Accounts still uses them. This is a presentation-only correction and does not change ledger data, calculations or filter behaviour.
