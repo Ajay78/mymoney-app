@@ -13,6 +13,15 @@ Backlog enhancements do not reopen or block a Completed feature unless they expo
 
 ## Active roadmap register
 
+### Highest-priority programme
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01 | Premium frontend and PWA modernisation (My Money Next) | Build a separate React + TypeScript + Vite frontend module by module; establish a premium design system; isolated staging and synthetic test data; preserve current production app, Cloudflare Worker/D1, OAuth, Google Drive backup, production PWA/service worker and financial data; require full regression and explicit release approval before cutover. Detailed scope and gates: `FRONTEND_MODERNIZATION_PLAN.md`. | Not started | Direction and planning approved by user on 23 December 2026. Documentation/preservation preparation only; no frontend implementation, infrastructure changes, data access or cutover authorised. Preservation branch `legacy-preserved-2026-12-23` created from baseline `ea9620092badf283cd3a29e5adaa54ef827ba202`. See DEC-023. |
+
+**Priority note:** FM-01 supersedes the former immediate next step while active. Existing P1–P6 statuses and evidence remain intact; unfinished legacy roadmap work is paused, not cancelled.
+
+
 | Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
 |---|---|---|---|---|
 | P1A | Account reconciliation | Select account and statement date; enter actual statement/physical balance; calculate app balance on that date; show difference and transparent breakdown; preserve history; never silently alter transactions. Test historical dates, transfers, lending/pool movements, empty and legacy records, and difference signs. | Completed | Merged to `main` via PR #83 (merge commit `80cbefd647db06e3cfd809197cc48bfc8fda9a51`). Staging sample dataset/safeguards merged via PR #84 (merge commit `08a39e1d4d57692eaba7c553d8c62b9ad33a8df6`). Inline JavaScript syntax and calculation scenario checks passed; user confirmed staging testing completed. Known limitations: opening balance has no effective date and is treated as baseline; undated/invalid-dated balance-affecting records are excluded from historical calculation and flagged. Optional improvements remain in Enhancement Backlog; they do not block core completion. |
