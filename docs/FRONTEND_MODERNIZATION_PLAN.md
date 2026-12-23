@@ -1,6 +1,6 @@
 # My Money Next — Frontend Modernisation Programme
 
-**Status:** FM-01 foundation, design system, Dashboard, navigation and FM-01E slices #141–#151 are merged to `staging-next`. Latest staging merge: PR #151, `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; user reported the preview passed and the matching merged staging deployment succeeded. Full legacy parity and module acceptance remain in progress. No production `main` merge, backend integration or cutover is authorised. See `docs/FM-01_PR_HISTORY_AUDIT.md` for the complete PR #132–#151 ledger.  
+**Status:** FM-01 foundation, design system, Dashboard, navigation and FM-01E slices #141–#151 are merged to `staging-next`. Latest feature-code merge: PR #151, `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; user reported the preview passed and the matching merged staging deployment succeeded. Documentation reconciliation PR #152 merged as `8d59dd7cb914ed200746953b727b36107949db57`. Full legacy parity and module acceptance remain in progress. No production `main` merge, backend integration or cutover is authorised. See `docs/FM-01_PR_HISTORY_AUDIT.md` for the complete PR #132–#151 ledger.  
 
 **Priority:**
 **Priority:** Highest active product priority (user reprioritisation, 23 December 2026).  
@@ -8,7 +8,7 @@
 **Repository:** `Ajay78/mymoney-app`  
 **Product ambition:** Premium personal finance application.  
 
-> **Live status update — 23 December 2026:** The full FM-01 PR history from #132 through #151 is reconciled in `docs/FM-01_PR_HISTORY_AUDIT.md`. PRs #134 and #136 are closed unmerged; #137 supersedes #136. PR #151 is the latest merged staging change (`f43688e871a260ecfc77b5c6e7da30dae0d20f4e`); user preview acceptance and matching merged deployment are recorded. FM-01E remains in progress because full legacy parity, cross-module integration and broader acceptance remain open. The staging app remains synthetic-only. Production `main`, Worker/D1, OAuth, Drive backup, Cloudflare settings and production deployment remain outside this work.
+> **Live status update — 23 December 2026:** The application PR history from #132 through #151 is reconciled in `docs/FM-01_PR_HISTORY_AUDIT.md`; PR #152 delivered the documentation reconciliation. PRs #134 and #136 are closed unmerged; #137 supersedes #136. PR #151 is the latest merged staging change (`f43688e871a260ecfc77b5c6e7da30dae0d20f4e`); user preview acceptance and matching merged deployment are recorded. FM-01E remains in progress because full legacy parity, cross-module integration and broader acceptance remain open. The staging app remains synthetic-only. Production `main`, Worker/D1, OAuth, Drive backup, Cloudflare settings and production deployment remain outside this work.
 
 **Primary user experience:** iPhone Safari and iOS Home Screen shortcut, with responsive desktop support.
 
@@ -320,7 +320,7 @@ Update a concise section in the relevant PR or tracking document with:
 
 ## 12. Current baseline and first next steps
 
-**Baseline preservation commit:** `ea9620092badf283cd3a29e5adaa54ef827ba202` (the main head preserved at programme start). **Current integration baseline:** `staging-next` at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` when the FM-03 branch was created.
+**Baseline preservation commit:** `ea9620092badf283cd3a29e5adaa54ef827ba202` (the main head preserved at programme start). **Historical integration baseline at programme start:** `staging-next` at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` when the FM-03 branch was created. This is not the current branch head.
 
 **Relevant branches:**
 - `legacy-preserved-2026-12-23` — preserved source snapshot from the programme-start baseline.
