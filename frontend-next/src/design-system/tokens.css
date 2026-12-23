@@ -13,6 +13,7 @@
   --color-primary: #176e56;
   --color-on-primary: #ffffff;
   --color-primary-hover: #125b47;
+  --color-danger-hover: #963d3d;
   --color-primary-subtle: #eaf3ed;
   --color-positive: #21835e;
   --color-positive-subtle: #eaf5ef;
@@ -41,6 +42,7 @@
   --color-primary: #79c6a4;
   --color-on-primary: #102019;
   --color-primary-hover: #9ad9bb;
+  --color-danger-hover: #f6b0b0;
   --color-primary-subtle: #233d31;
   --color-positive: #7ed0a7;
   --color-positive-subtle: #203b2d;
