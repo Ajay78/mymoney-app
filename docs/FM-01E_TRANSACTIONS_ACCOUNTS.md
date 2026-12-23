@@ -127,7 +127,7 @@ Still deferred / not implemented in this slice:
 - Cash physical adjustments, historical unlinked Cash-entry review, reconciliation preview/history and historical as-of balance reports.
 - Lending-linked activity and duplicate-effect protection; integration with lending is not present.
 - Dashboard totals are still existing illustrative fixtures and are not yet derived from the new ledger.
-- Legacy category catalogue parity.
+- Advanced Activity filters (account, category, amount range, date/month), audit history, and detailed account-level transaction navigation.
 
 These are explicit gaps, not accepted or completed requirements. Keep the milestone open until every acceptance criterion is implemented, tested and reviewed.
 
@@ -199,3 +199,19 @@ Validation and review:
 - TypeScript, ESLint, unit tests, production build and exact-head Pages Preview must pass before requesting user review.
 - Manual iPhone Safari and desktop/responsive checks remain required.
 - No merge is authorised by this implementation; request explicit approval for the specific PR after preview review.
+
+
+## 11. Legacy transaction category dropdown parity
+
+**Reference:** `main` `index.html`, source commit `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f`, `transactionCategories` and `updateTransactionCategories` near the transaction form implementation.
+
+The Next transaction form now carries forward the exact legacy category catalogue and type-dependent behaviour:
+
+- **Expense:** Home & Rent; Groceries; Food & Dining; Transport & Fuel; Utilities & Bills; Mobile & Internet; Shopping; Healthcare & Medicines; Insurance; EMI & Loan Payments; Education; Personal Care; Entertainment; Travel; Family & Gifts; Home Maintenance; Subscriptions; Taxes & Fees; Other Expenses.
+- **Income:** Salary; Bonus / Incentive; Business Income; Freelance / Consulting; Interest Received; Dividend; Rental Income; Cashback / Rewards; Refund; Gift; Other Income.
+- **Investment:** Mutual Funds / SIP; Stocks / ETFs; Fixed Deposit / RD; PPF / EPF / NPS; Bonds; Gold; Real Estate; Other Investment.
+- **Transfer:** Category selector is hidden because transfers are not categorised as income/expense/investment.
+
+Changing transaction type updates the available options and chooses the first valid category for the new type. When editing a historical transaction whose category is no longer in the current catalogue, its saved value is retained as an explicit `(existing)` option rather than silently replacing it. This preserves legacy records while keeping new entries within the recognised catalogue.
+
+Automated workspace coverage checks Expense, Income and Investment option sets and verifies that Transfer hides the category selector. Exact-preview validation and user acceptance are still pending; do not describe this code as merged or production-ready.
