@@ -321,7 +321,7 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("records reasoned physical-cash adjustments and reflects them in the wallet balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
-    const cashCard = screen.getByText("Cash Wallet").closest("article") as HTMLElement;
+    const cashCard = screen.getAllByText("Cash Wallet").find((element) => element.closest(".tw-account-card"))?.closest(".tw-account-card") as HTMLElement;
     fireEvent.click(within(cashCard).getByRole("button", { name: "Details" }));
     fireEvent.click(within(cashCard).getByRole("button", { name: "Adjust physical cash" }));
     fireEvent.change(within(cashCard).getByLabelText("Amount (₹)"), { target: { value: "1000" } });
