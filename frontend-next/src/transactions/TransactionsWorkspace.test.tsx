@@ -34,7 +34,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByAltText("HDFC logo")).toHaveAttribute("src", "/bank-logos/hdfc.svg");
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Salary account" } });
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
-    expect(screen.getByAltText("HDFC logo")).toBeInTheDocument();
+    expect(screen.getAllByAltText("HDFC logo").length).toBeGreaterThanOrEqual(2);
   });
 
   it("keeps a newly created account available after navigating to Activity", () => {
