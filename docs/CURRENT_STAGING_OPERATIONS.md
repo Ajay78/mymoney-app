@@ -9,12 +9,11 @@
 Use the Cloudflare Pages project **`mymoney-next-staging`**:
 
 - Project dashboard: https://dash.cloudflare.com/99a5015199b9e6194a79f1e160d4017f/pages/view/mymoney-next-staging
-- Latest verified FM-01C preview: https://30a17cd2.mymoney-next-staging.pages.dev
-- Latest deployment ID: `30a17cd2-3b17-488c-8465-86ab910481fa`
-- Latest deployment commit: `c9a0468d65a00b38bc151401907e159ca380d60e`
-- Branch: `fm01c/design-system-foundation-2026-12-23`
-- Cloudflare reported the Preview deployment's final `deploy` stage as `success`.
-- Design-system catalogue: append `?showcase=design-system` to the latest Preview URL.
+- Previously verified FM-01C Preview: `https://30a17cd2.mymoney-next-staging.pages.dev` (deployment `30a17cd2-3b17-488c-8465-86ab910481fa`, commit `c9a0468d65a00b38bc151401907e159ca380d60e`). This is historical evidence, not proof of the current PR head's deployment.
+- User-tested FM-01C showcase URL: `https://fm01c-design-system-foundati.mymoney-next-staging.pages.dev/?showcase=design-system`.
+- The exact deployment ID and commit for the user-tested URL have not been independently re-verified in this documentation pass. Verify the newest successful deployment and its source commit before merge.
+- Branch: `fm01c/design-system-foundation-2026-12-23`.
+- Design-system catalogue: append `?showcase=design-system` to the newest successful Preview URL.
 
 The short hash in a Pages preview hostname identifies a particular deployment. A later commit can produce a different preview URL. Always use the newest successful Preview deployment shown in this project; do not assume an older URL contains later changes.
 
@@ -99,7 +98,7 @@ Verify live PR status before acting; this table is a dated snapshot.
 
 | PR | Purpose | Base | State at verification |
 |---|---|---|---|
-| #138 | FM-01C design-system foundation | `staging-next` | Open; CI and Pages Preview passed; user device review pending |
+| #138 | FM-01C design-system foundation | `staging-next` | Open, unmerged; latest reviewed CI passed; user confirmed iPhone input-zoom and dialog/popup checks; remaining responsive checks and exact current Preview provenance require verification |
 | #134 | Worker Preview D1 isolation configuration and documentation | `staging-next` | Open, unmerged; Worker Preview remains unresolved |
 | #131 | Staging provisioning/preflight documentation | `main` | Open, unmerged |
 
@@ -109,7 +108,7 @@ Do not merge any of these PRs without the user's explicit approval for that PR.
 
 The user has clarified that the Cloudflare Pages preview is the only URL needed for current frontend change testing. Therefore:
 
-- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview. The build-watch include filter is `*`; a subsequent docs commit on the FM-01C branch automatically produced a successful Preview for exact head `c9a0468d65a00b38bc151401907e159ca380d60e`. Earlier commits skipped before the filter correction may remain recorded as `path_config` or `superseded_queued_build`.
+- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview. The build-watch include filter is `*`. Historical automatic Preview success for head `c9a0468d65a00b38bc151401907e0` does not prove the current PR head is deployed; check the current deployment's source commit before acceptance or merge.
 - Do not spend more time troubleshooting Worker Preview unless backend/API testing becomes necessary.
 - Keep the UI mock-only; no backend/API connection or real data.
 - Do not change Cloudflare Access, production triggers, production Pages, production Worker, production D1, OAuth, Google Drive backup, DNS, or production deployment settings. The only recent Pages setting change was the staging-only `mymoney-next-staging` build-watch include filter `*` to fulfil the requested all-commit Preview workflow; do not broaden this exception.
@@ -125,3 +124,17 @@ The user has clarified that the Cloudflare Pages preview is the only URL needed 
 - [ ] Automated checks pass and are linked in the PR.
 - [ ] PR documentation updated before merge approval.
 - [ ] User explicitly approves merge of the specific PR.
+
+
+## 9. FM-01C user acceptance update — 23 December 2026
+
+The user confirmed the following iPhone checks on the design-system showcase:
+- Text-field focus no longer zooms and leaves the page enlarged. The shared `.ds-input` font-size fix is 16px; pinch-to-zoom remains enabled.
+- Dialog/popup usability check passed.
+
+Still unconfirmed:
+- Desktop viewport review.
+- 320px narrow viewport review.
+- Separate Home Screen shortcut acceptance for the current showcase build.
+
+The latest reviewed PR head before the documentation refresh passed the `Frontend Next verification` GitHub Actions check. The current Pages deployment-to-commit mapping must be checked live before merge. PR #138 remains open and unmerged.
