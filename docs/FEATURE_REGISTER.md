@@ -77,3 +77,8 @@ Activity page presentation correction (PR #147): the three account-balance summa
 ### FM-01E account detail and balance-control implementation — 23 December 2026
 
 A mock-only feature slice is in progress on `fm01e-account-cash-reconciliation-2026-12-23`: expanded account details and recent activity; Cash Wallet-only physical-cash adjustments with required reason/date/amount validation and non-negative balance guard; and saved account reconciliation comparisons that do not mutate ledger balances. Adjustment and reconciliation histories are visible in the account detail panel. Preview-session memory only; durable persistence, audit-event/rollback integration, lending-linked references and exports remain open. Automated tests added; exact-head CI and staging preview validation pending. FM-01E remains In progress.
+
+
+## FM-01E latest verified checkpoint — 23 December 2026
+
+PR #147 (Activity filter parity and UX) and PR #148 (account details, Cash Wallet adjustments and reconciliation) are merged to `staging-next`. PR #148 merge commit: `d716900588acf488de0a56913e442dc642957db7`. Exact-head TypeScript, ESLint, 57/57 unit tests and production build passed; the matching Pages deployment succeeded. Production `main` is unchanged. FM-01E remains In progress: browser persistence, full audit capture/presentation/rollback, real lending/recurring linked records, and remaining legacy parity are not complete. The proposed browser-local storage and audit architecture is documented in [FM-01E_STORAGE_AUDIT_DESIGN.md](FM-01E_STORAGE_AUDIT_DESIGN.md); it is design-only and awaits review before implementation.
