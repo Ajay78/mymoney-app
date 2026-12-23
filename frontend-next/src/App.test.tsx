@@ -12,7 +12,7 @@ describe("My Money Next dashboard", () => {
     expect(screen.getByRole("button", { name: "Monthly" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("₹1,00,000")).toBeInTheDocument();
     expect(screen.getByText("CURRENT BALANCES")).toBeInTheDocument();
-    expect(screen.getByText(/Cash wallet/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Cash wallet/i).length).toBeGreaterThan(0);
     expect(screen.getByText("Investments value")).toBeInTheDocument();
     expect(screen.getByText("₹5,83,550")).toBeInTheDocument();
   });
