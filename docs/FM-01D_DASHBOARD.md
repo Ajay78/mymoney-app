@@ -2,8 +2,9 @@
 
 **Date:** 23 December 2026  
 **Programme:** FM-01 — Premium frontend modernisation  
-**Status:** Initial mock dashboard implementation prepared in a reviewable feature branch; automated and preview verification pending  
-**Feature branch:** `fm01d/dashboard-first-visual-milestone-2026-12-23`  
+**Status:** Initial visual milestone reviewed positively by the user; refinement implementation in a separate reviewable PR; automated and preview verification pending  
+**Initial feature branch:** `fm01d/dashboard-first-visual-milestone-2026-12-23`  
+**Refinement branch:** `fm01e/dashboard-refinement-2026-12-23`  
 **Base/PR target:** `staging-next`  
 **Related decision:** DEC-028
 
@@ -100,6 +101,26 @@ Files changed for this slice:
 
 The first pass uses existing React and CSS only; it adds no runtime dependency. All dashboard fixtures are defined locally in the component module. The design intentionally does not wire placeholder navigation items to unimplemented modules.
 
-## 7. Next step
+## 7. Initial milestone review
 
-Run the existing frontend verification workflow, inspect the generated Pages Preview, fix any build/accessibility/responsive issues, and provide the preview for user review. Do not merge this PR or connect any backend unless the user separately approves that exact action.
+The initial Dashboard preview was reviewed by the user, who said: **“I like how it looks.”** Preserve its premium green-and-neutral visual direction, clear hierarchy, separation of current balances from period activity, and restrained mobile-first composition. This feedback approves the visual direction; it is not approval to merge PR #135 or to connect production data.
+
+## 8. FM-01E refinement scope
+
+The refinement phase keeps the approved visual direction and improves the integrity of the mock experience:
+
+- Make the spending breakdown derive from the same selected period as the summary cards.
+- Ensure category amounts reconcile exactly to the displayed expense total for Monthly and Overall scopes.
+- Derive category percentages and Financial Health savings rate from the active sample totals rather than hard-coded values.
+- Derive the six-month chart from the month fixture dataset.
+- Clearly identify activity, reminders and health metrics as sample/illustrative content, including the reference date for reminder examples.
+- Remove inert report, notification and overflow controls that imply functionality not implemented yet.
+- Keep unimplemented module navigation visibly non-interactive.
+- Add keyboard focus visibility and accessible disclosure relationships for Financial Health.
+- Expand component tests for period switching, reconciliation, accessibility and placeholder behaviour.
+
+All values remain invented local fixtures. No persistence, API, Worker, D1, OAuth, Drive backup, real financial data, production files or infrastructure settings are introduced.
+
+## 9. Next step and release gate
+
+Run typecheck, lint, component tests and production build; inspect the latest Pages Preview against the exact PR head; then provide iPhone Safari/Home Screen and desktop review instructions. The 320px layout and physical-device review remain explicit manual acceptance checks. Do not merge PR #135 or the refinement PR, connect any backend, or change production unless the user separately approves that exact action.
