@@ -11,6 +11,8 @@ This document is the durable source of truth for the product direction discussed
 
 The highest active priority is FM-01, documented in [the My Money Next modernisation plan](FRONTEND_MODERNIZATION_PLAN.md). The legacy roadmap phases below remain preserved but paused; do not resume them without a new explicit user instruction.
 
+**Live FM-01 update — 23 December 2026:** FM-03 mock-only foundation is merged to `staging-next`. FM-01D Dashboard is the first major visual milestone and has an initial mock-only implementation on feature branch `fm01d/dashboard-first-visual-milestone-2026-12-23`, with a reviewable PR targeting `staging-next` in preparation. The dashboard's scope, data/display rules and acceptance criteria are recorded in `FM-01D_DASHBOARD.md`. No backend/API integration, production data access, merge to `main` or production cutover is authorised. Automated checks and preview validation are pending. This current status supersedes older dated statements below that describe the frontend foundation as still being prepared.
+
 Current operating state (23 December 2026; verify live GitHub state before acting):
 - FM-01 is In progress: the user has authorised a mock-only React/TypeScript/Vite foundation scaffold in `frontend-next/`, in a reviewable PR targeting `staging-next`.
 - FM-01A read-only discovery and FM-01B read-only infrastructure inspection are documented.
