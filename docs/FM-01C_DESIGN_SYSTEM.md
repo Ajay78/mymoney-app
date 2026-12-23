@@ -83,3 +83,12 @@ The query-string route is a component catalogue only. Removing the query string 
 - The new mymoney-next-staging Pages project remains Preview-only with production deployments disabled. Its build-watch include filter is * to fulfil the requested automatic preview behaviour for all repository commits; a post-change commit automatically deployed successfully. The legacy mymoney-staging project and production infrastructure remain untouched.
 - The Pages build log notes that the repository-root Wrangler configuration is not a Pages configuration and is skipped; the static build and asset deployment nevertheless succeeded. No Pages Functions are used.
 - This PR targets only staging-next; it is not approval to merge to main, deploy production or cut over the app.
+
+
+## iPhone Safari input-zoom fix (23 December 2026)
+
+- User reported that focusing a text field on the `?showcase=design-system` preview zoomed the entire page and left it enlarged.
+- Root cause found in `frontend-next/src/design-system/components.css`: the shared `.ds-input` control used a 13px font, below iOS Safari's 16px focus-zoom threshold.
+- Updated the shared text-field font to 16px in commit `07157f10e25dfcf020608452e6e5a338a11b8aab` on this PR branch. This applies to the reusable TextField wherever it is used, including inside dialogs.
+- No viewport zoom restriction was added; pinch-to-zoom remains available for accessibility.
+- Validation still required: successful CI and a fresh Pages Preview for this exact code commit, followed by user retest on iPhone Safari and the Home Screen shortcut. Do not mark the issue resolved until device retest passes.
