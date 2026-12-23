@@ -116,7 +116,7 @@ function App() {
       <aside className="sidebar">
         <a className="brand" href="#dashboard" aria-label="My Money dashboard"><span className="brand-symbol">m</span><span>my money<span className="brand-light">.</span></span></a>
         <div className="workspace-label">WORKSPACE</div>
-        <nav className="side-nav" aria-label="Main navigation">
+        <nav className="side-nav" aria-label="Workspace navigation">
           {primaryNav.map((item) => <button type="button" key={item.id} className={"nav-link" + (activeSection === item.id || (item.id === "more" && moreSectionActive) ? " active" : "")} onClick={() => setActiveSection(item.id)} aria-current={activeSection === item.id ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}</button>)}
         </nav>
         <div className="sidebar-bottom">
