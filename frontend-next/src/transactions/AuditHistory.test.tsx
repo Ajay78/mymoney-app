@@ -59,7 +59,7 @@ describe("AuditHistory", () => {
     const detailedRows = detailed.replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(detailedRows[0]).toContain("Record reference");
     expect(detailedRows.length).toBeGreaterThan(3);
-    const createRows = detailedRows.filter((row) => row.includes("CSV created account"));
+    const createRows = detailedRows.filter((row) => row.includes(",\"create\",") && row.includes("CSV created account"));
     expect(createRows.length).toBeGreaterThan(1);
     const createEventIds = createRows.map((row) => row.split(",")[0]);
     const createRecordReferences = createRows.map((row) => row.split(",")[1]);
