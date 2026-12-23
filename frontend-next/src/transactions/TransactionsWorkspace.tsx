@@ -144,7 +144,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       if (editingTransactionId) {
         setTransactions((current) => updateTransaction(editingTransactionId, input, accounts, current));
       } else {
-        const transaction = createTransaction(input, accounts);
+        const transaction = createTransaction(input, accounts, transactions);
         setTransactions((current) => [...current, transaction]);
       }
       setAmount(""); setTitle(""); setCategory(""); setNotes(""); setEditingTransactionId(null); setShowTransactionForm(false); setFormError("");
