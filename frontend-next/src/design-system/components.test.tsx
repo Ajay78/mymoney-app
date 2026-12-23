@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Badge, Button, Card, Dialog, EmptyState, ErrorState, LoadingState, TextField } from "./components";
+import { Badge, Button, Card, Dialog, EmptyState, ErrorState, LoadingState, NavItem, TextField } from "./components";
 
 describe("My Money design system primitives", () => {
   afterEach(() => {
@@ -21,6 +21,13 @@ describe("My Money design system primitives", () => {
     render(<Card title="Account summary" description="Sample account"><Badge tone="positive">Balanced</Badge></Card>);
     expect(screen.getByRole("region", { name: "Account summary" })).toBeInTheDocument();
     expect(screen.getByText("Balanced")).toHaveClass("ds-badge--positive");
+  });
+
+  it("marks the active navigation item and keeps disabled items non-interactive", () => {
+    render(<nav aria-label="Preview navigation"><NavItem label="Overview" href="#overview" active icon="⌂" /><NavItem label="Coming soon" href="#later" disabled /></nav>);
+    expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("Coming soon").closest("a")).toBeNull();
+    expect(screen.getByText("Coming soon").closest("[aria-disabled='true']")).toBeInTheDocument();
   });
 
   it("associates field labels, hints and validation errors", () => {
