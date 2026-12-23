@@ -53,9 +53,9 @@ Always refresh this state from GitHub before acting; the list is a handoff basel
 
 ### 0.4 What a contributor may do now
 
-Until PR #126 is explicitly reviewed and merged, the permitted work is limited to reviewing and correcting this documentation proposal. Do not create the app scaffold, create the implementation branch, deploy staging, change Cloudflare settings, connect APIs or access production financial data.
+FM-01A read-only discovery and FM-01B read-only Cloudflare inspection are documented. FM-02 design is approved, but the current authorisation is limited to preparing and reviewing its documentation PR. Do not create staging resources, change Cloudflare or GitHub settings, create the frontend scaffold, deploy, connect APIs or access production financial data.
 
-After the documentation PR is merged, the next permitted work is **FM-01A read-only discovery only**. Discovery may inspect code, configuration, API contracts, storage boundaries, deployment settings and tests. It must not write to application code, settings, data, secrets or infrastructure.
+After the FM-02 documentation PR is merged, the next possible step is **FM-02A read-only preflight**, but only after the user separately approves that inspection. It must remain read-only. Resource creation/configuration, frontend scaffold, backend integration and deployment each require separate explicit approval.
 
 After FM-01A, prepare a written report containing:
 - verified repository/branch/commit baseline;
@@ -324,12 +324,12 @@ Update a concise section in the relevant PR or tracking document with:
 - No production cutover has been authorised.
 - GitHub branch protection has not been confirmed or configured by this document.
 
-**Next steps after this documentation PR is reviewed and merged:**
-1. Verify the preservation branch points to the exact baseline SHA and inspect repository rules/branch protection. If technically possible, apply protection to `main` and the preservation branch; do not claim protection until verified.
-2. Complete FM-01A discovery: inspect current source, current open PRs, existing Cloudflare Pages staging project and deployment triggers, Worker API contracts, storage/backup boundaries and current PWA/service-worker behaviour. Discovery must be read-only.
-3. Present an architecture and deployment isolation report, including whether the existing staging project can safely host the new frontend or whether a separate Pages project is required.
-4. Obtain explicit approval for the new frontend scaffold and its branch. Only then begin FM-01B.
-5. Keep the pre-existing product roadmap phases paused until the user explicitly reprioritises or resumes them. Their scope and evidence remain preserved; they are not cancelled.
+**Current next steps (23 December 2026):**
+1. Review the FM-02 design PR and verify that its changes are documentation-only. Do not merge without the user's separate approval for that specific PR.
+2. If the documentation PR is merged, ask for separate approval before starting FM-02A read-only preflight. Reconfirm current repository, Cloudflare resource availability, Access capabilities, branch controls and deployment options without changing settings.
+3. Present the preflight findings, exact proposed resources/settings, costs or platform limitations, verification plan and rollback steps. Obtain separate explicit approval before any resource creation or infrastructure configuration.
+4. Complete the approved isolation implementation and evidence-based acceptance tests before seeking separate approval to create `frontend-next/` or integrate any staging API.
+5. Keep the existing product roadmap phases paused until the user explicitly reprioritises or resumes them. Their scope and evidence remain preserved; they are not cancelled.
 
 ---
 This plan records the approved direction and safety boundaries. It does not itself authorise implementation, infrastructure changes, data access, PR merging or production release.
