@@ -12,7 +12,7 @@ describe("My Money Next dashboard", () => {
     expect(screen.getByRole("button", { name: "Monthly" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("₹1,00,000")).toBeInTheDocument();
     expect(screen.getByText("CURRENT BALANCES")).toBeInTheDocument();
-    expect(screen.getByText("Cash wallet")).toBeInTheDocument();
+    expect(screen.getAllByText(/Cash wallet/i).length).toBeGreaterThan(0);
     expect(screen.getByText("Investments value")).toBeInTheDocument();
     expect(screen.getByText("₹5,83,550")).toBeInTheDocument();
   });
@@ -82,6 +82,21 @@ describe("My Money Next dashboard", () => {
     expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
   });
 
+  it("keeps the last opened More module available while switching primary sections", () => {
+    render(<App />);
+    const navigation = screen.getByRole("navigation", { name: "Main navigation" });
+    fireEvent.click(within(navigation).getByRole("button", { name: /More/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Budgets/ }));
+    fireEvent.click(within(navigation).getByRole("button", { name: /Home/ }));
+    expect(screen.getByRole("heading", { name: "Your money, in focus." })).toBeInTheDocument();
+    expect(within(navigation).getByRole("button", { name: /Budgets/ })).toBeInTheDocument();
+    fireEvent.click(within(navigation).getByRole("button", { name: /Activity/ }));
+    expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
+    expect(within(navigation).getByRole("button", { name: /Budgets/ })).toBeInTheDocument();
+    fireEvent.click(within(navigation).getByRole("button", { name: /Budgets/ }));
+    expect(screen.getByRole("heading", { name: "Budgets" })).toBeInTheDocument();
+  });
+
   it("shows Activity and Accounts as navigable primary sections", () => {
     render(<App />);
     const navigation = screen.getByRole("navigation", { name: "Main navigation" });
@@ -89,6 +104,6 @@ describe("My Money Next dashboard", () => {
     expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
     fireEvent.click(within(navigation).getByRole("button", { name: /Accounts/ }));
     expect(screen.getByRole("heading", { name: "Accounts" })).toBeInTheDocument();
-    expect(screen.getByText("Cash wallet")).toBeInTheDocument();
+    expect(screen.getAllByText(/Cash wallet/i).length).toBeGreaterThan(0);
   });
 });

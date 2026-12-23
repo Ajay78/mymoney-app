@@ -1,6 +1,6 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** Scope defined; implementation not yet started.  
+**Status:** First mock-only implementation slice in progress on `fm01e-transactions-accounts-2026-12-23`; full milestone acceptance is not yet met.  
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
 **Data mode:** Synthetic/mock-only fixtures.  
@@ -21,7 +21,7 @@ The current `main` implementation stores account and transaction records in its 
 - `saveAccountDetails`, `saveAccount` and `deleteItem` (around lines 3081–3085 and 3398 onward): account creation/editing and deletion guards.
 - `updateBankFields` and transaction payment-mode controls (around lines 2361 and 3034 onward): account-type and Cash-specific form behaviour.
 
-This is a source map, not permission to reuse legacy code wholesale. Inspect the live `main` source and tests again immediately before implementation.
+This is a source map, not permission to reuse legacy code wholesale. The current implementation rechecked `main` at the source SHA above before starting this slice.
 
 ## 3. Included scope
 
@@ -104,10 +104,34 @@ This is a source map, not permission to reuse legacy code wholesale. Inspect the
 - Manual iPhone Safari testing passes; desktop and 320px checks are recorded separately.
 - All displayed records remain synthetic/mock-only; no network or persistent storage is introduced.
 
-## 7. Implementation approach
+## 7. Current implementation slice and explicit deferrals
 
-1. Inspect current `staging-next` navigation/design-system components and current `main` transaction/account workflows.
-2. Map legacy record fields and balance rules to typed frontend-only domain fixtures. Do not connect the production storage model.
+Implemented on the feature branch so far (not yet merged):
+- Typed mock-only account and transaction models with derived account balances.
+- Sample Bank and Cash Wallet accounts with separate balances.
+- Account list, account creation, account details summary and opening-date handling.
+- Transaction entry for Income, Expense, Investment and Transfer.
+- Transfers validate distinct source/destination accounts and preserve combined account balances.
+- Activity list with free-text search and transaction-kind filter.
+- Transaction creation is available from Activity only; Accounts is limited to account management.
+- Open account/transaction forms are dismissed when navigating between Accounts and Activity.
+- The last opened More module remains available as a contextual tab while visiting Home, Activity or Accounts, and can be reopened without returning to the More hub.
+- Unit tests for Cash separation, opening balance calculation, transfer invariants, invalid amounts, account creation, Activity filtering and account details.
+
+Still deferred / not implemented in this slice:
+- Edit/delete transactions and accounts, confirmation flows and system-linked record safeguards.
+- Full activity filters (account, category, amount range, date/month), notes editing and detailed transaction view.
+- Cash physical adjustments, historical unlinked Cash-entry review, reconciliation preview/history and historical as-of balance reports.
+- Lending-linked activity and duplicate-effect protection; integration with lending is not present.
+- Dashboard totals are still existing illustrative fixtures and are not yet derived from the new ledger.
+- Payment-mode selector and legacy category catalogue parity.
+
+These are explicit gaps, not accepted or completed requirements. Keep the milestone open until every acceptance criterion is implemented, tested and reviewed.
+
+## 8. Implementation approach
+
+1. Inspect current `staging-next` navigation/design-system components and current `main` transaction/account workflows. (Completed for this first slice; repeat for any newly discovered legacy behaviour.)
+2. Map legacy record fields and balance rules to typed frontend-only domain fixtures. Do not connect the production storage model. (Initial typed ledger and balance invariants implemented; expand tests as scope advances.)
 3. Implement account list/detail and transaction entry/detail/edit workflows in small slices with tests.
 4. Implement Activity search/filtering and cross-check all views against the same synthetic ledger.
 5. Add cash-wallet and reconciliation interactions only within the mock-only boundary.
@@ -115,3 +139,33 @@ This is a source map, not permission to reuse legacy code wholesale. Inspect the
 7. Deploy an isolated Pages Preview, have the user test it, fix issues, then request explicit merge approval for that specific PR.
 
 **Completion is not claimed by rendering the screens.** The financial invariants, linked-record safeguards, tests, responsive behaviour, documentation and user staging review must all pass.
+
+
+## 9. Mandatory legacy-reference and parity review
+
+For every migrated feature, `main` is the functional reference unless a documented product decision explicitly changes the behaviour. Before implementation, inspect the complete relevant legacy flow—not isolated snippets—including form markup, save/update handlers, validation, account/record selectors, rendering helpers, CSS, and referenced assets. Record the exact source commit and relevant paths/areas.
+
+For each behaviour, document one of: **carried forward**, **intentionally changed** (with a decision and rationale), or **deferred** (with an owner/next milestone). Do not treat a visually similar screen as feature parity. Add regression tests for carried-forward behaviours and verify the exact Pages Preview before asking for user review. Repeat this review when a user reports a missing legacy behaviour; do not guess from memory or assume the existing React slice already covers it.
+
+### Account and bank parity review — newly reported gap
+
+The current `main` account-entry flow at source commit `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f` defines the bank list AU, Axis, HDFC, Federal Bank, SBI, Bank of Maharashtra, Kotak, ICICI, and Other. It provides a custom bank-name field for Other, a live bank-logo preview, account nickname, account type (Savings, Current, Cash, Investment), purpose, opening balance, Cash-only opening-balance date, and notes. The source maps supported logos through `BANK_LOGOS` and `bankLogoHTML` to `bank-logos/*.svg`.
+
+The legacy transaction-entry flow builds account choices from the current account collection and includes account payment mode, Cash payment mode, source account, and transfer destination. The Next implementation must preserve a single current account collection across navigation between Accounts and Activity; newly created accounts must be available immediately in every relevant selector without a reload. Native selectors may show bank/institution and account type in their option labels; logo presentation should be provided in adjacent account summaries/selection UI where native option rendering cannot reliably display images. Cash remains a separate wallet and must not be assigned a bank logo.
+
+| Behaviour | Current Next slice | Required disposition |
+|---|---|---|
+| Supported bank dropdown and Other/custom bank | Missing; currently free-text institution | Carry forward |
+| Bank logo preview and supported-bank logos | Missing | Carry forward; verify all referenced assets exist in the Next public asset path |
+| Legacy account types Savings, Current, Cash, Investment | Simplified to Bank, Cash, Other | Restore legacy choices or document an explicit product decision |
+| Cash-only opening date and Cash wallet treatment | Opening date currently required for every account | Match legacy conditional behaviour and test |
+| Account selectors use latest account list after navigation | Component-local state currently resets when Accounts/Activity workspace unmounts | Lift shared mock state above section switching or use an equivalent session-scoped store; test round-trip navigation |
+| Transaction account/payment mode and transfer selectors | Simplified account selectors; Cash payment-mode behaviour absent | Compare against full legacy transaction flow and carry forward applicable behaviour |
+
+This table is an open parity checklist, not a claim that these gaps are fixed. Keep the milestone open until implementation, automated tests, build and exact-preview checks verify the carried-forward behaviours.
+
+### Implementation update — bank/account parity work in progress
+
+The feature branch now contains the legacy bank options, custom Other bank name, eight SVG logo assets copied from `main`, logo preview/account-list marks, legacy account-type choices, Cash-only opening-date field, and a session-scoped mock ledger store so Accounts and Activity can share newly created accounts after navigation. Transaction account selectors now label choices with account name, institution and type and show the selected institution mark.
+
+Automated tests were added for supported-bank logo rendering, custom-bank entry, Cash treatment and account-selector continuity after workspace unmount/remount. **These changes are not yet validated**: the latest Pages deployment/build is still in progress, and the test suite has not yet been confirmed passing. The legacy payment-mode selector (Account/Cash), full account selector behaviour across all other modules, and complete account-form validation parity remain open review items. Do not treat the checklist above as accepted until CI/build and preview verification complete.

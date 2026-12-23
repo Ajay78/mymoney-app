@@ -344,3 +344,15 @@ Each entry should include:
 - **Affected documents:** `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/FM-01F_NAVIGATION_SHELL.md`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`.
 - **Approval reference:** User approved PR #139 merge to `staging-next` after confirming its preview worked; user then agreed to reconcile documentation and define the next module scope.
 - **Consequences / follow-up:** PR #139 was squash-merged to `staging-next` as `5fcf12800c425e70ef0501ec34836738f202de33`. Its navigation shell is merged and user-tested on iPhone. FM-01E scope is documented but implementation has not started or been authorised by this decision. The historical navigation document retains its original filename for traceability but explicitly explains the corrected tracking classification. No code, production branch, backend, financial data or infrastructure is changed by this documentation update.
+
+
+### DEC-035 — Authorise the first mock-only FM-01E implementation slice
+
+- **Date:** 23 December 2026
+- **Status:** Implementation in progress; staging review and merge still require separate approval
+- **Decision:** Proceed with FM-01E Transactions & Accounts on a feature branch targeting `staging-next`, using synthetic in-memory data only. The first slice may implement typed ledger rules, account list/create, Cash Wallet separation, transaction entry for Income/Expense/Investment/Transfer, derived account balances and basic Activity search/type filtering.
+- **Context and rationale:** The user explicitly instructed “Merge and proceed next step” after approving the documentation PR #140. The approved FM-01E scope document defines the financial invariants and wider acceptance criteria.
+- **Safety and non-goals:** No production branch, API/backend, Worker, D1, OAuth, Google Drive, localStorage/IndexedDB, backup, real financial data or Cloudflare configuration changes. No merge to `main), production deployment or cutover. This first slice does not complete the full FM-01E milestone.
+- **Affected files:** `frontend-next/src/transactions/ledger.ts`, `ledger.test.ts`, `TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `frontend-next/src/App.tsx`, and FM-01E documentation.
+- **Approval reference:** User instruction on 23 December 2026: “Merge and proceed next step”.
+- **Consequences / follow-up:** Implement the first slice on `fm01e-transactions-accounts-2026-12-23`; run exact-head typecheck, lint, unit tests and build; create a PR to `staging-next); verify exact-head Pages Preview and request user testing. Edit/delete, advanced filters, Cash adjustments, reconciliation, linked lending activity and dashboard-ledger integration remain outstanding. Request separate approval before merging the implementation PR.
