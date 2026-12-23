@@ -92,6 +92,24 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByLabelText("To account")).toBeInTheDocument();
   });
 
+  it("restores the legacy category dropdown for each transaction type", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    const category = screen.getByLabelText("Category");
+    expect(within(category).getByRole("option", { name: "Home & Rent" })).toBeInTheDocument();
+    expect(within(category).getByRole("option", { name: "Groceries" })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Income" } });
+    expect(within(screen.getByLabelText("Category")).getByRole("option", { name: "Salary" })).toBeInTheDocument();
+    expect(within(screen.getByLabelText("Category")).queryByRole("option", { name: "Groceries" })).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Investment" } });
+    expect(within(screen.getByLabelText("Category")).getByRole("option", { name: "Mutual Funds / SIP" })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Transfer" } });
+    expect(screen.queryByLabelText("Category")).not.toBeInTheDocument();
+  });
+
   it("keeps transaction entry on Activity and not on Accounts", () => {
     const { rerender } = render(<TransactionsWorkspace mode="accounts" />);
     expect(screen.queryByRole("button", { name: /Add transaction/i })).not.toBeInTheDocument();
