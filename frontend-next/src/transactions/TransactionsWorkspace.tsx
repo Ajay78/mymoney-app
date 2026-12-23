@@ -8,6 +8,7 @@ type Mode = "accounts" | "activity";
 const formatMoney = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 const today = "2026-12-23";
 const banks = ["AU", "Axis", "HDFC", "Federal Bank", "SBI", "Bank of Maharashtra", "Kotak", "ICICI", "Other"];
+const accountPurposes = ["Emergency fund", "Insurance fund", "Home-loan prepayment", "Daily spending", "Investments", "General savings", "Other"];
 const transactionCategories: Record<Exclude<TransactionKind, "Transfer">, string[]> = {
   Expense: ["Home & Rent", "Groceries", "Food & Dining", "Transport & Fuel", "Utilities & Bills", "Mobile & Internet", "Shopping", "Healthcare & Medicines", "Insurance", "EMI & Loan Payments", "Education", "Personal Care", "Entertainment", "Travel", "Family & Gifts", "Home Maintenance", "Subscriptions", "Taxes & Fees", "Other Expenses"],
   Income: ["Salary", "Bonus / Incentive", "Business Income", "Freelance / Consulting", "Interest Received", "Dividend", "Rental Income", "Cashback / Rewards", "Refund", "Gift", "Other Income"],
@@ -36,6 +37,12 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setTransactionsState((current) => { const next = typeof update === "function" ? update(current) : update; setSharedTransactions(next); return next; });
   }
   const [showAccountForm, setShowAccountForm] = useState(false);
+  const [editingAccountId, setEditingAccountId] = useState<string | null>(null);
+  const [editAccountName, setEditAccountName] = useState("");
+  const [editAccountPurpose, setEditAccountPurpose] = useState("General");
+  const [editAccountNotes, setEditAccountNotes] = useState("");
+  const [accountPurpose, setAccountPurpose] = useState("General");
+  const [accountNotes, setAccountNotes] = useState("");
   const [showTransactionForm, setShowTransactionForm] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState<string | null>(null);
   const [expandedTransactionId, setExpandedTransactionId] = useState<string | null>(null);
@@ -63,6 +70,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
 
   useEffect(() => {
     setShowAccountForm(false);
+    setEditingAccountId(null);
     setShowTransactionForm(false);
     setEditingTransactionId(null);
     setExpandedTransactionId(null);
@@ -98,10 +106,49 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       setFormError("An account with this name already exists.");
       return;
     }
-    const account: Account = { id: `acc-${Date.now()}`, name: resolvedName, institution: selectedInstitution, type: accountType, openingBalance: balance, openingDate: isCash ? openingDate : today, purpose: isCash ? "Physical cash" : "General" };
+    const account: Account = { id: `acc-${Date.now()}`, name: resolvedName, institution: selectedInstitution, type: accountType, openingBalance: balance, openingDate: isCash ? openingDate : today, purpose: isCash ? "Physical cash" : accountPurpose, notes: accountNotes.trim() };
     setAccounts((current) => [...current, account]);
     setSourceId(account.id);
-    setAccountName(""); setInstitution("AU"); setCustomInstitution(""); setOpeningBalance("0"); setAccountType("Savings"); setOpeningDate(today); setShowAccountForm(false); setFormError("");
+    setAccountName(""); setInstitution("AU"); setCustomInstitution(""); setOpeningBalance("0"); setAccountType("Savings"); setOpeningDate(today); setAccountPurpose("General"); setAccountNotes(""); setShowAccountForm(false); setFormError("");
+  }
+
+  function startEditAccount(account: Account) {
+    setEditingAccountId(account.id);
+    setEditAccountName(account.name);
+    setEditAccountPurpose(account.purpose || (account.type === "Cash" ? "Physical cash" : "General"));
+    setEditAccountNotes(account.notes ?? "");
+    setSelectedAccount(account.id);
+    setFormError("");
+  }
+
+  function submitAccountEdit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const existing = accounts.find((account) => account.id === editingAccountId);
+    const name = editAccountName.trim();
+    if (!existing) { setFormError("This account could not be found. Refresh and try again."); return; }
+    if (!name) { setFormError("Enter an account name."); return; }
+    if (accounts.some((account) => account.id !== existing.id && account.name.trim().toLowerCase() === name.toLowerCase())) {
+      setFormError("Another account already uses this name."); return;
+    }
+    setAccounts((current) => current.map((account) => account.id === existing.id
+      ? { ...account, name, purpose: editAccountPurpose, notes: editAccountNotes.trim() }
+      : account));
+    setEditingAccountId(null);
+    setFormError("");
+  }
+
+  function removeAccount(account: Account) {
+    const linkedTransactions = transactions.filter((transaction) => transaction.accountId === account.id || transaction.toAccountId === account.id);
+    if (linkedTransactions.length > 0) {
+      setFormError("This account has transaction history and cannot be deleted. Reassign or resolve its linked records first.");
+      return;
+    }
+    if (!window.confirm(`Delete “${account.name}”? This account has no linked transactions. This cannot be undone.`)) return;
+    setAccounts((current) => current.filter((item) => item.id !== account.id));
+    if (selectedAccount === account.id) setSelectedAccount(null);
+    if (sourceId === account.id) setSourceId(accounts.find((item) => item.id !== account.id)?.id ?? "");
+    if (destinationId === account.id) setDestinationId(accounts.find((item) => item.id !== account.id)?.id ?? "");
+    setFormError("");
   }
 
   function cancelTransactionForm() {
@@ -196,10 +243,22 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
         {accountType !== "Cash" && <label>Bank<select className="ds-input" value={institution} onChange={(event) => setInstitution(event.target.value)}>{banks.map((bank) => <option key={bank}>{bank}</option>)}</select></label>}
         {accountType !== "Cash" && institution === "Other" && <label>Custom bank name<input className="ds-input" value={customInstitution} onChange={(event) => setCustomInstitution(event.target.value)} placeholder="Enter bank name" required /></label>}
         {accountType !== "Cash" && <div className="tw-bank-preview"><BankMark institution={institution === "Other" ? "Other" : institution} /><span><strong>{institution === "Other" ? customInstitution || "Custom bank" : institution}</strong><small>Bank logo preview</small></span></div>}
+        <label>Purpose<select className="ds-input" value={accountPurpose} onChange={(event) => setAccountPurpose(event.target.value)}>{accountPurposes.map((purpose) => <option key={purpose}>{purpose}</option>)}</select></label>
+        <label>Notes (optional)<textarea className="ds-input" value={accountNotes} onChange={(event) => setAccountNotes(event.target.value)} rows={3} /></label>
         <label>Opening balance (₹)<input className="ds-input" type="number" min="0" step="0.01" value={openingBalance} onChange={(event) => setOpeningBalance(event.target.value)} required /></label>
         {accountType === "Cash" && <label>Opening balance date<input className="ds-input" type="date" max={today} value={openingDate} onChange={(event) => setOpeningDate(event.target.value)} required /></label>}
       </div>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setShowAccountForm(false)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save account</button></div>
+    </form>}
+    {mode === "accounts" && editingAccountId && <form className="tw-form" onSubmit={submitAccountEdit}>
+      <div className="tw-form-heading"><h3>Edit account details</h3><Badge tone="info">Preview only</Badge></div>
+      <div className="tw-form-grid">
+        <label>Account name<input className="ds-input" value={editAccountName} onChange={(event) => setEditAccountName(event.target.value)} maxLength={80} required /></label>
+        <label>Purpose<select className="ds-input" value={editAccountPurpose} onChange={(event) => setEditAccountPurpose(event.target.value)}>{[...accountPurposes, ...(editAccountPurpose && !accountPurposes.includes(editAccountPurpose) ? [editAccountPurpose] : [])].map((purpose) => <option key={purpose}>{purpose}</option>)}</select></label>
+        <label>Notes (optional)<textarea className="ds-input" value={editAccountNotes} onChange={(event) => setEditAccountNotes(event.target.value)} rows={3} /></label>
+      </div>
+      <p className="tw-form-hint">Bank, account type, opening balance and opening date are kept unchanged to protect existing transaction history and balance calculations.</p>
+      <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setEditingAccountId(null)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save details</button></div>
     </form>}
     {mode === "activity" && showTransactionForm && <form className="tw-form" onSubmit={submitTransaction}>
       <div className="tw-form-heading"><h3>{editingTransactionId ? "Edit transaction" : "New transaction"}</h3><Badge tone="info">Preview only</Badge></div>
@@ -220,8 +279,8 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     {mode === "accounts" && <div className="tw-account-list">{accounts.map((account) => <article className="tw-account-card" key={account.id}>
       <div className="tw-account-icon">{<BankMark institution={account.institution} cash={account.type === "Cash"} />}</div>
       <div className="tw-account-main"><div className="tw-account-name"><strong>{account.name}</strong><Badge tone={account.type === "Cash" ? "positive" : "neutral"}>{account.type === "Cash" ? "Cash Wallet" : account.type}</Badge></div><small>{account.institution} · Opening {formatMoney(account.openingBalance)}</small></div>
-      <div className="tw-account-value"><strong>{formatMoney(accountBalance(account, transactions))}</strong><button type="button" onClick={() => setSelectedAccount(selectedAccount === account.id ? null : account.id)} aria-expanded={selectedAccount === account.id}>Details</button></div>
-      {selectedAccount === account.id && <div className="tw-account-detail"><span>Opening date: {account.openingDate}</span><span>Purpose: {account.purpose}</span><span>{transactions.filter((transaction) => transaction.accountId === account.id || transaction.toAccountId === account.id).length} linked transactions</span></div>}
+      <div className="tw-account-value"><strong>{formatMoney(accountBalance(account, transactions))}</strong><div className="tw-account-actions"><button type="button" onClick={() => setSelectedAccount(selectedAccount === account.id ? null : account.id)} aria-expanded={selectedAccount === account.id}>Details</button><button type="button" onClick={() => startEditAccount(account)}>Edit</button><button type="button" onClick={() => removeAccount(account)}>Delete</button></div></div>
+      {selectedAccount === account.id && <div className="tw-account-detail"><span>Opening date: {account.openingDate}</span><span>Purpose: {account.purpose}</span><span>Notes: {account.notes || "—"}</span><span>{transactions.filter((transaction) => transaction.accountId === account.id || transaction.toAccountId === account.id).length} linked transactions</span></div>}
     </article>)}</div>}
     {mode === "activity" && <>
       <div className="tw-filters"><label>Search<input className="ds-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Description, category or account" /></label><label>Type<select className="ds-input" value={kindFilter} onChange={(event) => setKindFilter(event.target.value)}><option>All</option><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label></div>
