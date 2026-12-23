@@ -77,7 +77,7 @@ function exportAuditCsv(events: AuditEvent[], accountNames: Map<string, string>)
 export default function AuditHistory({ onBack }: { onBack: () => void }) {
   const workspace = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
   const [visibleCount, setVisibleCount] = useState(30);
-  const accountNames = useMemo(() => new Map(workspace.accounts.map((account) => [account.id, account.name])), [workspace.accounts]);
+  const accountNames = useMemo(() => new Map(workspace.accounts.map((account) => [account.id, account.name] as const)), [workspace.accounts]);
   const events = useMemo(() => workspace.auditLog.slice().sort((a, b) => b.timestamp.localeCompare(a.timestamp)), [workspace.auditLog]);
   return <section className="section-workspace audit-workspace">
     <button type="button" className="workspace-back-link" onClick={onBack}>← Back to More</button>
