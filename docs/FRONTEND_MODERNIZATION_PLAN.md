@@ -24,7 +24,7 @@ This section is the entry point for a contributor who has no access to previous 
 4. Read `docs/FEATURE_REGISTER.md` for authoritative feature status.
 5. Read `docs/DECISION_LOG.md` for approved decisions and supersession history.
 6. Read `docs/ENHANCEMENT_BACKLOG.md` for optional ideas only.
-7. Inspect the live GitHub repository: current branch and SHA, all open PRs, recently closed unmerged PRs relevant to the task, workflows, deployments and current source. Documentation is not a substitute for verifying live state.
+7. Read `docs/FM-01_PR_HISTORY_AUDIT.md`, then inspect the live GitHub repository: current branch and SHA, all relevant merged/open/closed-unmerged PRs and their changed-file diffs, workflows, deployments and current source. Identify superseded branches and reconcile stale status claims before acting. Documentation is not a substitute for verifying live state.
 
 If any required document, branch, PR, commit, deployment or setting cannot be inspected, stop and report exactly what is unavailable. Do not fill gaps with assumptions or chat summaries.
 
@@ -351,12 +351,13 @@ This plan records the approved direction and safety boundaries. The specific moc
 Before changing any project document:
 1. Fetch the latest version from the target branch; never edit from a stale chat copy.
 2. Identify the reason for the change and affected stable IDs.
-3. Preserve historical facts, dates, merge SHAs and prior decisions. Append a new decision when direction changes; do not silently rewrite the old decision.
-4. Check all cross-references, status labels, branch names, PR numbers and commit SHAs against live GitHub state.
-5. Search the repository documentation for every occurrence of changed IDs/statuses so no stale reference remains.
-6. Check that Roadmap priority, Feature Register status, Decision Log and this plan agree.
-7. Include a concise change summary and validation evidence in the PR.
-8. Re-read the rendered Markdown and all links from the PR branch before asking for approval.
+3. Audit all relevant earlier PRs, not only the latest PR: inspect merged PRs, open PRs and closed-unmerged PRs, their changed-file lists/diffs, merge commits, validation evidence and any superseding PRs. Never count closed-unmerged work as delivered.
+4. Preserve historical facts, dates, merge SHAs and prior decisions. Append a new decision when direction changes; do not silently rewrite the old decision.
+5. Check all cross-references, status labels, branch names, PR numbers and commit SHAs against live GitHub state.
+6. Search the repository documentation for every occurrence of changed IDs/statuses so no stale reference remains.
+7. Reconcile the PR history ledger, Roadmap priority, Feature Register status, Decision Log, Backlog and affected implementation/parity documents.
+8. Include a concise change summary and validation evidence in the PR.
+9. Re-read the rendered Markdown and all links from the PR branch before asking for approval.
 
 Before starting a new work session, the agent must write down: current branch, exact HEAD SHA, base branch, current PR state, active FM-01 sub-phase, last verified staging deployment and commit (or state "none"), last user-accepted test result, unresolved blockers, and the single next permitted action. If any of these are unknown, inspect them or report them as unknown; do not guess.
 
