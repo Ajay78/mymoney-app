@@ -1,6 +1,6 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** Mock-only implementation slices are merged to `staging-next` through PRs #141–#143. Transaction create/detail/edit/guarded delete, legacy category parity, insufficient-balance protection and same-account transfer validation are included. Full FM-01E milestone acceptance is not yet met; account CRUD, complete Activity filtering, cash/reconciliation and real linked-record integration remain open.  
+**Status:** Mock-only implementation slices are merged to `staging-next` through PRs #141–#143. A follow-up account-management slice is in progress on `fm01e-account-edit-delete-2026-12-23`: account name/purpose/notes editing, safe deletion only when no transaction references the account, and restoration of purpose/notes fields on account creation. Full FM-01E acceptance remains open; lending-reference protection, account audit history, complete Activity filtering, Cash/reconciliation and real linked-record integration remain open.  
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
 **Data mode:** Synthetic/mock-only fixtures.  
@@ -121,8 +121,14 @@ Merged to `staging-next` via PR #143 (merge commit `910305f1aa994b9b9323f515a789
 - The last opened More module remains available as a contextual tab while visiting Home, Activity or Accounts, and can be reopened without returning to the More hub.
 - Unit tests for Cash separation, opening balance calculation, transfer invariants, invalid amounts, account creation, Activity filtering and account details.
 
-Still deferred / not implemented in this slice:
-- Account editing/deletion, account-linked history safeguards and complete account-form parity.
+Still deferred / not implemented in the merged PR #143 slice:
+- Account deletion protection against lending references, account edit/delete audit history and account-level linked lending activity remain open.
+
+### Account management follow-up — implementation in progress
+
+The `fm01e-account-edit-delete-2026-12-23` branch restores the legacy account edit workflow: only account name/nickname, purpose and notes are editable; institution/bank, account type, opening balance and opening date remain unchanged so transaction history and balance calculations are not silently rewritten. Account creation now exposes purpose and optional notes rather than hardcoding the purpose. Account deletion is blocked when any transaction uses the account as source or transfer destination; an unused account requires explicit confirmation before deletion. Automated tests cover edit preservation, transaction-reference protection and deletion of an unused account.
+
+**Known parity limits:** The Next mock model does not yet include Personal Lending records, so the legacy lending-loan/repayment reference guard cannot yet be reproduced. Account edit/delete audit history is also not implemented because the Next workspace has no audit-event model. Both remain explicit gaps; do not mark account CRUD fully complete until they are addressed through the approved cross-module/audit scope and validated.
 - Full activity filters (account, category, amount range, date/month), transaction edit/delete audit history, and detailed account-level transaction navigation.
 - Cash physical adjustments, historical unlinked Cash-entry review, reconciliation preview/history and historical as-of balance reports.
 - Lending-linked activity and duplicate-effect protection; integration with lending is not present.
@@ -162,7 +168,9 @@ The legacy transaction-entry flow builds account choices from the current accoun
 | Bank logo preview and supported-bank logos | Missing | Carry forward; verify all referenced assets exist in the Next public asset path |
 | Legacy account types Savings, Current, Cash, Investment | Simplified to Bank, Cash, Other | Restore legacy choices or document an explicit product decision |
 | Cash-only opening date and Cash wallet treatment | Opening date currently required for every account | Match legacy conditional behaviour and test |
-| Account selectors use latest account list after navigation | Component-local state currently resets when Accounts/Activity workspace unmounts | Lift shared mock state above section switching or use an equivalent session-scoped store; test round-trip navigation |
+| Account selectors use latest account list after navigation | Shared session-scoped mock store; covered by round-trip navigation test | Carry forward; continue cross-module tests |
+| Edit account name/nickname, purpose and notes | Implemented on the current follow-up branch; bank/type/opening balance/date remain immutable | Carry forward; verify validation and identity/balance preservation |
+| Delete account with transaction history | Current branch blocks deletion when source/destination transactions reference the account; unused accounts require confirmation | Carry forward; lending references and audit history remain unimplemented until those models exist |
 | Transaction account/payment mode and transfer selectors | Simplified account selectors; Cash payment-mode behaviour absent | Compare against full legacy transaction flow and carry forward applicable behaviour |
 
 This table is an open parity checklist, not a claim that these gaps are fixed. Keep the milestone open until implementation, automated tests, build and exact-preview checks verify the carried-forward behaviours.
