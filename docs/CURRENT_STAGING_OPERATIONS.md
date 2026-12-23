@@ -90,7 +90,7 @@ The trigger fired for commit `22809e8fecce9b6ef9edb6372b75a664270683ca`, but the
 
 The production Worker Build trigger remains scoped to `main` and uses `npx wrangler deploy`. Do not change it to troubleshoot Preview.
 
-The Worker Preview configuration in `wrangler.jsonc` is proposed in open PR #134, not merged. It preserves the production top-level `DB` binding and points the Preview `DB` binding at the dedicated staging D1. Do not claim this binding is active in a deployed Worker until PR review/merge and a successful Worker Preview deployment establish that fact.
+The proposed Worker Preview configuration in `wrangler.jsonc` was PR #134, which is now **closed without merge**. Its changes are not part of the baseline and must not be assumed present. Worker Preview remains unresolved until a successful build is independently verified; no binding change from #134 is delivered.
 
 ## 6. Current relevant pull requests
 
@@ -102,7 +102,7 @@ Verify live PR status before acting; this table is a dated snapshot.
 | #134 | Worker Preview D1 isolation configuration and documentation | `staging-next` | Open, unmerged; Worker Preview remains unresolved |
 | #131 | Staging provisioning/preflight documentation | `main` | Open, unmerged |
 
-Do not merge any of these PRs without the user's explicit approval for that PR.
+These are historical PR states, not pending merge requests. Do not reopen or reuse a closed-unmerged branch without a fresh review and explicit user direction.
 
 ## 7. Current next step and approval boundaries
 
