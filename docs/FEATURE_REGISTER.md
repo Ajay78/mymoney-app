@@ -86,3 +86,8 @@ PR #147 (Activity filter parity and UX) and PR #148 (account details, Cash Walle
 ### FM-01E persistence and audit capture — implementation in progress (23 December 2026)
 
 The browser-local, synthetic-only design was approved and its documentation merged in PR #149. Implementation is underway on `fm01e-persistence-audit-implementation-2026-12-23`: one versioned localStorage envelope, account/transaction/Cash-adjustment/reconciliation persistence, atomic before/after audit capture and 250-event retention. Automated tests have been added for reload restoration, empty collections, malformed-data preservation, write-failure atomicity and retention; they are not yet validated. Audit history presentation and CSV export remain a separate follow-up. No production or backend integration is authorised.
+
+
+### FM-01E audit history presentation — 23 December 2026
+
+PR work in progress on `fm01e-audit-history-ui-2026-12-23`, based on merged PR #150. The Next Data Health destination now contains a read-only audit timeline for account, transaction, Cash-adjustment and reconciliation events, with newest-first ordering, human-readable field changes, optional reason display, expandable before/after snapshots, a 30-event initial page with load-more, and CSV export of retained events. CSV rows contain record context and changed fields rather than internal IDs or raw snapshots. Automated tests cover update rendering, snapshots, export invocation and empty state. Exact-head CI, Pages deployment and user iPhone review are pending. This is the audit-presentation slice only; Data Health's other legacy checks, cross-module lending/recurring audit events and rollback workflows remain unimplemented and FM-01E remains In progress.
