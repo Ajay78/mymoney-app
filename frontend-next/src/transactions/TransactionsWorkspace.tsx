@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Badge } from "../design-system/components";
-import { accountBalance, createTransaction, sampleAccounts, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
+import { accountBalance, createTransaction, deleteTransaction, updateTransaction, sampleAccounts, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
 import { getSharedAccounts, getSharedTransactions, setSharedAccounts, setSharedTransactions } from "./store";
 import "./transactions.css";
 
@@ -31,6 +31,9 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   }
   const [showAccountForm, setShowAccountForm] = useState(false);
   const [showTransactionForm, setShowTransactionForm] = useState(false);
+  const [editingTransactionId, setEditingTransactionId] = useState<string | null>(null);
+  const [expandedTransactionId, setExpandedTransactionId] = useState<string | null>(null);
+  const [notes, setNotes] = useState("");
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState("All");
@@ -53,6 +56,8 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   useEffect(() => {
     setShowAccountForm(false);
     setShowTransactionForm(false);
+    setEditingTransactionId(null);
+    setExpandedTransactionId(null);
     setFormError("");
   }, [mode]);
 
@@ -91,14 +96,54 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setAccountName(""); setInstitution("AU"); setCustomInstitution(""); setOpeningBalance("0"); setAccountType("Savings"); setOpeningDate(today); setShowAccountForm(false); setFormError("");
   }
 
+  function startEditTransaction(transaction: Transaction) {
+    if (transaction.systemManaged || transaction.linkedRecordType) {
+      setFormError("This transaction is managed by a linked feature and cannot be edited here.");
+      return;
+    }
+    setEditingTransactionId(transaction.id);
+    setTransactionKind(transaction.kind);
+    setPaymentMode(transaction.paymentMode ?? "Account");
+    setAmount(String(transaction.amount));
+    setDate(transaction.date);
+    setTitle(transaction.title);
+    setCategory(transaction.category);
+    setSourceId(transaction.accountId);
+    setDestinationId(transaction.toAccountId ?? "");
+    setNotes(transaction.notes ?? "");
+    setShowTransactionForm(true);
+    setFormError("");
+    setExpandedTransactionId(transaction.id);
+  }
+
   function submitTransaction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      const transaction = createTransaction({ kind: transactionKind, amount: Number(amount), date, title, category, accountId: sourceId, ...(transactionKind === "Transfer" ? { toAccountId: destinationId } : { paymentMode: transactionKind === "Expense" || transactionKind === "Income" ? paymentMode : "Account" }) }, accounts);
-      setTransactions((current) => [...current, transaction]);
-      setAmount(""); setTitle(""); setCategory(""); setShowTransactionForm(false); setFormError("");
+      const input = { kind: transactionKind, amount: Number(amount), date, title, category, accountId: sourceId, notes: notes.trim(), ...(transactionKind === "Transfer" ? { toAccountId: destinationId } : { paymentMode: transactionKind === "Expense" || transactionKind === "Income" ? paymentMode : "Account" as const }) };
+      if (editingTransactionId) {
+        setTransactions((current) => updateTransaction(editingTransactionId, input, accounts, current));
+      } else {
+        const transaction = createTransaction(input, accounts);
+        setTransactions((current) => [...current, transaction]);
+      }
+      setAmount(""); setTitle(""); setCategory(""); setNotes(""); setEditingTransactionId(null); setShowTransactionForm(false); setFormError("");
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Check the transaction details.");
+    }
+  }
+
+  function removeTransaction(transaction: Transaction) {
+    if (transaction.systemManaged || transaction.linkedRecordType) {
+      setFormError("This transaction is managed by a linked feature and cannot be deleted here.");
+      return;
+    }
+    if (!window.confirm(`Delete “${transaction.title}”? This will update the account balance and cannot be undone.`)) return;
+    try {
+      setTransactions((current) => deleteTransaction(transaction.id, current));
+      if (expandedTransactionId === transaction.id) setExpandedTransactionId(null);
+      setFormError("");
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "This transaction could not be deleted.");
     }
   }
 
@@ -136,19 +181,19 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setShowAccountForm(false)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save account</button></div>
     </form>}
     {mode === "activity" && showTransactionForm && <form className="tw-form" onSubmit={submitTransaction}>
-      <div className="tw-form-heading"><h3>New transaction</h3><Badge tone="info">Preview only</Badge></div>
+      <div className="tw-form-heading"><h3>{editingTransactionId ? "Edit transaction" : "New transaction"}</h3><Badge tone="info">Preview only</Badge></div>
       <div className="tw-form-grid">
         <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => { const nextKind = event.target.value as TransactionKind; setTransactionKind(nextKind); if (nextKind !== "Income" && nextKind !== "Expense") setPaymentMode("Account"); }}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
         {(transactionKind === "Income" || transactionKind === "Expense") && <label>Payment mode<select className="ds-input" value={paymentMode} onChange={(event) => setPaymentMode(event.target.value as "Account" | "Cash")}><option value="Account">Account</option><option value="Cash">Cash</option></select></label>}
         <label>Amount (₹)<input className="ds-input" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" required /></label>
         <label>Description<input className="ds-input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What was this for?" required /></label>
         <label>Date<input className="ds-input" type="date" max={today} value={date} onChange={(event) => setDate(event.target.value)} required /></label>
-        <label>Category<input className="ds-input" value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Household" /></label>
+        <label>Category<input className="ds-input" value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Household" /></label>\n        <label>Notes<input className="ds-input" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Optional details" /></label>
         <label><span className="tw-picker-label">{transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} <BankMark institution={sourceAccount?.institution ?? ""} cash={sourceAccount?.type === "Cash"} /></span><select aria-label={transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} className="ds-input" value={sourceId} onChange={(event) => setSourceId(event.target.value)}>{sourceOptions.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select>{sourceOptions.length === 0 && <small className="tw-form-hint">Add a {paymentMode === "Cash" ? "Cash Wallet" : "bank or other"} account first.</small>}</label>
         {transactionKind === "Transfer" && <label><span className="tw-picker-label">To account <BankMark institution={destinationAccount?.institution ?? ""} cash={destinationAccount?.type === "Cash"} /></span><select aria-label="To account" className="ds-input" value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select></label>}
       </div>
       <p className="tw-form-hint">{transactionKind === "Transfer" ? "Transfers move money between accounts. They do not count as income or expense." : paymentMode === "Cash" ? "Cash transactions are recorded against your Cash Wallet balance." : "Account transactions are recorded against a bank or other non-cash account."}</p>
-      <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setShowTransactionForm(false)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save transaction</button></div>
+      <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => { setShowTransactionForm(false); setEditingTransactionId(null); setNotes(""); }}>Cancel</button><button className="ds-button ds-button--primary" type="submit">{editingTransactionId ? "Save changes" : "Save transaction"}</button></div>
     </form>}
     {mode === "accounts" && <div className="tw-account-list">{accounts.map((account) => <article className="tw-account-card" key={account.id}>
       <div className="tw-account-icon">{<BankMark institution={account.institution} cash={account.type === "Cash"} />}</div>
@@ -161,7 +206,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <div className="tw-activity-list">{filteredTransactions.length ? filteredTransactions.map((transaction) => {
         const source = accounts.find((account) => account.id === transaction.accountId);
         const destination = accounts.find((account) => account.id === transaction.toAccountId);
-        return <article className="tw-transaction-row" key={transaction.id}><span className={`tw-kind-icon tw-kind-${transaction.kind.toLowerCase()}`}>{transaction.kind === "Income" ? "↙" : transaction.kind === "Transfer" ? "⇄" : transaction.kind === "Investment" ? "◇" : "↗"}</span><span className="tw-transaction-copy"><strong>{transaction.title}</strong><small>{transaction.category} · {transaction.date} · {source?.name ?? "Unknown account"}{destination ? ` → ${destination.name}` : ""}</small></span><strong className={transaction.kind === "Income" ? "tw-positive" : "tw-negative"}>{transaction.kind === "Income" ? "+" : transaction.kind === "Transfer" ? "↔ " : "−"}{formatMoney(transaction.amount)}</strong></article>;
+        return <article className="tw-transaction-row" key={transaction.id}><span className={`tw-kind-icon tw-kind-${transaction.kind.toLowerCase()}`}>{transaction.kind === "Income" ? "↙" : transaction.kind === "Transfer" ? "⇄" : transaction.kind === "Investment" ? "◇" : "↗"}</span><span className="tw-transaction-copy"><strong>{transaction.title}</strong><small>{transaction.category} · {transaction.date} · {source?.name ?? "Unknown account"}{destination ? ` → ${destination.name}` : ""}</small>{expandedTransactionId === transaction.id && <span className="tw-transaction-detail"><span>Type: {transaction.kind}</span><span>Account: {source?.name ?? "Unknown account"}</span>{destination && <span>To: {destination.name}</span>}<span>Payment mode: {transaction.paymentMode ?? "Account"}</span><span>Notes: {transaction.notes || "—"}</span>{(transaction.systemManaged || transaction.linkedRecordType) && <span className="tw-form-hint">Managed by linked {transaction.linkedRecordType ?? "system"} record. Editing and deletion are disabled.</span>}</span>}<span className="tw-transaction-actions"><button type="button" onClick={() => setExpandedTransactionId(expandedTransactionId === transaction.id ? null : transaction.id)} aria-expanded={expandedTransactionId === transaction.id}>Details</button><button type="button" disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => startEditTransaction(transaction)}>Edit</button><button type="button" disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => removeTransaction(transaction)}>Delete</button></span></span><strong className={transaction.kind === "Income" ? "tw-positive" : "tw-negative"}>{transaction.kind === "Income" ? "+" : transaction.kind === "Transfer" ? "↔ " : "−"}{formatMoney(transaction.amount)}</strong></article>;
       }) : <div className="tw-empty"><strong>No matching activity</strong><span>Try a different search or transaction type.</span></div>}</div>
     </>}
     <p className="tw-disclaimer">Synthetic sample data only. Nothing is saved to your device, bank, backup or production account.</p>
