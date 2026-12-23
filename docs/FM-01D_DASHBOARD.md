@@ -2,9 +2,11 @@
 
 **Date:** 23 December 2026  
 **Programme:** FM-01 — Premium frontend modernisation  
-**Status:** Initial mock dashboard implementation prepared in a reviewable feature branch; automated and preview verification pending  
-**Feature branch:** `fm01d/dashboard-first-visual-milestone-2026-12-23`  
-**Base/PR target:** `staging-next`  
+**Status:** Dashboard visual and iPhone review passed; initial milestone PR #135 merged to `staging-next`; refinement PR #137 prepared on a clean follow-up branch, with its own CI/preview verification pending  
+**Initial feature branch:** `fm01d/dashboard-first-visual-milestone-2026-12-23`  
+**Refinement branch:** `fm01e/dashboard-refinement-clean-2026-12-23`  
+**PR target:** `staging-next`  
+**Branch relationship:** The original refinement branch was stacked on the Dashboard branch. PR #135 has now been squash-merged to `staging-next`; the follow-up refinement has been replayed onto the updated `staging-next` so the new PR contains only the incremental refinement.  
 **Related decision:** DEC-028
 
 ## 1. Purpose and boundary
@@ -100,6 +102,28 @@ Files changed for this slice:
 
 The first pass uses existing React and CSS only; it adds no runtime dependency. All dashboard fixtures are defined locally in the component module. The design intentionally does not wire placeholder navigation items to unimplemented modules.
 
-## 7. Next step
+## 7. Initial milestone review
 
-Run the existing frontend verification workflow, inspect the generated Pages Preview, fix any build/accessibility/responsive issues, and provide the preview for user review. Do not merge this PR or connect any backend unless the user separately approves that exact action.
+The initial Dashboard preview was reviewed by the user, who said: **“I like how it looks.”** Preserve its premium green-and-neutral visual direction, clear hierarchy, separation of current balances from period activity, and restrained mobile-first composition. This feedback approves the visual direction; it is not approval to merge PR #135 or to connect production data.
+
+## 8. FM-01E refinement scope
+
+The refinement phase keeps the approved visual direction and improves the integrity of the mock experience:
+
+- Make the spending breakdown derive from the same selected period as the summary cards.
+- Ensure category amounts reconcile exactly to the displayed expense total for Monthly and Overall scopes.
+- Derive category percentages and Financial Health savings rate from the active sample totals rather than hard-coded values.
+- Derive the six-month chart from the month fixture dataset.
+- Clearly identify activity, reminders and health metrics as sample/illustrative content, including the reference date for reminder examples.
+- Remove inert report, notification and overflow controls that imply functionality not implemented yet.
+- Keep unimplemented module navigation visibly non-interactive.
+- Add keyboard focus visibility and accessible disclosure relationships for Financial Health.
+- Expand component tests for period switching, reconciliation, accessibility and placeholder behaviour.
+
+All values remain invented local fixtures. No persistence, API, Worker, D1, OAuth, Drive backup, real financial data, production files or infrastructure settings are introduced.
+
+## 9. Next step and release gate
+
+**Automated/preview evidence (23 December 2026):** PR #136 head `47a9a1586d03677d1994ae0004dce56006fb9ddf` passed TypeScript, ESLint, all six component tests and production build in GitHub Actions run `51296661863`. Dedicated Cloudflare Pages deployment `17c4f2a2-f8eb-4f38-8f58-cbef779291aa` reached `deploy: success` at `https://17c4f2a2.mymoney-next-staging.pages.dev` for the exact same branch and commit.
+
+**Review evidence:** The user confirmed the iPhone review passed. Automated checks and a fresh Pages Preview must pass for PR #137's clean head before its merge. The desktop and narrow 320px checks should remain noted if not explicitly exercised. No backend integration, production data or production deployment is included.
