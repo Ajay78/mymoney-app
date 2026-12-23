@@ -321,3 +321,15 @@ Each entry should include:
 - **Affected documents:** `docs/FM-01C_DESIGN_SYSTEM.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/FEATURE_REGISTER.md`, `docs/CURRENT_STAGING_OPERATIONS.md`.
 - **Approval reference:** User confirmations in chat on 23 December 2026: “Working fine” for the iPhone input zoom fix and “Already Passed” for the dialog/popup test.
 - **Consequences / follow-up:** PR #138 remains targeted at `staging-next`; the latest reviewed PR head before this documentation refresh passed the `Frontend Next verification` workflow. Recheck the latest head's CI and matching Pages Preview, complete remaining responsive/documentation review, and request explicit merge approval. No merge, production deployment, backend integration or cutover is authorised by this acceptance.
+
+
+### DEC-033 — Reproduce the existing main navigation in My Money Next
+
+- **Date:** 23 December 2026
+- **Status:** Approved direction; mock-only implementation in progress
+- **Decision:** Use the current `main` application as the navigation and information-architecture source of truth. My Money Next must expose Home, Activity, Accounts and More as the four permanent mobile destinations, with More last. Opening one of the existing More tools exposes that selected module as a contextual fifth tab. The More hub must preserve the existing destinations and order: Investments, Personal Lending, Payments & Recurring, Reports, Budgets, Savings Goals, Calendar, Wealth, Data Health, Settings & Backups.
+- **Context and rationale:** The user requested that all tabs be established on the Home Screen before migrating modules and explicitly directed that the existing `main` application be referenced. Reusing the proven navigation prevents a competing or unnecessarily expanded tab model.
+- **Safety and non-goals:** Implementation is limited to `frontend-next/` on a feature branch targeting `staging-next`, using synthetic/mock data. No legacy root files, production `main`, financial records, persistent storage, API/backend, Worker, D1, OAuth, Drive backup, Cloudflare configuration or production deployment may be changed. Navigation readiness does not mean each module is implemented.
+- **Affected IDs/documents:** FM-01/FM-01F; `frontend-next/src/App.tsx`, `frontend-next/src/styles.css`, `frontend-next/src/App.test.tsx`, `docs/FM-01F_NAVIGATION_SHELL.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
+- **Approval reference:** User said “Refer main to build accordingly” and then “Ok do it” on 23 December 2026.
+- **Consequences / follow-up:** Build the navigation shell and More hub, test all routes and responsive states, verify the exact PR-head Pages Preview, then request user staging review. Do not merge without separate explicit approval for that PR. Module implementation proceeds separately after navigation acceptance.

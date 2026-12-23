@@ -59,10 +59,36 @@ describe("My Money Next dashboard", () => {
     expect(screen.queryByText("33.7%")).not.toBeInTheDocument();
   });
 
-  it("does not expose placeholder navigation as working links or inert action buttons", () => {
+  it("provides the main-aligned mobile navigation and opens the More hub", () => {
     render(<App />);
-    expect(screen.getByText("Transactions").closest("a")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Notifications" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "View report" })).not.toBeInTheDocument();
+    const navigation = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(within(navigation).getByRole("button", { name: /Home/ })).toBeInTheDocument();
+    expect(within(navigation).getByRole("button", { name: /Activity/ })).toBeInTheDocument();
+    expect(within(navigation).getByRole("button", { name: /Accounts/ })).toBeInTheDocument();
+    fireEvent.click(within(navigation).getByRole("button", { name: /More/ }));
+    expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Personal Lending/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Settings & Backups/ })).toBeInTheDocument();
+  });
+
+  it("opens a More module in the contextual fifth tab and returns to the hub", () => {
+    render(<App />);
+    const navigation = screen.getByRole("navigation", { name: "Main navigation" });
+    fireEvent.click(within(navigation).getByRole("button", { name: /More/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Budgets/ }));
+    expect(screen.getByRole("heading", { name: "Budgets" })).toBeInTheDocument();
+    expect(within(navigation).getByRole("button", { name: /Budgets/ })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("button", { name: /Back to More/ }));
+    expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
+  });
+
+  it("shows Activity and Accounts as navigable primary sections", () => {
+    render(<App />);
+    const navigation = screen.getByRole("navigation", { name: "Main navigation" });
+    fireEvent.click(within(navigation).getByRole("button", { name: /Activity/ }));
+    expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
+    fireEvent.click(within(navigation).getByRole("button", { name: /Accounts/ }));
+    expect(screen.getByRole("heading", { name: "Accounts" })).toBeInTheDocument();
+    expect(screen.getByText("Cash wallet")).toBeInTheDocument();
   });
 });

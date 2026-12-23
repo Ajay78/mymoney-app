@@ -34,6 +34,51 @@ const monthlyTotals: Record<string, DashboardTotals> = {
   ] },
 };
 
+
+type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
+const primaryNav: { id: SectionId; label: string; icon: string }[] = [
+  { id: "dashboard", label: "Home", icon: "⌂" },
+  { id: "activity", label: "Activity", icon: "↕" },
+  { id: "accounts", label: "Accounts", icon: "▤" },
+  { id: "more", label: "More", icon: "•••" },
+];
+const moreNav = [{"id":"investments","label":"Investments","icon":"₹","description":"Portfolio value and returns"},{"id":"lending","label":"Personal Lending","icon":"↔","description":"Money lent, repayments and interest"},{"id":"recurring","label":"Payments & Recurring","icon":"↻","description":"One-time payments and regular reminders"},{"id":"reports","label":"Reports","icon":"▥","description":"Cash flow, spending and monthly trends"},{"id":"budgets","label":"Budgets","icon":"◷","description":"Monthly limits and alerts"},{"id":"goals","label":"Savings Goals","icon":"◎","description":"Targets and progress"},{"id":"calendar","label":"Calendar","icon":"▦","description":"Daily transaction timeline"},{"id":"wealth","label":"Wealth","icon":"◈","description":"Assets and liabilities"},{"id":"datahealth","label":"Data Health","icon":"✓","description":"Review possible record inconsistencies"},{"id":"settings","label":"Settings & Backups","icon":"⚙","description":"Export, restore and Google Drive"}];
+const sectionDescriptions: Record<string, string> = {
+  activity: "Income, expenses, investments and transfers in one clear timeline.",
+  accounts: "Your bank accounts and separate cash wallet, together in one place.",
+  investments: "Review your manually maintained investment portfolio and valuations.",
+  lending: "Track borrowers, principal, repayments, interest and the lending pool.",
+  recurring: "Keep one-time commitments and recurring payment reminders organised.",
+  reports: "Understand cash flow, spending patterns and monthly trends.",
+  budgets: "Set monthly spending limits and keep an eye on progress.",
+  goals: "Set savings targets and review progress towards each goal.",
+  calendar: "Explore money movements by day and month.",
+  wealth: "See assets, liabilities and your estimated overall financial position.",
+  datahealth: "Review data-quality checks and possible record inconsistencies.",
+  settings: "Manage exports, backups and app preferences.",
+};
+function SectionWorkspace({ section, onNavigate }: { section: SectionId; onNavigate: (section: SectionId) => void }) {
+  const selected = moreNav.find((item) => item.id === section);
+  if (section === "more") return <section className="section-workspace">
+    <div className="section-heading"><p className="eyebrow">YOUR FINANCIAL TOOLKIT</p><h1>More</h1><p className="welcome-copy">Planning, reports and specialist tools, all easy to reach.</p></div>
+    <div className="more-menu-grid">{moreNav.map((item) => <button type="button" className="more-menu-card" key={item.id} onClick={() => onNavigate(item.id as SectionId)}><span className="more-menu-icon" aria-hidden="true">{item.icon}</span><span className="more-menu-copy"><strong>{item.label}</strong><small>{item.description}</small></span><span className="more-menu-arrow" aria-hidden="true">›</span></button>)}</div>
+  </section>;
+  if (section === "activity") return <section className="section-workspace">
+    <div className="section-heading"><p className="eyebrow">YOUR MONEY MOVEMENT</p><h1>Activity</h1><p className="welcome-copy">{sectionDescriptions.activity}</p></div>
+    <div className="panel workspace-panel"><div className="panel-heading"><div><h2>Recent activity</h2><p>Illustrative entries in this preview</p></div><span className="panel-context">Sample</span></div><div className="activity-list">{activity.map((item) => <div className="activity-row" key={item.title}><span className={"activity-icon " + item.kind} aria-hidden="true">{item.kind === "income" ? "↙" : item.kind === "investment" ? "◇" : "↗"}</span><span className="activity-description"><strong>{item.title}</strong><small>{item.detail}</small></span><span className="activity-date">{item.date}</span><strong className={item.amount > 0 ? "amount-positive" : "amount-negative"}>{item.amount > 0 ? "+" : "−"}{money(Math.abs(item.amount))}</strong></div>)}</div></div>
+  </section>;
+  if (section === "accounts") return <section className="section-workspace">
+    <div className="section-heading"><p className="eyebrow">WHERE YOUR MONEY LIVES</p><h1>Accounts</h1><p className="welcome-copy">{sectionDescriptions.accounts}</p></div>
+    <div className="workspace-balance-grid"><article className="summary-card"><span className="card-label">Bank accounts</span><strong>{money(234500)}</strong><small>Illustrative balance</small></article><article className="summary-card"><span className="card-label">Cash wallet</span><strong>{money(8650)}</strong><small>Kept separate from bank accounts</small></article></div>
+    <div className="panel workspace-panel"><div className="panel-heading"><div><h2>Account overview</h2><p>Account management will be built in this section.</p></div><span className="panel-context">Preview</span></div><p className="workspace-note">This navigation shell uses synthetic values only. No bank connection or real account data is active.</p></div>
+  </section>;
+  return <section className="section-workspace">
+    <div className="section-heading"><p className="eyebrow">MY MONEY · WORKSPACE</p><h1>{selected?.label ?? "Section"}</h1><p className="welcome-copy">{sectionDescriptions[section] ?? selected?.description}</p></div>
+    <div className="panel workspace-panel"><div className="workspace-empty-icon" aria-hidden="true">{selected?.icon ?? "•"}</div><h2>{selected?.label ?? "Section"} workspace</h2><p>This section is now part of the navigation. Its full functionality will be implemented and tested as a separate milestone.</p><span className="panel-context">Navigation ready · Module not implemented</span></div>
+    <button type="button" className="workspace-back-link" onClick={() => onNavigate("more")}>← Back to More</button>
+  </section>;
+}
+
 const money = (amount: number) => new Intl.NumberFormat("en-IN", {
   style: "currency", currency: "INR", maximumFractionDigits: 0,
 }).format(amount);
@@ -57,6 +102,8 @@ const upcoming = [
 
 function App() {
   const [period, setPeriod] = useState<Period>("monthly");
+  const [activeSection, setActiveSection] = useState<SectionId>("dashboard");
+  const moreSectionActive = moreNav.some((item) => item.id === activeSection);
   const [selectedMonth, setSelectedMonth] = useState("Dec 2026");
   const [healthOpen, setHealthOpen] = useState(false);
   const current = period === "overall" ? overallTotals : monthlyTotals[selectedMonth];
@@ -69,13 +116,8 @@ function App() {
       <aside className="sidebar">
         <a className="brand" href="#dashboard" aria-label="My Money dashboard"><span className="brand-symbol">m</span><span>my money<span className="brand-light">.</span></span></a>
         <div className="workspace-label">WORKSPACE</div>
-        <nav className="side-nav" aria-label="Main navigation">
-          <a className="nav-link active" href="#dashboard" aria-current="page"><span className="nav-icon" aria-hidden="true">⌂</span>Dashboard</a>
-          <span className="nav-link muted" aria-disabled="true"><span className="nav-icon" aria-hidden="true">↔</span>Transactions</span>
-          <span className="nav-link muted" aria-disabled="true"><span className="nav-icon" aria-hidden="true">▤</span>Budgets</span>
-          <span className="nav-link muted" aria-disabled="true"><span className="nav-icon" aria-hidden="true">◈</span>Wealth</span>
-          <span className="nav-link muted" aria-disabled="true"><span className="nav-icon" aria-hidden="true">◷</span>Lending</span>
-          <span className="nav-link muted" aria-disabled="true"><span className="nav-icon" aria-hidden="true">•••</span>More</span>
+        <nav className="side-nav" aria-label="Workspace navigation">
+          {primaryNav.map((item) => <button type="button" key={item.id} className={"nav-link" + (activeSection === item.id || (item.id === "more" && moreSectionActive) ? " active" : "")} onClick={() => setActiveSection(item.id)} aria-current={activeSection === item.id ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}</button>)}
         </nav>
         <div className="sidebar-bottom">
           <div className="demo-note"><span className="demo-dot" />Mock environment</div>
@@ -86,7 +128,7 @@ function App() {
       <section className="main-area" id="dashboard">
         <header className="topbar">
           <div className="mobile-brand"><span className="brand-symbol">m</span><strong>my money<span className="brand-light">.</span></strong></div>
-          <div className="breadcrumb">Workspace <span>/</span> <strong>Dashboard</strong></div>
+          <div className="breadcrumb">Workspace <span>/</span> <strong>{activeSection === "dashboard" ? "Home" : activeSection === "more" ? "More" : moreNav.find((item) => item.id === activeSection)?.label ?? (activeSection === "activity" ? "Activity" : "Accounts")}</strong></div>
           <div className="top-actions">
             {!isOverall && <label className="date-chip">◷ &nbsp;<select aria-label="Select month" value={selectedMonth} onChange={(event) => setSelectedMonth(event.target.value)}>{Object.keys(monthlyTotals).map((month) => <option key={month} value={month}>{month}</option>)}</select></label>}
             <span className="avatar top-avatar" aria-label="Demo workspace">M</span>
@@ -94,6 +136,7 @@ function App() {
         </header>
 
         <div className="content">
+          {activeSection === "dashboard" ? <>
           <section className="welcome-row">
             <div><p className="eyebrow">WEDNESDAY, 23 DECEMBER 2026</p><h1>Your money, in focus.</h1><p className="welcome-copy">A simple view of where things stand and where they're going.</p></div>
             <div className="period-control" role="group" aria-label="Dashboard time period">
@@ -163,8 +206,16 @@ function App() {
             {healthOpen && <div className="health-details" id="health-details"><div><small>Monthly savings rate</small><strong>{current.income > 0 ? (currentSurplus / current.income * 100).toFixed(1) : "0.0"}%</strong><span>Surplus as a share of income</span></div><div><small>Budget status</small><strong>Sample only</strong><span>No real budget is connected</span></div><div><small>Upcoming commitments</small><strong>{money(upcoming.reduce((sum, item) => sum + item.amount, 0))}</strong><span>Next 7 days · sample data</span></div></div>}
           </section>
           <footer className="page-footer"><span>My Money Next</span><span>Sample data only · No account connected</span></footer>
+          </> : <SectionWorkspace section={activeSection} onNavigate={setActiveSection} />}
         </div>
       </section>
+      <nav className="mobile-tabs" aria-label="Main navigation">
+        <button type="button" className={activeSection === "dashboard" ? "active" : ""} onClick={() => setActiveSection("dashboard")} aria-current={activeSection === "dashboard" ? "page" : undefined}><span aria-hidden="true">⌂</span><b>Home</b></button>
+        <button type="button" className={activeSection === "activity" ? "active" : ""} onClick={() => setActiveSection("activity")} aria-current={activeSection === "activity" ? "page" : undefined}><span aria-hidden="true">↕</span><b>Activity</b></button>
+        <button type="button" className={activeSection === "accounts" ? "active" : ""} onClick={() => setActiveSection("accounts")} aria-current={activeSection === "accounts" ? "page" : undefined}><span aria-hidden="true">▤</span><b>Accounts</b></button>
+        {moreSectionActive && <button type="button" className="contextual-tab active" onClick={() => setActiveSection(activeSection)} aria-current="page"><span aria-hidden="true">{moreNav.find((item) => item.id === activeSection)?.icon ?? "•"}</span><b>{moreNav.find((item) => item.id === activeSection)?.label ?? "Section"}</b></button>}
+        <button type="button" className={activeSection === "more" ? "active" : ""} onClick={() => setActiveSection("more")} aria-current={activeSection === "more" ? "page" : undefined}><span aria-hidden="true">•••</span><b>More</b></button>
+      </nav>
     </main>
   );
 }
