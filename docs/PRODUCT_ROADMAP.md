@@ -7,6 +7,19 @@
 
 This document is the durable source of truth for the product direction discussed and agreed for My Money. It exists to preserve continuity across development sessions and prevent feature drift. Before proposing or implementing a new feature, read this document and check the current application and open pull requests.
 
+## Read this first — current operating direction
+
+The highest active priority is FM-01, documented in [the My Money Next modernisation plan](FRONTEND_MODERNIZATION_PLAN.md). The legacy roadmap phases below remain preserved but paused; do not resume them without a new explicit user instruction.
+
+At the time of this documentation proposal:
+- FM-01 is planning-only and Feature Register status is **Not started**.
+- PR #126 is the documentation proposal and is not merged.
+- PRs #117 and #124 are closed unmerged; do not treat their branch code as part of `main`.
+- No frontend implementation branch, `frontend-next/` scaffold or isolated staging project has been authorised or created.
+- The next permitted action after PR #126 merges is FM-01A read-only discovery, followed by a report and a separate approval request before scaffolding.
+
+Verify these facts against live GitHub state before acting.
+
 ## 1. Product vision
 
 My Money should become a dependable personal financial management system, not merely an expense tracker.
@@ -179,7 +192,8 @@ Rules:
 - Keep the existing Investment SIP recording flow unchanged.
 - No automatic deductions and no automatic carry-forward of unpaid remainder to the next occurrence.
 
-**Remaining Phase 5 candidates (not yet committed):**
+**Remaining Phase 5 candidates (not currently active; FM-01 takes priority):**
+- PR #124's Skip/Cancel/Defer occurrence-management implementation was closed unmerged on 23 December 2026 at the user's request to avoid unnecessary scope/confusion. It is deferred for possible future reconsideration, not merged and not part of `main`. See DEC-024.
 - Skip, cancel or defer an occurrence without rewriting history.
 - Separate overdue occurrences from the next upcoming occurrence where the current presentation needs it.
 - Annual and financial-year reports for paid, paid late, partially paid, missed, skipped and overdue occurrences.
@@ -294,7 +308,7 @@ Do not jump to later phases or unrelated feature work before the Phase 1 foundat
 
 ## 9. Current project continuity notes
 
-- **23 December 2026 priority change:** FM-01 Premium Frontend Modernisation is now the highest active priority. The pre-existing roadmap sequence is paused, not cancelled. Preserve all previous phase definitions, feature statuses, backlog items and decision history. See DEC-023 and `FRONTEND_MODERNIZATION_PLAN.md`.
+- **23 December 2026 priority change:** FM-01 Premium Frontend Modernisation is now the highest active priority. The pre-existing roadmap sequence is paused, not cancelled. Preserve all previous phase definitions, feature statuses, backlog items and decision history. See DEC-023 and `FRONTEND_MODERNIZATION_PLAN.md`. PR #117 and PR #124 are closed unmerged; their code is not part of the production baseline. PR #124's scope is deferred under DEC-024.
 - P5A (partial recurring payments) is Completed; remaining Phase 5 candidates are not approved to start while FM-01 is active.
 
 - PR #80 (recurring duration, Calendar schedule visibility and occurrence paid/missed tracking) was merged on 17 December 2026. Treat it as part of the current baseline, but verify the live code before building on it.
