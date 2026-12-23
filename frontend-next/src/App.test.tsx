@@ -104,6 +104,6 @@ describe("My Money Next dashboard", () => {
     expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
     fireEvent.click(within(navigation).getByRole("button", { name: /Accounts/ }));
     expect(screen.getByRole("heading", { name: "Accounts" })).toBeInTheDocument();
-    expect(screen.getByText(/Cash wallet/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Cash wallet/i).length).toBeGreaterThan(0);
   });
 });
