@@ -373,3 +373,10 @@ Automated tests added for module-reload restoration, intentionally empty collect
 ### Account edit interaction correction — 23 December 2026
 
 Selecting **Edit** on an account must open the account edit form without also expanding the read-only account details panel. The edit handler clears the selected-details state and closes any Cash-adjustment or reconciliation subform before showing the edit form. The **Details** control remains the only action that expands the read-only details panel. Validate both actions independently on the staging preview.
+
+
+## 16. Audit history presentation — implementation in progress (23 December 2026)
+
+The legacy `main` audit-history behaviour is being carried into the existing **More → Data Health** destination; no new navigation tab is added. The current slice reads the persisted `auditLog` from the shared workspace store and displays account, transaction, Cash-adjustment and reconciliation events newest-first. It shows action, record type/label, timestamp, optional reason, readable top-level field changes, and expandable technical before/after snapshots. The initial view shows 30 events and allows loading more from the retained 250-event window. CSV export covers all retained events, uses one row per changed field, includes record context and display account names, and excludes internal IDs and raw snapshots. Spreadsheet-formula-leading values are escaped.
+
+Automated component tests cover readable update changes, expandable snapshots, empty state, back navigation and CSV export invocation. This is not a claim that the whole legacy Data Health module has parity: duplicate detection, data-quality checks, safe correction/review workflows, account-level linked lending audit, recurring-linked event views, audit rollback/restore and full cross-module event coverage remain unimplemented or deferred pending the real domain models. Audit history is read-only and does not affect balances. The public Pages preview remains synthetic-data-only. Exact-head typecheck, lint, unit tests, production build, deployment and user iPhone testing must pass before merge approval.
