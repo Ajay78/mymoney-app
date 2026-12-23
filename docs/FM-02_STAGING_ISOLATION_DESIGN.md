@@ -205,3 +205,16 @@ This FM-02 design does not:
 
 ---
 *This document is an approved target design, not evidence that any proposed resource, setting, policy or test currently exists or has been completed.*
+
+
+## 13. FM-02B provisioning status update — 23 December 2026
+
+The project owner approved FM-02B infrastructure creation on 23 December 2026. The three resource shells have now been created:
+
+- Pages: `mymoney-next-staging` (`mymoney-next-staging.pages.dev`), project ID `a93fd758-4f95-40fc-9c73-c434d3bcc259`, production branch value `staging-next`; no Git source or deployment is configured yet.
+- Worker: `mymoney-next-staging-api`; it currently contains only a fail-closed HTTP 503 placeholder and binds `DB` exclusively to the new staging D1. Its `workers.dev` and preview subdomains are disabled.
+- D1: `mymoney-staging-db`, UUID `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3`, created in APAC and verified empty (0 tables at creation/verification).
+
+No staging application secret was created because the application source and exact secret contract are not yet available. Production credentials and data were not copied. Cloudflare Access remains disabled; the Pages hostname must be treated as potentially public and must not host sensitive content. No frontend scaffold, app API, branch connection, build triggers, or production changes were made.
+
+**Updated status:** FM-02B resource provisioning is **partially complete**. Remaining deployment/access configuration is governed by FM-02C; synthetic-data isolation acceptance is FM-02D; frontend scaffold remains a separate FM-03 approval gate. The original design approval boundaries and production protections remain in force.
