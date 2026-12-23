@@ -19,11 +19,13 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Travel account" } });
     fireEvent.change(screen.getByLabelText("Bank"), { target: { value: "Other" } });
     fireEvent.change(screen.getByLabelText("Custom bank name"), { target: { value: "Sample Credit Union" } });
+    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Annual insurance premiums and medical buffer" } });
     fireEvent.change(screen.getByLabelText("Opening balance (₹)"), { target: { value: "12000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
     expect(screen.getByText("Travel account")).toBeInTheDocument();
     expect(screen.getByText("₹12,000")).toBeInTheDocument();
     expect(screen.getByText(/Sample Credit Union/)).toBeInTheDocument();
+    expect(screen.getByText("Purpose: Annual insurance premiums and medical buffer")).toBeInTheDocument();
   });
 
 
@@ -55,13 +57,14 @@ describe("FM-01E accounts and activity workspace", () => {
     const card = screen.getByText("Primary savings").closest("article") as HTMLElement;
     fireEvent.click(within(card).getByRole("button", { name: "Edit" }));
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Salary and bills" } });
-    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Daily spending" } });
+    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Salary account plus emergency buffer" } });
     fireEvent.change(screen.getByLabelText("Notes (optional)"), { target: { value: "Main salary account" } });
     fireEvent.click(screen.getByRole("button", { name: "Save details" }));
     expect(screen.getByText("Salary and bills")).toBeInTheDocument();
     const updatedCard = screen.getByText("Salary and bills").closest("article") as HTMLElement;
     expect(within(updatedCard).getByText("₹2,34,500")).toBeInTheDocument();
     expect(within(updatedCard).getByText("Notes: Main salary account")).toBeInTheDocument();
+    expect(within(updatedCard).getByText("Purpose: Salary account plus emergency buffer")).toBeInTheDocument();
     expect(screen.queryByText("Primary savings")).not.toBeInTheDocument();
   });
 
