@@ -395,3 +395,10 @@ Next FM-01E sequence: review the browser-local persistence/audit design in [FM-0
 ## FM-01E update — browser-local persistence and audit implementation (23 December 2026)
 
 The user approved DEC-043's browser-local, synthetic-only staging design. Documentation PR #149 is merged to `staging-next`; implementation is in progress on `fm01e-persistence-audit-implementation-2026-12-23`. Scope includes a versioned localStorage envelope, persisted Accounts/Transactions/Cash adjustments/Reconciliations, atomic before/after audit capture and 250-event retention. Malformed stored data is preserved and failed writes must not publish changes. Exact-head GitHub Actions passed TypeScript, ESLint, unit tests and production build on `55ff33021c4da9bee3b76c20bea66d238d9f676a`; the matching Pages deployment succeeded. Manual user testing remains pending. Audit-history UI and CSV export remain a later slice. No backend, Worker, D1, OAuth, Drive, Cloudflare settings, production data or `main` changes are included.
+
+
+## FM-01E next slice — audit history presentation (23 December 2026)
+
+PR #150 is merged to `staging-next` as `6cdf624c87974ca162aca4c4dd13222aacc92660`; its matching Cloudflare Pages deployment succeeded and the stable staging alias now serves that merge. The user confirmed the account Edit/Details correction works before merge. Production `main` remains untouched.
+
+The next FM-01E slice is the legacy-aligned audit-history presentation in More → Data Health: readable event history, field-level before/after changes, expandable snapshots, reasons and CSV export. Work is in progress on `fm01e-audit-history-ui-2026-12-23`. Continue to inspect `main` as the functional reference, keep scope to the four existing Next workspace event types, add tests and update the Feature Register/module parity docs. Do not mark FM-01E complete or begin FM-01F until the remaining legacy capabilities are classified and user staging acceptance is obtained.
