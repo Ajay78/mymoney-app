@@ -125,7 +125,7 @@ describe("FM-01E accounts and activity workspace", () => {
   it("shows transaction details and edits an ordinary transaction", () => {
     render(<TransactionsWorkspace mode="activity" />);
     const salaryRow = screen.getByText("Sample salary credit").closest("article");
-    fireEvent.click(within(salaryRow as HTMLElement).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(salaryRow as HTMLElement).getByRole("button", { name: "Details for Sample salary credit" }));
     expect(screen.getByText("Type: Income")).toBeInTheDocument();
     fireEvent.click(within(salaryRow as HTMLElement).getByRole("button", { name: "Edit" }));
     expect(screen.getByRole("heading", { name: "Edit transaction" })).toBeInTheDocument();
@@ -141,7 +141,7 @@ describe("FM-01E accounts and activity workspace", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<TransactionsWorkspace mode="activity" />);
     const row = screen.getByText("Household expenses").closest("article");
-    fireEvent.click(within(row as HTMLElement).getByRole("button", { name: "Delete" }));
+    fireEvent.click(within(row as HTMLElement).getByRole("button", { name: "Delete Household expenses" }));
     expect(confirm).toHaveBeenCalled();
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
     expect(screen.getByText("₹2,50,000")).toBeInTheDocument();
