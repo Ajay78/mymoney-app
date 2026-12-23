@@ -139,3 +139,27 @@ These are explicit gaps, not accepted or completed requirements. Keep the milest
 7. Deploy an isolated Pages Preview, have the user test it, fix issues, then request explicit merge approval for that specific PR.
 
 **Completion is not claimed by rendering the screens.** The financial invariants, linked-record safeguards, tests, responsive behaviour, documentation and user staging review must all pass.
+
+
+## 9. Mandatory legacy-reference and parity review
+
+For every migrated feature, `main` is the functional reference unless a documented product decision explicitly changes the behaviour. Before implementation, inspect the complete relevant legacy flow—not isolated snippets—including form markup, save/update handlers, validation, account/record selectors, rendering helpers, CSS, and referenced assets. Record the exact source commit and relevant paths/areas.
+
+For each behaviour, document one of: **carried forward**, **intentionally changed** (with a decision and rationale), or **deferred** (with an owner/next milestone). Do not treat a visually similar screen as feature parity. Add regression tests for carried-forward behaviours and verify the exact Pages Preview before asking for user review. Repeat this review when a user reports a missing legacy behaviour; do not guess from memory or assume the existing React slice already covers it.
+
+### Account and bank parity review — newly reported gap
+
+The current `main` account-entry flow at source commit `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f` defines the bank list AU, Axis, HDFC, Federal Bank, SBI, Bank of Maharashtra, Kotak, ICICI, and Other. It provides a custom bank-name field for Other, a live bank-logo preview, account nickname, account type (Savings, Current, Cash, Investment), purpose, opening balance, Cash-only opening-balance date, and notes. The source maps supported logos through `BANK_LOGOS` and `bankLogoHTML` to `bank-logos/*.svg`.
+
+The legacy transaction-entry flow builds account choices from the current account collection and includes account payment mode, Cash payment mode, source account, and transfer destination. The Next implementation must preserve a single current account collection across navigation between Accounts and Activity; newly created accounts must be available immediately in every relevant selector without a reload. Native selectors may show bank/institution and account type in their option labels; logo presentation should be provided in adjacent account summaries/selection UI where native option rendering cannot reliably display images. Cash remains a separate wallet and must not be assigned a bank logo.
+
+| Behaviour | Current Next slice | Required disposition |
+|---|---|---|
+| Supported bank dropdown and Other/custom bank | Missing; currently free-text institution | Carry forward |
+| Bank logo preview and supported-bank logos | Missing | Carry forward; verify all referenced assets exist in the Next public asset path |
+| Legacy account types Savings, Current, Cash, Investment | Simplified to Bank, Cash, Other | Restore legacy choices or document an explicit product decision |
+| Cash-only opening date and Cash wallet treatment | Opening date currently required for every account | Match legacy conditional behaviour and test |
+| Account selectors use latest account list after navigation | Component-local state currently resets when Accounts/Activity workspace unmounts | Lift shared mock state above section switching or use an equivalent session-scoped store; test round-trip navigation |
+| Transaction account/payment mode and transfer selectors | Simplified account selectors; Cash payment-mode behaviour absent | Compare against full legacy transaction flow and carry forward applicable behaviour |
+
+This table is an open parity checklist, not a claim that these gaps are fixed. Keep the milestone open until implementation, automated tests, build and exact-preview checks verify the carried-forward behaviours.
