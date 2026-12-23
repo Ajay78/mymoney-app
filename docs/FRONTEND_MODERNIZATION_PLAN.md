@@ -360,3 +360,59 @@ Before changing any project document:
 Before starting a new work session, the agent must write down: current branch, exact HEAD SHA, base branch, current PR state, active FM-01 sub-phase, last verified staging deployment and commit (or state "none"), last user-accepted test result, unresolved blockers, and the single next permitted action. If any of these are unknown, inspect them or report them as unknown; do not guess.
 
 A closed unmerged PR is not merged code. Do not cherry-pick or reuse its branch automatically. Reconsider its scope only after checking current requirements and obtaining fresh user approval.
+
+
+## 14. Product preservation and module delivery standard (DEC-036)
+
+My Money Next is the modernised presentation and technical evolution of the existing My Money product. It is not a reduced-scope rewrite. The existing `main` application is the functional reference; the Next application is intended to deliver a better interface, styling, navigation, responsiveness, accessibility and maintainable architecture while retaining the product's established capabilities.
+
+### 14.1 Non-negotiable outcome
+
+- Preserve all existing features, user workflows, calculations, settings, validation rules, edge cases, historical-record behaviour, exports, audit/history behaviour, integrations and linked-module effects unless the user explicitly approves a change.
+- A framework, language, state-management or data-structure migration is not a product decision and does not grant permission to remove or simplify behaviour.
+- Improve the interface and underlying implementation without changing the meaning or financial effect of an established action.
+- Add new capabilities as additive scope. Do not substitute a new feature for an existing one.
+- Protect legacy data and compatibility. No silent lossy conversion, field omission, default substitution, ID replacement, deduplication or destructive migration.
+
+### 14.2 Required module workflow
+
+Every module follows these gates in order:
+
+1. **Discover the legacy product:** inspect current `main` at a recorded commit. Trace every relevant entry point, form, selector, validation, handler, calculation, settings dependency, related module, export, audit event, asset and exceptional state. Do not rely on screenshots, memory or a partial code excerpt alone.
+2. **Create a feature inventory:** list every existing capability and its current behaviour. Include normal, empty, invalid, boundary, historical, permission/guard and linked-record scenarios where applicable.
+3. **Classify scope:** mark every item Preserve, Improve, New, Change (explicit user approval required), or Deferred (reason and revisit milestone required). Deferred is visible outstanding scope, not silently completed parity.
+4. **Identify improvements:** propose UI/UX and workflow improvements separately from changes to financial or product behaviour. Record optional ideas in the Enhancement Backlog.
+5. **Design the modern experience:** establish the new page structure, responsive layout, interaction states, accessibility and visual hierarchy. The design must support the full feature inventory, not dictate a reduced feature set.
+6. **Implement in focused slices:** preserve the agreed behaviours, maintain financial domain rules independently from presentation code, and add tests alongside implementation.
+7. **Run parity and regression validation:** compare old and new outcomes for each carried-forward scenario, including calculations, balances, reports, settings, exports, linked records and legacy data. Test affected neighbouring modules, not only the screen being built.
+8. **Deploy to isolated staging and request user review:** verify the exact PR-head deployment and commit. The user tests the agreed checklist on iPhone Safari/Home Screen shortcut and other applicable viewports. Fix and retest issues.
+9. **Complete documentation and request merge approval:** update the Feature Register, module parity inventory, Roadmap, Decision Log and Backlog where relevant. Request explicit approval for that specific PR only after evidence and docs are ready.
+10. **Post-merge verification:** verify the actual merge commit and deployment independently, run relevant smoke/regression checks, and only then update completion status.
+
+### 14.3 Data-structure and compatibility gate
+
+Any data model or schema change must include:
+- a mapping from every legacy field and record type to its new representation;
+- handling for absent, optional, malformed and historical fields;
+- ID/reference preservation and linked-record integrity;
+- explicit treatment of rounding, date boundaries, currency precision and derived values;
+- a non-destructive migration and rollback strategy, if migration is in scope;
+- tests demonstrating no records or financial effects are lost, duplicated or reclassified;
+- explicit user approval before any real-data migration or irreversible operation.
+
+Until these conditions are satisfied, use mock data and compatibility adapters rather than assuming the new shape can replace the old one.
+
+### 14.4 Module exit criteria
+
+A module is not complete because its new screen looks finished or its first happy path works. Completion requires:
+- all existing capabilities accounted for in the parity inventory;
+- all Preserve/Improve behaviours implemented and tested;
+- all Change items explicitly approved and documented;
+- all Deferred items visible with reasons and a revisit point, with the user accepting the remaining scope;
+- all agreed new capabilities implemented or separately tracked;
+- automated tests, financial invariants and cross-module regression checks passing;
+- exact staging preview reviewed by the user;
+- documentation reconciled before merge;
+- merge, deployment and post-merge verification evidence recorded before marking the feature Completed.
+
+This standard applies to every current and future FM-01 module and cross-cutting change. It does not authorise backend integration, real-data access, infrastructure changes, production deployment, merge or cutover.
