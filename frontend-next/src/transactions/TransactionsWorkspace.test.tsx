@@ -70,7 +70,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.queryByText("Primary savings")).not.toBeInTheDocument();
   });
 
-  it("prevents deleting an account referenced by transaction history", () => {
+  it("preserves an existing purpose when editing only other account details", () => {\n    render(<TransactionsWorkspace mode="accounts" />);\n    const card = screen.getByText("Primary savings").closest("article") as HTMLElement;\n    fireEvent.click(within(card).getByRole("button", { name: "Edit" }));\n    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Primary salary account" } });\n    fireEvent.click(screen.getByRole("button", { name: "Save details" }));\n    const updatedCard = screen.getByText("Primary salary account").closest("article") as HTMLElement;\n    expect(within(updatedCard).getByText("Purpose: Salary and household")).toBeInTheDocument();\n  });\n\n  it("prevents deleting an account referenced by transaction history", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<TransactionsWorkspace mode="accounts" />);
     const card = screen.getByText("Primary savings").closest("article") as HTMLElement;
