@@ -45,7 +45,7 @@
 
 .ds-field { display: grid; gap: var(--space-2); }
 .ds-field__label { color: var(--color-text); font-size: 12px; font-weight: 700; }
-.ds-input { width: 100%; min-height: var(--control-height-md); padding: 0 var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text); background: var(--color-surface); font: 13px var(--font-body); }
+.ds-input { width: 100%; min-height: var(--control-height-md); padding: 0 var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-md); color: var(--color-text); background: var(--color-surface); font: 16px var(--font-body); }
 .ds-input::placeholder { color: var(--color-text-subtle); }
 .ds-input--error { border-color: var(--color-danger); }
 .ds-field__hint, .ds-field__error { margin: 0; font-size: 11px; line-height: 1.45; }
