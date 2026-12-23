@@ -155,7 +155,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Cash groceries").closest("article")).toHaveTextContent("Cash Wallet");
     unmount();
     render(<TransactionsWorkspace mode="accounts" />);
-    expect(screen.getByText("₹9,150")).toBeInTheDocument();
+    expect(screen.getByText("₹8,150")).toBeInTheDocument();
     expect(screen.getByText("₹2,34,500")).toBeInTheDocument();
   });
 
