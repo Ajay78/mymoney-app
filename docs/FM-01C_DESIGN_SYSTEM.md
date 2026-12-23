@@ -48,10 +48,10 @@ Open the latest successful mymoney-next-staging deployment and append:
 
 ?showcase=design-system
 
-For this PR head 33370fac9ccf40a1e0f8b754fa8dcb876418b703, the verified Preview deployment is:
+For the latest PR head c9a0468d65a00b38bc151401907e159ca380d60e (documentation-only changes after the verified code head 33370fac9ccf40a1e0f8b754fa8dcb876418b703), the verified automatic Preview deployment is:
 
-- URL: https://c0d21f73.mymoney-next-staging.pages.dev/?showcase=design-system
-- Deployment ID: c0d21f73-e791-4268-8753-17e1f7683358
+- URL: https://30a17cd2.mymoney-next-staging.pages.dev/?showcase=design-system
+- Deployment ID: 30a17cd2-3b17-488c-8465-86ab910481fa
 - Environment: Preview
 - Final Cloudflare deploy stage: success
 
@@ -59,7 +59,9 @@ The query-string route is a component catalogue only. Removing the query string 
 
 ## Validation evidence
 
-- GitHub Actions run #18: TypeScript typecheck, ESLint, all 12 unit/component tests and production build passed for exact head 33370fac9ccf40a1e0f8b754fa8dcb876418b703.
+- GitHub Actions run #18: TypeScript typecheck, ESLint, all 12 unit/component tests and production build passed for code head 33370fac9ccf40a1e0f8b754fa8dcb876418b703.
+- GitHub Actions run #25: the final documentation head c9a0468d65a00b38bc151401907e159ca380d60e also passed the complete CI workflow.
+- After the staging Pages build-watch filter was changed to include `*`, a subsequent documentation commit automatically triggered a Preview build (no manual retry); deployment for exact head c9a0468d65a00b38bc151401907e159ca380d60e reached `deploy: success`.
 - Cloudflare Pages Preview build and deploy passed for the same commit.
 - Live browser review confirmed page load, light/dark theme toggle, button variants/sizes, text-field hint/error, feedback states and dialog actions.
 - Component tests cover button variants/disabled state, labelled cards, semantic badges, field descriptions, active/disabled navigation, empty/loading/error semantics and native dialog close behaviour.
@@ -78,6 +80,6 @@ The query-string route is a component catalogue only. Removing the query string 
 - No financial domain calculations, transaction records, storage, API client, Worker, D1, OAuth or Google Drive integration was added.
 - No legacy root application, production service worker, production URL or production deployment was changed.
 - All catalogue values are synthetic.
-- The new mymoney-next-staging Pages project remains Preview-only with production deployments disabled. Its build-watch include filter is * to fulfil the requested automatic preview behaviour for all repository commits. The legacy mymoney-staging project and production infrastructure remain untouched.
+- The new mymoney-next-staging Pages project remains Preview-only with production deployments disabled. Its build-watch include filter is * to fulfil the requested automatic preview behaviour for all repository commits; a post-change commit automatically deployed successfully. The legacy mymoney-staging project and production infrastructure remain untouched.
 - The Pages build log notes that the repository-root Wrangler configuration is not a Pages configuration and is skipped; the static build and asset deployment nevertheless succeeded. No Pages Functions are used.
 - This PR targets only staging-next; it is not approval to merge to main, deploy production or cut over the app.
