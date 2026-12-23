@@ -18,28 +18,63 @@ describe("AuditHistory", () => {
     expect(screen.getAllByText(/Renamed sample account/).length).toBeGreaterThan(0);
   });
 
-  it("offers an export of retained events and returns to More", () => {
-    const [account] = getSharedAccounts();
-    setSharedAccounts(getSharedAccounts().map((item) => item.id === account.id ? { ...item, name: "CSV test account" } : item));
-    const createObjectURL = vi.fn(() => "blob:audit");
+  it("exports one summary row per event and groups detailed field rows without exposing internal IDs", async () => {
+    const [template] = getSharedAccounts();
+    const created = { ...template, id: "private-account-id", name: "CSV created account" };
+    setSharedAccounts([...getSharedAccounts(), created]);
+    setSharedAccounts(getSharedAccounts().map((item) => item.id === created.id ? { ...item, name: "CSV updated account" } : item));
+
+    const blobs: Blob[] = [];
+    const createObjectURL = vi.fn((blob: Blob) => {
+      blobs.push(blob);
+      return "blob:audit";
+    });
     const revokeObjectURL = vi.fn();
     Object.defineProperty(URL, "createObjectURL", { configurable: true, value: createObjectURL });
     Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revokeObjectURL });
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
-    const onBack = vi.fn();
-    render(<AuditHistory onBack={onBack} />);
-    fireEvent.click(screen.getByRole("button", { name: "Export CSV" }));
-    expect(createObjectURL).toHaveBeenCalledOnce();
-    expect(click).toHaveBeenCalledOnce();
-    expect(revokeObjectURL).toHaveBeenCalledWith("blob:audit");
-    fireEvent.click(screen.getByRole("button", { name: /Back to More/ }));
-    expect(onBack).toHaveBeenCalledOnce();
+    render(<AuditHistory onBack={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Export summary CSV" }));
+    const summary = await blobs[0].text();
+    const summaryRows = summary.replace(/^\\uFEFF/, "").trim().split("\\r\\n");
+    expect(summaryRows).toHaveLength(3);
+    expect(summaryRows[0]).toContain("Event ID");
+    expect(summaryRows[0]).toContain("Event summary");
+    expect(summary).toContain("Created account");
+    expect(summary).toContain("Updated account");
+    expect(summary).not.toContain("private-account-id");
+
+    fireEvent.click(screen.getByRole("button", { name: "Export detailed CSV" }));
+    const detailed = await blobs[1].text();
+    const detailedRows = detailed.replace(/^\\uFEFF/, "").trim().split("\\r\\n");
+    expect(detailedRows[0]).toContain("Record reference");
+    expect(detailedRows.length).toBeGreaterThan(3);
+    const createRows = detailedRows.filter((row) => row.includes("CSV created account"));
+    expect(createRows.length).toBeGreaterThan(1);
+    const createEventIds = createRows.map((row) => row.split(",")[0]);
+    const createRecordReferences = createRows.map((row) => row.split(",")[1]);
+    expect(new Set(createEventIds).size).toBe(1);
+    expect(new Set(createRecordReferences).size).toBe(1);
+    expect(detailed).not.toContain("private-account-id");
+
+    expect(createObjectURL).toHaveBeenCalledTimes(2);
+    expect(revokeObjectURL).toHaveBeenCalledTimes(2);
+    expect(click).toHaveBeenCalledTimes(2);
     click.mockRestore();
   });
 
-  it("shows an empty state when there are no retained events", () => {
+  it("returns to More", () => {
+    const onBack = vi.fn();
+    render(<AuditHistory onBack={onBack} />);
+    fireEvent.click(screen.getByRole("button", { name: /Back to More/ }));
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+
+  it("shows an empty state and disables both exports when there are no retained events", () => {
     render(<AuditHistory onBack={vi.fn()} />);
     expect(screen.getByText("No audit events yet")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Export CSV" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Export summary CSV" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Export detailed CSV" })).toBeDisabled();
   });
 });
