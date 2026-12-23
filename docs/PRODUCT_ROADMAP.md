@@ -55,6 +55,8 @@ Verify current `main` before changing any feature; this list is a product map, n
 
 ## 4. Prioritised roadmap
 
+> **Priority override (23 December 2026):** The existing product roadmap sequence is paused by user decision while the premium frontend modernisation programme FM-01 is planned and delivered. Existing phase statuses, scope, acceptance criteria, evidence and deferred items are preserved below; they are not cancelled or silently marked complete. FM-01 is the highest active priority. See [My Money Next — Frontend Modernisation Programme](FRONTEND_MODERNIZATION_PLAN.md) and DEC-023. Do not resume the paused sequence without explicit user reprioritisation.
+
 The sequence below is intentional. Complete and validate each phase before moving to the next. A later phase may be refined after learning from real use, but work should not drift into unrelated features.
 
 ### Phase 1 — Financial accuracy and integrity (Completed 17 December 2026)
@@ -163,7 +165,7 @@ Rules:
 - Historical loans/repayments must not affect current balances unless the user explicitly records a balance-affecting event.
 - Editing/deleting a linked repayment must update all linked records consistently, without duplicate interest transactions.
 
-### Phase 5 — Recurring payment lifecycle (In progress)
+### Phase 5 — Recurring payment lifecycle (In progress; programme work paused by DEC-023)
 
 **Goal:** Build on the recurring occurrence and Calendar foundation (PR #80) to handle real-world exceptions without creating duplicate financial effects or losing the distinction between scheduled and actual payments.
 
@@ -280,6 +282,9 @@ High-risk scenarios to include in tests:
 
 ## 8. Immediate next steps
 
+**Current direction:** The former product-roadmap sequence is paused by DEC-023. Do not start the next unfinished Phase 5 candidate or Phase 6 work while FM-01 is active. The P3 loan-management hold remains in effect independently; P5A remains Completed, and remaining Phase 5 candidates remain unstarted/paused. The modernisation programme's first step is FM-01A read-only discovery after this documentation plan is accepted.
+
+
 1. **Phase 1 (P1A–P1D): Completed 17 December 2026.** P1A account reconciliation, P1B duplicate detection, P1C audit trail/safe corrections and P1D combined exit review have passed their documented gates. See `FEATURE_REGISTER.md` and DEC-008. Optional backlog items remain separate and do not block the phase.
 2. **Phase 2 — Proper Cash Wallet: Completed 17 December 2026.** Core scope, historical-link balance treatment, staging/iPhone regression and post-merge production verification passed. See `FEATURE_REGISTER.md` (P2) and DEC-017.
 3. **Phase 3 — Complete loan management: On hold.** Resume only when sufficient reliable lender information is available to validate the full agreed scope. Do not narrow the scope merely to keep the phase moving.
@@ -288,6 +293,9 @@ High-risk scenarios to include in tests:
 Do not jump to later phases or unrelated feature work before the Phase 1 foundation is complete, unless the user explicitly changes priorities. Review existing open PRs before adopting any older work; an open PR is not automatically part of the active roadmap.
 
 ## 9. Current project continuity notes
+
+- **23 December 2026 priority change:** FM-01 Premium Frontend Modernisation is now the highest active priority. The pre-existing roadmap sequence is paused, not cancelled. Preserve all previous phase definitions, feature statuses, backlog items and decision history. See DEC-023 and `FRONTEND_MODERNIZATION_PLAN.md`.
+- P5A (partial recurring payments) is Completed; remaining Phase 5 candidates are not approved to start while FM-01 is active.
 
 - PR #80 (recurring duration, Calendar schedule visibility and occurrence paid/missed tracking) was merged on 17 December 2026. Treat it as part of the current baseline, but verify the live code before building on it.
 - The existing app has a separate Personal Lending Pool. Do not conflate it with general household cash.
