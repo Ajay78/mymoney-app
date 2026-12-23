@@ -12,6 +12,20 @@ For the latest verified My Money Next Pages testing URL, Pages project configura
 
 ## Mandatory rules
 
+### Product preservation and modernisation rule (DEC-036)
+
+- My Money Next is an evolution of the existing My Money product, not a replacement product with reduced scope. The current `main` application is the functional baseline; the new frontend is the UI, styling, architecture and experience modernisation.
+- The primary goal is to improve visual design, usability, accessibility, responsiveness, navigation clarity and maintainability while preserving existing features, workflows, calculations, settings, edge cases, financial semantics, linked-record effects and data integrity.
+- A language, framework, component model, state-management approach or data-structure change is an implementation choice only. It does not authorise dropping, simplifying, redefining or silently changing existing product behaviour.
+- Before implementing a module, inspect the complete relevant behaviour in current `main`: entry points, forms, validation, handlers, calculations, selectors, permissions/guards, related modules, exports, settings, history/audit behaviour, assets and edge cases. Record source commit and relevant paths.
+- Classify each discovered capability as **Preserve**, **Improve**, **New**, **Change (approval required)** or **Deferred (reason and revisit point required)**. A deferral is not a deletion and must remain visible in the parity register until resolved.
+- For every existing feature, first document its current behaviour and acceptance scenarios; then identify safe improvements; design the upgraded UI; implement; compare old and new behaviour; test normal, edge, legacy and linked-record cases; and obtain user staging acceptance before merge approval.
+- Any intentional behaviour, calculation, workflow, setting, data-model or compatibility change requires an explicit user decision recorded in the Decision Log before implementation. Never infer approval from a framework migration or a design preference.
+- Data-model/schema changes require a field-by-field mapping, compatibility and migration/rollback plan, legacy-record handling, duplicate/omission analysis and tests. No destructive or lossy migration is permitted without explicit informed approval.
+- New capabilities are tracked separately from parity work. They must not be used to justify skipping or replacing existing features.
+- A module cannot be called feature-complete while a legacy capability is unclassified, silently omitted, or marked Deferred without a documented reason and accepted scope decision.
+
+
 ### My Money Next modernisation safety rules (DEC-023)
 
 - Read `docs/FRONTEND_MODERNIZATION_PLAN.md` before any work on the new frontend. Its Section 0 is the mandatory start-here and current-state protocol.

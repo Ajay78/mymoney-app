@@ -4,6 +4,8 @@
 
 > **Contributor / AI-agent start here:** Read [AGENTS.md](AGENTS.md) first, then follow Section 0 of the [Frontend Modernisation Plan](docs/FRONTEND_MODERNIZATION_PLAN.md). It explains the mandatory read order, verified current state, approval boundaries and the exact next permitted step. Do not rely on chat history.
 >
+> **Product preservation rule (DEC-036):** My Money Next is the same product with a better experience, not a reduced rewrite. Current `main` is the functional reference. Preserve existing features and financial behaviour while upgrading UI/UX; classify and document every intentional change or deferral. See Section 14 of the modernisation plan and the mandatory PR template.
+>
 > **Staging isolation design:** [FM-02 — My Money Next Staging Isolation Remediation Design](docs/FM-02_STAGING_ISOLATION_DESIGN.md) records the approved target architecture. The new frontend foundation is mock-only; backend integration and deployment remain gated on verified isolation and separate approval.
 >
 > **Project documentation:** [Product Roadmap](docs/PRODUCT_ROADMAP.md) defines direction and priorities; [Feature Register](docs/FEATURE_REGISTER.md) tracks agreed scope and completion; [Enhancement Backlog](docs/ENHANCEMENT_BACKLOG.md) preserves future ideas; [Decision Log](docs/DECISION_LOG.md) records important product decisions; [Cloudflare Infrastructure Audit](docs/CLOUDFLARE_INFRASTRUCTURE_AUDIT.md) preserves the verified infrastructure snapshot and isolation risks. Contributors and AI coding agents must read [AGENTS.md](AGENTS.md) before making changes. Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) for every PR.

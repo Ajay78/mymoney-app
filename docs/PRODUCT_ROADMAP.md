@@ -73,6 +73,14 @@ Verify current `main` before changing any feature; this list is a product map, n
 9. **No automatic financial actions.** Reminders and forecasts do not create transactions, deduct money or change balances on their own.
 10. **Protect existing data and infrastructure.** Do not reset localStorage, clear Safari website data, alter backups, restore cloud data, or change Worker/D1/OAuth/Drive/service-worker behaviour as part of unrelated feature work.
 
+### 3.1 Modernisation principle — same product, better experience (DEC-036)
+
+My Money Next is an evolution of the existing My Money product, not a replacement with reduced functionality. The current `main` application is the functional baseline. The modernisation goal is to upgrade UI, styling, navigation, accessibility, responsiveness and maintainability while preserving established features, workflows, calculations, settings, edge cases, linked-module effects and data integrity.
+
+Changing programming language, framework, architecture or data structures is an implementation technique only; it does not authorise removing, simplifying or redefining existing behaviour. Each module must first be discovered and documented against `main`, then classified as **Preserve**, **Improve**, **New**, **Change** (requires explicit user approval) or **Deferred** (reason and revisit milestone recorded). Implementation must be followed by legacy-versus-new parity tests, cross-module regression, exact staging review and documentation reconciliation. Schema changes require field mapping, legacy compatibility, loss-prevention tests and a non-destructive migration/rollback plan before any real-data migration is considered.
+
+The detailed mandatory module workflow and exit criteria are in [Section 14 of the Frontend Modernisation Plan](FRONTEND_MODERNIZATION_PLAN.md#14-product-preservation-and-module-delivery-standard-dec-036). This principle applies to all FM-01 modules and cross-cutting work. New capabilities are additive; they do not replace existing functionality.
+
 ## 4. Prioritised roadmap
 
 > **Priority override (23 December 2026):** The existing product roadmap sequence is paused by user decision while the premium frontend modernisation programme FM-01 is planned and delivered. Existing phase statuses, scope, acceptance criteria, evidence and deferred items are preserved below; they are not cancelled or silently marked complete. FM-01 is the highest active priority. See [My Money Next — Frontend Modernisation Programme](FRONTEND_MODERNIZATION_PLAN.md) and DEC-023. Do not resume the paused sequence without explicit user reprioritisation.

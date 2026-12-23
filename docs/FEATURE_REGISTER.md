@@ -11,6 +11,10 @@
 
 Backlog enhancements do not reopen or block a Completed feature unless they expose a defect, missing core requirement, financial-accuracy issue or data-safety risk.
 
+## Mandatory modernisation parity standard (DEC-036)
+
+FM-01 is a UI/UX and technical modernisation of the existing product, not a feature-reduction rewrite. Current `main` is the functional reference. Every module must maintain a legacy capability inventory and classify each item as Preserve, Improve, New, Change (explicit user approval required) or Deferred (reason and revisit milestone required). A module cannot be marked complete while existing capabilities are unaccounted for. UI completion, a successful build or a happy-path demo alone is not parity evidence. See [Section 14 of the Frontend Modernisation Plan](FRONTEND_MODERNIZATION_PLAN.md#14-product-preservation-and-module-delivery-standard-dec-036) and the mandatory PR template.
+
 ## Active roadmap register
 
 ### Highest-priority programme
