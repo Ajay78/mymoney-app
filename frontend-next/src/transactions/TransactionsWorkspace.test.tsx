@@ -303,7 +303,7 @@ describe("FM-01E accounts and activity workspace", () => {
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
     fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Transfer" } });
+    fireEvent.change(within(screen.getByRole("heading", { name: "New transaction" }).closest("form") as HTMLElement).getByLabelText("Type"), { target: { value: "Transfer" } });
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "1000" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Test transfer" } });
     fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
