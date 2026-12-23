@@ -7,6 +7,78 @@
 **Product ambition:** Premium personal finance application.  
 **Primary user experience:** iPhone Safari and iOS Home Screen shortcut, with responsive desktop support.
 
+## 0. Start here — mandatory operating guide
+
+This section is the entry point for a contributor who has no access to previous chats. Follow it before taking any action.
+
+### 0.1 Read order
+
+1. Read `AGENTS.md` first. It contains repository-wide rules and the mandatory approval boundaries.
+2. Read this plan in full, especially Sections 3–6 (isolation and safety), 8–10 (quality and release gates), and 12–13 (current state and next steps).
+3. Read `docs/PRODUCT_ROADMAP.md` for current priority and paused legacy work.
+4. Read `docs/FEATURE_REGISTER.md` for authoritative feature status.
+5. Read `docs/DECISION_LOG.md` for approved decisions and supersession history.
+6. Read `docs/ENHANCEMENT_BACKLOG.md` for optional ideas only.
+7. Inspect the live GitHub repository: current branch and SHA, all open PRs, recently closed unmerged PRs relevant to the task, workflows, deployments and current source. Documentation is not a substitute for verifying live state.
+
+If any required document, branch, PR, commit, deployment or setting cannot be inspected, stop and report exactly what is unavailable. Do not fill gaps with assumptions or chat summaries.
+
+### 0.2 Authority and conflict handling
+
+Use this order when sources disagree:
+1. The user's latest explicit instruction for the current task.
+2. The latest applicable, non-superseded Decision Log entry.
+3. Product Roadmap for priority and sequence.
+4. Feature Register for feature status and acceptance evidence.
+5. This plan for My Money Next execution details.
+6. Enhancement Backlog for optional ideas.
+
+A lower-level document cannot silently override a higher-level decision. If two decisions appear to conflict, or an ID is duplicated, stop and resolve the conflict by adding a new append-only decision entry. Never rewrite history to hide the conflict.
+
+### 0.3 Current programme state at documentation proposal
+
+- Programme: FM-01, premium frontend/PWA modernisation.
+- Programme status: planning/documentation only; feature status is **Not started**.
+- Current production source: `main`; do not use it for new frontend development.
+- Preserved source snapshot: `legacy-preserved-2026-12-23`, baseline SHA `ea9620092badf283cd3a29e5adaa54ef827ba202`. It is not a financial-data backup.
+- Documentation proposal branch: `docs/premium-frontend-modernization-roadmap`; its PR is #126 and targets `main`.
+- New implementation branch: not created or authorised yet.
+- New app directory: `frontend-next/`; not created or authorised yet.
+- New isolated staging project/URL: not created or verified yet.
+- New frontend code, production API integration, data migration and production cutover: not authorised.
+- PR #117 and PR #124: closed unmerged on 23 December 2026. Their code is not part of `main`. PR #124's occurrence-management work is deferred for possible future reconsideration, not active scope.
+- Branch protection: not confirmed/configured; do not describe either `main` or the preservation branch as technically protected.
+
+Always refresh this state from GitHub before acting; the list is a handoff baseline, not a substitute for live verification.
+
+### 0.4 What a contributor may do now
+
+Until PR #126 is explicitly reviewed and merged, the permitted work is limited to reviewing and correcting this documentation proposal. Do not create the app scaffold, create the implementation branch, deploy staging, change Cloudflare settings, connect APIs or access production financial data.
+
+After the documentation PR is merged, the next permitted work is **FM-01A read-only discovery only**. Discovery may inspect code, configuration, API contracts, storage boundaries, deployment settings and tests. It must not write to application code, settings, data, secrets or infrastructure.
+
+After FM-01A, prepare a written report containing:
+- verified repository/branch/commit baseline;
+- route/module and source-code map;
+- data model, localStorage/IndexedDB and backup dependency map;
+- Worker endpoint/authentication/request/response/side-effect inventory;
+- current PWA manifest, service-worker scope, cache and storage behaviour;
+- Pages/GitHub Pages project, build root/output, branch triggers, secrets and bindings;
+- staging isolation evidence and unresolved gaps;
+- dependency/library compatibility review;
+- recommended architecture, migration order, risks and rollback approach;
+- exact proposed scaffold files and CI checks.
+
+Present that report to the user and obtain explicit approval for FM-01B before creating the implementation branch or scaffold. If isolation cannot be proven, recommend mock-only development and stop before any integration.
+
+### 0.5 Required decision and status discipline
+
+Use these distinct states in reports and PRs: **Proposed**, **Approved for planning**, **Implementation authorised**, **Implemented**, **Automated tests passed**, **Deployed to isolated staging**, **User-tested**, **Merged**, **Production-deployed**, and **Production-verified**. Never collapse them into a vague word such as "done".
+
+A user approving a plan does not approve code. A user approving staging does not approve merge. A user approving merge does not approve production cutover. Obtain approval for each consequential action separately.
+
+Before every action, state the target branch/environment and whether it can affect production data or infrastructure. If an action could affect protected systems or has uncertain side effects, do not proceed until the user explicitly approves that exact action.
+
 ## 1. Purpose and non-goals
 
 My Money Next is a new, modern frontend developed alongside the existing application. The goal is a premium, maintainable, mobile-first PWA built with a modern component framework and typed application code.
@@ -261,3 +333,20 @@ Update a concise section in the relevant PR or tracking document with:
 
 ---
 This plan records the approved direction and safety boundaries. It does not itself authorise implementation, infrastructure changes, data access, PR merging or production release.
+
+
+## 13. Documentation maintenance and change-control checklist
+
+Before changing any project document:
+1. Fetch the latest version from the target branch; never edit from a stale chat copy.
+2. Identify the reason for the change and affected stable IDs.
+3. Preserve historical facts, dates, merge SHAs and prior decisions. Append a new decision when direction changes; do not silently rewrite the old decision.
+4. Check all cross-references, status labels, branch names, PR numbers and commit SHAs against live GitHub state.
+5. Search the repository documentation for every occurrence of changed IDs/statuses so no stale reference remains.
+6. Check that Roadmap priority, Feature Register status, Decision Log and this plan agree.
+7. Include a concise change summary and validation evidence in the PR.
+8. Re-read the rendered Markdown and all links from the PR branch before asking for approval.
+
+Before starting a new work session, the agent must write down: current branch, exact HEAD SHA, base branch, current PR state, active FM-01 sub-phase, last verified staging deployment and commit (or state "none"), last user-accepted test result, unresolved blockers, and the single next permitted action. If any of these are unknown, inspect them or report them as unknown; do not guess.
+
+A closed unmerged PR is not merged code. Do not cherry-pick or reuse its branch automatically. Reconsider its scope only after checking current requirements and obtaining fresh user approval.
