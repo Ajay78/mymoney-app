@@ -333,3 +333,14 @@ Each entry should include:
 - **Affected IDs/documents:** FM-01/FM-01F; `frontend-next/src/App.tsx`, `frontend-next/src/styles.css`, `frontend-next/src/App.test.tsx`, `docs/FM-01F_NAVIGATION_SHELL.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User said “Refer main to build accordingly” and then “Ok do it” on 23 December 2026.
 - **Consequences / follow-up:** Build the navigation shell and More hub, test all routes and responsive states, verify the exact PR-head Pages Preview, then request user staging review. Do not merge without separate explicit approval for that PR. Module implementation proceeds separately after navigation acceptance.
+
+
+### DEC-034 — Resolve navigation-shell milestone naming and confirm FM-01E sequence
+
+- **Date:** 23 December 2026
+- **Status:** Approved scope clarification; documentation update in review
+- **Decision:** Treat the navigation shell delivered by PR #139 as cross-cutting foundation work, not as canonical module FM-01F. Preserve the approved module sequence: FM-01E Transactions & Accounts; FM-01F Budgets, Goals & Recurring; FM-01G Personal Lending; FM-01H Investments and Wealth; FM-01I Analytics and Reports; FM-01J Settings and Platform; FM-01K Integration and Release Readiness. The next module is FM-01E.
+- **Context and rationale:** The navigation-shell PR/file was labelled FM-01F, which conflicts with the already approved sequence in the modernisation plan. Renumbering later modules would create avoidable traceability drift. The navigation work is a cross-cutting prerequisite that exposes destinations but does not implement their business functionality.
+- **Affected documents:** `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/FM-01F_NAVIGATION_SHELL.md`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`.
+- **Approval reference:** User approved PR #139 merge to `staging-next` after confirming its preview worked; user then agreed to reconcile documentation and define the next module scope.
+- **Consequences / follow-up:** PR #139 was squash-merged to `staging-next` as `5fcf12800c425e70ef0501ec34836738f202de33`. Its navigation shell is merged and user-tested on iPhone. FM-01E scope is documented but implementation has not started or been authorised by this decision. The historical navigation document retains its original filename for traceability but explicitly explains the corrected tracking classification. No code, production branch, backend, financial data or infrastructure is changed by this documentation update.

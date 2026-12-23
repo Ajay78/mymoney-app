@@ -1,6 +1,7 @@
 # My Money Next — Frontend Modernisation Programme
 
-**Status:** FM-01 direction approved; mock-only FM-03 foundation and FM-01D Dashboard/refinement are merged to `staging-next`; FM-01C design-system implementation is in PR #138. Backend integration, merge to `main`, production deployment and cutover remain unauthorised.  
+**Status:** FM-01 mock-only foundation, design system, Dashboard and cross-cutting navigation shell are merged to `staging-next`; FM-01E Transactions & Accounts is the next planned module. Backend integration, merge to `main`, production deployment and cutover remain unauthorised.  
+**Priority:**
 **Priority:** Highest active product priority (user reprioritisation, 23 December 2026).  
 **Programme ID:** FM-01  
 **Repository:** `Ajay78/mymoney-app`  
@@ -43,21 +44,25 @@ A lower-level document cannot silently override a higher-level decision. If two 
 - Programme: FM-01, premium frontend/PWA modernisation; **In progress**.
 - Current production source: `main`; do not use it for new frontend development.
 - Preserved source snapshot: `legacy-preserved-2026-12-23`, baseline SHA `ea9620092badf283cd3a29e5adaa54ef827ba202`. It is not a financial-data backup.
-- New app directory: `frontend-next/`. FM-03 foundation, Dashboard PR #135 and refinement PR #137 are merged to `staging-next`.
-- FM-01C design-system work is in PR #138 on branch `fm01c/design-system-foundation-2026-12-23`, targeting `staging-next`. Latest reviewed head before this documentation refresh: `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e`; `Frontend Next verification` passed. User confirmed iPhone Safari input-zoom and dialog/popup checks passed. Desktop/320px and separate Home Screen shortcut acceptance remain unconfirmed. Verify the current Pages deployment against the latest PR head before merge.
+- New app directory: `frontend-next/`. FM-03 foundation, Dashboard PRs #135/#137, design-system PR #138 and navigation shell PR #139 are merged to `staging-next`.
+- Latest navigation merge: PR #139, merge commit `5fcf12800c425e70ef0501ec34836738f202de33`. User confirmed its staging preview worked on iPhone before approving merge.
+- Design-system iPhone input-focus zoom and dialog/popup checks passed. Desktop/320px and separate Home Screen shortcut acceptance remain unconfirmed.
+- Navigation shell preserves Home / Activity / Accounts / More, More last, a contextual fifth tab while a More module is open, and ten legacy More destinations. This is cross-cutting foundation work; its original PR/file label FM-01F does not alter the canonical module sequence.
+- Canonical next module: **FM-01E Transactions & Accounts**. See `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md` for the legacy code map, scope, invariants, non-goals and acceptance criteria.
+- **FM-01F remains Budgets, Goals & Recurring**, as defined in the approved module sequence below.
 - New Pages project: `mymoney-next-staging`; Git repository `Ajay78/mymoney-app`; root `frontend-next`; build `npm run build`; output `dist`; Preview branches `all`; build-watch include `*`; production deployments disabled. See `docs/CURRENT_STAGING_OPERATIONS.md`.
-- New staging Worker remains a fail-closed placeholder; Worker Preview is unresolved. Dedicated staging D1 exists, but end-to-end isolation/Access acceptance is not complete. The production Worker's Preview `DB` binding was found to point at production D1. Do not connect frontend to any API/backend or production data.
-- Current open PRs include #138 (FM-01C), #134 (Worker Preview D1 isolation) and #131 (FM-02 documentation/preflight); verify live state before acting.
+- Staging backend isolation/Access acceptance is incomplete. The production Worker's Preview `DB` binding was previously found to point at production D1. Do not connect the frontend to any API/backend or production data.
+- Latest live query after PR #139 merge returned no open PRs; recheck before acting.
 - Branch protection is not confirmed/configured; do not describe `main` or the preservation branch as technically protected.
 
 Always refresh this state from GitHub before acting; the list is a handoff baseline, not a substitute for live verification.
 
 ### 0.4 What a contributor may do now
 
-- Finish the FM-01C PR #138 review on its existing feature branch: verify current-head CI and matching Pages Preview, complete desktop/320px review if possible, and inspect all changed files/docs. User-confirmed iPhone Safari input-zoom and dialog/popup checks are passed.
+- Start FM-01E scope implementation planning only after reading `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, inspecting the current `main` implementation and reviewing the latest `staging-next` source.
 - Keep all app content synthetic/mock-only. Do not add API, persistence, Worker, D1, OAuth or Google Drive integration.
-- After FM-01C is accepted and merged to `staging-next` with separate explicit approval, proceed to FM-01E Transactions & Accounts as the next module in the approved sequence.
-- Keep the existing Dashboard as the default route; the design-system catalogue is opt-in via `?showcase=design-system`.
+- Preserve the existing Dashboard as the default route and the design-system showcase as opt-in.
+- Keep FM-01F assigned to Budgets, Goals & Recurring. Treat the navigation shell as cross-cutting prerequisite work, not a replacement for a numbered module.
 - Do not merge to `main`, enable production Pages deployments, change production resources, migrate data or cut over the production app without separate explicit approval.
 - The staging-only Pages build-watch include path `*` supports the user's earlier request for automatic previews on every repository commit. Do not broaden this to other Cloudflare settings.
 

@@ -1,9 +1,11 @@
-# FM-01F — Main-aligned navigation shell
+# Cross-cutting navigation shell — My Money Next
 
-**Status:** In progress · mock-only implementation on a feature branch  
+**Status:** Merged to `staging-next`; user-tested on iPhone  
 **Date opened:** 23 December 2026  
-**Branch:** `fm01f-main-navigation-shell-2026-12-23`  
-**Base / target:** `staging-next`
+**Implementation PR:** [#139](https://github.com/Ajay78/mymoney-app/pull/139)  
+**Merge commit:** `5fcf12800c425e70ef0501ec34836738f202de33`
+
+> **Tracking clarification:** This document retains the original FM-01F filename for historical traceability. The navigation shell is cross-cutting foundation work, not canonical module FM-01F. The approved sequence remains FM-01E Transactions & Accounts followed by FM-01F Budgets, Goals & Recurring. See DEC-034.
 
 ## Purpose
 
@@ -62,9 +64,11 @@ The legacy implementation uses `showPage()` and `openMorePage()` to keep the sel
 
 ## Validation status
 
-- Automated navigation tests added for primary destinations, More hub, contextual module tab and return path.
-- Typecheck, lint, full tests, build and matching Pages Preview: pending.
-- Manual iPhone Safari, Home Screen shortcut, desktop and 320px checks: pending.
+- Automated navigation tests cover primary destinations, More hub, contextual module tab and return path.
+- TypeScript, ESLint, unit tests and production build passed for the exact PR head.
+- Matching Cloudflare Pages Preview deployed successfully for the exact PR head.
+- User tested the preview on iPhone and confirmed it was working.
+- Desktop/320px and separate Home Screen shortcut checks remain unconfirmed.
 
 ## Implementation files
 
