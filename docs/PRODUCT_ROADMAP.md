@@ -7,6 +7,19 @@
 
 This document is the durable source of truth for the product direction discussed and agreed for My Money. It exists to preserve continuity across development sessions and prevent feature drift. Before proposing or implementing a new feature, read this document and check the current application and open pull requests.
 
+## Read this first — current operating direction
+
+The highest active priority is FM-01, documented in [the My Money Next modernisation plan](FRONTEND_MODERNIZATION_PLAN.md). The legacy roadmap phases below remain preserved but paused; do not resume them without a new explicit user instruction.
+
+At the time of this documentation proposal:
+- FM-01 is planning-only and Feature Register status is **Not started**.
+- PR #126 is the documentation proposal and is not merged.
+- PRs #117 and #124 are closed unmerged; do not treat their branch code as part of `main`.
+- No frontend implementation branch, `frontend-next/` scaffold or isolated staging project has been authorised or created.
+- The next permitted action after PR #126 merges is FM-01A read-only discovery, followed by a report and a separate approval request before scaffolding.
+
+Verify these facts against live GitHub state before acting.
+
 ## 1. Product vision
 
 My Money should become a dependable personal financial management system, not merely an expense tracker.
@@ -54,6 +67,8 @@ Verify current `main` before changing any feature; this list is a product map, n
 10. **Protect existing data and infrastructure.** Do not reset localStorage, clear Safari website data, alter backups, restore cloud data, or change Worker/D1/OAuth/Drive/service-worker behaviour as part of unrelated feature work.
 
 ## 4. Prioritised roadmap
+
+> **Priority override (23 December 2026):** The existing product roadmap sequence is paused by user decision while the premium frontend modernisation programme FM-01 is planned and delivered. Existing phase statuses, scope, acceptance criteria, evidence and deferred items are preserved below; they are not cancelled or silently marked complete. FM-01 is the highest active priority. See [My Money Next — Frontend Modernisation Programme](FRONTEND_MODERNIZATION_PLAN.md) and DEC-023. Do not resume the paused sequence without explicit user reprioritisation.
 
 The sequence below is intentional. Complete and validate each phase before moving to the next. A later phase may be refined after learning from real use, but work should not drift into unrelated features.
 
@@ -163,7 +178,7 @@ Rules:
 - Historical loans/repayments must not affect current balances unless the user explicitly records a balance-affecting event.
 - Editing/deleting a linked repayment must update all linked records consistently, without duplicate interest transactions.
 
-### Phase 5 — Recurring payment lifecycle (In progress)
+### Phase 5 — Recurring payment lifecycle (In progress; programme work paused by DEC-023)
 
 **Goal:** Build on the recurring occurrence and Calendar foundation (PR #80) to handle real-world exceptions without creating duplicate financial effects or losing the distinction between scheduled and actual payments.
 
@@ -177,7 +192,8 @@ Rules:
 - Keep the existing Investment SIP recording flow unchanged.
 - No automatic deductions and no automatic carry-forward of unpaid remainder to the next occurrence.
 
-**Remaining Phase 5 candidates (not yet committed):**
+**Remaining Phase 5 candidates (not currently active; FM-01 takes priority):**
+- PR #124's Skip/Cancel/Defer occurrence-management implementation was closed unmerged on 23 December 2026 at the user's request to avoid unnecessary scope/confusion. It is deferred for possible future reconsideration, not merged and not part of `main`. See DEC-024.
 - Skip, cancel or defer an occurrence without rewriting history.
 - Separate overdue occurrences from the next upcoming occurrence where the current presentation needs it.
 - Annual and financial-year reports for paid, paid late, partially paid, missed, skipped and overdue occurrences.
@@ -280,6 +296,9 @@ High-risk scenarios to include in tests:
 
 ## 8. Immediate next steps
 
+**Current direction:** The former product-roadmap sequence is paused by DEC-023. Do not start the next unfinished Phase 5 candidate or Phase 6 work while FM-01 is active. The P3 loan-management hold remains in effect independently; P5A remains Completed, and remaining Phase 5 candidates remain unstarted/paused. The modernisation programme's first step is FM-01A read-only discovery after this documentation plan is accepted.
+
+
 1. **Phase 1 (P1A–P1D): Completed 17 December 2026.** P1A account reconciliation, P1B duplicate detection, P1C audit trail/safe corrections and P1D combined exit review have passed their documented gates. See `FEATURE_REGISTER.md` and DEC-008. Optional backlog items remain separate and do not block the phase.
 2. **Phase 2 — Proper Cash Wallet: Completed 17 December 2026.** Core scope, historical-link balance treatment, staging/iPhone regression and post-merge production verification passed. See `FEATURE_REGISTER.md` (P2) and DEC-017.
 3. **Phase 3 — Complete loan management: On hold.** Resume only when sufficient reliable lender information is available to validate the full agreed scope. Do not narrow the scope merely to keep the phase moving.
@@ -288,6 +307,9 @@ High-risk scenarios to include in tests:
 Do not jump to later phases or unrelated feature work before the Phase 1 foundation is complete, unless the user explicitly changes priorities. Review existing open PRs before adopting any older work; an open PR is not automatically part of the active roadmap.
 
 ## 9. Current project continuity notes
+
+- **23 December 2026 priority change:** FM-01 Premium Frontend Modernisation is now the highest active priority. The pre-existing roadmap sequence is paused, not cancelled. Preserve all previous phase definitions, feature statuses, backlog items and decision history. See DEC-023 and `FRONTEND_MODERNIZATION_PLAN.md`. PR #117 and PR #124 are closed unmerged; their code is not part of the production baseline. PR #124's scope is deferred under DEC-024.
+- P5A (partial recurring payments) is Completed; remaining Phase 5 candidates are not approved to start while FM-01 is active.
 
 - PR #80 (recurring duration, Calendar schedule visibility and occurrence paid/missed tracking) was merged on 17 December 2026. Treat it as part of the current baseline, but verify the live code before building on it.
 - The existing app has a separate Personal Lending Pool. Do not conflate it with general household cash.

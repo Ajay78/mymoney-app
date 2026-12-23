@@ -1,8 +1,30 @@
 # Development instructions for My Money
 
+## Repository entry point
+
+For a new AI agent or human contributor with no chat history, start here. Read this file, then follow the mandatory read order in `docs/FRONTEND_MODERNIZATION_PLAN.md` Section 0 before acting. The current active programme, live PR/branch state and next permitted step must be verified from GitHub; never infer them from a previous conversation.
+
 Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md)**, **[docs/FEATURE_REGISTER.md](docs/FEATURE_REGISTER.md)** and **[docs/ENHANCEMENT_BACKLOG.md](docs/ENHANCEMENT_BACKLOG.md)**. Also read this file and the Decision Log when making or evaluating material product decisions. Together they are the durable source of truth for direction, status, agreed scope and future improvements.
 
 ## Mandatory rules
+
+### My Money Next modernisation safety rules (DEC-023)
+
+- Read `docs/FRONTEND_MODERNIZATION_PLAN.md` before any work on the new frontend. Its Section 0 is the mandatory start-here and current-state protocol.
+- Until PR #126 is explicitly merged, limit work to reviewing/correcting its documentation. After merge, the next permitted work is FM-01A read-only discovery; scaffold work requires a separate explicit approval.
+- PR #117 and PR #124 were closed unmerged on 23 December 2026. Their changes are not in `main`; PR #124's occurrence-management scope is deferred under DEC-024. Verify live PR state before relying on this note.
+- The current `main` branch is the existing production line. Do not put modern frontend development on `main` or merge the new frontend into it during module development.
+- `legacy-preserved-2026-12-23` is an immutable source snapshot of main at `ea9620092badf283cd3a29e5adaa54ef827ba202`. Never commit, merge, rebase or develop on it. It is not a backup of user data.
+- The existing product roadmap sequence is paused while FM-01 is active. Preserve existing phase statuses, acceptance criteria, history and backlog. Do not resume or cancel legacy work without explicit user reprioritisation.
+- New frontend work must live under `frontend-next/` and use a separate branch/build/deployment path. Do not write its build output into the current production root.
+- Do not modify current production Cloudflare Pages/GitHub Pages settings, domains, build commands, environment variables, deployment triggers, Worker, D1, OAuth, Google Drive backup or production service-worker behaviour as part of frontend work.
+- Use synthetic data and mock repositories by default. Never connect staging to production financial records, production write APIs or production backup credentials. If safe isolation cannot be proven, remain on mock data and report the blocker.
+- New staging must use a separately verified Cloudflare Pages project/configuration. Do not assume a branch preview is isolated merely because its URL differs. Verify build root, output directory, branch triggers, bindings and secrets before deploying.
+- The new PWA must own its staging-origin manifest/service worker. Do not register a production-scope service worker or share production cache/storage during staging. Same-origin cutover requires a separate service-worker/cache/storage migration and explicit approval.
+- Module acceptance in staging is not production release approval. Never cut over, change the production URL, or merge the complete modern frontend into `main` without explicit approval for that specific action.
+- Keep financial domain logic independent of React and browser/network code. Preserve existing financial semantics, IDs, rounding, history and linked-record effects.
+- Do not claim branch protection, deployment isolation, test success, backup compatibility or cutover readiness unless verified from the relevant system.
+
 
 - Follow the roadmap's current phase order and immediate next step. Do not jump to unrelated features or add scope without the user's explicit reprioritisation.
 - Inspect current `main`, relevant code and open PRs before changing anything. Never assume an earlier chat summary describes current code exactly.
@@ -82,3 +104,17 @@ Follow these checkpoints in order. Do not force documentation updates during eve
 ## Continuity
 
 At the start of each development session, read the product roadmap, Feature Register, Enhancement Backlog, this file and current open PRs. After implementation, report Feature ID, delivered scope, PR, validation, limitations and next task. After merge, complete the post-merge verification checkpoint before changing status to Completed. Keep the reusable development prompt aligned with these documents.
+
+
+## New-agent stop conditions
+
+Stop and ask the user rather than guessing if:
+- the latest user instruction conflicts with a recorded decision or acceptance criterion;
+- a required document, branch, PR, commit, deployment, API contract or hosting setting cannot be verified;
+- a proposed action could touch production data, credentials, Cloudflare configuration, Worker/D1, OAuth, Google Drive backup, production service-worker scope or production URL;
+- staging isolation or test-data separation cannot be demonstrated;
+- a closed PR is being considered for cherry-pick/reopen/reuse;
+- a financial calculation, historical-data mapping, rounding rule or linked-record side effect is ambiguous;
+- a release, merge, deployment, migration or cutover lacks explicit approval for that exact action.
+
+When stopping, report the known facts, the unknowns, why they matter, and the single decision or evidence needed to proceed. Do not perform a "helpful" workaround that crosses the same boundary.
