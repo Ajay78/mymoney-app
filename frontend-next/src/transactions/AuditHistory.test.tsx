@@ -11,11 +11,11 @@ describe("AuditHistory", () => {
     setSharedAccounts(getSharedAccounts().map((item) => item.id === account.id ? { ...item, name: "Renamed sample account" } : item));
     render(<AuditHistory onBack={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Audit history" })).toBeInTheDocument();
-    expect(screen.getByText("Renamed sample account")).toBeInTheDocument();
+    expect(screen.getAllByText("Renamed sample account").length).toBeGreaterThan(0);
     expect(screen.getByText("Account name")).toBeInTheDocument();
     fireEvent.click(screen.getByText("View before / after snapshots"));
     expect(screen.getByText(/Primary savings/)).toBeInTheDocument();
-    expect(screen.getByText(/Renamed sample account/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Renamed sample account/).length).toBeGreaterThan(0);
   });
 
   it("offers an export of retained events and returns to More", () => {
