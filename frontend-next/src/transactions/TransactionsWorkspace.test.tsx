@@ -16,14 +16,19 @@ describe("FM-01E accounts and activity workspace", () => {
   it("adds a bank account with an opening balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
+    expect(screen.getByLabelText("Purpose")).toHaveAttribute("list", "new-account-purpose-suggestions");
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Travel account" } });
     fireEvent.change(screen.getByLabelText("Bank"), { target: { value: "Other" } });
     fireEvent.change(screen.getByLabelText("Custom bank name"), { target: { value: "Sample Credit Union" } });
+    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Annual insurance premiums and medical buffer" } });
     fireEvent.change(screen.getByLabelText("Opening balance (₹)"), { target: { value: "12000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
     expect(screen.getByText("Travel account")).toBeInTheDocument();
     expect(screen.getByText("₹12,000")).toBeInTheDocument();
     expect(screen.getByText(/Sample Credit Union/)).toBeInTheDocument();
+    const createdCard = screen.getByText("Travel account").closest("article") as HTMLElement;
+    fireEvent.click(within(createdCard).getByRole("button", { name: "Details" }));
+    expect(within(createdCard).getByText("Purpose: Annual insurance premiums and medical buffer")).toBeInTheDocument();
   });
 
 
@@ -48,6 +53,67 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
     const accountPicker = screen.getByLabelText("Account");
     expect(within(accountPicker).getByRole("option", { name: /New HDFC account/ })).toBeInTheDocument();
+  });
+
+  it("edits account name, purpose and notes without changing its financial identity", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const card = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Salary and bills" } });
+    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Salary account plus emergency buffer" } });
+    fireEvent.change(screen.getByLabelText("Notes (optional)"), { target: { value: "Main salary account" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+    expect(screen.getByText("Salary and bills")).toBeInTheDocument();
+    const updatedCard = screen.getByText("Salary and bills").closest("article") as HTMLElement;
+    expect(within(updatedCard).getByText("₹2,34,500")).toBeInTheDocument();
+    expect(within(updatedCard).getByText("Notes: Main salary account")).toBeInTheDocument();
+    expect(within(updatedCard).getByText("Purpose: Salary account plus emergency buffer")).toBeInTheDocument();
+    expect(screen.queryByText("Primary savings")).not.toBeInTheDocument();
+  });
+
+  it("preserves an existing purpose when editing only other account details", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const card = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Primary salary account" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+    const updatedCard = screen.getByText("Primary salary account").closest("article") as HTMLElement;
+    expect(within(updatedCard).getByText("Purpose: Salary and household")).toBeInTheDocument();
+  });
+
+  it("prevents deleting an account referenced by transaction history", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<TransactionsWorkspace mode="accounts" />);
+    const card = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.getByText("Primary savings")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("transaction history");
+    confirm.mockRestore();
+  });
+
+  it("deletes an account only when it has no linked transactions", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<TransactionsWorkspace mode="accounts" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
+    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Unused account" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save account" }));
+    const card = screen.getByText("Unused account").closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(screen.queryByText("Unused account")).not.toBeInTheDocument();
+    confirm.mockRestore();
+  });
+
+  it("keeps the legacy Physical cash purpose default for newly created Cash accounts", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
+    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Cash drawer" } });
+    fireEvent.change(screen.getByLabelText("Account type"), { target: { value: "Cash" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save account" }));
+    const card = screen.getByText("Cash drawer").closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: "Details" }));
+    expect(within(card).getByText("Purpose: Physical cash")).toBeInTheDocument();
   });
 
   it("uses a non-bank cash mark for Cash Wallet", () => {

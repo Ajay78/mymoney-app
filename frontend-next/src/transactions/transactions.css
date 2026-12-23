@@ -27,6 +27,9 @@
 .tw-account-value { display: grid; justify-items: end; gap: 5px; }
 .tw-account-value strong { font: 750 14px var(--font-display); white-space: nowrap; }
 .tw-account-value button { padding: 2px 0; border: 0; color: var(--color-primary); background: transparent; font-size: 10px; font-weight: 700; }
+.tw-account-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.tw-account-actions button { padding: 2px 0; border: 0; color: var(--color-primary); background: transparent; font-size: 10px; font-weight: 700; }
+.tw-account-actions button:last-child { color: var(--color-danger, #b45353); }
 .tw-account-detail { grid-column: 1/-1; display: flex; flex-wrap: wrap; gap: 8px 16px; padding-top: 11px; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 10px; }
 .tw-filters { display: grid; grid-template-columns: minmax(0,1fr) 160px; gap: 10px; }
 .tw-transaction-row { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 12px 2px; border-bottom: 1px solid var(--color-border); }

@@ -393,3 +393,26 @@ Each entry should include:
 - **Approval reference:** User reported the category dropdown gap after confirming the transaction edit/delete preview was working and asked that it match `main`.
 - **Consequences / follow-up:** The exact legacy category arrays and type-switch behaviour, hidden Transfer category, and preservation of historical custom category values were implemented and merged through PR #143 as `910305f1aa994b9b9323f515a789b15b423865b8`. Automated workspace coverage, exact-head typecheck, ESLint, unit tests and production build passed. The user confirmed the category scenarios on the PR preview, and both the exact PR-head and merged staging Pages deployments succeeded. This remains mock-only; it is not a production release. Account edit/delete, actual linked-record integration, advanced filters, reconciliation, cash adjustments and lending-linked Activity remain open.
 
+
+
+### DEC-039 — Restore legacy account edit and safe deletion workflows in FM-01E
+
+- **Date:** 23 December 2026
+- **Status:** Mock-only implementation in progress; exact-head validation, user preview review and merge pending
+- **Decision:** Continue FM-01E on a focused feature branch targeting `staging-next`. Restore account creation purpose/notes and account editing for name/nickname, purpose and notes. Keep institution/bank, account type, opening balance and opening date immutable through the ordinary edit form. Allow account deletion only when no transaction uses the account as source or transfer destination, and require explicit confirmation.
+- **Context and rationale:** The legacy `main` workflow at `index.html` commit `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f` exposes name/nickname, purpose and notes editing, while preserving bank, type and opening balance. Its deletion guard prevents removal when transaction or lending-loan/repayment history references the account. These behaviours are part of FM-01E parity and must not be replaced by destructive shortcuts.
+- **Safety and known limits:** Synthetic in-memory fixtures only. The current Next mock model has no Personal Lending record collection and no audit-event model. Therefore lending-reference deletion protection and account edit/delete audit history remain explicitly unimplemented; this slice must not claim full account CRUD parity. No persistence, backend/API, Worker, D1, OAuth, backups, real financial data, Cloudflare settings, production branch or production deployment changes.
+- **Affected files:** `frontend-next/src/transactions/ledger.ts`, `TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, and this decision log.
+- **Approval reference:** User instruction “Merge and proceed next step” on 23 December 2026 after PR #145 was merged; this authorises continuing the approved FM-01E mock-only implementation sequence, not merging this new PR.
+- **Consequences / follow-up:** Validate account-name uniqueness, optional notes, purpose preservation, immutable financial identity, referenced-account deletion rejection, unused-account confirmation, selector continuity and mobile layout. Run exact-head typecheck, ESLint, unit tests and production build; verify the matching Pages Preview and request user testing. Complete lending-reference and audit-history parity before marking account CRUD complete. Request separate approval before merging the implementation PR.
+
+
+### DEC-040 — Allow free-text account purposes
+
+- **Date:** 23 December 2026
+- **Status:** Approved improvement; implementation in PR #146, staging validation pending
+- **Decision:** Account purpose on both account creation and editing is a free-text field. Common purposes may be offered as optional suggestions, but the user is not restricted to a predefined catalogue. Preserve existing and historical purpose strings unless the user explicitly changes them. Keep the existing Cash account creation default of “Physical cash”.
+- **Context and rationale:** The user reported that the limited account-purpose choices were too restrictive. Inspection of `main/index.html` at `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f` confirmed a fixed legacy purpose list. The requested change is an intentional usability improvement over that baseline, not a claim of exact dropdown parity.
+- **Affected files:** `frontend-next/src/transactions/TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, and `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`.
+- **Approval reference:** User feedback “Limited purpose in Account” on 23 December 2026, followed by acceptance of the proposed free-text field with optional suggestions.
+- **Consequences / follow-up:** Test arbitrary purpose entry on account creation and editing, verify Cash still defaults to “Physical cash”, and confirm editing unrelated account fields does not alter existing purpose text. No data migration is required because purpose remains a string field. PR #146 remains open for staging review; no merge or production change is authorised by this decision.
