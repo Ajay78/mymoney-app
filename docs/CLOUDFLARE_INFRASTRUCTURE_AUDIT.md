@@ -475,3 +475,48 @@ No staging encryption secret or application credentials were created because the
 **Result:** The three core resource identities now exist and the staging Worker's D1 binding is verified. This is partial FM-02B provisioning, not completed staging isolation. No application backend, frontend, test data, Access policy, Git deployment connection, or production change was created.
 
 *Evidence boundary: direct Cloudflare API create responses and subsequent read-only GET verification on 23 December 2026. No production D1 rows or secrets were read. No production resource was modified.*
+
+
+## 14. FM-02C deployment/access preflight — 23 December 2026
+
+This is a read-only readiness check plus creation of the dedicated Git integration branch. No Cloudflare Pages source connection, deployment setting, Access policy, Worker exposure, or account security setting was changed.
+
+### 14.1 Git branch status
+
+- Created repository branch `staging-next` from `main` commit `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`.
+- A follow-up GitHub branch read confirmed `staging-next` points to that commit.
+- The GitHub branch response reports `protected=false` for both `main` and `staging-next`. The main branch is therefore confirmed unprotected at this observation.
+- The connected GitHub integration returned HTTP 403 when asked for the branch-protection detail endpoint. Do not infer that protection can be enabled by this integration; owner/admin permission or a repository ruleset route may be required.
+
+**Risk:** Do not rely on the branch name alone as a deployment or review security boundary. Before enabling automated staging deployments, establish and verify branch/ruleset controls using a GitHub account with the required repository administration permissions.
+
+### 14.2 Pages source connection — intentionally deferred
+
+The new Pages project `mymoney-next-staging` remains disconnected from Git and has no deployment. Its project-level `production_branch` value is `staging-next`, but this is not proof of a connected repository or working branch filter.
+
+The repository currently does not have an approved `frontend-next/` application root. Connecting the new Pages project to the repository before that isolated root exists risks building or publishing the existing repository-root application instead of My Money Next. Therefore, do not connect the source or enable automatic deployments yet. First establish the isolated frontend directory in the separately approved FM-03 scaffold step, then configure the Pages root/output path and narrow path/branch filters against real project files.
+
+### 14.3 Worker source/deployment — intentionally deferred
+
+The new Worker remains the fail-closed HTTP 503 placeholder. Its only binding remains `DB → mymoney-staging-db`; `workers.dev` and preview subdomains remain disabled. No Worker source directory/configuration or application API exists yet. Do not connect a Git deployment or expose the Worker until a dedicated Worker source root and tested build/deploy configuration are available.
+
+### 14.4 Cloudflare Access — not enabled
+
+A fresh read-only request to list account Access applications again returned HTTP 403, `access.api.error.not_enabled`. Access onboarding has not been started. No Pages hostname or preview URL is to be treated as private. Enabling Access and creating/testing an authentication policy remain a separate explicit owner approval, followed by unauthenticated-denial and authenticated-owner acceptance tests.
+
+### 14.5 FM-02C readiness outcome
+
+- [x] Create the dedicated Git integration branch `staging-next` from the current reviewed `main` baseline.
+- [x] Verify the new Pages project remains disconnected and has no deployments.
+- [x] Verify the staging Worker remains unexposed and bound only to staging D1.
+- [x] Reconfirm Access is not enabled.
+- [x] Identify main/staging branch protection as absent at the observed branch metadata level.
+- [ ] Establish branch/ruleset protection with repository administration access.
+- [ ] Create the isolated `frontend-next/` and `worker-next/` source roots under the separately approved scaffold phase.
+- [ ] Connect Pages/Worker Git deployments only after isolated roots and exact path filters exist.
+- [ ] Obtain separate explicit approval to enable Cloudflare Access and configure its authentication policy.
+- [ ] Verify Access coverage for the Pages hostname, branch previews, and Worker/API hostname before any sensitive staging use.
+
+**Result:** FM-02C preflight is complete, but deployment/access configuration is deliberately not complete. The safe order is branch/ruleset protection → isolated source roots → Git connection and narrow deployment filters → separately approved Access onboarding and verification. No production resource was modified and no staging deployment was triggered.
+
+*Evidence boundary: GitHub branch API/search and Cloudflare Pages/Worker/Access API read-back on 23 December 2026. Branch-protection detail endpoint was denied to the connected integration; branch metadata reports protection disabled. No secret values, application data, or production D1 rows were accessed.*
