@@ -99,14 +99,14 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(category).getByRole("option", { name: "Home & Rent" })).toBeInTheDocument();
     expect(within(category).getByRole("option", { name: "Groceries" })).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Income" } });
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Income" } });
     expect(within(screen.getByLabelText("Category")).getByRole("option", { name: "Salary" })).toBeInTheDocument();
     expect(within(screen.getByLabelText("Category")).queryByRole("option", { name: "Groceries" })).not.toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Investment" } });
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Investment" } });
     expect(within(screen.getByLabelText("Category")).getByRole("option", { name: "Mutual Funds / SIP" })).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Transfer" } });
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Transfer" } });
     expect(screen.queryByLabelText("Category")).not.toBeInTheDocument();
   });
 
