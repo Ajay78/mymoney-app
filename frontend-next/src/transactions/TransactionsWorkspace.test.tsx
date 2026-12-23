@@ -235,6 +235,7 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("filters Activity by account and category", () => {
     render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
     fireEvent.change(screen.getByLabelText("Account filter"), { target: { value: "acc-bank-1" } });
     fireEvent.change(screen.getByLabelText("Category filter"), { target: { value: "Household" } });
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
@@ -244,6 +245,7 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("filters Activity by inclusive minimum and maximum amounts", () => {
     render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
     fireEvent.change(screen.getByLabelText("Minimum amount"), { target: { value: "15500" } });
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
     expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
@@ -257,6 +259,7 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("filters Activity by month and validated custom date range", () => {
     render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
     fireEvent.change(screen.getByLabelText("Activity period"), { target: { value: "2026-12" } });
     expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Activity period"), { target: { value: "Custom" } });
@@ -269,6 +272,7 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("rejects an invalid custom Activity date range", () => {
     render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
     fireEvent.change(screen.getByLabelText("Activity period"), { target: { value: "Custom" } });
     fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-12-10" } });
     fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-12-01" } });
@@ -278,6 +282,7 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("searches Activity by transaction kind and clears all filter dimensions", () => {
     render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
     fireEvent.change(screen.getByLabelText("Search"), { target: { value: "income" } });
     expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
@@ -296,6 +301,7 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("filters transfers by either source or destination account", () => {
     render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
     fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
     fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Transfer" } });
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "1000" } });
