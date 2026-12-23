@@ -11,7 +11,7 @@ Use the Cloudflare Pages project **`mymoney-next-staging`**:
 - Project dashboard: https://dash.cloudflare.com/99a5015199b9e6194a79f1e160d4017f/pages/view/mymoney-next-staging
 - Previously verified FM-01C Preview: `https://30a17cd2.mymoney-next-staging.pages.dev` (deployment `30a17cd2-3b17-488c-8465-86ab910481fa`, commit `c9a0468d65a00b38bc151401907e159ca380d60e`). This is historical evidence, not proof of the current PR head's deployment.
 - User-tested FM-01C showcase URL: `https://fm01c-design-system-foundati.mymoney-next-staging.pages.dev/?showcase=design-system`.
-- The exact deployment ID and commit for the user-tested URL have not been independently re-verified in this documentation pass. Verify the newest successful deployment and its source commit before merge.
+- The stable user-tested URL was confirmed as an alias of Preview deployment `87a94108-d654-4ab6-a970-e3acebf6bc32`, sourced from commit `1cdc7c98bd28de2d297c02dce49d17e1f5c3fe5f`; its `deploy` stage succeeded. This deployment contains the same application code as the already user-tested showcase; the intervening change was documentation-only.
 - Branch: `fm01c/design-system-foundation-2026-12-23`.
 - Design-system catalogue: append `?showcase=design-system` to the newest successful Preview URL.
 
@@ -108,7 +108,7 @@ Do not merge any of these PRs without the user's explicit approval for that PR.
 
 The user has clarified that the Cloudflare Pages preview is the only URL needed for current frontend change testing. Therefore:
 
-- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview. The build-watch include filter is `*`. Historical automatic Preview success for head `c9a0468d65a00b38bc151401907e0` does not prove the current PR head is deployed; check the current deployment's source commit before acceptance or merge.
+- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview. The build-watch include filter is `*`. Historical automatic Preview success for head `c9a0468d65a00b38bc151401907e159ca380d60e` does not prove the current PR head is deployed; check the current deployment's source commit before acceptance or merge.
 - Do not spend more time troubleshooting Worker Preview unless backend/API testing becomes necessary.
 - Keep the UI mock-only; no backend/API connection or real data.
 - Do not change Cloudflare Access, production triggers, production Pages, production Worker, production D1, OAuth, Google Drive backup, DNS, or production deployment settings. The only recent Pages setting change was the staging-only `mymoney-next-staging` build-watch include filter `*` to fulfil the requested all-commit Preview workflow; do not broaden this exception.
@@ -137,4 +137,4 @@ Still unconfirmed:
 - 320px narrow viewport review.
 - Separate Home Screen shortcut acceptance for the current showcase build.
 
-The latest reviewed PR head before the documentation refresh passed the `Frontend Next verification` GitHub Actions check. The current Pages deployment-to-commit mapping must be checked live before merge. PR #138 remains open and unmerged.
+The latest reviewed application-code head `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e` passed the `Frontend Next verification` GitHub Actions check. The current PR head is documentation-only commit `8e4c268ff860f603711fd78b06b73383bcfe48a3`; its Preview deployment was queued at the time of this update. PR #138 remains open and unmerged.
