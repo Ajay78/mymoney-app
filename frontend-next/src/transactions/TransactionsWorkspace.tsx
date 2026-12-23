@@ -13,7 +13,7 @@ const bankLogos: Record<string, string> = {
   SBI: "sbi.svg", "Bank of Maharashtra": "bank-of-maharashtra.svg", Kotak: "kotak.svg", ICICI: "icici.svg",
 };
 function BankMark({ institution, cash = false }: { institution: string; cash?: boolean }) {
-  if (cash) return <span className="tw-bank-fallback tw-cash-mark" aria-label="Cash wallet">₹</span>;
+  if (cash) return <span className="tw-bank-fallback tw-cash-mark" role="img" aria-label="Cash wallet">₹</span>;
   const file = bankLogos[institution];
   return file
     ? <img className="tw-bank-logo" src={`/bank-logos/${file}`} alt={`${institution} logo`} onError={(event) => { event.currentTarget.style.display = "none"; }} />
@@ -139,8 +139,8 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
         <label>Description<input className="ds-input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What was this for?" required /></label>
         <label>Date<input className="ds-input" type="date" max={today} value={date} onChange={(event) => setDate(event.target.value)} required /></label>
         <label>Category<input className="ds-input" value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Household" /></label>
-        <label><span className="tw-picker-label">Account <BankMark institution={sourceAccount?.institution ?? ""} cash={sourceAccount?.type === "Cash"} /></span><select className="ds-input" value={sourceId} onChange={(event) => setSourceId(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select></label>
-        {transactionKind === "Transfer" && <label><span className="tw-picker-label">To account <BankMark institution={destinationAccount?.institution ?? ""} cash={destinationAccount?.type === "Cash"} /></span><select className="ds-input" value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select></label>}
+        <label><span className="tw-picker-label">Account <BankMark institution={sourceAccount?.institution ?? ""} cash={sourceAccount?.type === "Cash"} /></span><select aria-label="Account" className="ds-input" value={sourceId} onChange={(event) => setSourceId(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select></label>
+        {transactionKind === "Transfer" && <label><span className="tw-picker-label">To account <BankMark institution={destinationAccount?.institution ?? ""} cash={destinationAccount?.type === "Cash"} /></span><select aria-label="To account" className="ds-input" value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select></label>}
       </div>
       <p className="tw-form-hint">Transfers move money between accounts. They do not count as income or expense.</p>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setShowTransactionForm(false)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save transaction</button></div>
