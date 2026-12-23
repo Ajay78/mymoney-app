@@ -45,4 +45,23 @@ describe("FM-01E ledger invariants", () => {
     expect(() => createTransaction({ kind: "Expense", amount: 0, date: "2026-12-10", title: "Invalid", category: "", accountId: "acc-bank-1" }, sampleAccounts)).toThrow(/greater than zero/);
     expect(() => createTransaction({ kind: "Transfer", amount: 100, date: "2026-12-10", title: "Invalid", category: "", accountId: "acc-bank-1", toAccountId: "acc-bank-1" }, sampleAccounts)).toThrow(/different destination/);
   });
+  it("rejects a Cash expense that exceeds the available Cash Wallet balance", () => {
+    expect(() => createTransaction({ kind: "Expense", amount: 9000, date: "2026-12-10", title: "Too much cash", category: "Groceries", accountId: "acc-cash-1", paymentMode: "Cash" }, sampleAccounts, sampleTransactions))
+      .toThrow(/Insufficient balance in Cash Wallet.*Available: ₹8,650.*required: ₹9,000/);
+  });
+  it("rejects a transfer that would make the source Cash Wallet negative", () => {
+    expect(() => createTransaction({ kind: "Transfer", amount: 9000, date: "2026-12-10", title: "Overdraw wallet", category: "", accountId: "acc-cash-1", toAccountId: "acc-bank-1" }, sampleAccounts, sampleTransactions))
+      .toThrow(/Insufficient balance in Cash Wallet/);
+  });
+  it("rejects an expense or investment that exceeds a bank account balance", () => {
+    expect(() => createTransaction({ kind: "Expense", amount: 300000, date: "2026-12-10", title: "Overdraw bank", category: "Other Expenses", accountId: "acc-bank-1" }, sampleAccounts, sampleTransactions))
+      .toThrow(/Insufficient balance in Primary savings/);
+    expect(() => createTransaction({ kind: "Investment", amount: 300000, date: "2026-12-10", title: "Overdraw investment", category: "Gold", accountId: "acc-bank-1" }, sampleAccounts, sampleTransactions))
+      .toThrow(/Insufficient balance in Primary savings/);
+  });
+  it("validates an edited outgoing transaction against the balance excluding its old value", () => {
+    expect(() => updateTransaction("tx-2", { kind: "Expense", amount: 260000, date: "2026-12-03", title: "Too large after edit", category: "Home", accountId: "acc-bank-1" }, sampleAccounts, sampleTransactions))
+      .toThrow(/Insufficient balance in Primary savings/);
+  });
+
 });
