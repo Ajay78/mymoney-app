@@ -59,6 +59,6 @@ The committed `frontend-next/package-lock.json` uses lockfile version 3 and reco
 - [x] TypeScript check, lint, Vitest and production build passed in GitHub Actions run 51281615044.
 - [x] Cloudflare Pages build root/output configured as `frontend-next/` → `dist`; preview deployment succeeded.
 - [x] Initial iPhone Safari preview rendering confirmed by user screenshot; full interaction/accessibility smoke testing remains pending.
-- [ ] User reviews the PR and separately approves any future merge.
+- [x] PR #132 was reviewed and merged to `staging-next` as `99d9ff025e23cd5ed75516328fe2f2b68c4220fe`. This historical merge does not authorise backend integration, production access or cutover.
 
 The mock-only foundation was merged into `staging-next` via PR #132. This does not authorise backend integration, production access or cutover. See `docs/FM-03_STAGING_ISOLATION_AUDIT.md` for the live infrastructure audit and remaining acceptance gaps.
