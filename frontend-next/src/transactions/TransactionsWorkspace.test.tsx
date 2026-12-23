@@ -7,9 +7,9 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("shows separate bank and Cash Wallet balances", () => {
     render(<TransactionsWorkspace mode="accounts" />);
-    expect(screen.getByText("₹2,34,500")).toBeInTheDocument();
-    expect(screen.getByText("₹8,650")).toBeInTheDocument();
-    expect(screen.getByText("Cash Wallet")).toBeInTheDocument();
+    expect(screen.getAllByText("₹2,34,500")).toHaveLength(2);
+    expect(screen.getAllByText("₹8,650")).toHaveLength(2);
+    expect(screen.getAllByText("Cash Wallet").length).toBeGreaterThanOrEqual(2);
   });
 
   it("adds a bank account with an opening balance", () => {
@@ -20,7 +20,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Opening balance (₹)"), { target: { value: "12000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
     expect(screen.getByText("Travel account")).toBeInTheDocument();
-    expect(screen.getByText("₹12,000")).toBeInTheDocument();
+    expect(screen.getAllByText("₹12,000")).toHaveLength(2);
   });
 
   it("creates a transfer without changing the combined account total", () => {
