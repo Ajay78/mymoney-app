@@ -24,7 +24,7 @@ This section is the entry point for a contributor who has no access to previous 
 4. Read `docs/FEATURE_REGISTER.md` for authoritative feature status.
 5. Read `docs/DECISION_LOG.md` for approved decisions and supersession history.
 6. Read `docs/ENHANCEMENT_BACKLOG.md` for optional ideas only.
-7. Read `docs/FM-01_PR_HISTORY_AUDIT.md`, then inspect the live GitHub repository: current branch and SHA, all relevant merged/open/closed-unmerged PRs and their changed-file diffs, workflows, deployments and current source. Identify superseded branches and reconcile stale status claims before acting. Documentation is not a substitute for verifying live state.
+7. Read `docs/FM-01_PR_HISTORY_AUDIT.md` and `docs/LEGACY_DOCUMENTATION_CONSISTENCY_AUDIT.md`, then inspect the live GitHub repository: current branch and SHA, all relevant merged/open/closed-unmerged PRs and their changed-file diffs, workflows, deployments and current source. Identify superseded branches and reconcile stale status claims before acting. Documentation is not a substitute for verifying live state.
 
 If any required document, branch, PR, commit, deployment or setting cannot be inspected, stop and report exactly what is unavailable. Do not fill gaps with assumptions or chat summaries.
 
