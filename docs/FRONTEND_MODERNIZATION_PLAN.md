@@ -1,13 +1,14 @@
 # My Money Next — Frontend Modernisation Programme
 
-**Status:** FM-01 mock-only foundation, design system, Dashboard and cross-cutting navigation shell are merged to `staging-next`; FM-01E Transactions & Accounts is the next planned module. Backend integration, merge to `main`, production deployment and cutover remain unauthorised.  
+**Status:** FM-01 foundation, design system, Dashboard, navigation and FM-01E slices #141–#151 are merged to `staging-next`. Latest staging merge: PR #151, `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; user reported the preview passed and the matching merged staging deployment succeeded. Full legacy parity and module acceptance remain in progress. No production `main` merge, backend integration or cutover is authorised. See `docs/FM-01_PR_HISTORY_AUDIT.md` for the complete PR #132–#151 ledger.  
+
 **Priority:**
 **Priority:** Highest active product priority (user reprioritisation, 23 December 2026).  
 **Programme ID:** FM-01  
 **Repository:** `Ajay78/mymoney-app`  
 **Product ambition:** Premium personal finance application.  
 
-> **Live status update — 23 December 2026:** FM-03 mock-only foundation and Dashboard PRs #135/#137 are merged to `staging-next`; user iPhone reviews passed, while desktop/320px checks remain unconfirmed. FM-01C is in PR #138. The latest reviewed PR head before this documentation refresh was `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e`; its `Frontend Next verification` check passed. User confirmed the iPhone Safari input-focus zoom fix and dialog/popup usability checks passed. Desktop/320px and separate Home Screen shortcut acceptance remain unconfirmed. The showcase remains synthetic/mock-only. Exact latest Pages deployment provenance must be rechecked before merge; see `docs/FM-01C_DESIGN_SYSTEM.md` and `docs/CURRENT_STAGING_OPERATIONS.md`. Production deployments remain disabled. Older dated planning snapshots below are historical where they describe the foundation or Dashboard as pending.
+> **Live status update — 23 December 2026:** The full FM-01 PR history from #132 through #151 is reconciled in `docs/FM-01_PR_HISTORY_AUDIT.md`. PRs #134 and #136 are closed unmerged; #137 supersedes #136. PR #151 is the latest merged staging change (`f43688e871a260ecfc77b5c6e7da30dae0d20f4e`); user preview acceptance and matching merged deployment are recorded. FM-01E remains in progress because full legacy parity, cross-module integration and broader acceptance remain open. The staging app remains synthetic-only. Production `main`, Worker/D1, OAuth, Drive backup, Cloudflare settings and production deployment remain outside this work.
 
 **Primary user experience:** iPhone Safari and iOS Home Screen shortcut, with responsive desktop support.
 
