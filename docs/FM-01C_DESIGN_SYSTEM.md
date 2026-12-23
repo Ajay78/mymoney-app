@@ -1,8 +1,8 @@
 # FM-01C — My Money Next design system
 
-**Status:** Implementation and automated verification passed; iPhone Safari smoke acceptance passed; final responsive review and pre-merge review remain.  
+**Status:** Merged to `staging-next` via PR #138 (merge commit `97be3c4c01b9243e556be1d88aa6bb0a1964f8be`). Automated verification and the recorded iPhone Safari input-zoom/dialog checks passed. Desktop and 320px narrow-viewport reviews remain unconfirmed.  
 **Feature:** FM-01 / FM-01C  
-**PR:** #138 — feat(fm01c): establish reusable design system foundations  
+**PR:** #138 — merged; `feat(fm01c): establish reusable design system foundations`  
 **Target:** `staging-next`  
 **Implementation branch:** `fm01c/design-system-foundation-2026-12-23`
 
@@ -54,11 +54,11 @@ The user-tested showcase URL was:
 
 The showcase route is a component catalogue only. Removing the query string returns to the normal Dashboard. All displayed financial values are invented examples. The catalogue performs no API calls, writes, persistence or financial actions.
 
-**Deployment provenance:** Cloudflare confirmed the stable user-tested URL is an alias of Preview deployment `87a94108-d654-4ab6-a970-e3acebf6bc32`, sourced from commit `1cdc7c98bd28de2d297c02dce49d17e1f5c3fe5f`; its `deploy` stage succeeded. This deployment includes the same application code as the user-tested showcase; the intervening commit was documentation-only. The current PR head must still have its own successful Preview before merge.
+**Deployment provenance:** Cloudflare confirmed the stable user-tested URL is an alias of Preview deployment `87a94108-d654-4ab6-a970-e3acebf6bc32`, sourced from commit `1cdc7c98bd28de2d297c02dce49d17e1f5c3fe5f`; its `deploy` stage succeeded. This deployment includes the same application code as the user-tested showcase; the intervening commit was documentation-only. The successful Preview and merge evidence above are historical delivery evidence for PR #138; they do not substitute for a fresh Preview on later changes.
 
 ## Validation evidence
 
-- The latest PR head checked during this review is `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e`.
+- The reviewed PR head was `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e`; PR #138 later merged as `97be3c4c01b9243e556be1d88aa6bb0a1964f8be`.
 - GitHub Actions workflow check **Frontend Next verification** completed successfully for that PR head.
 - Component tests cover button variants/disabled state, labelled cards, semantic badges, field descriptions, active/disabled navigation, empty/loading/error semantics and native dialog close behaviour.
 - The user confirmed the iPhone Safari input-focus zoom issue is fixed on the showcase.
@@ -71,7 +71,7 @@ The showcase route is a component catalogue only. Removing the query string retu
 - Desktop viewport review remains unconfirmed.
 - 320px narrow viewport review remains unconfirmed.
 - iOS Home Screen shortcut review is not separately recorded as passed for the current showcase build.
-- Before merge, verify the latest Preview deployment corresponds to the current PR head, review all changed documentation for consistency, and confirm required checks remain green.
+- For any later change to this design-system scope, verify a new Preview against that change's exact head and rerun the applicable checks; do not reuse PR #138's historical evidence.
 
 ## Safety and boundaries
 

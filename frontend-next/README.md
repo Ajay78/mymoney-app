@@ -1,21 +1,25 @@
-# My Money Next — frontend foundation
+# My Money Next — frontend
 
-This directory is a separate React + TypeScript + Vite application. It is intentionally independent of the legacy root application.
+This directory is the separate React + TypeScript + Vite frontend for the My Money modernisation programme. It is intentionally independent of the legacy root application and targets the isolated `staging-next` development workflow.
 
-## Current scope
+## Current delivered scope
 
-- Responsive React application shell.
-- Strict TypeScript configuration.
-- ESLint, Vitest and Testing Library starter configuration.
-- A small synthetic-only preview screen.
-- Build output confined to `frontend-next/dist/`.
+- Responsive Dashboard visual milestone using clearly labelled synthetic fixtures.
+- Reusable semantic design tokens, light/dark themes and UI primitives.
+- Main navigation shell: Home, Activity, Accounts and More, including contextual module navigation.
+- Mock-only Transactions & Accounts workspace with typed ledger rules, account and transaction workflows, Activity search/filters, account details, Cash Wallet adjustments and non-mutating reconciliation comparisons.
+- Versioned browser-local storage for the synthetic FM-01E workspace and atomic audit capture. The storage key is `mymoney-next:fm01e:workspace:v1`.
+- Read-only audit history, readable field changes, expandable snapshots, pagination and Summary/Detailed CSV exports.
+- TypeScript, ESLint, Vitest and Testing Library checks.
+
+The current workspace is still **synthetic-only**. Browser-local persistence is origin-scoped, unencrypted and unsynchronised; it is not a production persistence, backup or cross-device sync solution. Do not enter private or real financial data in the public preview.
 
 ## Run locally
 
 From this directory:
 
 ```sh
-npm install
+npm ci
 npm run dev
 npm run typecheck
 npm run lint
@@ -26,17 +30,26 @@ npm run preview
 
 A committed `package-lock.json` is provided. Use `npm ci` for reproducible dependency installation.
 
-## Safety boundaries
+## Safety and integration boundaries
 
-- The screen uses no real financial data and has no persistence.
-- No API client, fetch call, production endpoint, Cloudflare binding, Worker/D1 configuration, OAuth flow or Google Drive integration exists here.
-- No PWA manifest or service worker is registered by this scaffold.
-- The Cloudflare Pages project `mymoney-next-staging` builds this directory for preview deployments only; production deployments are disabled.
+- No production financial data, production API, production Worker/D1, OAuth or Google Drive backup is connected.
+- The frontend's synthetic workspace is persisted only in browser localStorage on its own origin. It does not share data with the legacy application or other preview origins.
+- No production migration, cutover or connection to the legacy app is authorised.
+- The current Pages project `mymoney-next-staging` builds this directory for Preview deployments; production deployments are disabled. Treat preview URLs as public because Cloudflare Access is not configured.
+- Worker Preview remains a separate unresolved infrastructure concern. A successful Pages Preview does not prove Worker Preview or backend isolation.
 - Do not connect this app to any backend until staging isolation and the relevant API contracts have been independently verified and separately approved.
 - Never copy files from the legacy app into this directory without a focused review of data, security and service-worker implications.
 
-The latest successful Preview URL changes with each commit. Use the newest successful deployment for the exact branch/commit from the `mymoney-next-staging` project; treat preview URLs as public because Cloudflare Access is not configured. The frontend remains mock-only.
+The latest successful Preview URL changes with each commit. Use the newest successful deployment for the exact branch/commit from the `mymoney-next-staging` project; do not rely on an older preview URL as evidence for a later commit.
 
 ## Design system catalogue
 
-Open the latest Pages Preview and append `?showcase=design-system` to inspect the semantic light/dark tokens, reusable buttons, cards, badges, fields, navigation, dialog and feedback states. Remove the query string to return to the normal Dashboard. See [FM-01C design system documentation](../docs/FM-01C_DESIGN_SYSTEM.md).
+Open a successful Pages Preview and append `?showcase=design-system` to inspect the semantic light/dark tokens, reusable buttons, cards, badges, fields, navigation, dialog and feedback states. Remove the query string to return to the normal Dashboard. See [FM-01C design system documentation](../docs/FM-01C_DESIGN_SYSTEM.md).
+
+## Project documentation
+
+- [Current staging operations](../docs/CURRENT_STAGING_OPERATIONS.md)
+- [FM-01 PR history and documentation audit](../docs/FM-01_PR_HISTORY_AUDIT.md)
+- [Transactions & Accounts scope and parity](../docs/FM-01E_TRANSACTIONS_ACCOUNTS.md)
+- [Browser persistence and audit design](../docs/FM-01E_STORAGE_AUDIT_DESIGN.md)
+- [Frontend modernisation plan](../docs/FRONTEND_MODERNIZATION_PLAN.md)

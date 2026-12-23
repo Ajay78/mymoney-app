@@ -90,19 +90,21 @@ The trigger fired for commit `22809e8fecce9b6ef9edb6372b75a664270683ca`, but the
 
 The production Worker Build trigger remains scoped to `main` and uses `npx wrangler deploy`. Do not change it to troubleshoot Preview.
 
-The Worker Preview configuration in `wrangler.jsonc` is proposed in open PR #134, not merged. It preserves the production top-level `DB` binding and points the Preview `DB` binding at the dedicated staging D1. Do not claim this binding is active in a deployed Worker until PR review/merge and a successful Worker Preview deployment establish that fact.
+The proposed Worker Preview configuration in `wrangler.jsonc` was PR #134, which is now **closed without merge**. Its changes are not part of the baseline and must not be assumed present. Worker Preview remains unresolved until a successful build is independently verified; no binding change from #134 is delivered.
 
-## 6. Current relevant pull requests
+## 6. Recent relevant pull requests
 
-Verify live PR status before acting; this table is a dated snapshot.
+The following is a verified historical status snapshot, not a list of pending merge requests.
 
-| PR | Purpose | Base | State at verification |
+| PR | Purpose | Base | Verified state |
 |---|---|---|---|
-| #138 | FM-01C design-system foundation | `staging-next` | Open, unmerged; latest reviewed CI passed; user confirmed iPhone input-zoom and dialog/popup checks; remaining responsive checks and exact current Preview provenance require verification |
-| #134 | Worker Preview D1 isolation configuration and documentation | `staging-next` | Open, unmerged; Worker Preview remains unresolved |
-| #131 | Staging provisioning/preflight documentation | `main` | Open, unmerged |
+| #152 | Historical FM-01 PR and documentation reconciliation | `staging-next` | Merged; documentation-only; merge commit `8d59dd7cb914ed200746953b727b36107949db57` |
+| #151 | FM-01E audit history and CSV export | `staging-next` | Merged; user reported Preview passed; matching merged staging deployment succeeded |
+| #138 | FM-01C design-system foundation | `staging-next` | Merged; merge commit `97be3c4c01b9243e556be1d88aa6bb0a1964f8be`; iPhone input-zoom and dialog/popup checks passed; desktop and 320px checks remain unconfirmed |
+| #134 | Worker Preview D1 isolation configuration | `staging-next` | Closed unmerged; proposed configuration not delivered; Worker Preview remains unresolved |
+| #131 | Staging provisioning/preflight documentation | `main` | Closed unmerged; not part of the current baseline |
 
-Do not merge any of these PRs without the user's explicit approval for that PR.
+Do not reopen or reuse a closed-unmerged branch without a fresh review and explicit user direction. Any future PR still requires explicit approval before merge.
 
 ## 7. Current next step and approval boundaries
 
@@ -137,4 +139,4 @@ Still unconfirmed:
 - 320px narrow viewport review.
 - Separate Home Screen shortcut acceptance for the current showcase build.
 
-The latest reviewed application-code head `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e` passed the `Frontend Next verification` GitHub Actions check. The current PR head is documentation-only commit `8e4c268ff860f603711fd78b06b73383bcfe48a3`; its Preview deployment was queued at the time of this update. PR #138 remains open and unmerged.
+Historical validation for PR #138: application-code head `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e` passed the `Frontend Next verification` GitHub Actions check; PR #138 subsequently merged as `97be3c4c01b9243e556be1d88aa6bb0a1964f8be`. The later documentation-only Preview reference `8e4c268ff860f603711fd78b06b73383bcfe48a3` was queued at the time and is not current deployment evidence. For current work, verify the exact PR head and deployment afresh.

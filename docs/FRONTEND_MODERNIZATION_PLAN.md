@@ -1,6 +1,6 @@
 # My Money Next — Frontend Modernisation Programme
 
-**Status:** FM-01 foundation, design system, Dashboard, navigation and FM-01E slices #141–#151 are merged to `staging-next`. Latest staging merge: PR #151, `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; user reported the preview passed and the matching merged staging deployment succeeded. Full legacy parity and module acceptance remain in progress. No production `main` merge, backend integration or cutover is authorised. See `docs/FM-01_PR_HISTORY_AUDIT.md` for the complete PR #132–#151 ledger.  
+**Status:** FM-01 foundation, design system, Dashboard, navigation and FM-01E slices #141–#151 are merged to `staging-next`. Latest feature-code merge: PR #151, `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; user reported the preview passed and the matching merged staging deployment succeeded. Documentation reconciliation PR #152 merged as `8d59dd7cb914ed200746953b727b36107949db57`. Full legacy parity and module acceptance remain in progress. No production `main` merge, backend integration or cutover is authorised. See `docs/FM-01_PR_HISTORY_AUDIT.md` for the complete PR #132–#151 ledger.  
 
 **Priority:**
 **Priority:** Highest active product priority (user reprioritisation, 23 December 2026).  
@@ -8,7 +8,7 @@
 **Repository:** `Ajay78/mymoney-app`  
 **Product ambition:** Premium personal finance application.  
 
-> **Live status update — 23 December 2026:** The full FM-01 PR history from #132 through #151 is reconciled in `docs/FM-01_PR_HISTORY_AUDIT.md`. PRs #134 and #136 are closed unmerged; #137 supersedes #136. PR #151 is the latest merged staging change (`f43688e871a260ecfc77b5c6e7da30dae0d20f4e`); user preview acceptance and matching merged deployment are recorded. FM-01E remains in progress because full legacy parity, cross-module integration and broader acceptance remain open. The staging app remains synthetic-only. Production `main`, Worker/D1, OAuth, Drive backup, Cloudflare settings and production deployment remain outside this work.
+> **Live status update — 23 December 2026:** The application PR history from #132 through #151 is reconciled in `docs/FM-01_PR_HISTORY_AUDIT.md`; PR #152 delivered the documentation reconciliation. PRs #134 and #136 are closed unmerged; #137 supersedes #136. PR #151 is the latest merged staging change (`f43688e871a260ecfc77b5c6e7da30dae0d20f4e`); user preview acceptance and matching merged deployment are recorded. FM-01E remains in progress because full legacy parity, cross-module integration and broader acceptance remain open. The staging app remains synthetic-only. Production `main`, Worker/D1, OAuth, Drive backup, Cloudflare settings and production deployment remain outside this work.
 
 **Primary user experience:** iPhone Safari and iOS Home Screen shortcut, with responsive desktop support.
 
@@ -24,7 +24,7 @@ This section is the entry point for a contributor who has no access to previous 
 4. Read `docs/FEATURE_REGISTER.md` for authoritative feature status.
 5. Read `docs/DECISION_LOG.md` for approved decisions and supersession history.
 6. Read `docs/ENHANCEMENT_BACKLOG.md` for optional ideas only.
-7. Read `docs/FM-01_PR_HISTORY_AUDIT.md`, then inspect the live GitHub repository: current branch and SHA, all relevant merged/open/closed-unmerged PRs and their changed-file diffs, workflows, deployments and current source. Identify superseded branches and reconcile stale status claims before acting. Documentation is not a substitute for verifying live state.
+7. Read `docs/FM-01_PR_HISTORY_AUDIT.md` and `docs/LEGACY_DOCUMENTATION_CONSISTENCY_AUDIT.md`, then inspect the live GitHub repository: current branch and SHA, all relevant merged/open/closed-unmerged PRs and their changed-file diffs, workflows, deployments and current source. Identify superseded branches and reconcile stale status claims before acting. Documentation is not a substitute for verifying live state.
 
 If any required document, branch, PR, commit, deployment or setting cannot be inspected, stop and report exactly what is unavailable. Do not fill gaps with assumptions or chat summaries.
 
@@ -320,22 +320,20 @@ Update a concise section in the relevant PR or tracking document with:
 
 ## 12. Current baseline and first next steps
 
-**Baseline preservation commit:** `ea9620092badf283cd3a29e5adaa54ef827ba202` (the main head preserved at programme start). **Current integration baseline:** `staging-next` at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` when the FM-03 branch was created.
+**Baseline preservation commit:** `ea9620092badf283cd3a29e5adaa54ef827ba202` (the main head preserved at programme start). **Historical integration baseline at programme start:** `staging-next` at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` when the FM-03 branch was created. This is not the current branch head.
 
 **Relevant branches:**
 - `legacy-preserved-2026-12-23` — preserved source snapshot from the programme-start baseline.
 - `staging-next` — separate integration branch, currently unprotected; do not assume branch protection.
 - `fm03/frontend-foundation-mock-only-2026-12-23` — approved mock-only scaffold feature branch, based on `staging-next`.
 
-**Not yet done / not to be assumed:**
-- The FM-03 React/Vite scaffold is being added in a separate feature PR; it is not yet merged or deployed.
-- No Cloudflare Pages project, domain, build configuration, environment variable, Worker, D1, OAuth or Google Drive backup setting has been changed.
-- No production data has been accessed or migrated.
-- No frontend module has been implemented or accepted.
-- No production cutover has been authorised.
+**Historical pre-PR #132 planning snapshot (superseded):**
+- At the time this section was first written, the FM-03 React/Vite scaffold was still being proposed. PR #132 subsequently merged the mock-only scaffold to `staging-next`; see `FM-03_FRONTEND_FOUNDATION.md` and the PR history ledger.
+- The later live infrastructure audit and current staging operations guide supersede the early assumption that no Cloudflare Pages project or staging resources had been provisioned. Current configuration and unresolved isolation risks are documented in `CURRENT_STAGING_OPERATIONS.md`, `FM-03_STAGING_ISOLATION_AUDIT.md` and `CLOUDFLARE_INFRASTRUCTURE_AUDIT.md`.
+- No production data migration or production cutover has been authorised.
 - GitHub branch protection has not been confirmed or configured by this document.
 
-**Current next steps (23 December 2026):**
+**Historical next steps from the programme-start snapshot (superseded):**
 1. Review the FM-03 scaffold PR targeting `staging-next`; run dependency installation, generate/commit a lockfile, and execute typecheck, lint, test and build checks.
 2. Confirm the build output stays inside `frontend-next/dist/`; perform local responsive checks. Do not deploy this PR.
 3. Continue the separate FM-02 isolation work. Do not connect APIs, create secrets, enable OAuth/backup, or use production data.
