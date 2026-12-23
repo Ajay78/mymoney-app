@@ -4,7 +4,7 @@
 **Repository:** `Ajay78/mymoney-app`  
 **Integration branch:** `staging-next`  
 **Audited PR range:** #132–#151 (all PRs returned for the `staging-next` base branch)  
-**Audit baseline:** `staging-next` at `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`
+**Application PR audit baseline:** `staging-next` at `f43688e871a260ecfc77b5c6e7da30dae0d20f4e` (after PR #151). **Documentation follow-up:** PR #152 merged as `8d59dd7cb914ed200746953b727b36107949db57`.
 
 ## 1. Purpose and rules
 
@@ -73,6 +73,6 @@ The following remain open and must not be silently marked complete:
 7. Complete cross-module regression and record any remaining desktop, 320px and iOS Home Screen shortcut acceptance checks.
 8. Before every future PR, reconcile all changed feature IDs, decisions, roadmap/backlog status, implementation docs, parity records and historical PR status. After merge, record the actual merge SHA, deployment evidence, tests, user acceptance and remaining gaps.
 
-## 6. Documentation audit result
+## 6. Documentation-only follow-up — PR #152\n\nPR #152 (`docs: audit earlier FM-01 PR history and reconcile status`) merged to `staging-next` as `8d59dd7cb914ed200746953b727b36107949db57`. It updated the historical ledger and programme documentation; it did not change application code or production infrastructure. PR #152 is a documentation-maintenance PR, not an additional feature-code slice in the #132–#151 application PR ledger.\n\n## 7. Documentation audit result
 
 This audit found stale pre-merge status statements in the Feature Register, Product Roadmap, FM-01E scope document, storage/audit design document, Decision Log and Frontend Modernisation Plan. Those have been reconciled or explicitly superseded in the same documentation change. The Enhancement Backlog was reviewed; no optional enhancement status changed as a result of PRs #132–#151. No feature was marked Completed because FM-01E has not passed its full parity and exit criteria.
