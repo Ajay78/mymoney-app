@@ -46,19 +46,19 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
   error?: string;
 }
 
-export function TextField({ id, label, hint, error, className = "", ...props }: TextFieldProps) {
+export function TextField({ id, label, hint, error, className = "", "aria-describedby": externalDescribedBy, "aria-invalid": externalInvalid, ...props }: TextFieldProps) {
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
-  const describedBy = [props["aria-describedby"], hintId, errorId].filter(Boolean).join(" ") || undefined;
+  const describedBy = [externalDescribedBy, hintId, errorId].filter(Boolean).join(" ") || undefined;
   return (
     <div className="ds-field">
       <label className="ds-field__label" htmlFor={id}>{label}</label>
       <input
+        {...props}
         id={id}
         className={["ds-input", error ? "ds-input--error" : "", className].filter(Boolean).join(" ")}
-        aria-invalid={error ? true : props["aria-invalid"]}
+        aria-invalid={error ? true : externalInvalid}
         aria-describedby={describedBy}
-        {...props}
       />
       {hint && <p className="ds-field__hint" id={hintId}>{hint}</p>}
       {error && <p className="ds-field__error" id={errorId}>{error}</p>}
