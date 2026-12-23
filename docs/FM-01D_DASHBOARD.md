@@ -2,7 +2,7 @@
 
 **Date:** 23 December 2026  
 **Programme:** FM-01 — Premium frontend modernisation  
-**Status:** Initial visual milestone reviewed positively by the user; refinement implementation in a separate reviewable PR; automated and preview verification pending  
+**Status:** Initial visual milestone reviewed positively; FM-01E refinement implemented; CI and dedicated Pages Preview passed; manual device review pending  
 **Initial feature branch:** `fm01d/dashboard-first-visual-milestone-2026-12-23`  
 **Refinement branch:** `fm01e/dashboard-refinement-2026-12-23`  
 **PR target:** `staging-next`  
@@ -124,4 +124,6 @@ All values remain invented local fixtures. No persistence, API, Worker, D1, OAut
 
 ## 9. Next step and release gate
 
-Run typecheck, lint, component tests and production build; inspect the latest Pages Preview against the exact PR head; then provide iPhone Safari/Home Screen and desktop review instructions. The 320px layout and physical-device review remain explicit manual acceptance checks. Do not merge PR #135 or the refinement PR, connect any backend, or change production unless the user separately approves that exact action.
+**Automated/preview evidence (23 December 2026):** PR #136 head `47a9a1586d03677d1994ae0004dce56006fb9ddf` passed TypeScript, ESLint, all six component tests and production build in GitHub Actions run `51296661863`. Dedicated Cloudflare Pages deployment `17c4f2a2-f8eb-4f38-8f58-cbef779291aa` reached `deploy: success` at `https://17c4f2a2.mymoney-next-staging.pages.dev` for the exact same branch and commit.
+
+**Remaining acceptance:** The 320px layout and physical iPhone Safari/Home Screen plus desktop review remain manual checks. Do not merge PR #135 or PR #136, connect any backend, or change production unless the user separately approves that exact action. Do not merge PR #135 or the refinement PR, connect any backend, or change production unless the user separately approves that exact action.
