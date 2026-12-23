@@ -40,13 +40,25 @@ function eventChanges(event: AuditEvent): { key: string; label: string; before: 
 }
 function csvCell(value: unknown): string {
   let text = value === null || value === undefined ? "" : String(value);
-  if (/^[=+@\-\t\r]/.test(text)) text = "'" + text;
+  if (/^[=+@\\-\\t\\r]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 }
-function exportAuditCsv(events: AuditEvent[], accountNames: Map<string, string>) {
-  const headers = ["Date & time", "Action", "Record type", "Record details", "Record date", "Account / destination", "What changed", "Previous value", "New value"];
-  const rows: string[][] = [];
-  events.forEach((event) => {
+function csvText(rows: unknown[][]): string {
+  return "\\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\\r\\n");
+}
+function exportAuditCsv(events: AuditEvent[], accountNames: Map<string, string>, format: "summary" | "detailed") {
+  const ordered = events.slice().sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  const recordReferences = new Map<string, string>();
+  ordered.forEach((event) => {
+    const snapshot = record(event.after ?? event.before);
+    const rawId = typeof snapshot.id === "string" ? snapshot.id : "";
+    if (rawId && !recordReferences.has(rawId)) recordReferences.set(rawId, "Record " + String(recordReferences.size + 1).padStart(3, "0"));
+  });
+  const headers = format === "summary"
+    ? ["Event ID", "Action", "Record type", "Record details", "Record date", "Account / destination", "Event summary"]
+    : ["Event ID", "Record reference", "Date & time", "Action", "Record type", "Record details", "Record date", "Account / destination", "What changed", "Previous value", "New value"];
+  const rows: unknown[][] = [headers];
+  ordered.forEach((event, index) => {
     const before = record(event.before);
     const after = record(event.after);
     const context = Object.keys(after).length ? after : before;
@@ -56,18 +68,32 @@ function exportAuditCsv(events: AuditEvent[], accountNames: Map<string, string>)
     const dateTime = Number.isNaN(stamp.getTime()) ? event.timestamp : stamp.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
     const date = typeof context.date === "string" ? context.date : typeof context.openingDate === "string" ? context.openingDate : "";
     const changes = eventChanges(event);
+    const eventId = "Event " + String(index + 1).padStart(3, "0");
+    const rawRecordId = typeof context.id === "string" ? context.id : "";
+    const recordReference = recordReferences.get(rawRecordId) ?? "Record unavailable";
+    const accountContext = [account, destination].filter(Boolean).join(" → ");
+    const changeSummary = changes.map((change) => {
+      const previous = displayValue(change.key, change.before, accountNames);
+      const next = displayValue(change.key, change.after, accountNames);
+      if (event.action === "create") return change.label + ": " + next;
+      if (event.action === "delete") return change.label + ": " + previous + " (deleted)";
+      return change.label + ": " + previous + " → " + next;
+    }).join("; ");
+    if (format === "summary") {
+      rows.push([eventId, event.action, entityNames[event.entityType], event.label, date, accountContext,
+        (event.action === "create" ? "Created" : event.action === "delete" ? "Deleted" : "Updated") + " " + entityNames[event.entityType].toLowerCase() + (changeSummary ? " — " + changeSummary : "")]);
+      return;
+    }
     (changes.length ? changes : [{ key: "", label: "Record event", before: "", after: event.label }]).forEach((change) => {
-      rows.push([dateTime, event.action, entityNames[event.entityType], event.label, date,
-        [account, destination].filter(Boolean).join(" → "), change.label,
-        displayValue(change.key, change.before, accountNames), displayValue(change.key, change.after, accountNames)]);
+      rows.push([eventId, recordReference, dateTime, event.action, entityNames[event.entityType], event.label, date, accountContext,
+        change.label, displayValue(change.key, change.before, accountNames), displayValue(change.key, change.after, accountNames)]);
     });
   });
-  const csv = "\uFEFF" + [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob([csvText(rows)], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "my-money-audit-changes-" + new Date().toISOString().slice(0, 10) + ".csv";
+  link.download = "my-money-audit-" + format + "-" + new Date().toISOString().slice(0, 10) + ".csv";
   document.body.appendChild(link);
   link.click();
   link.remove();
