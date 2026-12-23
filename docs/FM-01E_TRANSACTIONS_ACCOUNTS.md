@@ -220,3 +220,16 @@ Automated workspace coverage checks Expense, Income and Investment option sets a
 ### Preview review checkpoint
 
 A fresh Pages Preview is requested for this PR head so the user can verify the transaction category dropdown on iPhone Safari. This is a documentation-only checkpoint; it does not change application behaviour, financial logic, data, or production configuration. Record the exact deployed commit and preview URL in the PR before requesting user testing.
+
+
+### Financial safety fix — insufficient-balance guard
+
+A staging review found that an outgoing Cash Wallet expense or transfer could exceed the wallet balance and produce a negative balance. The ledger now rejects any outgoing Expense, Investment or Transfer when the source account's available balance as of the transaction date is insufficient. This applies to Cash Wallet and all other account types.
+
+- The error identifies the source account and displays available versus required amounts.
+- A rejected transaction is not added to the ledger, so neither source nor destination balance changes.
+- Editing an existing transaction validates against the ledger with that transaction's previous value excluded, preventing both false rejection and accidental overdraw.
+- Income remains allowed because it increases the selected account.
+- Regression tests cover insufficient Cash expense, Cash transfer, bank expense, investment contribution and edited expense.
+
+This guard is a ledger-level invariant, not only a disabled button or form hint. Exact Pages Preview and manual iPhone retest are required before acceptance.
