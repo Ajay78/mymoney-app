@@ -8,6 +8,12 @@ type Mode = "accounts" | "activity";
 const formatMoney = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 const today = "2026-12-23";
 const banks = ["AU", "Axis", "HDFC", "Federal Bank", "SBI", "Bank of Maharashtra", "Kotak", "ICICI", "Other"];
+const transactionCategories: Record<Exclude<TransactionKind, "Transfer">, string[]> = {
+  Expense: ["Home & Rent", "Groceries", "Food & Dining", "Transport & Fuel", "Utilities & Bills", "Mobile & Internet", "Shopping", "Healthcare & Medicines", "Insurance", "EMI & Loan Payments", "Education", "Personal Care", "Entertainment", "Travel", "Family & Gifts", "Home Maintenance", "Subscriptions", "Taxes & Fees", "Other Expenses"],
+  Income: ["Salary", "Bonus / Incentive", "Business Income", "Freelance / Consulting", "Interest Received", "Dividend", "Rental Income", "Cashback / Rewards", "Refund", "Gift", "Other Income"],
+  Investment: ["Mutual Funds / SIP", "Stocks / ETFs", "Fixed Deposit / RD", "PPF / EPF / NPS", "Bonds", "Gold", "Real Estate", "Other Investment"],
+};
+
 const bankLogos: Record<string, string> = {
   AU: "aubl.svg", Axis: "axis.svg", HDFC: "hdfc.svg", "Federal Bank": "federal.svg",
   SBI: "sbi.svg", "Bank of Maharashtra": "bank-of-maharashtra.svg", Kotak: "kotak.svg", ICICI: "icici.svg",
@@ -48,10 +54,12 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(today);
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("");
+  const [category, setCategory] = useState(transactionCategories.Expense[0]);
   const [sourceId, setSourceId] = useState(sampleAccounts[0].id);
   const [destinationId, setDestinationId] = useState(sampleAccounts[1].id);
   const [formError, setFormError] = useState("");
+  const categoryOptions = transactionKind === "Transfer" ? [] : transactionCategories[transactionKind];
+  const displayedCategoryOptions = editingTransactionId && category && !categoryOptions.includes(category) ? [...categoryOptions, category] : categoryOptions;
 
   useEffect(() => {
     setShowAccountForm(false);
@@ -120,7 +128,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setAmount(String(transaction.amount));
     setDate(transaction.date);
     setTitle(transaction.title);
-    setCategory(transaction.category);
+    setCategory(transaction.category || transactionCategories[transaction.kind as Exclude<TransactionKind, "Transfer">]?.[0] || "");
     setSourceId(transaction.accountId);
     setDestinationId(transaction.toAccountId ?? "");
     setNotes(transaction.notes ?? "");
@@ -176,7 +184,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Sample workspace · changes stay in this preview session</p></div>
       <div className="tw-actions">
         {mode === "accounts" && <button className="ds-button ds-button--secondary" type="button" onClick={() => { setShowAccountForm((value) => !value); setFormError(""); }}>＋ Add account</button>}
-        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode("Account"); setAmount(""); setDate(today); setTitle(""); setCategory(""); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
+        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode("Account"); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
       </div>
     </div>
     {formError && <p className="tw-error" role="alert">{formError}</p>}
@@ -196,12 +204,12 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     {mode === "activity" && showTransactionForm && <form className="tw-form" onSubmit={submitTransaction}>
       <div className="tw-form-heading"><h3>{editingTransactionId ? "Edit transaction" : "New transaction"}</h3><Badge tone="info">Preview only</Badge></div>
       <div className="tw-form-grid">
-        <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => { const nextKind = event.target.value as TransactionKind; setTransactionKind(nextKind); if (nextKind !== "Income" && nextKind !== "Expense") setPaymentMode("Account"); }}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
+        <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => { const nextKind = event.target.value as TransactionKind; setTransactionKind(nextKind); setCategory(nextKind === "Transfer" ? "" : transactionCategories[nextKind][0]); if (nextKind !== "Income" && nextKind !== "Expense") setPaymentMode("Account"); }}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
         {(transactionKind === "Income" || transactionKind === "Expense") && <label>Payment mode<select className="ds-input" value={paymentMode} onChange={(event) => setPaymentMode(event.target.value as "Account" | "Cash")}><option value="Account">Account</option><option value="Cash">Cash</option></select></label>}
         <label>Amount (₹)<input className="ds-input" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" required /></label>
         <label>Description<input className="ds-input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What was this for?" required /></label>
         <label>Date<input className="ds-input" type="date" max={today} value={date} onChange={(event) => setDate(event.target.value)} required /></label>
-        <label>Category<input className="ds-input" value={category} onChange={(event) => setCategory(event.target.value)} placeholder="e.g. Household" /></label>
+        {transactionKind !== "Transfer" && <label>Category<select className="ds-input" value={category} onChange={(event) => setCategory(event.target.value)}>{displayedCategoryOptions.map((option) => <option key={option} value={option}>{option}{editingTransactionId && !categoryOptions.includes(option) ? " (existing)" : ""}</option>)}</select></label>}
         <label>Notes<input className="ds-input" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Optional details" /></label>
         <label><span className="tw-picker-label">{transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} <BankMark institution={sourceAccount?.institution ?? ""} cash={sourceAccount?.type === "Cash"} /></span><select aria-label={transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} className="ds-input" value={sourceId} onChange={(event) => setSourceId(event.target.value)}>{sourceOptions.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select>{sourceOptions.length === 0 && <small className="tw-form-hint">Add a {paymentMode === "Cash" ? "Cash Wallet" : "bank or other"} account first.</small>}</label>
         {transactionKind === "Transfer" && <label><span className="tw-picker-label">To account <BankMark institution={destinationAccount?.institution ?? ""} cash={destinationAccount?.type === "Cash"} /></span><select aria-label="To account" className="ds-input" value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select></label>}
