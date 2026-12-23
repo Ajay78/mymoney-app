@@ -35,4 +35,8 @@ A committed `package-lock.json` is provided. Use `npm ci` for reproducible depen
 - Do not connect this app to any backend until staging isolation and the relevant API contracts have been independently verified and separately approved.
 - Never copy files from the legacy app into this directory without a focused review of data, security and service-worker implications.
 
-A successful preview deployment is available at `https://2c21ccb5.mymoney-next-staging.pages.dev`. Treat the URL as public: Cloudflare Access is not configured. The frontend remains mock-only.
+The latest successful Preview URL changes with each commit. Use the newest successful deployment for the exact branch/commit from the `mymoney-next-staging` project; treat preview URLs as public because Cloudflare Access is not configured. The frontend remains mock-only.
+
+## Design system catalogue
+
+Open the latest Pages Preview and append `?showcase=design-system` to inspect the semantic light/dark tokens, reusable buttons, cards, badges, fields, navigation, dialog and feedback states. Remove the query string to return to the normal Dashboard. See [FM-01C design system documentation](../docs/FM-01C_DESIGN_SYSTEM.md).

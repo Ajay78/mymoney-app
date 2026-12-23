@@ -1,12 +1,13 @@
 # My Money Next — Frontend Modernisation Programme
 
-**Status:** Approved direction; mock-only FM-03 frontend foundation implementation is separately authorised in a reviewable PR. Backend integration, deployment and production changes remain unauthorised.  
+**Status:** FM-01 direction approved; mock-only FM-03 foundation and FM-01D Dashboard/refinement are merged to `staging-next`; FM-01C design-system implementation is in PR #138. Backend integration, merge to `main`, production deployment and cutover remain unauthorised.  
 **Priority:** Highest active product priority (user reprioritisation, 23 December 2026).  
 **Programme ID:** FM-01  
 **Repository:** `Ajay78/mymoney-app`  
 **Product ambition:** Premium personal finance application.  
 
-> **Live status update — 23 December 2026:** FM-03 mock-only foundation is merged to `staging-next`. Dashboard PR #135 has been squash-merged to `staging-next` (merge commit `194f8d1edf41b3d0fa8a5bb5da454c039a3f3996`); automated checks, Pages Preview and user iPhone review passed. FM-01E refinement was replayed on clean branch `fm01e/dashboard-refinement-clean-2026-12-23` and squash-merged via PR #137 (merge commit `166b8ca4b653916f5b465a5628cd0246cb36d05f`). Fresh CI and dedicated Pages Preview passed for exact head `4fd2cd03b5a106804750fae991c402f116ced156`; user iPhone review passed. Desktop/320px manual checks remain unconfirmed. All work remains mock-only; no API, persistence, production data or infrastructure changes. See `docs/FM-01D_DASHBOARD.md`. Older dated planning snapshots below are historical where they describe the foundation or Dashboard as pending.
+> **Live status update — 23 December 2026:** FM-03 mock-only foundation and Dashboard PRs #135/#137 are merged to `staging-next`; user iPhone reviews passed, while desktop/320px checks remain unconfirmed. FM-01C is in PR #138. The latest reviewed PR head before this documentation refresh was `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e`; its `Frontend Next verification` check passed. User confirmed the iPhone Safari input-focus zoom fix and dialog/popup usability checks passed. Desktop/320px and separate Home Screen shortcut acceptance remain unconfirmed. The showcase remains synthetic/mock-only. Exact latest Pages deployment provenance must be rechecked before merge; see `docs/FM-01C_DESIGN_SYSTEM.md` and `docs/CURRENT_STAGING_OPERATIONS.md`. Production deployments remain disabled. Older dated planning snapshots below are historical where they describe the foundation or Dashboard as pending.
+
 **Primary user experience:** iPhone Safari and iOS Home Screen shortcut, with responsive desktop support.
 
 ## 0. Start here — mandatory operating guide
@@ -37,27 +38,28 @@ Use this order when sources disagree:
 
 A lower-level document cannot silently override a higher-level decision. If two decisions appear to conflict, or an ID is duplicated, stop and resolve the conflict by adding a new append-only decision entry. Never rewrite history to hide the conflict.
 
-### 0.3 Current programme state at documentation proposal
+### 0.3 Current programme state — live handoff baseline (23 December 2026)
 
-- Programme: FM-01, premium frontend/PWA modernisation.
-- Programme status: **In progress**; only the mock-only FM-03 foundation scaffold is authorised/under review. No backend integration or deployment.
+- Programme: FM-01, premium frontend/PWA modernisation; **In progress**.
 - Current production source: `main`; do not use it for new frontend development.
 - Preserved source snapshot: `legacy-preserved-2026-12-23`, baseline SHA `ea9620092badf283cd3a29e5adaa54ef827ba202`. It is not a financial-data backup.
-- Documentation proposal branch: `docs/premium-frontend-modernization-roadmap`; its PR is #126 and targets `main`.
-- FM-03 implementation branch: `fm03/frontend-foundation-mock-only-2026-12-23`, created from `staging-next`; review PR targets `staging-next`.
-- New app directory: `frontend-next/`; scaffold is being added by the FM-03 mock-only PR.
-- Dedicated My Money Next staging Pages project, Worker and D1 resources have been provisioned separately; Pages remains disconnected/undeployed, Worker remains fail-closed, and end-to-end isolation/Access acceptance is not complete. See the FM-02 workstream records.
-- Mock-only frontend foundation scaffold: authorised in the FM-03 review PR. Production API integration, data migration and production cutover: not authorised.
-- PR #117 and PR #124: closed unmerged on 23 December 2026. Their code is not part of `main`. PR #124's occurrence-management work is deferred for possible future reconsideration, not active scope.
-- Branch protection: not confirmed/configured; do not describe either `main` or the preservation branch as technically protected.
+- New app directory: `frontend-next/`. FM-03 foundation, Dashboard PR #135 and refinement PR #137 are merged to `staging-next`.
+- FM-01C design-system work is in PR #138 on branch `fm01c/design-system-foundation-2026-12-23`, targeting `staging-next`. Latest reviewed head before this documentation refresh: `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e`; `Frontend Next verification` passed. User confirmed iPhone Safari input-zoom and dialog/popup checks passed. Desktop/320px and separate Home Screen shortcut acceptance remain unconfirmed. Verify the current Pages deployment against the latest PR head before merge.
+- New Pages project: `mymoney-next-staging`; Git repository `Ajay78/mymoney-app`; root `frontend-next`; build `npm run build`; output `dist`; Preview branches `all`; build-watch include `*`; production deployments disabled. See `docs/CURRENT_STAGING_OPERATIONS.md`.
+- New staging Worker remains a fail-closed placeholder; Worker Preview is unresolved. Dedicated staging D1 exists, but end-to-end isolation/Access acceptance is not complete. The production Worker's Preview `DB` binding was found to point at production D1. Do not connect frontend to any API/backend or production data.
+- Current open PRs include #138 (FM-01C), #134 (Worker Preview D1 isolation) and #131 (FM-02 documentation/preflight); verify live state before acting.
+- Branch protection is not confirmed/configured; do not describe `main` or the preservation branch as technically protected.
 
 Always refresh this state from GitHub before acting; the list is a handoff baseline, not a substitute for live verification.
 
 ### 0.4 What a contributor may do now
 
-FM-01A discovery and FM-01B read-only Cloudflare inspection are documented. FM-02 resources have been provisioned under separate approval, but full isolation/Access acceptance remains incomplete. The user has explicitly approved a mock-only React/TypeScript/Vite scaffold in `frontend-next/` on `fm03/frontend-foundation-mock-only-2026-12-23`, with a reviewable PR targeting `staging-next`. This narrow approval does not authorise deployment, backend/API integration, production data access, Cloudflare or GitHub settings changes, OAuth, Google Drive backup, migration, cutover or merge.
-
-After the FM-02 documentation PR is merged, the next possible step is **FM-02A read-only preflight**, but only after the user separately approves that inspection. It must remain read-only. Resource creation/configuration, frontend scaffold, backend integration and deployment each require separate explicit approval.
+- Finish the FM-01C PR #138 review on its existing feature branch: verify current-head CI and matching Pages Preview, complete desktop/320px review if possible, and inspect all changed files/docs. User-confirmed iPhone Safari input-zoom and dialog/popup checks are passed.
+- Keep all app content synthetic/mock-only. Do not add API, persistence, Worker, D1, OAuth or Google Drive integration.
+- After FM-01C is accepted and merged to `staging-next` with separate explicit approval, proceed to FM-01E Transactions & Accounts as the next module in the approved sequence.
+- Keep the existing Dashboard as the default route; the design-system catalogue is opt-in via `?showcase=design-system`.
+- Do not merge to `main`, enable production Pages deployments, change production resources, migrate data or cut over the production app without separate explicit approval.
+- The staging-only Pages build-watch include path `*` supports the user's earlier request for automatic previews on every repository commit. Do not broaden this to other Cloudflare settings.
 
 After FM-01A, prepare a written report containing:
 - verified repository/branch/commit baseline;

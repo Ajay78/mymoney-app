@@ -1,0 +1,93 @@
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f5f7f5;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f0f5f1;
+  --color-surface-raised: #ffffff;
+  --color-text: #182b27;
+  --color-text-muted: #7a8983;
+  --color-text-subtle: #9aa69f;
+  --color-border: #e9eeea;
+  --color-border-strong: #d7e1da;
+  --color-primary: #176e56;
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #125b47;
+  --color-danger-hover: #963d3d;
+  --color-primary-subtle: #eaf3ed;
+  --color-positive: #21835e;
+  --color-positive-subtle: #eaf5ef;
+  --color-warning: #9b7a39;
+  --color-warning-subtle: #f8f2e5;
+  --color-danger: #b64f4f;
+  --color-on-danger: #ffffff;
+  --color-danger-subtle: #fbefef;
+  --color-info: #6676a5;
+  --color-info-subtle: #eef0f8;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Manrope", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #111a17;
+  --color-surface: #18231f;
+  --color-surface-subtle: #202e28;
+  --color-surface-raised: #24332d;
+  --color-text: #edf4ef;
+  --color-text-muted: #b0c0b7;
+  --color-text-subtle: #8fa197;
+  --color-border: #304239;
+  --color-border-strong: #43584c;
+  --color-primary: #79c6a4;
+  --color-on-primary: #102019;
+  --color-primary-hover: #9ad9bb;
+  --color-danger-hover: #f6b0b0;
+  --color-primary-subtle: #233d31;
+  --color-positive: #7ed0a7;
+  --color-positive-subtle: #203b2d;
+  --color-warning: #e5c17b;
+  --color-warning-subtle: #403722;
+  --color-danger: #f09a9a;
+  --color-on-danger: #2b1010;
+  --color-danger-subtle: #432929;
+  --color-info: #a8b5e5;
+  --color-info-subtle: #2b324b;
+}
+
+:root {
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 999px;
+  --shadow-card: 0 3px 12px rgb(29 57 38 / 6%);
+  --shadow-popover: 0 16px 48px rgb(18 39 29 / 18%);
+  --focus-ring: 0 0 0 3px rgb(57 134 108 / 22%);
+  --content-max: 1440px;
+  --control-height-sm: 32px;
+  --control-height-md: 40px;
+  --control-height-lg: 48px;
+  --motion-fast: 120ms;
+  --motion-normal: 180ms;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-canvas);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-normal: 0ms;
+  }
+}

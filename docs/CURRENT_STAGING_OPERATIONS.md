@@ -9,11 +9,11 @@
 Use the Cloudflare Pages project **`mymoney-next-staging`**:
 
 - Project dashboard: https://dash.cloudflare.com/99a5015199b9e6194a79f1e160d4017f/pages/view/mymoney-next-staging
-- Latest verified preview at the time of this update: https://09ce66a5.mymoney-next-staging.pages.dev
-- Latest deployment ID: `09ce66a5-e526-479c-b3c4-8c38d095d981`
-- Latest deployment commit: `22809e8fecce9b6ef9edb6372b75a664270683ca`
-- Branch: `fix/worker-preview-staging-d1-2026-12-23`
-- Cloudflare reported the Preview deployment's final `deploy` stage as `success`.
+- Previously verified FM-01C Preview: `https://30a17cd2.mymoney-next-staging.pages.dev` (deployment `30a17cd2-3b17-488c-8465-86ab910481fa`, commit `c9a0468d65a00b38bc151401907e159ca380d60e`). This is historical evidence, not proof of the current PR head's deployment.
+- User-tested FM-01C showcase URL: `https://fm01c-design-system-foundati.mymoney-next-staging.pages.dev/?showcase=design-system`.
+- The stable user-tested URL was confirmed as an alias of Preview deployment `87a94108-d654-4ab6-a970-e3acebf6bc32`, sourced from commit `1cdc7c98bd28de2d297c02dce49d17e1f5c3fe5f`; its `deploy` stage succeeded. This deployment contains the same application code as the already user-tested showcase; the intervening change was documentation-only.
+- Branch: `fm01c/design-system-foundation-2026-12-23`.
+- Design-system catalogue: append `?showcase=design-system` to the newest successful Preview URL.
 
 The short hash in a Pages preview hostname identifies a particular deployment. A later commit can produce a different preview URL. Always use the newest successful Preview deployment shown in this project; do not assume an older URL contains later changes.
 
@@ -26,7 +26,9 @@ The Pages project is configured with:
 - Compatibility date: `2026-12-23`
 - Preview deployments: enabled for branches
 - Production deployments: disabled
-- Path include/exclude filters: empty (no path filter)
+- Preview branch setting: `all` (all branches).
+- Build-watch paths: include `*`, exclude none (all repository commits/paths can trigger a Preview build).
+- PR comments: disabled on this project; ignore comments/URLs emitted by the separate legacy `mymoney-staging` project.
 - Pages Functions: not used by the current frontend build.
 
 **Important:** Although `main` is configured as the production branch identifier, production deployments are explicitly disabled for this Pages project. Do not enable them as part of ordinary testing.
@@ -96,9 +98,9 @@ Verify live PR status before acting; this table is a dated snapshot.
 
 | PR | Purpose | Base | State at verification |
 |---|---|---|---|
-| #133 | Staging isolation audit, lockfile, frontend documentation | `staging-next` | Open, unmerged |
-| #134 | Worker Preview D1 isolation configuration and documentation | `staging-next` | Open, unmerged |
-| #131 | Staging provisioning/preflight documentation | `staging-next` | Open, unmerged |
+| #138 | FM-01C design-system foundation | `staging-next` | Open, unmerged; latest reviewed CI passed; user confirmed iPhone input-zoom and dialog/popup checks; remaining responsive checks and exact current Preview provenance require verification |
+| #134 | Worker Preview D1 isolation configuration and documentation | `staging-next` | Open, unmerged; Worker Preview remains unresolved |
+| #131 | Staging provisioning/preflight documentation | `main` | Open, unmerged |
 
 Do not merge any of these PRs without the user's explicit approval for that PR.
 
@@ -106,10 +108,10 @@ Do not merge any of these PRs without the user's explicit approval for that PR.
 
 The user has clarified that the Cloudflare Pages preview is the only URL needed for current frontend change testing. Therefore:
 
-- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview.
+- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview. The build-watch include filter is `*`. Historical automatic Preview success for head `c9a0468d65a00b38bc151401907e159ca380d60e` does not prove the current PR head is deployed; check the current deployment's source commit before acceptance or merge.
 - Do not spend more time troubleshooting Worker Preview unless backend/API testing becomes necessary.
 - Keep the UI mock-only; no backend/API connection or real data.
-- Do not change Cloudflare Access, production triggers, production Pages, production Worker, production D1, OAuth, Google Drive backup, DNS, or production deployment settings.
+- Do not change Cloudflare Access, production triggers, production Pages, production Worker, production D1, OAuth, Google Drive backup, DNS, or production deployment settings. The only recent Pages setting change was the staging-only `mymoney-next-staging` build-watch include filter `*` to fulfil the requested all-commit Preview workflow; do not broaden this exception.
 - Do not merge PRs, enable Pages production deployments, or cut over the production app without separate explicit approval.
 
 ## 8. Verification checklist for each change
@@ -122,3 +124,17 @@ The user has clarified that the Cloudflare Pages preview is the only URL needed 
 - [ ] Automated checks pass and are linked in the PR.
 - [ ] PR documentation updated before merge approval.
 - [ ] User explicitly approves merge of the specific PR.
+
+
+## 9. FM-01C user acceptance update — 23 December 2026
+
+The user confirmed the following iPhone checks on the design-system showcase:
+- Text-field focus no longer zooms and leaves the page enlarged. The shared `.ds-input` font-size fix is 16px; pinch-to-zoom remains enabled.
+- Dialog/popup usability check passed.
+
+Still unconfirmed:
+- Desktop viewport review.
+- 320px narrow viewport review.
+- Separate Home Screen shortcut acceptance for the current showcase build.
+
+The latest reviewed application-code head `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e` passed the `Frontend Next verification` GitHub Actions check. The current PR head is documentation-only commit `8e4c268ff860f603711fd78b06b73383bcfe48a3`; its Preview deployment was queued at the time of this update. PR #138 remains open and unmerged.
