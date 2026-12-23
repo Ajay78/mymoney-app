@@ -28,7 +28,7 @@
 .ds-button--ghost { color: var(--color-text-muted); background: transparent; }
 .ds-button--ghost:hover:not(:disabled) { color: var(--color-text); background: var(--color-surface-subtle); }
 .ds-button--danger { color: var(--color-on-danger); background: var(--color-danger); }
-.ds-button--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 84%, #000); }
+.ds-button--danger:hover:not(:disabled) { background: var(--color-danger-hover); }
 
 .ds-card { min-width: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
 .ds-card__header { padding: var(--space-4) var(--space-5) 0; }
@@ -79,6 +79,6 @@
   .ds-dialog__body { padding: var(--space-4); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ds-spinner { animation-duration: 1.5s; }
+  .ds-spinner { animation: none; }
   .ds-dialog[open] { animation: none; }
 }
