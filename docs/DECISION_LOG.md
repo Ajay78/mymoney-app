@@ -311,3 +311,13 @@ Each entry should include:
 - **Affected IDs/documents:** FM-01/FM-01C; `frontend-next/src/design-system/*`, `frontend-next/src/main.tsx`, `frontend-next/src/styles.css`, `docs/FM-01C_DESIGN_SYSTEM.md`, `docs/CURRENT_STAGING_OPERATIONS.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `frontend-next/README.md`.
 - **Approval reference:** User accepted the FM-01 roadmap sequence and instructed “Proceed” to start the next milestone on 23 December 2026; the all-commit preview filter implements the user's earlier explicit request for automatic previews on all commits.
 - **Consequences / follow-up:** PR #138 targets `staging-next`. CI run #18 and Pages Preview for code head `33370fac9ccf40a1e0f8b754fa8dcb876418b703` passed. Final documentation head `c9a0468d65a00b38bc151401907e159ca380d60e` also passed CI run #25 and an automatically triggered Pages Preview `30a17cd2`. Live browser checks passed for theme toggles, navigation, controls, feedback and dialog actions; iPhone/Home Screen and desktop/320px user checks remain pending. Do not merge without separate explicit approval for PR #138. Backend integration and production cutover remain blocked by existing isolation and approval gates.
+
+
+### DEC-032 — Record FM-01C iPhone Safari acceptance results
+- **Date:** 23 December 2026
+- **Status:** Accepted checks recorded; PR #138 remains open and unmerged
+- **Decision:** Record the user's confirmation that the FM-01C design-system showcase no longer triggers persistent iPhone Safari page zoom when focusing text fields, and that the dialog/popup usability check passed on iPhone.
+- **Context and rationale:** These manual acceptance results supersede the earlier pending status for those specific checks only. They do not establish desktop, 320px viewport or separate Home Screen shortcut acceptance.
+- **Affected documents:** `docs/FM-01C_DESIGN_SYSTEM.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/FEATURE_REGISTER.md`, `docs/CURRENT_STAGING_OPERATIONS.md`.
+- **Approval reference:** User confirmations in chat on 23 December 2026: “Working fine” for the iPhone input zoom fix and “Already Passed” for the dialog/popup test.
+- **Consequences / follow-up:** PR #138 remains targeted at `staging-next`; the latest reviewed PR head before this documentation refresh passed the `Frontend Next verification` workflow. Recheck the latest head's CI and matching Pages Preview, complete remaining responsive/documentation review, and request explicit merge approval. No merge, production deployment, backend integration or cutover is authorised by this acceptance.
