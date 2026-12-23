@@ -1941,6 +1941,47 @@ html.standalone-mode{
 }
 </style>
 
+
+<style id="ios-lending-modal-single-scroll">
+/* iOS standalone: avoid nested overflow containers; let the entire Lending sheet scroll. */
+html.standalone-mode .modal .sheet.lending-modal-sheet{
+  height:auto !important;
+  max-height:calc(100dvh - env(safe-area-inset-top) - 76px - env(safe-area-inset-bottom)) !important;
+  min-height:0 !important;
+  display:block !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  -webkit-overflow-scrolling:touch !important;
+  overscroll-behavior-y:contain !important;
+  touch-action:pan-y !important;
+}
+html.standalone-mode .modal .sheet.lending-modal-sheet .sheethead{
+  position:sticky !important;
+  top:0 !important;
+  z-index:30 !important;
+  background:#f8f9fc !important;
+}
+html.standalone-mode .modal .sheet.lending-modal-sheet #modalBody,
+html.standalone-mode .modal .sheet.lending-modal-sheet #modalBody.modal-form-body,
+html.standalone-mode .modal .sheet.lending-modal-sheet #modalBody.modal-form-body>form,
+html.standalone-mode .modal .sheet.lending-modal-sheet #modalBody.modal-form-body>form>.modal-form-content{
+  display:block !important;
+  flex:none !important;
+  height:auto !important;
+  max-height:none !important;
+  min-height:0 !important;
+  overflow:visible !important;
+  -webkit-overflow-scrolling:auto !important;
+  touch-action:auto !important;
+}
+html.standalone-mode .modal .sheet.lending-modal-sheet #modalBody.modal-form-body>form>.modal-form-actions{
+  display:flex !important;
+  position:static !important;
+  margin-top:12px !important;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom)) !important;
+}
+</style>
+
 </head>
 <body>
 <div class="app">
