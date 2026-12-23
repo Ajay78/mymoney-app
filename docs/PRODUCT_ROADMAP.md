@@ -384,3 +384,10 @@ Activity UX refinement in PR #147: compact collapsed filter control (icon + chev
 ### FM-01E next implementation slice — 23 December 2026
 
 Account details, Cash Wallet physical-cash adjustments and non-mutating reconciliation comparisons are being restored from the current `main` behaviour in a mock-only feature branch. Adjustment history and reconciliation history are visible per account; adjustments are not ordinary income/expense transactions; reconciliation is comparison-only. Durable storage, audit-event integration, lending/pool movements, exports and the remaining linked-record parity stay open. Do not close FM-01E until the complete parity inventory is accounted for and staging acceptance is obtained.
+
+
+## Verified FM-01E checkpoint — 23 December 2026
+
+PR #147 and PR #148 are merged to `staging-next`. PR #148 merge commit is `d716900588acf488de0a56913e442dc642957db7`; exact-head TypeScript, ESLint, 57/57 unit tests and production build passed, and the matching `mymoney-next-staging` deployment succeeded. The stable merged staging alias is `https://staging-next.mymoney-next-staging.pages.dev`. Production `main` remains untouched.
+
+Next FM-01E sequence: review the browser-local persistence/audit design in [FM-01E_STORAGE_AUDIT_DESIGN.md](FM-01E_STORAGE_AUDIT_DESIGN.md); after approval, implement versioned origin-scoped persistence for the synthetic workspace, then atomic audit capture and readable audit history. Do not connect APIs, Worker, D1, OAuth, Drive backup or production data. The Pages preview is public and must contain synthetic test data only. FM-01E remains In progress; do not start FM-01F until its core parity and user acceptance gates are met.
