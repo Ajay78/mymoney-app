@@ -82,3 +82,11 @@
   .ds-spinner { animation: none; }
   .ds-dialog[open] { animation: none; }
 }
+
+.ds-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); }
+.ds-nav-item { display: inline-flex; min-height: 38px; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); border-radius: var(--radius-md); color: var(--color-text-muted); font-size: 12px; font-weight: 650; text-decoration: none; }
+.ds-nav-item:hover:not(.ds-nav-item--disabled) { color: var(--color-text); background: var(--color-surface-subtle); }
+.ds-nav-item--active { color: var(--color-primary); background: var(--color-primary-subtle); }
+.ds-nav-item--disabled { cursor: default; opacity: .55; }
+.ds-nav-item__icon { display: inline-grid; width: 18px; place-items: center; font-size: 15px; }
+.ds-nav-item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; box-shadow: var(--focus-ring); }
