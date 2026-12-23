@@ -41,7 +41,7 @@ The My Money Next frontend foundation is successfully built and deployed as a Cl
 - Complete mobile/desktop smoke tests and record results.
 - Obtain separate explicit approval before adding any API client, staging Worker routes, D1 schema, credentials, OAuth, backup or real data.
 
-## Change inventory for this PR
+## Change inventory for PR #133 (historical)
 
 - Added `frontend-next/package-lock.json`.
 - Updated `docs/FM-03_FRONTEND_FOUNDATION.md` to reflect the merged foundation and live preview.
