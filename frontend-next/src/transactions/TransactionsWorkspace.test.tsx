@@ -127,7 +127,7 @@ describe("FM-01E accounts and activity workspace", () => {
     const salaryRow = screen.getByText("Sample salary credit").closest("article");
     fireEvent.click(within(salaryRow as HTMLElement).getByRole("button", { name: "Details for Sample salary credit" }));
     expect(screen.getByText("Type: Income")).toBeInTheDocument();
-    fireEvent.click(within(salaryRow as HTMLElement).getByRole("button", { name: "Edit" }));
+    fireEvent.click(within(salaryRow as HTMLElement).getByRole("button", { name: "Edit Sample salary credit" }));
     expect(screen.getByRole("heading", { name: "Edit transaction" })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "52000" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Corrected salary" } });
