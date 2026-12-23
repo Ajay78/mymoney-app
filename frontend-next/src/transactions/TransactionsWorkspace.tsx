@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Badge } from "../design-system/components";
 import { accountBalance, createTransaction, deleteTransaction, updateTransaction, sampleAccounts, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
-import { getSharedAccounts, getSharedTransactions, setSharedAccounts, setSharedTransactions } from "./store";
+import { getSharedAccounts, getSharedTransactions, getSharedCashAdjustments, getSharedReconciliations, getStorageError, setSharedAccounts, setSharedTransactions, setSharedCashAdjustments, setSharedReconciliations, type CashAdjustment, type Reconciliation } from "./store";
 import "./transactions.css";
 
 type Mode = "accounts" | "activity";
-type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
-type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 const formatMoney = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 const today = "2026-12-23";
 const banks = ["AU", "Axis", "HDFC", "Federal Bank", "SBI", "Bank of Maharashtra", "Kotak", "ICICI", "Other"];
@@ -32,11 +30,16 @@ function BankMark({ institution, cash = false }: { institution: string; cash?: b
 export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [accounts, setAccountsState] = useState<Account[]>(getSharedAccounts);
   const [transactions, setTransactionsState] = useState<Transaction[]>(getSharedTransactions);
+  const [storageMessage] = useState(getStorageError);
   function setAccounts(update: Account[] | ((current: Account[]) => Account[])) {
-    setAccountsState((current) => { const next = typeof update === "function" ? update(current) : update; setSharedAccounts(next); return next; });
+    const next = typeof update === "function" ? update(accounts) : update;
+    try { setSharedAccounts(next); setAccountsState(next); setFormError(""); }
+    catch (error) { setFormError(error instanceof Error ? error.message : "Could not save account changes."); }
   }
   function setTransactions(update: Transaction[] | ((current: Transaction[]) => Transaction[])) {
-    setTransactionsState((current) => { const next = typeof update === "function" ? update(current) : update; setSharedTransactions(next); return next; });
+    const next = typeof update === "function" ? update(transactions) : update;
+    try { setSharedTransactions(next); setTransactionsState(next); setFormError(""); }
+    catch (error) { setFormError(error instanceof Error ? error.message : "Could not save transaction changes."); }
   }
   const [showAccountForm, setShowAccountForm] = useState(false);
   const [editingAccountId, setEditingAccountId] = useState<string | null>(null);
@@ -50,8 +53,18 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [expandedTransactionId, setExpandedTransactionId] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
-  const [cashAdjustments, setCashAdjustments] = useState<CashAdjustment[]>([]);
-  const [reconciliations, setReconciliations] = useState<Reconciliation[]>([]);
+  const [cashAdjustments, setCashAdjustmentsState] = useState<CashAdjustment[]>(getSharedCashAdjustments);
+  function setCashAdjustments(update: CashAdjustment[] | ((current: CashAdjustment[]) => CashAdjustment[]), reason?: string) {
+    const next = typeof update === "function" ? update(cashAdjustments) : update;
+    try { setSharedCashAdjustments(next, reason); setCashAdjustmentsState(next); setFormError(""); }
+    catch (error) { setFormError(error instanceof Error ? error.message : "Could not save cash adjustment."); }
+  }
+  const [reconciliations, setReconciliationsState] = useState<Reconciliation[]>(getSharedReconciliations);
+  function setReconciliations(update: Reconciliation[] | ((current: Reconciliation[]) => Reconciliation[])) {
+    const next = typeof update === "function" ? update(reconciliations) : update;
+    try { setSharedReconciliations(next); setReconciliationsState(next); setFormError(""); }
+    catch (error) { setFormError(error instanceof Error ? error.message : "Could not save reconciliation."); }
+  }
   const [cashAdjustmentOpen, setCashAdjustmentOpen] = useState(false);
   const [reconciliationOpen, setReconciliationOpen] = useState(false);
   const [adjustmentDirection, setAdjustmentDirection] = useState<"increase" | "decrease">("increase");
@@ -179,7 +192,9 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setEditAccountName(account.name);
     setEditAccountPurpose(account.purpose || (account.type === "Cash" ? "Physical cash" : "General"));
     setEditAccountNotes(account.notes ?? "");
-    setSelectedAccount(account.id);
+    setSelectedAccount(null);
+    setCashAdjustmentOpen(false);
+    setReconciliationOpen(false);
     setFormError("");
   }
 
@@ -294,7 +309,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     if (!account || account.type !== "Cash") { setFormError("Choose a Cash Wallet before recording a physical-cash adjustment."); return; }
     if (!Number.isFinite(value) || value <= 0 || !adjustmentReason.trim() || !adjustmentDate || adjustmentDate > today || adjustmentDate < account.openingDate) { setFormError("Enter a valid amount, date and reason. The date must be within the Cash Wallet's active period."); return; }
     if (adjustmentDirection === "decrease" && value > balanceOn(account, adjustmentDate)) { setFormError("A cash removal cannot make the wallet balance negative on that date."); return; }
-    setCashAdjustments((items) => [...items, { id: `adj-${Date.now()}`, accountId: account.id, date: adjustmentDate, direction: adjustmentDirection, amount: value, reason: adjustmentReason.trim() }]);
+    setCashAdjustments((items) => [...items, { id: `adj-${Date.now()}`, accountId: account.id, date: adjustmentDate, direction: adjustmentDirection, amount: value, reason: adjustmentReason.trim() }], adjustmentReason.trim());
     setAdjustmentAmount(""); setAdjustmentReason(""); setAdjustmentDate(today); setAdjustmentDirection("increase"); setCashAdjustmentOpen(false); setFormError("");
   }
   function saveReconciliation(event: FormEvent<HTMLFormElement>) {
@@ -317,13 +332,13 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <article className="tw-balance-card tw-balance-total"><span>Total account balances</span><strong>{formatMoney(bankTotal + cashTotal)}</strong></article>
     </div>}
     <div className="tw-toolbar">
-      <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Sample workspace · changes stay in this preview session</p></div>
+      <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Synthetic staging workspace · saved in this browser</p></div>
       <div className="tw-actions">
         {mode === "accounts" && <button className="ds-button ds-button--secondary" type="button" onClick={() => { setShowAccountForm((value) => !value); setFormError(""); }}>＋ Add account</button>}
         {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode("Account"); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
       </div>
     </div>
-    {formError && <p className="tw-error" role="alert">{formError}</p>}
+    {storageMessage && <p className="tw-error" role="alert">Staging storage issue: {storageMessage}</p>}{formError && <p className="tw-error" role="alert">{formError}</p>}
     {mode === "accounts" && showAccountForm && <form className="tw-form" onSubmit={submitAccount}>
       <div className="tw-form-heading"><h3>New account</h3><Badge tone="info">Preview only</Badge></div>
       <div className="tw-form-grid">
@@ -413,6 +428,6 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
         return <article className="tw-transaction-row" key={transaction.id}><span className={`tw-kind-icon tw-kind-${transaction.kind.toLowerCase()}`}>{transaction.kind === "Income" ? "↙" : transaction.kind === "Transfer" ? "⇄" : transaction.kind === "Investment" ? "◇" : "↗"}</span><span className="tw-transaction-copy"><strong>{transaction.title}</strong><small>{transaction.category} · {transaction.date} · {source?.name ?? "Unknown account"}{destination ? ` → ${destination.name}` : ""}</small>{expandedTransactionId === transaction.id && <span className="tw-transaction-detail"><span>Type: {transaction.kind}</span><span>Account: {source?.name ?? "Unknown account"}</span>{destination && <span>To: {destination.name}</span>}<span>Payment mode: {transaction.paymentMode ?? "Account"}</span><span>Notes: {transaction.notes || "—"}</span>{(transaction.systemManaged || transaction.linkedRecordType) && <span className="tw-form-hint">Managed by linked {transaction.linkedRecordType ?? "system"} record. Editing and deletion are disabled.</span>}</span>}<span className="tw-transaction-actions"><button type="button" onClick={() => setExpandedTransactionId(expandedTransactionId === transaction.id ? null : transaction.id)} aria-expanded={expandedTransactionId === transaction.id} aria-label={`Details for ${transaction.title}`}>Details</button><button type="button" aria-label={`Edit ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => startEditTransaction(transaction)}>Edit</button><button type="button" aria-label={`Delete ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => removeTransaction(transaction)}>Delete</button></span></span><strong className={transaction.kind === "Income" ? "tw-positive" : "tw-negative"}>{transaction.kind === "Income" ? "+" : transaction.kind === "Transfer" ? "↔ " : "−"}{formatMoney(transaction.amount)}</strong></article>;
       }) : <div className="tw-empty"><strong>No matching activity</strong><span>Try changing the period, search or filters.</span></div>}</div>
     </>}
-    <p className="tw-disclaimer">Synthetic sample data only. Nothing is saved to your device, bank, backup or production account.</p>
+    <p className="tw-disclaimer">Synthetic sample data only. Saved locally in this browser on this staging origin; not encrypted, backed up or synced. Do not enter private financial information.</p>
   </section>;
 }
