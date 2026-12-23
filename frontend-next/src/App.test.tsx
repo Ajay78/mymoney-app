@@ -34,7 +34,7 @@ describe("My Money Next dashboard", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Select month" }), { target: { value: "Nov 2026" } });
     expect(screen.getByText("₹92,000")).toBeInTheDocument();
     expect(screen.getByText("Expense breakdown · Nov 2026")).toBeInTheDocument();
-    expect(screen.getByText("₹43,800")).toBeInTheDocument();
+    expect(screen.getAllByText("₹43,800").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("of ₹43,800 expenses")).toBeInTheDocument();
   });
 
@@ -42,7 +42,7 @@ describe("My Money Next dashboard", () => {
     render(<App />);
     const spending = screen.getByRole("heading", { name: "Where it goes" }).parentElement?.parentElement;
     expect(spending).toBeTruthy();
-    expect(within(spending as HTMLElement).getByText("₹46,280")).toBeInTheDocument();
+    expect(within(spending as HTMLElement).getAllByText("₹46,280").length).toBeGreaterThanOrEqual(2);
     expect(within(spending as HTMLElement).getByText("of ₹46,280 expenses")).toBeInTheDocument();
   });
 
