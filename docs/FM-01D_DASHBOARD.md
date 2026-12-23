@@ -5,7 +5,8 @@
 **Status:** Initial visual milestone reviewed positively by the user; refinement implementation in a separate reviewable PR; automated and preview verification pending  
 **Initial feature branch:** `fm01d/dashboard-first-visual-milestone-2026-12-23`  
 **Refinement branch:** `fm01e/dashboard-refinement-2026-12-23`  
-**Base/PR target:** `staging-next`  
+**PR target:** `staging-next`  
+**Branch relationship:** The refinement branch is based on PR #135's Dashboard branch. Until PR #135 merges, the refinement PR's comparison with `staging-next` includes the Dashboard baseline plus refinements; once PR #135 merges, review the remaining delta as the incremental refinement.  
 **Related decision:** DEC-028
 
 ## 1. Purpose and boundary
