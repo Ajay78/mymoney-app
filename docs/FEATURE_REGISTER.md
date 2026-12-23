@@ -69,3 +69,6 @@ The production-main Activity parity audit and first mock-only filter implementat
 
 
 Activity UX refinement in PR #147: filter controls start collapsed behind a compact icon/chevron toggle with result count visible. When editing a transaction, the filter section remains first, the edit form appears directly below it, and the activity list follows the form. Filter semantics unchanged.
+
+
+Activity page presentation correction (PR #147): the three account-balance summary cards are now restricted to the Accounts view. They remain visible on Accounts and are omitted from Activity, where they were unrelated duplicated context. The balance calculations and ledger behaviour are unchanged; this is a presentation-only correction.
