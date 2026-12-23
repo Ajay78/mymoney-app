@@ -318,3 +318,8 @@ No production `main`, Worker, D1, OAuth, backup, Cloudflare configuration, persi
 ### Activity parity implementation update — PR #147
 
 The initial mock-only Activity filter slice is now implemented on the same branch as the parity audit. `TransactionsWorkspace.tsx` adds all-time/month/custom-date period selection, validated custom date ranges, type/account/category/minimum/maximum filters, search across description/notes/category/type/source/destination account, clear-all and live result count. Equal-date ordering now uses a descending ID tie-break. The UI uses responsive stacked controls on narrow screens. Tests cover each newly added filter dimension, custom-range validation, search by kind, clear-all and transfers filtered by destination account. The implementation continues to render only actual mock ledger transactions; it does not fabricate Lending events or linked recurring/audit records. Exact-head automated checks and Pages Preview must pass, followed by the user's iPhone review, before merge is requested.
+
+
+### Activity filter and edit-form UX refinement
+
+Following staging UX feedback, Activity filters now start collapsed behind a compact icon/chevron control; the result count remains visible while collapsed. Expanding reveals the full filter set, and the control toggles back to the compact state. The transaction edit form is explicitly layered above the filter panel (`z-index` and isolated stacking context) so the panel cannot visually cover its controls. Component tests now expand the panel before exercising filter controls. This is a presentation improvement only; filter semantics and transaction data behaviour are unchanged.
