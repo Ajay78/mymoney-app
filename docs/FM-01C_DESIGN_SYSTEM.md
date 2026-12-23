@@ -54,7 +54,7 @@ The user-tested showcase URL was:
 
 The showcase route is a component catalogue only. Removing the query string returns to the normal Dashboard. All displayed financial values are invented examples. The catalogue performs no API calls, writes, persistence or financial actions.
 
-**Deployment provenance note:** The URL above was supplied and tested by the user. The exact Cloudflare deployment-to-commit mapping for the latest PR head has not been independently re-verified in this review. Do not describe a specific deployment SHA or deployment ID as verified until checked against Cloudflare.
+**Deployment provenance:** Cloudflare confirmed the stable user-tested URL is an alias of Preview deployment `87a94108-d654-4ab6-a970-e3acebf6bc32`, sourced from commit `1cdc7c98bd28de2d297c02dce49d17e1f5c3fe5f`; its `deploy` stage succeeded. This deployment includes the same application code as the user-tested showcase; the intervening commit was documentation-only. The current PR head must still have its own successful Preview before merge.
 
 ## Validation evidence
 
