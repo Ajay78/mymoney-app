@@ -50,6 +50,44 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(accountPicker).getByRole("option", { name: /New HDFC account/ })).toBeInTheDocument();
   });
 
+  it("edits account name, purpose and notes without changing its financial identity", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const card = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Salary and bills" } });
+    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Daily spending" } });
+    fireEvent.change(screen.getByLabelText("Notes (optional)"), { target: { value: "Main salary account" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+    expect(screen.getByText("Salary and bills")).toBeInTheDocument();
+    expect(screen.getByText("₹2,34,500")).toBeInTheDocument();
+    expect(screen.getByText("Main salary account")).toBeInTheDocument();
+    expect(screen.queryByText("Primary savings")).not.toBeInTheDocument();
+  });
+
+  it("prevents deleting an account referenced by transaction history", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<TransactionsWorkspace mode="accounts" />);
+    const card = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.getByText("Primary savings")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("transaction history");
+    confirm.mockRestore();
+  });
+
+  it("deletes an account only when it has no linked transactions", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<TransactionsWorkspace mode="accounts" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
+    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Unused account" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save account" }));
+    const card = screen.getByText("Unused account").closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(screen.queryByText("Unused account")).not.toBeInTheDocument();
+    confirm.mockRestore();
+  });
+
   it("uses a non-bank cash mark for Cash Wallet", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     expect(screen.getByRole("img", { name: "Cash wallet" })).toBeInTheDocument();
