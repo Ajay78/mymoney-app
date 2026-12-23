@@ -21,14 +21,14 @@
 .ds-button--sm { min-height: var(--control-height-sm); padding-inline: var(--space-3); font-size: 12px; }
 .ds-button--md { min-height: var(--control-height-md); }
 .ds-button--lg { min-height: var(--control-height-lg); padding-inline: var(--space-5); font-size: 14px; }
-.ds-button--primary { color: #fff; background: #176e56; }
-.ds-button--primary:hover:not(:disabled) { background: #125b47; }
+.ds-button--primary { color: var(--color-on-primary); background: var(--color-primary); }
+.ds-button--primary:hover:not(:disabled) { background: var(--color-primary-hover); }
 .ds-button--secondary { color: var(--color-text); border-color: var(--color-border-strong); background: var(--color-surface); }
 .ds-button--secondary:hover:not(:disabled) { background: var(--color-surface-subtle); }
 .ds-button--ghost { color: var(--color-text-muted); background: transparent; }
 .ds-button--ghost:hover:not(:disabled) { color: var(--color-text); background: var(--color-surface-subtle); }
-.ds-button--danger { color: #fff; background: #b64f4f; }
-.ds-button--danger:hover:not(:disabled) { background: #963d3d; }
+.ds-button--danger { color: var(--color-on-danger); background: var(--color-danger); }
+.ds-button--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger) 84%, #000); }
 
 .ds-card { min-width: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: var(--shadow-card); }
 .ds-card__header { padding: var(--space-4) var(--space-5) 0; }
