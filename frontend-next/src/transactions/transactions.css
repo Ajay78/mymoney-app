@@ -72,3 +72,12 @@
 .tw-transaction-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px; }
 .tw-transaction-actions button { padding: 3px 0; border: 0; color: var(--color-primary); background: transparent; font-size: 10px; font-weight: 700; }
 .tw-transaction-actions button:disabled { color: var(--color-text-muted); opacity: .55; }
+
+.tw-activity-filters { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); }
+.tw-filter-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+.tw-filter-grid label,.tw-date-range label { display: grid; min-width: 0; gap: 6px; color: var(--color-text); font-size: 10px; font-weight: 700; }
+.tw-filter-grid .ds-input,.tw-date-range .ds-input { min-width: 0; width: 100%; font-size: 16px; }
+.tw-date-range { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) auto; align-items: end; gap: 10px; padding-top: 10px; border-top: 1px solid var(--color-border); }
+.tw-filter-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--color-text-muted); font-size: 11px; }
+.tw-filter-summary button { border: 0; padding: 4px 0; color: var(--color-primary); background: transparent; font-size: 11px; font-weight: 750; }
+@media (max-width: 600px) { .tw-filter-grid { grid-template-columns: 1fr; } .tw-date-range { grid-template-columns: 1fr; } .tw-date-range > button { width: 100%; } }
