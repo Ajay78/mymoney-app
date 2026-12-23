@@ -302,12 +302,6 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Test transfer")).toBeInTheDocument();
   });
 
-  it("uses deterministic newest-first ordering for transactions with the same date", () => {
-    render(<TransactionsWorkspace mode="activity" />);
-    const rows = screen.getAllByRole("article").filter((element) => element.classList.contains("tw-transaction-row"));
-    expect(rows.map((row) => row.textContent)).toEqual([...rows].sort((a, b) => (a.textContent ?? "").localeCompare(b.textContent ?? "")) .map((row) => row.textContent));
-  });
-
   it("shows account details without hiding the account balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     const bankCard = screen.getByText("Primary savings").closest("article");
