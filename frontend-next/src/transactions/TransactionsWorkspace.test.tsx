@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import TransactionsWorkspace from "./TransactionsWorkspace";
 import { resetTransactionWorkspaceStore } from "./store";
 
@@ -120,6 +120,31 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Expense" } });
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
     expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
+  });
+
+  it("shows transaction details and edits an ordinary transaction", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    expect(screen.getByText("Type: Income")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    expect(screen.getByRole("heading", { name: "Edit transaction" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "52000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Corrected salary" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(screen.getByText("Corrected salary")).toBeInTheDocument();
+    expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
+    expect(screen.getByText("+₹52,000")).toBeInTheDocument();
+  });
+
+  it("confirms transaction deletion and updates the account balance", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<TransactionsWorkspace mode="activity" />);
+    const row = screen.getByText("Household expenses").closest("article");
+    fireEvent.click(within(row as HTMLElement).getByRole("button", { name: "Delete" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
+    expect(screen.getByText("₹2,50,000")).toBeInTheDocument();
+    confirm.mockRestore();
   });
 
   it("shows account details without hiding the account balance", () => {
