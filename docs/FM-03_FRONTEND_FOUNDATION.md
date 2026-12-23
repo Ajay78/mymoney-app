@@ -2,7 +2,7 @@
 
 **Date:** 23 December 2026  
 **Programme:** FM-01 — My Money Next  
-**Status:** Implementation authorised for a mock-only source scaffold; reviewable PR only  
+**Status:** Mock-only foundation merged to `staging-next`; preview deployed; isolation audit recorded; backend integration remains unauthorised  
 **Feature branch:** `fm03/frontend-foundation-mock-only-2026-12-23`  
 **Integration/base branch:** `staging-next`
 
@@ -27,34 +27,38 @@ Excluded:
 
 ## 2. Isolation and data rules
 
-The app is a standalone static frontend. It contains no production URLs, credentials, tokens, API calls, persistent storage, Cloudflare bindings or backup integration. The Vite build output is confined to `frontend-next/dist/`; the legacy repository root is not used as an output directory.
+The app is a standalone static frontend. The reviewed `frontend-next/src/` application code contains no API client, fetch/XHR calls, local persistence, financial domain records, production endpoint, Cloudflare binding or backup integration. The Vite build output is confined to `frontend-next/dist/`; Cloudflare Pages is configured with root `frontend-next`, build command `npm run build`, and output `dist`.
 
-The dedicated My Money Next Pages project remains disconnected from Git and undeployed. The staging Worker remains a fail-closed placeholder. Staging/production isolation and Access protection are not represented as complete. The app must remain mock-only until the applicable isolation acceptance evidence and separate integration approval exist.
+Live Cloudflare inspection on 23 December 2026 confirmed the dedicated `mymoney-next-staging` Pages project is connected to `Ajay78/mymoney-app`, watches `frontend-next/**`, creates previews for all branches, and has production deployments disabled. The successful preview is `https://2c21ccb5.mymoney-next-staging.pages.dev`, built from `staging-next` at `99d9ff025e23cd5ed75516328fe2f2b68c4220fe`. All Cloudflare deployment stages (queue, initialize, clone, build, deploy) reported success.
+
+The dedicated `mymoney-staging-db` currently has zero application tables. The `mymoney-next-staging-api` Worker source is a fail-closed 503 placeholder and its only binding is the dedicated staging D1. Its workers.dev and preview subdomains are disabled. This is resource-level separation evidence, not end-to-end integration acceptance.
+
+Important remaining limitations: Cloudflare Access is not configured; staging and preview URLs must be treated as public. The new Pages project's runtime `fail_open` flag is true, but this is not an Access policy. The old `mymoney-staging` Pages project remains connected to the repository root, watches all paths/branches, and still has production deployments enabled for `main`; it is legacy and must not be confused with the new project. Branch protection for `staging-next` has not been confirmed. Keep the new app mock-only until these gaps are resolved or explicitly accepted in a separate risk decision.
 
 The existing production application, production Worker/D1, existing Pages project, OAuth and Google Drive backup are outside this PR's change scope.
 
 ## 3. Local verification
 
-Run from `frontend-next/` after installing dependencies:
+Run from `frontend-next/` using the committed lockfile:
 
 ```sh
-npm install
+npm ci
 npm run typecheck
 npm run lint
 npm test
 npm run build
 ```
 
-The source scaffold and test are added in this PR. Dependency installation and executable checks have not been run by the GitHub source-editing integration. No lockfile is generated in this change; after reviewing resolved package versions, install dependencies locally and commit the generated lockfile before relying on reproducible builds.
+The committed `frontend-next/package-lock.json` uses lockfile version 3 and records 317 package entries. GitHub Actions run 51281615044 passed lockfile generation, install, typecheck, lint, unit tests and production build on the foundation PR head. The Cloudflare preview build and deployment also passed. The current CI workflow generated the lockfile temporarily at the time of that run; the committed lockfile now enables deterministic `npm ci` for subsequent runs.
 
 ## 4. Acceptance gates
 
 - [ ] Review confirms all application files remain under `frontend-next/`.
 - [ ] No legacy root application, Worker, D1, OAuth, backup, PWA or deployment file is changed.
-- [ ] Dependency installation succeeds and a lockfile is committed.
-- [ ] TypeScript check, lint, Vitest and production build pass.
-- [ ] Build output is confirmed to be only `frontend-next/dist/`.
-- [ ] iPhone Safari and desktop local-preview smoke checks pass.
+- [x] Dependency lockfile committed; subsequent CI must verify `npm ci`.
+- [x] TypeScript check, lint, Vitest and production build passed in GitHub Actions run 51281615044.
+- [x] Cloudflare Pages build root/output configured as `frontend-next/` → `dist`; preview deployment succeeded.
+- [x] Initial iPhone Safari preview rendering confirmed by user screenshot; full interaction/accessibility smoke testing remains pending.
 - [ ] User reviews the PR and separately approves any future merge.
 
-No deployment or merge is authorised by this record. The next step after review is to run the local verification checklist and address findings in this same PR.
+The mock-only foundation was merged into `staging-next` via PR #132. This does not authorise backend integration, production access or cutover. See `docs/FM-03_STAGING_ISOLATION_AUDIT.md` for the live infrastructure audit and remaining acceptance gaps.
