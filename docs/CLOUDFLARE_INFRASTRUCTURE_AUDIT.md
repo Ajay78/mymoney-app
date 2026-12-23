@@ -356,3 +356,67 @@ The approved FM-02 design remains authoritative. The next safe sequence is:
 ---
 
 *Evidence boundary: API values above are the values returned during the read-only inspection on 23 December 2026. Secrets and secret values were not read. D1 SQL/data were not queried. Access policies were not verified by this inspection. The Cloudflare API response and the prior dashboard screenshots are retained as separate evidence sources where their observations differ.*
+
+
+## 12. FM-02A read-only staging preflight — 23 December 2026
+
+**Scope:** Read-only inventory and schema verification after PR #130 was merged. No Cloudflare configuration, resource, binding, secret, deployment, DNS, Access policy, or production data was changed. The one D1 statement below only reads SQLite schema metadata.
+
+### 12.1 PR #130 merge and Pages side effect
+
+PR #130 was squash-merged to `main` as commit `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`.
+
+**Important operational observation:** Because the existing `mymoney-staging` Pages project is connected to `main` with production deployments enabled, this documentation-only merge automatically triggered a deployment in that project's **production** environment. Deployment `b5dcde7d-9a14-458d-bd00-871f97d92e00` at `https://b5dcde7d.mymoney-staging.pages.dev` completed successfully. This was the expected Pages Git-integration side effect of merging to `main`; it was not a deployment of new app functionality or a change to Worker/D1 resources. This confirms that the current project must not be used as the isolated staging lane.
+
+### 12.2 Account resource inventory
+
+Live read-only account inventory returned exactly:
+
+| Resource type | Matching resources | Result |
+|---|---|---|
+| Pages projects | `mymoney-staging` | No separate My Money Next Pages project found |
+| Workers matching `mymoney` | `mymoney-app` | No separate My Money Next Worker found |
+| D1 databases | `mymoney-db` | No separate staging D1 found |
+
+No similarly named isolated resources were found in the returned inventory. This is the key FM-02A readiness gap: staging cannot yet be considered isolated because the only discovered Worker and D1 are production resources.
+
+### 12.3 Cloudflare Access availability
+
+A read-only request to list account Access applications returned HTTP 403 with Cloudflare error `access.api.error.not_enabled` and the message that Access is not enabled for this account.
+
+**Conclusion:** There is currently no account-level Cloudflare Access configuration available to verify or apply to the new preview hostnames. Do not publish sensitive staging data or enable public access under the assumption that Pages previews are protected. Enabling Access is a separate account-level action requiring explicit owner approval and configuration of a suitable identity/authentication policy.
+
+### 12.4 Production D1 schema discrepancy resolved
+
+The D1 database-list endpoint still reports `num_tables=0`, but a separate read-only query against `sqlite_master` returned five table entries:
+
+- `_cf_KV` (Cloudflare internal table)
+- `google_credentials`
+- `oauth_handoffs`
+- `oauth_states`
+- `sessions`
+
+This resolves the earlier uncertainty: the database does contain application tables. The discrepancy is between the D1 list metadata's reported table count and the actual SQLite schema query. The read-only query returned five schema entries; four are application tables and one is Cloudflare's internal table. No rows from application tables were selected or modified.
+
+### 12.5 Updated FM-02A decision
+
+**Read-only preflight complete. Infrastructure creation is not yet authorised by this section.** Before proceeding to the first resource-creation step, the owner must explicitly approve:
+
+1. Creation of a dedicated staging D1 database, with a distinct ID from production `mymoney-db`.
+2. Creation of a dedicated staging Worker, with its `DB` binding targeting only the new staging D1.
+3. Creation of a separate Pages project for the staging frontend, with explicit staging-only branch/deployment rules; do not repurpose `mymoney-staging`.
+4. A separate decision on enabling Cloudflare Access for preview/staging URLs. Until Access is enabled and tested, use synthetic/non-sensitive data only and do not treat the URLs as private.
+5. Staging-only environment variables and credentials. Do not copy production secrets, OAuth credentials, Google Drive backup access, or real user data into staging.
+
+### 12.6 Required acceptance checks after separately approved creation
+
+- [ ] Staging Pages project is distinct from existing `mymoney-staging` and Git branch controls prevent accidental production promotion.
+- [ ] Staging Worker is distinct from `mymoney-app`.
+- [ ] Staging Worker's `DB` binding points to the staging D1 UUID only.
+- [ ] No staging Worker version, preview, or environment can reach production `mymoney-db`.
+- [ ] Production Worker and D1 configuration remains unchanged.
+- [ ] Access protection is tested from an unauthenticated browser session before any sensitive data is used.
+- [ ] Synthetic test data is used for all staging acceptance tests.
+- [ ] Deployment, rollback, backup, and environment separation are documented and independently reviewed.
+
+*Evidence boundary: this section records Cloudflare API inventory and a read-only SQLite schema metadata query observed on 23 December 2026. The Cloudflare Access list call failed because Access is not enabled. No Access application or policy was created. No production application rows were read or changed.*
