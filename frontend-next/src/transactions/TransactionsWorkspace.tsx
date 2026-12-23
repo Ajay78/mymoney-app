@@ -272,11 +272,11 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
 
   return <section className="section-workspace transactions-workspace">
     <div className="section-heading"><p className="eyebrow">{mode === "accounts" ? "WHERE YOUR MONEY LIVES" : "YOUR MONEY MOVEMENT"}</p><h1>{mode === "accounts" ? "Accounts" : "Activity"}</h1><p className="welcome-copy">{mode === "accounts" ? "Manage accounts and keep your Cash Wallet separate." : "Search and review income, expenses, investments and transfers."}</p></div>
-    <div className="tw-balance-grid">
+    {mode === "accounts" && <div className="tw-balance-grid">
       <article className="tw-balance-card"><span>Bank & other accounts</span><strong>{formatMoney(bankTotal)}</strong></article>
       <article className="tw-balance-card"><span>Cash Wallet</span><strong>{formatMoney(cashTotal)}</strong></article>
       <article className="tw-balance-card tw-balance-total"><span>Total account balances</span><strong>{formatMoney(bankTotal + cashTotal)}</strong></article>
-    </div>
+    </div>}
     <div className="tw-toolbar">
       <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Sample workspace · changes stay in this preview session</p></div>
       <div className="tw-actions">
