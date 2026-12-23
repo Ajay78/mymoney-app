@@ -31,13 +31,34 @@ function isArrayOfRecords(value: unknown): value is Record<string, unknown>[] {
   return Array.isArray(value) && value.every(isRecord);
 }
 function validateEnvelope(value: unknown): WorkspaceEnvelope {
-  if (!isRecord(value) || value.schemaVersion !== 1 || !isRecord(value.data)) {
+  if (!isRecord(value) || value.schemaVersion !== 1 || !isRecord(value.data)
+    || typeof value.createdAt !== "string" || typeof value.updatedAt !== "string") {
     throw new Error("Saved staging data has an unsupported or invalid format. It has been preserved; do not clear site data.");
   }
   const data = value.data;
-  if (!isArrayOfRecords(data.accounts) || !isArrayOfRecords(data.transactions)
-    || !isArrayOfRecords(data.cashAdjustments) || !isArrayOfRecords(data.reconciliations)
-    || !Array.isArray(data.auditLog) || !data.auditLog.every(isRecord)) {
+  const validAccounts = isArrayOfRecords(data.accounts) && data.accounts.every((item) =>
+    typeof item.id === "string" && typeof item.name === "string" && typeof item.institution === "string"
+    && ["Savings", "Current", "Cash", "Investment"].includes(String(item.type))
+    && typeof item.openingBalance === "number" && Number.isFinite(item.openingBalance)
+    && typeof item.openingDate === "string" && typeof item.purpose === "string");
+  const validTransactions = isArrayOfRecords(data.transactions) && data.transactions.every((item) =>
+    typeof item.id === "string" && ["Income", "Expense", "Investment", "Transfer"].includes(String(item.kind))
+    && typeof item.amount === "number" && Number.isFinite(item.amount) && typeof item.date === "string"
+    && typeof item.title === "string" && typeof item.category === "string" && typeof item.accountId === "string");
+  const validAdjustments = isArrayOfRecords(data.cashAdjustments) && data.cashAdjustments.every((item) =>
+    typeof item.id === "string" && typeof item.accountId === "string" && typeof item.date === "string"
+    && ["increase", "decrease"].includes(String(item.direction)) && typeof item.amount === "number"
+    && Number.isFinite(item.amount) && typeof item.reason === "string");
+  const validReconciliations = isArrayOfRecords(data.reconciliations) && data.reconciliations.every((item) =>
+    typeof item.id === "string" && typeof item.accountId === "string" && typeof item.date === "string"
+    && typeof item.actualBalance === "number" && typeof item.appBalance === "number" && typeof item.difference === "number");
+  const validAudit = Array.isArray(data.auditLog) && data.auditLog.every((item) => isRecord(item)
+    && typeof item.id === "string" && typeof item.timestamp === "string"
+    && ["create", "update", "delete"].includes(String(item.action))
+    && ["account", "transaction", "cash-adjustment", "reconciliation"].includes(String(item.entityType))
+    && typeof item.entityId === "string" && typeof item.label === "string"
+    && ("before" in item) && ("after" in item));
+  if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
     throw new Error("Saved staging data is incomplete or invalid. The original data has been preserved; do not clear site data.");
   }
   if (data.auditLog.length > 250) throw new Error("Saved audit history exceeds the supported retention limit. The original data has been preserved.");
