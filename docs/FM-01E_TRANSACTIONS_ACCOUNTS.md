@@ -230,6 +230,8 @@ A staging review found that an outgoing Cash Wallet expense or transfer could ex
 - A rejected transaction is not added to the ledger, so neither source nor destination balance changes.
 - Editing an existing transaction validates against the ledger with that transaction's previous value excluded, preventing both false rejection and accidental overdraw.
 - Income remains allowed because it increases the selected account.
-- Regression tests cover insufficient Cash expense, Cash transfer, bank expense, investment contribution and edited expense.
+- Regression tests cover insufficient Cash expense, Cash → bank transfer, bank → Cash transfer, bank expense, investment contribution and edited expense.
+- Transfer destination validation runs before source-balance validation. Selecting the same account as both source and destination (including Cash Wallet → Cash Wallet) produces the clear “Choose a different destination account” error rather than a misleading insufficient-balance error.
+- Same-account transfer regression coverage includes both a bank account and Cash Wallet.
 
 This guard is a ledger-level invariant, not only a disabled button or form hint. Exact Pages Preview and manual iPhone retest are required before acceptance.
