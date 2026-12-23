@@ -1,6 +1,6 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** First mock-only implementation slice in progress on `fm01e-transactions-accounts-2026-12-23`; full milestone acceptance is not yet met.  
+**Status:** Mock-only implementation in progress on `staging-next`; transaction create, detail, edit and guarded delete are implemented in the current review slice. Full milestone acceptance is not yet met.  
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
 **Data mode:** Synthetic/mock-only fixtures.  
@@ -113,18 +113,18 @@ Implemented on the feature branch so far (not yet merged):
 - Transaction entry for Income, Expense, Investment and Transfer.
 - Transfers validate distinct source/destination accounts and preserve combined account balances.
 - Activity list with free-text search and transaction-kind filter.
-- Transaction creation is available from Activity only; Accounts is limited to account management.
+- Transaction creation, detail inspection, editing and confirmed deletion are available from Activity only; Accounts is limited to account management.\n- Editing preserves the transaction ID and revalidates account, date, amount, transfer and payment-mode rules.\n- Deletion requires explicit confirmation and recalculates derived balances from the remaining ledger records.\n- Generic edit/delete controls are disabled for records marked as system-managed or linked to lending, recurring or liability records; ledger operations independently reject those actions.
 - Open account/transaction forms are dismissed when navigating between Accounts and Activity.
 - The last opened More module remains available as a contextual tab while visiting Home, Activity or Accounts, and can be reopened without returning to the More hub.
 - Unit tests for Cash separation, opening balance calculation, transfer invariants, invalid amounts, account creation, Activity filtering and account details.
 
 Still deferred / not implemented in this slice:
-- Edit/delete transactions and accounts, confirmation flows and system-linked record safeguards.
-- Full activity filters (account, category, amount range, date/month), notes editing and detailed transaction view.
+- Account editing/deletion, account-linked history safeguards and complete account-form parity.
+- Full activity filters (account, category, amount range, date/month), transaction edit/delete audit history, and detailed account-level transaction navigation.
 - Cash physical adjustments, historical unlinked Cash-entry review, reconciliation preview/history and historical as-of balance reports.
 - Lending-linked activity and duplicate-effect protection; integration with lending is not present.
 - Dashboard totals are still existing illustrative fixtures and are not yet derived from the new ledger.
-- Payment-mode selector and legacy category catalogue parity.
+- Legacy category catalogue parity.
 
 These are explicit gaps, not accepted or completed requirements. Keep the milestone open until every acceptance criterion is implemented, tested and reviewed.
 
@@ -169,3 +169,30 @@ This table is an open parity checklist, not a claim that these gaps are fixed. K
 The feature branch now contains the legacy bank options, custom Other bank name, eight SVG logo assets copied from `main`, logo preview/account-list marks, legacy account-type choices, Cash-only opening-date field, and a session-scoped mock ledger store so Accounts and Activity can share newly created accounts after navigation. Transaction account selectors now label choices with account name, institution and type and show the selected institution mark.
 
 Automated tests were added for supported-bank logo rendering, custom-bank entry, Cash treatment and account-selector continuity after workspace unmount/remount. **These changes are not yet validated**: the latest Pages deployment/build is still in progress, and the test suite has not yet been confirmed passing. The legacy payment-mode selector (Account/Cash) is implemented in this follow-up slice: Income and Expense can target only non-Cash accounts in Account mode or the Cash Wallet in Cash mode; Investment and Transfer retain their legacy account-selection behaviour. Full account selector behaviour across all other modules and complete account-form validation parity remain open review items. Do not treat the checklist above as accepted until CI/build and preview verification complete.
+
+
+## 10. Transaction management slice — edit, details and safe deletion
+
+**Branch:** `fm01e-transaction-edit-delete-2026-12-23`  
+**Target:** `staging-next` only  
+**Data boundary:** Synthetic in-memory fixtures only; no persistence or backend.
+
+Implemented in this slice:
+- Activity rows expose Details, Edit and Delete actions.
+- Details disclose transaction kind, account(s), payment mode and notes.
+- Edit pre-fills the existing record, retains its ID, and routes the changed values through the same ledger validation used by creation.
+- Optional notes are captured and retained when editing.
+- Delete requires a confirmation prompt that explains the balance effect and irreversibility.
+- Derived account balances update from the changed ledger collection; no separate balance mutation is applied.
+- Transactions marked `systemManaged` or carrying a `linkedRecordType` are not editable/deletable through these generic controls. Ledger functions enforce the restriction as well as the UI.
+- Unit coverage includes identity-preserving edit, balance recalculation after edit/delete, and linked-record rejection; workspace tests cover the edit and confirmation flows.
+
+Important limitation:
+- This mock slice introduces explicit metadata flags for future linked records, but the current sample fixtures do not yet integrate actual lending, recurring or liability records. This is a forward safety guard, not proof of cross-module integration. Do not mark linked-record integration complete until the actual record sources are mapped and tested.
+- Account edit/delete and account-history protection remain deferred.
+- Browser confirmation is a temporary lightweight confirmation mechanism; a reusable accessible in-app confirmation/dialog pattern may replace it in a later UI refinement without changing the ledger guard.
+
+Validation and review:
+- TypeScript, ESLint, unit tests, production build and exact-head Pages Preview must pass before requesting user review.
+- Manual iPhone Safari and desktop/responsive checks remain required.
+- No merge is authorised by this implementation; request explicit approval for the specific PR after preview review.
