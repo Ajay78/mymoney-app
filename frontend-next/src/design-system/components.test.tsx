@@ -6,6 +6,8 @@ describe("My Money design system primitives", () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
+    Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
   });
 
   it("renders button variants, sizes and disabled state", () => {
@@ -36,8 +38,14 @@ describe("My Money design system primitives", () => {
   });
 
   it("opens and closes the native dialog through its accessible controls", () => {
-    vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (this: HTMLDialogElement) { this.setAttribute("open", ""); });
-    vi.spyOn(HTMLDialogElement.prototype, "close").mockImplementation(function (this: HTMLDialogElement) { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); });
+    Object.defineProperty(HTMLDialogElement.prototype, "showModal", {
+      configurable: true,
+      value: function (this: HTMLDialogElement) { this.setAttribute("open", ""); },
+    });
+    Object.defineProperty(HTMLDialogElement.prototype, "close", {
+      configurable: true,
+      value: function (this: HTMLDialogElement) { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); },
+    });
     const onClose = vi.fn();
     render(<Dialog open title="Confirm action" description="Review before continuing." onClose={onClose}>Dialog content</Dialog>);
     expect(screen.getByRole("dialog", { name: "Confirm action" })).toBeInTheDocument();
