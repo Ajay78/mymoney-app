@@ -1,6 +1,6 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** Scope defined; implementation not yet started.  
+**Status:** First mock-only implementation slice in progress on `fm01e-transactions-accounts-2026-12-23`; full milestone acceptance is not yet met.  
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
 **Data mode:** Synthetic/mock-only fixtures.  
@@ -21,7 +21,7 @@ The current `main` implementation stores account and transaction records in its 
 - `saveAccountDetails`, `saveAccount` and `deleteItem` (around lines 3081–3085 and 3398 onward): account creation/editing and deletion guards.
 - `updateBankFields` and transaction payment-mode controls (around lines 2361 and 3034 onward): account-type and Cash-specific form behaviour.
 
-This is a source map, not permission to reuse legacy code wholesale. Inspect the live `main` source and tests again immediately before implementation.
+This is a source map, not permission to reuse legacy code wholesale. The current implementation rechecked `main` at the source SHA above before starting this slice.
 
 ## 3. Included scope
 
@@ -104,10 +104,31 @@ This is a source map, not permission to reuse legacy code wholesale. Inspect the
 - Manual iPhone Safari testing passes; desktop and 320px checks are recorded separately.
 - All displayed records remain synthetic/mock-only; no network or persistent storage is introduced.
 
-## 7. Implementation approach
+## 7. Current implementation slice and explicit deferrals
 
-1. Inspect current `staging-next` navigation/design-system components and current `main` transaction/account workflows.
-2. Map legacy record fields and balance rules to typed frontend-only domain fixtures. Do not connect the production storage model.
+Implemented on the feature branch so far (not yet merged):
+- Typed mock-only account and transaction models with derived account balances.
+- Sample Bank and Cash Wallet accounts with separate balances.
+- Account list, account creation, account details summary and opening-date handling.
+- Transaction entry for Income, Expense, Investment and Transfer.
+- Transfers validate distinct source/destination accounts and preserve combined account balances.
+- Activity list with free-text search and transaction-kind filter.
+- Unit tests for Cash separation, opening balance calculation, transfer invariants, invalid amounts, account creation, Activity filtering and account details.
+
+Still deferred / not implemented in this slice:
+- Edit/delete transactions and accounts, confirmation flows and system-linked record safeguards.
+- Full activity filters (account, category, amount range, date/month), notes editing and detailed transaction view.
+- Cash physical adjustments, historical unlinked Cash-entry review, reconciliation preview/history and historical as-of balance reports.
+- Lending-linked activity and duplicate-effect protection; integration with lending is not present.
+- Dashboard totals are still existing illustrative fixtures and are not yet derived from the new ledger.
+- Payment-mode selector and legacy category catalogue parity.
+
+These are explicit gaps, not accepted or completed requirements. Keep the milestone open until every acceptance criterion is implemented, tested and reviewed.
+
+## 8. Implementation approach
+
+1. Inspect current `staging-next` navigation/design-system components and current `main` transaction/account workflows. (Completed for this first slice; repeat for any newly discovered legacy behaviour.)
+2. Map legacy record fields and balance rules to typed frontend-only domain fixtures. Do not connect the production storage model. (Initial typed ledger and balance invariants implemented; expand tests as scope advances.)
 3. Implement account list/detail and transaction entry/detail/edit workflows in small slices with tests.
 4. Implement Activity search/filtering and cross-check all views against the same synthetic ledger.
 5. Add cash-wallet and reconciliation interactions only within the mock-only boundary.
