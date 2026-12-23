@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Badge } from "../design-system/components";
 import { accountBalance, createTransaction, sampleAccounts, sampleTransactions, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
 import "./transactions.css";
@@ -28,6 +28,12 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [sourceId, setSourceId] = useState(sampleAccounts[0].id);
   const [destinationId, setDestinationId] = useState(sampleAccounts[1].id);
   const [formError, setFormError] = useState("");
+
+  useEffect(() => {
+    setShowAccountForm(false);
+    setShowTransactionForm(false);
+    setFormError("");
+  }, [mode]);
 
   const filteredTransactions = useMemo(() => transactions.filter((transaction) => {
     const account = accounts.find((item) => item.id === transaction.accountId);
@@ -77,13 +83,13 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Sample workspace · changes stay in this preview session</p></div>
       <div className="tw-actions">
         {mode === "accounts" && <button className="ds-button ds-button--secondary" type="button" onClick={() => { setShowAccountForm((value) => !value); setFormError(""); }}>＋ Add account</button>}
-        <button className="ds-button ds-button--primary" type="button" onClick={() => { setShowTransactionForm((value) => !value); setFormError(""); }}>＋ Add transaction</button>
+        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { setShowTransactionForm((value) => !value); setFormError(""); }}>＋ Add transaction</button>}
       </div>
     </div>
 
     {formError && <p className="tw-error" role="alert">{formError}</p>}
 
-    {showAccountForm && <form className="tw-form" onSubmit={submitAccount}>
+    {mode === "accounts" && showAccountForm && <form className="tw-form" onSubmit={submitAccount}>
       <div className="tw-form-heading"><h3>New account</h3><Badge tone="info">Preview only</Badge></div>
       <div className="tw-form-grid">
         <label>Account name<input className="ds-input" value={accountName} onChange={(event) => setAccountName(event.target.value)} placeholder="e.g. Salary account" required /></label>
@@ -95,7 +101,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setShowAccountForm(false)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save account</button></div>
     </form>}
 
-    {showTransactionForm && <form className="tw-form" onSubmit={submitTransaction}>
+    {mode === "activity" && showTransactionForm && <form className="tw-form" onSubmit={submitTransaction}>
       <div className="tw-form-heading"><h3>New transaction</h3><Badge tone="info">Preview only</Badge></div>
       <div className="tw-form-grid">
         <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => setTransactionKind(event.target.value as TransactionKind)}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
