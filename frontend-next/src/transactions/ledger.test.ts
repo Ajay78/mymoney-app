@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountBalance, createTransaction, sampleAccounts, sampleTransactions, totalAccountBalances } from "./ledger";
+import { accountBalance, createTransaction, deleteTransaction, sampleAccounts, sampleTransactions, totalAccountBalances, updateTransaction } from "./ledger";
 
 describe("FM-01E ledger invariants", () => {
   it("keeps Cash Wallet as a distinct account", () => {
@@ -21,6 +21,25 @@ describe("FM-01E ledger invariants", () => {
   });
   it("rejects transactions dated before an account opens", () => {
     expect(() => createTransaction({ kind: "Expense", amount: 100, date: "2025-12-31", title: "Before opening", category: "", accountId: "acc-bank-1" }, sampleAccounts)).toThrow(/before the source account opening date/);
+  });
+  it("edits an ordinary transaction without changing its identity", () => {
+    const original = sampleTransactions[1];
+    const updated = updateTransaction(original.id, { kind: "Expense", amount: 17000, date: "2026-12-04", title: "Updated household", category: "Home", accountId: "acc-bank-1", notes: "Monthly supplies" }, sampleAccounts, sampleTransactions);
+    expect(updated).toHaveLength(sampleTransactions.length);
+    expect(updated.find((transaction) => transaction.id === original.id)).toMatchObject({ id: original.id, amount: 17000, title: "Updated household", notes: "Monthly supplies" });
+    expect(accountBalance(sampleAccounts[0], updated)).toBe(233000);
+  });
+  it("deletes an ordinary transaction and recalculates its account balance", () => {
+    const updated = deleteTransaction("tx-2", sampleTransactions);
+    expect(updated.some((transaction) => transaction.id === "tx-2")).toBe(false);
+    expect(accountBalance(sampleAccounts[0], updated)).toBe(250000);
+  });
+  it("blocks edits and deletion of linked system-managed transactions", () => {
+    const linked = { ...sampleTransactions[1], id: "linked-1", linkedRecordType: "lending" as const };
+    const records = [...sampleTransactions, linked];
+    const input = { kind: "Expense" as const, amount: 100, date: "2026-12-05", title: "Change", category: "Other", accountId: "acc-bank-1" };
+    expect(() => updateTransaction("linked-1", input, sampleAccounts, records)).toThrow(/managed by a linked feature/);
+    expect(() => deleteTransaction("linked-1", records)).toThrow(/managed by a linked feature/);
   });
   it("rejects zero amounts and same-account transfers", () => {
     expect(() => createTransaction({ kind: "Expense", amount: 0, date: "2026-12-10", title: "Invalid", category: "", accountId: "acc-bank-1" }, sampleAccounts)).toThrow(/greater than zero/);
