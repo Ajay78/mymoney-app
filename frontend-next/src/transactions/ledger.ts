@@ -1,0 +1,58 @@
+export type AccountType = "Bank" | "Cash" | "Other";
+export type TransactionKind = "Income" | "Expense" | "Investment" | "Transfer";
+export interface Account {
+  id: string;
+  name: string;
+  institution: string;
+  type: AccountType;
+  openingBalance: number;
+  openingDate: string;
+  purpose: string;
+}
+export interface Transaction {
+  id: string;
+  kind: TransactionKind;
+  amount: number;
+  date: string;
+  title: string;
+  category: string;
+  accountId: string;
+  toAccountId?: string;
+  notes?: string;
+}
+export const sampleAccounts: Account[] = [
+  { id: "acc-bank-1", name: "Primary savings", institution: "Sample Bank", type: "Bank", openingBalance: 200000, openingDate: "2026-01-01", purpose: "Salary and household" },
+  { id: "acc-cash-1", name: "Cash Wallet", institution: "Cash", type: "Cash", openingBalance: 8650, openingDate: "2026-01-01", purpose: "Physical cash" },
+];
+export const sampleTransactions: Transaction[] = [
+  { id: "tx-1", kind: "Income", amount: 50000, date: "2026-12-01", title: "Sample salary credit", category: "Salary", accountId: "acc-bank-1" },
+  { id: "tx-2", kind: "Expense", amount: 15500, date: "2026-12-03", title: "Household expenses", category: "Household", accountId: "acc-bank-1" },
+];
+export function accountBalance(account: Account, transactions: Transaction[]): number {
+  return transactions.reduce((balance, transaction) => {
+    if (transaction.kind === "Transfer") {
+      if (transaction.accountId === account.id) return balance - transaction.amount;
+      if (transaction.toAccountId === account.id) return balance + transaction.amount;
+      return balance;
+    }
+    if (transaction.accountId !== account.id) return balance;
+    return transaction.kind === "Income" ? balance + transaction.amount : balance - transaction.amount;
+  }, account.openingBalance);
+}
+export function totalAccountBalances(accounts: Account[], transactions: Transaction[]): number {
+  return accounts.reduce((total, account) => total + accountBalance(account, transactions), 0);
+}
+export function createTransaction(
+  input: Omit<Transaction, "id">,
+  accounts: Account[],
+): Transaction {
+  if (!Number.isFinite(input.amount) || input.amount <= 0) throw new Error("Enter an amount greater than zero.");
+  if (!input.date || !input.title.trim()) throw new Error("Enter a date and description.");
+  const source = accounts.find((account) => account.id === input.accountId);
+  if (!source) throw new Error("Choose a valid source account.");
+  if (input.kind === "Transfer") {
+    if (!input.toAccountId || input.toAccountId === input.accountId) throw new Error("Choose a different destination account.");
+    if (!accounts.some((account) => account.id === input.toAccountId)) throw new Error("Choose a valid destination account.");
+  }
+  return { ...input, title: input.title.trim(), category: input.category.trim() || "Uncategorised", id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
+}
