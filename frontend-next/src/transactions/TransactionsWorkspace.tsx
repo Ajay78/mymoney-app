@@ -96,6 +96,19 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setAccountName(""); setInstitution("AU"); setCustomInstitution(""); setOpeningBalance("0"); setAccountType("Savings"); setOpeningDate(today); setShowAccountForm(false); setFormError("");
   }
 
+  function cancelTransactionForm() {
+    setShowTransactionForm(false);
+    setEditingTransactionId(null);
+    setTransactionKind("Expense");
+    setPaymentMode("Account");
+    setAmount("");
+    setDate(today);
+    setTitle("");
+    setCategory("");
+    setNotes("");
+    setFormError("");
+  }
+
   function startEditTransaction(transaction: Transaction) {
     if (transaction.systemManaged || transaction.linkedRecordType) {
       setFormError("This transaction is managed by a linked feature and cannot be edited here.");
@@ -163,7 +176,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Sample workspace · changes stay in this preview session</p></div>
       <div className="tw-actions">
         {mode === "accounts" && <button className="ds-button ds-button--secondary" type="button" onClick={() => { setShowAccountForm((value) => !value); setFormError(""); }}>＋ Add account</button>}
-        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { setShowTransactionForm((value) => !value); setFormError(""); }}>＋ Add transaction</button>}
+        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode("Account"); setAmount(""); setDate(today); setTitle(""); setCategory(""); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
       </div>
     </div>
     {formError && <p className="tw-error" role="alert">{formError}</p>}
@@ -194,7 +207,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
         {transactionKind === "Transfer" && <label><span className="tw-picker-label">To account <BankMark institution={destinationAccount?.institution ?? ""} cash={destinationAccount?.type === "Cash"} /></span><select aria-label="To account" className="ds-input" value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select></label>}
       </div>
       <p className="tw-form-hint">{transactionKind === "Transfer" ? "Transfers move money between accounts. They do not count as income or expense." : paymentMode === "Cash" ? "Cash transactions are recorded against your Cash Wallet balance." : "Account transactions are recorded against a bank or other non-cash account."}</p>
-      <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => { setShowTransactionForm(false); setEditingTransactionId(null); setNotes(""); }}>Cancel</button><button className="ds-button ds-button--primary" type="submit">{editingTransactionId ? "Save changes" : "Save transaction"}</button></div>
+      <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={cancelTransactionForm}>Cancel</button><button className="ds-button ds-button--primary" type="submit">{editingTransactionId ? "Save changes" : "Save transaction"}</button></div>
     </form>}
     {mode === "accounts" && <div className="tw-account-list">{accounts.map((account) => <article className="tw-account-card" key={account.id}>
       <div className="tw-account-icon">{<BankMark institution={account.institution} cash={account.type === "Cash"} />}</div>
