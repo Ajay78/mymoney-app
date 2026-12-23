@@ -39,6 +39,19 @@ export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; childr
   return <span className={`ds-badge ds-badge--${tone}`}>{children}</span>;
 }
 
+export function NavItem({ label, href, active = false, disabled = false, icon }: {
+  label: string;
+  href: string;
+  active?: boolean;
+  disabled?: boolean;
+  icon?: ReactNode;
+}) {
+  const className = ["ds-nav-item", active ? "ds-nav-item--active" : "", disabled ? "ds-nav-item--disabled" : ""].filter(Boolean).join(" ");
+  const content = <>{icon && <span className="ds-nav-item__icon" aria-hidden="true">{icon}</span>}<span>{label}</span></>;
+  if (disabled) return <span className={className} aria-disabled="true">{content}</span>;
+  return <a className={className} href={href} aria-current={active ? "page" : undefined}>{content}</a>;
+}
+
 export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id"> {
   id: string;
   label: string;
@@ -117,7 +130,7 @@ export function Dialog({ open, title, description, onClose, children }: {
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}
-      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onCancel={(event) => { event.preventDefault(); dialogRef.current?.close(); }}
     >
       <div className="ds-dialog__header">
         <div>
