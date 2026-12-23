@@ -160,3 +160,84 @@ Proceed only after explicit approval of the relevant implementation step and rev
 ---
 
 *Evidence note: This record reflects the Cloudflare dashboard screenshots and text transcriptions shared on 23 December 2026, together with previously inspected repository/Worker source details recorded in the project discussion. Where a value was not visible, it is explicitly marked unverified rather than inferred.*
+
+
+## 10. FM-01B follow-up verification — 23 December 2026
+
+This section records additional dashboard evidence supplied after the initial snapshot. Where newer observations are provided here, they supersede corresponding earlier “not visible” or outstanding-check statements.
+
+### 10.1 Staging Pages — build settings
+
+The project owner inspected `mymoney-staging` → Settings → Builds & deployments:
+
+| Setting | Observed value |
+|---|---|
+| Connected repository | `Ajay78/mymoney-app` |
+| Root directory | `.` |
+| Build command | Blank |
+| Build output directory | `.` |
+| Production branch | `main` |
+| Automatic deployments | Enabled |
+| Build watch include paths | `*` |
+| Build system version | Version 3 |
+
+### 10.2 Production Worker — build settings
+
+The project owner inspected `mymoney-app` → Settings → Builds & deployments:
+
+| Setting | Observed value |
+|---|---|
+| Connected repository | `Ajay78/mymoney-app` |
+| Production branch | `main` |
+| Build watch include paths | `*` |
+| Build command | Blank |
+| Deploy command | Blank |
+| Root directory | Not populated in the supplied text |
+
+The Builds screen displayed separate **Production** and **Previews (Base)** sections. Their presence alone does not establish the complete preview deployment configuration or prove that a preview was deployed.
+
+### 10.3 Cloudflare Access — inspection outcome
+
+The project owner navigated to Cloudflare Zero Trust. The interface displayed a **“Get started”** onboarding screen rather than an existing Applications inventory.
+
+**Outcome: Access protection remains unverified.** This is consistent with Zero Trust onboarding not having been completed in the account context shown, but it does not conclusively establish whether another Access application, policy, or protection mechanism covers the staging hostname or preview URLs. No onboarding or configuration action was taken.
+
+Treat staging preview URLs as potentially public until protection is independently confirmed. Do not enter sensitive data or rely on privacy of preview URLs.
+
+### 10.4 GitHub Pages — production publishing source
+
+The project owner inspected repository Settings → Pages. GitHub displayed:
+
+- Site live at `https://ajay78.github.io/mymoney-app/`.
+- Publishing source: **Deploy from a branch**.
+- Publishing branch: **`main`**.
+- The page reported a recent deployment by the repository owner.
+
+This confirms the production frontend is published from `main`. It does not establish branch protection, required reviews, workflow approval gates, or the full deployment history. Those controls remain unverified.
+
+### 10.5 Updated interpretation and risk status
+
+1. Both Cloudflare staging Pages and the production Worker are connected to the same repository and use `main` as their production branch.
+2. Both inspected Cloudflare build configurations use the broad include path `*`. This indicates broad build watching, but does not by itself prove that every commit causes a deployment or that staging can deploy production.
+3. GitHub Pages also publishes from `main`. A change merged to `main` is therefore within the source branch used by the production site; exact deployment timing and approval controls were not established by the Pages settings screen.
+4. The confirmed Preview Worker binding to `DB → mymoney-db` remains the critical isolation blocker. No evidence in this follow-up changes that finding.
+5. The Zero Trust “Get started” screen is not proof of an Access policy protecting staging. Access protection remains unverified and should be treated as absent for operational safety until proven otherwise.
+
+### 10.6 FM-01B inspection checklist status
+
+- [x] Identify production frontend, production Worker, and staging Pages project.
+- [x] Inspect staging Pages branch, automatic deployment, root/build configuration, and watch paths.
+- [x] Inspect production Worker branch, build/deploy command fields, and watch paths.
+- [x] Inspect GitHub Pages publishing source and branch.
+- [x] Attempt to inspect Cloudflare Access Applications; record outcome as inconclusive because the interface showed “Get started”.
+- [x] Record the shared production D1 Preview binding as a confirmed critical risk.
+- [ ] Confirm an effective Cloudflare Access policy covers the staging Pages hostname and preview URLs.
+- [ ] Verify the complete effective Worker Preview environment and its bindings before any preview backend use.
+- [ ] Establish and verify a dedicated staging D1 database before any staging backend integration.
+- [ ] Verify branch protection / review requirements and exact deployment approval controls for `main`.
+
+**FM-01B result:** Read-only inspection is complete for the dashboard areas the owner could access and provide. **Staging/production isolation is NOT verified and must not be described as safe or complete.** The critical shared-D1 Preview binding and unresolved Access protection are blockers for staging backend tests. No Cloudflare setting, secret, binding, deployment, database, or application code was changed as part of FM-01B.
+
+### 10.7 Approval boundary
+
+This follow-up documents observed settings only; it does not authorize remediation. Any future change to Cloudflare Access, D1 bindings, Worker environments, Pages settings, deployment triggers, GitHub branch protection, or production deployment configuration requires separate explicit approval from the project owner. Until then, avoid production Worker endpoint probes and use synthetic data only.
