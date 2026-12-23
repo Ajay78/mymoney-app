@@ -61,7 +61,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
     throw new Error("Saved staging data is incomplete or invalid. The original data has been preserved; do not clear site data.");
   }
-  if (data.auditLog.length > 250) throw new Error("Saved audit history exceeds the supported retention limit. The original data has been preserved.");
+  if ((data.auditLog as unknown[]).length > 250) throw new Error("Saved audit history exceeds the supported retention limit. The original data has been preserved.");
   return value as unknown as WorkspaceEnvelope;
 }
 function publish(next: WorkspaceSnapshot) {
