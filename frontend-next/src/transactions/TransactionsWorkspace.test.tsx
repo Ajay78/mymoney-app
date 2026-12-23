@@ -61,7 +61,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Salary and bills")).toBeInTheDocument();
     const updatedCard = screen.getByText("Salary and bills").closest("article") as HTMLElement;
     expect(within(updatedCard).getByText("₹2,34,500")).toBeInTheDocument();
-    expect(screen.getByText("Main salary account")).toBeInTheDocument();
+    expect(within(updatedCard).getByText("Notes: Main salary account")).toBeInTheDocument();
     expect(screen.queryByText("Primary savings")).not.toBeInTheDocument();
   });
 
