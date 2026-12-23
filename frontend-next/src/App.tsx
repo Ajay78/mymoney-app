@@ -97,7 +97,12 @@ const upcoming = [
 function App() {
   const [period, setPeriod] = useState<Period>("monthly");
   const [activeSection, setActiveSection] = useState<SectionId>("dashboard");
+  const [lastMoreSection, setLastMoreSection] = useState<SectionId | null>(null);
   const moreSectionActive = moreNav.some((item) => item.id === activeSection);
+  function navigateTo(section: SectionId) {
+    if (moreNav.some((item) => item.id === section)) setLastMoreSection(section);
+    setActiveSection(section);
+  }
   const [selectedMonth, setSelectedMonth] = useState("Dec 2026");
   const [healthOpen, setHealthOpen] = useState(false);
   const current = period === "overall" ? overallTotals : monthlyTotals[selectedMonth];
@@ -200,14 +205,14 @@ function App() {
             {healthOpen && <div className="health-details" id="health-details"><div><small>Monthly savings rate</small><strong>{current.income > 0 ? (currentSurplus / current.income * 100).toFixed(1) : "0.0"}%</strong><span>Surplus as a share of income</span></div><div><small>Budget status</small><strong>Sample only</strong><span>No real budget is connected</span></div><div><small>Upcoming commitments</small><strong>{money(upcoming.reduce((sum, item) => sum + item.amount, 0))}</strong><span>Next 7 days · sample data</span></div></div>}
           </section>
           <footer className="page-footer"><span>My Money Next</span><span>Sample data only · No account connected</span></footer>
-          </> : <SectionWorkspace section={activeSection} onNavigate={setActiveSection} />}
+          </> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} />}
         </div>
       </section>
       <nav className="mobile-tabs" aria-label="Main navigation">
         <button type="button" className={activeSection === "dashboard" ? "active" : ""} onClick={() => setActiveSection("dashboard")} aria-current={activeSection === "dashboard" ? "page" : undefined}><span aria-hidden="true">⌂</span><b>Home</b></button>
         <button type="button" className={activeSection === "activity" ? "active" : ""} onClick={() => setActiveSection("activity")} aria-current={activeSection === "activity" ? "page" : undefined}><span aria-hidden="true">↕</span><b>Activity</b></button>
         <button type="button" className={activeSection === "accounts" ? "active" : ""} onClick={() => setActiveSection("accounts")} aria-current={activeSection === "accounts" ? "page" : undefined}><span aria-hidden="true">▤</span><b>Accounts</b></button>
-        {moreSectionActive && <button type="button" className="contextual-tab active" onClick={() => setActiveSection(activeSection)} aria-current="page"><span aria-hidden="true">{moreNav.find((item) => item.id === activeSection)?.icon ?? "•"}</span><b>{moreNav.find((item) => item.id === activeSection)?.label ?? "Section"}</b></button>}
+        {lastMoreSection && <button type="button" className={"contextual-tab" + (activeSection === lastMoreSection ? " active" : "")} onClick={() => setActiveSection(lastMoreSection)} aria-current={activeSection === lastMoreSection ? "page" : undefined}><span aria-hidden="true">{moreNav.find((item) => item.id === lastMoreSection)?.icon ?? "•"}</span><b>{moreNav.find((item) => item.id === lastMoreSection)?.label ?? "Section"}</b></button>}
         <button type="button" className={activeSection === "more" ? "active" : ""} onClick={() => setActiveSection("more")} aria-current={activeSection === "more" ? "page" : undefined}><span aria-hidden="true">•••</span><b>More</b></button>
       </nav>
     </main>
