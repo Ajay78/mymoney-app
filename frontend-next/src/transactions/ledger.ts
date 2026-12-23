@@ -21,7 +21,7 @@ export interface Transaction {
   notes?: string;
 }
 export const sampleAccounts: Account[] = [
-  { id: "acc-bank-1", name: "Primary savings", institution: "Sample Bank", type: "Bank", openingBalance: 200000, openingDate: "2026-01-01", purpose: "Salary and household" },
+  { id: "acc-bank-1", name: "Primary savings", institution: "HDFC", type: "Savings", openingBalance: 200000, openingDate: "2026-01-01", purpose: "Salary and household" },
   { id: "acc-cash-1", name: "Cash Wallet", institution: "Cash", type: "Cash", openingBalance: 8650, openingDate: "2026-01-01", purpose: "Physical cash" },
 ];
 export const sampleTransactions: Transaction[] = [
