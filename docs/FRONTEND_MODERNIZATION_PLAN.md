@@ -5,6 +5,8 @@
 **Programme ID:** FM-01  
 **Repository:** `Ajay78/mymoney-app`  
 **Product ambition:** Premium personal finance application.  
+
+> **Live status update — 23 December 2026:** FM-03's mock-only React/TypeScript/Vite foundation is merged to `staging-next`. The first FM-01D Dashboard implementation is now on `fm01d/dashboard-first-visual-milestone-2026-12-23`, targeting `staging-next` through a reviewable PR. It uses invented fixtures only, with no API, persistence, production data or infrastructure changes. Automated checks and the latest Pages Preview remain pending at this update. Dashboard scope and acceptance criteria are in `docs/FM-01D_DASHBOARD.md`. The approved sequence remains technical foundation and isolation first, then Dashboard as the first major visual milestone. This status update supersedes older planning snapshots below where they describe the scaffold as not yet created or the Pages project as disconnected; those statements remain historical. 
 **Primary user experience:** iPhone Safari and iOS Home Screen shortcut, with responsive desktop support.
 
 ## 0. Start here — mandatory operating guide
