@@ -1,6 +1,6 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** Mock-only implementation slices are merged to `staging-next` through PRs #141–#143 and #146. Account name/purpose/notes editing and transaction-reference deletion protection are merged; purpose is free text with optional non-restrictive suggestions. Full FM-01E acceptance remains open; lending-reference protection, account audit history, complete Activity filtering, Cash/reconciliation and real linked-record integration remain open.  
+**Status:** In progress on `staging-next`. PR #147 (Activity filter parity and UX) and PR #148 (account details, Cash Wallet adjustments and reconciliation) are merged. Account editing, transaction safeguards, expanded account details, Cash adjustment history and non-mutating reconciliation are now present in the mock-only staging frontend. Durable persistence, complete audit history/rollback, lending-linked references and movements, full export parity and remaining linked-record integration are still open. Latest verified baseline: `d716900588acf488de0a56913e442dc642957db7`.  
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
 **Data mode:** Synthetic/mock-only fixtures.  
@@ -339,3 +339,14 @@ This mock-only slice restores the account-detail workflows observed in current `
 - **Scope/limitations:** state is in-memory for the preview session only. There is no durable persistence, audit-event/rollback integration, lending references, adjustment editing/deletion, reconciliation deletion, or export in this slice. These are not claimed as complete legacy parity and remain explicit follow-up work. The account balance cards and account list use the same adjustment-aware derived balance.
 
 Automated component tests cover a reasoned Cash Wallet increase and a saved reconciliation that leaves the bank balance unchanged. Exact-head typecheck, lint, unit tests, production build and the matching staging Pages Preview must pass before user review. FM-01E remains In progress.
+
+
+## 15. Post-PR #148 checkpoint and persistence/audit design
+
+PR #148 was squash-merged to `staging-next` on 23 December 2026 as `d716900588acf488de0a56913e442dc642957db7`. Exact-head TypeScript, ESLint, unit tests (57/57) and production build passed; the matching `mymoney-next-staging` Pages deployment succeeded. Production `main` remains untouched.
+
+The implementation is still preview-session memory only. The next work is split deliberately: first agree the isolated browser-storage and audit design, then implement persistence, then add audit capture/presentation in focused slices. The proposed architecture and detailed acceptance checklist are in [FM-01E Browser Persistence and Audit Foundation](FM-01E_STORAGE_AUDIT_DESIGN.md).
+
+The design proposal is based on current `main` HEAD `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`. It recommends browser-local storage only on the stable `https://staging-next.mymoney-next-staging.pages.dev` origin, with a versioned envelope and atomic record-plus-audit commits. It explicitly excludes production data, the legacy storage key, Worker, D1, OAuth, Google Drive and Cloudflare configuration. The Pages preview remains public; synthetic data only. This is a proposal, not implementation approval.
+
+Until the design is reviewed and approved, the current in-memory behaviour remains unchanged. FM-01E remains In progress.
