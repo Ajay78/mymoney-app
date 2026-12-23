@@ -1,0 +1,47 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Badge, Button, Card, Dialog, EmptyState, ErrorState, LoadingState, TextField } from "./components";
+
+describe("My Money design system primitives", () => {
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it("renders button variants, sizes and disabled state", () => {
+    render(<><Button>Save</Button><Button variant="secondary" size="sm">Cancel</Button><Button disabled>Unavailable</Button></>);
+    expect(screen.getByRole("button", { name: "Save" })).toHaveClass("ds-button--primary");
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass("ds-button--secondary", "ds-button--sm");
+    expect(screen.getByRole("button", { name: "Unavailable" })).toBeDisabled();
+  });
+
+  it("provides a labelled card and semantic status badge", () => {
+    render(<Card title="Account summary" description="Sample account"><Badge tone="positive">Balanced</Badge></Card>);
+    expect(screen.getByRole("region", { name: "Account summary" })).toBeInTheDocument();
+    expect(screen.getByText("Balanced")).toHaveClass("ds-badge--positive");
+  });
+
+  it("associates field labels, hints and validation errors", () => {
+    render(<TextField id="amount" label="Amount" hint="Enter rupees" error="Amount is required" />);
+    const input = screen.getByRole("textbox", { name: "Amount" });
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAccessibleDescription("Enter rupees Amount is required");
+  });
+
+  it("exposes empty, loading and error feedback with accessible semantics", () => {
+    render(<><EmptyState title="No accounts" description="Add an account to begin." /><LoadingState label="Loading accounts" /><ErrorState description="Try again later." /></>);
+    expect(screen.getByRole("heading", { name: "No accounts" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading accounts");
+    expect(screen.getByRole("alert")).toHaveTextContent("Try again later.");
+  });
+
+  it("opens and closes the native dialog through its accessible controls", () => {
+    vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (this: HTMLDialogElement) { this.setAttribute("open", ""); });
+    vi.spyOn(HTMLDialogElement.prototype, "close").mockImplementation(function (this: HTMLDialogElement) { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); });
+    const onClose = vi.fn();
+    render(<Dialog open title="Confirm action" description="Review before continuing." onClose={onClose}>Dialog content</Dialog>);
+    expect(screen.getByRole("dialog", { name: "Confirm action" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+});
