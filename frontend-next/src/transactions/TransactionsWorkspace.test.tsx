@@ -25,7 +25,9 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Travel account")).toBeInTheDocument();
     expect(screen.getByText("₹12,000")).toBeInTheDocument();
     expect(screen.getByText(/Sample Credit Union/)).toBeInTheDocument();
-    expect(screen.getByText("Purpose: Annual insurance premiums and medical buffer")).toBeInTheDocument();
+    const createdCard = screen.getByText("Travel account").closest("article") as HTMLElement;
+    fireEvent.click(within(createdCard).getByRole("button", { name: "Details" }));
+    expect(within(createdCard).getByText("Purpose: Annual insurance premiums and medical buffer")).toBeInTheDocument();
   });
 
 
@@ -92,7 +94,7 @@ describe("FM-01E accounts and activity workspace", () => {
     confirm.mockRestore();
   });
 
-  it("uses a non-bank cash mark for Cash Wallet", () => {
+  it("keeps the legacy Physical cash purpose default for newly created Cash accounts", () => {\n    render(<TransactionsWorkspace mode="accounts" />);\n    fireEvent.click(screen.getByRole("button", { name: /Add account/i }));\n    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Cash drawer" } });\n    fireEvent.change(screen.getByLabelText("Account type"), { target: { value: "Cash" } });\n    fireEvent.click(screen.getByRole("button", { name: "Save account" }));\n    const card = screen.getByText("Cash drawer").closest("article") as HTMLElement;\n    fireEvent.click(within(card).getByRole("button", { name: "Details" }));\n    expect(within(card).getByText("Purpose: Physical cash")).toBeInTheDocument();\n  });\n\n  it("uses a non-bank cash mark for Cash Wallet", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     expect(screen.getByRole("img", { name: "Cash wallet" })).toBeInTheDocument();
   });
