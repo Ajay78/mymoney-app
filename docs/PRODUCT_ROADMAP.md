@@ -11,14 +11,17 @@ This document is the durable source of truth for the product direction discussed
 
 The highest active priority is FM-01, documented in [the My Money Next modernisation plan](FRONTEND_MODERNIZATION_PLAN.md). The legacy roadmap phases below remain preserved but paused; do not resume them without a new explicit user instruction.
 
-At the time of this documentation proposal:
-- FM-01 is planning-only and Feature Register status is **Not started**.
-- PR #126 is the documentation proposal and is not merged.
-- PRs #117 and #124 are closed unmerged; do not treat their branch code as part of `main`.
-- No frontend implementation branch, `frontend-next/` scaffold or isolated staging project has been authorised or created.
-- The next permitted action after PR #126 merges is FM-01A read-only discovery, followed by a report and a separate approval request before scaffolding.
+Current operating state (23 December 2026; verify live GitHub state before acting):
+- FM-01 remains planning/documentation only; no frontend implementation is authorised.
+- FM-01A read-only discovery and FM-01B read-only infrastructure inspection are documented.
+- FM-01B found that the existing production Worker's Preview `DB` binding points to production D1 `mymoney-db`; staging/production isolation is NOT verified. Cloudflare Access coverage for staging previews is also unverified.
+- FM-02 staging-isolation remediation design has been approved by the user. Its documentation is being submitted for review in a documentation-only PR.
+- The existing `mymoney-staging` Pages project must remain untouched; the approved design proposes a separate My Money Next Pages project, Worker and D1 database.
+- No new staging resources, frontend implementation branch, `frontend-next/` scaffold or infrastructure remediation have been authorised or created.
+- After the FM-02 documentation PR merges, the next possible step is a separate approval request for FM-02A read-only preflight. No infrastructure implementation or frontend scaffold follows automatically.
+- PRs #117 and #124 remain closed unmerged; do not treat their branch code as part of `main`.
 
-Verify these facts against live GitHub state before acting.
+Verify all branch, PR, resource and deployment facts against live GitHub/Cloudflare state before acting.
 
 ## 1. Product vision
 
