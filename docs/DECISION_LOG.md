@@ -237,3 +237,13 @@ Each entry should include:
 - **Affected documents:** `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/DECISION_LOG.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `AGENTS.md`, `README.md`.
 - **Approval reference:** User explicitly asked to pause the roadmap, add the high-priority PWA/frontend technology goal, build alongside the existing app, preserve a copy of current main, keep Cloudflare/backup code untouched, test modules separately and document the complete process for future AI agents. User approved the premium ambition and parallel-development approach in the conversation on 23 December 2026.
 - **Consequences / follow-up:** FM-01 is Not started until implementation begins. First permitted activity after this documentation proposal is accepted: FM-01A read-only discovery of current source, open PRs, data/API contracts, existing staging configuration, deployment triggers and PWA/service-worker boundaries. Then present an isolation/architecture report and seek explicit approval before scaffolding. No code, Cloudflare, backup or financial-data changes have been made by this decision.
+
+
+### DEC-024 — Defer recurring occurrence-management PR #124
+- **Date:** 23 December 2026
+- **Status:** Deferred; PR closed unmerged
+- **Decision:** Close PR #124 (`feat: manage recurring payment occurrences`) without merging. Do not include its Skip, Cancel or Defer occurrence-management code in `main` or in the active FM-01 scope. Preserve the branch/PR as historical work for possible future reconsideration.
+- **Context and rationale:** The user said this functionality is not currently needed and keeping an unmerged PR open creates unnecessary scope and confusion while the project changes priority to frontend modernisation.
+- **Affected roadmap/feature IDs and documents:** P5 remaining candidates; `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/DECISION_LOG.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`.
+- **Approval reference:** User instruction in chat on 23 December 2026: close PR #124 and revisit the work in future if needed.
+- **Consequences / follow-up:** GitHub confirms PR #124 is closed and `merged=false`. Its head branch is not the production baseline. P5A remains Completed; the broader occurrence-management work is deferred, not cancelled. Reconsider only after FM-01 priorities are reviewed and the user explicitly requests or approves that work. No code was merged and no production data or infrastructure was changed by closing the PR.
