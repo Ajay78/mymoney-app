@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
 
 describe("My Money Next dashboard", () => {
+  afterEach(() => cleanup());
   it("shows the monthly dashboard with sample-only status", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Your money, in focus." })).toBeInTheDocument();
