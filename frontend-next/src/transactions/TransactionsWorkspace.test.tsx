@@ -231,12 +231,15 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("confirms transaction deletion and updates the account balance", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
-    render(<TransactionsWorkspace mode="activity" />);
+    const { unmount } = render(<TransactionsWorkspace mode="activity" />);
     const row = screen.getByText("Household expenses").closest("article");
     fireEvent.click(within(row as HTMLElement).getByRole("button", { name: "Delete Household expenses" }));
     expect(confirm).toHaveBeenCalled();
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
-    expect(screen.getByText("₹2,50,000")).toBeInTheDocument();
+    expect(screen.queryByText("Total account balances")).not.toBeInTheDocument();
+    unmount();
+    render(<TransactionsWorkspace mode="accounts" />);
+    expect(screen.getAllByText("₹2,50,000").length).toBeGreaterThan(0);
     confirm.mockRestore();
   });
 
