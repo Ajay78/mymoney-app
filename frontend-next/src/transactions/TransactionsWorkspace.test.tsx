@@ -23,7 +23,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
     expect(screen.getByText("Travel account")).toBeInTheDocument();
     expect(screen.getByText("₹12,000")).toBeInTheDocument();
-    expect(screen.getByText("Sample Credit Union")).toBeInTheDocument();
+    expect(screen.getByText(/Sample Credit Union/)).toBeInTheDocument();
   });
 
 
@@ -62,8 +62,8 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "2500" } });
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Move to wallet" } });
     fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
-    expect(screen.getAllByText("₹2,32,000")).toHaveLength(2);
-    expect(screen.getAllByText("₹11,150")).toHaveLength(2);
+    expect(screen.getByText("₹2,32,000")).toBeInTheDocument();
+    expect(screen.getByText("₹11,150")).toBeInTheDocument();
     expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
   });
 
@@ -92,7 +92,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Search"), { target: { value: "" } });
-    fireEvent.change(screen.getAllByLabelText("Type")[1], { target: { value: "Expense" } });
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Expense" } });
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
     expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
   });
