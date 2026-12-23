@@ -1,6 +1,6 @@
 # FM-01E — Browser persistence and audit foundation
 
-**Status:** Architecture proposal prepared; implementation requires review of this document and a separate user-approved implementation PR.  
+**Status:** Design approved by the user on 23 December 2026; persistence and audit capture implementation is in progress on a separate staging-only PR.  
 **Date:** 23 December 2026  
 **Integration branch:** `staging-next`  
 **Design branch:** `fm01e-storage-audit-foundation-2026-12-23`  
@@ -94,7 +94,7 @@ type WorkspaceEnvelopeV1 = {
 };
 ```
 
-The exact key and TypeScript types will be fixed in the implementation PR. A single envelope keeps the ledger records and their audit events in one logical commit. Do not split related financial records and audit events across independent keys.
+Implemented key: `mymoney-next:fm01e:workspace:v1`. TypeScript envelope and record types are defined in `frontend-next/src/transactions/store.ts`. A single envelope keeps the ledger records and their audit events in one logical commit. Do not split related financial records and audit events across independent keys.
 
 ### 4.4 First-run and recovery rules
 
@@ -182,3 +182,12 @@ This design does not mark FM-01E complete. Any feature not implemented remains v
 This document is a design proposal, not a code or infrastructure authorisation. It records a safe candidate approach for the next FM-01E slice. Review the storage boundary, persistence/recovery behaviour and audit scope before implementation.
 
 The implementation must remain browser-local and synthetic-only on the dedicated stable staging origin. Any backend, Worker, D1, OAuth, Drive backup, real-data migration, Cloudflare configuration or production change requires separate explicit approval.
+
+
+## 9. Implementation evidence and remaining scope
+
+The implementation branch `fm01e-persistence-audit-implementation-2026-12-23` adds the versioned localStorage envelope and one atomic commit path for Accounts, Transactions, Cash adjustments and Reconciliations. It records create/update/delete before/after snapshots and retains the latest 250 events. The dedicated key is `mymoney-next:fm01e:workspace:v1`.
+
+Tests cover reload/module reinitialisation, empty collections, malformed data preservation, failed-write rollback and retention. These tests are added but are not yet reported as passing; exact-head CI must establish that. Manual browser refresh, stable-origin persistence and different-origin isolation must be checked by the user on the deployed staging preview.
+
+Audit history UI, readable change summaries, expandable snapshots and CSV export are not part of this implementation slice. They remain a follow-up. The app must not imply that audit history is fully user-visible until that work is delivered.
