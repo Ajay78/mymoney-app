@@ -204,3 +204,34 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* FM-01E refinement: explicit preview labels and consistent category rows. */
+.panel-context {
+  align-self: flex-start;
+  padding: 5px 8px;
+  border: 1px solid #e8eeea;
+  border-radius: 7px;
+  color: #829188;
+  background: #fafcfb;
+  font-size: 9px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.spend-list { gap: 9px; }
+.spend-item { min-width: 0; }
+.spend-item .spend-track { margin-bottom: 0; }
+.nav-link[aria-disabled="true"] { cursor: default; }
+.health-toggle:focus-visible,
+.period-control button:focus-visible,
+.date-chip select:focus-visible {
+  outline: 2px solid #39866c;
+  outline-offset: 3px;
+}
+@media (max-width: 370px) {
+  .balance-strip { padding: 12px; }
+  .balance-intro strong { font-size: 10px; }
+  .spend-row { gap: 6px; }
+  .spend-row strong { font-size: 9px; }
+  .spend-row small { width: 22px; }
+}
