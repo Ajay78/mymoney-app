@@ -16,6 +16,7 @@ describe("FM-01E accounts and activity workspace", () => {
   it("adds a bank account with an opening balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
+    expect(screen.getByLabelText("Purpose")).toHaveAttribute("list", "new-account-purpose-suggestions");
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Travel account" } });
     fireEvent.change(screen.getByLabelText("Bank"), { target: { value: "Other" } });
     fireEvent.change(screen.getByLabelText("Custom bank name"), { target: { value: "Sample Credit Union" } });
