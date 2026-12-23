@@ -9,6 +9,7 @@ export interface Account {
   openingBalance: number;
   openingDate: string;
   purpose: string;
+  notes?: string;
 }
 export interface Transaction {
   id: string;
