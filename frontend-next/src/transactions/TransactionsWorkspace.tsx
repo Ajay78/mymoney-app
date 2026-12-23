@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Badge } from "../design-system/components";
-import { accountBalance, createTransaction, sampleAccounts, sampleTransactions, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
+import { accountBalance, createTransaction, sampleAccounts, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
 import { getSharedAccounts, getSharedTransactions, setSharedAccounts, setSharedTransactions } from "./store";
 import "./transactions.css";
 
