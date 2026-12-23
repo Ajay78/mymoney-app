@@ -342,14 +342,6 @@ This mock-only slice restores the account-detail workflows observed in current `
 Automated component tests cover a reasoned Cash Wallet increase and a saved reconciliation that leaves the bank balance unchanged. Exact-head typecheck, lint, unit tests, production build and the matching staging Pages Preview must pass before user review. FM-01E remains In progress.
 
 
-## 15. Post-PR #148 and persistence/audit delivery checkpoint
-
-PR #148 merged to `staging-next` on 23 December 2026 as `d716900588acf488de0a56913e442dc642957db7`. Exact-head TypeScript, ESLint, 57/57 unit tests and production build passed; the matching Pages deployment succeeded. PR #149 then documented the browser-local persistence/audit design, PR #150 implemented the approved persistence and atomic audit capture, and PR #151 added the audit presentation and CSV exports. These later slices supersede the earlier in-memory-only and design-proposal descriptions in the historical sections of this document.
-
-Production `main` remains untouched. The public staging preview must contain synthetic data only. The storage design and detailed boundaries are in [FM-01E Browser Persistence and Audit Foundation](FM-01E_STORAGE_AUDIT_DESIGN.md).
-
-
-
 ## 14. Browser-local persistence and audit capture — merged via PR #150
 
 The browser-local synthetic-only design was documented in PR #149 and implemented in PR #150. The dedicated key is `mymoney-next:fm01e:workspace:v1`; one schema-versioned envelope stores Accounts, Transactions, Cash adjustments, Reconciliations and Audit events. First-run fixtures are seeded only when the key is absent; intentionally empty collections remain empty. Envelope/record validation preserves malformed or unsupported data and blocks writes rather than silently reseeding. Supported record mutations and audit events are committed atomically; React state is published only after the storage write succeeds. Create/update/delete snapshots are retained up to 250 events.
@@ -363,6 +355,14 @@ PR #150 merged to `staging-next` as `6cdf624c87974ca162aca4c4dd13222aacc92660`. 
 ### Account edit interaction correction — 23 December 2026
 
 Selecting **Edit** on an account must open the account edit form without also expanding the read-only account details panel. The edit handler clears the selected-details state and closes any Cash-adjustment or reconciliation subform before showing the edit form. The **Details** control remains the only action that expands the read-only details panel. Validate both actions independently on the staging preview.
+
+
+## 15. Post-PR #148 and persistence/audit delivery checkpoint
+
+PR #148 merged to `staging-next` on 23 December 2026 as `d716900588acf488de0a56913e442dc642957db7`. Exact-head TypeScript, ESLint, 57/57 unit tests and production build passed; the matching Pages deployment succeeded. PR #149 then documented the browser-local persistence/audit design, PR #150 implemented the approved persistence and atomic audit capture, and PR #151 added the audit presentation and CSV exports. These later slices supersede the earlier in-memory-only and design-proposal descriptions in the historical sections of this document.
+
+Production `main` remains untouched. The public staging preview must contain synthetic data only. The storage design and detailed boundaries are in [FM-01E Browser Persistence and Audit Foundation](FM-01E_STORAGE_AUDIT_DESIGN.md).
+
 
 
 ## 16. Audit history presentation — merged via PR #151
