@@ -1,6 +1,7 @@
 # FM-01E — Browser persistence and audit foundation
 
-**Status:** Design approved by the user on 23 December 2026; persistence and audit capture implementation is in progress on a separate staging-only PR.  
+**Status:** Design approved; implementation merged to `staging-next` via PR #150 and audit-history presentation/CSV export merged via PR #151. Latest merge commit: `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`. User reported the preview passed; the matching merged staging deployment succeeded. Synthetic staging data only; no backend integration or production data.  
+
 **Date:** 23 December 2026  
 **Integration branch:** `staging-next`  
 **Design branch:** `fm01e-storage-audit-foundation-2026-12-23`  
@@ -203,3 +204,13 @@ This does not implement the entire legacy Data Health module, audit rollback, li
 ## 11. Audit CSV usability refinement — 23 December 2026
 
 Two export formats are provided from the same retained audit-event source. Summary CSV emits one row per event and puts all changed fields into a readable event-summary cell. Detailed CSV emits one row per changed field and adds an Event ID shared by rows from the same event plus a Record reference shared across events for the same record. The references are generated only for the export, are stable within that file, and deliberately do not reveal internal IDs. Both exports retain display account context and spreadsheet-formula escaping. This is a presentation/export refinement only: it does not modify audit storage, event capture, financial records or balances.
+
+
+## 12. Post-merge delivery checkpoint — 23 December 2026
+
+- **PR #149** merged the design-only storage/audit architecture to `staging-next` (merge commit `790f0ddb1b3e76fba13b1e2849ee6c1875e0cf4c`).
+- **PR #150** implemented the versioned localStorage envelope, persistence for Accounts/Transactions/Cash adjustments/Reconciliations, validation and malformed-data preservation, atomic record+audit writes, before/after snapshots and 250-event retention (merge commit `6cdf624c87974ca162aca4c4dd13222aacc92660`).
+- **PR #151** added the read-only audit timeline, readable field changes, optional reasons, expandable snapshots, 30-event pagination, and Summary/Detailed CSV exports with event grouping and export-local record references (merge commit `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`).
+- The user reported “Preview passed”; the exact merged staging deployment was independently verified successful.
+
+This does not close full legacy Data Health or FM-01E parity. Audit rollback/restore, actual lending/recurring linked event coverage and other cross-module audit events remain open. Browser-local storage remains origin-scoped, unencrypted, unsynchronised and synthetic-only; it is not a production persistence or backup solution. Earlier sections describing PR #150/#151 as pending are pre-merge snapshots superseded by this checkpoint.

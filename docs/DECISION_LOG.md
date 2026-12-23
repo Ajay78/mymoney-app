@@ -262,23 +262,33 @@ Each entry should include:
 
 ### DEC-026 — Authorise mock-only My Money Next frontend foundation
 - **Date:** 23 December 2026
-- **Status:** Approved for implementation in a reviewable PR; deployment and integration not authorised
+- **Status:** Mock-only frontend foundation merged to `staging-next` via PR #132; staging operations/lockfile documentation merged via PR #133; backend integration and production release remain unauthorised
 - **Decision:** Create the React + TypeScript + Vite frontend foundation under `frontend-next/` using synthetic/mock-only content. Work on a feature branch based on `staging-next` and open a reviewable PR targeting `staging-next`. Do not deploy, merge, connect any backend/API, access production financial data, change Cloudflare/GitHub deployment settings, alter the legacy app, or touch production Worker/D1, OAuth, Google Drive backup, service worker, production URL or financial records.
 - **Context and rationale:** Dedicated staging resources exist, but the Pages project is not connected/deployed and complete isolation/Access acceptance has not been demonstrated. A strictly local mock-only scaffold allows the frontend toolchain and application boundary to be prepared without using a live backend or sensitive data.
 - **Affected IDs/documents:** FM-01/FM-03; `AGENTS.md`, `README.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, and `docs/FM-03_FRONTEND_FOUNDATION.md`.
 - **Approval reference:** User explicitly approved the mock-only `frontend-next/` scaffold in a reviewable GitHub PR, with no deployment or production changes, on 23 December 2026.
-- **Consequences / follow-up:** Feature branch `fm03/frontend-foundation-mock-only-2026-12-23` is based on `staging-next`; the PR must target `staging-next`, not `main`. Dependency installation, lockfile generation, typecheck, lint, tests, build and local mobile/desktop smoke checks remain required. Backend integration, staging deployment, merge and cutover each require separate explicit approval. The existing production line remains untouched.
+- **Consequences / follow-up:** PR #132 merged to `staging-next` as `99d9ff025e23cd5ed75516328fe2f2b68c4220fe`. PR #133 merged the lockfile and staging-isolation/operations documentation as `5254529d6e4514b3392e4a05b72d4999831ccf06`. The foundation remains mock-only; no backend integration or production cutover occurred.
 
+
+### DEC-027 — Record the unmerged Worker Preview D1 isolation proposal
+
+- **Date:** 23 December 2026
+- **Status:** Historical proposal only; PR #134 closed unmerged. No Worker/D1 configuration change is attributed to this proposal.
+- **Proposal:** If a Worker Preview is separately authorised and its effective configuration is verified, its `DB` binding must point only to the dedicated staging D1 database. The production top-level `DB` binding must remain unchanged. A Preview URL is public unless separately protected; synthetic data only.
+- **Context and evidence:** PR #134 was opened to address a failed Worker Builds check caused by the absence of a Wrangler `previews` block. Its proposed `wrangler.jsonc` change was checked against the production and staging database identifiers, but the PR's own validation notes state that its branch was not included in the configured Worker Preview trigger and that no manual Preview deployment or D1 request was run.
+- **Scope boundary:** PR #134 was closed without merge. Its proposed `wrangler.jsonc` change and `docs/WORKER_PREVIEW_D1_ISOLATION.md` file are not part of `staging-next` through that PR. Do not infer that Worker Preview isolation was implemented or accepted, and do not change Cloudflare settings, bindings, triggers, D1 or Worker resources without separate explicit approval.
+- **Affected documents:** `docs/FM-01_PR_HISTORY_AUDIT.md`, `docs/DECISION_LOG.md`; PR #134 historical record.
+- **Follow-up:** Any future Worker Preview isolation work requires a fresh read-only inspection of current Cloudflare state, a documented isolation plan and separate approval for each configuration or deployment action. This entry records the proposal's disposition; it does not authorise implementation.
 
 ### DEC-028 — Make Dashboard the first major visual milestone in My Money Next
 - **Date:** 23 December 2026
-- **Status:** Approved direction; initial mock-only implementation in review
+- **Status:** Dashboard delivered to `staging-next` via PR #135 and refined via PR #137; staging-only, not production-released
 - **Decision:** After establishing the technical frontend foundation and keeping the new frontend isolated from production, make the Dashboard the first major visual milestone for FM-01. Build it on a dedicated feature branch from `staging-next`, with a reviewable PR targeting `staging-next`. Use invented sample fixtures only. The Dashboard must distinguish Overall/lifetime and Monthly/selected-calendar-month views; separate current balances from period flow totals; separate investment contributions from current investment valuation; calculate surplus as income minus expenses minus investment contributions; keep Cash Wallet distinct; and present recent activity, spending, upcoming reminders and collapsible Financial Health in a restrained mobile-first layout.
 - **Context and rationale:** The user explicitly selected the sequence “establish the technical foundation and prove staging/data isolation first, then make Dashboard the first major visual milestone.” The user has now instructed “Proceed” after the foundation and mock-only preview workflow were established. The Dashboard is the most useful first end-to-end UI slice for validating the new visual language and mobile layout before migrating other modules.
 - **Safety and non-goals:** This approval covers mock-only Dashboard UI implementation, tests, documentation, a feature branch, PR and isolated Pages Preview. It does not authorise backend/API integration, production financial data, persistent storage, changes to legacy root files, Worker/D1/OAuth/Google Drive backup/service worker, Cloudflare settings, merge, production deployment or cutover. Preview URLs are public; fixtures must be invented and non-sensitive.
 - **Affected IDs/documents:** FM-01/FM-01D; `frontend-next/src/App.tsx`, `frontend-next/src/styles.css`, `frontend-next/src/App.test.tsx`, `docs/FM-01D_DASHBOARD.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User's approved roadmap direction and subsequent “Proceed” instruction on 23 December 2026.
-- **Consequences / follow-up:** Implement and test the mock Dashboard in PR review. Verify the latest Pages Preview belongs to the PR head and reaches `deploy: success`; then provide iPhone Safari/Home Screen and desktop review steps. Do not merge without separate explicit approval for that PR. Backend integration and production cutover remain blocked by the existing FM-02 isolation acceptance and separate approval gates.
+- **Consequences / follow-up:** PR #135 merged to `staging-next` as `194f8d1edf41b3d0fa8a5bb5da454c039a3f3996`; the Dashboard was user-reviewed on iPhone. PR #137 merged the fixture-derived accuracy/accessibility refinement as `166b8ca4b653916f5b465a5628cd0246cb36d05f`. PR #136 was closed unmerged after the refinement was transferred to a clean branch. Desktop/320px and separate Home Screen shortcut checks remain unconfirmed; production and backend integration remain out of scope.
 
 
 ### DEC-029 — Refine Dashboard financial consistency and interaction integrity
@@ -303,7 +313,7 @@ Each entry should include:
 
 ### DEC-031 — Establish the My Money Next design system before module migration
 - **Date:** 23 December 2026
-- **Status:** Approved for mock-only implementation in a reviewable PR; user device acceptance and merge pending
+- **Status:** Design system merged to `staging-next` via PR #138; iPhone Safari input-focus and dialog checks passed; desktop/320px and separate Home Screen shortcut checks remain unconfirmed
 - **Decision:** Begin FM-01C design-system consolidation after the Dashboard milestone. Establish semantic light/dark tokens, typography and spacing scales, reusable buttons, cards, badges, text fields, navigation, dialogs and empty/loading/error states. Provide an opt-in mock-only catalogue while keeping the Dashboard as the default route. Use the existing React/CSS toolchain and do not add a runtime dependency.
 - **Context and rationale:** A shared design language and tested primitives should be established before migrating Transactions & Accounts or other modules. This avoids repeating one-off visual patterns and makes mobile/accessibility behaviour easier to validate consistently.
 - **Safety and non-goals:** Work is confined to `frontend-next/` on a feature branch targeting `staging-next`; all example values are synthetic. No financial calculations, records, persistence, API, Worker, D1, OAuth, Drive backup, legacy application, production service worker or production deployment is changed. This does not authorise merge to `main` or production cutover.
@@ -315,47 +325,47 @@ Each entry should include:
 
 ### DEC-032 — Record FM-01C iPhone Safari acceptance results
 - **Date:** 23 December 2026
-- **Status:** Accepted checks recorded; PR #138 remains open and unmerged
+- **Status:** Accepted iPhone checks recorded; PR #138 subsequently merged to `staging-next`; desktop/320px and separate Home Screen shortcut checks remain unconfirmed
 - **Decision:** Record the user's confirmation that the FM-01C design-system showcase no longer triggers persistent iPhone Safari page zoom when focusing text fields, and that the dialog/popup usability check passed on iPhone.
 - **Context and rationale:** These manual acceptance results supersede the earlier pending status for those specific checks only. They do not establish desktop, 320px viewport or separate Home Screen shortcut acceptance.
 - **Affected documents:** `docs/FM-01C_DESIGN_SYSTEM.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/FEATURE_REGISTER.md`, `docs/CURRENT_STAGING_OPERATIONS.md`.
 - **Approval reference:** User confirmations in chat on 23 December 2026: “Working fine” for the iPhone input zoom fix and “Already Passed” for the dialog/popup test.
-- **Consequences / follow-up:** PR #138 remains targeted at `staging-next`; the latest reviewed PR head before this documentation refresh passed the `Frontend Next verification` workflow. Recheck the latest head's CI and matching Pages Preview, complete remaining responsive/documentation review, and request explicit merge approval. No merge, production deployment, backend integration or cutover is authorised by this acceptance.
+- **Consequences / follow-up:** PR #138 merged to `staging-next` as `97be3c4c01b9243e556be1d88aa6bb0a1964f8be`. The user-confirmed iPhone input-focus zoom and dialog/popup checks remain accepted; desktop/320px and separate Home Screen shortcut checks remain outstanding. No production deployment or backend integration occurred.
 
 
 ### DEC-033 — Reproduce the existing main navigation in My Money Next
 
 - **Date:** 23 December 2026
-- **Status:** Approved direction; mock-only implementation in progress
+- **Status:** Main-aligned mock-only navigation shell merged to `staging-next` via PR #139; canonical module numbering clarified by DEC-034
 - **Decision:** Use the current `main` application as the navigation and information-architecture source of truth. My Money Next must expose Home, Activity, Accounts and More as the four permanent mobile destinations, with More last. Opening one of the existing More tools exposes that selected module as a contextual fifth tab. The More hub must preserve the existing destinations and order: Investments, Personal Lending, Payments & Recurring, Reports, Budgets, Savings Goals, Calendar, Wealth, Data Health, Settings & Backups.
 - **Context and rationale:** The user requested that all tabs be established on the Home Screen before migrating modules and explicitly directed that the existing `main` application be referenced. Reusing the proven navigation prevents a competing or unnecessarily expanded tab model.
 - **Safety and non-goals:** Implementation is limited to `frontend-next/` on a feature branch targeting `staging-next`, using synthetic/mock data. No legacy root files, production `main`, financial records, persistent storage, API/backend, Worker, D1, OAuth, Drive backup, Cloudflare configuration or production deployment may be changed. Navigation readiness does not mean each module is implemented.
 - **Affected IDs/documents:** FM-01/FM-01F; `frontend-next/src/App.tsx`, `frontend-next/src/styles.css`, `frontend-next/src/App.test.tsx`, `docs/FM-01F_NAVIGATION_SHELL.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User said “Refer main to build accordingly” and then “Ok do it” on 23 December 2026.
-- **Consequences / follow-up:** Build the navigation shell and More hub, test all routes and responsive states, verify the exact PR-head Pages Preview, then request user staging review. Do not merge without separate explicit approval for that PR. Module implementation proceeds separately after navigation acceptance.
+- **Consequences / follow-up:** PR #139 merged to `staging-next` as `5fcf12800c425e70ef0501ec34836738f202de33`; the user confirmed the preview worked on iPhone before approving merge. The navigation shell is cross-cutting foundation work, not canonical FM-01F module delivery.
 
 
 ### DEC-034 — Resolve navigation-shell milestone naming and confirm FM-01E sequence
 
 - **Date:** 23 December 2026
-- **Status:** Approved scope clarification; documentation update in review
+- **Status:** Scope clarification recorded; documentation PR #140 merged to `staging-next`
 - **Decision:** Treat the navigation shell delivered by PR #139 as cross-cutting foundation work, not as canonical module FM-01F. Preserve the approved module sequence: FM-01E Transactions & Accounts; FM-01F Budgets, Goals & Recurring; FM-01G Personal Lending; FM-01H Investments and Wealth; FM-01I Analytics and Reports; FM-01J Settings and Platform; FM-01K Integration and Release Readiness. The next module is FM-01E.
 - **Context and rationale:** The navigation-shell PR/file was labelled FM-01F, which conflicts with the already approved sequence in the modernisation plan. Renumbering later modules would create avoidable traceability drift. The navigation work is a cross-cutting prerequisite that exposes destinations but does not implement their business functionality.
 - **Affected documents:** `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/FM-01F_NAVIGATION_SHELL.md`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`.
 - **Approval reference:** User approved PR #139 merge to `staging-next` after confirming its preview worked; user then agreed to reconcile documentation and define the next module scope.
-- **Consequences / follow-up:** PR #139 was squash-merged to `staging-next` as `5fcf12800c425e70ef0501ec34836738f202de33`. Its navigation shell is merged and user-tested on iPhone. FM-01E scope is documented but implementation has not started or been authorised by this decision. The historical navigation document retains its original filename for traceability but explicitly explains the corrected tracking classification. No code, production branch, backend, financial data or infrastructure is changed by this documentation update.
+- **Consequences / follow-up:** PR #139 was squash-merged to `staging-next` as `5fcf12800c425e70ef0501ec34836738f202de33`. Its navigation shell is merged and user-tested on iPhone. PR #140 merged to `staging-next` as `c6ab70ae46670df00cc1b6243ac6643f6cd206e6`; FM-01E scope was documented and implementation subsequently began under DEC-035. The historical navigation document retains its original filename for traceability but explicitly explains the corrected tracking classification. No code, production branch, backend, financial data or infrastructure is changed by this documentation update.
 
 
 ### DEC-035 — Authorise the first mock-only FM-01E implementation slice
 
 - **Date:** 23 December 2026
-- **Status:** Implementation in progress; staging review and merge still require separate approval
+- **Status:** Initial mock-only workspace slice merged via PR #141; payment-mode and transaction-management follow-ups merged via PRs #142/#143
 - **Decision:** Proceed with FM-01E Transactions & Accounts on a feature branch targeting `staging-next`, using synthetic in-memory data only. The first slice may implement typed ledger rules, account list/create, Cash Wallet separation, transaction entry for Income/Expense/Investment/Transfer, derived account balances and basic Activity search/type filtering.
 - **Context and rationale:** The user explicitly instructed “Merge and proceed next step” after approving the documentation PR #140. The approved FM-01E scope document defines the financial invariants and wider acceptance criteria.
 - **Safety and non-goals:** No production branch, API/backend, Worker, D1, OAuth, Google Drive, localStorage/IndexedDB, backup, real financial data or Cloudflare configuration changes. No merge to `main), production deployment or cutover. This first slice does not complete the full FM-01E milestone.
 - **Affected files:** `frontend-next/src/transactions/ledger.ts`, `ledger.test.ts`, `TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `frontend-next/src/App.tsx`, and FM-01E documentation.
 - **Approval reference:** User instruction on 23 December 2026: “Merge and proceed next step”.
-- **Consequences / follow-up:** Implement the first slice on `fm01e-transactions-accounts-2026-12-23`; run exact-head typecheck, lint, unit tests and build; create a PR to `staging-next); verify exact-head Pages Preview and request user testing. Edit/delete, advanced filters, Cash adjustments, reconciliation, linked lending activity and dashboard-ledger integration remain outstanding. Request separate approval before merging the implementation PR.
+- **Consequences / follow-up:** PR #141 merged to `staging-next` as `0bfecd3271d6189c6c127552a397ed629a3dabce`; PR #142 restored Account/Cash payment-mode parity as `6bdf2519588c290163d99e32379ddd5f40585f22`; PR #143 added transaction detail/edit/delete and category parity as `910305f1aa994b9b9323f515a789b15b423865b8`. FM-01E remained open and continued through PRs #146–#151; see the PR history ledger.
 
 
 ### DEC-036 — Preserve the existing My Money product throughout modernisation
@@ -398,68 +408,77 @@ Each entry should include:
 ### DEC-039 — Restore legacy account edit and safe deletion workflows in FM-01E
 
 - **Date:** 23 December 2026
-- **Status:** Mock-only implementation in progress; exact-head validation, user preview review and merge pending
+- **Status:** Implemented and merged to `staging-next` via PR #146; account CRUD parity remains partial because lending-reference protection and account audit history are outstanding
 - **Decision:** Continue FM-01E on a focused feature branch targeting `staging-next`. Restore account creation purpose/notes and account editing for name/nickname, purpose and notes. Keep institution/bank, account type, opening balance and opening date immutable through the ordinary edit form. Allow account deletion only when no transaction uses the account as source or transfer destination, and require explicit confirmation.
 - **Context and rationale:** The legacy `main` workflow at `index.html` commit `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f` exposes name/nickname, purpose and notes editing, while preserving bank, type and opening balance. Its deletion guard prevents removal when transaction or lending-loan/repayment history references the account. These behaviours are part of FM-01E parity and must not be replaced by destructive shortcuts.
 - **Safety and known limits:** Synthetic in-memory fixtures only. The current Next mock model has no Personal Lending record collection and no audit-event model. Therefore lending-reference deletion protection and account edit/delete audit history remain explicitly unimplemented; this slice must not claim full account CRUD parity. No persistence, backend/API, Worker, D1, OAuth, backups, real financial data, Cloudflare settings, production branch or production deployment changes.
 - **Affected files:** `frontend-next/src/transactions/ledger.ts`, `TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, and this decision log.
 - **Approval reference:** User instruction “Merge and proceed next step” on 23 December 2026 after PR #145 was merged; this authorises continuing the approved FM-01E mock-only implementation sequence, not merging this new PR.
-- **Consequences / follow-up:** Validate account-name uniqueness, optional notes, purpose preservation, immutable financial identity, referenced-account deletion rejection, unused-account confirmation, selector continuity and mobile layout. Run exact-head typecheck, ESLint, unit tests and production build; verify the matching Pages Preview and request user testing. Complete lending-reference and audit-history parity before marking account CRUD complete. Request separate approval before merging the implementation PR.
+- **Consequences / follow-up:** PR #146 merged to `staging-next` as `1b7f5d9173b72df6e8c99e9df48e0287d5c80f79`. Account name/purpose/notes editing and transaction-reference deletion protection are present in the staging baseline. Lending-reference deletion protection and account audit history remain open; full account CRUD parity is not claimed.
 
 
 ### DEC-040 — Allow free-text account purposes
 
 - **Date:** 23 December 2026
-- **Status:** Approved improvement; implementation in PR #146, staging validation pending
+- **Status:** Implemented and merged to `staging-next` via PR #146; user confirmed the purpose-entry change worked before merge
 - **Decision:** Account purpose on both account creation and editing is a free-text field. Common purposes may be offered as optional suggestions, but the user is not restricted to a predefined catalogue. Preserve existing and historical purpose strings unless the user explicitly changes them. Keep the existing Cash account creation default of “Physical cash”.
 - **Context and rationale:** The user reported that the limited account-purpose choices were too restrictive. Inspection of `main/index.html` at `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f` confirmed a fixed legacy purpose list. The requested change is an intentional usability improvement over that baseline, not a claim of exact dropdown parity.
 - **Affected files:** `frontend-next/src/transactions/TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, and `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`.
 - **Approval reference:** User feedback “Limited purpose in Account” on 23 December 2026, followed by acceptance of the proposed free-text field with optional suggestions.
-- **Consequences / follow-up:** Test arbitrary purpose entry on account creation and editing, verify Cash still defaults to “Physical cash”, and confirm editing unrelated account fields does not alter existing purpose text. No data migration is required because purpose remains a string field. PR #146 remains open for staging review; no merge or production change is authorised by this decision.
+- **Consequences / follow-up:** Test arbitrary purpose entry on account creation and editing, verify Cash still defaults to “Physical cash”, and confirm editing unrelated account fields does not alter existing purpose text. No data migration is required because purpose remains a string field. PR #146 merged to `staging-next` as `1b7f5d9173b72df6e8c99e9df48e0287d5c80f79`. User confirmed the purpose-entry change worked before merge. Lending-reference deletion protection and account audit history remain open. No production change occurred.
 
 
 ### DEC-041 — Record current-main Activity parity inventory before implementation
 
 - **Date:** 23 December 2026
-- **Status:** Audit completed; first mock-only Activity filter slice implemented in PR #147; exact-head validation and user review pending; no production change
+- **Status:** Activity filter slice merged to `staging-next` via PR #147; remaining linked-record and full module parity remain open
 - **Decision:** Use the current production `main` Activity behaviour as the functional baseline for FM-01E. Record and preserve its full period, search, kind, account, category, amount-range, clear-filter, result-count, ordering, transaction-detail and linked-record behaviours. Separate capabilities that can be delivered in the current mock-only Activity slice from those that require real Personal Lending, Recurring and Audit domain models.
 - **Context and evidence:** Re-inspected `index.html` at current `main` commit `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`, including Activity markup, filter state/handlers, `renderActivity`, `lendingActivityEvents`, `txHTML`, transaction detail/edit/save/delete handlers and recurring/audit integration. Compared with `TransactionsWorkspace.tsx`, `ledger.ts`, `store.ts` and current tests at staging commit `1b7f5d9173b72df6e8c99e9df48e0287d5c80f79`.
 - **Findings:** Current Next Activity supports only basic search and four transaction kinds. Account/category/amount/date filters, clear-all, result count, full search dimensions and deterministic tie ordering are absent or partial. Lending event display, recurring-linked edit constraints, audit event snapshots/rollback and legacy unlinked Cash preservation depend on domain models not present in the Next mock workspace.
 - **Scope:** The first mock-only filter slice is implemented in PR #147: all-time/month/custom period, account/category/amount/type filters, complete search fields, clear-all, result count and deterministic ordering. Linked Lending/Recurring/Audit and historical unlinked-Cash compatibility remain deferred until their true models are integrated; do not fabricate linked records or duplicate balance effects. No production branch, data, Worker, D1, OAuth, backups or Cloudflare configuration changes.
 - **Approval reference:** User instruction “Proceed” on 23 December 2026 to begin the Activity module audit and next-step work.
-- **Consequences:** Keep FM-01E open. PR #147 adds component tests for account/category, inclusive amount bounds, month/custom range and invalid dates, search by kind, clear-all and transfer source/destination filtering. Exact-head typecheck, ESLint, unit tests, production build, Pages Preview and iPhone Safari acceptance remain pending. See Section 13 of `FM-01E_TRANSACTIONS_ACCOUNTS.md`.
+- **Consequences:** Keep FM-01E open. PR #147 adds component tests for account/category, inclusive amount bounds, month/custom range and invalid dates, search by kind, clear-all and transfer source/destination filtering. PR #147 merged to `staging-next` as `f6cb0d0cf5481c77c772472fe119585c6bad84d7`. The user subsequently tested the agreed audit/export scenarios on the later integrated preview; see the consolidated current checkpoint and PR history ledger. See Section 13 of `FM-01E_TRANSACTIONS_ACCOUNTS.md`.
 
 
 ### DEC-042 — Restore account detail, physical-cash adjustment and reconciliation workflows in FM-01E
 
 - **Date:** 23 December 2026
-- **Status:** Mock-only implementation in progress; exact-head validation, staging review and merge pending
+- **Status:** Implemented and merged to `staging-next` via PR #148; full FM-01E acceptance remains open
 - **Decision:** Continue FM-01E on `staging-next` with account detail views, Cash Wallet physical-cash adjustments, and account reconciliation comparisons. Account details expose account metadata, recent linked transactions, adjustment history and reconciliation history. Cash adjustments require direction, positive amount, valid date and a reason; they are separate balance movements, not income or expense transactions. Reconciliation compares a dated derived app balance with a user-entered actual balance and saves the comparison without mutating any ledger record or balance.
 - **Context and rationale:** The user instructed “Continue” after approving merge of PR #147. The legacy `main/index.html` account-detail flow includes recent account activity, physical cash adjustment, and account reconciliation with dated balance breakdown/history. These are established product behaviours and therefore part of FM-01E parity, not an optional redesign.
 - **Safety and limitations:** Synthetic in-memory preview data only. Cash decreases cannot make the wallet negative on the adjustment date. Reconciliation dates and adjustment dates cannot precede account opening or exceed the current app date. The mock data model does not yet include durable storage, full audit-event/rollback integration, lending/pool movement references, statement imports, pending bank items, or exports; these remain explicitly open and must not be represented as completed legacy parity. No production `main`, Worker, D1, OAuth, backup, Cloudflare settings or real financial data is changed.
 - **Affected files:** `frontend-next/src/transactions/TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, and this decision log.
 - **Approval reference:** User instruction “Continue” on 23 December 2026 after approving the PR #147 merge to `staging-next`; this authorises the next mock-only FM-01E implementation slice, not its merge.
-- **Consequences / follow-up:** Test adjustment increase/decrease, mandatory reason, invalid dates, negative-balance guard, date-aware balance derivation, reconciliation difference and proof that reconciliation does not change balances. Run exact-head typecheck, ESLint, unit tests and production build; verify matching Pages Preview and request user iPhone review. Request separate explicit merge approval.
+- **Consequences / follow-up:** Test adjustment increase/decrease, mandatory reason, invalid dates, negative-balance guard, date-aware balance derivation, reconciliation difference and proof that reconciliation does not change balances. Run exact-head typecheck, ESLint, unit tests and production build; verify matching Pages Preview and request user iPhone review. PR #148 merged to `staging-next` as `d716900588acf488de0a56913e442dc642957db7`. Exact-head TypeScript, ESLint, 57/57 unit tests and production build passed; matching Pages deployment succeeded. See the current FM-01E checkpoint for later persistence/audit work.
 
 
-### DEC-043 — Proposed browser-local persistence and audit boundary for FM-01E
+### DEC-043 — Approve browser-local persistence and audit boundary for FM-01E
 - **Date:** 23 December 2026
-- **Status:** Proposed; implementation approval pending
-- **Decision proposal:** Use a versioned, origin-scoped browser-local workspace store on the stable `staging-next.mymoney-next-staging.pages.dev` origin for synthetic My Money Next test data. Store accounts, transactions, Cash adjustments, reconciliations and their audit events in one validated envelope. Commit each record mutation and its audit event atomically; preserve the last committed state on storage failure. Do not connect any backend or import legacy data.
+- **Status:** Design approved; documentation merged via PR #149; implementation subsequently approved and merged via PR #150
+- **Decision:** Use a versioned, origin-scoped browser-local workspace store on the stable `staging-next.mymoney-next-staging.pages.dev` origin for synthetic My Money Next test data. Store accounts, transactions, Cash adjustments, reconciliations and their audit events in one validated envelope. Commit each record mutation and its audit event atomically; preserve the last committed state on storage failure. Do not connect any backend or import legacy data.
 - **Context and rationale:** PR #148 restored account details, Cash Wallet adjustments and reconciliation, but the Next implementation remains in-memory and loses changes on refresh. The existing `main` application at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` provides the reference for local persistence, before/after audit snapshots, 250-event retention and rollback on failed saves. The new Pages preview is a separate origin from production and has a stable branch alias; however, it is public and is not suitable for private financial data.
-- **Safety boundary:** Synthetic data only; no production app storage key, Worker, D1, OAuth, Google Drive, production records, cloud sync, secrets or Cloudflare configuration. The user subsequently reviewed and approved this design on 23 December 2026. This approval covers only the browser-local synthetic staging implementation described here; backend integration and real-data migration remain unapproved.
+- **Safety boundary:** Synthetic data only; no production app storage key, Worker, D1, OAuth, Google Drive, production records, cloud sync, secrets or Cloudflare configuration. The user reviewed and approved this design on 23 December 2026. This approval covers only the browser-local synthetic staging implementation described here; backend integration and real-data migration remain unapproved.
 - **Affected documents:** `docs/FM-01E_STORAGE_AUDIT_DESIGN.md`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`.
 - **Approval reference:** User instruction “Proceed” after PR #148 was merged; interpreted as permission to prepare the next FM-01E design step, not as approval for storage implementation or any infrastructure change.
-- **Consequences / follow-up:** The approved design was merged as documentation-only PR #149. Implement browser-local persistence and audit capture on a separate staging branch; exact-head CI, user staging validation and a separate merge approval remain required. Any backend or production data change requires separate approval.
+- **Consequences / follow-up:** The approved design was merged as documentation-only PR #149 (`790f0ddb1b3e76fba13b1e2849ee6c1875e0cf4c`). Implementation merged via PR #150 (`6cdf624c87974ca162aca4c4dd13222aacc92660`); audit history and CSV presentation merged via PR #151 (`f43688e871a260ecfc77b5c6e7da30dae0d20f4e`). The user reported the preview passed and the merged staging deployment succeeded. No production or backend integration was authorised. Any backend or production data change requires separate approval.
 
 ### DEC-044 — Implement isolated browser-local persistence and atomic audit capture
 
 - **Date:** 23 December 2026
-- **Status:** Implementation in progress; exact-head validation and user staging review pending
+- **Status:** Implemented and merged to `staging-next` via PR #150; audit presentation delivered in PR #151
 - **Decision:** Implement the user-approved DEC-043 design in My Money Next using one schema-versioned, origin-scoped localStorage envelope for synthetic Accounts, Transactions, Cash adjustments, Reconciliations and audit events. Each supported mutation and its audit event must commit together; failed writes must not publish a partial change.
 - **Context and rationale:** The current in-memory workspace loses records on refresh/remount. The legacy app provides the functional reference for persistence and before/after audit snapshots, but its storage keys, data, credentials and backup integrations must remain isolated.
 - **Implementation:** Dedicated key `mymoney-next:fm01e:workspace:v1`; first-run fixture seeding only when absent; explicit collection validation; malformed/unsupported data preservation; atomic record+audit writes; create/update/delete snapshots; 250-event retention; surfaced storage errors. Automated tests cover reload restoration, empty collections, malformed JSON, write failure and retention.
-- **Scope not yet delivered:** Audit history presentation, readable field-level summaries, expandable snapshots and CSV export remain a follow-up. Real lending/recurring linked-record integration remains deferred until those domain models are implemented.
+- **Scope not yet delivered:** Audit history presentation, readable field-level summaries, expandable snapshots and CSV export were delivered in PR #151. Real lending/recurring linked-record integration remains deferred until those domain models are implemented.
 - **Safety boundary:** Synthetic staging data only. No backend/API, Worker, D1, OAuth, Google Drive, real financial data, Cloudflare configuration, production `main` or production deployment changes.
 - **Approval reference:** User explicitly approved the design (“Yes”) and the documentation PR merge (“Yes”) on 23 December 2026. This authorises implementation within the stated boundary, not merge of the implementation PR.
-- **Consequences / follow-up:** Run exact-head TypeScript, ESLint, unit tests and production build; verify exact-head Pages deployment; have the user test persistence across refresh on the stable staging alias, storage error handling and financial invariants; request separate explicit approval before merging.
+- **Consequences / follow-up:** PR #150 merged to `staging-next` as `6cdf624c87974ca162aca4c4dd13222aacc92660`; PR #151 merged as `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`. User reported the preview passed; the matching merged staging deployment succeeded. The implementation remains synthetic-only. Full Data Health, rollback and cross-module audit parity remain open.
+
+
+### DEC-045 — Provide separate summary and detailed audit CSV exports
+
+- **Date:** 23 December 2026
+- **Status:** Implemented and merged to `staging-next` via PR #151.
+- **Decision:** Provide two audit CSV exports. Summary CSV emits one row per audit event with a readable event summary. Detailed CSV emits one row per changed field and includes a shared export-local Event ID for fields from the same action plus an export-local Record reference shared across events for the same underlying record. Do not expose internal IDs or raw snapshots.
+- **Context and rationale:** A single detailed export can produce several rows for one create/update action, making it difficult to tell that those rows belong to one transaction. The user asked for a clearer approach and approved the two-format design before implementation.
+- **Consequences:** Both formats cover all retained events, preserve account/record context, use display account names, include UTF-8 BOM and escape spreadsheet-formula-leading values. The user reported the preview passed. PR #151 merged as `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; matching staging deployment succeeded. This is export presentation only and does not alter audit storage or financial balances.

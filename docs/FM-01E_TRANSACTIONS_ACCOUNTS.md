@@ -1,6 +1,7 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** In progress on `staging-next`. PR #147 (Activity filter parity and UX) and PR #148 (account details, Cash Wallet adjustments and reconciliation) are merged. Account editing, transaction safeguards, expanded account details, Cash adjustment history and non-mutating reconciliation are now present in the mock-only staging frontend. Durable persistence, complete audit history/rollback, lending-linked references and movements, full export parity and remaining linked-record integration are still open. Latest verified baseline: `d716900588acf488de0a56913e442dc642957db7`.  
+**Status:** In progress on `staging-next`. PRs #141–#151 have delivered the first mock-only workspace slices; latest merge is PR #151, commit `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`. The user reported the audit-history preview passed and the matching merged staging deployment succeeded. Production `main` remains untouched. Full legacy parity and cross-module acceptance remain open. See [FM-01 PR history and documentation audit](FM-01_PR_HISTORY_AUDIT.md) for the full delivery ledger.  
+
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
 **Data mode:** Synthetic/mock-only fixtures.  
@@ -308,7 +309,7 @@ At `staging-next` commit `1b7f5d9173b72df6e8c99e9df48e0287d5c80f79`, the Activit
 
 ### Delivery sequence and scope boundary
 
-1. **Mock-only Activity parity (implementation in PR #147):** all-time/month/custom range selector, account/category/min/max filters, complete search fields including transaction kind, clear-all, result count, deterministic date/ID ordering, and responsive filter presentation. Automated tests have been added for account/category, inclusive amount bounds, month/custom range and invalid dates, search by kind, clear-all, and transfer source/destination filtering. Exact-head CI and preview validation are pending; do not claim this slice passed until the exact latest PR head is verified.
+1. **Mock-only Activity parity (implementation in PR #147):** all-time/month/custom range selector, account/category/min/max filters, complete search fields including transaction kind, clear-all, result count, deterministic date/ID ordering, and responsive filter presentation. Automated tests have been added for account/category, inclusive amount bounds, month/custom range and invalid dates, search by kind, clear-all, and transfer source/destination filtering. PR #147 merged to `staging-next` as `f6cb0d0cf5481c77c772472fe119585c6bad84d7`. Its implementation and automated tests are part of the current staging baseline; the later integrated preview acceptance is recorded in the consolidated checkpoint and PR history ledger.
 2. **Cross-module integration (deferred, not silently dropped):** read-only Lending events, Personal Lending source-of-truth links, recurring occurrence metadata and safeguards, audit-event history/rollback, and historical unlinked Cash compatibility. These require their actual domain models and must be planned with the relevant module owners rather than simulated as ordinary transactions.
 3. **Acceptance gate:** compare every Activity scenario against `main`; verify all filters independently and together on iPhone Safari; test linked-event non-duplication when integration exists; run typecheck, ESLint, unit tests, production build and exact-head Pages Preview. User tests the exact preview before a separate merge approval. FM-01E remains open until these capabilities are implemented or explicitly deferred with an accepted reason.
 
@@ -341,45 +342,37 @@ This mock-only slice restores the account-detail workflows observed in current `
 Automated component tests cover a reasoned Cash Wallet increase and a saved reconciliation that leaves the bank balance unchanged. Exact-head typecheck, lint, unit tests, production build and the matching staging Pages Preview must pass before user review. FM-01E remains In progress.
 
 
-## 15. Post-PR #148 checkpoint and persistence/audit design
+## 14. Browser-local persistence and audit capture — merged via PR #150
 
-PR #148 was squash-merged to `staging-next` on 23 December 2026 as `d716900588acf488de0a56913e442dc642957db7`. Exact-head TypeScript, ESLint, unit tests (57/57) and production build passed; the matching `mymoney-next-staging` Pages deployment succeeded. Production `main` remains untouched.
+The browser-local synthetic-only design was documented in PR #149 and implemented in PR #150. The dedicated key is `mymoney-next:fm01e:workspace:v1`; one schema-versioned envelope stores Accounts, Transactions, Cash adjustments, Reconciliations and Audit events. First-run fixtures are seeded only when the key is absent; intentionally empty collections remain empty. Envelope/record validation preserves malformed or unsupported data and blocks writes rather than silently reseeding. Supported record mutations and audit events are committed atomically; React state is published only after the storage write succeeds. Create/update/delete snapshots are retained up to 250 events.
 
-The implementation is still preview-session memory only. The next work is split deliberately: first agree the isolated browser-storage and audit design, then implement persistence, then add audit capture/presentation in focused slices. The proposed architecture and detailed acceptance checklist are in [FM-01E Browser Persistence and Audit Foundation](FM-01E_STORAGE_AUDIT_DESIGN.md).
+PR #150 merged to `staging-next` as `6cdf624c87974ca162aca4c4dd13222aacc92660`. Automated tests cover module-reload restoration, empty collections, malformed-data preservation, failed-write atomicity and retention. PR #151 subsequently added the user-facing audit timeline and CSV exports; see Section 16.
 
-The design proposal is based on current `main` HEAD `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`. It recommends browser-local storage only on the stable `https://staging-next.mymoney-next-staging.pages.dev` origin, with a versioned envelope and atomic record-plus-audit commits. It explicitly excludes production data, the legacy storage key, Worker, D1, OAuth, Google Drive and Cloudflare configuration. The Pages preview remains public; synthetic data only. This is a proposal, not implementation approval.
+**Boundary:** this is origin-scoped, unencrypted, unsynchronised browser storage for synthetic staging data only. It is not a production persistence or backup solution. No backend, Worker, D1, OAuth, Google Drive, production data or Cloudflare settings are included.
 
-Until the design is reviewed and approved, the current in-memory behaviour remains unchanged. FM-01E remains In progress.
 
-## 14. Browser-local persistence and audit capture — implementation in progress
-
-**Design approval:** User approved the browser-local, staging-only design in chat on 23 December 2026. Documentation proposal PR #149 was merged to `staging-next`; implementation is on `fm01e-persistence-audit-implementation-2026-12-23`.
-
-Implemented in the current implementation branch:
-- A dedicated namespaced key, `mymoney-next:fm01e:workspace:v1`, stores one schema-versioned envelope containing Accounts, Transactions, Cash adjustments, Reconciliations and Audit events.
-- First-run synthetic fixtures are seeded only when the key is absent. Existing empty collections remain empty.
-- The envelope and record collections are validated on load. Malformed/unsupported data is left untouched; the UI reports a storage issue and writes are blocked rather than replacing the original value.
-- Account, transaction, cash-adjustment and reconciliation mutations use one commit path. The next record state and audit events are serialized together; React state is published only after localStorage accepts the write.
-- Audit snapshots include create/update/delete action, entity type, entity ID, label, timestamp, before/after snapshots and optional reason. Cash-adjustment reasons are included in the full after snapshot. Retention is capped at 250 events.
-- Storage write failure leaves the in-memory committed snapshot unchanged and surfaces an error.
-- Synthetic data only. The key is isolated by browser origin and is not shared with the legacy application.
-
-Automated tests added for module-reload restoration, intentionally empty collections, malformed-data preservation, failed-write atomicity and 250-event retention. Existing FM-01E transaction/account tests remain in scope and must pass on the exact PR head.
-
-**Not yet included:** Audit-history presentation, readable field-level change summaries, expandable snapshots, reason-focused history UI and CSV export parity. These are the next separately reviewable audit-presentation slice. Cross-module lending/recurring linked-record integration remains deferred until the real domain models are implemented. Historical unlinked Cash review and account deletion protection against lending references also remain open.
-
-**Safety and acceptance limits:** This is browser-local storage on the staging origin, not encrypted, backed up or synced. The Pages preview is public; never enter private financial information. For pre-merge testing, use the stable branch preview alias `https://fm01e-persistence-audit-impl.mymoney-next-staging.pages.dev`; it is origin-isolated from the `staging-next` alias. The user must test refresh persistence on this branch alias, confirm a different origin does not share its records, and complete storage-failure and existing financial regression scenarios before merge. No Worker, D1, OAuth, Google Drive, Cloudflare settings, production data, `main` or production deployment is changed.
 
 ### Account edit interaction correction — 23 December 2026
 
 Selecting **Edit** on an account must open the account edit form without also expanding the read-only account details panel. The edit handler clears the selected-details state and closes any Cash-adjustment or reconciliation subform before showing the edit form. The **Details** control remains the only action that expands the read-only details panel. Validate both actions independently on the staging preview.
 
 
-## 16. Audit history presentation — implementation in progress (23 December 2026)
+## 15. Post-PR #148 and persistence/audit delivery checkpoint
 
-The legacy `main` audit-history behaviour is being carried into the existing **More → Data Health** destination; no new navigation tab is added. The current slice reads the persisted `auditLog` from the shared workspace store and displays account, transaction, Cash-adjustment and reconciliation events newest-first. It shows action, record type/label, timestamp, optional reason, readable top-level field changes, and expandable technical before/after snapshots. The initial view shows 30 events and allows loading more from the retained 250-event window. CSV export covers all retained events, uses one row per changed field, includes record context and display account names, and excludes internal IDs and raw snapshots. Spreadsheet-formula-leading values are escaped.
+PR #148 merged to `staging-next` on 23 December 2026 as `d716900588acf488de0a56913e442dc642957db7`. Exact-head TypeScript, ESLint, 57/57 unit tests and production build passed; the matching Pages deployment succeeded. PR #149 then documented the browser-local persistence/audit design, PR #150 implemented the approved persistence and atomic audit capture, and PR #151 added the audit presentation and CSV exports. These later slices supersede the earlier in-memory-only and design-proposal descriptions in the historical sections of this document.
 
-Automated component tests cover readable update changes, expandable snapshots, empty state, back navigation and CSV export invocation. This is not a claim that the whole legacy Data Health module has parity: duplicate detection, data-quality checks, safe correction/review workflows, account-level linked lending audit, recurring-linked event views, audit rollback/restore and full cross-module event coverage remain unimplemented or deferred pending the real domain models. Audit history is read-only and does not affect balances. The public Pages preview remains synthetic-data-only. Exact-head typecheck, lint, unit tests, production build, deployment and user iPhone testing must pass before merge approval.
+Production `main` remains untouched. The public staging preview must contain synthetic data only. The storage design and detailed boundaries are in [FM-01E Browser Persistence and Audit Foundation](FM-01E_STORAGE_AUDIT_DESIGN.md).
+
+
+
+## 16. Audit history presentation — merged via PR #151
+
+PR #151 adds the read-only audit timeline in the existing **More → Data Health** destination. It displays Account, Transaction, Cash-adjustment and Reconciliation events newest-first, with readable field-level changes, optional reasons, expandable technical before/after snapshots and 30-event initial pagination with load-more. The UI reads the retained 250-event audit log. Audit history is read-only and does not affect balances.
+
+PR #151 merged to `staging-next` as `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`. Automated tests cover readable update changes, snapshots, empty state, back navigation and CSV export. The user reported “Preview passed”; the matching merged staging deployment succeeded.
+
+This is not full legacy Data Health parity. Duplicate detection, data-quality checks, safe correction/review workflows, account-level linked lending audit, recurring-linked event views, audit rollback/restore and full cross-module event coverage remain unimplemented or deferred pending the real domain models. Synthetic staging data only; no production or backend integration.
+
 
 
 ### 16.1 Audit CSV export formats — 23 December 2026
@@ -390,3 +383,22 @@ The audit toolbar provides two separate downloads:
 - **Export detailed CSV:** one row per changed field, preserving the original audit detail. Every field row from one action shares an export-local Event ID. A readable export-local Record reference remains the same across events for the same underlying record, including create followed by update or delete. Raw internal record IDs are never exported.
 
 Both files cover all retained events (not only the 30 currently displayed), retain event and record context, use display account names, and escape spreadsheet-formula-leading values. Export-local references are intentionally scoped to one downloaded file; they are not permanent application identifiers. The summary is optimised for readability; the detailed export is for field-level audit analysis.
+
+
+## 17. Consolidated delivery checkpoint — 23 December 2026
+
+PRs #141–#151 are merged to `staging-next`; the complete historical record for PRs #132–#151, including closed-unmerged #134 and #136, is in [FM-01 PR history and documentation audit](FM-01_PR_HISTORY_AUDIT.md).
+
+Current delivered slices include:
+- Account/transaction workspace and typed ledger rules (#141).
+- Account/Cash payment-mode parity (#142).
+- Transaction details, edit/delete safeguards and category parity (#143).
+- Account editing, free-text purpose and transaction-reference deletion protection (#146).
+- Activity filter/search parity (#147).
+- Account details, Cash Wallet physical adjustments and non-mutating reconciliation (#148).
+- Isolated browser-local persistence design (#149), followed by implementation of versioned localStorage persistence and atomic audit capture (#150).
+- Readable audit history, snapshots, pagination and Summary/Detailed CSV export (#151).
+
+**Latest verified staging checkpoint:** PR #151 merge commit `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; matching Pages deployment succeeded; user reported “Preview passed”. Stable alias: `https://staging-next.mymoney-next-staging.pages.dev`. Production `main`, Worker/D1, OAuth, Drive backup and Cloudflare settings were not changed by these FM-01E slices.
+
+**Remaining parity and release gaps:** real Personal Lending/Recurring linked-record models and read-only Activity/audit events; lending-reference account deletion protection; historical unlinked Cash handling; full legacy Data Health checks and safe review/correction workflows; audit rollback/restore; any remaining legacy export/report behaviours; Dashboard-ledger integration; broader cross-module regression and any unconfirmed desktop/320px/Home Screen shortcut checks. The parity inventory must be completed and all deferrals explicitly reasoned and accepted before FM-01E can exit. Earlier sections that describe PR #147–#151 as pending are historical snapshots and are superseded by this checkpoint.

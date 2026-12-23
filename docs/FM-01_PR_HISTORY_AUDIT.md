@@ -1,0 +1,78 @@
+# FM-01 — PR history and documentation audit
+
+**Audit date:** 23 December 2026  
+**Repository:** `Ajay78/mymoney-app`  
+**Integration branch:** `staging-next`  
+**Audited PR range:** #132–#151 (all PRs returned for the `staging-next` base branch)  
+**Audit baseline:** `staging-next` at `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`
+
+## 1. Purpose and rules
+
+This ledger reconciles the actual GitHub PR history with the project documentation. It distinguishes merged code from closed-unmerged proposals and records the purpose of each PR so future contributors do not infer delivery from a PR title, branch name, old preview or stale status paragraph.
+
+- A PR is part of the staging baseline only when GitHub reports it merged.
+- Closed-unmerged PRs are not delivered code. Their branches are not automatically reused.
+- Merge commit SHA is recorded only for merged PRs. Head SHA is the reviewed PR head and is not the merge commit.
+- A merge to `staging-next` is not a merge to production `main`.
+- Historical pre-merge status paragraphs in companion docs are superseded by the latest checkpoint where explicitly stated.
+- This ledger records PR scope/status, not proof that every feature in a broad module has full legacy parity.
+
+## 2. PR ledger
+
+| PR | Result | PR head SHA | Merge commit SHA | Scope / documentation significance |
+|---:|---|---|---|---|
+| #132 | Merged | `e53c1cf6c8d2514cae7beeef25b1eb0c81cf6bab` | `99d9ff025e23cd5ed75516328fe2f2b68c4220fe` | Added separate mock-only React/TypeScript/Vite foundation under `frontend-next/`, starter checks and FM-03 documentation. No production app or data integration. |
+| #133 | Merged | `09baa380a836449ed8eee49ec1f91a8cd5bba154` | `5254529d6e4514b3392e4a05b72d4999831ccf06` | Added frontend lockfile, staging isolation audit and staging operations guide; updated contributor/README instructions. |
+| #134 | **Closed unmerged** | `22809e8fecce9b6ef9edb6372b75a664270683ca` | — | Proposed Worker Preview D1 isolation change in `wrangler.jsonc`. Not part of the baseline; do not assume this PR changed Worker or D1 configuration. Review current live infrastructure separately before any such work. |
+| #135 | Merged | `b81fbdbc98d042491c339a771f3c35fa9de0499f` | `194f8d1edf41b3d0fa8a5bb5da454c039a3f3996` | Delivered first Dashboard visual milestone using synthetic fixtures, summary cards, charts, recent activity, reminders and Financial Health. |
+| #136 | **Closed unmerged** | `f9644032a21349772aedb94dca8af452008aaf91` | — | Earlier Dashboard refinement attempt. Not part of baseline; its refinement scope was subsequently delivered through PR #137. Do not cherry-pick or reopen this branch as if merged. |
+| #137 | Merged | `4fd2cd03b5a106804750fae991c402f116ced156` | `166b8ca4b653916f5b465a5628cd0246cb36d05f` | Delivered Dashboard accuracy/accessibility refinement: consistent fixture-derived totals, category reconciliation, sample-content labels and removal of inert controls. Supersedes the unmerged #136 attempt. |
+| #138 | Merged | `dbd7cced622a031e895c574e12a1200cd49db819` | `97be3c4c01b9243e556be1d88aa6bb0a1964f8be` | Established reusable design tokens and UI primitives plus a mock-only design-system showcase. |
+| #139 | Merged | `f27fd449f7c399b2b9d9e91f4f0b9bb25c504744` | `5fcf12800c425e70ef0501ec34836738f202de33` | Delivered main-aligned Home/Activity/Accounts/More navigation and More destinations. Navigation is cross-cutting foundation work; canonical module IDs remain unchanged. |
+| #140 | Merged | `e797ae3a34b70dfc334564c1ae23d2dcc704e46e` | `c6ab70ae46670df00cc1b6243ac6643f6cd206e6` | Reconciled roadmap/navigation documentation, clarified canonical FM-01E sequence and created the FM-01E scope document. |
+| #141 | Merged | `de273256cfcb6611c854df178ae2ddd7a90253fe` | `0bfecd3271d6189c6c127552a397ed629a3dabce` | Started mock-only Transactions & Accounts workspace: typed ledger, accounts, transactions, balance rules and initial Activity. |
+| #142 | Merged | `c586bf1df808dc0e63ca3aa8586373a8cccecd9f` | `6bdf2519588c290163d99e32379ddd5f40585f22` | Restored Account/Cash payment-mode behaviour for Income and Expense, with Cash Wallet separation and tests. |
+| #143 | Merged | `698d8b1f27684608e1b86a267333bd5b6f6f30d3` | `910305f1aa994b9b9323f515a789b15b423865b8` | Added transaction detail/edit/delete safeguards and legacy type-specific category dropdown parity. User confirmed relevant transaction/category/financial-safety scenarios on the PR preview; exact-head checks and Pages deployments passed. |
+| #144 | Merged | `5a0b662a9e8cb715baaeacb1d0f7dadfb6c92cd6` | `8a5964411c5390cd0e3d8a98f5835f0eae0e1b60` | Established DEC-036 product-preservation standard across agent instructions, PR template, roadmap, feature register and module parity workflow. |
+| #145 | Merged | `c0b3a44be4678b6afac842ded2ab1ba5658d9654` | `8accb8b36073834e07ea55d7c72d365f5fb6543d` | Reconciled docs after PR #143 merge, including validation evidence and DEC-037/038 status. |
+| #146 | Merged | `c72ca1b8dd9c0d40223014f2553212d2343003d1` | `1b7f5d9173b72df6e8c99e9df48e0287d5c80f79` | Restored account name/purpose/notes editing, free-text purpose and transaction-reference deletion guard. Lending-reference guard and account audit history remain gaps. |
+| #147 | Merged | `eb8adcba376a60a71d0eec7a998e1b72009d47cb` | `f6cb0d0cf5481c77c772472fe119585c6bad84d7` | Added Activity period/account/category/amount/type filters, complete search, clear-all, result count, deterministic ordering and compact filter UX. Real linked Lending/Recurring/Audit events remain deferred. |
+| #148 | Merged | `322f7c5bbf590ddc0708962ee2cb6292e61304c6` | `d716900588acf488de0a56913e442dc642957db7` | Added account details/recent Activity, Cash Wallet physical adjustments and saved non-mutating reconciliation comparisons. Exact-head TypeScript, ESLint, 57/57 unit tests and production build passed; matching Pages deployment succeeded. |
+| #149 | Merged | `a0e2eab9612545679fe579f35d84fe593ff37634` | `790f0ddb1b3e76fba13b1e2849ee6c1875e0cf4c` | Documentation-only design for origin-scoped synthetic browser persistence, validation, atomic audit writes and recovery boundaries. |
+| #150 | Merged | `008099a961e182fc4bfb750b4f46a72a552eaa92` | `6cdf624c87974ca162aca4c4dd13222aacc92660` | Implemented versioned localStorage persistence and atomic audit capture for Accounts, Transactions, Cash adjustments and Reconciliations. |
+| #151 | Merged | `36b52b3be2c6a9f485186f56fa9ccfa963f3b721` | `f43688e871a260ecfc77b5c6e7da30dae0d20f4e` | Added readable audit history, snapshots, pagination and Summary/Detailed CSV. User reported “Preview passed”; matching merged staging deployment succeeded. |
+
+## 3. Historical PRs not merged
+
+- **#134:** closed without merge. Its proposed Worker Preview D1 configuration is not delivered by this PR. No documentation or future implementation may claim this PR changed Cloudflare Worker/D1 state.
+- **#136:** closed without merge. Its Dashboard refinement attempt is not delivered by this PR; the accepted refinement was subsequently delivered by #137.
+
+No code from either closed-unmerged PR is counted in the current staging baseline.
+
+## 4. Current verified project state
+
+- Latest audited integration branch: `staging-next`.
+- Latest merge: PR #151, `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`.
+- Latest stable staging alias: `https://staging-next.mymoney-next-staging.pages.dev`.
+- User preview acceptance: user reported “Preview passed” for the PR #151 audit history/CSV slice.
+- Deployment: matching merged staging deployment succeeded.
+- Production: `main` remains unchanged; no production cutover.
+- Data boundary: My Money Next remains synthetic-only. Browser-local storage is origin-scoped, unencrypted and unsynchronised; it is not a production backup.
+- FM-01E status: In progress. Merged slices do not equal full legacy parity.
+
+## 5. Outstanding parity and documentation obligations
+
+The following remain open and must not be silently marked complete:
+
+1. Complete the legacy capability inventory against the current `main` source and classify every capability Preserve / Improve / New / Change (approval required) / Deferred (reason and revisit point).
+2. Implement or explicitly defer with user acceptance the real Personal Lending and Recurring linked-record models, Activity events, edit/delete safeguards and audit event coverage.
+3. Restore lending-reference account deletion protection and historical unlinked Cash compatibility.
+4. Complete full Data Health checks, safe review/correction workflows and audit rollback/restore parity.
+5. Inventory and validate remaining exports, reports, account history and cross-module balance effects.
+6. Integrate Dashboard totals with the authoritative ledger when the agreed data/domain boundary is ready.
+7. Complete cross-module regression and record any remaining desktop, 320px and iOS Home Screen shortcut acceptance checks.
+8. Before every future PR, reconcile all changed feature IDs, decisions, roadmap/backlog status, implementation docs, parity records and historical PR status. After merge, record the actual merge SHA, deployment evidence, tests, user acceptance and remaining gaps.
+
+## 6. Documentation audit result
+
+This audit found stale pre-merge status statements in the Feature Register, Product Roadmap, FM-01E scope document, storage/audit design document, Decision Log and Frontend Modernisation Plan. Those have been reconciled or explicitly superseded in the same documentation change. The Enhancement Backlog was reviewed; no optional enhancement status changed as a result of PRs #132–#151. No feature was marked Completed because FM-01E has not passed its full parity and exit criteria.
