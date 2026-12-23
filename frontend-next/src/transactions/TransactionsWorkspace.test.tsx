@@ -13,6 +13,14 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getAllByText("Cash Wallet").length).toBeGreaterThanOrEqual(2);
   });
 
+  it("keeps account balance summary cards off the Activity page", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    expect(screen.queryByText("Bank & other accounts")).not.toBeInTheDocument();
+    expect(screen.queryByText("Total account balances")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Transaction activity" })).toBeInTheDocument();
+  });
+
   it("adds a bank account with an opening balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
@@ -230,6 +238,85 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
     expect(screen.getByText("₹2,50,000")).toBeInTheDocument();
     confirm.mockRestore();
+  });
+
+
+  it("filters Activity by account and category", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.change(screen.getByLabelText("Account filter"), { target: { value: "acc-bank-1" } });
+    fireEvent.change(screen.getByLabelText("Category filter"), { target: { value: "Household" } });
+    expect(screen.getByText("Household expenses")).toBeInTheDocument();
+    expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
+    expect(document.querySelector(".tw-filter-count")).toHaveTextContent("1 item");
+  });
+
+  it("filters Activity by inclusive minimum and maximum amounts", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.change(screen.getByLabelText("Minimum amount"), { target: { value: "15500" } });
+    expect(screen.getByText("Household expenses")).toBeInTheDocument();
+    expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Maximum amount"), { target: { value: "15500" } });
+    expect(screen.getByText("Household expenses")).toBeInTheDocument();
+    expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Minimum amount"), { target: { value: "15501" } });
+    expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
+    expect(screen.getByText(/No matching activity/)).toBeInTheDocument();
+  });
+
+  it("filters Activity by month and validated custom date range", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.change(screen.getByLabelText("Activity period"), { target: { value: "2026-12" } });
+    expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Activity period"), { target: { value: "Custom" } });
+    fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-12-02" } });
+    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-12-03" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply range" }));
+    expect(screen.getByText("Household expenses")).toBeInTheDocument();
+    expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
+  });
+
+  it("rejects an invalid custom Activity date range", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.change(screen.getByLabelText("Activity period"), { target: { value: "Custom" } });
+    fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-12-10" } });
+    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-12-01" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply range" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Choose a valid date range");
+  });
+
+  it("searches Activity by transaction kind and clears all filter dimensions", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "income" } });
+    expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
+    expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Type filter"), { target: { value: "Expense" } });
+    fireEvent.change(screen.getByLabelText("Category filter"), { target: { value: "Household" } });
+    fireEvent.change(screen.getByLabelText("Minimum amount"), { target: { value: "15000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
+    expect(screen.getByText("Household expenses")).toBeInTheDocument();
+    expect(screen.getByLabelText("Type filter")).toHaveValue("All");
+    expect(screen.getByLabelText("Category filter")).toHaveValue("All");
+    expect(screen.getByLabelText("Minimum amount")).toHaveValue(null);
+    expect(screen.getByLabelText("Activity period")).toHaveValue("All");
+  });
+
+  it("filters transfers by either source or destination account", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(within(screen.getByRole("heading", { name: "New transaction" }).closest("form") as HTMLElement).getByLabelText("Type"), { target: { value: "Transfer" } });
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "1000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Test transfer" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    fireEvent.change(screen.getByLabelText("Account filter"), { target: { value: "acc-cash-1" } });
+    expect(screen.getByText("Test transfer")).toBeInTheDocument();
   });
 
   it("shows account details without hiding the account balance", () => {

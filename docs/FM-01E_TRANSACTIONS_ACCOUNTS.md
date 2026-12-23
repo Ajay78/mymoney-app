@@ -1,6 +1,6 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** Mock-only implementation slices are merged to `staging-next` through PRs #141–#143. A follow-up account-management slice is in progress on `fm01e-account-edit-delete-2026-12-23`: account name/purpose/notes editing, safe deletion only when no transaction references the account, and restoration of purpose/notes fields on account creation. Purpose is free text on create and edit, with optional non-restrictive suggestions; arbitrary and historical values are preserved. Full FM-01E acceptance remains open; lending-reference protection, account audit history, complete Activity filtering, Cash/reconciliation and real linked-record integration remain open.  
+**Status:** Mock-only implementation slices are merged to `staging-next` through PRs #141–#143 and #146. Account name/purpose/notes editing and transaction-reference deletion protection are merged; purpose is free text with optional non-restrictive suggestions. Full FM-01E acceptance remains open; lending-reference protection, account audit history, complete Activity filtering, Cash/reconciliation and real linked-record integration remain open.  
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
 **Data mode:** Synthetic/mock-only fixtures.  
@@ -124,9 +124,9 @@ Merged to `staging-next` via PR #143 (merge commit `910305f1aa994b9b9323f515a789
 Still deferred / not implemented in the merged PR #143 slice:
 - Account deletion protection against lending references, account edit/delete audit history and account-level linked lending activity remain open.
 
-### Account management follow-up — implementation in progress
+### Account management follow-up — merged to staging via PR #146
 
-The `fm01e-account-edit-delete-2026-12-23` branch restores the legacy account edit workflow: only account name/nickname, purpose and notes are editable; institution/bank, account type, opening balance and opening date remain unchanged so transaction history and balance calculations are not silently rewritten. Account creation now exposes purpose and optional notes rather than hardcoding the purpose. Purpose is an unrestricted text field on both create and edit, with non-restrictive suggestions based on common legacy values; existing/custom purpose strings remain unchanged unless the user edits them. Account deletion is blocked when any transaction uses the account as source or transfer destination; an unused account requires explicit confirmation before deletion. Automated tests cover edit preservation, transaction-reference protection and deletion of an unused account.
+PR #146 (`1b7f5d9173b72df6e8c99e9df48e0287d5c80f79`) restores the legacy account edit workflow: only account name/nickname, purpose and notes are editable; institution/bank, account type, opening balance and opening date remain unchanged so transaction history and balance calculations are not silently rewritten. Account creation now exposes purpose and optional notes rather than hardcoding the purpose. Purpose is an unrestricted text field on both create and edit, with non-restrictive suggestions based on common legacy values; existing/custom purpose strings remain unchanged unless the user edits them. Account deletion is blocked when any transaction uses the account as source or transfer destination; an unused account requires explicit confirmation before deletion. Automated tests cover edit preservation, transaction-reference protection and deletion of an unused account.
 
 **Known parity limits:** The Next mock model does not yet include Personal Lending records, so the legacy lending-loan/repayment reference guard cannot yet be reproduced. Account edit/delete audit history is also not implemented because the Next workspace has no audit-event model. Both remain explicit gaps; do not mark account CRUD fully complete until they are addressed through the approved cross-module/audit scope and validated.
 - Full activity filters (account, category, amount range, date/month), transaction edit/delete audit history, and detailed account-level transaction navigation.
@@ -274,3 +274,57 @@ Before expanding implementation:
 
 This table is a handoff snapshot, not a substitute for the full inventory. Re-check the exact source and branch before relying on any status. All Deferred items must retain an explicit reason and revisit milestone; none is implicitly dropped by this implementation slice.
 
+
+
+## 13. Activity legacy parity audit — 23 December 2026
+
+**Audit source:** production `main` at commit `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`, `index.html`. The current Activity markup, filter state/handlers, `renderActivity`, `lendingActivityEvents`, `lendingEventHTML`, `txHTML`, `showTransactionDetails`, `openEditTransaction`, `saveTransaction`, and `deleteItem` were inspected. The earlier source map in Section 2 points to the same legacy feature areas but this audit records the exact current branch SHA.
+
+### Legacy Activity behaviour inventory
+
+| Capability | Legacy `main` behaviour | Current Next status | Classification / required action |
+|---|---|---|---|
+| Period selector | All activity, individual month, and custom date range; custom range requires valid From and To with From ≤ To | Missing | **Preserve** — implement all-period/month/custom-range selection and validation |
+| Search | Case-insensitive search over title, notes, category, kind, source/destination account names; lending events also include borrower | Partial — title, notes, category and account names only; transaction kind and borrower are not searched | **Preserve** — complete the searchable fields and include lending events when integrated |
+| Kind filter | Income, Expense, Investment, Transfer and Personal Lending | Partial — four transaction kinds only; no Lending events | **Preserve** — add Lending when real linked records are integrated; do not fabricate financial records |
+| Account filter | Filters transaction source OR destination; lending event source account | Missing | **Preserve** — include both sides of transfers |
+| Category filter | Dynamic distinct categories from transactions plus Personal Lending when lending loans exist | Missing | **Preserve** — derive options from the actual filtered data domain, preserving historical/custom categories |
+| Amount range | Inclusive minimum and maximum amount filters | Missing | **Preserve** — validate and apply both bounds consistently to transaction and lending events |
+| Clear filters | Resets search, kind, account, category, amount bounds, period and custom dates | Missing | **Preserve** — one clear action resets every filter dimension |
+| Result count | Displays filtered item count and selected custom date range | Missing | **Improve** — provide a clear result count and active-range context |
+| Ordering | Newest date first; stable secondary ordering by descending record ID | Partial — newest date only, no explicit deterministic tie-break | **Preserve** — deterministic ordering for equal dates |
+| Activity row | Description, category, date, account/destination context, amount and kind visual | Partial — basic description/category/date/account/amount | **Improve** — retain existing information with clearer mobile hierarchy |
+| Transaction details | Dedicated details view: type, amount, title, category, date, payment mode, account, transfer destination and optional notes | Partial — inline expandable detail; key fields present | **Improve** — ensure complete, readable detail presentation and transfer/legacy-account edge cases |
+| Ordinary transaction edit | Edit existing record without changing its identity; preserve existing custom category values | Implemented in mock workspace | **Preserve** — extend tests for all transaction kinds, dates, account/payment mode and custom categories |
+| Linked recurring transaction edit | Type, account, payment mode and transfer destination are immutable; amount/date/title can be changed subject to scheduled-occurrence amount ceiling; linked occurrence is synchronised | Missing linkage metadata and occurrence model | **Preserve / Deferred** — implement with recurring integration; no pretend link in mock data |
+| Lending-managed interest edit/delete | Lending interest entries carrying a lending loan reference are blocked from generic edit/delete | Generic linked/system-managed guard only; no lending model | **Preserve / Deferred** — integrate actual lending records and prove the guard against linked IDs |
+| Lending Activity events | Read-only “Money lent” and principal-repayment events derived from loan and repayment records; interest is described separately and is not duplicated as principal | Missing | **Preserve / Deferred** — integrate actual Personal Lending records; render read-only linked events, never create duplicate transactions or balance effects |
+| Transaction audit | Create/update/delete writes before/after audit snapshots; delete/edit keeps recurring occurrence state consistent; failed save rolls back data and audit event | Missing audit-event model in Next mock workspace | **Preserve / Deferred** — add audit model and rollback tests in the appropriate shared audit scope |
+| Legacy unlinked Cash entries | Legacy Cash transaction with no wallet account can remain unlinked when edited; user is explicitly offered a “keep legacy Cash entry unlinked” choice | Current Next Transaction requires an account reference | **Preserve / Deferred** — model compatibility explicitly before supporting historical Cash entries; never auto-link or infer a wallet |
+
+### Current Next implementation verified
+
+At `staging-next` commit `1b7f5d9173b72df6e8c99e9df48e0287d5c80f79`, the Activity UI in `frontend-next/src/transactions/TransactionsWorkspace.tsx` has only free-text search and a four-value transaction-kind filter. Search covers title, category, notes, source account name and destination account name, but not transaction kind. The list contains only `transactions` from the mock store. It sorts by date descending without an explicit tie-break. It has inline details and ordinary edit/delete controls. `ledger.ts` provides account-balance and transaction create/update/delete rules, but no period/filter domain model, lending event type, recurring linkage metadata, audit-event model or legacy unlinked-Cash compatibility. The Activity test suite currently verifies basic search and kind filtering plus ordinary transaction details/edit/delete; it does not cover the legacy filter dimensions or linked event behaviour.
+
+### Delivery sequence and scope boundary
+
+1. **Mock-only Activity parity (implementation in PR #147):** all-time/month/custom range selector, account/category/min/max filters, complete search fields including transaction kind, clear-all, result count, deterministic date/ID ordering, and responsive filter presentation. Automated tests have been added for account/category, inclusive amount bounds, month/custom range and invalid dates, search by kind, clear-all, and transfer source/destination filtering. Exact-head CI and preview validation are pending; do not claim this slice passed until the exact latest PR head is verified.
+2. **Cross-module integration (deferred, not silently dropped):** read-only Lending events, Personal Lending source-of-truth links, recurring occurrence metadata and safeguards, audit-event history/rollback, and historical unlinked Cash compatibility. These require their actual domain models and must be planned with the relevant module owners rather than simulated as ordinary transactions.
+3. **Acceptance gate:** compare every Activity scenario against `main`; verify all filters independently and together on iPhone Safari; test linked-event non-duplication when integration exists; run typecheck, ESLint, unit tests, production build and exact-head Pages Preview. User tests the exact preview before a separate merge approval. FM-01E remains open until these capabilities are implemented or explicitly deferred with an accepted reason.
+
+No production `main`, Worker, D1, OAuth, backup, Cloudflare configuration, persistent storage or real financial data was changed by this audit.
+
+
+### Activity parity implementation update — PR #147
+
+The initial mock-only Activity filter slice is now implemented on the same branch as the parity audit. `TransactionsWorkspace.tsx` adds all-time/month/custom-date period selection, validated custom date ranges, type/account/category/minimum/maximum filters, search across description/notes/category/type/source/destination account, clear-all and live result count. Equal-date ordering now uses a descending ID tie-break. The UI uses responsive stacked controls on narrow screens. Tests cover each newly added filter dimension, custom-range validation, search by kind, clear-all and transfers filtered by destination account. The implementation continues to render only actual mock ledger transactions; it does not fabricate Lending events or linked recurring/audit records. Exact-head automated checks and Pages Preview must pass, followed by the user's iPhone review, before merge is requested.
+
+
+### Activity filter and edit-form UX refinement
+
+Following staging UX feedback, Activity filters now start collapsed behind a compact icon/chevron control; the result count remains visible while collapsed. Expanding reveals the full filter set, and the control toggles back to the compact state. The Activity layout keeps the filter section first. When a transaction is edited, the edit form is rendered directly below the filters and above the transaction list; it is no longer layered over the filter panel. Component tests now expand the panel before exercising filter controls. This is a presentation improvement only; filter semantics and transaction data behaviour are unchanged.
+
+
+### Activity page account-summary visibility correction
+
+The bank/other-account, Cash Wallet and combined balance summary is an Accounts-page overview, not Activity content. Render the summary only when `mode === "accounts"`; Activity begins with its own transaction toolbar and filters. Keep the underlying balance calculations unchanged because Accounts still uses them. This is a presentation-only correction and does not change ledger data, calculations or filter behaviour.
