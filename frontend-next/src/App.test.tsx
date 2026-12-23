@@ -1,10 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "./App";
 
 describe("My Money Next dashboard", () => {
   afterEach(() => cleanup());
-  it("shows the monthly dashboard with sample-only status", () => {
+
+  it("shows the monthly dashboard with sample-only status and separated balances", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Your money, in focus." })).toBeInTheDocument();
     expect(screen.getByText("Sample data only · No account connected")).toBeInTheDocument();
@@ -13,9 +14,10 @@ describe("My Money Next dashboard", () => {
     expect(screen.getByText("CURRENT BALANCES")).toBeInTheDocument();
     expect(screen.getByText("Cash wallet")).toBeInTheDocument();
     expect(screen.getByText("Investments value")).toBeInTheDocument();
+    expect(screen.getByText("₹5,83,550")).toBeInTheDocument();
   });
 
-  it("switches the summary from monthly to overall totals", () => {
+  it("switches to overall totals and derives the savings rate from that scope", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Overall" }));
     expect(screen.getByRole("button", { name: "Overall" })).toHaveAttribute("aria-pressed", "true");
@@ -23,21 +25,44 @@ describe("My Money Next dashboard", () => {
     expect(screen.getByText("₹8,45,000")).toBeInTheDocument();
     expect(screen.getByText("₹2,97,500")).toBeInTheDocument();
     expect(screen.queryByRole("combobox", { name: "Select month" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Financial health/i }));
+    expect(screen.getByText("35.2%")).toBeInTheDocument();
   });
 
-  it("changes the selected month without leaving the monthly view", () => {
+  it("updates the monthly totals and expense breakdown together when the month changes", () => {
     render(<App />);
     fireEvent.change(screen.getByRole("combobox", { name: "Select month" }), { target: { value: "Nov 2026" } });
     expect(screen.getByText("₹92,000")).toBeInTheDocument();
     expect(screen.getByText("Expense breakdown · Nov 2026")).toBeInTheDocument();
+    expect(screen.getByText("₹43,800")).toBeInTheDocument();
+    expect(screen.getByText("of ₹43,800 expenses")).toBeInTheDocument();
   });
 
-  it("expands and collapses Financial Health", () => {
+  it("reconciles every category breakdown to the selected expense total", () => {
+    render(<App />);
+    const spending = screen.getByRole("heading", { name: "Where it goes" }).parentElement?.parentElement;
+    expect(spending).toBeTruthy();
+    expect(within(spending as HTMLElement).getByText("₹46,280")).toBeInTheDocument();
+    expect(within(spending as HTMLElement).getByText("of ₹46,280 expenses")).toBeInTheDocument();
+  });
+
+  it("expands and collapses Financial Health accessibly", () => {
     render(<App />);
     const toggle = screen.getByRole("button", { name: /Financial health/i });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAttribute("aria-controls", "health-details");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("33.7%")).toBeInTheDocument();
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("33.7%")).not.toBeInTheDocument();
+  });
+
+  it("does not expose placeholder navigation as working links or inert action buttons", () => {
+    render(<App />);
+    expect(screen.getByText("Transactions").closest("a")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Notifications" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "View report" })).not.toBeInTheDocument();
   });
 });
