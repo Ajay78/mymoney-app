@@ -4,6 +4,22 @@ Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](d
 
 ## Mandatory rules
 
+### My Money Next modernisation safety rules (DEC-023)
+
+- Read `docs/FRONTEND_MODERNIZATION_PLAN.md` before any work on the new frontend.
+- The current `main` branch is the existing production line. Do not put modern frontend development on `main` or merge the new frontend into it during module development.
+- `legacy-preserved-2026-12-23` is an immutable source snapshot of main at `ea9620092badf283cd3a29e5adaa54ef827ba202`. Never commit, merge, rebase or develop on it. It is not a backup of user data.
+- The existing product roadmap sequence is paused while FM-01 is active. Preserve existing phase statuses, acceptance criteria, history and backlog. Do not resume or cancel legacy work without explicit user reprioritisation.
+- New frontend work must live under `frontend-next/` and use a separate branch/build/deployment path. Do not write its build output into the current production root.
+- Do not modify current production Cloudflare Pages/GitHub Pages settings, domains, build commands, environment variables, deployment triggers, Worker, D1, OAuth, Google Drive backup or production service-worker behaviour as part of frontend work.
+- Use synthetic data and mock repositories by default. Never connect staging to production financial records, production write APIs or production backup credentials. If safe isolation cannot be proven, remain on mock data and report the blocker.
+- New staging must use a separately verified Cloudflare Pages project/configuration. Do not assume a branch preview is isolated merely because its URL differs. Verify build root, output directory, branch triggers, bindings and secrets before deploying.
+- The new PWA must own its staging-origin manifest/service worker. Do not register a production-scope service worker or share production cache/storage during staging. Same-origin cutover requires a separate service-worker/cache/storage migration and explicit approval.
+- Module acceptance in staging is not production release approval. Never cut over, change the production URL, or merge the complete modern frontend into `main` without explicit approval for that specific action.
+- Keep financial domain logic independent of React and browser/network code. Preserve existing financial semantics, IDs, rounding, history and linked-record effects.
+- Do not claim branch protection, deployment isolation, test success, backup compatibility or cutover readiness unless verified from the relevant system.
+
+
 - Follow the roadmap's current phase order and immediate next step. Do not jump to unrelated features or add scope without the user's explicit reprioritisation.
 - Inspect current `main`, relevant code and open PRs before changing anything. Never assume an earlier chat summary describes current code exactly.
 - Prefer focused PRs with one coherent purpose. Avoid unnecessary tabs, duplicate workflows and unrelated refactors.
