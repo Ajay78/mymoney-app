@@ -333,7 +333,7 @@ Update a concise section in the relevant PR or tracking document with:
 - No production data migration or production cutover has been authorised.
 - GitHub branch protection has not been confirmed or configured by this document.
 
-**Current next steps (23 December 2026):**
+**Historical next steps from the programme-start snapshot (superseded):**
 1. Review the FM-03 scaffold PR targeting `staging-next`; run dependency installation, generate/commit a lockfile, and execute typecheck, lint, test and build checks.
 2. Confirm the build output stays inside `frontend-next/dist/`; perform local responsive checks. Do not deploy this PR.
 3. Continue the separate FM-02 isolation work. Do not connect APIs, create secrets, enable OAuth/backup, or use production data.
