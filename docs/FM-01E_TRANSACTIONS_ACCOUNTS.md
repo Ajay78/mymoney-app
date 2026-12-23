@@ -163,3 +163,9 @@ The legacy transaction-entry flow builds account choices from the current accoun
 | Transaction account/payment mode and transfer selectors | Simplified account selectors; Cash payment-mode behaviour absent | Compare against full legacy transaction flow and carry forward applicable behaviour |
 
 This table is an open parity checklist, not a claim that these gaps are fixed. Keep the milestone open until implementation, automated tests, build and exact-preview checks verify the carried-forward behaviours.
+
+### Implementation update — bank/account parity work in progress
+
+The feature branch now contains the legacy bank options, custom Other bank name, eight SVG logo assets copied from `main`, logo preview/account-list marks, legacy account-type choices, Cash-only opening-date field, and a session-scoped mock ledger store so Accounts and Activity can share newly created accounts after navigation. Transaction account selectors now label choices with account name, institution and type and show the selected institution mark.
+
+Automated tests were added for supported-bank logo rendering, custom-bank entry, Cash treatment and account-selector continuity after workspace unmount/remount. **These changes are not yet validated**: the latest Pages deployment/build is still in progress, and the test suite has not yet been confirmed passing. The legacy payment-mode selector (Account/Cash), full account selector behaviour across all other modules, and complete account-form validation parity remain open review items. Do not treat the checklist above as accepted until CI/build and preview verification complete.
