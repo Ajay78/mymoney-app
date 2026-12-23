@@ -6,6 +6,10 @@ For a new AI agent or human contributor with no chat history, start here. Read t
 
 Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md)**, **[docs/FEATURE_REGISTER.md](docs/FEATURE_REGISTER.md)** and **[docs/ENHANCEMENT_BACKLOG.md](docs/ENHANCEMENT_BACKLOG.md)**. Also read this file and the Decision Log when making or evaluating material product decisions. Together they are the durable source of truth for direction, status, agreed scope and future improvements.
 
+## Current staging operating note (23 December 2026)
+
+For the latest verified My Money Next Pages testing URL, Pages project configuration, automatic preview workflow, staging resource identities, open PR snapshot and unresolved Worker Preview build issue, read [docs/CURRENT_STAGING_OPERATIONS.md](docs/CURRENT_STAGING_OPERATIONS.md). This current operations record supersedes earlier planning-stage statements below that the new Pages project was disconnected/undeployed or that no frontend preview deployment was authorised. The approved scope is **Pages Preview for mock-only frontend testing only**; it does not authorise backend integration, real financial data, production deployment, merge, or cutover. Use the newest successful Pages Preview deployment for the branch/commit under test. Do not treat Pages Preview success as proof of Worker Preview success.
+
 ## Mandatory rules
 
 ### My Money Next modernisation safety rules (DEC-023)
