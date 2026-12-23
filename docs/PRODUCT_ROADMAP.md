@@ -311,7 +311,7 @@ High-risk scenarios to include in tests:
 
 ## 8. Immediate next steps
 
-**Current direction:** The former product-roadmap sequence is paused by DEC-023. Do not start the next unfinished Phase 5 candidate or Phase 6 work while FM-01 is active. The P3 loan-management hold remains in effect independently; P5A remains Completed, and remaining Phase 5 candidates remain unstarted/paused. The modernisation programme's active step is FM-03 mock-only frontend foundation; do not begin dashboard/module work until the foundation gates pass.
+**Current direction (23 December 2026):** FM-01 remains the highest active priority; the earlier product-roadmap sequence is paused by DEC-023. FM-03 foundation, Dashboard/design-system/navigation work and the first FM-01E Transactions & Accounts slices are merged to `staging-next`. PR #143 adds transaction details/edit/delete, legacy category parity and ledger-level insufficient-balance/same-account guards; it was merged as `910305f1aa994b9b9323f515a789b15b423865b8`. Continue FM-01E from the merged staging baseline by completing its legacy parity inventory and outstanding account, Activity, Cash, reconciliation and cross-module integration scope before starting FM-01F. The P3 loan-management hold remains in effect; P5A remains Completed and remaining Phase 5 candidates remain paused.
 
 
 1. **Phase 1 (P1A–P1D): Completed 17 December 2026.** P1A account reconciliation, P1B duplicate detection, P1C audit trail/safe corrections and P1D combined exit review have passed their documented gates. See `FEATURE_REGISTER.md` and DEC-008. Optional backlog items remain separate and do not block the phase.
@@ -325,6 +325,7 @@ Do not jump to later phases or unrelated feature work before the Phase 1 foundat
 
 - **23 December 2026 priority change:** FM-01 Premium Frontend Modernisation is now the highest active priority. The pre-existing roadmap sequence is paused, not cancelled. Preserve all previous phase definitions, feature statuses, backlog items and decision history. See DEC-023 and `FRONTEND_MODERNIZATION_PLAN.md`. PR #117 and PR #124 are closed unmerged; their code is not part of the production baseline. PR #124's scope is deferred under DEC-024.
 - P5A (partial recurring payments) is Completed; remaining Phase 5 candidates are not approved to start while FM-01 is active.
+- **23 December 2026 FM-01E update:** PR #143 was merged to `staging-next` as `910305f1aa994b9b9323f515a789b15b423865b8`. The exact synchronised PR head passed TypeScript, ESLint, unit tests and production build; both the PR-head preview and merged staging deployment succeeded. User-confirmed PR-preview scenarios covered transaction management, category parity, insufficient balances and same-account transfers. The full FM-01E module remains in progress; see `FM-01E_TRANSACTIONS_ACCOUNTS.md` for outstanding parity work.
 
 - PR #80 (recurring duration, Calendar schedule visibility and occurrence paid/missed tracking) was merged on 17 December 2026. Treat it as part of the current baseline, but verify the live code before building on it.
 - The existing app has a separate Personal Lending Pool. Do not conflate it with general household cash.
