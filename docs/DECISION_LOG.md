@@ -404,13 +404,13 @@ Each entry should include:
 - **Safety and known limits:** Synthetic in-memory fixtures only. The current Next mock model has no Personal Lending record collection and no audit-event model. Therefore lending-reference deletion protection and account edit/delete audit history remain explicitly unimplemented; this slice must not claim full account CRUD parity. No persistence, backend/API, Worker, D1, OAuth, backups, real financial data, Cloudflare settings, production branch or production deployment changes.
 - **Affected files:** `frontend-next/src/transactions/ledger.ts`, `TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, and this decision log.
 - **Approval reference:** User instruction “Merge and proceed next step” on 23 December 2026 after PR #145 was merged; this authorises continuing the approved FM-01E mock-only implementation sequence, not merging this new PR.
-- **Consequences / follow-up:** Validate account-name uniqueness, optional notes, purpose preservation, immutable financial identity, referenced-account deletion rejection, unused-account confirmation, selector continuity and mobile layout. Run exact-head typecheck, ESLint, unit tests and production build; verify the matching Pages Preview and request user testing. Complete lending-reference and audit-history parity before marking account CRUD complete. Request separate approval before merging the implementation PR.
+- **Consequences / follow-up:** PR #146 merged to `staging-next` as `1b7f5d9173b72df6e8c99e9df48e0287d5c80f79`. Account name/purpose/notes editing and transaction-reference deletion protection are present in the staging baseline. Lending-reference deletion protection and account audit history remain open; full account CRUD parity is not claimed.
 
 
 ### DEC-040 — Allow free-text account purposes
 
 - **Date:** 23 December 2026
-- **Status:** Approved improvement; implementation in PR #146, staging validation pending
+- **Status:** Implemented and merged to `staging-next` via PR #146; user confirmed the purpose-entry change worked before merge
 - **Decision:** Account purpose on both account creation and editing is a free-text field. Common purposes may be offered as optional suggestions, but the user is not restricted to a predefined catalogue. Preserve existing and historical purpose strings unless the user explicitly changes them. Keep the existing Cash account creation default of “Physical cash”.
 - **Context and rationale:** The user reported that the limited account-purpose choices were too restrictive. Inspection of `main/index.html` at `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f` confirmed a fixed legacy purpose list. The requested change is an intentional usability improvement over that baseline, not a claim of exact dropdown parity.
 - **Affected files:** `frontend-next/src/transactions/TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, and `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`.
