@@ -1,7 +1,14 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AuditHistory from "./AuditHistory";
 import { getSharedAccounts, resetTransactionWorkspaceStore, setSharedAccounts } from "./store";
+
+const readBlob = (blob: Blob) => new Promise<string>((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result));
+  reader.onerror = () => reject(reader.error);
+  reader.readAsText(blob);
+});
 
 describe("AuditHistory", () => {
   afterEach(() => cleanup());
@@ -15,7 +22,8 @@ describe("AuditHistory", () => {
     expect(screen.getAllByText("Renamed sample account").length).toBeGreaterThan(0);
     expect(screen.getByText("Account name")).toBeInTheDocument();
     fireEvent.click(screen.getByText("View before / after snapshots"));
-    expect(screen.getByText(/Primary savings/)).toBeInTheDocument();
+    const snapshots = screen.getByText("View before / after snapshots").closest("details") as HTMLElement;
+    expect(within(snapshots).getByText((_, element) => element?.tagName === "PRE" && Boolean(element.textContent?.includes('"name": "Primary savings"')))).toBeInTheDocument();
     expect(screen.getAllByText(/Renamed sample account/).length).toBeGreaterThan(0);
   });
 
@@ -37,7 +45,7 @@ describe("AuditHistory", () => {
     render(<AuditHistory onBack={vi.fn()} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Export summary CSV" }));
-    const summary = await blobs[0].text();
+    const summary = await readBlob(blobs[0]);
     const summaryRows = summary.replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(summaryRows).toHaveLength(3);
     expect(summaryRows[0]).toContain("Event ID");
@@ -47,7 +55,7 @@ describe("AuditHistory", () => {
     expect(summary).not.toContain("private-account-id");
 
     fireEvent.click(screen.getByRole("button", { name: "Export detailed CSV" }));
-    const detailed = await blobs[1].text();
+    const detailed = await readBlob(blobs[1]);
     const detailedRows = detailed.replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(detailedRows[0]).toContain("Record reference");
     expect(detailedRows.length).toBeGreaterThan(3);
