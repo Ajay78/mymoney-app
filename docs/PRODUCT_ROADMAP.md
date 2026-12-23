@@ -2,7 +2,7 @@
 
 **Document status:** Product direction and development guardrails  
 **Roadmap version:** 1.3  
-**Last reviewed:** 22 December 2026  
+**Last reviewed:** 23 December 2026  
 **Repository:** `Ajay78/mymoney-app`
 
 This document is the durable source of truth for the product direction discussed and agreed for My Money. It exists to preserve continuity across development sessions and prevent feature drift. Before proposing or implementing a new feature, read this document and check the current application and open pull requests.
@@ -12,13 +12,13 @@ This document is the durable source of truth for the product direction discussed
 The highest active priority is FM-01, documented in [the My Money Next modernisation plan](FRONTEND_MODERNIZATION_PLAN.md). The legacy roadmap phases below remain preserved but paused; do not resume them without a new explicit user instruction.
 
 Current operating state (23 December 2026; verify live GitHub state before acting):
-- FM-01 remains planning/documentation only; no frontend implementation is authorised.
+- FM-01 is In progress: the user has authorised a mock-only React/TypeScript/Vite foundation scaffold in `frontend-next/`, in a reviewable PR targeting `staging-next`.
 - FM-01A read-only discovery and FM-01B read-only infrastructure inspection are documented.
 - FM-01B found that the existing production Worker's Preview `DB` binding points to production D1 `mymoney-db`; staging/production isolation is NOT verified. Cloudflare Access coverage for staging previews is also unverified.
-- FM-02 staging-isolation remediation design has been approved by the user. Its documentation is being submitted for review in a documentation-only PR.
+- FM-02 staging-isolation design is approved and dedicated My Money Next staging Pages/Worker/D1 resources have been provisioned. Full isolation and Access acceptance remain incomplete; see the live FM-02 workstream PR/documentation.
 - The existing `mymoney-staging` Pages project must remain untouched; the approved design proposes a separate My Money Next Pages project, Worker and D1 database.
-- No new staging resources, frontend implementation branch, `frontend-next/` scaffold or infrastructure remediation have been authorised or created.
-- After the FM-02 documentation PR merges, the next possible step is a separate approval request for FM-02A read-only preflight. No infrastructure implementation or frontend scaffold follows automatically.
+- The mock-only frontend branch `fm03/frontend-foundation-mock-only-2026-12-23` is being prepared from `staging-next`; no deployment, backend integration or production changes are authorised.
+- The current frontend step is review and local verification of the FM-03 mock-only scaffold. Keep backend integration and deployment blocked until isolation is independently verified and separately approved.
 - PRs #117 and #124 remain closed unmerged; do not treat their branch code as part of `main`.
 
 Verify all branch, PR, resource and deployment facts against live GitHub/Cloudflare state before acting.
@@ -299,7 +299,7 @@ High-risk scenarios to include in tests:
 
 ## 8. Immediate next steps
 
-**Current direction:** The former product-roadmap sequence is paused by DEC-023. Do not start the next unfinished Phase 5 candidate or Phase 6 work while FM-01 is active. The P3 loan-management hold remains in effect independently; P5A remains Completed, and remaining Phase 5 candidates remain unstarted/paused. The modernisation programme's first step is FM-01A read-only discovery after this documentation plan is accepted.
+**Current direction:** The former product-roadmap sequence is paused by DEC-023. Do not start the next unfinished Phase 5 candidate or Phase 6 work while FM-01 is active. The P3 loan-management hold remains in effect independently; P5A remains Completed, and remaining Phase 5 candidates remain unstarted/paused. The modernisation programme's active step is FM-03 mock-only frontend foundation; do not begin dashboard/module work until the foundation gates pass.
 
 
 1. **Phase 1 (P1A–P1D): Completed 17 December 2026.** P1A account reconciliation, P1B duplicate detection, P1C audit trail/safe corrections and P1D combined exit review have passed their documented gates. See `FEATURE_REGISTER.md` and DEC-008. Optional backlog items remain separate and do not block the phase.

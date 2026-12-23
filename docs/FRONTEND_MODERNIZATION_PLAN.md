@@ -1,6 +1,6 @@
 # My Money Next — Frontend Modernisation Programme
 
-**Status:** Approved direction; planning/documentation only. No implementation is authorised by this document alone.  
+**Status:** Approved direction; mock-only FM-03 frontend foundation implementation is separately authorised in a reviewable PR. Backend integration, deployment and production changes remain unauthorised.  
 **Priority:** Highest active product priority (user reprioritisation, 23 December 2026).  
 **Programme ID:** FM-01  
 **Repository:** `Ajay78/mymoney-app`  
@@ -38,13 +38,13 @@ A lower-level document cannot silently override a higher-level decision. If two 
 ### 0.3 Current programme state at documentation proposal
 
 - Programme: FM-01, premium frontend/PWA modernisation.
-- Programme status: planning/documentation only; feature status is **Not started**.
+- Programme status: **In progress**; only the mock-only FM-03 foundation scaffold is authorised/under review. No backend integration or deployment.
 - Current production source: `main`; do not use it for new frontend development.
 - Preserved source snapshot: `legacy-preserved-2026-12-23`, baseline SHA `ea9620092badf283cd3a29e5adaa54ef827ba202`. It is not a financial-data backup.
 - Documentation proposal branch: `docs/premium-frontend-modernization-roadmap`; its PR is #126 and targets `main`.
-- New implementation branch: not created or authorised yet.
-- New app directory: `frontend-next/`; not created or authorised yet.
-- New isolated staging project/URL: not created or verified yet.
+- FM-03 implementation branch: `fm03/frontend-foundation-mock-only-2026-12-23`, created from `staging-next`; review PR targets `staging-next`.
+- New app directory: `frontend-next/`; scaffold is being added by the FM-03 mock-only PR.
+- Dedicated My Money Next staging Pages project, Worker and D1 resources have been provisioned separately; Pages remains disconnected/undeployed, Worker remains fail-closed, and end-to-end isolation/Access acceptance is not complete. See the FM-02 workstream records.
 - New frontend code, production API integration, data migration and production cutover: not authorised.
 - PR #117 and PR #124: closed unmerged on 23 December 2026. Their code is not part of `main`. PR #124's occurrence-management work is deferred for possible future reconsideration, not active scope.
 - Branch protection: not confirmed/configured; do not describe either `main` or the preservation branch as technically protected.
@@ -53,7 +53,7 @@ Always refresh this state from GitHub before acting; the list is a handoff basel
 
 ### 0.4 What a contributor may do now
 
-FM-01A read-only discovery and FM-01B read-only Cloudflare inspection are documented. FM-02 design is approved, but the current authorisation is limited to preparing and reviewing its documentation PR. Do not create staging resources, change Cloudflare or GitHub settings, create the frontend scaffold, deploy, connect APIs or access production financial data.
+FM-01A discovery and FM-01B read-only Cloudflare inspection are documented. FM-02 resources have been provisioned under separate approval, but full isolation/Access acceptance remains incomplete. The user has explicitly approved a mock-only React/TypeScript/Vite scaffold in `frontend-next/` on `fm03/frontend-foundation-mock-only-2026-12-23`, with a reviewable PR targeting `staging-next`. This narrow approval does not authorise deployment, backend/API integration, production data access, Cloudflare or GitHub settings changes, OAuth, Google Drive backup, migration, cutover or merge.
 
 After the FM-02 documentation PR is merged, the next possible step is **FM-02A read-only preflight**, but only after the user separately approves that inspection. It must remain read-only. Resource creation/configuration, frontend scaffold, backend integration and deployment each require separate explicit approval.
 
@@ -69,7 +69,7 @@ After FM-01A, prepare a written report containing:
 - recommended architecture, migration order, risks and rollback approach;
 - exact proposed scaffold files and CI checks.
 
-Present that report to the user and obtain explicit approval for FM-01B before creating the implementation branch or scaffold. If isolation cannot be proven, recommend mock-only development and stop before any integration.
+The user has approved the FM-03 mock-only scaffold as the safe local-development path while isolation work remains incomplete. Do not use this exception to connect any API or deploy. If isolation cannot be proven, remain mock-only and stop before integration.
 
 ### 0.5 Required decision and status discipline
 
@@ -310,14 +310,15 @@ Update a concise section in the relevant PR or tracking document with:
 
 ## 12. Current baseline and first next steps
 
-**Baseline preservation commit:** `ea9620092badf283cd3a29e5adaa54ef827ba202` (the `main` head inspected on 23 December 2026).
+**Baseline preservation commit:** `ea9620092badf283cd3a29e5adaa54ef827ba202` (the main head preserved at programme start). **Current integration baseline:** `staging-next` at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` when the FM-03 branch was created.
 
-**Branches created for this planning change:**
-- `legacy-preserved-2026-12-23` — created from the baseline commit above.
-- `docs/premium-frontend-modernization-roadmap` — documentation proposal branch.
+**Relevant branches:**
+- `legacy-preserved-2026-12-23` — preserved source snapshot from the programme-start baseline.
+- `staging-next` — separate integration branch, currently unprotected; do not assume branch protection.
+- `fm03/frontend-foundation-mock-only-2026-12-23` — approved mock-only scaffold feature branch, based on `staging-next`.
 
 **Not yet done / not to be assumed:**
-- No new React/Vite app scaffold exists as part of this planning change.
+- The FM-03 React/Vite scaffold is being added in a separate feature PR; it is not yet merged or deployed.
 - No Cloudflare Pages project, domain, build configuration, environment variable, Worker, D1, OAuth or Google Drive backup setting has been changed.
 - No production data has been accessed or migrated.
 - No frontend module has been implemented or accepted.
@@ -325,14 +326,14 @@ Update a concise section in the relevant PR or tracking document with:
 - GitHub branch protection has not been confirmed or configured by this document.
 
 **Current next steps (23 December 2026):**
-1. Review the FM-02 design PR and verify that its changes are documentation-only. Do not merge without the user's separate approval for that specific PR.
-2. If the documentation PR is merged, ask for separate approval before starting FM-02A read-only preflight. Reconfirm current repository, Cloudflare resource availability, Access capabilities, branch controls and deployment options without changing settings.
-3. Present the preflight findings, exact proposed resources/settings, costs or platform limitations, verification plan and rollback steps. Obtain separate explicit approval before any resource creation or infrastructure configuration.
-4. Complete the approved isolation implementation and evidence-based acceptance tests before seeking separate approval to create `frontend-next/` or integrate any staging API.
+1. Review the FM-03 scaffold PR targeting `staging-next`; run dependency installation, generate/commit a lockfile, and execute typecheck, lint, test and build checks.
+2. Confirm the build output stays inside `frontend-next/dist/`; perform local responsive checks. Do not deploy this PR.
+3. Continue the separate FM-02 isolation work. Do not connect APIs, create secrets, enable OAuth/backup, or use production data.
+4. Obtain separate explicit approval before any staging deployment, backend integration, merge or production action.
 5. Keep the existing product roadmap phases paused until the user explicitly reprioritises or resumes them. Their scope and evidence remain preserved; they are not cancelled.
 
 ---
-This plan records the approved direction and safety boundaries. It does not itself authorise implementation, infrastructure changes, data access, PR merging or production release.
+This plan records the approved direction and safety boundaries. The specific mock-only FM-03 scaffold is authorised by DEC-026; this does not authorise infrastructure changes, data access, deployment, PR merging or production release.
 
 
 ## 13. Documentation maintenance and change-control checklist
