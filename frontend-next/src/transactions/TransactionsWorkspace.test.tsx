@@ -246,8 +246,11 @@ describe("FM-01E accounts and activity workspace", () => {
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.change(screen.getByLabelText("Minimum amount"), { target: { value: "15500" } });
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
+    expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Maximum amount"), { target: { value: "15500" } });
+    expect(screen.getByText("Household expenses")).toBeInTheDocument();
     expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Maximum amount"), { target: { value: "15499" } });
+    fireEvent.change(screen.getByLabelText("Minimum amount"), { target: { value: "15501" } });
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
     expect(screen.getByText(/No matching activity/)).toBeInTheDocument();
   });
