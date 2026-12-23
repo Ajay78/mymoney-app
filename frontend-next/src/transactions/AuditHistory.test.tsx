@@ -37,7 +37,7 @@ describe("AuditHistory", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Export summary CSV" }));
     const summary = await blobs[0].text();
-    const summaryRows = summary.replace(/^\\uFEFF/, "").trim().split("\\r\\n");
+    const summaryRows = summary.replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(summaryRows).toHaveLength(3);
     expect(summaryRows[0]).toContain("Event ID");
     expect(summaryRows[0]).toContain("Event summary");
@@ -47,7 +47,7 @@ describe("AuditHistory", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Export detailed CSV" }));
     const detailed = await blobs[1].text();
-    const detailedRows = detailed.replace(/^\\uFEFF/, "").trim().split("\\r\\n");
+    const detailedRows = detailed.replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(detailedRows[0]).toContain("Record reference");
     expect(detailedRows.length).toBeGreaterThan(3);
     const createRows = detailedRows.filter((row) => row.includes("CSV created account"));
