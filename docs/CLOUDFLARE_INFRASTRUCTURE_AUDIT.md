@@ -420,3 +420,58 @@ This resolves the earlier uncertainty: the database does contain application tab
 - [ ] Deployment, rollback, backup, and environment separation are documented and independently reviewed.
 
 *Evidence boundary: this section records Cloudflare API inventory and a read-only SQLite schema metadata query observed on 23 December 2026. The Cloudflare Access list call failed because Access is not enabled. No Access application or policy was created. No production application rows were read or changed.*
+
+
+## 13. FM-02B staging resource provisioning — 23 December 2026
+
+**Approval:** The project owner explicitly approved FM-02B infrastructure creation on 23 December 2026. This approval covers the dedicated staging D1 database, Worker and Pages project only. It does not approve Cloudflare Access onboarding, account-wide security changes, frontend scaffold, production changes, or release/cutover.
+
+### 13.1 Resources created
+
+| Resource | Created identity | Live verification |
+|---|---|---|
+| D1 | `mymoney-staging-db` | UUID `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3`; created in APAC; 0 tables at verification |
+| Worker | `mymoney-next-staging-api` | Dedicated Worker script; compatibility date `2026-12-23`; deployment/version ID `3e5156d0896443a19170766441356b63` |
+| Pages | `mymoney-next-staging` | Project ID `a93fd758-4f95-40fc-9c73-c434d3bcc259`; hostname `mymoney-next-staging.pages.dev`; production branch value `staging-next`; no source connection or deployment yet |
+
+The existing `mymoney-staging` Pages project, production Worker `mymoney-app`, production D1 `mymoney-db`, GitHub Pages production publishing, production OAuth and Drive backup were not changed.
+
+### 13.2 Worker bootstrap and database binding
+
+The new Worker currently contains only a minimal fail-closed placeholder that returns HTTP 503 with `Cache-Control: no-store`. It is not the My Money application API and performs no D1 reads or writes. Its only resource binding is:
+
+- Binding name: `DB`
+- Binding type: `d1`
+- Database name: `mymoney-staging-db`
+- Database UUID: `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3`
+
+A live settings read confirmed that exact binding. The Worker `workers.dev` subdomain and preview URLs were explicitly disabled (`enabled=false`, `previews_enabled=false`). The Worker is therefore not exposed through those hostnames while Access and deployment controls remain unfinished.
+
+### 13.3 Pages bootstrap state and access limitation
+
+The new Pages project was created without a Git source connection, build command, output directory, or deployment. Cloudflare returned `latest_deployment=null`. The project is not yet a working website. Its configured production branch value is `staging-next`, but the Git source connection and actual branch/deployment controls have not been configured or verified.
+
+Cloudflare Access remains unavailable/not enabled in this account. The Pages project hostname exists, but no app deployment or sensitive data is present. Treat the hostname as potentially public; do not publish sensitive content or treat it as private. Enabling Access remains a separate approval gate.
+
+### 13.4 Credentials and integrations
+
+No staging encryption secret or application credentials were created because the application source and its exact key contract are not yet present. This avoids guessing the required format or creating unused credentials. No production secret, Google OAuth credential, Google Drive backup access, or production data was copied. Google OAuth/Drive backup remain disabled by omission.
+
+### 13.5 Current completion and remaining gates
+
+- [x] Dedicated staging D1 created and confirmed distinct from production D1.
+- [x] Dedicated staging Worker created.
+- [x] Worker `DB` binding verified against the staging D1 UUID only.
+- [x] Worker public `workers.dev` and preview hostnames disabled.
+- [x] Separate Pages project created, distinct from existing `mymoney-staging`.
+- [x] Pages project has no deployment or source connection yet.
+- [ ] Connect the Pages project to the approved staging branch and configure a frontend-only root/output path and narrow build triggers (FM-02C approval required).
+- [ ] Configure staging Worker source/build separation and branch/deployment controls (FM-02C approval required).
+- [ ] Decide separately whether to enable Cloudflare Access; then test unauthenticated denial and authenticated owner access.
+- [ ] Create staging-only application secrets only after the app's key/credential contract is inspected and approved.
+- [ ] Run FM-02D isolation acceptance tests with synthetic data only, under separate test approval.
+- [ ] Create the frontend scaffold only after isolation acceptance passes and FM-03 is separately approved.
+
+**Result:** The three core resource identities now exist and the staging Worker's D1 binding is verified. This is partial FM-02B provisioning, not completed staging isolation. No application backend, frontend, test data, Access policy, Git deployment connection, or production change was created.
+
+*Evidence boundary: direct Cloudflare API create responses and subsequent read-only GET verification on 23 December 2026. No production D1 rows or secrets were read. No production resource was modified.*
