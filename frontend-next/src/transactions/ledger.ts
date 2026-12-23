@@ -29,7 +29,7 @@ export const sampleTransactions: Transaction[] = [
   { id: "tx-2", kind: "Expense", amount: 15500, date: "2026-12-03", title: "Household expenses", category: "Household", accountId: "acc-bank-1" },
 ];
 export function accountBalance(account: Account, transactions: Transaction[]): number {
-  return transactions.reduce((balance, transaction) => {
+  return transactions.filter((transaction) => transaction.date >= account.openingDate).reduce((balance, transaction) => {
     if (transaction.kind === "Transfer") {
       if (transaction.accountId === account.id) return balance - transaction.amount;
       if (transaction.toAccountId === account.id) return balance + transaction.amount;
@@ -47,7 +47,7 @@ export function createTransaction(
   accounts: Account[],
 ): Transaction {
   if (!Number.isFinite(input.amount) || input.amount <= 0) throw new Error("Enter an amount greater than zero.");
-  if (!input.date || !input.title.trim()) throw new Error("Enter a date and description.");
+  if (!input.date || input.date > "2026-12-23" || !input.title.trim()) throw new Error("Enter a valid date and description.");
   const source = accounts.find((account) => account.id === input.accountId);
   if (!source) throw new Error("Choose a valid source account.");
   if (input.kind === "Transfer") {
