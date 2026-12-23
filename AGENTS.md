@@ -11,7 +11,7 @@ Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](d
 ### My Money Next modernisation safety rules (DEC-023)
 
 - Read `docs/FRONTEND_MODERNIZATION_PLAN.md` before any work on the new frontend. Its Section 0 is the mandatory start-here and current-state protocol.
-- Until PR #126 is explicitly merged, limit work to reviewing/correcting its documentation. After merge, the next permitted work is FM-01A read-only discovery; scaffold work requires a separate explicit approval.
+- FM-01A read-only discovery and FM-01B read-only Cloudflare inspection are documented. FM-02 staging-isolation design is approved, but only its documentation PR is authorised at this point. Until that PR is reviewed and merged, limit work to its documentation. After merge, do not create resources or change infrastructure automatically: first obtain separate approval for FM-02A read-only preflight. Infrastructure remediation, frontend scaffold and deployment each require their own explicit approval.
 - PR #117 and PR #124 were closed unmerged on 23 December 2026. Their changes are not in `main`; PR #124's occurrence-management scope is deferred under DEC-024. Verify live PR state before relying on this note.
 - The current `main` branch is the existing production line. Do not put modern frontend development on `main` or merge the new frontend into it during module development.
 - `legacy-preserved-2026-12-23` is an immutable source snapshot of main at `ea9620092badf283cd3a29e5adaa54ef827ba202`. Never commit, merge, rebase or develop on it. It is not a backup of user data.
