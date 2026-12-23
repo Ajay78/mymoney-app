@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import TransactionsWorkspace from "./TransactionsWorkspace";
 import { resetTransactionWorkspaceStore } from "./store";
 
@@ -92,6 +92,24 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByLabelText("To account")).toBeInTheDocument();
   });
 
+  it("restores the legacy category dropdown for each transaction type", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    const category = screen.getByLabelText("Category");
+    expect(within(category).getByRole("option", { name: "Home & Rent" })).toBeInTheDocument();
+    expect(within(category).getByRole("option", { name: "Groceries" })).toBeInTheDocument();
+
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Income" } });
+    expect(within(screen.getByLabelText("Category")).getByRole("option", { name: "Salary" })).toBeInTheDocument();
+    expect(within(screen.getByLabelText("Category")).queryByRole("option", { name: "Groceries" })).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Investment" } });
+    expect(within(screen.getByLabelText("Category")).getByRole("option", { name: "Mutual Funds / SIP" })).toBeInTheDocument();
+
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Transfer" } });
+    expect(screen.queryByLabelText("Category")).not.toBeInTheDocument();
+  });
+
   it("keeps transaction entry on Activity and not on Accounts", () => {
     const { rerender } = render(<TransactionsWorkspace mode="accounts" />);
     expect(screen.queryByRole("button", { name: /Add transaction/i })).not.toBeInTheDocument();
@@ -120,6 +138,32 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Expense" } });
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
     expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
+  });
+
+  it("shows transaction details and edits an ordinary transaction", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    const salaryRow = screen.getByText("Sample salary credit").closest("article");
+    fireEvent.click(within(salaryRow as HTMLElement).getByRole("button", { name: "Details for Sample salary credit" }));
+    expect(screen.getByText("Type: Income")).toBeInTheDocument();
+    fireEvent.click(within(salaryRow as HTMLElement).getByRole("button", { name: "Edit Sample salary credit" }));
+    expect(screen.getByRole("heading", { name: "Edit transaction" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "52000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Corrected salary" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(screen.getByText("Corrected salary")).toBeInTheDocument();
+    expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
+    expect(screen.getByText("+₹52,000")).toBeInTheDocument();
+  });
+
+  it("confirms transaction deletion and updates the account balance", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<TransactionsWorkspace mode="activity" />);
+    const row = screen.getByText("Household expenses").closest("article");
+    fireEvent.click(within(row as HTMLElement).getByRole("button", { name: "Delete Household expenses" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
+    expect(screen.getByText("₹2,50,000")).toBeInTheDocument();
+    confirm.mockRestore();
   });
 
   it("shows account details without hiding the account balance", () => {

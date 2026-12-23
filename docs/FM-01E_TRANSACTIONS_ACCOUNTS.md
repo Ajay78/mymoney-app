@@ -1,6 +1,6 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** First mock-only implementation slice in progress on `fm01e-transactions-accounts-2026-12-23`; full milestone acceptance is not yet met.  
+**Status:** Mock-only implementation in progress on `staging-next`; transaction create, detail, edit and guarded delete are implemented in the current review slice. Full milestone acceptance is not yet met.  
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
 **Data mode:** Synthetic/mock-only fixtures.  
@@ -113,18 +113,21 @@ Implemented on the feature branch so far (not yet merged):
 - Transaction entry for Income, Expense, Investment and Transfer.
 - Transfers validate distinct source/destination accounts and preserve combined account balances.
 - Activity list with free-text search and transaction-kind filter.
-- Transaction creation is available from Activity only; Accounts is limited to account management.
+- Transaction creation, detail inspection, editing and confirmed deletion are available from Activity only; Accounts is limited to account management.
+- Editing preserves the transaction ID and revalidates account, date, amount, transfer and payment-mode rules.
+- Deletion requires explicit confirmation and recalculates derived balances from the remaining ledger records.
+- Generic edit/delete controls are disabled for records marked as system-managed or linked to lending, recurring or liability records; ledger operations independently reject those actions.
 - Open account/transaction forms are dismissed when navigating between Accounts and Activity.
 - The last opened More module remains available as a contextual tab while visiting Home, Activity or Accounts, and can be reopened without returning to the More hub.
 - Unit tests for Cash separation, opening balance calculation, transfer invariants, invalid amounts, account creation, Activity filtering and account details.
 
 Still deferred / not implemented in this slice:
-- Edit/delete transactions and accounts, confirmation flows and system-linked record safeguards.
-- Full activity filters (account, category, amount range, date/month), notes editing and detailed transaction view.
+- Account editing/deletion, account-linked history safeguards and complete account-form parity.
+- Full activity filters (account, category, amount range, date/month), transaction edit/delete audit history, and detailed account-level transaction navigation.
 - Cash physical adjustments, historical unlinked Cash-entry review, reconciliation preview/history and historical as-of balance reports.
 - Lending-linked activity and duplicate-effect protection; integration with lending is not present.
 - Dashboard totals are still existing illustrative fixtures and are not yet derived from the new ledger.
-- Payment-mode selector and legacy category catalogue parity.
+- Advanced Activity filters (account, category, amount range, date/month), audit history, and detailed account-level transaction navigation.
 
 These are explicit gaps, not accepted or completed requirements. Keep the milestone open until every acceptance criterion is implemented, tested and reviewed.
 
@@ -171,7 +174,69 @@ The feature branch now contains the legacy bank options, custom Other bank name,
 Automated tests were added for supported-bank logo rendering, custom-bank entry, Cash treatment and account-selector continuity after workspace unmount/remount. **These changes are not yet validated**: the latest Pages deployment/build is still in progress, and the test suite has not yet been confirmed passing. The legacy payment-mode selector (Account/Cash) is implemented in this follow-up slice: Income and Expense can target only non-Cash accounts in Account mode or the Cash Wallet in Cash mode; Investment and Transfer retain their legacy account-selection behaviour. Full account selector behaviour across all other modules and complete account-form validation parity remain open review items. Do not treat the checklist above as accepted until CI/build and preview verification complete.
 
 
-## 10. Mandatory product-preservation and parity gate (DEC-036)
+## 10. Transaction management slice — edit, details and safe deletion
+
+**Branch:** `fm01e-transaction-edit-delete-2026-12-23`  
+**Target:** `staging-next` only  
+**Data boundary:** Synthetic in-memory fixtures only; no persistence or backend.
+
+Implemented in this slice:
+- Activity rows expose Details, Edit and Delete actions.
+- Details disclose transaction kind, account(s), payment mode and notes.
+- Edit pre-fills the existing record, retains its ID, and routes the changed values through the same ledger validation used by creation.
+- Optional notes are captured and retained when editing.
+- Delete requires a confirmation prompt that explains the balance effect and irreversibility.
+- Derived account balances update from the changed ledger collection; no separate balance mutation is applied.
+- Transactions marked `systemManaged` or carrying a `linkedRecordType` are not editable/deletable through these generic controls. Ledger functions enforce the restriction as well as the UI.
+- Unit coverage includes identity-preserving edit, balance recalculation after edit/delete, and linked-record rejection; workspace tests cover the edit and confirmation flows.
+
+Important limitation:
+- This mock slice introduces explicit metadata flags for future linked records, but the current sample fixtures do not yet integrate actual lending, recurring or liability records. This is a forward safety guard, not proof of cross-module integration. Do not mark linked-record integration complete until the actual record sources are mapped and tested.
+- Account edit/delete and account-history protection remain deferred.
+- Browser confirmation is a temporary lightweight confirmation mechanism; a reusable accessible in-app confirmation/dialog pattern may replace it in a later UI refinement without changing the ledger guard.
+
+Validation and review:
+- TypeScript, ESLint, unit tests, production build and exact-head Pages Preview must pass before requesting user review.
+- Manual iPhone Safari and desktop/responsive checks remain required.
+- No merge is authorised by this implementation; request explicit approval for the specific PR after preview review.
+
+
+## 11. Legacy transaction category dropdown parity
+
+**Reference:** `main` `index.html`, source commit `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f`, `transactionCategories` and `updateTransactionCategories` near the transaction form implementation.
+
+The Next transaction form now carries forward the exact legacy category catalogue and type-dependent behaviour:
+
+- **Expense:** Home & Rent; Groceries; Food & Dining; Transport & Fuel; Utilities & Bills; Mobile & Internet; Shopping; Healthcare & Medicines; Insurance; EMI & Loan Payments; Education; Personal Care; Entertainment; Travel; Family & Gifts; Home Maintenance; Subscriptions; Taxes & Fees; Other Expenses.
+- **Income:** Salary; Bonus / Incentive; Business Income; Freelance / Consulting; Interest Received; Dividend; Rental Income; Cashback / Rewards; Refund; Gift; Other Income.
+- **Investment:** Mutual Funds / SIP; Stocks / ETFs; Fixed Deposit / RD; PPF / EPF / NPS; Bonds; Gold; Real Estate; Other Investment.
+- **Transfer:** Category selector is hidden because transfers are not categorised as income/expense/investment.
+
+Changing transaction type updates the available options and chooses the first valid category for the new type. When editing a historical transaction whose category is no longer in the current catalogue, its saved value is retained as an explicit `(existing)` option rather than silently replacing it. This preserves legacy records while keeping new entries within the recognised catalogue.
+
+Automated workspace coverage checks Expense, Income and Investment option sets and verifies that Transfer hides the category selector. Exact-preview validation and user acceptance are still pending; do not describe this code as merged or production-ready.
+
+
+### Preview review checkpoint
+
+A fresh Pages Preview is requested for this PR head so the user can verify the transaction category dropdown on iPhone Safari. This is a documentation-only checkpoint; it does not change application behaviour, financial logic, data, or production configuration. Record the exact deployed commit and preview URL in the PR before requesting user testing.
+
+
+### Financial safety fix — insufficient-balance guard
+
+A staging review found that an outgoing Cash Wallet expense or transfer could exceed the wallet balance and produce a negative balance. The ledger now rejects any outgoing Expense, Investment or Transfer when the source account's available balance as of the transaction date is insufficient. This applies to Cash Wallet and all other account types.
+
+- The error identifies the source account and displays available versus required amounts.
+- A rejected transaction is not added to the ledger, so neither source nor destination balance changes.
+- Editing an existing transaction validates against the ledger with that transaction's previous value excluded, preventing both false rejection and accidental overdraw.
+- Income remains allowed because it increases the selected account.
+- Regression tests cover insufficient Cash expense, Cash → bank transfer, bank → Cash transfer, bank expense, investment contribution and edited expense.
+- Transfer destination validation runs before source-balance validation. Selecting the same account as both source and destination (including Cash Wallet → Cash Wallet) produces the clear “Choose a different destination account” error rather than a misleading insufficient-balance error.
+- Same-account transfer regression coverage includes both a bank account and Cash Wallet.
+
+This guard is a ledger-level invariant, not only a disabled button or form hint. Exact Pages Preview and manual iPhone retest are required before acceptance.
+
+## 12. Mandatory product-preservation and parity gate (DEC-036)
 
 This module is an upgrade of the existing Transactions and Accounts product, not a reduced replacement. Current `main` remains the functional reference. The existing scope and known gaps above must be interpreted as outstanding work to investigate and deliver, not permission to discard legacy functionality.
 
@@ -196,3 +261,4 @@ Before expanding implementation:
 | Lending/recurring-linked activity and Dashboard totals from the shared ledger | Preserve | Still open; integration and duplicate-effect safeguards are required. |
 
 This table is a handoff snapshot, not a substitute for the full inventory. Re-check the exact source and branch before relying on any status. All Deferred items must retain an explicit reason and revisit milestone; none is implicitly dropped by this implementation slice.
+
