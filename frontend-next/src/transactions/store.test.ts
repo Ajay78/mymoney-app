@@ -55,6 +55,27 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(writeFailure).toHaveBeenCalled();
   });
 
+  it("captures account create, update and delete snapshots plus cash-adjustment reasons", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const base = store.getSharedAccounts();
+    const created = { ...base[0], id: "acc-audit-lifecycle", name: "Audit lifecycle" };
+    store.setSharedAccounts([...base, created]);
+    const updated = { ...created, name: "Audit lifecycle updated" };
+    store.setSharedAccounts([...base, updated]);
+    store.setSharedAccounts(base);
+    const adjustment = { id: "adj-audit", accountId: "acc-cash-1", date: "2026-12-23", direction: "increase" as const, amount: 50, reason: "Counted extra cash" };
+    store.setSharedCashAdjustments([adjustment], adjustment.reason);
+    const events = store.getWorkspaceSnapshot().auditLog;
+    expect(events.slice(0, 3).map((event) => event.action)).toEqual(["create", "update", "delete"]);
+    expect(events[1].before).toMatchObject({ name: "Audit lifecycle" });
+    expect(events[1].after).toMatchObject({ name: "Audit lifecycle updated" });
+    expect(events[2].before).toMatchObject({ name: "Audit lifecycle updated" });
+    expect(events[2].after).toBeNull();
+    expect(events[3]).toMatchObject({ entityType: "cash-adjustment", reason: "Counted extra cash" });
+  });
+
   it("retains only the newest 250 audit events", async () => {
     vi.resetModules();
     localStorage.clear();
