@@ -40,7 +40,7 @@ describe("My Money Next dashboard", () => {
 
   it("reconciles every category breakdown to the selected expense total", () => {
     render(<App />);
-    const spending = screen.getByRole("heading", { name: "Where it goes" }).parentElement?.parentElement;
+    const spending = screen.getByRole("heading", { name: "Where it goes" }).closest("section");
     expect(spending).toBeTruthy();
     expect(within(spending as HTMLElement).getAllByText("₹46,280").length).toBeGreaterThanOrEqual(2);
     expect(within(spending as HTMLElement).getByText("of ₹46,280 expenses")).toBeInTheDocument();
