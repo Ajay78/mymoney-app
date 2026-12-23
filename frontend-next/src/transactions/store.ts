@@ -85,7 +85,7 @@ function loadWorkspace() {
     createdAt = envelope.createdAt;
     publish(clone(envelope.data));
   } catch (error) {
-    storageError = error instanceof Error ? error.message : "Staging storage is unavailable. Changes cannot be saved.";
+    storageError = error instanceof SyntaxError ? "Saved staging data is malformed JSON. It has been preserved; do not clear site data." : error instanceof Error ? error.message : "Staging storage is unavailable. Changes cannot be saved.";
   }
 }
 loadWorkspace();
