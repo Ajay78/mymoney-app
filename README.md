@@ -1,6 +1,6 @@
 # My Money — Personal Finance App
 
- > **My Money Next:** [Frontend Modernisation Programme](docs/FRONTEND_MODERNIZATION_PLAN.md) describes the approved parallel frontend/PWA modernisation direction. The mock-only React/TypeScript/Vite foundation is being prepared in a separate reviewable PR; no deployment, backend integration or production changes are authorised.
+ > **My Money Next:** [Frontend Modernisation Programme](docs/FRONTEND_MODERNIZATION_PLAN.md) describes the approved parallel frontend/PWA modernisation direction. The mock-only React/TypeScript/Vite foundation is deployed to the separate Cloudflare Pages Preview project for frontend testing only. Use [Current Staging Operations](docs/CURRENT_STAGING_OPERATIONS.md) for the latest verified testing URL, automatic preview workflow, resource inventory and safety boundaries. Backend integration and production changes remain gated.
 
 > **Contributor / AI-agent start here:** Read [AGENTS.md](AGENTS.md) first, then follow Section 0 of the [Frontend Modernisation Plan](docs/FRONTEND_MODERNIZATION_PLAN.md). It explains the mandatory read order, verified current state, approval boundaries and the exact next permitted step. Do not rely on chat history.
 >
