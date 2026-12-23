@@ -4,7 +4,7 @@
 
 > **Contributor / AI-agent start here:** Read [AGENTS.md](AGENTS.md) first, then follow Section 0 of the [Frontend Modernisation Plan](docs/FRONTEND_MODERNIZATION_PLAN.md). It explains the mandatory read order, verified current state, approval boundaries and the exact next permitted step. Do not rely on chat history.
 >
-> **Project documentation:** [Product Roadmap](docs/PRODUCT_ROADMAP.md) defines direction and priorities; [Feature Register](docs/FEATURE_REGISTER.md) tracks agreed scope and completion; [Enhancement Backlog](docs/ENHANCEMENT_BACKLOG.md) preserves future ideas; [Decision Log](docs/DECISION_LOG.md) records important product decisions. Contributors and AI coding agents must read [AGENTS.md](AGENTS.md) before making changes. Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) for every PR.
+> **Project documentation:** [Product Roadmap](docs/PRODUCT_ROADMAP.md) defines direction and priorities; [Feature Register](docs/FEATURE_REGISTER.md) tracks agreed scope and completion; [Enhancement Backlog](docs/ENHANCEMENT_BACKLOG.md) preserves future ideas; [Decision Log](docs/DECISION_LOG.md) records important product decisions; [Cloudflare Infrastructure Audit](docs/CLOUDFLARE_INFRASTRUCTURE_AUDIT.md) preserves the verified infrastructure snapshot and isolation risks. Contributors and AI coding agents must read [AGENTS.md](AGENTS.md) before making changes. Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) for every PR.
 
 
 A responsive personal finance tracker designed for iPhone Safari and desktop browsers.
