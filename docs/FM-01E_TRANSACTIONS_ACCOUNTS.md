@@ -1,6 +1,6 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** Mock-only implementation in progress on `staging-next`; transaction create, detail, edit and guarded delete are implemented in the current review slice. Full milestone acceptance is not yet met.  
+**Status:** Mock-only implementation slices are merged to `staging-next` through PRs #141–#143. Transaction create/detail/edit/guarded delete, legacy category parity, insufficient-balance protection and same-account transfer validation are included. Full FM-01E milestone acceptance is not yet met; account CRUD, complete Activity filtering, cash/reconciliation and real linked-record integration remain open.  
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
 **Data mode:** Synthetic/mock-only fixtures.  
@@ -106,7 +106,7 @@ This is a source map, not permission to reuse legacy code wholesale. The current
 
 ## 7. Current implementation slice and explicit deferrals
 
-Implemented on the feature branch so far (not yet merged):
+Merged to `staging-next` via PR #143 (merge commit `910305f1aa994b9b9323f515a789b15b423865b8`), in addition to the earlier PR #141/#142 slices:
 - Typed mock-only account and transaction models with derived account balances.
 - Sample Bank and Cash Wallet accounts with separate balances.
 - Account list, account creation, account details summary and opening-date handling.
@@ -176,7 +176,9 @@ Automated tests were added for supported-bank logo rendering, custom-bank entry,
 
 ## 10. Transaction management slice — edit, details and safe deletion
 
-**Branch:** `fm01e-transaction-edit-delete-2026-12-23`  
+**Implementation branch:** `fm01e-transaction-edit-delete-2026-12-23`  
+**Merged PR:** [#143](https://github.com/Ajay78/mymoney-app/pull/143)  
+**Merge commit:** `910305f1aa994b9b9323f515a789b15b423865b8`  
 **Target:** `staging-next` only  
 **Data boundary:** Synthetic in-memory fixtures only; no persistence or backend.
 
@@ -196,9 +198,11 @@ Important limitation:
 - Browser confirmation is a temporary lightweight confirmation mechanism; a reusable accessible in-app confirmation/dialog pattern may replace it in a later UI refinement without changing the ledger guard.
 
 Validation and review:
-- TypeScript, ESLint, unit tests, production build and exact-head Pages Preview must pass before requesting user review.
-- Manual iPhone Safari and desktop/responsive checks remain required.
-- No merge is authorised by this implementation; request explicit approval for the specific PR after preview review.
+- TypeScript, ESLint, unit tests and production build passed on the exact synchronised PR head `698d8b1f27684608e1b86a267333bd5b6f6f30d3`.
+- Exact PR-head Pages Preview succeeded at https://06d7778c.mymoney-next-staging.pages.dev; merged `staging-next` deployment succeeded at https://9c0a7caf.mymoney-next-staging.pages.dev.
+- The user confirmed transaction details/edit/delete, category dropdowns, insufficient-balance rejection and same-account transfer validation scenarios on the PR preview.
+- A separate manual iPhone Safari retest of the post-merge deployment and desktop/320px checks are not recorded.
+- PR #143 was squash-merged to `staging-next` as `910305f1aa994b9b9323f515a789b15b423865b8`; this does not authorise production `main` changes or cutover.
 
 
 ## 11. Legacy transaction category dropdown parity
@@ -214,12 +218,12 @@ The Next transaction form now carries forward the exact legacy category catalogu
 
 Changing transaction type updates the available options and chooses the first valid category for the new type. When editing a historical transaction whose category is no longer in the current catalogue, its saved value is retained as an explicit `(existing)` option rather than silently replacing it. This preserves legacy records while keeping new entries within the recognised catalogue.
 
-Automated workspace coverage checks Expense, Income and Investment option sets and verifies that Transfer hides the category selector. Exact-preview validation and user acceptance are still pending; do not describe this code as merged or production-ready.
+Automated workspace coverage checks Expense, Income and Investment option sets and verifies that Transfer hides the category selector. The user confirmed the category dropdown behaviour passed on the PR preview. PR #143 is merged to `staging-next`; this remains mock-only and is not production-ready.
 
 
 ### Preview review checkpoint
 
-A fresh Pages Preview is requested for this PR head so the user can verify the transaction category dropdown on iPhone Safari. This is a documentation-only checkpoint; it does not change application behaviour, financial logic, data, or production configuration. Record the exact deployed commit and preview URL in the PR before requesting user testing.
+PR #143 was synchronised with the latest `staging-next` and merged as `910305f1aa994b9b9323f515a789b15b423865b8`. The exact synchronised PR head `698d8b1f27684608e1b86a267333bd5b6f6f30d3` deployed successfully at https://06d7778c.mymoney-next-staging.pages.dev. The merged `staging-next` commit deployed successfully at https://9c0a7caf.mymoney-next-staging.pages.dev. The user had already confirmed the relevant scenarios on the PR preview before merge; a separate manual retest of the post-merge deployment is not recorded. These are staging previews only, not production deployments.
 
 
 ### Financial safety fix — insufficient-balance guard
@@ -234,7 +238,7 @@ A staging review found that an outgoing Cash Wallet expense or transfer could ex
 - Transfer destination validation runs before source-balance validation. Selecting the same account as both source and destination (including Cash Wallet → Cash Wallet) produces the clear “Choose a different destination account” error rather than a misleading insufficient-balance error.
 - Same-account transfer regression coverage includes both a bank account and Cash Wallet.
 
-This guard is a ledger-level invariant, not only a disabled button or form hint. Exact Pages Preview and manual iPhone retest are required before acceptance.
+This guard is a ledger-level invariant, not only a disabled button or form hint. The user tested and confirmed the insufficient-balance and same-account scenarios passed on the PR preview. Automated ledger regression tests, typecheck, ESLint, unit tests and production build passed on the exact synchronised PR head. The merged staging deployment also completed successfully; a separate manual retest of that merged URL remains unrecorded.
 
 ## 12. Mandatory product-preservation and parity gate (DEC-036)
 
@@ -251,10 +255,10 @@ Before expanding implementation:
 
 | Capability | Classification | Current known position |
 |---|---|---|
-| Existing transaction kinds, category catalogues and type-dependent category selection | Preserve | Category catalogue parity has been added to the open implementation PR; latest exact preview still requires user validation. |
-| Account/Cash payment mode and eligible account selectors | Preserve | Added in the staging implementation sequence; continue parity testing against every relevant legacy flow. |
+| Existing transaction kinds, category catalogues and type-dependent category selection | Preserve | Implemented and merged via PR #143; user confirmed the category dropdown scenarios passed on the PR preview. Mock-only. |
+| Account/Cash payment mode and eligible account selectors | Preserve | Added in earlier staging slices; continue parity testing against every relevant legacy flow. |
 | Bank list, custom Other institution, bank logos and legacy account types | Preserve | Added in prior staging slices; verify complete account-form and asset parity. |
-| Transaction detail, edit and safe delete | Improve | Implemented in the current slice; linked/system-managed records remain protected. |
+| Transaction detail, edit and safe delete | Improve | Implemented and merged via PR #143; user confirmed the tested scenarios passed on the PR preview. Linked/system-managed records remain protected by generic guards; actual linked-source integration remains open. |
 | Account edit/delete, full account details and account-linked history | Preserve / Improve | Still open; inspect legacy behaviour before implementation. |
 | Full Activity filters and audit/history presentation | Preserve / Improve | Still open; current basic search/type filter is not full parity. |
 | Cash adjustment, historical Cash review and dated reconciliation | Preserve | Requirements are documented; verify each against main and implement without duplicate financial effects. |
