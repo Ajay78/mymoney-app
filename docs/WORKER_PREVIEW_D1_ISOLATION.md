@@ -39,15 +39,16 @@ This is a configuration-only separation: production deployments continue to use 
 - Cloudflare Worker Preview URLs are public by default unless protected separately. Cloudflare Access is not enabled for this project. Treat any generated Preview URL as public; use synthetic data only and do not expose private information.
 - The staging database is not a production backup and must not be populated with copied real financial records.
 - This PR does not run `wrangler preview` manually, deploy the Worker, enable Access, create secrets, run D1 migrations, or write data.
-- Creating/updating the PR may cause the already-configured Workers Builds integration to attempt its normal automatic PR Preview. Review its result and URL as a separate environment check; do not treat it as production deployment or as proof of full FM-02 isolation.
-- A Preview build succeeding proves only that the build can create a Worker Preview with the configured staging binding. It does not complete the FM-02 isolation acceptance checklist or authorise backend integration.
+- **Automatic Worker Preview limitation discovered:** the existing production Worker Builds trigger is scoped to branch `main` and runs `npx wrangler deploy`. The separate Preview trigger created for the earlier diagnostic is scoped only to branch `docs/fm03-isolation-audit-2026-12-23`. It does not include this PR branch. Therefore this PR will not automatically run a Worker Preview under the currently verified trigger configuration. No Cloudflare trigger was changed.
+- The new Pages project may create its own mock-frontend PR preview; that is separate from a Worker Preview and does not validate the Worker binding.
+- A successful Worker Preview build would prove only that the build can create a Worker Preview with the configured staging binding. It would not complete the FM-02 isolation acceptance checklist or authorise backend integration.
 
 ## Validation plan
 
 1. Review the diff and verify the top-level production D1 ID is byte-for-byte unchanged.
 2. Verify the Preview D1 ID equals the dedicated staging D1 ID above.
 3. Parse/validate `wrangler.jsonc` and run the repository's available checks without invoking `wrangler deploy`.
-4. If the automatic PR Preview runs, inspect Cloudflare build logs and effective Preview binding metadata. Confirm the Preview binding is staging D1 before any request that could write data.
+4. Before any Worker Preview can run, separately approve and configure a narrowly scoped Worker Builds Preview trigger for the intended branch. Then inspect build logs and effective Preview binding metadata. Confirm the Preview binding is staging D1 before any request that could write data.
 5. Do not run D1 migrations or write tests as part of this PR.
 6. Keep the PR open for user review. Merge, manual deployment, secret creation, Access changes and production actions require separate approval.
 
