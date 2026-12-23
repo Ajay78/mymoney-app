@@ -379,7 +379,7 @@ My Money Next is the modernised presentation and technical evolution of the exis
 Every module follows these gates in order:
 
 1. **Discover the legacy product:** inspect current `main` at a recorded commit. Trace every relevant entry point, form, selector, validation, handler, calculation, settings dependency, related module, export, audit event, asset and exceptional state. Do not rely on screenshots, memory or a partial code excerpt alone.
-2. **Create a feature inventory:** list every existing capability and its current behaviour. Include normal, empty, invalid, boundary, historical, permission/guard and linked-record scenarios where applicable.
+2. **Create a feature inventory:** list every existing capability and its current behaviour. Include normal, empty, invalid, boundary, historical, permission/guard and linked-record scenarios where applicable. Use the reusable [Module Legacy-Parity Inventory Template](MODULE_PARITY_TEMPLATE.md) for each module and keep it with that module's scope document.
 3. **Classify scope:** mark every item Preserve, Improve, New, Change (explicit user approval required), or Deferred (reason and revisit milestone required). Deferred is visible outstanding scope, not silently completed parity.
 4. **Identify improvements:** propose UI/UX and workflow improvements separately from changes to financial or product behaviour. Record optional ideas in the Enhancement Backlog.
 5. **Design the modern experience:** establish the new page structure, responsive layout, interaction states, accessibility and visual hierarchy. The design must support the full feature inventory, not dictate a reduced feature set.
