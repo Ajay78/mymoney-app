@@ -60,6 +60,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [appliedDateFrom, setAppliedDateFrom] = useState("");
   const [appliedDateTo, setAppliedDateTo] = useState("");
   const [filterError, setFilterError] = useState("");
+  const [showActivityFilters, setShowActivityFilters] = useState(false);
   const [accountName, setAccountName] = useState("");
   const [institution, setInstitution] = useState("AU");
   const [customInstitution, setCustomInstitution] = useState("");
@@ -309,7 +310,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <p className="tw-form-hint">Bank, account type, opening balance and opening date are kept unchanged to protect existing transaction history and balance calculations.</p>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setEditingAccountId(null)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save details</button></div>
     </form>}
-    {mode === "activity" && showTransactionForm && <form className="tw-form" onSubmit={submitTransaction}>
+    {mode === "activity" && showTransactionForm && <form className="tw-form tw-transaction-edit-form" onSubmit={submitTransaction}>
       <div className="tw-form-heading"><h3>{editingTransactionId ? "Edit transaction" : "New transaction"}</h3><Badge tone="info">Preview only</Badge></div>
       <div className="tw-form-grid">
         <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => { const nextKind = event.target.value as TransactionKind; setTransactionKind(nextKind); setCategory(nextKind === "Transfer" ? "" : transactionCategories[nextKind][0]); if (nextKind !== "Income" && nextKind !== "Expense") setPaymentMode("Account"); }}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
@@ -332,7 +333,12 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       {selectedAccount === account.id && <div className="tw-account-detail"><span>Opening date: {account.openingDate}</span><span>Purpose: {account.purpose}</span><span>Notes: {account.notes || "—"}</span><span>{transactions.filter((transaction) => transaction.accountId === account.id || transaction.toAccountId === account.id).length} linked transactions</span></div>}
     </article>)}</div>}
     {mode === "activity" && <>
-      <div className="tw-activity-filters">
+      <section className={`tw-activity-filters${showActivityFilters ? " is-expanded" : " is-collapsed"}`}>
+        <div className="tw-filter-toolbar">
+          <span className="tw-filter-count">{filteredTransactions.length} {filteredTransactions.length === 1 ? "item" : "items"}</span>
+          <button className="tw-filter-toggle" type="button" aria-label={showActivityFilters ? "Collapse activity filters" : "Expand activity filters"} aria-expanded={showActivityFilters} onClick={() => setShowActivityFilters((current) => !current)}><span aria-hidden="true">☷</span><span className="tw-filter-chevron" aria-hidden="true">{showActivityFilters ? "⌃" : "⌄"}</span></button>
+        </div>
+        {showActivityFilters && <>
         <div className="tw-filter-grid">
           <label>Period<select className="ds-input" aria-label="Activity period" value={periodFilter} onChange={(event) => { setPeriodFilter(event.target.value); setFilterError(""); }}><option value="All">All time</option>{activityMonths.map((month) => <option key={month} value={month}>{new Date(month + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</option>)}<option value="Custom">Custom date range</option></select></label>
           <label>Search<input className="ds-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Title, notes, category, type or account" /></label>
@@ -348,8 +354,9 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
           <button className="ds-button ds-button--secondary" type="button" onClick={applyActivityDateRange}>Apply range</button>
         </div>}
         {filterError && <p className="tw-error" role="alert">{filterError}</p>}
-        <div className="tw-filter-summary"><span>{filteredTransactions.length} {filteredTransactions.length === 1 ? "item" : "items"} found</span><button type="button" onClick={clearActivityFilters}>Clear filters</button></div>
-      </div>
+        <div className="tw-filter-summary"><button type="button" onClick={clearActivityFilters}>Clear filters</button></div>
+        </>}
+      </section>
       <div className="tw-activity-list">{filteredTransactions.length ? filteredTransactions.map((transaction) => {
         const source = accounts.find((account) => account.id === transaction.accountId);
         const destination = accounts.find((account) => account.id === transaction.toAccountId);
