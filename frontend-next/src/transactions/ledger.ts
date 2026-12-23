@@ -46,9 +46,14 @@ export function accountBalance(account: Account, transactions: Transaction[]): n
 export function totalAccountBalances(accounts: Account[], transactions: Transaction[]): number {
   return accounts.reduce((total, account) => total + accountBalance(account, transactions), 0);
 }
+function accountBalanceOnDate(account: Account, transactions: Transaction[], date: string): number {
+  return accountBalance(account, transactions.filter((transaction) => transaction.date <= date));
+}
+
 export function createTransaction(
   input: Omit<Transaction, "id">,
   accounts: Account[],
+  existingTransactions: Transaction[] = [],
 ): Transaction {
   if (!Number.isFinite(input.amount) || input.amount <= 0) throw new Error("Enter an amount greater than zero.");
   if (!input.date || input.date > "2026-12-23" || !input.title.trim()) throw new Error("Enter a valid date and description.");
@@ -58,6 +63,13 @@ export function createTransaction(
   const paymentMode = input.kind === "Income" || input.kind === "Expense" ? input.paymentMode ?? "Account" : "Account";
   if (input.kind !== "Transfer" && paymentMode === "Cash" && source.type !== "Cash") throw new Error("Choose a Cash Wallet for Cash transactions.");
   if (input.kind !== "Transfer" && paymentMode === "Account" && source.type === "Cash") throw new Error("Choose a bank or other account for Account transactions.");
+  const isOutgoing = input.kind === "Expense" || input.kind === "Investment" || input.kind === "Transfer";
+  if (isOutgoing) {
+    const available = accountBalanceOnDate(source, existingTransactions, input.date);
+    if (input.amount > available) {
+      throw new Error(`Insufficient balance in ${source.name}. Available: ₹${available.toLocaleString("en-IN")}; required: ₹${input.amount.toLocaleString("en-IN")}.`);
+    }
+  }
   if (input.kind === "Transfer") {
     if (!input.toAccountId || input.toAccountId === input.accountId) throw new Error("Choose a different destination account.");
     const destination = accounts.find((account) => account.id === input.toAccountId);
@@ -79,7 +91,7 @@ export function updateTransaction(
   if (existing.systemManaged || existing.linkedRecordType) {
     throw new Error("This transaction is managed by a linked feature and cannot be edited here.");
   }
-  const updated = createTransaction(input, accounts);
+  const updated = createTransaction(input, accounts, transactions.filter((transaction) => transaction.id !== transactionId));
   return transactions.map((transaction) => transaction.id === transactionId
     ? { ...updated, id: existing.id, systemManaged: existing.systemManaged, linkedRecordType: existing.linkedRecordType }
     : transaction);
