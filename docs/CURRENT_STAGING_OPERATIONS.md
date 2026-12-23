@@ -9,9 +9,9 @@
 Use the Cloudflare Pages project **`mymoney-next-staging`**:
 
 - Project dashboard: https://dash.cloudflare.com/99a5015199b9e6194a79f1e160d4017f/pages/view/mymoney-next-staging
-- Latest verified FM-01C preview: https://c0d21f73.mymoney-next-staging.pages.dev
-- Latest deployment ID: `c0d21f73-e791-4268-8753-17e1f7683358`
-- Latest deployment commit: `33370fac9ccf40a1e0f8b754fa8dcb876418b703`
+- Latest verified FM-01C preview: https://30a17cd2.mymoney-next-staging.pages.dev
+- Latest deployment ID: `30a17cd2-3b17-488c-8465-86ab910481fa`
+- Latest deployment commit: `c9a0468d65a00b38bc151401907e159ca380d60e`
 - Branch: `fm01c/design-system-foundation-2026-12-23`
 - Cloudflare reported the Preview deployment's final `deploy` stage as `success`.
 - Design-system catalogue: append `?showcase=design-system` to the latest Preview URL.
@@ -109,7 +109,7 @@ Do not merge any of these PRs without the user's explicit approval for that PR.
 
 The user has clarified that the Cloudflare Pages preview is the only URL needed for current frontend change testing. Therefore:
 
-- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview. The build-watch include filter is now `*`; previous commits were skipped as `path_config` before this filter was corrected. Verify a post-change automatic deployment before treating the fix as fully proven.
+- Continue frontend changes on feature branches and test them using the newest successful `mymoney-next-staging` Pages Preview. The build-watch include filter is `*`; a subsequent docs commit on the FM-01C branch automatically produced a successful Preview for exact head `c9a0468d65a00b38bc151401907e159ca380d60e`. Earlier commits skipped before the filter correction may remain recorded as `path_config` or `superseded_queued_build`.
 - Do not spend more time troubleshooting Worker Preview unless backend/API testing becomes necessary.
 - Keep the UI mock-only; no backend/API connection or real data.
 - Do not change Cloudflare Access, production triggers, production Pages, production Worker, production D1, OAuth, Google Drive backup, DNS, or production deployment settings. The only recent Pages setting change was the staging-only `mymoney-next-staging` build-watch include filter `*` to fulfil the requested all-commit Preview workflow; do not broaden this exception.
