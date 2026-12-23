@@ -376,3 +376,6 @@ PR #146 is merged to `staging-next` as `1b7f5d9173b72df6e8c99e9df48e0287d5c80f79
 ### Activity implementation status — 23 December 2026
 
 PR #147 combines the current-main Activity parity audit with the first mock-only filter implementation. It adds all-time/month/custom date range, account/category/amount/type filters, complete search fields, clear-all, result count and deterministic ordering. Automated tests have been added; exact-head CI, Pages Preview and user iPhone acceptance remain pending. Do not merge or mark the Activity slice complete until those checks pass. Linked Lending/Recurring/Audit events and historical unlinked Cash compatibility remain integration dependencies, not simulated data.
+
+
+Activity UX refinement in PR #147: compact collapsed filter control (icon + chevron, result count retained) and transaction edit form stacking above the filter panel; no change to financial behaviour.
