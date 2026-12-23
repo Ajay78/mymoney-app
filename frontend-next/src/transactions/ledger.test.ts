@@ -41,9 +41,10 @@ describe("FM-01E ledger invariants", () => {
     expect(() => updateTransaction("linked-1", input, sampleAccounts, records)).toThrow(/managed by a linked feature/);
     expect(() => deleteTransaction("linked-1", records)).toThrow(/managed by a linked feature/);
   });
-  it("rejects zero amounts and same-account transfers", () => {
+  it("rejects zero amounts and same-account transfers for bank and Cash Wallet", () => {
     expect(() => createTransaction({ kind: "Expense", amount: 0, date: "2026-12-10", title: "Invalid", category: "", accountId: "acc-bank-1" }, sampleAccounts)).toThrow(/greater than zero/);
-    expect(() => createTransaction({ kind: "Transfer", amount: 100, date: "2026-12-10", title: "Invalid", category: "", accountId: "acc-bank-1", toAccountId: "acc-bank-1" }, sampleAccounts)).toThrow(/different destination/);
+    expect(() => createTransaction({ kind: "Transfer", amount: 100, date: "2026-12-10", title: "Same bank", category: "", accountId: "acc-bank-1", toAccountId: "acc-bank-1" }, sampleAccounts, sampleTransactions)).toThrow(/different destination account/);
+    expect(() => createTransaction({ kind: "Transfer", amount: 9000, date: "2026-12-10", title: "Same Cash Wallet", category: "", accountId: "acc-cash-1", toAccountId: "acc-cash-1" }, sampleAccounts, sampleTransactions)).toThrow(/different destination account/);
   });
   it("rejects a Cash expense that exceeds the available Cash Wallet balance", () => {
     expect(() => createTransaction({ kind: "Expense", amount: 9000, date: "2026-12-10", title: "Too much cash", category: "Groceries", accountId: "acc-cash-1", paymentMode: "Cash" }, sampleAccounts, sampleTransactions))
@@ -52,6 +53,10 @@ describe("FM-01E ledger invariants", () => {
   it("rejects a transfer that would make the source Cash Wallet negative", () => {
     expect(() => createTransaction({ kind: "Transfer", amount: 9000, date: "2026-12-10", title: "Overdraw wallet", category: "", accountId: "acc-cash-1", toAccountId: "acc-bank-1" }, sampleAccounts, sampleTransactions))
       .toThrow(/Insufficient balance in Cash Wallet/);
+  });
+  it("rejects a Bank to Cash Wallet transfer when the source bank balance is insufficient", () => {
+    expect(() => createTransaction({ kind: "Transfer", amount: 300000, date: "2026-12-10", title: "Overdraw bank into wallet", category: "", accountId: "acc-bank-1", toAccountId: "acc-cash-1" }, sampleAccounts, sampleTransactions))
+      .toThrow(/Insufficient balance in Primary savings/);
   });
   it("rejects an expense or investment that exceeds a bank account balance", () => {
     expect(() => createTransaction({ kind: "Expense", amount: 300000, date: "2026-12-10", title: "Overdraw bank", category: "Other Expenses", accountId: "acc-bank-1" }, sampleAccounts, sampleTransactions))
