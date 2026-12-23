@@ -50,9 +50,12 @@ export function createTransaction(
   if (!input.date || input.date > "2026-12-23" || !input.title.trim()) throw new Error("Enter a valid date and description.");
   const source = accounts.find((account) => account.id === input.accountId);
   if (!source) throw new Error("Choose a valid source account.");
+  if (input.date < source.openingDate) throw new Error("Transaction date cannot be before the source account opening date.");
   if (input.kind === "Transfer") {
     if (!input.toAccountId || input.toAccountId === input.accountId) throw new Error("Choose a different destination account.");
-    if (!accounts.some((account) => account.id === input.toAccountId)) throw new Error("Choose a valid destination account.");
+    const destination = accounts.find((account) => account.id === input.toAccountId);
+    if (!destination) throw new Error("Choose a valid destination account.");
+    if (input.date < destination.openingDate) throw new Error("Transfer date cannot be before the destination account opening date.");
   }
   return { ...input, title: input.title.trim(), category: input.category.trim() || "Uncategorised", id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
 }
