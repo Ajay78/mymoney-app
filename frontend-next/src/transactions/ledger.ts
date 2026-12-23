@@ -1,4 +1,4 @@
-export type AccountType = "Bank" | "Cash" | "Other";
+export type AccountType = "Savings" | "Current" | "Cash" | "Investment";
 export type TransactionKind = "Income" | "Expense" | "Investment" | "Transfer";
 export interface Account {
   id: string;
