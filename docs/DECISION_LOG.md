@@ -356,3 +356,15 @@ Each entry should include:
 - **Affected files:** `frontend-next/src/transactions/ledger.ts`, `ledger.test.ts`, `TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `frontend-next/src/App.tsx`, and FM-01E documentation.
 - **Approval reference:** User instruction on 23 December 2026: “Merge and proceed next step”.
 - **Consequences / follow-up:** Implement the first slice on `fm01e-transactions-accounts-2026-12-23`; run exact-head typecheck, lint, unit tests and build; create a PR to `staging-next); verify exact-head Pages Preview and request user testing. Edit/delete, advanced filters, Cash adjustments, reconciliation, linked lending activity and dashboard-ledger integration remain outstanding. Request separate approval before merging the implementation PR.
+
+
+### DEC-036 — Add safe transaction detail, edit and delete flows in FM-01E
+
+- **Date:** 23 December 2026
+- **Status:** Implementation in progress; PR review, staging acceptance and merge pending
+- **Decision:** Continue FM-01E with a focused mock-only Activity slice for transaction details, editing and confirmation-based deletion. Editing must preserve record identity and reuse ledger validation. Deletion must require confirmation and derive balances from the remaining ledger. Generic actions must reject records marked as system-managed or linked to lending, recurring or liability records.
+- **Context and rationale:** After the user confirmed the Account/Cash payment-mode restoration preview passed and approved PR #142 merge to `staging-next`, the next agreed FM-01E gap is ordinary transaction management and safe handling of linked records.
+- **Safety and non-goals:** Synthetic in-memory fixtures only. This does not implement real cross-module linkage, persistence, audit history, backend/API, Worker/D1, production data, Cloudflare configuration, account edit/delete or production deployment. It does not authorise merge to `main) or production cutover.
+- **Affected files:** `frontend-next/src/transactions/ledger.ts`, `ledger.test.ts`, `TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, and this decision log.
+- **Approval reference:** User instructed “Continue” on 23 December 2026 after PR #142 was merged into `staging-next`. The instruction authorises continuing the existing mock-only FM-01E implementation sequence, not merging this new PR.
+- **Consequences / follow-up:** Work is on `fm01e-transaction-edit-delete-2026-12-23`, based on `staging-next), and must target `staging-next). Run exact-head typecheck, ESLint, unit tests and build; verify the matching Pages Preview; then request user testing and separate explicit merge approval. Account editing/deletion, actual linked-record integration, advanced filters, Cash adjustments, reconciliation, lending-linked Activity and Dashboard-ledger integration remain open.
