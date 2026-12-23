@@ -54,9 +54,9 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [notes, setNotes] = useState("");
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
   const [cashAdjustments, setCashAdjustmentsState] = useState<CashAdjustment[]>(getSharedCashAdjustments);
-  function setCashAdjustments(update: CashAdjustment[] | ((current: CashAdjustment[]) => CashAdjustment[])) {
+  function setCashAdjustments(update: CashAdjustment[] | ((current: CashAdjustment[]) => CashAdjustment[]), reason?: string) {
     const next = typeof update === "function" ? update(cashAdjustments) : update;
-    try { setSharedCashAdjustments(next); setCashAdjustmentsState(next); setFormError(""); }
+    try { setSharedCashAdjustments(next, reason); setCashAdjustmentsState(next); setFormError(""); }
     catch (error) { setFormError(error instanceof Error ? error.message : "Could not save cash adjustment."); }
   }
   const [reconciliations, setReconciliationsState] = useState<Reconciliation[]>(getSharedReconciliations);
@@ -307,7 +307,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     if (!account || account.type !== "Cash") { setFormError("Choose a Cash Wallet before recording a physical-cash adjustment."); return; }
     if (!Number.isFinite(value) || value <= 0 || !adjustmentReason.trim() || !adjustmentDate || adjustmentDate > today || adjustmentDate < account.openingDate) { setFormError("Enter a valid amount, date and reason. The date must be within the Cash Wallet's active period."); return; }
     if (adjustmentDirection === "decrease" && value > balanceOn(account, adjustmentDate)) { setFormError("A cash removal cannot make the wallet balance negative on that date."); return; }
-    setCashAdjustments((items) => [...items, { id: `adj-${Date.now()}`, accountId: account.id, date: adjustmentDate, direction: adjustmentDirection, amount: value, reason: adjustmentReason.trim() }]);
+    setCashAdjustments((items) => [...items, { id: `adj-${Date.now()}`, accountId: account.id, date: adjustmentDate, direction: adjustmentDirection, amount: value, reason: adjustmentReason.trim() }], adjustmentReason.trim());
     setAdjustmentAmount(""); setAdjustmentReason(""); setAdjustmentDate(today); setAdjustmentDirection("increase"); setCashAdjustmentOpen(false); setFormError("");
   }
   function saveReconciliation(event: FormEvent<HTMLFormElement>) {
