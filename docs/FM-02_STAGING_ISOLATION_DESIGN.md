@@ -218,3 +218,14 @@ The project owner approved FM-02B infrastructure creation on 23 December 2026. T
 No staging application secret was created because the application source and exact secret contract are not yet available. Production credentials and data were not copied. Cloudflare Access remains disabled; the Pages hostname must be treated as potentially public and must not host sensitive content. No frontend scaffold, app API, branch connection, build triggers, or production changes were made.
 
 **Updated status:** FM-02B resource provisioning is **partially complete**. Remaining deployment/access configuration is governed by FM-02C; synthetic-data isolation acceptance is FM-02D; frontend scaffold remains a separate FM-03 approval gate. The original design approval boundaries and production protections remain in force.
+
+
+## 14. FM-02C preflight update — 23 December 2026
+
+The dedicated Git branch `staging-next` has been created from reviewed `main` commit `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`. GitHub branch metadata reports both `main` and `staging-next` as unprotected. The connected GitHub integration cannot read branch-protection detail (HTTP 403); repository administration access is needed to establish and verify branch/ruleset protections. Do not rely on branch naming alone.
+
+The Pages project remains disconnected and undeployed. This is intentional: the isolated `frontend-next/` source root does not exist yet, and connecting the project against the current repository root could publish the existing application rather than My Money Next. Likewise, the staging Worker remains a fail-closed 503 placeholder with its staging-only D1 binding; its public and preview subdomains remain disabled because a dedicated `worker-next/` source/configuration root is not yet available.
+
+Cloudflare Access remains disabled (fresh API read returned `access.api.error.not_enabled`). No Access onboarding or policy was created. A separate explicit approval is required before enabling Access. Until authenticated and unauthenticated access tests pass, all staging hostnames remain potentially public and must not receive sensitive data.
+
+**FM-02C status:** Readiness preflight complete; deployment and Access configuration deliberately deferred. Required order: establish branch/ruleset protection with repository admin access; create isolated frontend/Worker source roots under separately approved FM-03; connect Pages/Worker deployments with narrow root/path/branch filters; obtain separate Access approval and test full hostname coverage. No production resource or configuration was changed.
