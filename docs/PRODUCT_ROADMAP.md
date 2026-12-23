@@ -402,3 +402,8 @@ The user approved DEC-043's browser-local, synthetic-only staging design. Docume
 PR #150 is merged to `staging-next` as `6cdf624c87974ca162aca4c4dd13222aacc92660`; its matching Cloudflare Pages deployment succeeded and the stable staging alias now serves that merge. The user confirmed the account Edit/Details correction works before merge. Production `main` remains untouched.
 
 The next FM-01E slice is the legacy-aligned audit-history presentation in More → Data Health: readable event history, field-level before/after changes, expandable snapshots, reasons and CSV export. Work is in progress on `fm01e-audit-history-ui-2026-12-23`. Continue to inspect `main` as the functional reference, keep scope to the four existing Next workspace event types, add tests and update the Feature Register/module parity docs. Do not mark FM-01E complete or begin FM-01F until the remaining legacy capabilities are classified and user staging acceptance is obtained.
+
+
+### FM-01E audit export usability refinement — 23 December 2026
+
+The audit-history PR now includes two CSV formats: a one-row-per-event summary for readability and a field-level detailed export with shared event grouping and stable-within-file record references. Export references are pseudonymous and do not expose raw internal IDs. Automated tests cover summary row cardinality and detailed grouping. Continue to require exact-head CI, matching staging deployment and user iPhone acceptance before merge; production `main` remains untouched.
