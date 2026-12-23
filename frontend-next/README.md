@@ -24,15 +24,15 @@ npm run build
 npm run preview
 ```
 
-A dependency lockfile is not included in this initial source-only scaffold because dependencies have not been installed in this environment. Generate and commit the lockfile after reviewing the resolved package versions.
+A committed `package-lock.json` is provided. Use `npm ci` for reproducible dependency installation.
 
 ## Safety boundaries
 
 - The screen uses no real financial data and has no persistence.
 - No API client, fetch call, production endpoint, Cloudflare binding, Worker/D1 configuration, OAuth flow or Google Drive integration exists here.
 - No PWA manifest or service worker is registered by this scaffold.
-- No deployment workflow or hosting connection is configured.
+- The Cloudflare Pages project `mymoney-next-staging` builds this directory for preview deployments only; production deployments are disabled.
 - Do not connect this app to any backend until staging isolation and the relevant API contracts have been independently verified and separately approved.
 - Never copy files from the legacy app into this directory without a focused review of data, security and service-worker implications.
 
-This project is not yet deployed. The Cloudflare Pages project remains disconnected from Git and has no deployment.
+A successful preview deployment is available at `https://2c21ccb5.mymoney-next-staging.pages.dev`. Treat the URL as public: Cloudflare Access is not configured. The frontend remains mock-only.
