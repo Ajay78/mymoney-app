@@ -73,7 +73,8 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save details" }));
     expect(screen.getByText("Salary and bills")).toBeInTheDocument();
     const updatedCard = screen.getByText("Salary and bills").closest("article") as HTMLElement;
-    expect(within(updatedCard).getAllByText("₹2,34,500")).toHaveLength(2);
+    expect(within(updatedCard).getByText("₹2,34,500")).toBeInTheDocument();
+    fireEvent.click(within(updatedCard).getByRole("button", { name: "Details" }));
     expect(within(updatedCard).getByText("Notes: Main salary account")).toBeInTheDocument();
     expect(within(updatedCard).getByText("Purpose: Salary account plus emergency buffer")).toBeInTheDocument();
     expect(screen.queryByText("Primary savings")).not.toBeInTheDocument();
@@ -86,6 +87,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Primary salary account" } });
     fireEvent.click(screen.getByRole("button", { name: "Save details" }));
     const updatedCard = screen.getByText("Primary salary account").closest("article") as HTMLElement;
+    fireEvent.click(within(updatedCard).getByRole("button", { name: "Details" }));
     expect(within(updatedCard).getByText("Purpose: Salary and household")).toBeInTheDocument();
   });
 

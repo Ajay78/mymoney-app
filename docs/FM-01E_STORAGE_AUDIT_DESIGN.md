@@ -191,3 +191,15 @@ The implementation branch `fm01e-persistence-audit-implementation-2026-12-23` ad
 Tests cover reload/module reinitialisation, empty collections, malformed data preservation, failed-write rollback and retention. These tests are added but are not yet reported as passing; exact-head CI must establish that. GitHub Actions passed TypeScript, ESLint, unit tests and production build on code head `55ff33021c4da9bee3b76c20bea66d238d9f676a`; the exact-head Pages deployment succeeded. For pre-merge user testing, the stable branch alias is `https://fm01e-persistence-audit-impl.mymoney-next-staging.pages.dev`. It is a separate origin from `https://staging-next.mymoney-next-staging.pages.dev`; data is not shared between them. Manual refresh persistence and cross-origin isolation still require user validation.
 
 Audit history UI, readable change summaries, expandable snapshots and CSV export are not part of this implementation slice. They remain a follow-up. The app must not imply that audit history is fully user-visible until that work is delivered.
+
+
+## 10. Audit presentation implementation — 23 December 2026
+
+The follow-up implementation branch `fm01e-audit-history-ui-2026-12-23` adds the audit presentation to the existing More → Data Health destination. It consumes the versioned workspace's retained audit events and provides newest-first event cards, readable field-level before/after values, reason text, expandable technical snapshots, a 30-event initial page with load-more, and CSV export of all retained events. Export rows contain event and record context plus changed fields; internal IDs and raw snapshots are excluded, and spreadsheet-formula-leading values are escaped. The event types in this slice are the four currently supported by the Next workspace: accounts, transactions, cash adjustments and reconciliations.
+
+This does not implement the entire legacy Data Health module, audit rollback, linked lending/recurring event views, or cross-module audit capture. Those gaps remain visible in the FM-01E parity inventory. Automated tests are added; exact-head validation and user staging review are pending. Synthetic staging data only; no production or backend integration.
+
+
+## 11. Audit CSV usability refinement — 23 December 2026
+
+Two export formats are provided from the same retained audit-event source. Summary CSV emits one row per event and puts all changed fields into a readable event-summary cell. Detailed CSV emits one row per changed field and adds an Event ID shared by rows from the same event plus a Record reference shared across events for the same record. The references are generated only for the export, are stable within that file, and deliberately do not reveal internal IDs. Both exports retain display account context and spreadsheet-formula escaping. This is a presentation/export refinement only: it does not modify audit storage, event capture, financial records or balances.
