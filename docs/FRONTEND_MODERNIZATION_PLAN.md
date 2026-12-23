@@ -327,12 +327,10 @@ Update a concise section in the relevant PR or tracking document with:
 - `staging-next` — separate integration branch, currently unprotected; do not assume branch protection.
 - `fm03/frontend-foundation-mock-only-2026-12-23` — approved mock-only scaffold feature branch, based on `staging-next`.
 
-**Not yet done / not to be assumed:**
-- The FM-03 React/Vite scaffold is being added in a separate feature PR; it is not yet merged or deployed.
-- No Cloudflare Pages project, domain, build configuration, environment variable, Worker, D1, OAuth or Google Drive backup setting has been changed.
-- No production data has been accessed or migrated.
-- No frontend module has been implemented or accepted.
-- No production cutover has been authorised.
+**Historical pre-PR #132 planning snapshot (superseded):**
+- At the time this section was first written, the FM-03 React/Vite scaffold was still being proposed. PR #132 subsequently merged the mock-only scaffold to `staging-next`; see `FM-03_FRONTEND_FOUNDATION.md` and the PR history ledger.
+- The later live infrastructure audit and current staging operations guide supersede the early assumption that no Cloudflare Pages project or staging resources had been provisioned. Current configuration and unresolved isolation risks are documented in `CURRENT_STAGING_OPERATIONS.md`, `FM-03_STAGING_ISOLATION_AUDIT.md` and `CLOUDFLARE_INFRASTRUCTURE_AUDIT.md`.
+- No production data migration or production cutover has been authorised.
 - GitHub branch protection has not been confirmed or configured by this document.
 
 **Current next steps (23 December 2026):**
