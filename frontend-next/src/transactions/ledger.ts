@@ -21,6 +21,8 @@ export interface Transaction {
   toAccountId?: string;
   paymentMode?: PaymentMode;
   notes?: string;
+  systemManaged?: boolean;
+  linkedRecordType?: "lending" | "recurring" | "liability";
 }
 export const sampleAccounts: Account[] = [
   { id: "acc-bank-1", name: "Primary savings", institution: "HDFC", type: "Savings", openingBalance: 200000, openingDate: "2026-01-01", purpose: "Salary and household" },
@@ -63,4 +65,31 @@ export function createTransaction(
     if (input.date < destination.openingDate) throw new Error("Transfer date cannot be before the destination account opening date.");
   }
   return { ...input, paymentMode, title: input.title.trim(), category: input.category.trim() || "Uncategorised", id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
+}
+
+
+export function updateTransaction(
+  transactionId: string,
+  input: Omit<Transaction, "id" | "systemManaged" | "linkedRecordType">,
+  accounts: Account[],
+  transactions: Transaction[],
+): Transaction[] {
+  const existing = transactions.find((transaction) => transaction.id === transactionId);
+  if (!existing) throw new Error("This transaction could not be found. Refresh the activity list and try again.");
+  if (existing.systemManaged || existing.linkedRecordType) {
+    throw new Error("This transaction is managed by a linked feature and cannot be edited here.");
+  }
+  const updated = createTransaction(input, accounts);
+  return transactions.map((transaction) => transaction.id === transactionId
+    ? { ...updated, id: existing.id, systemManaged: existing.systemManaged, linkedRecordType: existing.linkedRecordType }
+    : transaction);
+}
+
+export function deleteTransaction(transactionId: string, transactions: Transaction[]): Transaction[] {
+  const existing = transactions.find((transaction) => transaction.id === transactionId);
+  if (!existing) throw new Error("This transaction could not be found. Refresh the activity list and try again.");
+  if (existing.systemManaged || existing.linkedRecordType) {
+    throw new Error("This transaction is managed by a linked feature and cannot be deleted here.");
+  }
+  return transactions.filter((transaction) => transaction.id !== transactionId);
 }
