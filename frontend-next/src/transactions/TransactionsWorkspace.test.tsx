@@ -319,6 +319,31 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Test transfer")).toBeInTheDocument();
   });
 
+  it("records reasoned physical-cash adjustments and reflects them in the wallet balance", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const cashCard = screen.getByText("Cash Wallet").closest("article") as HTMLElement;
+    fireEvent.click(within(cashCard).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(cashCard).getByRole("button", { name: "Adjust physical cash" }));
+    fireEvent.change(within(cashCard).getByLabelText("Amount (₹)"), { target: { value: "1000" } });
+    fireEvent.change(within(cashCard).getByLabelText("Reason (required)"), { target: { value: "Physical cash count found extra notes" } });
+    fireEvent.click(within(cashCard).getByRole("button", { name: "Save adjustment" }));
+    expect(within(cashCard).getByText("₹9,650")).toBeInTheDocument();
+    expect(within(cashCard).getByText(/Physical cash count found extra notes/)).toBeInTheDocument();
+  });
+
+  it("saves reconciliation history without changing the account balance", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Reconcile balance" }));
+    fireEvent.change(within(bankCard).getByLabelText("Actual closing balance (₹)"), { target: { value: "235000" } });
+    expect(within(bankCard).getByText(/Difference:/)).toBeInTheDocument();
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Save reconciliation" }));
+    expect(within(bankCard).getByText("₹2,34,500")).toBeInTheDocument();
+    expect(within(bankCard).getByText(/Actual ₹2,35,000 · App ₹2,34,500/)).toBeInTheDocument();
+    expect(within(bankCard).getByText("+₹500")).toBeInTheDocument();
+  });
+
   it("shows account details without hiding the account balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     const bankCard = screen.getByText("Primary savings").closest("article");
