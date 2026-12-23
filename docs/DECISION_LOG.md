@@ -262,23 +262,23 @@ Each entry should include:
 
 ### DEC-026 — Authorise mock-only My Money Next frontend foundation
 - **Date:** 23 December 2026
-- **Status:** Approved for implementation in a reviewable PR; deployment and integration not authorised
+- **Status:** Mock-only frontend foundation merged to `staging-next` via PR #132; staging operations/lockfile documentation merged via PR #133; backend integration and production release remain unauthorised
 - **Decision:** Create the React + TypeScript + Vite frontend foundation under `frontend-next/` using synthetic/mock-only content. Work on a feature branch based on `staging-next` and open a reviewable PR targeting `staging-next`. Do not deploy, merge, connect any backend/API, access production financial data, change Cloudflare/GitHub deployment settings, alter the legacy app, or touch production Worker/D1, OAuth, Google Drive backup, service worker, production URL or financial records.
 - **Context and rationale:** Dedicated staging resources exist, but the Pages project is not connected/deployed and complete isolation/Access acceptance has not been demonstrated. A strictly local mock-only scaffold allows the frontend toolchain and application boundary to be prepared without using a live backend or sensitive data.
 - **Affected IDs/documents:** FM-01/FM-03; `AGENTS.md`, `README.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, and `docs/FM-03_FRONTEND_FOUNDATION.md`.
 - **Approval reference:** User explicitly approved the mock-only `frontend-next/` scaffold in a reviewable GitHub PR, with no deployment or production changes, on 23 December 2026.
-- **Consequences / follow-up:** Feature branch `fm03/frontend-foundation-mock-only-2026-12-23` is based on `staging-next`; the PR must target `staging-next`, not `main`. Dependency installation, lockfile generation, typecheck, lint, tests, build and local mobile/desktop smoke checks remain required. Backend integration, staging deployment, merge and cutover each require separate explicit approval. The existing production line remains untouched.
+- **Consequences / follow-up:** PR #132 merged to `staging-next` as `99d9ff025e23cd5ed75516328fe2f2b68c4220fe`. PR #133 merged the lockfile and staging-isolation/operations documentation as `5254529d6e4514b3392e4a05b72d4999831ccf06`. The foundation remains mock-only; no backend integration or production cutover occurred.
 
 
 ### DEC-028 — Make Dashboard the first major visual milestone in My Money Next
 - **Date:** 23 December 2026
-- **Status:** Approved direction; initial mock-only implementation in review
+- **Status:** Dashboard delivered to `staging-next` via PR #135 and refined via PR #137; staging-only, not production-released
 - **Decision:** After establishing the technical frontend foundation and keeping the new frontend isolated from production, make the Dashboard the first major visual milestone for FM-01. Build it on a dedicated feature branch from `staging-next`, with a reviewable PR targeting `staging-next`. Use invented sample fixtures only. The Dashboard must distinguish Overall/lifetime and Monthly/selected-calendar-month views; separate current balances from period flow totals; separate investment contributions from current investment valuation; calculate surplus as income minus expenses minus investment contributions; keep Cash Wallet distinct; and present recent activity, spending, upcoming reminders and collapsible Financial Health in a restrained mobile-first layout.
 - **Context and rationale:** The user explicitly selected the sequence “establish the technical foundation and prove staging/data isolation first, then make Dashboard the first major visual milestone.” The user has now instructed “Proceed” after the foundation and mock-only preview workflow were established. The Dashboard is the most useful first end-to-end UI slice for validating the new visual language and mobile layout before migrating other modules.
 - **Safety and non-goals:** This approval covers mock-only Dashboard UI implementation, tests, documentation, a feature branch, PR and isolated Pages Preview. It does not authorise backend/API integration, production financial data, persistent storage, changes to legacy root files, Worker/D1/OAuth/Google Drive backup/service worker, Cloudflare settings, merge, production deployment or cutover. Preview URLs are public; fixtures must be invented and non-sensitive.
 - **Affected IDs/documents:** FM-01/FM-01D; `frontend-next/src/App.tsx`, `frontend-next/src/styles.css`, `frontend-next/src/App.test.tsx`, `docs/FM-01D_DASHBOARD.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User's approved roadmap direction and subsequent “Proceed” instruction on 23 December 2026.
-- **Consequences / follow-up:** Implement and test the mock Dashboard in PR review. Verify the latest Pages Preview belongs to the PR head and reaches `deploy: success`; then provide iPhone Safari/Home Screen and desktop review steps. Do not merge without separate explicit approval for that PR. Backend integration and production cutover remain blocked by the existing FM-02 isolation acceptance and separate approval gates.
+- **Consequences / follow-up:** PR #135 merged to `staging-next` as `194f8d1edf41b3d0fa8a5bb5da454c039a3f3996`; the Dashboard was user-reviewed on iPhone. PR #137 merged the fixture-derived accuracy/accessibility refinement as `166b8ca4b653916f5b465a5628cd0246cb36d05f`. PR #136 was closed unmerged after the refinement was transferred to a clean branch. Desktop/320px and separate Home Screen shortcut checks remain unconfirmed; production and backend integration remain out of scope.
 
 
 ### DEC-029 — Refine Dashboard financial consistency and interaction integrity
@@ -303,7 +303,7 @@ Each entry should include:
 
 ### DEC-031 — Establish the My Money Next design system before module migration
 - **Date:** 23 December 2026
-- **Status:** Approved for mock-only implementation in a reviewable PR; user device acceptance and merge pending
+- **Status:** Design system merged to `staging-next` via PR #138; iPhone Safari input-focus and dialog checks passed; desktop/320px and separate Home Screen shortcut checks remain unconfirmed
 - **Decision:** Begin FM-01C design-system consolidation after the Dashboard milestone. Establish semantic light/dark tokens, typography and spacing scales, reusable buttons, cards, badges, text fields, navigation, dialogs and empty/loading/error states. Provide an opt-in mock-only catalogue while keeping the Dashboard as the default route. Use the existing React/CSS toolchain and do not add a runtime dependency.
 - **Context and rationale:** A shared design language and tested primitives should be established before migrating Transactions & Accounts or other modules. This avoids repeating one-off visual patterns and makes mobile/accessibility behaviour easier to validate consistently.
 - **Safety and non-goals:** Work is confined to `frontend-next/` on a feature branch targeting `staging-next`; all example values are synthetic. No financial calculations, records, persistence, API, Worker, D1, OAuth, Drive backup, legacy application, production service worker or production deployment is changed. This does not authorise merge to `main` or production cutover.
@@ -315,47 +315,47 @@ Each entry should include:
 
 ### DEC-032 — Record FM-01C iPhone Safari acceptance results
 - **Date:** 23 December 2026
-- **Status:** Accepted checks recorded; PR #138 remains open and unmerged
+- **Status:** Accepted iPhone checks recorded; PR #138 subsequently merged to `staging-next`; desktop/320px and separate Home Screen shortcut checks remain unconfirmed
 - **Decision:** Record the user's confirmation that the FM-01C design-system showcase no longer triggers persistent iPhone Safari page zoom when focusing text fields, and that the dialog/popup usability check passed on iPhone.
 - **Context and rationale:** These manual acceptance results supersede the earlier pending status for those specific checks only. They do not establish desktop, 320px viewport or separate Home Screen shortcut acceptance.
 - **Affected documents:** `docs/FM-01C_DESIGN_SYSTEM.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/FEATURE_REGISTER.md`, `docs/CURRENT_STAGING_OPERATIONS.md`.
 - **Approval reference:** User confirmations in chat on 23 December 2026: “Working fine” for the iPhone input zoom fix and “Already Passed” for the dialog/popup test.
-- **Consequences / follow-up:** PR #138 remains targeted at `staging-next`; the latest reviewed PR head before this documentation refresh passed the `Frontend Next verification` workflow. Recheck the latest head's CI and matching Pages Preview, complete remaining responsive/documentation review, and request explicit merge approval. No merge, production deployment, backend integration or cutover is authorised by this acceptance.
+- **Consequences / follow-up:** PR #138 merged to `staging-next` as `97be3c4c01b9243e556be1d88aa6bb0a1964f8be`. The user-confirmed iPhone input-focus zoom and dialog/popup checks remain accepted; desktop/320px and separate Home Screen shortcut checks remain outstanding. No production deployment or backend integration occurred.
 
 
 ### DEC-033 — Reproduce the existing main navigation in My Money Next
 
 - **Date:** 23 December 2026
-- **Status:** Approved direction; mock-only implementation in progress
+- **Status:** Main-aligned mock-only navigation shell merged to `staging-next` via PR #139; canonical module numbering clarified by DEC-034
 - **Decision:** Use the current `main` application as the navigation and information-architecture source of truth. My Money Next must expose Home, Activity, Accounts and More as the four permanent mobile destinations, with More last. Opening one of the existing More tools exposes that selected module as a contextual fifth tab. The More hub must preserve the existing destinations and order: Investments, Personal Lending, Payments & Recurring, Reports, Budgets, Savings Goals, Calendar, Wealth, Data Health, Settings & Backups.
 - **Context and rationale:** The user requested that all tabs be established on the Home Screen before migrating modules and explicitly directed that the existing `main` application be referenced. Reusing the proven navigation prevents a competing or unnecessarily expanded tab model.
 - **Safety and non-goals:** Implementation is limited to `frontend-next/` on a feature branch targeting `staging-next`, using synthetic/mock data. No legacy root files, production `main`, financial records, persistent storage, API/backend, Worker, D1, OAuth, Drive backup, Cloudflare configuration or production deployment may be changed. Navigation readiness does not mean each module is implemented.
 - **Affected IDs/documents:** FM-01/FM-01F; `frontend-next/src/App.tsx`, `frontend-next/src/styles.css`, `frontend-next/src/App.test.tsx`, `docs/FM-01F_NAVIGATION_SHELL.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/DECISION_LOG.md`.
 - **Approval reference:** User said “Refer main to build accordingly” and then “Ok do it” on 23 December 2026.
-- **Consequences / follow-up:** Build the navigation shell and More hub, test all routes and responsive states, verify the exact PR-head Pages Preview, then request user staging review. Do not merge without separate explicit approval for that PR. Module implementation proceeds separately after navigation acceptance.
+- **Consequences / follow-up:** PR #139 merged to `staging-next` as `5fcf12800c425e70ef0501ec34836738f202de33`; the user confirmed the preview worked on iPhone before approving merge. The navigation shell is cross-cutting foundation work, not canonical FM-01F module delivery.
 
 
 ### DEC-034 — Resolve navigation-shell milestone naming and confirm FM-01E sequence
 
 - **Date:** 23 December 2026
-- **Status:** Approved scope clarification; documentation update in review
+- **Status:** Scope clarification recorded; documentation PR #140 merged to `staging-next`
 - **Decision:** Treat the navigation shell delivered by PR #139 as cross-cutting foundation work, not as canonical module FM-01F. Preserve the approved module sequence: FM-01E Transactions & Accounts; FM-01F Budgets, Goals & Recurring; FM-01G Personal Lending; FM-01H Investments and Wealth; FM-01I Analytics and Reports; FM-01J Settings and Platform; FM-01K Integration and Release Readiness. The next module is FM-01E.
 - **Context and rationale:** The navigation-shell PR/file was labelled FM-01F, which conflicts with the already approved sequence in the modernisation plan. Renumbering later modules would create avoidable traceability drift. The navigation work is a cross-cutting prerequisite that exposes destinations but does not implement their business functionality.
 - **Affected documents:** `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/FM-01F_NAVIGATION_SHELL.md`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`.
 - **Approval reference:** User approved PR #139 merge to `staging-next` after confirming its preview worked; user then agreed to reconcile documentation and define the next module scope.
-- **Consequences / follow-up:** PR #139 was squash-merged to `staging-next` as `5fcf12800c425e70ef0501ec34836738f202de33`. Its navigation shell is merged and user-tested on iPhone. FM-01E scope is documented but implementation has not started or been authorised by this decision. The historical navigation document retains its original filename for traceability but explicitly explains the corrected tracking classification. No code, production branch, backend, financial data or infrastructure is changed by this documentation update.
+- **Consequences / follow-up:** PR #139 was squash-merged to `staging-next` as `5fcf12800c425e70ef0501ec34836738f202de33`. Its navigation shell is merged and user-tested on iPhone. PR #140 merged to `staging-next` as `c6ab70ae46670df00cc1b6243ac6643f6cd206e6`; FM-01E scope was documented and implementation subsequently began under DEC-035. The historical navigation document retains its original filename for traceability but explicitly explains the corrected tracking classification. No code, production branch, backend, financial data or infrastructure is changed by this documentation update.
 
 
 ### DEC-035 — Authorise the first mock-only FM-01E implementation slice
 
 - **Date:** 23 December 2026
-- **Status:** Implementation in progress; staging review and merge still require separate approval
+- **Status:** Initial mock-only workspace slice merged via PR #141; payment-mode and transaction-management follow-ups merged via PRs #142/#143
 - **Decision:** Proceed with FM-01E Transactions & Accounts on a feature branch targeting `staging-next`, using synthetic in-memory data only. The first slice may implement typed ledger rules, account list/create, Cash Wallet separation, transaction entry for Income/Expense/Investment/Transfer, derived account balances and basic Activity search/type filtering.
 - **Context and rationale:** The user explicitly instructed “Merge and proceed next step” after approving the documentation PR #140. The approved FM-01E scope document defines the financial invariants and wider acceptance criteria.
 - **Safety and non-goals:** No production branch, API/backend, Worker, D1, OAuth, Google Drive, localStorage/IndexedDB, backup, real financial data or Cloudflare configuration changes. No merge to `main), production deployment or cutover. This first slice does not complete the full FM-01E milestone.
 - **Affected files:** `frontend-next/src/transactions/ledger.ts`, `ledger.test.ts`, `TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `frontend-next/src/App.tsx`, and FM-01E documentation.
 - **Approval reference:** User instruction on 23 December 2026: “Merge and proceed next step”.
-- **Consequences / follow-up:** Implement the first slice on `fm01e-transactions-accounts-2026-12-23`; run exact-head typecheck, lint, unit tests and build; create a PR to `staging-next); verify exact-head Pages Preview and request user testing. Edit/delete, advanced filters, Cash adjustments, reconciliation, linked lending activity and dashboard-ledger integration remain outstanding. Request separate approval before merging the implementation PR.
+- **Consequences / follow-up:** PR #141 merged to `staging-next` as `0bfecd3271d6189c6c127552a397ed629a3dabce`; PR #142 restored Account/Cash payment-mode parity as `6bdf2519588c290163d99e32379ddd5f40585f22`; PR #143 added transaction detail/edit/delete and category parity as `910305f1aa994b9b9323f515a789b15b423865b8`. FM-01E remained open and continued through PRs #146–#151; see the PR history ledger.
 
 
 ### DEC-036 — Preserve the existing My Money product throughout modernisation
@@ -445,7 +445,7 @@ Each entry should include:
 ### DEC-043 — Approve browser-local persistence and audit boundary for FM-01E
 - **Date:** 23 December 2026
 - **Status:** Design approved; documentation merged via PR #149; implementation subsequently approved and merged via PR #150
-- **Decision proposal:** Use a versioned, origin-scoped browser-local workspace store on the stable `staging-next.mymoney-next-staging.pages.dev` origin for synthetic My Money Next test data. Store accounts, transactions, Cash adjustments, reconciliations and their audit events in one validated envelope. Commit each record mutation and its audit event atomically; preserve the last committed state on storage failure. Do not connect any backend or import legacy data.
+- **Decision:** Use a versioned, origin-scoped browser-local workspace store on the stable `staging-next.mymoney-next-staging.pages.dev` origin for synthetic My Money Next test data. Store accounts, transactions, Cash adjustments, reconciliations and their audit events in one validated envelope. Commit each record mutation and its audit event atomically; preserve the last committed state on storage failure. Do not connect any backend or import legacy data.
 - **Context and rationale:** PR #148 restored account details, Cash Wallet adjustments and reconciliation, but the Next implementation remains in-memory and loses changes on refresh. The existing `main` application at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` provides the reference for local persistence, before/after audit snapshots, 250-event retention and rollback on failed saves. The new Pages preview is a separate origin from production and has a stable branch alias; however, it is public and is not suitable for private financial data.
 - **Safety boundary:** Synthetic data only; no production app storage key, Worker, D1, OAuth, Google Drive, production records, cloud sync, secrets or Cloudflare configuration. The user reviewed and approved this design on 23 December 2026. This approval covers only the browser-local synthetic staging implementation described here; backend integration and real-data migration remain unapproved.
 - **Affected documents:** `docs/FM-01E_STORAGE_AUDIT_DESIGN.md`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`.
