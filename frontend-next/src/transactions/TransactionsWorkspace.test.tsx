@@ -59,7 +59,8 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Notes (optional)"), { target: { value: "Main salary account" } });
     fireEvent.click(screen.getByRole("button", { name: "Save details" }));
     expect(screen.getByText("Salary and bills")).toBeInTheDocument();
-    expect(screen.getByText("₹2,34,500")).toBeInTheDocument();
+    const updatedCard = screen.getByText("Salary and bills").closest("article") as HTMLElement;
+    expect(within(updatedCard).getByText("₹2,34,500")).toBeInTheDocument();
     expect(screen.getByText("Main salary account")).toBeInTheDocument();
     expect(screen.queryByText("Primary savings")).not.toBeInTheDocument();
   });
