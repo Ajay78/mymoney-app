@@ -405,3 +405,14 @@ Each entry should include:
 - **Affected files:** `frontend-next/src/transactions/ledger.ts`, `TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, `transactions.css`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, and this decision log.
 - **Approval reference:** User instruction “Merge and proceed next step” on 23 December 2026 after PR #145 was merged; this authorises continuing the approved FM-01E mock-only implementation sequence, not merging this new PR.
 - **Consequences / follow-up:** Validate account-name uniqueness, optional notes, purpose preservation, immutable financial identity, referenced-account deletion rejection, unused-account confirmation, selector continuity and mobile layout. Run exact-head typecheck, ESLint, unit tests and production build; verify the matching Pages Preview and request user testing. Complete lending-reference and audit-history parity before marking account CRUD complete. Request separate approval before merging the implementation PR.
+
+
+### DEC-040 — Allow free-text account purposes
+
+- **Date:** 23 December 2026
+- **Status:** Approved improvement; implementation in PR #146, staging validation pending
+- **Decision:** Account purpose on both account creation and editing is a free-text field. Common purposes may be offered as optional suggestions, but the user is not restricted to a predefined catalogue. Preserve existing and historical purpose strings unless the user explicitly changes them. Keep the existing Cash account creation default of “Physical cash”.
+- **Context and rationale:** The user reported that the limited account-purpose choices were too restrictive. Inspection of `main/index.html` at `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f` confirmed a fixed legacy purpose list. The requested change is an intentional usability improvement over that baseline, not a claim of exact dropdown parity.
+- **Affected files:** `frontend-next/src/transactions/TransactionsWorkspace.tsx`, `TransactionsWorkspace.test.tsx`, and `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`.
+- **Approval reference:** User feedback “Limited purpose in Account” on 23 December 2026, followed by acceptance of the proposed free-text field with optional suggestions.
+- **Consequences / follow-up:** Test arbitrary purpose entry on account creation and editing, verify Cash still defaults to “Physical cash”, and confirm editing unrelated account fields does not alter existing purpose text. No data migration is required because purpose remains a string field. PR #146 remains open for staging review; no merge or production change is authorised by this decision.
