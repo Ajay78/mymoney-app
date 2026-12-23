@@ -11,6 +11,15 @@
       "database_id": "cb2338d7-94ed-4934-8e63-f23972adc1a3"
     }
   ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "mymoney-staging-db",
+        "database_id": "44c9f8e1-6f03-4bf4-a022-3d43d001a5e3"
+      }
+    ]
+  },
   "observability": {
     "enabled": true
   },
