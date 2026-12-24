@@ -201,6 +201,9 @@ export function deriveLendingPoolProjection(args: {
     const { loan, repayment } = match, tx = txs[0];
     const repaymentMode = repayment.paymentMode ?? loan.paymentMode;
     const poolReceipt = repaymentMode === "Lending Pool";
+    if (poolReceipt && tx.kind === "Income" && !tx.accountId && repayment.interestMinor !== null
+      && tx.amountMinor === repayment.interestMinor && tx.effectiveDate !== null
+      && repayment.effectiveDate !== null && tx.effectiveDate === repayment.effectiveDate) continue;
     const validAccountReceipt = repayment.balanceAffecting !== false && !poolReceipt
       && repayment.interestMinor !== null && repayment.interestMinor > 0
       && !!repayment.accountId && tx.accountId === repayment.accountId
@@ -277,6 +280,7 @@ export function deriveLendingPoolProjection(args: {
       if (fund.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Pool fund has no valid date; no posting was created." });
       continue;
     }
+    if (fund.sourceMode === "Opening balance" && args.poolOpening) continue;
     if (fund.sourceMode === "Opening balance" && args.poolOpening) continue;
     if (fund.amountMinor === null || fund.amountMinor <= 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Pool fund amount is invalid; no posting was created." }); continue; }
     let sourceAccount: AccountRecord | undefined;
