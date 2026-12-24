@@ -539,3 +539,8 @@ Normal-route semantic DOM/content checks confirm Activity summary order and valu
 ### Home design-language alignment — PR #190 — 24 December 2026
 
 Following the user's iPhone screenshot review, Activity and Accounts received a presentation-only visual alignment pass against the current Home Dashboard reference. The pass aligns the module's warm canvas, navy primary surface/ink, restrained lime accent, white card surfaces, compact radii, border/elevation, typography scale and button/input treatments. Shared mobile navigation now uses SVG line icons matching Home; shell branding and active states are aligned. The approved content hierarchy is preserved: Activity summaries above the Activity controls; Accounts total balance → Add account → account list; Cash Wallet remains distinct. No financial rules, calculations, canonical records, storage or backend behaviour changed. Exact-head checks and a fresh staging deployment are required before asking the user to review the updated iPhone rendering.
+
+
+### Shared shell and navigation root-cause fix — PR #190 — 24 December 2026
+
+The initial styling pass alone could not resolve the perceived inconsistency because the Dashboard and other modules were rendered by separate app shells. DashboardPrototype owned a second header and bottom navigation and bypassed the App shell; Activity/Accounts used the shared App shell. PR #190 now removes Dashboard-owned global header/navigation and renders its content inside the same App shell as Activity/Accounts. The four primary mobile destinations are stable across routes: Home, Activity, Accounts, More. Global brand header, desktop sidebar and bottom tabs now have a single owner in App.tsx. Module-specific content layouts remain independent.
