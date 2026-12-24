@@ -19,7 +19,7 @@ No form field, validation, date rule, calculation, save command, record shape or
 - Navigation from More and Dashboard module shortcuts updates the URL's `section` query parameter with `history.pushState`.
 - Browser Back/Forward restores the section from `popstate`.
 - The breadcrumb identifies the selected module.
-- The shared More navigation remains visibly active when a More module is open, including the fixed mobile navigation. It is not replaced by a new bottom tab.
+- The fourth navigation slot is contextual: it displays the currently open More module in place of More. Opening another More module replaces that slot rather than adding another tab. Selecting the contextual slot returns to More; every More module page also exposes a visible Back to More action.
 - Direct links with a valid `?section=` value continue to open the requested module.
 - The four primary tabs remain Home, Activity, Accounts and More.
 
@@ -36,11 +36,10 @@ The visual audit must include Dashboard, Activity, Accounts, Personal Lending, M
 ## 5. Dashboard customisation and module access
 
 - The existing five Dashboard content sections remain independently customisable.
-- All ten More modules are now included in the Customise panel: Investments, Personal Lending, Payments & Recurring, Reports, Budgets, Savings Goals, Calendar, Wealth, Data Health and Settings & Backups.
-- A matching module launcher on Dashboard renders the selected shortcuts and navigates through the shared App route handler.
-- Visibility preferences are stored locally under `mymoney-dashboard-layout-v1`, separate from financial records.
-- Reset layout restores every Dashboard section and all module shortcuts.
-- Hiding a Dashboard shortcut does not delete, disable or remove its module from More navigation.
+- Customise controls Dashboard content widgets only; it does not list or manage the app's More modules.
+- The seven independently configurable widgets are Financial position, Monthly money flow, On your radar, Goals & progress, Recent activity, Past six months and Spending categories.
+- The six-month trend and category breakdown have independent visibility controls rather than being implicitly tied to Monthly money flow.
+- Visibility preferences are stored locally under `mymoney-dashboard-layout-v1`, separate from financial records. Reset layout restores all seven Dashboard widgets.
 
 ## 6. Data and financial invariants
 
@@ -65,10 +64,10 @@ Existing PR #175 parity gaps remain open; this PR does not mark FM-01G complete.
 
 1. Exact-head TypeScript build, ESLint, all Vitest suites and production Vite build pass.
 2. Pages deployment to isolated `mymoney-next-staging` is built from the exact reviewed head.
-3. Browser checks verify all module routes, More active state, breadcrumb, direct-link and Back/Forward behaviour.
+3. Browser checks verify all module routes, contextual fourth navigation slot, visible Back to More action, breadcrumb, direct-link and Back/Forward behaviour.
 4. Verify light/dark palette on all routes, dialogs, forms, cards, filters, empty states and mobile navigation.
 5. Verify New loan, Add funds, repayment, opening balance, adjustment and reconciliation dialogs use shared components and retain their existing validation and data behaviour.
-6. Verify every More module appears in Customise and Dashboard shortcuts; hiding a shortcut leaves More navigation intact; preferences survive reload and Reset restores defaults.
+6. Verify all seven Dashboard widgets appear in Customise; Past six months and Spending categories can be hidden independently; preferences survive reload and Reset restores defaults.
 7. Verify 320–430px iPhone, tablet and desktop layouts, focus states, keyboard use, reduced motion and safe-area clearance.
 8. Confirm no canonical financial records are changed by preference updates, theme switching, route navigation or opening/closing forms.
 9. User reviews exact staging preview. Merge requires separate explicit approval.
@@ -84,3 +83,13 @@ Existing PR #175 parity gaps remain open; this PR does not mark FM-01G complete.
 - Browser screenshot rate limiting prevented full visual confirmation of dark palette contrast. Browser Back/Forward was not fully verified by automation; a popstate component test has been added but Vitest has not yet been executed.
 - User iPhone Safari/Home Screen, desktop and accessibility review remain pending.
 - No merge or production release is approved.
+
+
+## User review correction — 24 December 2026
+
+The first implementation misunderstood two requests and is superseded by the corrections in the latest PR commits:
+
+- On iPhone, editable controls must use a minimum 16px font size to prevent Safari's automatic focus zoom. Do not disable user zoom globally. More-module pages expose a clear Back to More action.
+- The fourth navigation slot is replaced by the currently selected More module; opening a different More module replaces that same slot. It does not keep More selected as the slot label, nor create additional tabs.
+- Dark-mode contrast corrections include secondary/helper copy and Dashboard history/category cards. Manual visual contrast review remains required.
+- Dashboard Customise contains Dashboard widgets only. More modules remain reachable from More and are not presented as customisable Dashboard widgets.
