@@ -193,3 +193,7 @@ Status remains In Progress. PR #180 remains open and unmerged. Revision 1 was su
 ### EN-FM-UX-02 validation checkpoint — 24 December 2026
 
 Exact revision 2 head d54c914d86826560b5bb1875431358e0eb697f67 passed TypeScript typecheck, ESLint, unit tests and production build (GitHub Actions run ID 51527669881). Exact-head Cloudflare Pages preview succeeded at https://2daa6e86.mymoney-staging.pages.dev. Status remains In Progress pending user visual/device acceptance; PR #180 remains unmerged.
+
+## EN-FM-UX-02 — Dashboard usability refinement — 24 December 2026
+
+Status remains In Progress. PR #180 is open and unmerged. The synthetic-only concept now has five-layer show/hide customisation with reset, a deterministic insight preview with its formula shown, selectable Quick Capture intent feedback without data entry/save, localised dynamic date text and balance masking that includes goal amounts. The insight is not AI-generated advice; no AI model, real financial records, persistence, backend, navigation or financial rules are involved. The correct preview project is `mymoney-next-staging` (root `frontend-next`); `mymoney-staging` is the legacy application project. Code/test head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2` passed Actions run `51531126791`; exact-head Pages deployment and iPhone acceptance remain to be verified. Do not mark Dashboard integration or product-wide modernisation complete.
