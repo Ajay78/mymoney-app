@@ -278,3 +278,28 @@ A test-only legacy calculation oracle lives at `frontend-next/src/transactions/l
 **Worker preview check:** the automatic Workers Builds check attempted `npx wrangler preview` and failed before deployment because the existing Worker configuration has no `previews.d1_databases` block for the DB binding. No Worker source, Worker configuration, bindings, D1 database or Cloudflare setting was changed. The failed check does not represent a successful Worker deployment.
 
 This is executable evidence that the source-derived reference fixtures and the existing Next test suite run cleanly. It is **not** evidence that the not-yet-implemented Next financial-domain projection matches the legacy oracle. Differential parity tests must be added when the relevant D2 functions exist. Backup import/export, account-deletion UI and timezone-adapter scenarios remain specifications until there are corresponding application adapters/commands to exercise.
+
+
+## 13. D1 fixture-matrix disposition and closure review — 24 December 2026
+
+The 17 documented fixture rows have been reviewed against the inspected legacy source families and the current Next implementation boundary. They divide into three groups:
+
+| Fixture rows | Disposition | Required phase |
+|---|---|---|
+| D1-S05, D1-S12, D1-S14, D1-S15, D1-S16 plus the additional same-day, undated and future-date oracle cases | Source calculations are represented by the test-only oracle where executable today. Literal expected results are now available for differential comparison. | D1 reference baseline; D2 must add differential tests against its pure functions. |
+| D1-S04, D1-S06 | The account-reference registry is source-mapped, but the complete deletion guard/command does not yet exist in Next. | Add executable dependency-guard tests when the account command is implemented; no orphaning or silent deletion. |
+| D1-S01, D1-S02, D1-S03, D1-S07, D1-S08, D1-S09, D1-S17 | Field and export contracts are documented, but the Next legacy adapter/import/export paths do not yet exist. | Preserve as acceptance fixtures for the compatibility/import/export work; do not claim current implementation coverage. |
+| D1-S10, D1-S11, D1-S13 | Date-only/UTC and malformed-date source behaviour is mapped. The reusable Next date adapters do not yet exist. | Add executable adapter tests with D2 date utilities; include Asia/Kolkata local-midnight boundaries. |
+
+### 13.1 D1 exit assessment
+
+The source-discovery deliverables are now present:
+- Account/Transaction and cross-family financial field inventory.
+- Account reference registry and explicit gaps in legacy/Next deletion guards.
+- Legacy backup/import and CSV/PDF export contracts.
+- Date-only effective-date versus UTC timestamp mapping.
+- Money, Lending-interest, Pool and recurring precision/rounding observations.
+- A 17-row acceptance fixture matrix plus a nine-test executable, test-only legacy calculation oracle.
+- Successful typecheck, lint, test and build evidence for the current test branch.
+
+**D1 is ready for closure review, not yet marked closed.** The documentation and test-only oracle are in PR #162, which must be reviewed and merged into `staging-next` before the D1 record can be finalised. D2 remains a separate implementation phase and requires explicit user approval. Its first work is pure money/date utilities and differential tests against the D1 reference oracle; no real-data migration or production integration is implied.
