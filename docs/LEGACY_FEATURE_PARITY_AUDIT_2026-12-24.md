@@ -368,3 +368,12 @@ PR #175 delivers the initial Next staging workspace. The user reports it is work
 Implemented: borrower search/status filters; loan creation and borrower-detail/rate editing; repayment create/edit/delete with linked interest Income updated atomically in the workspace commit; Account/Cash/Pool modes; projection-derived Pool balance; initial Pool funding/opening/adjustment/reconciliation creation; borrower/Pool CSV; audit event labels; backward-compatible optional browser-local Lending/Pool collections. Exact PR-head Actions run #241 passed on `1c61a8cab36d837d73c0b465172246c5d0f4e529`; exact preview deployment succeeded at `https://6b5106e5.mymoney-next-staging.pages.dev`.
 
 Deferred/held: exact legacy interest position and carry-forward (including pending/prepaid/advance credit), ±5-day/month-end matching; borrower PDF and complete statements; Pool movement edit/delete and full audit lifecycle; date-specific reconciliation; all account-reference deletion guards; historical Cash include/exclude linked effects; complete module/cross-module and device acceptance. EN-P4-01 original-principal edit remains design-only. No feature is Completed and no financial behaviour has been redefined. Follow-up requires explicit issue reproduction and a separately scoped staging implementation.
+
+
+## 16. Activity & Accounts runtime comparison follow-up — 24 December 2026
+
+The detailed post-integration comparison is now recorded in [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIVITY_ACCOUNTS_PARITY_AUDIT.md), using legacy `main` `index.html` and Next `TransactionsWorkspace` at staging baseline `b3086f67f6d7f8ce6d28219a94032f445beffbfa`.
+
+The audit confirms that PR #190 is merged and the initial Activity/Accounts presentation slice is implemented. It also confirms the source-level inventory is not sufficient to declare runtime parity: account deletion lacks Lending reference checks; balance/reconciliation views do not yet compose all approved Cash/Lending/Pool projections; historical unlinked Cash decisions are not available in Next; optional/null legacy record cases are not representable in the current store contract; Lending events and recurring-linked lifecycle are not integrated into Activity; Data Health and export contracts remain incomplete.
+
+These are open Preserve/Improve requirements, not approved deferrals. Keep full JSON backup/import under FM-01J and reports under FM-01I. Do not connect real data or mark FM-01E complete.

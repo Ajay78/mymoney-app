@@ -544,3 +544,12 @@ Following the user's iPhone screenshot review, Activity and Accounts received a 
 ### Shared shell and navigation root-cause fix — PR #190 — 24 December 2026
 
 The initial styling pass alone could not resolve the perceived inconsistency because the Dashboard and other modules were rendered by separate app shells. DashboardPrototype owned a second header and bottom navigation and bypassed the App shell; Activity/Accounts used the shared App shell. PR #190 now removes Dashboard-owned global header/navigation and renders its content inside the same App shell as Activity/Accounts. The four primary mobile destinations are stable across routes: Home, Activity, Accounts, More. Global brand header, desktop sidebar and bottom tabs now have a single owner in App.tsx. Module-specific content layouts remain independent.
+
+
+## Activity & Accounts source parity audit — 24 December 2026
+
+See [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIVITY_ACCOUNTS_PARITY_AUDIT.md) for the full legacy-to-Next comparison, exact source baseline, gap classifications and acceptance matrix.
+
+The current integrated PR #190 slice does not close FM-01E. Confirmed blockers include: (1) Next account deletion checks ordinary transaction links but not Lending loan/repayment references; (2) account balance/reconciliation UI currently composes ordinary ledger plus Cash adjustments rather than the complete approved D3 projection with historical Cash and Lending/Pool effects; (3) historical unlinked Cash review and Link only / Link and include workflow is absent; (4) Next store contracts require transaction accountId and account openingDate strings even though the lossless legacy adapters support null/blank historical cases; (5) Activity/account detail omit legacy Lending principal events; and (6) recurring-linked transaction lifecycle is not integrated with the absent recurring template/occurrence store.
+
+The D2 adapters and D3 projections are foundations, not proof of runtime integration. Integrate them without changing source semantics or creating a second ledger. Keep synthetic-only staging, no real-data import, and explicit approval gates.

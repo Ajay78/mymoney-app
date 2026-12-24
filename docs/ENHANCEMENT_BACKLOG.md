@@ -212,3 +212,18 @@ This is required core FM-01E implementation, not an optional enhancement. Activi
 - Root cause: DashboardPrototype had its own header and bottom tabs and bypassed App.tsx; other modules used App.tsx. Activity/Accounts could also show a contextual fifth mobile tab.
 - PR #190 refactors all routes to use the single App shell and fixes primary mobile navigation to Home / Activity / Accounts / More.
 - Validate shared header consistency, four-tab consistency, desktop sidebar, mobile safe-area/footer clearance, and no duplicate navigation across every route. Extend this rule to all future modules.
+
+
+## FM-01E required parity backlog — source audit — 24 December 2026
+
+The detailed evidence and classifications are in [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIVITY_ACCOUNTS_PARITY_AUDIT.md). These are required Preserve/Improve obligations, not optional EN ideas:
+
+- **FM01E-PAR-01:** lossless workspace contracts for optional/null legacy fields and unknown source properties.
+- **FM01E-PAR-02:** integrate the approved canonical D3 account projection for account balances and reconciliation, including historical Cash and Lending/Pool effects.
+- **FM01E-PAR-03:** complete account deletion reference checks for transactions and all integrated Lending/Pool/Recurring/liability records.
+- **FM01E-PAR-04:** historical unlinked Cash review with Link only / Link and include / intentionally unlinked, atomic linked-interest update, preview, audit and rollback.
+- **FM01E-PAR-05:** Lending principal events in Activity and account details without double counting linked interest.
+- **FM01E-PAR-06:** recurring-linked transaction edit/delete and occurrence consistency, coordinated with FM-01F.
+- **FM01E-PAR-07:** complete supported audit/Data Health review and export parity; reports and full backup/import remain owned by FM-01I/FM-01J.
+
+Do not mark these Deferred or reduce their scope without user acceptance. The recommended implementation dependency order is in the audit. No financial-rule changes are implied.

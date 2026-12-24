@@ -499,3 +499,12 @@ User-provided iPhone screenshot showed the correct account information hierarchy
 ### PR #190 — root-cause fix for route-dependent header/navigation — 24 December 2026
 
 Follow-up audit established why earlier CSS alignment did not fully solve the user's complaint: DashboardPrototype owned a separate header and bottom navigation and was returned early from App.tsx, bypassing the common shell. Activity/Accounts used App.tsx and could conditionally display a fifth contextual tab. PR #190 removes Dashboard's duplicate global shell and renders Dashboard content inside the common App shell; global mobile navigation is consistently Home / Activity / Accounts / More. This is an architectural correction, not merely a palette tweak. Verify final iPhone appearance and interactions before merge.
+
+
+## PR #190 — post-merge status correction and FM-01E parity follow-up — 24 December 2026
+
+**Authoritative status:** PR #190 is closed and merged to `staging-next` as merge commit `b3086f67f6d7f8ce6d28219a94032f445beffbfa`. The staging branch head at the start of the follow-up audit was this merge commit; production `main` remained `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`. The earlier chronological PR #190 entries above that describe it as open/unmerged, awaiting iPhone acceptance or merge are historical checkpoints and are superseded by this final merge record. PR #189 remains closed and unmerged as a prototype only.
+
+A new source-level comparison is documented in [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIVITY_ACCOUNTS_PARITY_AUDIT.md). It uses the actual legacy frontend `main:index.html` (not the Worker in `src/index.js`) and the current Next `TransactionsWorkspace`, store, adapters and domain projections. It confirms PR #190 delivered the approved layout integration, not full FM-01E parity. Open gaps include Lending-aware account deletion, full canonical balance projection integration, historical Cash review, lossless optional/null source fields, linked Lending Activity, recurring-linked lifecycle, and complete Data Health/export coverage.
+
+The audit is documentation-only. No source code, financial records, production resources or Cloudflare configuration changed. Follow-up implementation must remain on staging branches with separate PRs, exact-head checks, full historical documentation reconciliation and explicit user merge approval.

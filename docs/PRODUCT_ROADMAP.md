@@ -622,3 +622,12 @@ User iPhone review identified that Activity/Accounts did not visually match Home
 ### Single shared app shell — PR #190 implementation — 24 December 2026
 
 A root-cause audit found Dashboard used a separate local header and bottom navigation while other modules used App.tsx. PR #190 moves Dashboard content into the same App shell and standardises four primary mobile tabs (Home, Activity, Accounts, More). The shared shell is now an architectural acceptance requirement for all module routes. Final iPhone review remains pending.
+
+
+## FM-01E source parity audit — status correction — 24 December 2026
+
+**Current baseline:** `staging-next` PR #190 merged as `b3086f67f6d7f8ce6d28219a94032f445beffbfa`. Production `main` remains `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`. PR #190 is not open or awaiting merge; older chronological checkpoints above are superseded by this correction.
+
+The source-level gap analysis is in [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIVITY_ACCOUNTS_PARITY_AUDIT.md). FM-01E remains **In Progress**. The initial Activity summaries and Accounts hierarchy are implemented; remaining required work includes lossless historical record contracts, complete account-reference deletion guards, canonical balance projection integration (including Cash/Lending/Pool effects), historical Cash review, Lending/Recurring linked Activity and lifecycle, and audit/Data Health/export parity.
+
+The next work remains inside FM-01E. Do not advance to FM-01F until the required FM-01E Preserve/Improve capabilities and cross-module acceptance are complete or explicitly deferred with user acceptance. No financial-rule changes, real-data import, production integration or production merge are authorised by this audit.
