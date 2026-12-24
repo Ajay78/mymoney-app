@@ -283,3 +283,7 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 ### EN-DASH-01 / EN-DASH-02 — Dashboard cash-flow and category parity
 
 **Status: Implementation proposed on `feat/dashboard-cashflow-category-parity`; do not mark delivered until exact-head CI and staging review pass.** Six-month flow is derived from valid dated canonical Income/Expense transactions, includes zero months, and marks the current month partial. Selected-period expense categories are derived from canonical Expense records, retain blank categories as Uncategorised, and disclose any reconciliation mismatch against the Dashboard expense total. Both remain read-only and respect Dashboard-wide amount masking.
+
+### EN-DASH-01 / EN-DASH-02 preview evidence — 24 December 2026
+
+Exact branch head `6e33b0c899d387e0168093b368030218af92cc4a` deployed successfully to https://4569ac3a.mymoney-next-staging.pages.dev/. Browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0` passed the six-month, partial-current-month, income/expense series, category visibility, category reconciliation and no-visible-runtime-error checks. Preview figures were from the staging sample workspace only. Automated TypeScript/lint/unit/build CI is still pending because PR #188 is stacked on PR #187 and the existing workflow only triggers for PRs targeting `staging-next`. Keep both feature IDs in implementation until CI and user review pass.
