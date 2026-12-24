@@ -63,6 +63,10 @@ The first implementation was a separate route but repeated the existing dashboar
 A visual prototype is not proof of functional parity or module completion. PR #180 remains open and unmerged until exact-head CI, staging preview, device review and explicit user acceptance are complete.
 
 
-## Delivery evidence — 24 December 2026
 
-Exact reviewed code/test head d54c914d86826560b5bb1875431358e0eb697f67 passed GitHub Actions run ID 51527669881 (TypeScript typecheck, ESLint, unit tests and production build). Cloudflare Pages deployed the exact same head successfully at https://2daa6e86.mymoney-staging.pages.dev; open the concept with ?showcase=dashboard. Visual and iPhone device acceptance remain with the user. PR #180 remains open and unmerged.
+
+## Follow-up usability refinement — 24 December 2026
+
+A follow-up refinement on PR #180 adds a preview-only section customiser (show/hide the five approved layers, reset layout), a transparent calculation-based insight example, a selectable Quick Capture concept that explains the next step without creating records, dynamic localised date text and complete financial-amount masking for the sample goals. It adds tests for the new interactions. No AI model or advice is claimed; the insight is deterministic and explicitly labelled illustrative. No preferences are persisted.
+
+The supplied `797359ed.mymoney-staging.pages.dev` host belongs to the legacy Pages project and serves the legacy application. The correct project is `mymoney-next-staging`, configured with root `frontend-next`, build command `npm run build`, output `dist`. Exact code/test head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2` passed GitHub Actions run `51531126791` (typecheck, lint, unit tests, production build). Exact-head Pages deployment verification remains pending at this checkpoint. PR #180 remains open and unmerged.
