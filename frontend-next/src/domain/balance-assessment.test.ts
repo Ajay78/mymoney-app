@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assertDateOnly } from "./dates";
-import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyTransaction } from "./records";
+import { adaptLegacyAccount, adaptLegacyTransaction } from "./records";
 import { deriveAccountPostings } from "./account-postings";
 import { assessOutgoingTransactionBalance } from "./balance-assessment";
 
@@ -8,8 +8,6 @@ const account = (id: string, opening: number, type = "Savings", openingDate = ""
   adaptLegacyAccount({ id, name: id, bank: type === "Cash" ? "Cash" : "Bank", type, purpose: "", opening, openingDate }).value;
 const tx = (id: string, kind: string, amount: number, date: string, accountId: string, toAccountId?: string) =>
   adaptLegacyTransaction({ id, kind, amount, date, title: id, category: "Test", accountId, ...(toAccountId ? { toAccountId } : {}) }).value;
-const adjustment = (id: string, accountId: string, amount: number, date: string, direction: string) =>
-  adaptLegacyCashAdjustment({ id, accountId, amount, date, direction, reason: "Test" }).value;
 
 describe("FM-01E D3 DEC-050 date-effective balance assessment", () => {
   it("requires confirmation when a today-dated outgoing transaction would make balance negative", () => {
