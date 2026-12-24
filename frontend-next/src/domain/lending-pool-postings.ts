@@ -212,7 +212,7 @@ export function deriveLendingPoolProjection(args: {
       && tx.effectiveDate === repayment.effectiveDate;
     if (poolReceipt && linkedShapeMatches && !tx.accountId) continue;
     const accountReceiptMatches = repayment.balanceAffecting !== false
-      && repayment.raw.balanceAffecting === undefined || typeof repayment.raw.balanceAffecting === "boolean";
+      && (repayment.raw.balanceAffecting === undefined || typeof repayment.raw.balanceAffecting === "boolean");
     const validAccountReceipt = accountReceiptMatches && !poolReceipt && linkedShapeMatches
       && repayment.interestMinor !== null && repayment.interestMinor > 0
       && !!repayment.accountId && tx.accountId === repayment.accountId;
