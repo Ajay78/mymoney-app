@@ -289,3 +289,7 @@ After reviewing the latest prototype, the user said the new Dashboard feels bett
 ### PR #180 — user iPhone theme check — 24 December 2026
 
 The user confirmed that the deployed Dashboard preview and Light/Dark switch are working on their iPhone. This records user-reported device validation for the theme interaction. No defect was reported. The prototype remains isolated and synthetic-data-only; theme preference is not persisted or global. PR #180 remains open and unmerged pending explicit merge approval. This is not full Dashboard parity acceptance or production release approval.
+
+### PR #180 documentation reconciliation — 24 December 2026
+
+The PR documentation now records the user-reported iPhone validation and distinguishes the prototype's temporary Light/Dark switch from a future product-wide appearance preference. Latest PR head after documentation reconciliation: `8af94685e6546714b6e2f193e624af16d706e093` (subject to refresh after this commit). Runtime/code validation remains tied to code/test head `741ac747a790cf619f94f0a171a620fc1847b2f7`, Actions run `51533653722`, and Pages deployment `eac147db` at `https://eac147db.mymoney-next-staging.pages.dev/?showcase=dashboard`; later changes are documentation-only. PR #180 is open and unmerged. Production `main` remains unchanged.
