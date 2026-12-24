@@ -553,7 +553,7 @@ describe("FM-01E accounts and activity workspace", () => {
     setSharedTransactions(getSharedTransactions().filter((item) => item.id !== transaction.id));
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     render(<TransactionsWorkspace mode="accounts" />);
-    const cashCard = screen.getAllByText("Cash Wallet").map((item) => item.closest("article")).find(Boolean) as HTMLElement;
+    const cashCard = screen.getAllByText("Cash Wallet").map((item) => item.closest(".tw-account-card")).find(Boolean) as HTMLElement;
     fireEvent.click(within(cashCard).getByRole("button", { name: "Delete" }));
     expect(confirm).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent("Historical Cash review wallet");
