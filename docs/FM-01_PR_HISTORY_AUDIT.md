@@ -121,3 +121,26 @@ PR #161 — [Complete FM-01E D1 Cash and Lending source mapping](https://github.
 PR #161 — [Complete FM-01 D1 Cash and Lending source mapping](https://github.com/Ajay78/mymoney-app/pull/161) — was squash-merged into `staging-next` with merge commit `646e9860f4453deab449d32d680dd35797cd1c85`. It added the Cash/Lending/Reconciliation source mapping and cross-document references; it changed documentation only, not application code, schema, data, tests, deployment or production infrastructure.
 
 This entry supersedes the earlier statement in Section 12 that the PR #161 follow-up was not yet merged. The next read-only audit, [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md), extends the D1 evidence. It does not close D1: remaining precision-boundary and executable-fixture gates are still open.
+
+
+## 14. PR #162 and D1 closure — 24 December 2026
+
+PR #162 — [Complete FM-01E D1 schema and compatibility audit](https://github.com/Ajay78/mymoney-app/pull/162) — was squash-merged into staging-next with merge commit 49839e7f9a58627fc91c9125429f294e58818571. It completed the cross-family field/reference inventory, account-deletion dependency audit, import/export and date/time compatibility trace, numeric/rounding trace, 17-case fixture disposition and nine-test test-only legacy calculation oracle. Frontend Next CI passed typecheck, lint, 76 tests and build on the recorded test head; Pages PR previews succeeded. The Worker preview check failed before deployment because the existing preview D1 binding configuration is absent; no Worker or Cloudflare setting was changed. D1 source discovery is closed; full FM-01E feature parity is not.
+
+## 15. D2 implementation authorisation — 24 December 2026
+
+After PR #162 merged, the user authorised the initial D2 slice. The work is on feature/fm01e-d2-money-date-foundation and is limited to pure TypeScript integer-paise money primitives, explicit rupee-number compatibility adapters, date-only calendar utilities, and tests. It does not change UI behaviour, the transaction ledger, persistence/schema, real data, backend services, Cloudflare configuration or production main. D3 account-posting projections remain a separate approval gate.
+
+## 16. PR #163 — Initial FM-01E D2 money/date utilities — 24 December 2026
+
+PR #163 — [Establish FM-01E D2 money and date primitives](https://github.com/Ajay78/mymoney-app/pull/163) — is open against staging-next. It implements the first user-authorised D2 slice under DEC-051:
+- branded safe-integer MinorUnits (paise for INR);
+- exact decimal-string/BigInt rupee-to-paise conversion and explicit paise-to-rupee adapters;
+- safe-integer arithmetic with overflow checks;
+- validated Gregorian DateOnly parsing, comparison and calendar-day arithmetic;
+- instant-to-date conversion requiring an explicit IANA timezone;
+- focused unit tests for money precision, legacy adapters, date boundaries and Asia/Kolkata midnight.
+
+Observed verification on implementation commit 3a849618f96fdb461333e405b6057efe82af9f6a: TypeScript typecheck, ESLint, unit tests (9 files / 89 tests) and production build all passed. Both Pages PR previews succeeded: mymoney-next-staging at https://2019a98d.mymoney-next-staging.pages.dev and mymoney-staging at https://cc870d22.mymoney-staging.pages.dev. Subsequent PR commits only reconciled documentation; implementation/test files were unchanged.
+
+PR #163 does not change UI behaviour, the existing transaction ledger, balance selectors, persistence/schema, sample financial data, backend services or production infrastructure. No Worker/D1/OAuth/Drive/Cloudflare setting or production deployment is included. The PR remains subject to user review and explicit merge approval; D3 account-posting projections are a separate gate.
