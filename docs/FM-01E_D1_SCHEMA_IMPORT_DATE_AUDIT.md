@@ -222,3 +222,34 @@ The following rules were traced in the legacy Lending calculation and save handl
 - The legacy general currency formatter displays INR with zero maximum fraction digits in the ordinary UI, while borrower PDF statement amounts are formatted to two decimals and CSV exports carry numeric values. This is a presentation difference, not permission to round stored values or alter calculations.
 
 Required precision fixtures therefore include half-paise/one-paise boundaries, a value ending in 0.005, repeated partial repayments, interest-only and advance-credit scenarios, changed future rates with historical saved interest, and Pool funding/repayment/adjustment sums. DEC-049 adapters must preserve these legacy calculation boundaries and must not silently apply the UI's whole-rupee display formatting to stored or exported values.
+
+
+## 11. Cross-family financial source-record inventory — 24 December 2026
+
+This inventory extends the Account/Transaction fields in Section 2 to the other source records that contribute to account, Cash Wallet or Lending Pool projections, or hold account-linked scheduled/legacy references. It records fields constructed or consumed by the inspected legacy handlers; imported historical records may contain additional properties and must not be stripped.
+
+| Source family | Observed fields | Projection / relationship notes |
+|---|---|---|
+| Cash adjustment | `id`, `accountId`, `amount`, `date`, `direction`, `reason`, `createdAt` | Cash-only signed balance effect; `increase` / `decrease`; reason required. |
+| Account reconciliation | `id`, `accountId`, `statementDate`, `actualBalance`, `appBalance`, `difference`, `createdAt` | Immutable comparison snapshot; no posting. |
+| Lending loan | `id`, `borrower`, `principal`, `date`, `monthlyInterestRate` (optional), `accountId`, `paymentMode`, `balanceAffecting`, `borrowerPhone`, `purpose`, `notes`, `repayments` | Principal affects Account/Cash or Pool according to payment mode and historical flag. |
+| Nested Lending repayment | `id`, `principal`, `interest`, `interestDue`, `interestMonths` (optional), `date`, `accountId`, `paymentMode`, `balanceAffecting`, `cashBalanceTreatment` (optional) | Principal and Pool interest are separate projection effects; Account/Cash interest is a linked Income transaction. |
+| Lending Pool funding | `id`, `amount`, `date`, `sourceMode`, `accountId` (nullable for non-Account source), `note`, `balanceAffecting` | Account source debits account and credits Pool; own Cash source credits Pool only; legacy opening entries have separate handling. |
+| Lending Pool adjustment | `id`, `amount`, `direction`, `date`, `note`, `createdAt` | Signed Pool-only correction; decrease has strict balance protection. |
+| Lending Pool opening balance | `id`, `amount`, `date`, `note`, `createdAt`, `updatedAt` | Independent Pool baseline; legacy opening-fund entries are excluded when this baseline applies. |
+| Lending Pool reconciliation | `id`, `date`, `countedBalance`, `calculatedBalance`, `difference`, `note`, `createdAt` | Snapshot only; never a Pool movement. |
+| Historical Cash review | `key`, `status`, `walletId` (when linked), `balanceTreatment` (when linked), `reviewedAt` | Review metadata; `linked` and `left_unlinked` decisions persist separately from source records. |
+| Recurring template | `id`, `name`, `title`, `amount`, `kind`, `category`, `accountId`, `frequency`, `nextDue`, `startDate`, `endMode`, `durationMonths`, `endDate`, `notes`, `lastAdded`, `active`, optional `liabilityId` | Account-linked plan; recording a payment creates/links an ordinary transaction and occurrence. |
+| Recurring occurrence | `id`, `templateId`, `dueDate`, `status`, `amount`, `paidAmount`, `remainingAmount`, `transactionId`, `transactionIds`, `payments`, `recordedAt`, optional `paidAt` | Nested `payments` entries include `transactionId`, `amount`, `paidAt`, `linkedExisting`; updates are linked to recurring transactions. |
+| One-time payment commitment | `id`, `name`, `amount`, `dueDate`, `category`, `accountId`, `notes`, `status`, `paidAt`, `transactionId` | Pending item references an account; marking paid creates one linked Expense transaction. |
+| Audit event | `id`, `timestamp`, `action`, `entityType`, `entityId`, `label`, `before`, `after`, `reason` | Historical snapshots preserve record provenance; current legacy retention is capped at 250 entries. |
+
+### 11.1 Source-field inventory conclusion
+
+The inspected legacy constructors and projection consumers now provide a source-level field inventory for the account, transaction, Cash adjustment, account reconciliation, Lending loan/repayment, Pool funding/adjustment/opening/reconciliation, historical Cash review, Recurring template/occurrence, one-time commitment and audit families relevant to this D1 financial domain.
+
+This does not claim that the legacy JSON has a closed schema: the backup importer preserves unrecognised properties, and historical imported records may have optional or older fields not emitted by current constructors. Compatibility adapters must preserve unknown fields until an explicit, reviewed migration or disposition exists.
+
+### 11.2 Remaining D1 status
+
+The source-level field/reference inventory, account-deletion guard audit, import/export trace, date/time trace and Lending/Pool numeric-rule trace are now documented. The remaining D1 gate is fixture-matrix review and executable evidence. The fixture matrix is prepared but has not been run against a completed domain implementation. Do not call D1 closed or start D2 solely because the documentation inventory is complete.
