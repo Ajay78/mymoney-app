@@ -11,7 +11,7 @@ export type LendingActivityEvent = Readonly<{
   kind: "Lending";
   direction: "inflow" | "outflow";
   amount: number;
-  sourceRecordType: "loan" | "repayment";
+  sourceRecordType: "loan" | "repayment" | "pool-fund";
   sourceRecordId: string;
 }>;
 
@@ -50,16 +50,15 @@ export function deriveLendingActivityEvents(snapshot: WorkspaceSnapshot, asOfDat
     const repaymentOwner = posting.sourceRecordType === "repayment"
       ? snapshot.lendingLoans.find(candidate => Array.isArray(candidate.repayments) && (candidate.repayments as Array<{id:string}>).some(r => r.id === posting.sourceRecordId))
       : undefined;
-    const repayment = repaymentOwner
-      ? (repaymentOwner.repayments as Array<{id:string}>).find(r => r.id === posting.sourceRecordId) : undefined;
     const borrower = String((loan ?? repaymentOwner)?.borrower ?? "borrower");
     const outgoing = posting.amountMinor < 0;
+    const poolFunding = posting.sourceRecordType === "pool-fund";
     events.push({
       id: `lending:${posting.sourceRecordType}:${posting.sourceRecordId}`,
       date: posting.effectiveDate,
       accountId: posting.accountId,
-      title: outgoing ? `Principal lent to ${borrower}` : `Principal repaid by ${borrower}`,
-      category: "Lending · Principal",
+      title: poolFunding ? "Funds added to Lending Pool" : outgoing ? `Principal lent to ${borrower}` : `Principal repaid by ${borrower}`,
+      category: poolFunding ? "Lending · Pool funding" : "Lending · Principal",
       kind: "Lending",
       direction: outgoing ? "outflow" : "inflow",
       amount: Math.abs(posting.amountMinor) / 100,
