@@ -426,3 +426,7 @@ The additional read-only source audit is documented in [FM-01E D1 Schema, Refere
 ## FM-01E D1 closure and D2 start — 24 December 2026
 
 PR #162 merged to staging-next (49839e7f9a58627fc91c9125429f294e58818571), closing D1 source discovery. The user then authorised D2's first slice: pure TypeScript integer-paise money primitives and date-only calendar utilities, with explicit adapters around existing rupee-number records. Implementation is limited to utilities and tests; no UI behaviour, account postings, schema, persisted data, backend, Cloudflare configuration or production deployment changes are included. D3 remains a separate milestone after D2 review and acceptance. FM-01E remains In progress.
+
+## FM-01E D2 domain-record contracts — 24 December 2026
+
+PR #163 merged to `staging-next` as `62069a8842fecc77cfd83305d16513b67515608c`, delivering pure money/date primitives. PR #164 is the next D2 slice: typed Account, Transaction, Cash Adjustment and Reconciliation views with loss-preserving legacy adapters and focused round-trip tests. It retains unknown fields, absent-vs-empty optionals, historical Cash/Recurring/Lending metadata, unlinked historical Cash records and malformed raw values for review. PR #164 is open; no CI/preview evidence or merge is claimed yet. This remains FM-01E foundation work, not module completion. No UI, persistence, schema, balance/posting logic or production infrastructure is changed.
