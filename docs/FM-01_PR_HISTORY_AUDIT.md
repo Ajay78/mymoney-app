@@ -88,3 +88,10 @@ The original application PR ledger above covers #132–#151. The following docum
 | #154 | Merged | `71c6f6a7624c7464982e92889b8057f017e95f4d` | `d998724768afeb5d88e8732cb5c123c89e48df1c` | Added the complete source-level legacy feature parity inventory and the Personal Lending original-principal edit design (DEC-046 / EN-P4-01). Design only; no lending implementation. |
 
 PR #154 is the current `staging-next` baseline. The next financial-domain architecture document is being proposed separately; it must not be counted as delivered application code or as approval to implement.
+
+
+## 9. Documentation-only architecture decision after PR #156 — 24 December 2026
+
+Following the merge of PR #156 (architecture proposal), the user approved DEC-048: canonical source records are the sole persisted source of truth and ledger postings/balances are deterministic derived projections. This approval is recorded in the Decision Log and cross-referenced in the FM-01E design and programme documents.
+
+DEC-048 is a product architecture decision, not an application PR or implementation authorisation. It does not change the PR #156 merge record, the active roadmap sequence, application code, schema, data, deployment or production/infrastructure state. The next documentation PR records this decision; all remaining open financial rules and implementation gates remain unresolved.
