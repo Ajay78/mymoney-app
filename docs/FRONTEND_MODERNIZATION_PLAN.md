@@ -416,3 +416,14 @@ A module is not complete because its new screen looks finished or its first happ
 - merge, deployment and post-merge verification evidence recorded before marking the feature Completed.
 
 This standard applies to every current and future FM-01 module and cross-cutting change. It does not authorise backend integration, real-data access, infrastructure changes, production deployment, merge or cutover.
+
+
+## 15. Legacy capability inventory checkpoint — 24 December 2026
+
+The first source-level legacy capability inventory is recorded in [Legacy Feature Parity Audit — 24 December 2026](LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md). It compares legacy `main` with the current `staging-next/frontend-next` implementation across Accounts/Activity, Data Health/audit, Personal Lending/Lending Pool, Payments/Recurring, Investments, Wealth/Liabilities, Budgets, Savings Goals, Dashboard, Calendar, Reports/exports and Settings/backup/recovery.
+
+**Result:** inventory completed; implementation parity not established. Dashboard remains synthetic and not ledger-integrated; Accounts/Activity are partial; Data Health is only an audit-history slice; the other listed modules remain navigation placeholders. This is a source-level review, not runtime parity evidence.
+
+DEC-036 remains mandatory. No legacy feature has been approved for removal or simplification. The insufficient-balance restriction in Next is explicitly recorded as a behavioural change requiring user approval. Legacy account deletion safeguards, historical Cash handling, all linked Lending/Recurring effects, full Data Health, backup/recovery and cross-module calculations remain required.
+
+**Next permitted work:** reconcile this audit into the Feature Register, Product Roadmap, detailed implementation docs and test plan; then propose a dependency-aware implementation sequence without changing the canonical approved feature IDs. Do not start module implementation or real-data integration merely because the inventory is complete. Keep production `main`, Cloudflare infrastructure and production backup untouched.
