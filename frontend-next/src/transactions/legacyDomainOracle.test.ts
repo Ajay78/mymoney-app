@@ -28,9 +28,9 @@ function accountAsOf(account: Account, data: Dataset, asOf: string, excludeTxId 
   const p = { opening: active ? n0(account.opening) : 0, income: 0, outflows: 0, transferIn: 0, transferOut: 0, lent: 0, repaid: 0, poolFunding: 0, adjustments: 0, undated: 0 };
   if (!active) return { ...p, calculated: 0 };
   for (const t of data.transactions) {
-    if (t.id === excludeTxId) continue;
+    if (t.id === excludeTxId || t.cashBalanceTreatment === "exclude") continue;
     if (!validDate(t.date)) { if (t.accountId === account.id || t.toAccountId === account.id) p.undated++; continue; }
-    if (t.cashBalanceTreatment === "exclude" || t.date > asOf || (openingDate && t.date < openingDate && t.cashBalanceTreatment !== "include")) continue;
+    if (t.date > asOf || (openingDate && t.date < openingDate && t.cashBalanceTreatment !== "include")) continue;
     const amount = n0(t.amount);
     if (t.kind === "Transfer") { if (t.accountId === account.id) p.transferOut += amount; if (t.toAccountId === account.id) p.transferIn += amount; }
     else if (t.accountId === account.id) { if (t.kind === "Income") p.income += amount; else p.outflows += amount; }
@@ -56,9 +56,9 @@ function accountAsOf(account: Account, data: Dataset, asOf: string, excludeTxId 
   const calculated = p.opening + p.income - p.outflows + p.transferIn - p.transferOut - p.lent + p.repaid - p.poolFunding + p.adjustments;
   return { ...p, calculated };
 }
-function poolMovementAsOf(data: Dataset, asOf: string, from = "") {
+function poolMovementAsOf(data: Dataset, asOf: string, from = "", excludeLegacyOpening = false) {
   const inRange = (date: string) => !!date && date <= asOf && (!from || date >= from);
-  const funds = data.poolFunds.filter(x => x.balanceAffecting !== false && x.sourceMode !== "Opening balance" && inRange(x.date)).reduce((s,x) => s+n0(x.amount),0);
+  const funds = data.poolFunds.filter(x => x.balanceAffecting !== false && (!excludeLegacyOpening || x.sourceMode !== "Opening balance") && inRange(x.date)).reduce((s,x) => s+n0(x.amount),0);
   const lent = data.loans.filter(x => x.paymentMode === "Lending Pool" && x.balanceAffecting !== false && inRange(x.date)).reduce((s,x)=>s+n0(x.principal),0);
   const received = data.loans.flatMap(x=>x.repayments||[]).filter(x=>x.paymentMode==="Lending Pool" && x.balanceAffecting!==false && inRange(x.date)).reduce((s,x)=>s+n0(x.principal)+n0(x.interest),0);
   const adjustments = data.poolAdjustments.filter(x=>inRange(x.date)).reduce((s,x)=>s+(x.direction==="decrease"?-1:1)*n0(x.amount),0);
@@ -66,7 +66,7 @@ function poolMovementAsOf(data: Dataset, asOf: string, from = "") {
 }
 function poolAsOf(data: Dataset, asOf: string) {
   return data.poolOpening && asOf >= data.poolOpening.date
-    ? n0(data.poolOpening.amount) + poolMovementAsOf(data, asOf, data.poolOpening.date)
+    ? n0(data.poolOpening.amount) + poolMovementAsOf(data, asOf, data.poolOpening.date, true)
     : poolMovementAsOf(data, asOf);
 }
 function interest(principal: number, rate: number, months: number) {
