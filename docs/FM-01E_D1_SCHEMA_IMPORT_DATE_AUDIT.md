@@ -253,3 +253,17 @@ This does not claim that the legacy JSON has a closed schema: the backup importe
 ### 11.2 Remaining D1 status
 
 The source-level field/reference inventory, account-deletion guard audit, import/export trace, date/time trace and Lending/Pool numeric-rule trace are now documented. The remaining D1 gate is fixture-matrix review and executable evidence. The fixture matrix is prepared but has not been run against a completed domain implementation. Do not call D1 closed or start D2 solely because the documentation inventory is complete.
+
+
+## 12. Executable D1 reference-oracle test evidence — 24 December 2026
+
+A test-only legacy calculation oracle was added at `frontend-next/src/transactions/legacyDomainOracle.test.ts`. It is not imported by application runtime code. Its five focused tests cover:
+1. Account projection across income, expense, investment, both transfer legs, lending principal/repayment, Pool funding, Cash adjustments, historical exclusion and a future-dated event.
+2. Cash Wallet opening-date activation and explicit pre-opening inclusion/exclusion.
+3. Invalid-date account references being surfaced as undated and excluded from the account as-of amount.
+4. Dedicated Lending Pool opening balance, legacy opening-fund exclusion, Account/Cash funding, Pool-funded lending/repayment and adjustments.
+5. Lending interest cent-rounding, 0.5-month input, stored due, actual interest received and pending amount.
+
+**Observed CI result:** PR #162 head commit `6eb93ddb0642d689cf82dc73386ce516d588c526`, Frontend Next verification run #136, completed successfully. TypeScript typecheck, ESLint, unit tests and production build all passed. The full suite reported **7 test files and 72 tests passed**, including all five new D1 reference-oracle tests.
+
+This is executable evidence that the source-derived reference fixtures and the existing Next test suite run cleanly. It is **not** evidence that the not-yet-implemented Next financial-domain projection matches the legacy oracle. Differential parity tests must be added when the relevant D2 functions exist. The broader import/export, account-deletion, timezone and malformed-import fixture scenarios remain specifications until there are corresponding application adapters/commands to exercise.
