@@ -494,3 +494,8 @@ The user clarified that PR #189 is only an isolated synthetic prototype and cann
 ### PR #190 — iPhone feedback: align Activity/Accounts visual language with Home — 24 December 2026
 
 User-provided iPhone screenshot showed the correct account information hierarchy but exposed a visual mismatch from Home. A presentation-only refinement was implemented on the PR branch: Home-aligned warm canvas/navy/lime palette, compact white card surfaces, typography/radius/elevation/control styling, shared header branding and SVG line icons in mobile navigation. Existing layout order and financial behaviour remain unchanged. Exact-head checks and fresh Pages deployment are pending; user iPhone visual acceptance must be obtained before merge. This is an initial consistency slice; product-wide design-system adoption remains ongoing.
+
+
+### PR #190 — root-cause fix for route-dependent header/navigation — 24 December 2026
+
+Follow-up audit established why earlier CSS alignment did not fully solve the user's complaint: DashboardPrototype owned a separate header and bottom navigation and was returned early from App.tsx, bypassing the common shell. Activity/Accounts used App.tsx and could conditionally display a fifth contextual tab. PR #190 removes Dashboard's duplicate global shell and renders Dashboard content inside the common App shell; global mobile navigation is consistently Home / Activity / Accounts / More. This is an architectural correction, not merely a palette tweak. Verify final iPhone appearance and interactions before merge.
