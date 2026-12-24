@@ -214,3 +214,38 @@ Implementation gate:
 - Revolut India, Analytics Dashboard: https://help.revolut.com/en-IN/help/accounts/budgeting-and-analytics/what-is-the-analytics-dashboard/
 - Revolut India, Spending and Income Analytics: https://help.revolut.com/en-IN/help/accounts/budgeting-and-analytics/how-can-i-see-my-spending-and-income-analytics/
 - Groww product reference: https://groww.in/
+
+
+## 11. Programme progress recorded at this design milestone
+
+This section records the concrete My Money Next progress already achieved by 24 December 2026. It separates completed foundations from work that remains in progress; it is not a claim that the migration or any module is complete.
+
+### Completed and merged foundations
+
+- **Product direction:** DEC-058 and PR #176 establish product-wide experience modernisation as the purpose of the migration, with preservation of financial behaviour and legacy feature parity.
+- **Discovery and compatibility:** D1 source, schema and compatibility mapping is complete for the approved discovery scope (PRs #160–#162), including the Lending/Cash/reconciliation source audit.
+- **Pure financial domain:** D2 money/date primitives, typed record contracts and pure validation are complete for the approved scope (PRs #163–#167). No persisted financial data was rewritten.
+- **Account projection and balance safeguards:** D3 pure account posting projection and DEC-050 date-effective assessment are implemented (PRs #168–#170); the staging Transactions/Activity save flow and explicit insufficient-balance confirmation were integrated in PR #171 and tested by the user on staging. Today's actual balance remains distinct from future projections.
+- **Lending/Pool projection:** DEC-057's approved pure D3 Lending and Pool projection was implemented in PR #174, including typed adapters, account/Pool movement projection, linked-income matching safeguards, date filtering and review-required handling for malformed or ambiguous source records.
+- **Initial Lending workspace:** PR #175 adds the first staging-only Lending/Pool workspace integration, audit events and CSV exports. Its exact-head checks and preview deployment succeeded, but user staging/iPhone acceptance is still pending and the module is not complete.
+- **Design direction and research:** DEC-058/PR #176 and this PR #177 establish the product-wide design approach and the first competitive UX research/Dashboard blueprint.
+
+### Current state and remaining work
+
+| Area | Progress | Still required |
+|---|---|---|
+| D1 discovery | Approved source/schema mapping completed | Revisit only where later implementation reveals a documented gap |
+| D2 domain foundation | Approved pure money/date/record/validation scope complete | Broader integrations remain separately scoped |
+| D3 account projection | Pure projection and DEC-050 assessment complete; staging transaction warning flow integrated | Broader posting integration remains separately authorised |
+| Lending and Pool | Pure projection complete; initial staging workspace integrated in PR #175 | User acceptance, legacy interest-position parity, PDF statements, full Pool lifecycle, historical Cash/link safeguards and regression validation |
+| Product design | DEC-058 approved; competitive research and Dashboard blueprint documented | Shared design-system specification, wireframes and high-fidelity Dashboard prototype |
+| Dashboard | Current Next screen is a synthetic-data prototype | Validated visual design and a separately approved staging implementation |
+| Production | Production `main` has remained unchanged throughout these staging milestones | No production cutover is part of this design milestone |
+
+### Delivery controls retained
+
+- Continue on isolated staging branches and use synthetic test data for new Next UI work.
+- Keep production `main`, real financial data, Worker, D1, OAuth, Google Drive backup and Cloudflare configuration outside this UX work.
+- Preserve DEC-036 feature-parity discipline: classify capabilities as Preserve, Improve, New, Change (explicit approval required) or Deferred (with reason).
+- Reconcile the feature register, roadmap, backlog, decision log, implementation documentation and PR history for each implementation PR.
+- Do not mark Lending/Pool or the overall migration complete while the listed parity and acceptance work remains open.
