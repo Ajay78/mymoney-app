@@ -6,7 +6,7 @@ describe("FM-01E deterministic synthetic workspace", () => {
   it("covers the primary modules and legacy edge cases with stable fixture IDs", () => {
     const data = createFullTestSnapshot();
     expect(data.accounts).toHaveLength(6);
-    expect(data.transactions.length).toBeGreaterThanOrEqual(8);
+    expect(data.transactions).toHaveLength(36);
     expect(data.lendingLoans).toHaveLength(3);
     expect(data.cashAdjustments).toHaveLength(2);
     expect(data.reconciliations).toHaveLength(1);
