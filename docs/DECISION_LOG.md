@@ -577,3 +577,13 @@ Each entry should include:
 ## D2 implementation status note — 24 December 2026
 
 DEC-049 and DEC-053 implementation evidence is now recorded in [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). The decisions themselves remain append-only and unchanged: their approval is distinct from implementation evidence. DEC-050 remains approved product behaviour but is not yet enforced by a runtime transaction command. D2 completion does not authorise D3, UI/store integration, schema migration or production changes.
+
+
+### DEC-054 — Authorise first D3 pure account-posting projection slice
+
+- **Date:** 24 December 2026
+- **Status:** Approved for implementation; PR review and merge remain separate gates.
+- **Decision:** Begin D3 with a pure, deterministic account-posting projection from the existing typed Account, ordinary Transaction and Cash Adjustment records. Scope includes opening balances, Income, Expense, Investment, Transfer and Cash adjustments, date-effective filtering, historical Cash include/exclude treatment, signed posting provenance, balance breakdowns and review issues for malformed/undated records.
+- **Context:** D2 was formally closed by merged PR #167. The user explicitly authorised proceeding to D3.
+- **Scope boundary:** This does not authorise workspace/store/UI integration, persisted postings, Lending/Pool/Recurring adapters, DEC-050 runtime confirmation, schema/data migration, backend/Cloudflare work or production changes. Those require subsequent scoped reviews and approvals.
+- **Acceptance:** Exact-head typecheck, lint, full unit tests and production build; D1-compatible fixture review; staging preview; documentation reconciliation; separate explicit merge approval.
