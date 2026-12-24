@@ -53,7 +53,7 @@ describe("My Money Next staging Home", () => {
     render(<App />);
     fireEvent.change(screen.getByRole("combobox", { name: "Period" }), { target: { value: "Previous month" } });
     expect(screen.getByText("Your month, decoded.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Hide balances/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Hide amounts/ }));
     expect(screen.getAllByText("••••••").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
