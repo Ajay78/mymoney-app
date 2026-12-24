@@ -293,3 +293,18 @@ The user confirmed that the deployed Dashboard preview and Light/Dark switch are
 ### PR #180 documentation reconciliation — 24 December 2026
 
 The PR documentation now records the user-reported iPhone validation and distinguishes the prototype's temporary Light/Dark switch from a future product-wide appearance preference. The PR branch includes these documentation-only reconciliation commits; consult the live PR for its current head SHA. Runtime/code validation remains tied to code/test head `741ac747a790cf619f94f0a171a620fc1847b2f7`, Actions run `51533653722`, and Pages deployment `eac147db` at `https://eac147db.mymoney-next-staging.pages.dev/?showcase=dashboard`; later changes are documentation-only. PR #180 is open and unmerged. Production `main` remains unchanged.
+
+## PR #180 merge reconciliation — 24 December 2026
+
+Earlier entries in this ledger that say PR #180 is open/unmerged are superseded by the verified live merge. PR #180 (`feat: build high-fidelity Dashboard prototype`) merged into `staging-next` at merge commit `e9588a989e008080606f2a739179850e6162d1d8`, with base parent `aca425637d6c5d5ed8dfc57c81b778db8f135681`. Its code includes the isolated synthetic Dashboard prototype and the opt-in showcase route; it does not replace the default app Dashboard or connect live financial data. The user's iPhone confirmation of the concept and Light/Dark switch is recorded as prototype-level device feedback, not full module parity acceptance.
+
+### PR #181 — Dashboard showcase route hook-safety fix
+
+- **Title:** `fix: connect dashboard showcase route`
+- **Base:** `staging-next` at `e9588a989e008080606f2a739179850e6162d1d8`.
+- **Head at this audit:** `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` on `fix/dashboard-prototype-route`.
+- **Scope:** Route the explicit `?showcase=dashboard` path through a hook-free wrapper and add a regression test; normal app rendering remains through `AppContent`.
+- **State:** Open, unmerged at the time of this audit. Do not infer merge or deployment from the PR's existence. Recheck exact-head CI and Pages deployment before further action.
+- **Safety:** Synthetic prototype only; no financial data, backend, persistence, Worker/D1, production `main` or infrastructure changes.
+
+This reconciliation supersedes all earlier statements in this ledger that PR #180 remains open/unmerged or that its iPhone theme check is still pending. Historical validation details remain valid for the specific code/test heads and deployments they identify; they are not claims about later commits.
