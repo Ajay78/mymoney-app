@@ -443,3 +443,25 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 @media (max-width: 760px) {
   .tw-disclaimer { margin-top: 14px; padding-bottom: 12px; }
 }
+
+
+/* Shared application shell styling: match the Dashboard's navy / lime language. */
+.brand-symbol { background: #172b36; color: #c7f36b; }
+.brand-light { color: #91a95d; }
+.topbar { background: #f4f3ee; border-color: #e5e9e8; }
+.date-chip { border-color: #e5e9e8; border-radius: 8px; color: #78858b; }
+.nav-link.active { color: #172b36; background: #eef2e9; }
+.nav-icon,.active .nav-icon { color: #78858b; }
+.nav-link.active .nav-icon { color: #6c963d; }
+@media (max-width: 760px) {
+  .mobile-tabs {
+    min-height: 68px;
+    border-color: #e1e6df;
+    background: rgba(250,250,246,.96);
+    box-shadow: none;
+  }
+  .mobile-tabs button { border-radius: 8px; color: #78858b; }
+  .mobile-tabs button svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .mobile-tabs button.active { color: #172b36; background: #eef2e9; }
+  .mobile-tabs button.active svg { color: #6c963d; }
+}
