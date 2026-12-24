@@ -197,3 +197,8 @@ Superseded by the EN-FM-UX-02 Dashboard usability refinement checkpoint appended
 ## EN-FM-UX-02 — Dashboard usability refinement — 24 December 2026
 
 Status remains In Progress. PR #180 is open and unmerged. The synthetic-only concept now has five-layer show/hide customisation with reset, a deterministic insight preview with its formula shown, selectable Quick Capture intent feedback without data entry/save, localised dynamic date text and balance masking that includes goal amounts. The insight is not AI-generated advice; no AI model, real financial records, persistence, backend, navigation or financial rules are involved. The correct preview project is `mymoney-next-staging` (root `frontend-next`); `mymoney-staging` is the legacy application project. Code/test head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2` passed Actions run `51531126791`; the code/test head was deployed and content-checked at https://f8f720f3.mymoney-next-staging.pages.dev/?showcase=dashboard; later PR commits only reconcile documentation. iPhone acceptance remains open. Do not mark Dashboard integration or product-wide modernisation complete.
+
+
+### Dashboard prototype theme refinement — 24 December 2026
+
+PR #180 now includes a preview-only Light/Dark theme switch following user feedback. Both palettes have deliberate surface, text, border and semantic-colour treatments; automated tests cover switching in both directions and accessible state. The setting is transient component state only. This does not complete a product-wide theme preference or theme persistence feature, and does not change the main application. Dashboard visual acceptance and iPhone validation remain open.
