@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import DashboardPrototype from "./DashboardPrototype";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedTransactions } from "../transactions/store";
@@ -9,7 +9,7 @@ describe("DashboardPrototype", () => {
 
   it("renders workspace-derived balances and flow instead of illustrative fixtures", () => {
     render(<DashboardPrototype />);
-    expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
+    expect(screen.getAllByText("₹2,43,150").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("₹50,000")).toBeInTheDocument();
     expect(screen.getByText("₹15,500")).toBeInTheDocument();
     expect(screen.getByText("₹34,500")).toBeInTheDocument();
@@ -66,7 +66,7 @@ describe("DashboardPrototype", () => {
   it("subscribes to workspace changes without requiring a reload", () => {
     render(<DashboardPrototype />);
     const workspace = getWorkspaceSnapshot();
-    setSharedTransactions([...workspace.transactions, { id: "tx-live", kind: "Income", amount: 1200, date: "2026-12-20", title: "Live update", category: "Other Income", accountId: "acc-bank-1" }]);
+    act(() => setSharedTransactions([...workspace.transactions, { id: "tx-live", kind: "Income", amount: 1200, date: "2026-12-20", title: "Live update", category: "Other Income", accountId: "acc-bank-1" }]));
     expect(screen.getByText("₹51,200")).toBeInTheDocument();
     expect(screen.getByText("Live update")).toBeInTheDocument();
   });
