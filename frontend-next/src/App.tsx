@@ -69,7 +69,7 @@ function SectionWorkspace({ section, onNavigate }: { section: SectionId; onNavig
   if (section === "activity") return <TransactionsWorkspace mode="activity" />;
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
   if (section === "datahealth") return <AuditHistory onBack={() => onNavigate("more")} />;
-  if (section === "lending") return <LendingWorkspace />;
+  if (section === "lending") return <LendingWorkspace onBack={() => onNavigate("more")} />;
   return <section className="section-workspace">
     <div className="section-heading"><p className="eyebrow">MY MONEY · WORKSPACE</p><h1>{selected?.label ?? "Section"}</h1><p className="welcome-copy">{sectionDescriptions[section] ?? selected?.description}</p></div>
     <div className="panel workspace-panel"><div className="workspace-empty-icon" aria-hidden="true">{selected?.icon ?? "•"}</div><h2>{selected?.label ?? "Section"} workspace</h2><p>This section is now part of the navigation. Its full functionality will be implemented and tested as a separate milestone.</p><span className="panel-context">Navigation ready · Module not implemented</span></div>

@@ -430,3 +430,5 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .lend-modal-note{padding:10px 12px;border-radius:9px;background:#f2f6f3;color:#63766c;font-size:11px;line-height:1.5}
 .lend-error{padding:10px 12px;border-radius:8px;background:#fff0ef;color:#a43b37;font-size:11px}
 @media(max-width:760px){.lending-heading{align-items:flex-start;flex-direction:column}.lending-heading>.lend-primary{width:100%}.lend-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.lend-pool-breakdown{grid-template-columns:1fr}.lend-toolbar{align-items:stretch;flex-direction:column}.lend-toolbar input{max-width:none}.lend-loan-values strong{font-size:12px}.lend-modal-backdrop{align-items:flex-end;padding:0}.lend-modal{width:100%;max-height:90dvh;border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}}
+
+.lend-back{justify-self:start;width:max-content;border:0;background:transparent;color:var(--muted);padding:0;font-size:11px;font-weight:700}
