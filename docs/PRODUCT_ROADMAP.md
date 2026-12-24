@@ -602,3 +602,8 @@ EN-DASH-01 (six-month cash-flow trend) and EN-DASH-02 (selected-period category 
 ### Dashboard parity merge checkpoint — 24 December 2026
 
 The workspace-backed Dashboard default Home (PR #187) and canonical six-month cash-flow/category parity (PR #188) are now merged to `staging-next`. PR #187 merge: `374ce46e9d5abda6168093b368030218af92cc4a`. PR #188 merge: `4e0aeee8ec6d1ded572f03fe2f16785df920987d`. Dashboard milestone continues as In Progress because EN-DASH-03 through EN-DASH-06 and other module-dependent parity work remain; do not mark the whole Dashboard or product modernisation complete. Production `main` remains unchanged.
+
+
+## FM-01E Activity / Accounts integration checkpoint — 24 December 2026
+
+The user clarified that the FM-01E showcase prototype is not a valid final iPhone acceptance target. Continue with actual integration into the existing Activity and Accounts workspace routes on a separate staging-only branch. Activity summary cards (Income, Expenses, Invested) must be derived from real workspace transaction records for the selected period, excluding transfers and future-dated records and remaining independent of search/type/account/category filters. Accounts hierarchy is total balance tile first, Add account immediately below, then the existing account list, with Bank & other accounts and Cash Wallet shown as a distinct breakdown. Preserve all existing workflows and financial behaviour. PR #189 remains a synthetic concept prototype and is not implementation acceptance. Do not merge or promote until exact-head CI, normal-root staging verification, cross-module regression and explicit user iPhone visual acceptance pass. Production `main` remains untouched.
