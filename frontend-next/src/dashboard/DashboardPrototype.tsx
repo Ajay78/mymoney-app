@@ -56,11 +56,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   const activity = showAllActivity ? model.recentActivity : model.recentActivity.slice(0, 4);
 
   return (
-    <main className="dashboard-prototype" data-theme={theme}>
-      <header className="dp-header">
-        <a className="dp-brand" href="#dp-home" aria-label="My Money dashboard"><span className="dp-brand-mark">m</span><span>my money<span className="dp-brand-dot">.</span></span></a>
-        <div className="dp-header-right"><span className="dp-preview-tag"><i /> STAGING</span></div>
-      </header>
+    <div className="dashboard-prototype" data-theme={theme}>
 
       {showCustomize && <section className="dp-customise" id="dp-customise-panel" aria-label="Customise dashboard sections"><div className="dp-customise-heading"><div><strong>Make this space yours</strong><p>Choose what stays on your dashboard. This preview does not save preferences.</p></div><button type="button" className="dp-customise-close" aria-label="Close customise panel" onClick={() => setShowCustomize(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div><div className="dp-appearance-row"><span><strong>Appearance</strong><small>Preview theme · global preference will live in Settings</small></span><Button size="sm" variant="secondary" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}>{theme === "dark" ? "Switch to light" : "Switch to dark"}</Button></div><div className="dp-customise-options">{(Object.keys(sectionLabels) as SectionKey[]).map((key) => <label key={key}><input type="checkbox" checked={visibleSections[key]} onChange={() => toggleSection(key)} />{sectionLabels[key]}</label>)}</div><Button size="sm" variant="ghost" onClick={() => setVisibleSections({ assets: true, flow: true, attention: true, goals: true, activity: true })}>Reset layout</Button></section>}
 
@@ -183,12 +179,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
       </div>
 
       {quickAddOpen && <div className="dp-sheet-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuickAddOpen(false); }}><section className="dp-sheet" role="dialog" aria-modal="true" aria-labelledby="dp-sheet-title"><div className="dp-sheet-handle" /><div className="dp-section-top"><div><p className="dp-eyebrow">QUICK CAPTURE</p><h2 id="dp-sheet-title">What are we recording?</h2></div><Button variant="ghost" size="sm" onClick={() => { setQuickAddOpen(false); setSelectedQuickType(null); }}>Close</Button></div><div className="dp-quick-grid">{["Expense", "Income", "Investment", "Transfer", "Lending repayment"].map((item, index) => <button type="button" key={item} aria-pressed={selectedQuickType === item} onClick={() => setSelectedQuickType(item)}><span>{["−", "+", "↗", "⇄", "↩"][index]}</span>{item}</button>)}</div>{selectedQuickType ? <div className="dp-quick-preview"><strong>{selectedQuickType} selected</strong><p>Continue in the existing Activity workflow. The Dashboard does not create a parallel save path.</p><button className="dp-continue-link" type="button" onClick={() => onNavigate("activity")}>Continue to Activity <span>↗</span></button></div> : <p className="dp-flow-note">Choose an action to continue to the existing Activity workflow. Nothing is saved from this sheet.</p>}</section></div>}
-      <nav className="dp-mobile-tabs" aria-label="Main navigation">
-        <button type="button" className="active" aria-current="page" onClick={() => onNavigate("dashboard")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v10h-6v-6h-5v6h-6z" /></svg><b>Home</b></button>
-        <button type="button" onClick={() => onNavigate("activity")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg><b>Activity</b></button>
-        <button type="button" onClick={() => onNavigate("accounts")}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M3.5 9h17M7 15h4" /></svg><b>Accounts</b></button>
-        <button type="button" onClick={() => onNavigate("more")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg><b>More</b></button>
-      </nav>
-    </main>
+
+    </div>
   );
 }
