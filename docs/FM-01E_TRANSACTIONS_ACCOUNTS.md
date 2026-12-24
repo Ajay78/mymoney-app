@@ -68,7 +68,7 @@ This is a source map, not permission to reuse legacy code wholesale. The current
 
 - No backend/API, Worker, D1, OAuth, Google Drive, cloud backup, production data or external bank connection.
 - **Superseded 23 December 2026:** Browser-local localStorage persistence is approved and implemented for synthetic FM-01E staging data only. No backend or production persistence is included.
-- No automatic migration, import, deletion, deduplication, relinking or mutation of historical records.
+- No automatic migration, import, deletion, deduplication, relinking or mutation of historical records. The only included historical relink path is the explicit user-selected Cash review workflow in FM-01E-04; it never infers a wallet or treatment.
 - No full Data Health suite or broad Data Health redesign in this module slice. The historical Cash review workflow is an explicit FM-01E-04 parity exception; duplicate/reference/date/amount findings and broader correction tools remain deferred. Other listed modules remain outside this scope.
 - No live market data or automatic bank feeds.
 - No change to legacy `main`, production Pages/GitHub Pages, Worker/D1, secrets, bindings, service worker, backups or production URLs.
