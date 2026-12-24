@@ -98,3 +98,6 @@ DEC-048 is a product architecture decision, not an application PR or implementat
 ## 10. Documentation-only architecture decision after PR #158 — 24 December 2026
 
 After PR #158 recorded DEC-048, the user approved DEC-049: use integer minor units (paise for INR) in the financial-domain layer, with explicit decimal-safe compatibility adapters for existing rupee-number records. This is a design decision, not an application PR. It does not authorise implementation, schema/data migration, production integration or new rounding/financial rules. The documentation follow-up PR is recorded separately from the application PR ledger.
+## 11. Documentation-only follow-up after PR #158 — DEC-050
+
+Alongside the DEC-049 money-representation decision, the user approved DEC-050: preserve legacy ordinary-transaction insufficient-balance behaviour. Valid Expenses, Investment contributions and Transfers are not rejected solely for insufficient source balance; derived balances may become negative. This does not relax Lending Pool limits or other validation. DEC-050 is a product behaviour decision, not application delivery or implementation authorisation.
