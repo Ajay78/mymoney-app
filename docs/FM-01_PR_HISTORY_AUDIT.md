@@ -513,3 +513,6 @@ The audit is documentation-only. No source code, financial records, production r
 ## FM-01E-01 — lossless workspace contracts and account reference registry — 24 December 2026
 
 Implementation branch: `feat/fm01e-01-lossless-contracts-reference-registry`, based on PR #191 merge `d631d303f0f736d326a8f6d876f0cfb85c6c56fa`. Changes are limited to Next frontend source/tests and documentation. The slice adds legacy-compatible nullable/absent Account openingDate and Transaction accountId, unknown field/type preservation, unknown-kind non-posting, preservation of extra transaction fields on edit, a pure cross-module account reference registry, and account deletion blocking for references currently present in WorkspaceSnapshot. Future Recurring, payment commitment and Cash review collections are not yet wired. Exact-head CI and PR status to be added after opening the implementation PR. No schema migration, real-data import, production or backend changes.
+
+ 
+**Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
