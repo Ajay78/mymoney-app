@@ -142,3 +142,61 @@
   .tw-balance-breakdown > span { display: grid; gap: 3px; }
   .tw-account-add-row > button { width: 100%; min-height: 43px; }
 }
+
+
+/* Shared Home visual language — Activity and Accounts. */
+.transactions-workspace {
+  --tw-ink: #172b36;
+  --tw-muted: #78858b;
+  --tw-line: #e5e9e8;
+  --tw-canvas: #f4f3ee;
+  --tw-accent: #c7f36b;
+  --tw-brand: #172b36;
+  --tw-brand-soft: #eef2e9;
+  color: var(--tw-ink);
+  gap: 15px;
+}
+.transactions-workspace .section-heading { margin: 5px 0 10px; }
+.transactions-workspace .section-heading .eyebrow { color: #7e8c85; font-size: 9px; font-weight: 850; letter-spacing: 1.35px; }
+.transactions-workspace .section-heading h1 { color: var(--tw-ink); font: 780 clamp(30px,5vw,43px)/1.03 var(--font-display); letter-spacing: -2px; }
+.transactions-workspace .section-heading .welcome-copy { color: var(--tw-muted); font-size: 13px; line-height: 1.55; }
+.transactions-workspace .tw-activity-summary-card,
+.transactions-workspace .tw-account-card,
+.transactions-workspace .tw-form,
+.transactions-workspace .tw-activity-filters,
+.transactions-workspace .tw-balance-confirmation {
+  border-color: var(--tw-line);
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(23 43 54 / 4%);
+}
+.transactions-workspace .tw-account-overview > .tw-balance-card {
+  border: 1px solid #253e49;
+  border-radius: 8px;
+  color: #f4f5ef;
+  background: var(--tw-brand);
+  box-shadow: none;
+}
+.transactions-workspace .tw-account-overview .tw-balance-card > span,
+.transactions-workspace .tw-account-overview .tw-balance-breakdown > span { color: #aabbb4; }
+.transactions-workspace .tw-account-overview .tw-balance-card > strong { color: #f4f5ef; }
+.transactions-workspace .tw-account-overview .tw-balance-breakdown { border-color: #ffffff20; }
+.transactions-workspace .tw-account-overview .tw-balance-breakdown > span strong { color: var(--tw-accent); }
+.transactions-workspace .tw-activity-summary-card { border-radius: 7px; }
+.transactions-workspace .tw-activity-summary-card > span { color: var(--tw-muted); }
+.transactions-workspace .tw-activity-summary-card > strong { color: var(--tw-ink); }
+.transactions-workspace .tw-account-card { border-radius: 7px; }
+.transactions-workspace .tw-account-icon { border-radius: 7px; color: var(--tw-ink); background: var(--tw-brand-soft); }
+.transactions-workspace .tw-account-value button,
+.transactions-workspace .tw-account-actions button,
+.transactions-workspace .tw-transaction-actions button { color: #536b43; }
+.transactions-workspace .ds-button--primary { color: var(--tw-ink); background: var(--tw-accent); border-color: var(--tw-accent); }
+.transactions-workspace .ds-button--primary:hover:not(:disabled) { background: #b8e75a; }
+.transactions-workspace .ds-button--secondary { border-color: var(--tw-line); border-radius: 7px; }
+.transactions-workspace .ds-input { border-color: var(--tw-line); border-radius: 7px; }
+.transactions-workspace .tw-disclaimer { color: #87918c; }
+@media (max-width: 760px) {
+  .transactions-workspace { gap: 14px; }
+  .transactions-workspace .section-heading { margin-bottom: 8px; }
+  .transactions-workspace .section-heading h1 { font-size: 31px; }
+}
