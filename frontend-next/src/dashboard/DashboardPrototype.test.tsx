@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import DashboardPrototype from "./DashboardPrototype";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedTransactions } from "../transactions/store";
 
