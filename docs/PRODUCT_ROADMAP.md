@@ -2,7 +2,7 @@
 
 **Document status:** Product direction and development guardrails  
 **Roadmap version:** 1.3  
-**Last reviewed:** 23 December 2026  
+**Last reviewed:** 24 December 2026  
 **Repository:** `Ajay78/mymoney-app`
 
 This document is the durable source of truth for the product direction discussed and agreed for My Money. It exists to preserve continuity across development sessions and prevent feature drift. Before proposing or implementing a new feature, read this document and check the current application and open pull requests.
