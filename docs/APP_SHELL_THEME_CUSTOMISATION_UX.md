@@ -28,7 +28,7 @@ No form field, validation, date rule, calculation, save command, record shape or
 - Appearance state is owned by the shared App shell, not by Dashboard alone.
 - The selected light/dark preference is stored under the UI-only local key `mymoney-appearance`; it does not enter financial workspace data or backups.
 - The App shell exposes `data-theme` to every route; Dashboard receives the same state and setter.
-- Shared design tokens are inherited by Activity, Accounts, Lending and secondary module surfaces. Additional explicit dark palette overrides cover hard-coded shell and Lending surfaces.
+- Shared design tokens are inherited by Activity, Accounts, Lending and secondary module surfaces. Additional explicit dark palette overrides cover hard-coded shell, Lending and Audit History surfaces.
 - Dashboard dark styles cover its cards, customisation panel, module launcher, history, categories and quick-capture sheet.
 
 The visual audit must include Dashboard, Activity, Accounts, Personal Lending, More, module placeholders and open dialogs. Theme selection is a presentation preference only.
@@ -77,5 +77,10 @@ Existing PR #175 parity gaps remain open; this PR does not mark FM-01G complete.
 
 - Branch: `feat/shared-shell-theme-customise-consistency`
 - Base: PR #195 head `b10113a107fecc5100ac6ee44367dedfe2d866be`
-- Code, CSS and component-test commits are in this branch; exact-head CI, deployment and browser acceptance remain pending.
+- Final code/documentation head: `3042f79f020cd6a839eaada2822b7a2ebf1f8de5`.
+- Exact-head Cloudflare Pages deployment `4670814d-515e-4cfc-a37e-457335a3ce11` to isolated project `mymoney-next-staging` completed successfully; build and deploy stages passed. Preview: `https://feat-shared-shell-theme-cust.mymoney-next-staging.pages.dev`.
+- Exact-head `npm run build` passed (Cloudflare build executes `tsc -b && vite build`). No GitHub Actions workflow runs or status checks are attached to this stacked PR head; ESLint and Vitest execution therefore remain unverified.
+- Read-only browser regression on the preceding code head confirmed all ten modules in Customise, shortcut visibility isolation, theme switching and route state, More active state, and standard New loan / Add funds dialogs. It found no visible runtime errors and did not mutate financial records.
+- Browser screenshot rate limiting prevented full visual confirmation of dark palette contrast. Browser Back/Forward was not fully verified by automation; a popstate component test has been added but Vitest has not yet been executed.
+- User iPhone Safari/Home Screen, desktop and accessibility review remain pending.
 - No merge or production release is approved.
