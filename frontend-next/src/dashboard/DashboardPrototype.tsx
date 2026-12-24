@@ -61,7 +61,14 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
       <div className="dp-content" id="dp-home">
         <section className="dp-intro">
           <div><p className="dp-eyebrow">{todayLabel} <span>·</span> YOUR FINANCIAL SPACE</p><h1>See the whole picture.</h1><p>Know where you stand. Understand what changed. Decide what’s next.</p></div>
-          <div className="dp-intro-actions"><Button variant="secondary" onClick={() => setShowCustomize((v) => !v)} aria-expanded={showCustomize} aria-controls="dp-customise-panel"> <span aria-hidden="true">☷</span> Customize</Button><Button onClick={() => { setSelectedQuickType(null); setQuickAddOpen(true); }}>＋ Add a record</Button></div>
+          <div className="dp-intro-actions">
+            <Button onClick={() => { setSelectedQuickType(null); setQuickAddOpen(true); }}>＋ Add a record</Button>
+            <button type="button" className="dp-privacy-toggle" onClick={() => setHideBalances((v) => !v)} aria-label={hideBalances ? "Show balances" : "Hide balances"} aria-pressed={hideBalances} title={hideBalances ? "Show dashboard amounts" : "Hide dashboard amounts"}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">{hideBalances ? <><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.2 0 9 5.5 9 7s-1.1 2.8-2.7 4.1M6.2 6.2C3.8 7.7 3 10.5 3 12c0 .8 1 2.3 2.7 3.8"/></> : <><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></>}</svg>
+              <span>Hide/Show</span>
+            </button>
+            <Button variant="secondary" onClick={() => setShowCustomize((v) => !v)} aria-expanded={showCustomize} aria-controls="dp-customise-panel"><span aria-hidden="true">☷</span> Customize</Button>
+          </div>
         </section>
 
         {storageError && <div className="dp-projection-warning" role="alert">Staging workspace is read-only because storage needs attention: {storageError}</div>}
@@ -69,7 +76,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
 
         {visibleSections.assets && <><section className="dp-hero" aria-labelledby="dp-position-title">
           <div className="dp-hero-copy">
-            <div className="dp-hero-kicker"><span className="dp-live-dot" /> FINANCIAL POSITION <span className="dp-hero-period">AS OF {model.asOfDate}</span><button type="button" className="dp-balance-toggle" onClick={() => setHideBalances((v) => !v)} aria-label={hideBalances ? "Show balances" : "Hide balances"} aria-pressed={hideBalances}><svg viewBox="0 0 24 24" aria-hidden="true">{hideBalances ? <><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.2 0 9 5.5 9 7s-1.1 2.8-2.7 4.1M6.2 6.2C3.8 7.7 3 10.5 3 12c0 .8 1 2.3 2.7 3.8"/></> : <><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></>}</svg></button></div>
+            <div className="dp-hero-kicker"><span className="dp-live-dot" /> FINANCIAL POSITION <span className="dp-hero-period">AS OF {model.asOfDate}</span></div>
             <span className="dp-hero-label">Tracked account balances</span>
             <h2 id="dp-position-title">{mask(money(tracked))}</h2>
             <p className="dp-hero-caption">Derived from this browser’s staging workspace and date-effective account projection. This is not a net-worth calculation.</p>
