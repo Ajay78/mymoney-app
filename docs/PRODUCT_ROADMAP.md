@@ -500,3 +500,7 @@ PR #179 has established the shared design-system implementation on `staging-next
 ## Dashboard visual revision 2 checkpoint — 24 December 2026
 
 PR #180 remains open and unmerged. Following user feedback that revision 1 looked too similar to the existing dashboard, the prototype was reworked to change its visual composition rather than merely restyle the legacy card layout. Revision 2 introduces a dark financial-position stage with an illustrative asset mix, a single money-flow allocation story, a contrasting priority rail, compact goal progress and an editorial activity timeline. It remains synthetic-only and isolated behind the dashboard showcase route. No runtime integration, financial-rule changes, navigation changes, persistence, backend, Cloudflare infrastructure or production main changes are included. See DASHBOARD_PROTOTYPE.md and DASHBOARD_VISUAL_REVISION_2.md. Exact-head CI, updated Pages deployment and iPhone review remain pending; do not merge without explicit user approval.
+
+### Dashboard visual revision 2 — validation evidence — 24 December 2026
+
+PR #180 revision 2 exact code/test head d54c914d86826560b5bb1875431358e0eb697f67 passed GitHub Actions run ID 51527669881 (typecheck, ESLint, unit tests and production build). Cloudflare Pages deployed that exact head successfully at https://2daa6e86.mymoney-staging.pages.dev. The concept route is ?showcase=dashboard. User visual acceptance and iPhone device review remain open; PR #180 remains unmerged.
