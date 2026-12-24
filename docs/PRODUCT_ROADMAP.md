@@ -717,3 +717,8 @@ The FM-01E foundation remains in PR #192. The synthetic test workspace, unified 
 ## Consolidated PR #195 automated verification — 24 December 2026
 
 The consolidated source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102`: TypeScript, ESLint, all unit tests and production build. The open delivery path remains PR #192 → PR #195. Current-head `mymoney-next-staging` deployment and iPhone review are still required before staging integration; production `main` remains untouched.
+
+
+## Consolidated PR #195 staging preview — 24 December 2026
+
+The consolidated PR #195 branch has a successful isolated Pages preview at `https://aeb214c0.mymoney-next-staging.pages.dev` (deployment `aeb214c0-4376-4325-a838-7bc6d700382c`, branch head `b158cbba46a8aefae91bc3f03c4f84aa5e4935b6`). The Dashboard shell and opt-in synthetic test-workspace entry route were confirmed by read-only browser fetch. Automated source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed TypeScript, ESLint, all unit tests and production build. iPhone review and user acceptance are still required before merging into `staging-next`; production `main` remains untouched.
