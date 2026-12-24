@@ -244,7 +244,7 @@ PR #178 is a documentation-only continuation of DEC-058. It audits the existing 
 
 ## 32. PR #179 — shared design-system implementation — 24 December 2026
 
-PR #179 — [Extend shared design system with financial patterns](https://github.com/Ajay78/mymoney-app/pull/179) — is open against `staging-next` from `feat/shared-design-system-foundation`. It extends the existing design tokens with typography, chart, responsive layout and safe-area roles; adjusts shared control heights; adds display-only FinancialMetric, InlineAlert, ProgressBar, CollapsibleSection and TransactionRow patterns; expands the synthetic-data showcase; and adds focused tests. It also adds `DESIGN_SYSTEM_IMPLEMENTATION.md` and reconciles the Feature Register, Product Roadmap, Enhancement Backlog, Dashboard UX Blueprint and Frontend Modernisation Plan. The PR is staging-only and does not integrate patterns into financial workflows or change financial rules, navigation, data/schema, persistence, backend or production. Exact-head Actions and Pages preview are pending; do not merge until checks, diff, preview and user review are satisfactory and the user explicitly approves. PR #178 remains the merged specification baseline. Dashboard wireframe/high-fidelity prototype follows acceptance of this implementation slice.
+PR #179 — [Extend shared design system with financial patterns](https://github.com/Ajay78/mymoney-app/pull/179) — merged into `staging-next` as `aca425637d6c5d5ed8dfc57c81b778db8f135681` after explicit user approval. It extends semantic design tokens, adds presentational FinancialMetric, InlineAlert, ProgressBar, CollapsibleSection and TransactionRow patterns, expands the synthetic-data showcase and adds focused tests. It does not integrate patterns into live financial workflows or change financial rules, navigation, data/schema, persistence, backend or production. PR #178 remains the merged specification baseline.
 
 
 ## 24 December 2026 — PR #179 and Dashboard prototype checkpoint
@@ -262,7 +262,7 @@ PR #180 — feat: build high-fidelity Dashboard prototype — remains open and u
 
 ### PR #180 exact-head validation checkpoint — 24 December 2026
 
-Revised Dashboard concept exact head d54c914d86826560b5bb1875431358e0eb697f67 passed GitHub Actions run ID 51527669881: TypeScript typecheck, ESLint, unit tests and production build all succeeded. Cloudflare Pages deployed the exact same commit successfully at https://2daa6e86.mymoney-staging.pages.dev. The dashboard concept route is ?showcase=dashboard. This is build/deployment evidence only; user visual acceptance and iPhone Safari/Home Screen shortcut review remain open. PR #180 remains open and unmerged; no production main change.
+Superseded by the PR #180 preview-routing and usability refinement checkpoint below. The earlier URL belonged to the legacy `mymoney-staging` Pages project, not the Next frontend project.
 
 ## PR #180 — Dashboard preview routing and usability refinement — 24 December 2026
 
