@@ -124,7 +124,7 @@ export function selectDashboardModel(
     const effectiveDate = dateText(transaction.date);
     const amount = safeMoney(transaction.amount);
     if (!effectiveDate || effectiveDate > date || amount === null || amount <= 0) continue;
-    const sourceName = accountNames.get(transaction.accountId) ?? (transaction.paymentMode === "Cash" ? "Cash (legacy)" : "Account unavailable");
+    const sourceName = accountNames.get(transaction.accountId ?? "") ?? (transaction.paymentMode === "Cash" ? "Cash (legacy)" : "Account unavailable");
     if (transaction.kind === "Transfer") {
       const destination = accountNames.get(transaction.toAccountId ?? "") ?? "Destination unavailable";
       recentActivity.push({ id: transaction.id, title: transaction.title, detail: `Transfer · ${sourceName} → ${destination}`, date: effectiveDate, amountMinor: amount, tone: "transfer" });

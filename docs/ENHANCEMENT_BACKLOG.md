@@ -227,3 +227,13 @@ The detailed evidence and classifications are in [FM-01E Activity & Accounts Par
 - **FM01E-PAR-07:** complete supported audit/Data Health review and export parity; reports and full backup/import remain owned by FM-01I/FM-01J.
 
 Do not mark these Deferred or reduce their scope without user acceptance. The recommended implementation dependency order is in the audit. No financial-rule changes are implied.
+
+
+## FM-01E parity backlog — FM-01E-01 progress — 24 December 2026
+
+- **FM01E-PAR-01 — Partial implementation:** version-1 workspace validation now accepts documented null/absent opening dates and transaction account links; unknown account types/kinds and extra record properties survive load; unknown kinds are not posted. Adapter/store integration for malformed non-string source values and complete raw-record import remains outside this slice.
+- **FM01E-PAR-03 — Partial implementation:** pure registry covers all D1-known relationship families; account deletion now checks all relationship collections currently available in the workspace, including nested Lending repayments, Cash adjustments, reconciliations and Account-sourced Pool funds. Recurring templates, payment commitments and Cash legacy review collections are not yet live and must be wired when integrated.
+- **FM01E-PAR-02, 04, 05, 06, 07:** remain open and unimplemented in this slice.
+
+ 
+**Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.

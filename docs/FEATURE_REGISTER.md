@@ -314,3 +314,11 @@ Home, Activity and Accounts now render within one App shell rather than separate
 PR #190 is **Merged to staging-next** at `b3086f67f6d7f8ce6d28219a94032f445beffbfa`. It implements the integrated Activity period summaries and Accounts total-balance → Add account → account-list hierarchy. This is an implemented slice, not FM-01E completion.
 
 The source-level audit in [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIVITY_ACCOUNTS_PARITY_AUDIT.md) records the remaining Preserve/Improve gaps: Lending-aware account deletion protection; complete date-effective account/reconciliation projections; historical unlinked Cash review and treatment choice; null/optional legacy field compatibility; Lending Activity/account-detail events; recurring-linked transaction lifecycle; complete audit/Data Health and export contracts. Full JSON backup/import is assigned to FM-01J and reports to FM-01I. Keep these statuses open; do not mark FM-01E complete or advance the canonical module sequence based on PR #190 alone.
+
+
+## FM-01E-01 — implementation in review preparation
+
+The feature branch `feat/fm01e-01-lossless-contracts-reference-registry` contains the first lossless workspace contract and account-reference registry slice. It supports null/absent opening dates and transaction account links, unknown fields and types, avoids posting unknown transaction kinds, preserves extra transaction fields through edits, and checks currently available Cash/Lending/Pool/account references before deletion. Future Recurring, commitment and Cash-review collection wiring remains open. Status: implemented on branch; CI/PR review pending.
+
+ 
+**Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.

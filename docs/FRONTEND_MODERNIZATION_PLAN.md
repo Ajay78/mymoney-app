@@ -493,3 +493,11 @@ The source-level comparison is recorded in [FM-01E Activity & Accounts Parity Au
 PR #190 is merged. It delivers the approved Activity summaries and Accounts hierarchy, but not full FM-01E parity. The audit confirms open gaps in Lending references for account deletion, historical unlinked Cash review/link-only vs link-and-include, complete D3 account-balance projection integration, lossless optional/null legacy fields in the workspace contract, linked Lending Activity, recurring-linked transaction lifecycle, and full Data Health/export contracts. Full backup/import remains FM-01J; reports remain FM-01I.
 
 The audit is documentation-only. The dependency-aware implementation sequence is FM-01E-01 lossless contracts/reference registry; FM-01E-02 canonical account projection; FM-01E-03 complete deletion safeguards; FM-01E-04 historical Cash review; FM-01E-05 linked Activity; FM-01E-06 audit/Data Health/export closeout. Each slice requires its own staging approval, tests, docs and explicit merge approval. No production or real-data action is authorised.
+
+
+## FM-01E-01 engineering checkpoint — 24 December 2026
+
+The first Activity/Accounts parity foundation is being implemented on `feat/fm01e-01-lossless-contracts-reference-registry`: legacy-compatible optional/null workspace references, unknown field/type retention, conservative handling of unsupported transaction kinds, and a pure account-reference registry used by current account deletion checks. See the parity audit for boundaries. This does not authorize importing legacy data or changing financial behaviour; CI/PR validation is pending.
+
+ 
+**Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.

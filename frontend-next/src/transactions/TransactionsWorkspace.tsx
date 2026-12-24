@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyTransaction } from "../domain/records";
+import { findAccountReferences } from "../domain/account-references";
 import { assessOutgoingTransactionBalance, type BalanceAssessment } from "../domain/balance-assessment";
 import { Badge } from "../design-system/components";
 import { accountBalance, createTransaction, deleteTransaction, updateTransaction, sampleAccounts, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
-import { getSharedAccounts, getSharedTransactions, getSharedCashAdjustments, getSharedReconciliations, getStorageError, setSharedAccounts, setSharedTransactions, setSharedCashAdjustments, setSharedReconciliations, type CashAdjustment, type Reconciliation } from "./store";
+import { getSharedAccounts, getSharedTransactions, getSharedCashAdjustments, getSharedReconciliations, getWorkspaceSnapshot, getStorageError, setSharedAccounts, setSharedTransactions, setSharedCashAdjustments, setSharedReconciliations, type CashAdjustment, type Reconciliation } from "./store";
 import "./transactions.css";
 
 type Mode = "accounts" | "activity";
@@ -219,9 +220,17 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   }
 
   function removeAccount(account: Account) {
-    const linkedTransactions = transactions.filter((transaction) => transaction.accountId === account.id || transaction.toAccountId === account.id);
-    if (linkedTransactions.length > 0) {
-      setFormError("This account has transaction history and cannot be deleted. Reassign or resolve its linked records first.");
+    const workspace = getWorkspaceSnapshot();
+    const linkedRecords = findAccountReferences(account.id, {
+      transactions: workspace.transactions,
+      cashAdjustments: workspace.cashAdjustments,
+      reconciliations: workspace.reconciliations,
+      lendingLoans: workspace.lendingLoans,
+      lendingPoolFunds: workspace.lendingPoolFunds,
+    });
+    if (linkedRecords.length > 0) {
+      const families = [...new Set(linkedRecords.map((reference) => reference.description))];
+      setFormError(`This account has transaction history or linked records (${linkedRecords.length} reference(s): ${families.join(", ")}). Resolve those records first; none have been changed.`);
       return;
     }
     if (!window.confirm(`Delete “${account.name}”? This account has no linked transactions. This cannot be undone.`)) return;
@@ -253,8 +262,16 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       return;
     }
     setEditingTransactionId(transaction.id);
-    setTransactionKind(transaction.kind);
-    setPaymentMode(transaction.paymentMode ?? "Account");
+    if (!["Income", "Expense", "Investment", "Transfer"].includes(transaction.kind)) {
+      setFormError("This historical transaction type is preserved for review and cannot be edited in the ordinary Activity form.");
+      return;
+    }
+    if (!transaction.accountId) {
+      setFormError("This historical transaction has no linked account. Review its Cash-link treatment before editing it.");
+      return;
+    }
+    setTransactionKind(transaction.kind as TransactionKind);
+    setPaymentMode((transaction.paymentMode ?? "Account") as "Account" | "Cash");
     setAmount(String(transaction.amount));
     setDate(transaction.date);
     setTitle(transaction.title);
@@ -441,7 +458,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     const account = accounts.find((item) => item.id === selectedAccount);
     const value = Number(adjustmentAmount);
     if (!account || account.type !== "Cash") { setFormError("Choose a Cash Wallet before recording a physical-cash adjustment."); return; }
-    if (!Number.isFinite(value) || value <= 0 || !adjustmentReason.trim() || !adjustmentDate || adjustmentDate > today || adjustmentDate < account.openingDate) { setFormError("Enter a valid amount, date and reason. The date must be within the Cash Wallet's active period."); return; }
+    if (!account.openingDate || !Number.isFinite(value) || value <= 0 || !adjustmentReason.trim() || !adjustmentDate || adjustmentDate > today || adjustmentDate < account.openingDate) { setFormError("Enter a valid amount, date and reason. The date must be within the Cash Wallet's active period."); return; }
     if (adjustmentDirection === "decrease" && value > balanceOn(account, adjustmentDate)) { setFormError("A cash removal cannot make the wallet balance negative on that date."); return; }
     setCashAdjustments((items) => [...items, { id: `adj-${Date.now()}`, accountId: account.id, date: adjustmentDate, direction: adjustmentDirection, amount: value, reason: adjustmentReason.trim() }], adjustmentReason.trim());
     setAdjustmentAmount(""); setAdjustmentReason(""); setAdjustmentDate(today); setAdjustmentDirection("increase"); setCashAdjustmentOpen(false); setFormError("");
@@ -450,7 +467,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     event.preventDefault();
     const account = accounts.find((item) => item.id === selectedAccount);
     const actual = Number(actualBalance);
-    if (!account || !reconciliationDate || reconciliationDate > today || reconciliationDate < account.openingDate || actualBalance.trim() === "" || !Number.isFinite(actual) || actual < 0) { setFormError("Enter a valid statement/count date and non-negative actual balance."); return; }
+    if (!account || !account.openingDate || !reconciliationDate || reconciliationDate > today || reconciliationDate < account.openingDate || actualBalance.trim() === "" || !Number.isFinite(actual) || actual < 0) { setFormError("Enter a valid statement/count date and non-negative actual balance."); return; }
     const app = balanceOn(account, reconciliationDate);
     setReconciliations((items) => [...items, { id: `rec-${Date.now()}`, accountId: account.id, date: reconciliationDate, actualBalance: actual, appBalance: app, difference: actual - app }]);
     setActualBalance(""); setReconciliationDate(today); setReconciliationOpen(false); setFormError("");
@@ -508,13 +525,13 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <div className="tw-account-main"><div className="tw-account-name"><strong>{account.name}</strong><Badge tone={account.type === "Cash" ? "positive" : "neutral"}>{account.type === "Cash" ? "Cash Wallet" : account.type}</Badge></div><small>{account.institution} · Opening {formatMoney(account.openingBalance)}</small></div>
       <div className="tw-account-value"><strong>{formatMoney(balanceOn(account))}</strong><div className="tw-account-actions"><button type="button" onClick={() => setSelectedAccount(selectedAccount === account.id ? null : account.id)} aria-expanded={selectedAccount === account.id}>Details</button><button type="button" onClick={() => startEditAccount(account)}>Edit</button><button type="button" onClick={() => removeAccount(account)}>Delete</button></div></div>
       {selectedAccount === account.id && <div className="tw-account-detail-panel">
-        <div className="tw-account-detail-grid"><span>Opening date<strong>{account.openingDate}</strong></span><span>Purpose: {account.purpose}</span><span>Notes: {account.notes || "—"}</span><span>Current balance<strong>{formatMoney(balanceOn(account))}</strong></span></div>
+        <div className="tw-account-detail-grid"><span>Opening date<strong>{account.openingDate ?? "Needs review"}</strong></span><span>Purpose: {account.purpose}</span><span>Notes: {account.notes || "—"}</span><span>Current balance<strong>{formatMoney(balanceOn(account))}</strong></span></div>
         <div className="tw-account-detail-actions">
           {account.type === "Cash" && <button className="ds-button ds-button--secondary" type="button" onClick={() => { setCashAdjustmentOpen((open) => !open); setReconciliationOpen(false); setFormError(""); }}>Adjust physical cash</button>}
           <button className="ds-button ds-button--secondary" type="button" onClick={() => { setReconciliationOpen((open) => !open); setCashAdjustmentOpen(false); setFormError(""); }}>Reconcile balance</button>
         </div>
-        {cashAdjustmentOpen && account.type === "Cash" && <form className="tw-subform" onSubmit={saveCashAdjustment}><h4>Physical-cash adjustment</h4><p>Record a counted-cash difference. This is a balance adjustment, not income or an expense.</p><div className="tw-form-grid"><label>Adjustment<select className="ds-input" value={adjustmentDirection} onChange={(event) => setAdjustmentDirection(event.target.value as "increase" | "decrease")}><option value="increase">Cash added / found</option><option value="decrease">Cash removed / missing</option></select></label><label>Amount (₹)<input className="ds-input" type="number" min="0.01" step="0.01" value={adjustmentAmount} onChange={(event) => setAdjustmentAmount(event.target.value)} required /></label><label>Date<input className="ds-input" type="date" min={account.openingDate} max={today} value={adjustmentDate} onChange={(event) => setAdjustmentDate(event.target.value)} required /></label><label>Reason (required)<input className="ds-input" maxLength={500} value={adjustmentReason} onChange={(event) => setAdjustmentReason(event.target.value)} required placeholder="Explain the cash-count difference" /></label></div><div className="tw-form-actions"><button className="ds-button ds-button--primary" type="submit">Save adjustment</button><button className="ds-button ds-button--ghost" type="button" onClick={() => setCashAdjustmentOpen(false)}>Cancel</button></div></form>}
-        {reconciliationOpen && <form className="tw-subform" onSubmit={saveReconciliation}><h4>Account reconciliation</h4><p>Compare the app balance with your statement or physical count. Saving this comparison does not alter transactions or the account balance.</p><div className="tw-form-grid"><label>Statement / count date<input className="ds-input" type="date" min={account.openingDate} max={today} value={reconciliationDate} onChange={(event) => setReconciliationDate(event.target.value)} required /></label><label>Actual closing balance (₹)<input className="ds-input" type="number" min="0" step="0.01" value={actualBalance} onChange={(event) => setActualBalance(event.target.value)} required /></label></div>{actualBalance !== "" && Number.isFinite(Number(actualBalance)) && <p className="tw-reconcile-preview">App balance: <strong>{formatMoney(balanceOn(account, reconciliationDate))}</strong> · Difference: <strong>{formatMoney(Number(actualBalance) - balanceOn(account, reconciliationDate))}</strong></p>}<div className="tw-form-actions"><button className="ds-button ds-button--primary" type="submit">Save reconciliation</button><button className="ds-button ds-button--ghost" type="button" onClick={() => setReconciliationOpen(false)}>Cancel</button></div></form>}
+        {cashAdjustmentOpen && account.type === "Cash" && <form className="tw-subform" onSubmit={saveCashAdjustment}><h4>Physical-cash adjustment</h4><p>Record a counted-cash difference. This is a balance adjustment, not income or an expense.</p><div className="tw-form-grid"><label>Adjustment<select className="ds-input" value={adjustmentDirection} onChange={(event) => setAdjustmentDirection(event.target.value as "increase" | "decrease")}><option value="increase">Cash added / found</option><option value="decrease">Cash removed / missing</option></select></label><label>Amount (₹)<input className="ds-input" type="number" min="0.01" step="0.01" value={adjustmentAmount} onChange={(event) => setAdjustmentAmount(event.target.value)} required /></label><label>Date<input className="ds-input" type="date" min={account.openingDate ?? undefined} max={today} value={adjustmentDate} onChange={(event) => setAdjustmentDate(event.target.value)} required /></label><label>Reason (required)<input className="ds-input" maxLength={500} value={adjustmentReason} onChange={(event) => setAdjustmentReason(event.target.value)} required placeholder="Explain the cash-count difference" /></label></div><div className="tw-form-actions"><button className="ds-button ds-button--primary" type="submit">Save adjustment</button><button className="ds-button ds-button--ghost" type="button" onClick={() => setCashAdjustmentOpen(false)}>Cancel</button></div></form>}
+        {reconciliationOpen && <form className="tw-subform" onSubmit={saveReconciliation}><h4>Account reconciliation</h4><p>Compare the app balance with your statement or physical count. Saving this comparison does not alter transactions or the account balance.</p><div className="tw-form-grid"><label>Statement / count date<input className="ds-input" type="date" min={account.openingDate ?? undefined} max={today} value={reconciliationDate} onChange={(event) => setReconciliationDate(event.target.value)} required /></label><label>Actual closing balance (₹)<input className="ds-input" type="number" min="0" step="0.01" value={actualBalance} onChange={(event) => setActualBalance(event.target.value)} required /></label></div>{actualBalance !== "" && Number.isFinite(Number(actualBalance)) && <p className="tw-reconcile-preview">App balance: <strong>{formatMoney(balanceOn(account, reconciliationDate))}</strong> · Difference: <strong>{formatMoney(Number(actualBalance) - balanceOn(account, reconciliationDate))}</strong></p>}<div className="tw-form-actions"><button className="ds-button ds-button--primary" type="submit">Save reconciliation</button><button className="ds-button ds-button--ghost" type="button" onClick={() => setReconciliationOpen(false)}>Cancel</button></div></form>}
         {account.type === "Cash" && <div className="tw-detail-history"><h4>Physical-cash adjustments</h4>{adjustmentsFor(account.id).length ? adjustmentsFor(account.id).slice().sort((a,b)=>b.date.localeCompare(a.date)).map((item) => <div key={item.id}><span>{item.date} · {item.reason}</span><strong>{item.direction === "increase" ? "+" : "−"}{formatMoney(item.amount)}</strong></div>) : <p>No adjustments recorded.</p>}</div>}
         <div className="tw-detail-history"><h4>Reconciliation history</h4>{reconciliations.filter((item) => item.accountId === account.id).slice().sort((a,b)=>b.date.localeCompare(a.date)).map((item) => <div key={item.id}><span>{item.date} · Actual {formatMoney(item.actualBalance)} · App {formatMoney(item.appBalance)}</span><strong>{item.difference > 0 ? "+" : ""}{formatMoney(item.difference)}</strong></div>)}{!reconciliations.some((item) => item.accountId === account.id) && <p>No reconciliations saved.</p>}</div>
         <div className="tw-detail-history"><h4>Recent account activity</h4><p>{transactions.filter((item) => item.accountId === account.id || item.toAccountId === account.id).length} linked transactions</p>{transactions.filter((item) => item.accountId === account.id || item.toAccountId === account.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map((item) => <div key={item.id}><span>{item.date} · {item.title} · {item.kind}</span><strong>{formatMoney(item.amount)}</strong></div>)}{!transactions.some((item) => item.accountId === account.id || item.toAccountId === account.id) && <p>No linked transactions.</p>}</div>

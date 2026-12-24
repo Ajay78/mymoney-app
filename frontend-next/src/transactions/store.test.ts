@@ -90,4 +90,37 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(store.getWorkspaceSnapshot().auditLog[0].label).toBe("Audit account 5");
     expect(store.getWorkspaceSnapshot().auditLog.at(-1)?.label).toBe("Audit account 254");
   });
+
+  it("loads nullable legacy opening dates, unlinked transactions, unknown kinds and extra source fields without rewriting them", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const initial = await import("./store");
+    const envelope = JSON.parse(localStorage.getItem(initial.WORKSPACE_STORAGE_KEY) ?? "null");
+    envelope.data.accounts[0].openingDate = null;
+    envelope.data.accounts[0].legacyProviderCode = { preserved: true };
+    envelope.data.accounts[0].type = "Legacy account type";
+    envelope.data.transactions.push({
+      id: "legacy-unlinked", kind: "LegacySpecial", amount: 25, date: "2026-01-02",
+      title: "Unlinked historical entry", category: "Cash", accountId: null,
+      futureLegacyField: { keep: "exactly" },
+    });
+    envelope.data.transactions.push({
+      id: "legacy-absent-link", kind: "LegacySpecial", amount: 12, date: "2026-01-03",
+      title: "Absent account link", category: "Cash",
+    });
+    localStorage.setItem(initial.WORKSPACE_STORAGE_KEY, JSON.stringify(envelope));
+    vi.resetModules();
+    const restored = await import("./store");
+    expect(restored.getStorageError()).toBe("");
+    expect(restored.getWorkspaceSnapshot().accounts[0]).toMatchObject({
+      openingDate: null, type: "Legacy account type", legacyProviderCode: { preserved: true },
+    });
+    expect(restored.getSharedTransactions().find((item) => item.id === "legacy-unlinked")).toMatchObject({
+      accountId: null, kind: "LegacySpecial", futureLegacyField: { keep: "exactly" },
+    });
+    const absent = restored.getSharedTransactions().find((item) => item.id === "legacy-absent-link");
+    expect(absent).toBeDefined();
+    expect(absent).not.toHaveProperty("accountId");
+    expect(JSON.parse(localStorage.getItem(restored.WORKSPACE_STORAGE_KEY) ?? "null")).toEqual(envelope);
+  });
 });
