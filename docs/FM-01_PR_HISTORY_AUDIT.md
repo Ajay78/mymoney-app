@@ -166,7 +166,7 @@ PR #165 was squash-merged to `staging-next` after explicit user approval. Verifi
 
 D2 closeout is documented in [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). The approved pure-domain scope is implemented by PR #163 (money/date primitives), PR #164 (typed domain record contracts and non-mutating legacy adapters) and PR #165 (pure structural validators); PR #166 reconciles PR #165's merge evidence. Recorded exact-head CI and Pages preview evidence is summarised in the closeout document. Do not infer test counts for PRs #164/#165 where workflow metadata did not report them.
 
-D2 completion is limited to primitives, typed record compatibility and structural validation. It does not implement account postings, balance projections, workspace-aware date-effective checks, DEC-050 runtime warning/confirmation, UI/store integration, schema/data migration or full FM-01E parity. D3 is the next proposed stage, not authorised by this documentation closeout. Production `main`, Worker, D1, OAuth, Drive backup and Cloudflare settings remain unchanged.
+D2 completion is limited to primitives, typed record compatibility and structural validation. It does not implement workspace-aware date-effective checks, DEC-050 runtime warning/confirmation, UI/store integration, schema/data migration or full FM-01E parity. D3 was subsequently authorised under DEC-054; its first pure account-posting slice is tracked in PR #168. Production `main`, Worker, D1, OAuth, Drive backup and Cloudflare settings remain unchanged.
 
 
 ## 20. FM-01E D3 first account-posting projection — 24 December 2026
