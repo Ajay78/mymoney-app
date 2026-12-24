@@ -1,0 +1,69 @@
+# Shared Design-System Implementation — Staging Delivery
+
+**Status:** Implemented on feature branch; awaiting exact-head CI, preview and review
+**Decision:** DEC-058; implementation approved by user on 24 December 2026
+**Foundation specification:** `DESIGN_SYSTEM_FOUNDATION.md`
+**Target:** `staging-next` only
+
+## 1. Scope delivered
+
+This slice evolves the existing `frontend-next/src/design-system/` starter. It does not replace the design system, restyle production screens, or integrate the new patterns into financial workflows.
+
+### Token foundation
+- Adds a documented type scale for captions, labels, body, section and page headings.
+- Adds semantic chart series/grid roles in both light and dark themes.
+- Adds page gutter, content width and safe-area inset tokens.
+- Raises shared medium control height to 44px and small controls to 36px for more reliable touch use.
+- Improves light-theme text/border contrast while retaining the established green identity.
+- Preserves reduced-motion token behaviour.
+
+### Reusable financial patterns
+New presentational components:
+- `FinancialMetric`: clear label/value/context/status hierarchy; values use tabular numerals and wrap safely.
+- `InlineAlert`: semantic status/alert roles; warning and danger are assertive, information/success are polite.
+- `ProgressBar`: bounded numeric range, accessible formatted value text, and semantic primary/positive/warning/danger tones so over-budget states can be communicated without changing financial calculations.
+- `CollapsibleSection`: button-based disclosure with `aria-expanded` and `aria-controls`.
+- `TransactionRow`: responsive label/detail/date/amount layout with explicit amount tone.
+
+These components are display-only. They do not calculate balances, mutate records, navigate, or save data.
+
+## 2. Preview and access
+
+The existing showcase remains available through the existing query entry point:
+`?showcase=design-system`
+
+The preview now demonstrates:
+- light/dark tokens and status badges;
+- action and form states;
+- empty/loading/error plus inline warning/success feedback;
+- financial metrics, progress, activity rows and progressive disclosure;
+- a confirmation dialog explicitly labelled as a non-financial preview.
+
+All values in the gallery are illustrative and no account is connected. The normal app entry point and navigation are unchanged.
+
+## 3. Tests and acceptance
+
+Added focused tests for metric labelling/status, alert semantics, progress bounds and accessible value, collapsible disclosure interaction and transaction row amount/date semantics. Existing primitive tests remain.
+
+Required exact-head checks:
+- TypeScript typecheck;
+- ESLint;
+- Vitest suite;
+- production Vite build;
+- Cloudflare Pages staging preview for the exact reviewed commit.
+
+Device acceptance remains a separate user review: iPhone Safari and Home Screen shortcut, narrow 320–390px widths, light/dark themes, zoom/text scaling, safe-area and bottom-navigation overlap, keyboard focus, and long INR amounts. A successful build is not proof of device acceptance or WCAG conformance.
+
+## 4. Explicit non-scope
+
+- No integration into Dashboard, Activity, Accounts, Lending, or other runtime screens.
+- No changes to financial calculations, validations, DEC-050 save flow, DEC-057 projection, linked records, account balances or persistence.
+- No navigation/tab changes or route changes.
+- No schema, data migration, real financial data or localStorage migration.
+- No Worker, D1, OAuth, Google Drive backup, Cloudflare configuration or service-worker changes.
+- No production `main`, GitHub Pages production site or production deployment.
+- No PR #175 Lending defect triage or parity changes.
+
+## 5. Next milestone
+
+After exact-head checks and the staging preview are reviewed, the next deliverable is a Dashboard low-fidelity wireframe followed by a high-fidelity responsive prototype using these patterns. The Dashboard must continue to use synthetic values, clearly label illustrative data, and trace every financial metric to an approved source/formula. Dashboard runtime integration remains a separate scope and approval gate.

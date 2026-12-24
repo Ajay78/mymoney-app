@@ -469,3 +469,8 @@ The product-wide modernisation direction is recorded in DEC-058 and `MY_MONEY_EX
 ## DEC-058 design-system foundation — 24 December 2026
 
 The starter system audit and product-wide component/token contract are recorded in [DESIGN_SYSTEM_FOUNDATION.md](DESIGN_SYSTEM_FOUNDATION.md). This is a documentation/design deliverable only; shared-system runtime implementation requires a separate scoped staging proposal and approval. The Dashboard remains the first major visual milestone. Current staging baseline after PR #175 is `c296bf345045bcfc4cd03354f6fe559dc382614c`; production `main` remains `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`. PR #175 is merged; user-reported issues and known parity gaps are held unresolved for later triage.
+
+
+## DEC-058 shared design-system implementation checkpoint — 24 December 2026
+
+The documentation foundation was merged in PR #178. The user then approved a separately scoped staging implementation. The current branch extends the existing design tokens and adds presentational financial patterns and a synthetic-data showcase, with focused component tests. It does not alter financial behaviour, existing module screens, navigation, persistence, schema, backend or production. Exact-head CI, preview and iPhone acceptance are required before calling the system milestone accepted. Dashboard wireframe/high-fidelity design follows; runtime integration remains separately gated. See `DESIGN_SYSTEM_IMPLEMENTATION.md`.

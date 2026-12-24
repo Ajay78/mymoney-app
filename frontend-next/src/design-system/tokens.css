@@ -6,10 +6,10 @@
   --color-surface-subtle: #f0f5f1;
   --color-surface-raised: #ffffff;
   --color-text: #182b27;
-  --color-text-muted: #7a8983;
-  --color-text-subtle: #9aa69f;
-  --color-border: #e9eeea;
-  --color-border-strong: #d7e1da;
+  --color-text-muted: #65766e;
+  --color-text-subtle: #87958e;
+  --color-border: #e4ebe6;
+  --color-border-strong: #cbd8cf;
   --color-primary: #176e56;
   --color-on-primary: #ffffff;
   --color-primary-hover: #125b47;
@@ -17,17 +17,21 @@
   --color-primary-subtle: #eaf3ed;
   --color-positive: #21835e;
   --color-positive-subtle: #eaf5ef;
-  --color-warning: #9b7a39;
+  --color-warning: #8a6829;
   --color-warning-subtle: #f8f2e5;
-  --color-danger: #b64f4f;
+  --color-danger: #a93f3f;
   --color-on-danger: #ffffff;
   --color-danger-subtle: #fbefef;
-  --color-info: #6676a5;
+  --color-info: #52658f;
   --color-info-subtle: #eef0f8;
+  --color-chart-1: #176e56;
+  --color-chart-2: #647fb2;
+  --color-chart-3: #c18a42;
+  --color-chart-4: #8a70ad;
+  --color-chart-grid: #e4ebe6;
   --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Manrope", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-
 [data-theme="dark"] {
   color-scheme: dark;
   --color-canvas: #111a17;
@@ -38,7 +42,7 @@
   --color-text-muted: #b0c0b7;
   --color-text-subtle: #8fa197;
   --color-border: #304239;
-  --color-border-strong: #43584c;
+  --color-border-strong: #52685b;
   --color-primary: #79c6a4;
   --color-on-primary: #102019;
   --color-primary-hover: #9ad9bb;
@@ -53,8 +57,12 @@
   --color-danger-subtle: #432929;
   --color-info: #a8b5e5;
   --color-info-subtle: #2b324b;
+  --color-chart-1: #79c6a4;
+  --color-chart-2: #9eb4e6;
+  --color-chart-3: #e5c17b;
+  --color-chart-4: #c1a5e8;
+  --color-chart-grid: #304239;
 }
-
 :root {
   --space-0: 0;
   --space-1: 4px;
@@ -66,6 +74,11 @@
   --space-8: 32px;
   --space-10: 40px;
   --space-12: 48px;
+  --font-size-caption: 11px;
+  --font-size-label: 12px;
+  --font-size-body: 14px;
+  --font-size-section: 17px;
+  --font-size-page: 26px;
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -74,9 +87,14 @@
   --shadow-card: 0 3px 12px rgb(29 57 38 / 6%);
   --shadow-popover: 0 16px 48px rgb(18 39 29 / 18%);
   --focus-ring: 0 0 0 3px rgb(57 134 108 / 22%);
-  --content-max: 1440px;
-  --control-height-sm: 32px;
-  --control-height-md: 40px;
+  --content-max: 1200px;
+  --page-gutter: clamp(16px, 4vw, 32px);
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --control-height-sm: 36px;
+  --control-height-md: 44px;
   --control-height-lg: 48px;
   --motion-fast: 120ms;
   --motion-normal: 180ms;
@@ -84,10 +102,6 @@
   color: var(--color-text);
   background: var(--color-canvas);
 }
-
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    --motion-fast: 0ms;
-    --motion-normal: 0ms;
-  }
+  :root { --motion-fast: 0ms; --motion-normal: 0ms; }
 }

@@ -171,3 +171,8 @@ Merge boundary: merge this partial implementation to `staging-next` only. Produc
 ## DEC-058 shared design-system foundation — 24 December 2026
 
 The current staging design-system starter was audited in `frontend-next/src/design-system/`: semantic light/dark tokens; Button, Card, Badge, NavItem, TextField, EmptyState, LoadingState, ErrorState and Dialog; preview gallery and component tests. The product-wide component/token contract and financial patterns are specified in [DESIGN_SYSTEM_FOUNDATION.md](DESIGN_SYSTEM_FOUNDATION.md). This is design documentation only; runtime implementation remains separately gated. The next sequence is design review, a scoped staging implementation proposal for shared-system refinements, then the Dashboard wireframe/high-fidelity prototype. No feature is marked complete by this design specification.
+
+
+### FM-01 shared design-system implementation checkpoint — 24 December 2026
+
+The shared design-system foundation implementation is underway on the isolated branch `feat/shared-design-system-foundation`, following user approval. It extends the existing tokens and primitives, adds reusable presentational financial patterns, expands the mock-only showcase and adds focused component tests. It does not integrate patterns into Dashboard or financial workflows and does not change calculations, validation, navigation, persistence, schema or production infrastructure. See `DESIGN_SYSTEM_IMPLEMENTATION.md`. FM-01 and FM-01E remain In progress; design-system completion and Dashboard acceptance are not yet claimed. Exact-head CI, staging preview and iPhone review remain pending.

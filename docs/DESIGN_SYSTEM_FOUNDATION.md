@@ -137,8 +137,8 @@ Before Dashboard implementation, deliver:
 |---|---|---|
 | A | Audit starter tokens/components and define shared system contract | This document |
 | B | Review/approve visual direction and component priorities | Pending |
-| C | Implement system refinements on isolated staging branch with tests and preview | Not started; separate approval required |
-| D | Produce Dashboard wireframe and high-fidelity prototype using approved system | Next design milestone |
+| C | Implement system refinements on isolated staging branch with tests and preview | In progress — approved and tracked in PR #179; exact-head checks and user preview review pending |
+| D | Produce Dashboard wireframe and high-fidelity prototype using approved system | Next after PR #179 review/acceptance |
 | E | Submit separate Dashboard runtime implementation proposal | Not started; separate approval required |
 
 This document does not authorise Stage C runtime code, page redesign, new navigation, financial-rule changes, schema/data changes, production deployment or infrastructure changes.

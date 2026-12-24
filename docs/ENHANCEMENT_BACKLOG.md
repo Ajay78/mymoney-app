@@ -83,4 +83,9 @@ Remaining parity is held: full legacy interest-position/carry-forward and ±5-da
 
 | ID | Area | Improvement | Value / scope | Priority | Status |
 |---|---|---|---|---|---|
-| EN-FM-UX-04 | Product-wide design system | Audit and evolve existing semantic tokens, reusable primitives, financial patterns, responsive page shell, accessibility and preview/test gallery. | Build one coherent, premium and accessible visual language before Dashboard and module redesigns. Existing starter primitives must be extended, not replaced with an unrelated system. Specification: `docs/DESIGN_SYSTEM_FOUNDATION.md`. | P1 | In progress (design specification complete; implementation separately gated) |
+| EN-FM-UX-04 | Product-wide design system | Audit and evolve existing semantic tokens, reusable primitives, financial patterns, responsive page shell, accessibility and preview/test gallery. | Build one coherent, premium and accessible visual language before Dashboard and module redesigns. Existing starter primitives must be extended, not replaced with an unrelated system. Specification: `docs/DESIGN_SYSTEM_FOUNDATION.md`. | P1 | In progress (specification complete; staging implementation PR #179 open) |
+
+
+### EN-FM-UX-04 implementation checkpoint — 24 December 2026
+
+The shared-system implementation has started on `feat/shared-design-system-foundation` after explicit user approval. Scope: evolve existing tokens; add presentational FinancialMetric, InlineAlert, ProgressBar, CollapsibleSection and TransactionRow patterns; expand the synthetic-data showcase; add focused tests. No financial workflow integration or behaviour/navigation/data/schema/production change. Status remains In progress pending exact-head CI, preview and device review. See `DESIGN_SYSTEM_IMPLEMENTATION.md`.
