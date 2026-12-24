@@ -553,3 +553,12 @@ See [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIVITY_ACCOUNTS_PARITY_AU
 The current integrated PR #190 slice does not close FM-01E. Confirmed blockers include: (1) Next account deletion checks ordinary transaction links but not Lending loan/repayment references; (2) account balance/reconciliation UI currently composes ordinary ledger plus Cash adjustments rather than the complete approved D3 projection with historical Cash and Lending/Pool effects; (3) historical unlinked Cash review and Link only / Link and include workflow is absent; (4) Next store contracts require transaction accountId and account openingDate strings even though the lossless legacy adapters support null/blank historical cases; (5) Activity/account detail omit legacy Lending principal events; and (6) recurring-linked transaction lifecycle is not integrated with the absent recurring template/occurrence store.
 
 The D2 adapters and D3 projections are foundations, not proof of runtime integration. Integrate them without changing source semantics or creating a second ledger. Keep synthetic-only staging, no real-data import, and explicit approval gates.
+
+
+## FM-01E-01 implementation checkpoint
+
+The initial lossless contract/reference-registry implementation is on `feat/fm01e-01-lossless-contracts-reference-registry`. It now permits a null/absent legacy account opening date and transaction account link in the version-1 synthetic workspace envelope, retains unknown record fields/types, and prevents unknown transaction kinds from being interpreted as income or expense. New transaction commands reject unsupported historical kinds and accounts with missing/invalid opening dates rather than guessing.
+
+A pure reference registry covers transaction source/destination, Cash adjustments, reconciliation snapshots, Lending loan/repayment, Account-funded Lending Pool, Recurring templates, payment commitments and historical Cash review wallet references. The current account deletion UI uses all corresponding collections presently held in the workspace; future Recurring/commitment/Cash-review collections are registered but not yet integrated.
+
+This is a compatibility foundation only, not legacy backup import or real-data migration. Existing schema version remains 1 and no local data is rewritten by validation. See the parity audit for full scope and remaining limitations.
