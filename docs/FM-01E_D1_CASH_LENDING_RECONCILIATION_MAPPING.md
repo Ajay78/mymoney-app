@@ -228,3 +228,12 @@ This closes the read-only source-tracing work for the listed Accounts/Cash/Recon
 ## 11. Change log
 
 - 24 December 2026 — Read-only follow-up source trace for historical Cash linking, Cash adjustments, account/Pool reconciliation, Lending/Pool linked movements and date-only same-day ordering. No application code or data changed.
+
+
+## 12. D1 schema, reference and compatibility audit — 24 December 2026
+
+The follow-on audit is recorded in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). It extends the source map with Account/Transaction field inventories, the account-reference dependency registry, JSON backup/import and CSV export contracts, date-only versus UTC timestamp behaviour, local-midnight hazards and observed numeric coercion/rounding boundaries.
+
+The account-deletion source trace found a generic legacy handler with a partial guard, not a complete registry. It checks transactions and Lending loans/repayments but omits Cash adjustments, account reconciliations, Account-sourced Pool funds, recurring templates, one-time payment commitments and linked historical Cash review metadata. Next checks only ordinary transactions and also misses its Cash adjustment/reconciliation collections.
+
+The fixture matrix is now consolidated across the three D1 mapping documents. It is still a specification, not executed test evidence. The source-level Lending-interest and Pool precision rules are documented in the compatibility audit; the nine-test reference oracle passes CI and the 17-case matrix is classified. D1 is ready for closure review pending PR #162 merge and user sign-off.

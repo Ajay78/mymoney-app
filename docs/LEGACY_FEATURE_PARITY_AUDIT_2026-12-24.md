@@ -337,3 +337,10 @@ The user identified that the legacy loan-details editor cannot change the origin
 The selected design allows principal correction while preserving repayment records and actual interest receipts. It requires cumulative-principal-repaid validation, a before/after outstanding-principal and balance/pool preview, correct handling of the loan's existing historical treatment, controlled recalculation of derived interest due, and atomic audit/ledger updates. The first slice keeps lending date, funding mode and source account unchanged. Full rules and acceptance scenarios are in [Personal Lending Design Notes](FM-01_PERSONAL_LENDING_DESIGN.md).
 
 **Status:** Prioritised for design/documentation only under DEC-046. No application implementation is authorised yet.
+
+
+## 6.7 FM-01E D1 schema and compatibility findings — 24 December 2026
+
+The detailed source findings are recorded in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). For Accounts/Transactions parity, preserve legacy Account and Transaction fields plus Cash historical-treatment, Recurring and Lending link metadata. Current Next interfaces do not yet model all of these fields. The legacy and Next account-deletion guards are both incomplete against the observed account-reference registry. Legacy JSON backup/import and CSV export behaviours are distinct contracts; date-only effective dates must not be conflated with UTC timestamps.
+
+These are **Preserve** requirements and compatibility blockers, not permission to change financial behaviour. D1 is ready for closure review: source-level Lending/Pool precision rules are documented, the 17-case fixture matrix is classified and the nine-test reference oracle passes CI. Closure awaits PR #162 merge and user sign-off.

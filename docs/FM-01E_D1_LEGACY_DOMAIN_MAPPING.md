@@ -190,3 +190,12 @@ Key confirmed requirements:
 - Legacy ordinary transaction records are date-only. DEC-050 candidate checks include all other already-recorded events on/before the candidate date and exclude the old version when editing; no unsupported intra-day ordering is invented.
 
 This closes source-level tracing for these named paths at the inspected source snapshot, not full repository parity or runtime certification. Account deletion registry, complete optional-field/schema inventory, import/export, timezone and malformed legacy value handling remain final D1 review gates. The follow-up fixture inventory is specified in the linked document; no tests were executed and no implementation is authorised.
+
+
+## 12. D1 schema/reference/date audit update — 24 December 2026
+
+The additional read-only compatibility audit is recorded in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). It maps the legacy Account and ordinary Transaction fields against the current Next interfaces, records linked metadata that must survive typed edits, traces the JSON backup/import and CSV export contracts, and separates date-only effective dates from UTC audit timestamps.
+
+**Account deletion clarification:** a generic legacy `deleteItem('accounts', id)` handler does exist. Its current guard covers ordinary transaction source/destination references and Lending loan/nested repayment references, but not every discovered dependency. Current Next `removeAccount` checks only ordinary transactions and misses its own Cash adjustment and reconciliation references. The complete observed dependency families and required guard gaps are now documented in the new audit. This supersedes any reading that no legacy account-deletion handler exists.
+
+D1 remains In progress. The source-level Lending/Pool precision semantics, field/reference inventory and fixture disposition are documented in the compatibility audit; its nine-test reference oracle passes CI. D1 is ready for closure review pending PR #162 merge and user sign-off. No D2 implementation is authorised.
