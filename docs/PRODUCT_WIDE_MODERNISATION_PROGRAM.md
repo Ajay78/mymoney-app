@@ -170,3 +170,9 @@ PR status correction — 24 December 2026: PR #181 and PR #183 are closed unmerg
 ### Dashboard acceptance gate — 24 December 2026
 
 The DEC-059 read-only runtime integration has passed exact-code-head CI, exact-head modern Pages deployment and browser interaction checks. It derives available values from the staging WorkspaceSnapshot and approved D3 projections; unimplemented source domains remain explicitly unavailable. The remaining gate is user iPhone/Safari/Home Screen review and explicit staging acceptance. Do not merge or promote the prototype to the default Dashboard until approval. Once accepted, complete the final documentation/merge checks and proceed to FM-01E Transactions & Accounts.
+
+
+
+## Dashboard default Home candidate — 24 December 2026
+
+PR #184 merged to `staging-next` at `72f1043732d67707a38334427b1c30fe7a236471`, providing the read-only WorkspaceSnapshot-backed Dashboard behind `?showcase=dashboard`. The user authorised a separate staging-only candidate to make that integrated Dashboard the normal Home screen. Branch `feat/dashboard-default-staging-home` routes the normal App Home to the integrated Dashboard and adds iPhone safe-area-aware primary navigation. This is not a completion of the product-wide programme or a change to the FM-01E–FM-01K sequence. Require exact-head checks, normal-root Pages deployment, cross-module navigation and mobile/accessibility review, plus explicit acceptance. FM-01E remains next after Dashboard acceptance. Production `main`, real records, financial rules and infrastructure remain outside scope.
