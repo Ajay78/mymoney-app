@@ -11,11 +11,13 @@ describe("Lending Activity events", () => {
     expect(events.map(event => [event.sourceRecordId, event.accountId, event.direction, event.amount])).toEqual([
       ["test-repay-2", "test-acc-cash", "inflow", 2000],
       ["test-repay-1", "test-acc-axis", "inflow", 3000],
+      ["test-pool-fund-account", "test-acc-hdfc", "outflow", 10000],
       ["test-loan-active", "test-acc-hdfc", "outflow", 12000],
       ["test-repay-settled", "test-acc-hdfc", "inflow", 2500],
       ["test-loan-settled", "test-acc-axis", "outflow", 2500],
     ]);
-    expect(events.some(event => event.sourceRecordId.includes("pool"))).toBe(false);
+    expect(events.some(event => event.sourceRecordId === "test-loan-pool" || event.sourceRecordId === "test-repay-pool")).toBe(false);
+    expect(events.some(event => event.sourceRecordId === "test-pool-fund-account")).toBe(true);
     expect(events.some(event => event.title.includes("Interest"))).toBe(false);
   });
 
