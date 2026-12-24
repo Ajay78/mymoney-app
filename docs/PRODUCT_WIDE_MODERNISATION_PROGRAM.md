@@ -187,3 +187,10 @@ PR #187 exact head `a7824e3e0f2c724e5f7e8dc31bda54b8026fbe86` passed Actions run
 ### Cross-module preference boundary — 24 December 2026
 
 Dashboard-specific layout and balance visibility remain contextual Dashboard controls. Theme is an app-wide preference and should ultimately be owned by the Settings & Platform milestone (FM-01J), not duplicated as a Dashboard-only setting. The current staging preview keeps a clearly labelled temporary local appearance control in Customize; persistent Light/Dark/System state and propagation across modules are deferred until the shared settings foundation is implemented.
+
+
+### FM-01E prototype reconciliation — 24 December 2026
+
+PR #186 was audited against the accepted Dashboard baseline before any merge. Its branch was based on `ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e`; comparison with current `staging-next` (`db250631673ee3fd3081cfa214ae6f90e5b6cef4`) showed 33 commits ahead / 117 behind and a diverged history. The old PR's `App.tsx` and `App.test.tsx` retain the legacy sample Dashboard and must not be merged because they would regress the workspace-backed Home delivered by #187/#188.
+
+A clean replacement branch, `feat/fm01e-prototype-staging-reconciled`, was created directly from current `staging-next`; PR #189 carries only the isolated `?showcase=transactions-accounts` component, styles, focused component tests and the showcase route in `main.tsx`. The current app shell and canonical Dashboard remain unchanged. The prototype is synthetic and preview-only, not an implementation or parity-completion claim. User design review and explicit acceptance are still required. PR #186 remains open/unmerged pending replacement verification; do not merge it. No production `main` changes.
