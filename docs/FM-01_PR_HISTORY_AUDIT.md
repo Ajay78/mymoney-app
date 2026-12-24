@@ -106,3 +106,10 @@ Alongside DEC-049, the user initially approved DEC-050 to preserve legacy ordina
 ## Documentation-only D1 discovery follow-up — 24 December 2026
 
 A D1 read-only source mapping was prepared in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). It maps the legacy account/transaction balance components and save-path behaviour to current Next records, identifies the date-effective DEC-050 requirement and records unresolved historical Cash, reconciliation and Lending/Pool gates. This is documentation/discovery only: no application code, schema, synthetic data, deployment, production main or Cloudflare resource changed. Record the PR number and merge SHA here after the documentation PR is reviewed and merged.
+
+
+## 12. PR #160 and D1 follow-up — 24 December 2026
+
+PR #160 — [Map legacy account and transaction domain for FM-01E D1](https://github.com/Ajay78/mymoney-app/pull/160) — was squash-merged into `staging-next` with merge commit `b1022ef288914d515b3e9fa62a1a51c6a17e50ec`. It added the initial source-level account/ordinary-transaction mapping and cross-document references; it did not change application code, schema, data, tests or deployment.
+
+The next read-only source trace is documented in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). It maps historical Cash treatment, Cash adjustment and reconciliation lifecycle, Lending repayment/interest links, Pool movements and date-only same-day DEC-050 behaviour. This follow-up is a separate documentation PR and is not yet merged. No application implementation, schema/data migration, production main, Worker, D1, OAuth, Drive backup or Cloudflare setting was changed.
