@@ -445,6 +445,6 @@ PR #170 merged the pure, non-mutating date-effective assessment. DEC-056 authori
 
 ## D3 Lending and Lending Pool projection checkpoint — 24 December 2026
 
-DEC-057 authorises the pure Lending/Pool projection slice now under draft PR #174. The implementation is documented in [D3 Lending and Pool projection](FM-01E_D3_LENDING_POOL_POSTINGS.md). It extends D3 with loss-preserving loan/repayment and Pool source adapters, account-side principal/funding effects, Pool-side funds/lending/repayment/adjustment effects, and exactly-once linked interest matching. It does not persist postings or integrate the workspace/store/UI. Recurring, account deletion/reference guards, schema/data migration and production integration remain outside this slice.
+DEC-057 authorises the pure Lending/Pool projection slice now under open PR #174. The implementation is documented in [D3 Lending and Pool projection](FM-01E_D3_LENDING_POOL_POSTINGS.md). It extends D3 with loss-preserving loan/repayment and Pool source adapters, account-side principal/funding effects, Pool-side funds/lending/repayment/adjustment effects, and exactly-once linked interest matching. It does not persist postings or integrate the workspace/store/UI. Recurring, account deletion/reference guards, schema/data migration and production integration remain outside this slice.
 
-The draft PR has not yet passed exact-head CI or staging acceptance. Do not treat this checkpoint as completed parity or merge approval.
+The open PR is ready for review; exact-head CI run #221 is pending and staging acceptance has not started. Do not treat this checkpoint as completed parity or merge approval.
