@@ -363,4 +363,90 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Purpose: Salary and household")).toBeInTheDocument();
     expect(screen.getByText("2 linked transactions")).toBeInTheDocument();
   });
+
+  it("requires explicit confirmation before saving an expense that makes today's balance negative", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "250000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Large purchase" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("This transaction will make the account balance negative");
+    expect(screen.getByText("₹2,34,500")).toBeInTheDocument();
+    expect(screen.getByText("−₹15,500")).toBeInTheDocument();
+    expect(screen.queryByText("Large purchase")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and save anyway" }));
+    expect(screen.getByText("Large purchase")).toBeInTheDocument();
+  });
+
+  it("lets the user go back from a negative-balance confirmation without saving", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "250000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Do not save" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go back" }));
+    expect(screen.getByRole("heading", { name: "New transaction" })).toBeInTheDocument();
+    expect(screen.queryByText("Do not save")).not.toBeInTheDocument();
+  });
+
+  it("uses recorded future income when assessing a later future-dated expense", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Income" } });
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "100000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Future salary" } });
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2027-01-05" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(screen.getByText("Future salary")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "250000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Future expense" } });
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2027-01-10" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(screen.getByText("Future expense")).toBeInTheDocument();
+    expect(screen.queryByText("This transaction will make the account balance negative")).not.toBeInTheDocument();
+  });
+
+  it("does not count future income dated after a future expense", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Income" } });
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "100000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Later salary" } });
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2027-01-05" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "250000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Earlier expense" } });
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2027-01-03" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("This transaction will make the account balance negative");
+    expect(screen.queryByText("Earlier expense")).not.toBeInTheDocument();
+  });
+
+  it("reassesses an edited transaction without counting its previous version", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    const row = screen.getByText("Household expenses").closest("article") as HTMLElement;
+    fireEvent.click(within(row).getByRole("button", { name: "Edit Household expenses" }));
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "260000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("This transaction will make the account balance negative");
+    expect(screen.getByText("−₹10,000")).toBeInTheDocument();
+    expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
+  });
+
+  it("requires confirmation for an overdrawn transfer and shows the destination projection", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getAllByLabelText("Type")[0], { target: { value: "Transfer" } });
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "250000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Large transfer" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("This transaction will make the account balance negative");
+    expect(screen.getByText("Projected destination balance")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirm and save anyway" })).toBeInTheDocument();
+  });
+
 });
