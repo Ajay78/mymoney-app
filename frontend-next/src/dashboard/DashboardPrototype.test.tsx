@@ -22,7 +22,7 @@ describe("DashboardPrototype", () => {
   it("updates flow metrics when the selected period changes", () => {
     render(<DashboardPrototype />);
     fireEvent.change(screen.getByLabelText("Period"), { target: { value: "Previous month" } });
-    expect(screen.getByText("₹0")).toBeInTheDocument();
+    expect(screen.getAllByText("₹0").length).toBeGreaterThan(0);
     expect(screen.getByText(/Actual recorded movements through/)).toBeInTheDocument();
   });
 
