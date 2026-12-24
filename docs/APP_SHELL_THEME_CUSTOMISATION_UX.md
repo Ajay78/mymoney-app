@@ -1,0 +1,81 @@
+# My Money — Shared shell, appearance, navigation and module customisation
+
+**Date:** 24 December 2026  
+**Status:** Cross-cutting UX correction in progress on `feat/shared-shell-theme-customise-consistency`, stacked on PR #195.  
+**User feedback:** Lending forms do not match the standard design; pages opened from More do not appear correctly in navigation; dark mode does not cover all modules; Dashboard Customise omits modules.
+
+## 1. Scope and intent
+
+These are shared product-shell and design-system concerns. Fix them at the common architecture level rather than adding one-off patches to Personal Lending. All changes are staging-only and must preserve financial behaviour.
+
+## 2. Standard form and dialog system
+
+Personal Lending loan, repayment, Pool funding, opening-balance, adjustment and reconciliation forms now use the shared `Dialog`, `Button` and `ds-input` patterns from `design-system/components`. The old Lending-only backdrop/dialog shell and bespoke submit buttons are removed from the rendered flow. Forms use consistent spacing, labels, field sizing, focus treatment, error surfaces and responsive dialog sizing.
+
+No form field, validation, date rule, calculation, save command, record shape or Pool safeguard is intentionally changed. Other modules must migrate to the same shared patterns as their existing forms are modernised; do not create a second dialog system.
+
+## 3. Navigation and browser history
+
+- Navigation from More and Dashboard module shortcuts updates the URL's `section` query parameter with `history.pushState`.
+- Browser Back/Forward restores the section from `popstate`.
+- The breadcrumb identifies the selected module.
+- The shared More navigation remains visibly active when a More module is open, including the fixed mobile navigation. It is not replaced by a new bottom tab.
+- Direct links with a valid `?section=` value continue to open the requested module.
+- The four primary tabs remain Home, Activity, Accounts and More.
+
+## 4. Global appearance
+
+- Appearance state is owned by the shared App shell, not by Dashboard alone.
+- The selected light/dark preference is stored under the UI-only local key `mymoney-appearance`; it does not enter financial workspace data or backups.
+- The App shell exposes `data-theme` to every route; Dashboard receives the same state and setter.
+- Shared design tokens are inherited by Activity, Accounts, Lending and secondary module surfaces. Additional explicit dark palette overrides cover hard-coded shell and Lending surfaces.
+- Dashboard dark styles cover its cards, customisation panel, module launcher, history, categories and quick-capture sheet.
+
+The visual audit must include Dashboard, Activity, Accounts, Personal Lending, More, module placeholders and open dialogs. Theme selection is a presentation preference only.
+
+## 5. Dashboard customisation and module access
+
+- The existing five Dashboard content sections remain independently customisable.
+- All ten More modules are now included in the Customise panel: Investments, Personal Lending, Payments & Recurring, Reports, Budgets, Savings Goals, Calendar, Wealth, Data Health and Settings & Backups.
+- A matching module launcher on Dashboard renders the selected shortcuts and navigates through the shared App route handler.
+- Visibility preferences are stored locally under `mymoney-dashboard-layout-v1`, separate from financial records.
+- Reset layout restores every Dashboard section and all module shortcuts.
+- Hiding a Dashboard shortcut does not delete, disable or remove its module from More navigation.
+
+## 6. Data and financial invariants
+
+No transaction, account, loan, repayment, interest, Pool fund, adjustment, reconciliation, balance projection, source record or financial rule is modified by this cross-cutting UI slice. UI preference keys are isolated from canonical finance data. No Worker, D1, OAuth, Google Drive, Cloudflare configuration or production data is touched.
+
+## 7. Earlier PR audit
+
+This branch is based on PR #195, which is stacked on PR #194 and inherits PR #192's lossless contracts. Before implementation, the following were reviewed:
+
+- PR #174 — pure Lending / Pool projection.
+- PR #175 — Personal Lending / Pool workspace and its outstanding parity gaps.
+- PR #187 and #188 — Dashboard integration and six-month analytics.
+- PR #190 and #191 — shared shell, Activity / Accounts hierarchy and parity documentation.
+- PR #192 — lossless workspace contracts and reference registry.
+- PR #193 — synthetic test workspace fixtures (not a complete acceptance suite).
+- PR #194 — unified account balance integration (draft dependency).
+- PR #195 — Personal Lending UX modernisation and Pool empty states.
+
+Existing PR #175 parity gaps remain open; this PR does not mark FM-01G complete.
+
+## 8. Acceptance gates
+
+1. Exact-head TypeScript build, ESLint, all Vitest suites and production Vite build pass.
+2. Pages deployment to isolated `mymoney-next-staging` is built from the exact reviewed head.
+3. Browser checks verify all module routes, More active state, breadcrumb, direct-link and Back/Forward behaviour.
+4. Verify light/dark palette on all routes, dialogs, forms, cards, filters, empty states and mobile navigation.
+5. Verify New loan, Add funds, repayment, opening balance, adjustment and reconciliation dialogs use shared components and retain their existing validation and data behaviour.
+6. Verify every More module appears in Customise and Dashboard shortcuts; hiding a shortcut leaves More navigation intact; preferences survive reload and Reset restores defaults.
+7. Verify 320–430px iPhone, tablet and desktop layouts, focus states, keyboard use, reduced motion and safe-area clearance.
+8. Confirm no canonical financial records are changed by preference updates, theme switching, route navigation or opening/closing forms.
+9. User reviews exact staging preview. Merge requires separate explicit approval.
+
+## 9. Implementation record
+
+- Branch: `feat/shared-shell-theme-customise-consistency`
+- Base: PR #195 head `b10113a107fecc5100ac6ee44367dedfe2d866be`
+- Code, CSS and component-test commits are in this branch; exact-head CI, deployment and browser acceptance remain pending.
+- No merge or production release is approved.
