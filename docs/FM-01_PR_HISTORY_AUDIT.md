@@ -611,3 +611,10 @@ The open delivery path has been simplified without discarding work:
 - PR #194 was closed as superseded after exact-head GitHub Actions run `51598923007` passed at `1bd182433fff5be26daba4e87723e9c95e4b001c`. Its balance projection, legacy unknown-kind regression test, docs and PR #193 consolidation are preserved in PR #195 through merge commit `c9cec66f1758038aa7a75c7c6ad12e8a9b418065`.
 - PR #195 now targets `feat/fm01e-01-lossless-contracts-reference-registry` (PR #192), leaving the intended two-PR chain #192 → #195. PR #195 includes a regression test that the default All-loans view shows settled records.
 - PR #192 remains open/unmerged to `staging-next`. PR #195 remains open and unmerged. Its current exact-head Actions result and current-head `mymoney-next-staging` preview are not yet verified. No production `main` changes.
+
+
+### PR #195 consolidated verification record — 24 December 2026
+
+The first full CI run on consolidated source/test head `55d5e4b8bcec75c822ea32891688861839b4ae6a` failed five tests (run `51600124590`): a stale mobile-navigation text expectation, missing jsdom `dialog.showModal` polyfill in App tests, an uncontrolled Dashboard theme test after appearance became App-owned, and two Lending assertions that queried ambiguous roles/text. The fixes were test-only: assert the actual SVG-labelled permanent tabs and contextual text, install the dialog polyfill, render Dashboard with a controlled theme harness, scope the settled status to its loan card, and associate form assertions with their labelled inputs.
+
+The corrected source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed run `51600517102`: TypeScript, ESLint, all unit tests and production build. The exact code/test head is verified. The Pages bot's legacy `mymoney-staging` attempt and separate Worker build are not accepted as the `mymoney-next-staging` preview; current-head isolated Pages deployment and iPhone review remain pending. No PR merge to `staging-next` or `main` occurred.
