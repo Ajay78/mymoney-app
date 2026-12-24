@@ -196,3 +196,14 @@ The current consolidated source/test head `bf577bd5bff4aa18942e347c42b771abaeb34
 PR #192 and PR #195 are merged into staging-next in dependency order (merge commits 39613380edc098d0777a113adf08a962a85bb6df and 9e34d75468788c8579ef8eb4c6447d7888aec7f9). PR #193 and #194 were closed as superseded with their useful changes carried into #195. The user confirmed the merged staging app is working. Production main remains untouched.
 
 Draft PR #197 (feat/fm01e-04-historical-cash-review) implements FM-01E-04 and is not merged. Automated verification, exact-head Pages deployment, the synthetic test workspace and manual user review are separate acceptance gates. Static page extraction confirmed the new Data Health section is rendered, but interactive browser/iPhone checks were not completed in this session. Do not mark FM-01E-04 or FM-01E complete until the draft is merged and user acceptance is recorded.
+
+
+## Superseding staging checkpoint — PRs #197 and #198 — 24 December 2026
+
+PR #197 (FM-01E-04 historical Cash review) is merged into `staging-next` as `8b6628d985e4a86b58a7ef536c26d7fb147632c9`. Both Cloudflare Pages projects deployed successfully from that merge, and the user confirmed the staging app works. Historical Cash review is therefore integrated; this does not close all FM-01E parity requirements.
+
+Draft PR #198 (`feat/fm01e-05-linked-activity-events`) begins FM-01E-05. It derives Activity/account-detail principal events from the existing `deriveLendingPoolProjection` account postings rather than creating a second ledger. Account/Cash principal lent and repaid are distinct Lending events; Lending Pool movements remain in the Pool view; linked interest remains the existing Income transaction and is not duplicated. Search, period/custom dates, type, account, category and amount filters are applied to Lending events. Account details expose the five most recent principal movements. Entries are read-only in Activity and remain managed by Personal Lending.
+
+The current PR #198 code includes synthetic tests for Account and Cash principal movements, Pool exclusion, interest non-duplication, balance-affecting flags and as-of dates. Exact-head CI and the correct isolated `mymoney-next-staging` preview are still pending. PR #198 is draft/open/unmerged. Manual iPhone review and differential acceptance remain required. Recurring-linked lifecycle remains dependent on FM-01F; broader Data Health/export parity and full FM-01E closeout remain open.
+
+This checkpoint supersedes earlier statements in this audit that PR #197 was draft/unmerged. Production `main`, real financial data, Worker/D1, OAuth and Drive backup remain untouched.
