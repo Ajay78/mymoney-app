@@ -395,3 +395,8 @@ PR #196 (shared shell, More-last contextual navigation, global appearance and Da
 ## FM-01E / Lending consolidated review path — 24 December 2026
 
 The isolated synthetic test workspace and unified account-balance integration are carried into PR #195 alongside the Personal Lending UX and shared-shell work. PR #193 and PR #194 are closed as superseded, not dropped. PR #192 remains the foundation PR; PR #195 is the downstream integration PR. Exact-head verification and staging acceptance for the consolidated branch remain pending. No FM-01E parity gap is closed solely by this consolidation.
+
+
+## Consolidated FM-01E / Lending verification — 24 December 2026
+
+Source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102` (TypeScript, ESLint, all unit tests and production build). The fixture, unified account-balance projection, legacy-kind correction and Lending UX are present on PR #195. Current isolated preview and user acceptance remain pending; FM-01E and FM-01G are not marked parity-complete.
