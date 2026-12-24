@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import CashLegacyReview from "./CashLegacyReview";
-import { getWorkspaceSnapshot, getSharedTransactions, resetTransactionWorkspaceStore, reviewHistoricalCashEntry, setSharedLendingRecords, setSharedTransactions } from "./store";
+import { getWorkspaceSnapshot, getSharedTransactions, resetTransactionWorkspaceStore, setSharedLendingRecords, setSharedTransactions } from "./store";
 
 describe("FM-01E historical Cash review", () => {
   afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
