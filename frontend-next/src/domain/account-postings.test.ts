@@ -38,7 +38,7 @@ describe("FM-01E D3 deterministic account-posting projection", () => {
     );
     const a = result.accounts.find((item) => item.accountId === "a")!;
     const b = result.accounts.find((item) => item.accountId === "b")!;
-    expect(a.breakdown.calculatedMinor).toBe(10030 * 100);
+    expect(a.breakdown.calculatedMinor).toBe(10000 * 100);
     expect(a.breakdown).toMatchObject({
       openingMinor: 1000000, incomeMinor: 50000, outflowsMinor: 30000,
       transferInMinor: 10000, transferOutMinor: 30000, cashAdjustmentsMinor: 0,
