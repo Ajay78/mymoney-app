@@ -411,3 +411,8 @@ Revised DEC-050 requires a date-effective insufficient-balance warning and expli
 ## FM-01E D1 source-mapping checkpoint — 24 December 2026
 
 The read-only Accounts/Transactions D1 mapping is documented in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). It confirms the multi-source, date-effective legacy balance model and identifies current Next gaps, including the fixed future-date cutoff, insufficient-balance rejection and separate Cash adjustment arithmetic. FM-01E remains In progress. D1 source review is not implementation or parity acceptance; unresolved historical Cash, reconciliation and Lending/Pool mapping gates remain open. No roadmap order change or implementation authorisation is implied.
+
+
+## FM-01E D1 follow-up discovery — 24 December 2026
+
+The second read-only source trace is recorded in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). It maps historical Cash inclusion/exclusion, Cash adjustments, account and Pool reconciliation snapshots, linked Lending principal/interest effects, Pool movement destinations and date-only same-day DEC-050 checks. This closes source-level discovery for those named paths only. The complete source-field/reference inventory and executable fixture plan remain the gate before D2. FM-01E stays In progress; no app implementation, migration, deployment or roadmap reorder is authorised.
