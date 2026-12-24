@@ -92,3 +92,8 @@ After PR #170 merged the pure DEC-050 assessment, DEC-056 authorises wiring it i
 - preserve edit exclusion, Cash treatment, linked-record protections and existing audit-store writes.
 
 This is command/UI integration, not persisted posting storage. The existing account summary selector remains unchanged and must continue to represent today's actual balance, not a future projection. No schema/data migration, Lending/Pool/Recurring integration, Worker, D1, OAuth, Drive backup, Cloudflare configuration or production main changes are included. PR #171 is merged after exact-head CI passed and the user confirmed the staging warning behaviour works. Remaining D3/FM-01E work is tracked separately; this merge does not establish full module parity.
+
+
+## 9. D3 Lending and Lending Pool follow-up — PR #174
+
+DEC-057 authorises the pure Lending/Pool projection slice, implemented in open PR #174. See [D3 Lending and Pool projection](FM-01E_D3_LENDING_POOL_POSTINGS.md) for the source contracts, account and Pool posting rules, linked-interest guardrails, tests and exclusions. The existing ordinary account projection and DEC-050 command remain unchanged; Lending/Pool effects are composed as a separate read model. Exact-head CI is pending (the current head/run are tracked on PR #174); the change is not yet staged or user-accepted. No UI/store integration, persisted postings, Recurring, schema/data migration, backend or production resource changes are included.

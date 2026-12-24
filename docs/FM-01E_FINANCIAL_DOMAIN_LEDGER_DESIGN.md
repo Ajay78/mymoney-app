@@ -441,3 +441,10 @@ PR #170 adds a pure, non-mutating date-effective assessment for outgoing ordinar
 ## D3 DEC-050 command integration checkpoint — 24 December 2026
 
 PR #170 merged the pure, non-mutating date-effective assessment. DEC-056 authorises a staging-only application-command/UI integration, proposed in PR #171. The command uses the assessment before saving ordinary Expense, Investment and Transfer records, requires explicit confirmation for a negative source projection, and re-assesses immediately before the confirmed write. It uses existing typed adapters and source records; it does not persist derived postings or replace today's account summary with future projections. Malformed relevant records must block the decision for review. Lending/Pool/Recurring adapters, schema/data migration and production integration remain separately gated.
+
+
+## D3 Lending and Lending Pool projection checkpoint — 24 December 2026
+
+DEC-057 authorises the pure Lending/Pool projection slice now under open PR #174. The implementation is documented in [D3 Lending and Pool projection](FM-01E_D3_LENDING_POOL_POSTINGS.md). It extends D3 with loss-preserving loan/repayment and Pool source adapters, account-side principal/funding effects, Pool-side funds/lending/repayment/adjustment effects, and exactly-once linked interest matching. It does not persist postings or integrate the workspace/store/UI. Recurring, account deletion/reference guards, schema/data migration and production integration remain outside this slice.
+
+The open PR is ready for review; exact-head CI is pending (the current head/run are tracked on PR #174) and staging acceptance has not started. Do not treat this checkpoint as completed parity or merge approval.
