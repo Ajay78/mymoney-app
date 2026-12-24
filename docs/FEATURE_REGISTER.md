@@ -287,3 +287,8 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 ### EN-DASH-01 / EN-DASH-02 final delivery — 24 December 2026
 
 PR #188 is merged to `staging-next` after user staging acceptance. Exact reconciled-head Actions run `51562486118` passed TypeScript, ESLint, unit tests and production build. Exact-head modern staging Pages deployment succeeded at https://6317adcf.mymoney-next-staging.pages.dev. The features remain read-only, canonical-data-backed and subject to Dashboard-wide amount masking. Upcoming commitments, Financial Health, full asset context and further parity remain tracked separately; Dashboard is not declared wholly complete. No production `main` changes.
+
+
+## FM-01E integrated Activity / Accounts layout checkpoint — 24 December 2026
+
+The approved Activity/Accounts hierarchy is being implemented in the real `TransactionsWorkspace` rather than the isolated showcase: Activity shows canonical Income, Expenses and Invested summaries above the existing activity controls; Accounts shows total account balance first, then Add account, then the existing account list, with Cash Wallet distinct and included only in the supporting balance breakdown. PR #189 remains a synthetic prototype only. The separate integration PR must pass exact-head automated checks, normal-route staging verification and user iPhone visual acceptance. This is a presentation/derived-read-model slice only; it does not complete FM-01E parity or authorise financial-rule changes, production deployment or cutover.
