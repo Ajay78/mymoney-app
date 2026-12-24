@@ -187,3 +187,7 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 ### EN-DASH-01 / EN-DASH-02 implementation validation — 24 December 2026
 
 A staging preview for branch head `6e33b0c899d387e0168093b368030218af92cc4a` is live at https://4569ac3a.mymoney-next-staging.pages.dev/. Browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0` passed six-month trend, partial-month, income/expense series, category and reconciliation checks without visible runtime errors or record mutation. Automated CI remains pending due to the stacked PR base restriction; after PR #187 merges, retarget PR #188 to `staging-next` and run TypeScript, ESLint, unit tests and build before considering these items complete.
+
+### EN-DASH-01 / EN-DASH-02 final automated verification — 24 December 2026
+
+Final Actions run `51560753454` on head `a3cd482c9fb8340926fddf8a7c8d5bfa1ec09371` passed TypeScript, ESLint, unit tests and production build. The app-code preview at https://4569ac3a.mymoney-next-staging.pages.dev/ passed browser verification for the six-month trend, partial current month, categories and reconciliation. Both items remain pending user staging review; do not mark complete or merge before the PR #187 → PR #188 sequence is resolved.
