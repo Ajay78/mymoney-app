@@ -318,3 +318,10 @@ The latest exact-head checks for `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` have
 - The separate legacy Pages project `mymoney-staging` also reported a successful deployment, but it is not the modern Next staging project and must not be used for prototype review.
 - Two Cloudflare Workers build checks (`docs-fm03-isolation-audit-2026-12-23` and `mymoney-app`) reported failures. These are Worker build checks, not the successful `mymoney-next-staging` Pages deployment; they must be triaged separately and do not establish a Worker deployment or a Pages failure.
 - PR #181 remains open and unmerged. The exact modern preview deployment is verified by the Pages check, but browser/device verification and explicit merge approval remain separate gates.
+
+
+## FM-01E module modernisation planning — 24 December 2026
+
+Added [FM-01E_MODULE_MODERNISATION_BRIEF.md](FM-01E_MODULE_MODERNISATION_BRIEF.md), a source-grounded parity/design document based on legacy main SHA c63bcd0cebf38544ae50e2ac38f7edeae6a7240f and staging-next baseline ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e. It records the existing test inventory, key balance/projection mismatch, missing Lending Activity events, account deletion reference gaps, historical Cash UI gap, store subscription gap, research patterns and staged work packages. This is a documentation/design planning change only; no FM-01E implementation code or financial rule change is included.
+
+PR status reconciliation: PR #171 merged as 7f673e87bd97aead7a70c5338bc31e50776792e3; PR #175 merged as c296bf345045bcfc4cd03354f6fe559dc382614c; PR #180 merged as e9588a989e008080606f2a739179850e6162d1d8; PR #182 merged as ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e; PR #181 and #183 closed unmerged; PR #184 remains open/unmerged for Dashboard runtime integration.
