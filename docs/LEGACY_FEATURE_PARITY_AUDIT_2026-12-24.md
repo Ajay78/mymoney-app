@@ -348,7 +348,7 @@ These are **Preserve** requirements and compatibility blockers, not permission t
 
 ## 6.8 DEC-050 implementation checkpoint — 24 December 2026
 
-PR #170 adds a pure date-effective balance assessment for outgoing ordinary transaction candidates. It reuses the D3 posting projection, includes previously recorded events on or before the candidate date, excludes the prior candidate version during edits, follows date-bucket same-day semantics and assesses transfers atomically. The pure result distinguishes ready, confirmation-required, review-required and invalid. This does not yet implement the save command or confirmation UI, and does not establish full DEC-050 runtime behaviour. PR #170 remains under exact-head verification and review; preserve this as an open parity requirement until the complete user-facing flow is integrated and tested.
+PR #170 merged as `bb580c4ef2f7d7064095b06262d57b6485a59cbc`, adding a pure date-effective balance assessment for outgoing ordinary transaction candidates. It reuses the D3 posting projection, includes previously recorded events on or before the candidate date, excludes the prior candidate version during edits, follows date-bucket same-day semantics and assesses transfers atomically. The pure result distinguishes ready, confirmation-required, review-required and invalid. It does not implement the save command or confirmation UI. DEC-056 authorises that separate staging integration in PR #171; preserve DEC-050 as an open parity requirement until the complete user-facing flow and remaining historical correction/import behaviour are integrated and tested.
 
 
 ### 6.9 DEC-050 transaction command/UI integration — 24 December 2026
