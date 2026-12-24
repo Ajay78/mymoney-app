@@ -309,3 +309,8 @@ PR #196 (shared shell, More-last contextual navigation, global appearance and Da
 ## PR-chain consolidation — 24 December 2026
 
 PR #193's synthetic validation workspace and PR #194's unified account-balance implementation are preserved in consolidated PR #195. PR #193 and PR #194 are closed as superseded; no work was discarded. PR #192 remains the foundation PR to `staging-next`, and PR #195 is its single downstream integration PR. The remaining FM-01E parity items listed above remain open; this consolidation does not mark FM-01E complete.
+
+
+## Consolidated PR #195 verification — 24 December 2026
+
+Exact source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102`: TypeScript, ESLint, all unit tests and production build. Isolated `mymoney-next-staging` preview and user iPhone review remain pending. The open FM-01E parity items above are unchanged and are not closed by this verification.
