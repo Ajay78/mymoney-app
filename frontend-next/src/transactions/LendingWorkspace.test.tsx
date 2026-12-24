@@ -96,6 +96,12 @@ describe("Personal Lending workspace presentation", () => {
     fireEvent.change(selects[0], { target: { value: "Cash" } });
     expect(selects[1]).toHaveValue(cashWallet.id);
     expect(selects[1].selectedOptions[0].textContent).toContain(cashWallet.name);
+    fireEvent.change(screen.getByLabelText("Principal received (₹)"), { target: { value: "1000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save repayment" }));
+    const saved = getWorkspaceSnapshot().lendingLoans.find(loan => loan.id === "cash-wallet-repayment-loan")!;
+    const repayment = (saved.repayments as Array<Record<string, unknown>>)[0];
+    expect(repayment.paymentMode).toBe("Cash");
+    expect(repayment.accountId).toBe(cashWallet.id);
   });
 
 });
