@@ -503,7 +503,7 @@ PR #180 remains open and unmerged. Following user feedback that revision 1 looke
 
 ### Dashboard visual revision 2 — validation evidence — 24 December 2026
 
-PR #180 revision 2 exact code/test head d54c914d86826560b5bb1875431358e0eb697f67 passed GitHub Actions run ID 51527669881 (typecheck, ESLint, unit tests and production build). Cloudflare Pages deployed that exact head successfully at https://2daa6e86.mymoney-staging.pages.dev. The concept route is ?showcase=dashboard. User visual acceptance and iPhone device review remain open; PR #180 remains unmerged.
+Superseded by the Dashboard usability refinement checkpoint below. The earlier preview host was from the legacy Pages project and must not be used to review the Next frontend prototype.
 
 ## Dashboard usability refinement — 24 December 2026
 
