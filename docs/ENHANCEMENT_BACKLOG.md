@@ -237,3 +237,10 @@ Do not mark these Deferred or reduce their scope without user acceptance. The re
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## FM-01E-02 — unified account balance integration progress — 24 December 2026
+
+- **FM01E-PAR-02 — Partial implementation (draft PR #194):** a common read-only workspace selector now composes ordinary D3 account postings with the existing Lending/Pool projection and is used by Accounts overview and date-specific reconciliation balance calculation. Focused unit and workspace tests were added. This does not close the item.
+- Still required: full differential comparison against the legacy accountBalance/accountBalanceBreakdown oracle; issue review UI or safe disclosure; verified refresh after Lending/Pool mutations; account-detail/reconciliation surface audit; performance and iPhone/desktop review.
+- **Acceptance blocker:** reconcile the conflict where PR #192 docs specify unknown historical kinds as non-posting but D3 code applies a legacy outflow rule. Do not silently choose either interpretation.
+- PR #194 remains draft/unmerged and depends on PR #192. Exact-head CI, correct-project staging deployment and user acceptance are pending.
