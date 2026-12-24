@@ -541,3 +541,6 @@ The synthetic Dashboard concept has user-reviewed visual direction and iPhone co
 ## Dashboard runtime integration — 24 December 2026
 
 PR #184 is implementing DEC-059: replace concept fixtures with read-only staging workspace data and approved projections; keep actuals date-effective; show the Lending Pool separately; exclude future-dated entries from actual period totals; provide honest not-connected states for modules whose canonical sources are not implemented; and route Quick Capture to the existing Activity workflow. Exact-head CI and Pages verification are pending. Dashboard remains In Progress until the final preview, mobile/accessibility/cross-module regression and user acceptance pass. After that, proceed to FM-01E Transactions & Accounts. PR #183 was closed unmerged as superseded; PR #180 already implements the showcase route.
+
+
+PR status correction — 24 December 2026: PR #181 (stale route wrapper) and PR #183 (superseded documentation-only branch) are closed unmerged. PR #180 remains the original showcase route. PR #184 is the active Dashboard runtime integration workstream.
