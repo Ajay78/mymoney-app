@@ -124,3 +124,8 @@ The user's confirmed scope is all My Money modules, not Dashboard alone. The Das
 ## FM-01E module modernisation — 24 December 2026
 
 FM-01E is the next canonical module. Discovery/design brief added at [FM-01E_MODULE_MODERNISATION_BRIEF.md](FM-01E_MODULE_MODERNISATION_BRIEF.md). Priority findings: unify account balance projection across views, extend DEC-050 assessment to approved Lending/Pool effects without changing policy, merge read-only Lending events into Activity, centralise account deletion dependency checks, add workspace subscriptions and implement explicit historical Cash linking choices. Next step is Activity + Accounts prototype review; no implementation/financial rule change is implied by the audit.
+
+
+## FM-01E prototype status — 24 December 2026
+
+PR #186 provides the first reviewable Activity + Accounts concept prototype. Exact-head CI and browser checks passed; preview: `https://45e65fb8.mymoney-next-staging.pages.dev/?showcase=transactions-accounts`. Synthetic/read-only only. User review is pending. Do not mark Activity or Accounts implemented or parity-complete from the prototype. After design acceptance, proceed with shared composite projection, DEC-050 integration, linked Lending Activity, dependency-safe deletion, subscriptions and historical Cash treatment before polishing final module interactions.
