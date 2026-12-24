@@ -95,3 +95,8 @@ The shared-system implementation has started on `feat/shared-design-system-found
 
 - EN-FM-UX-01: research/blueprint and shared design-system foundation are complete for their approved slices; product-wide modernisation remains In progress.
 - EN-FM-UX-02: high-fidelity synthetic Dashboard prototype is now in implementation on a separate staging feature branch. Review, responsive/device validation and documentation remain open. Runtime integration requires separate approval.
+
+
+## EN-FM-UX-02 — Dashboard visual concept revision 2 — 24 December 2026
+
+Status: In progress; PR #180 open and unmerged. Revision 1 was rejected as insufficiently differentiated from the existing dashboard. Revision 2 changes composition and visual hierarchy: dark financial-position hero and illustrative asset mix, money-flow allocation narrative, priority rail, compact goal progress and editorial activity feed. Synthetic fixtures only. Runtime data binding, real calculations, navigation, persistence and financial-rule changes remain deferred and separately gated. Acceptance still requires exact-head CI, Pages preview, iPhone Safari/Home Screen shortcut review and explicit user acceptance. See DASHBOARD_PROTOTYPE.md and DASHBOARD_VISUAL_REVISION_2.md.
