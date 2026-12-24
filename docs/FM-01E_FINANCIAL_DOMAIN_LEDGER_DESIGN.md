@@ -41,7 +41,7 @@ This proposal is deliberately limited to domain boundaries, source records, deri
 - `docs/FM-01E_STORAGE_AUDIT_DESIGN.md`: synthetic staging persistence and atomic audit design.
 - `docs/LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md`: complete source-level feature inventory and legacy behaviour baseline.
 
-The current Next ledger is intentionally partial. Its balance function handles opening balances and basic Income, Expense, Investment and Transfer transactions. It does not yet derive all legacy effects from lending principal/repayments, Lending Pool funding/movements, historical Cash treatment or linked recurring records. The current transaction creation helper also contains a fixed date cutoff and an outgoing insufficient-balance rejection. Both require explicit source-to-source parity review; the latter is already classified as a behavioural Change requiring the user's decision. This design does not silently approve either behaviour.
+The current Next ledger is intentionally partial. Its balance function handles opening balances and basic Income, Expense, Investment and Transfer transactions. It does not yet derive all legacy effects from lending principal/repayments, Lending Pool funding/movements, historical Cash treatment or linked recurring records. The current transaction creation helper also contains a fixed date cutoff and an outgoing insufficient-balance rejection. Both require explicit source-to-source parity review. DEC-050 now approves a date-effective warning-and-confirmation rule; the fixed date cutoff remains a separate open decision.
 
 ### 2.3 Evidence limitations
 
@@ -276,7 +276,7 @@ The following are intentionally **proposals/open questions**, not approved produ
 
 1. **Derived postings vs persisted ledger:** review whether deterministic derived postings are sufficient for current scale and audit requirements. Preferred proposal: derive from canonical source records and persist only source records/audit.
 2. **Money representation:** decide whether new domain calculations use integer minor units internally, with compatibility adapters for existing rupee-number records. No storage migration is approved.
-3. **Insufficient balance:** the current Next rejection differs from legacy behaviour. User decision required after the legacy save path is rechecked; do not silently keep or remove the restriction.
+3. **Insufficient balance:** resolved by revised DEC-050. Check the date-effective balance and require explicit confirmation if the transaction would make it negative; future transactions use the projected balance on their effective date, including previously recorded future activity. Historical corrections remain possible with confirmation.
 4. **Future transaction dates:** recheck legacy validation and replace the current fixed cutoff only after the intended rule is established and covered by tests.
 5. **Historical Cash treatment:** map every legacy flag and branch exactly; preserve unresolved/ambiguous records for review.
 6. **Lending Pool and interest linkage:** identify the precise receipt destination and linked Income balance effect before writing the adapter.
@@ -311,7 +311,7 @@ Before implementation is authorised:
 - [ ] Confirm this remains subordinate to the canonical roadmap and FM-01E scope.
 - [ ] Review the proposed source-record ownership and derived-posting approach.
 - [ ] Resolve money precision and date-only handling without changing stored data.
-- [ ] Re-trace legacy insufficient-balance and future-date validation.
+- [ ] Implement and test revised DEC-050 date-effective warning/confirmation and separately re-trace legacy future-date validation.
 - [ ] Map historical Cash and Lending Pool/interest linkage from source.
 - [ ] Confirm account-reference/deletion strategy for future linked modules.
 - [ ] Review field-by-field compatibility and rollback requirements.
@@ -360,24 +360,31 @@ Before this decision can be considered implemented, provide:
 5. A separately reviewed migration/compatibility plan before any persisted schema or data format changes.
 
 DEC-049 is a representation decision only. It does not authorise financial behaviour changes, schema migration, production data access, backend integration or implementation in a particular PR.
-## 14. Approved ordinary-transaction balance behaviour — DEC-050
+## 14. Approved date-effective insufficient-balance warning — DEC-050
 
-The user approved preserving the legacy ordinary-transaction save behaviour.
+The user approved a revised rule on 24 December 2026. This supersedes the earlier same-day approval that allowed ordinary transactions to create negative balances without confirmation.
 
-- Do not reject an otherwise valid ordinary Expense, Investment contribution or Transfer solely because the source account's date-effective balance is insufficient.
-- The canonical transaction is saved and its deterministic derived balance effect may produce a negative account balance.
-- Preserve all other validation: amount and date validity, account existence/eligibility, required fields, transfer destination validity and distinct source/destination, and any other legacy rule.
-- This is not a blanket removal of business-specific limits. Personal Lending Pool over-lending/over-withdrawal prevention remains a separate invariant and must be retained. Other explicitly defined domain limits also remain in force.
-- Keep the source record canonical under DEC-048; do not create compensating transactions or silently alter amounts to avoid a negative balance.
+- Before saving an ordinary Expense, Investment contribution or Transfer, calculate the source account's balance immediately before the transaction on its effective date.
+- If the transaction would make that date-effective balance negative, show a clear warning with the available balance, transaction amount and resulting projected balance. Require explicit user confirmation before saving.
+- For future-dated transactions, include all already-recorded income, expenses, investment contributions and transfer legs effective on or before that future date. A future expense may be saved without warning when projected funds on that date are sufficient, even if today's balance is lower.
+- For past-dated transactions and historical corrections/imports, evaluate the historical date-effective balance and retain an explicit confirmation path when the record would make it negative. Never silently discard genuine corrections.
+- Keep today's actual balance distinct from future projected balances. Recalculate affected projections when transactions are created, edited or deleted.
+- Evaluate transfers as balanced source/destination legs and count each leg exactly once.
+- Preserve all other validation: valid positive amounts and dates, account existence/eligibility, required fields, valid transfer destination and distinct source/destination, and all other established legacy rules.
+- Personal Lending Pool over-lending/over-withdrawal remains a strict domain safeguard; confirmation must not bypass it.
+- Keep canonical source records under DEC-048. Do not create compensating transactions or silently alter amounts.
 
 ### Required implementation evidence
 
-Before this behaviour is considered implemented, add parity fixtures for:
-1. An Expense greater than the source account's date-effective balance.
-2. An Investment contribution greater than the source account's date-effective balance.
-3. A Transfer whose source balance becomes negative, while the destination receives the exact matching amount.
-4. Editing and deleting such transactions, including correct restoration/recalculation of derived balances.
-5. Historical/date-effective balance queries and Cash/account projections.
-6. Continued rejection of invalid amounts, invalid/missing accounts, same-account transfers and Lending Pool over-lending/over-withdrawal.
+1. Today-dated expense exceeding available balance: warning appears; no save without confirmation.
+2. Confirmed exceptional transaction: saves only after explicit confirmation and shows the resulting negative balance clearly.
+3. Future expense with sufficient future income already recorded: accepted without an insufficient-balance warning even if today's balance is lower.
+4. Future expense before a future income date: warning appears if the projected balance would be negative.
+5. Multiple future incomes, expenses and transfers: chronological projections are correct and each transaction is counted once.
+6. Past-dated transaction and historical correction/import: date-effective warning and explicit confirmation path work without losing the record.
+7. Editing/deleting an earlier transaction recalculates later actual/projected balances and warning outcomes.
+8. Transfer source and destination projections remain balanced; invalid/same-account transfers remain rejected.
+9. Invalid amounts, dates, missing/ineligible accounts and Lending Pool over-lending/over-withdrawal remain blocked.
+10. Today's actual balance is never replaced by a future projected balance in account summaries.
 
-DEC-050 resolves the ordinary insufficient-balance decision only. It does not authorise implementation, production integration, schema/data migration or changes to unrelated validation and domain rules.
+DEC-050 defines the product rule only. It does not authorise implementation, production integration, schema/data migration or changes to unrelated validation and domain rules.
