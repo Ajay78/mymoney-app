@@ -69,3 +69,8 @@ DEC-049 approves integer minor units (paise for INR) inside the financial-domain
 ## Ordinary transaction balance behaviour
 
 Revised DEC-050 requires a date-effective insufficient-balance warning and explicit confirmation before an ordinary Expense, Investment contribution or Transfer makes an account balance negative. Future-dated transactions use projected balances including previously recorded future income, expenses and transfer legs. Historical corrections remain possible with confirmation. Lending Pool over-lending/over-withdrawal safeguards remain strict. This is an approved product rule; implementation and tests are still pending.
+
+
+## D1 compatibility audit
+
+See [FM-01E D1 Schema, References, Import/Export and Date Audit](../docs/FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md) for the legacy Account/Transaction field map, linked metadata requirements, account-deletion reference registry, backup/import/export contracts, date-only/timezone rules and numeric compatibility findings. The current Next interfaces and workspace envelope are a partial synthetic staging model, not a complete legacy schema or importer. Preserve linked and unknown fields through future adapters and typed edits. D1 remains open; no migration or implementation is authorised by this documentation note.
