@@ -197,3 +197,8 @@ User feedback on the actual iPhone Accounts screen identified a visible design-l
 ### Architecture rule: one app shell, one navigation system — 24 December 2026
 
 User identified that Home and Activity/Accounts appeared to have different navigation and changing My Money headers. Root cause was duplicate shell ownership: DashboardPrototype had its own header/mobile tabs and bypassed App.tsx via an early route return, while all other modules used App.tsx. The latter also conditionally inserted a contextual fifth tab. PR #190 removes Dashboard-local shell elements and renders Home inside the common App shell; primary mobile navigation is now always Home / Activity / Accounts / More. No module may introduce its own global brand header, primary navigation or alternate app shell. Module-local tabs/filters are permitted only for local workflows and must not replace the global shell.
+
+
+## FM-01E Activity & Accounts audit checkpoint — 24 December 2026
+
+The post-PR #190 source-level parity report is [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIVITY_ACCOUNTS_PARITY_AUDIT.md). It compares the legacy root `index.html` with the integrated Next workspace and records a dependency-aware gap matrix. PR #190 is merged to `staging-next`; its layout integration is not full module acceptance. FM-01E remains the active workstream until the audited Preserve/Improve gaps are implemented or explicitly accepted as deferred. Do not begin FM-01F merely because the initial Activity/Accounts hierarchy is present.
