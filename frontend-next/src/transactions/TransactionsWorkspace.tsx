@@ -429,9 +429,6 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     }
   }
 
-  function adjustmentsFor(accountId: string, asOf = today) {
-    return cashAdjustments.filter((item) => item.accountId === accountId && item.date <= asOf);
-  }
   function balanceOn(account: Account, asOf = today) {
     const workspace = getWorkspaceSnapshot();
     const projection = deriveWorkspaceAccountBalances({
