@@ -1,6 +1,6 @@
 # FM-01E D3 — DEC-050 date-effective balance assessment
 
-**Status:** Implementation slice proposed for review; not merged.  
+**Status:** Pure assessment merged via PR #170; transaction command/UI integration is proposed in PR #171.  
 **Date:** 24 December 2026  
 **Target:** `staging-next`  
 **Decision:** DEC-050  
