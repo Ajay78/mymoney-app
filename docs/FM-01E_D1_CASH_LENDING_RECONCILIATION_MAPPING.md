@@ -236,4 +236,4 @@ The follow-on audit is recorded in [FM-01E D1 Schema, References, Import/Export 
 
 The account-deletion source trace found a generic legacy handler with a partial guard, not a complete registry. It checks transactions and Lending loans/repayments but omits Cash adjustments, account reconciliations, Account-sourced Pool funds, recurring templates, one-time payment commitments and linked historical Cash review metadata. Next checks only ordinary transactions and also misses its Cash adjustment/reconciliation collections.
 
-The fixture matrix is now consolidated across the three D1 mapping documents. It is still a specification, not executed test evidence. Lending-interest and Pool precision boundaries and executable fixture coverage remain open before D1 closure.
+The fixture matrix is now consolidated across the three D1 mapping documents. It is still a specification, not executed test evidence. The source-level Lending-interest and Pool precision rules are now documented in the compatibility audit; executable fixture coverage remains open before D1 closure.
