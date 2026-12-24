@@ -34,7 +34,7 @@ The projection uses the D2 integer-paise domain representation and date-only com
 - Missing/malformed/non-positive transaction and adjustment amounts are surfaced and not converted to zero.
 - Unknown transaction kinds are retained and surfaced as review warnings; for legacy balance compatibility, non-Income, non-Transfer kinds follow the legacy outflow treatment. This is not a reclassification of the source record.
 - Unsupported Cash adjustment directions are surfaced and not assigned a guessed sign.
-- Unknown source account references are surfaced. No missing account is inferred.
+- Unknown source account references and historical unlinked transactions are surfaced. No missing account is inferred or assigned.
 - Reconciliation snapshots and audit events are not accepted as posting inputs and cannot change the projection.
 
 ## 4. Tests added
