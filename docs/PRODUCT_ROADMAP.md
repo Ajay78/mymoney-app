@@ -666,3 +666,8 @@ User review of Personal Lending identified four cross-cutting issues: module for
 
 
 **Verification checkpoint — 24 December 2026:** PR #196 code head 3042f79f020cd6a839eaada2822b7a2ebf1f8de5 passed the exact-head Cloudflare Pages npm run build and deployment to mymoney-next-staging (deployment 4670814d-515e-4cfc-a37e-457335a3ce11). Read-only browser regression confirmed module customisation, shortcut isolation, theme state switching, More active state/route URL and shared Lending dialogs. Dark palette screenshot verification and browser Back/Forward remain limited; Vitest and ESLint execution, iPhone acceptance and accessibility review remain pending. No merge or production action is authorised.
+
+
+### PR #196 user-review correction — 24 December 2026
+
+The initial shared-shell implementation did not fully match the intended UX. Follow-up corrections are being made on the same staging PR: (1) use a 16px minimum for mobile editable controls to prevent iOS Safari focus zoom without disabling user zoom; (2) replace the fourth navigation slot with the currently open More module and provide a clear Back to More route; opening another More module replaces that same slot; (3) improve dark-mode text contrast across secondary/helper content and Dashboard widgets; and (4) limit Dashboard Customise to independently configurable Dashboard widgets, including Past six months and Spending categories, not all More modules. See `APP_SHELL_THEME_CUSTOMISATION_UX.md` and DEC-061. These changes remain unmerged and staging-only; manual iPhone contrast/interaction review and automated tests are still required.
