@@ -196,13 +196,9 @@ These are specifications for executable fixtures. No tests were run as part of t
 - Cross-family field inventory for Cash adjustments, account reconciliation, Lending/repayments, Pool movements/baseline/reconciliation, historical Cash reviews, recurring records, commitments and audit events.
 - Observed numeric coercion, Lending interest rounding and selected recurring/Pool tolerance behaviour.
 
-**Still open before D1 closure:**
-1. Review the consolidated field/reference inventory and 17-case fixture matrix against the exact inspected legacy `main` snapshot and current Next branch; record any remaining omissions explicitly.
-2. Decide which matrix rows can be exercised by a D1-only reference oracle and which require future adapters/commands. The five current oracle tests cover the principal account, Cash, Pool and Lending calculation paths; they do not yet execute backup import/export, deletion UI, or timezone adapters.
-3. Extend the test-only reference fixture set for any additional source-calculation edge cases found in that review. Keep the oracle isolated from app runtime.
-4. Add differential tests against the new domain projections only after D2 functions exist; passing the reference oracle alone is not Next parity evidence.
+**D1 source-audit status:** the 17-case matrix has been reviewed and classified in Section 13. The nine-test reference oracle passes in CI. Backup/import/export, deletion-command and date-adapter cases are retained as future acceptance tests because those Next capabilities do not yet exist.
 
-D1 remains **In progress**. The next step is to complete the fixture-matrix review and present a D1 closure review. D2 implementation must not begin until the user explicitly approves that phase.
+**D1 is ready for closure review**, pending review and merge of PR #162 into `staging-next` and user sign-off. Differential tests against the new domain projections belong to D2, after those pure functions exist. D2 implementation must not begin until the user explicitly approves that phase.
 
 ## 9. Change log
 
@@ -254,7 +250,7 @@ This does not claim that the legacy JSON has a closed schema: the backup importe
 
 ### 11.2 Remaining D1 status
 
-The source-level field/reference inventory, account-deletion guard audit, import/export trace, date/time trace and Lending/Pool numeric-rule trace are now documented. The remaining D1 gate is fixture-matrix review and executable evidence. The fixture matrix is prepared but has not been run against a completed domain implementation. Do not call D1 closed or start D2 solely because the documentation inventory is complete.
+The source-level field/reference inventory, account-deletion guard audit, import/export trace, date/time trace and Lending/Pool numeric-rule trace are documented. The fixture matrix is reviewed and classified; its nine-test reference oracle passes CI. These tests establish a source baseline, not parity of the not-yet-built Next domain layer. D1 is ready for closure review pending PR #162 merge and user sign-off; D2 requires separate explicit approval.
 
 
 
