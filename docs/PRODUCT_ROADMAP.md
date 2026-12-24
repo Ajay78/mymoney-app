@@ -513,3 +513,8 @@ The PR #180 Dashboard concept has a verified preview-routing distinction: `mymon
 ### Dashboard theme review refinement — 24 December 2026
 
 The user reviewed PR #180's revised Dashboard and said it feels better than the previous design, requesting a dark-mode switching option. The isolated prototype now includes a Light/Dark header switch and separately authored palettes. This is still a synthetic-data visual prototype; no global app theme, persisted preference, OS theme integration or production change is authorised. iPhone/device review and user acceptance remain open. Consider a separate product-wide Light / Dark / System preference after the shared app shell and theme architecture are designed.
+
+
+### Dashboard theme switch — delivery evidence — 24 December 2026
+
+The PR #180 prototype Light/Dark switch passed exact-head CI at `741ac747a790cf619f94f0a171a620fc1847b2f7` (run `51533653722`) and deployed successfully to https://eac147db.mymoney-next-staging.pages.dev/?showcase=dashboard. Browser interaction verified both theme directions. iPhone viewport validation remains open because the browser tool could not emulate 375px. Product-wide Light / Dark / System preference remains a separate proposed enhancement.
