@@ -26,6 +26,15 @@ For the latest verified My Money Next Pages testing URL, Pages project configura
 - A module cannot be called feature-complete while a legacy capability is unclassified, silently omitted, or marked Deferred without a documented reason and accepted scope decision.
 
 
+### Future conversational assistant compatibility (DEC-046)
+
+- The zero-cost-first My Money conversational assistant is a deferred future initiative tracked as EN-FM-AI-01. Read docs/MY_MONEY_AI_ASSISTANT_ROADMAP.md before proposing or starting that work.
+- Do not interrupt or reorder the active My Money Next migration, staging-isolation, feature-parity or Dashboard priorities to build the assistant. Do not begin implementation until the readiness gates in the assistant roadmap are evidenced and the user separately approves the initiative.
+- During current feature work, document assistant-relevant feature contracts where practical: purpose/navigation, entities and relationships, read/search operations, domain actions, validation, calculations, linked-record effects, audit requirements and known limitations. This is documentation preparedness only; it does not require assistant code, new APIs or extra infrastructure during the migration.
+- When the assistant is eventually active, use an explicit, reviewed capability registry. New features do not gain assistant access or write permissions automatically.
+- The zero-cost baseline must not require a paid AI API or new paid infrastructure. Any optional paid AI integration requires a separate user decision and cost controls.
+- Every assistant-originated financial mutation must use the existing authoritative domain logic and require a complete review plus explicit confirmation of the exact operation before execution. No direct database writes, guessed entries or silent mutations.
+- Keep assistant development and tests on isolated synthetic data. A mock-only Pages Preview is not evidence of backend, database, migration or production readiness.
 ### My Money Next modernisation safety rules (DEC-023)
 
 - Read `docs/FRONTEND_MODERNIZATION_PLAN.md` before any work on the new frontend. Its Section 0 is the mandatory start-here and current-state protocol.
