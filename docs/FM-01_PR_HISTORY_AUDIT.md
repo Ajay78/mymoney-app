@@ -516,3 +516,16 @@ Implementation branch: `feat/fm01e-01-lossless-contracts-reference-registry`, ba
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## Historical PR state reconciliation and FM-01E-02 — 24 December 2026
+
+The following GitHub states were rechecked on 24 December 2026:
+- **Merged to `staging-next`:** #174 (pure Lending/Pool projections), #175 (Personal Lending/Pool workspace), #187 (workspace-backed Dashboard), #188 (Dashboard cash-flow/category views), #190 (Activity summaries and Accounts hierarchy), #191 (Activity/Accounts parity audit).
+- **Open/unmerged:** #192 (FM-01E-01 lossless contracts/reference registry), #193 (isolated synthetic FM-01E test workspace, stacked on #192), #194 (FM-01E-02 unified account-balance integration, stacked on #192).
+- **Production:** `main` remains untouched by this staging work. No PR merge is authorised by these implementation checkpoints.
+
+PR #194 adds `frontend-next/src/domain/workspace-account-balances.ts` and focused tests, and routes the Accounts overview and date-specific reconciliation calculation through the common read model. Current PR head is `8d4dbb36535dafbd0a4c9196dd346a9b35701fac`; exact-head GitHub Actions and Pages checks are still in progress at the time of this note. The current Cloudflare check reports the legacy `mymoney-staging` project, not proof of a correct `mymoney-next-staging` preview. Do not share it as the review URL.
+
+**Audit finding:** PR #192's prose specifies that unknown historical transaction kinds do not post, while `frontend-next/src/domain/account-postings.ts` currently applies a legacy non-Income/non-Transfer outflow rule. This conflict must be resolved against the legacy source and documented before acceptance; PR #194 makes no policy choice.
+
+No schema/data migration, real financial data, backend, Worker, D1, OAuth, Google Drive, Cloudflare configuration or production changes are included. PR #194 remains draft and unmerged; no user acceptance or merge is claimed.
