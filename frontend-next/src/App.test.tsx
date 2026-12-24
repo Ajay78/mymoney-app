@@ -6,6 +6,8 @@ describe("My Money Next staging Home", () => {
   afterEach(() => {
     cleanup();
     window.history.pushState({}, "", "/");
+    localStorage.removeItem("mymoney-appearance");
+    localStorage.removeItem("mymoney-dashboard-layout-v1");
   });
 
   it("renders the workspace-backed Dashboard as the default Home instead of legacy sample figures", () => {
@@ -59,5 +61,27 @@ describe("My Money Next staging Home", () => {
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
     expect(document.querySelector(".dashboard-prototype[data-theme=\"dark\"]")).toBeTruthy();
+  });
+
+  it("keeps More selected and records a browser-history route when opening a specialist module", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /More/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
+    expect(screen.getByRole("heading", { name: "Personal Lending" })).toBeInTheDocument();
+    expect(window.location.search).toContain("section=lending");
+    expect(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /More/ })).toHaveClass("active");
+  });
+
+  it("applies the selected appearance to the shared shell and Lending forms", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
+    fireEvent.click(screen.getByRole("button", { name: /More/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
+    expect(document.querySelector('.app-shell[data-theme="dark"]')).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
+    expect(screen.getByRole("dialog")).toHaveClass("ds-dialog");
+    expect(screen.getByRole("form")).toHaveClass("lend-form");
+    expect(screen.getByRole("button", { name: "Save loan" })).toHaveClass("ds-button");
   });
 });
