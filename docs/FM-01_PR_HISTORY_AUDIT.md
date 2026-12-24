@@ -76,3 +76,15 @@ The following remain open and must not be silently marked complete:
 ## 6. Documentation-only follow-up — PR #152\n\nPR #152 (`docs: audit earlier FM-01 PR history and reconcile status`) merged to `staging-next` as `8d59dd7cb914ed200746953b727b36107949db57`. It updated the historical ledger and programme documentation; it did not change application code or production infrastructure. PR #152 is a documentation-maintenance PR, not an additional feature-code slice in the #132–#151 application PR ledger.\n\n## 7. Documentation audit result
 
 This audit found stale pre-merge status statements in the Feature Register, Product Roadmap, FM-01E scope document, storage/audit design document, Decision Log and Frontend Modernisation Plan. Those have been reconciled or explicitly superseded in the same documentation change. The Enhancement Backlog was reviewed; no optional enhancement status changed as a result of PRs #132–#151. No feature was marked Completed because FM-01E has not passed its full parity and exit criteria.
+
+
+## 8. Subsequent documentation-only PRs — 24 December 2026
+
+The original application PR ledger above covers #132–#151. The following documentation-only PRs extend the programme record and do not add application features:
+
+| PR | Result | PR head SHA | Merge commit SHA | Scope / documentation significance |
+|---:|---|---|---|---|
+| #153 | Merged | `817ec5f0b0ee4b33e11cd2468c312f2e06b59d34` | `6064f94ebe07b531feab6688840505d0eeec2898` | Reconciled legacy documentation and current frontend status; included the cross-document consistency audit and unresolved staging-isolation/approval-history items. |
+| #154 | Merged | `71c6f6a7624c7464982e92889b8057f017e95f4d` | `d998724768afeb5d88e8732cb5c123c89e48df1c` | Added the complete source-level legacy feature parity inventory and the Personal Lending original-principal edit design (DEC-046 / EN-P4-01). Design only; no lending implementation. |
+
+PR #154 is the current `staging-next` baseline. The next financial-domain architecture document is being proposed separately; it must not be counted as delivered application code or as approval to implement.
