@@ -510,9 +510,16 @@ The Dashboard is a read-only consumer of the FM-01E workspace and approved pure 
 
 ## Dashboard dependency and current handoff — 24 December 2026
 
-PR #184's workspace-backed Dashboard integration is merged to `staging-next` at `72f1043732d67707a38334427b1c30fe7a236471`; PR #187 promotes it to the normal staging Home route and remains open pending actual iPhone review and user acceptance. This does not change the canonical sequence: FM-01E Transactions & Accounts remains the next module-wide modernisation milestone. Existing PR #186 is still an unmerged prototype and its base predates PR #184; reconcile/rebase it onto the latest accepted `staging-next` after Dashboard acceptance, then refresh its documentation and exact-head checks. Do not merge PR #186 or treat its synthetic prototype as implementation/parity proof.
+PR #184's workspace-backed Dashboard integration is merged to `staging-next` at `72f1043732d67707a38334427b1c30fe7a236471`. PR #187 (default Home promotion) and PR #188 (cash-flow/category parity) are also merged and user-accepted; their final merge commits are recorded in the PR history audit. FM-01E Transactions & Accounts is the next module-wide modernisation milestone. The original PR #186 branch was found to be 33 commits ahead / 117 behind current staging and to contain stale App shell/tests that would restore the legacy sample Dashboard. It must not be merged. A clean current-staging transplant is under PR #189, limited to the isolated synthetic Activity + Accounts showcase route, component, styles and focused tests. Await exact-head CI/Pages and user design review; prototype status is not implementation or parity proof.
 
 
 ### Dashboard control refinement dependency — 24 December 2026
 
 The Dashboard now exposes balance masking contextually on its Financial Position card and layout customisation beside its introduction. Theme persistence is not part of FM-01E; it is an app-wide preference reserved for FM-01J Settings & Platform. Activity and Accounts should consume the eventual shared appearance preference rather than create module-local theme state.
+
+
+### FM-01E prototype reconciliation — 24 December 2026
+
+PR #186 was audited against the accepted Dashboard baseline before any merge. Its branch was based on `ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e`; comparison with current `staging-next` (`db250631673ee3fd3081cfa214ae6f90e5b6cef4`) showed 33 commits ahead / 117 behind and a diverged history. The old PR's `App.tsx` and `App.test.tsx` retain the legacy sample Dashboard and must not be merged because they would regress the workspace-backed Home delivered by #187/#188.
+
+A clean replacement branch, `feat/fm01e-prototype-staging-reconciled`, was created directly from current `staging-next`; PR #189 carries only the isolated `?showcase=transactions-accounts` component, styles, focused component tests and the showcase route in `main.tsx`. The current app shell and canonical Dashboard remain unchanged. The prototype is synthetic and preview-only, not an implementation or parity-completion claim. User design review and explicit acceptance are still required. PR #186 remains open/unmerged pending replacement verification; do not merge it. No production `main` changes.
