@@ -97,3 +97,6 @@ DEC-048 is approved: canonical source records remain the sole persisted source o
 ## Architecture decision update — DEC-049
 
 **FM-01E financial-domain foundation:** The approved internal money representation is integer minor units (paise for INR), with explicit decimal-safe compatibility adapters for existing rupee-number records. This is an architecture constraint, not delivered functionality. Mark no feature complete on this basis. Implementation remains gated on adapter tests, legacy calculation parity, and a separately approved schema/data migration plan if one is ever needed.
+## FM-01E behaviour decision — DEC-050
+
+The outgoing insufficient-balance restriction in Next is now classified **Preserve (legacy parity approved)**, not an unresolved behavioural Change. Ordinary valid Expenses, Investment contributions and Transfers may take an account balance negative, matching the legacy save workflow. Keep all unrelated validation and Personal Lending Pool over-lending/over-withdrawal protections. This decision is not implementation evidence; FM-01E remains In progress.
