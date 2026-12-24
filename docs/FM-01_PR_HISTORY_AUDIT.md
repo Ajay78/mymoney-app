@@ -133,7 +133,7 @@ After PR #162 merged, the user authorised the initial D2 slice. The work is on f
 
 ## 16. PR #163 — Initial FM-01E D2 money/date utilities — 24 December 2026
 
-PR #163 — [Establish FM-01E D2 money and date primitives](https://github.com/Ajay78/mymoney-app/pull/163) — is open against staging-next. It implements the first user-authorised D2 slice under DEC-051:
+PR #163 — [Establish FM-01E D2 money and date primitives](https://github.com/Ajay78/mymoney-app/pull/163) — merged to staging-next as `62069a8842fecc77cfd83305d16513b67515608c`. It implements the first user-authorised D2 slice under DEC-051:
 - branded safe-integer MinorUnits (paise for INR);
 - exact decimal-string/BigInt rupee-to-paise conversion and explicit paise-to-rupee adapters;
 - safe-integer arithmetic with overflow checks;
@@ -143,4 +143,11 @@ PR #163 — [Establish FM-01E D2 money and date primitives](https://github.com/A
 
 Observed verification on implementation commit 3a849618f96fdb461333e405b6057efe82af9f6a: TypeScript typecheck, ESLint, unit tests (9 files / 89 tests) and production build all passed. Both Pages PR previews succeeded: mymoney-next-staging at https://2019a98d.mymoney-next-staging.pages.dev and mymoney-staging at https://cc870d22.mymoney-staging.pages.dev. Subsequent PR commits only reconciled documentation; implementation/test files were unchanged.
 
-PR #163 does not change UI behaviour, the existing transaction ledger, balance selectors, persistence/schema, sample financial data, backend services or production infrastructure. No Worker/D1/OAuth/Drive/Cloudflare setting or production deployment is included. The PR remains subject to user review and explicit merge approval; D3 account-posting projections are a separate gate.
+PR #163 does not change UI behaviour, the existing transaction ledger, balance selectors, persistence/schema, sample financial data, backend services or production infrastructure. No Worker/D1/OAuth/Drive/Cloudflare setting or production deployment is included. The user authorised the D2 slice; exact-head typecheck, ESLint, 89 tests and production build passed, and both Pages PR previews succeeded. The merge is staging-only; D3 account-posting projections remain a separate gate.
+
+
+## 17. PR #164 — D2 typed domain record contracts — 24 December 2026
+
+PR #164 — [Add FM-01E D2 typed domain record contracts](https://github.com/Ajay78/mymoney-app/pull/164) — is open against `staging-next`. It adds standalone adapters for legacy Accounts, Transactions, Cash Adjustments and Reconciliation snapshots. The adapters map legacy Account `bank`/`opening` to domain fields and integer paise, preserve blank opening dates, optional-field presence, historical Cash inclusion, recurring/Lending provenance, historical unlinked Cash transactions and unknown source fields. Malformed dates/amounts are surfaced as field-level issues and the original raw values remain recoverable. Reconciliation remains a snapshot, not a posting.
+
+The PR adds focused round-trip and malformed-record tests plus `docs/FM-01E_D2_DOMAIN_RECORD_CONTRACTS.md`. Exact-head CI and Pages preview evidence are not yet available in the current audit. No UI, workspace store, schema, postings, balance calculation, sample data, production main, Worker, D1, OAuth, Drive backup or Cloudflare configuration changed. The PR requires exact-head validation, review and explicit user merge approval.
