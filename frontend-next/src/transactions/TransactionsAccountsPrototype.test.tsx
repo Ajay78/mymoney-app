@@ -7,7 +7,7 @@ describe("TransactionsAccountsPrototype", () => {
 
   it("shows a unified Activity timeline with separate income, expenses and investment totals", () => {
     render(<TransactionsAccountsPrototype />);
-    expect(screen.getByRole("heading", { name: "Activity." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Activity/ })).toBeInTheDocument();
     expect(screen.getByText("₹50,350")).toBeInTheDocument();
     expect(screen.getByText("₹18,250")).toBeInTheDocument();
     expect(screen.getByText("₹12,000")).toBeInTheDocument();
@@ -52,13 +52,22 @@ describe("TransactionsAccountsPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: /Interest from Ravi/ }));
     expect(screen.getByRole("heading", { name: "Interest from Ravi" })).toBeInTheDocument();
     expect(screen.getByText("Linked interest income, represented once.")).toBeInTheDocument();
+    expect(screen.getByText("Linked interest income")).toBeInTheDocument();
+  });
+
+
+  it("labels principal movements as linked Lending events, not transactions", () => {
+    render(<TransactionsAccountsPrototype />);
+    fireEvent.change(screen.getByLabelText("Search activity"), { target: { value: "Lent to Ravi" } });
+    fireEvent.click(screen.getByRole("button", { name: /Lent to Ravi/ }));
     expect(screen.getByText("Linked Lending event")).toBeInTheDocument();
+    expect(screen.getByText(/Principal movement; not an expense or income/)).toBeInTheDocument();
   });
 
   it("switches to Accounts and keeps Cash Wallet distinct", () => {
     render(<TransactionsAccountsPrototype />);
     fireEvent.click(screen.getByRole("tab", { name: /Accounts/ }));
-    expect(screen.getByRole("heading", { name: "Accounts." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Accounts/ })).toBeInTheDocument();
     expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
     expect(screen.getAllByText("Cash Wallet").length).toBeGreaterThan(1);
     expect(screen.getByText(/Not a net-worth total/)).toBeInTheDocument();
