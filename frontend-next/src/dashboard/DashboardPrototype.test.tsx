@@ -38,7 +38,7 @@ describe("DashboardPrototype", () => {
     render(<DashboardPrototype />);
     expect(screen.getByRole("heading", { name: "Where it goes." })).toBeInTheDocument();
     expect(screen.getByText("Household")).toBeInTheDocument();
-    expect(screen.getByText("Category totals reconcile with the Dashboard expense total.")).toBeInTheDocument();
+    expect(screen.getByText(/Category totals reconcile with the Dashboard expense total/)).toBeInTheDocument();
     expect(screen.getByText("Total recorded expenses")).toBeInTheDocument();
   });
 
