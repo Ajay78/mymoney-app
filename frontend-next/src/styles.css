@@ -782,3 +782,24 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .app-shell[data-theme="dark"] .lend-warning { background:#3a3020; border-color:#806a3d; color:#f2d89b; }
 .app-shell[data-theme="dark"] .lend-warning p,
 .app-shell[data-theme="dark"] .lend-warning li { color:#f2d89b; }
+
+
+/* Navigation refinement: the replaceable module shortcut sits immediately
+   before More, which remains the final permanent destination. */
+.contextual-module-link .nav-icon { color: var(--color-primary, #6c963d); }
+@media (max-width: 760px) {
+  .mobile-tabs .contextual-tab { flex: 1.2 1 0; }
+  .mobile-tabs .contextual-tab > span { font-size: 19px; line-height: 1; }
+  .mobile-tabs .contextual-tab b { font-size: 8px; }
+}
+
+/* Activity summary figures must remain high-contrast in dark appearance. */
+.app-shell[data-theme="dark"] .tw-activity-summary-card > strong {
+  color: var(--color-text) !important;
+  opacity: 1;
+}
+.app-shell[data-theme="dark"] .tw-activity-summary-card > span,
+.app-shell[data-theme="dark"] .tw-activity-summary-card > small {
+  color: var(--color-text-muted) !important;
+  opacity: 1;
+}
