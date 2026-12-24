@@ -372,7 +372,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
     expect(screen.getByRole("alert")).toHaveTextContent("This transaction will make the account balance negative");
     expect(screen.getByText("₹2,34,500")).toBeInTheDocument();
-    expect(screen.getByText("−₹15,500")).toBeInTheDocument();
+    expect(screen.getByText("-₹15,500")).toBeInTheDocument();
     expect(screen.queryByText("Large purchase")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Confirm and save anyway" }));
     expect(screen.getByText("Large purchase")).toBeInTheDocument();
@@ -433,7 +433,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "260000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(screen.getByRole("alert")).toHaveTextContent("This transaction will make the account balance negative");
-    expect(screen.getByText("−₹10,000")).toBeInTheDocument();
+    expect(screen.getByText("-₹10,000")).toBeInTheDocument();
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
   });
 
