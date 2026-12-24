@@ -595,3 +595,8 @@ Regression coverage must assert the outflow amount and review issue together. Th
 ## Isolated synthetic test workspace
 
 The FM-01E synthetic fixture is documented in [FM-01E Test Workspace](FM-01E_TEST_WORKSPACE.md). It is enabled only with `?testData=1` on allowlisted local/staging hosts and uses `mymoney-next:fm01e:test-workspace:v1`, separate from the normal workspace key. Load/reset are confirmation-gated. It is a testing aid only; never use it as a substitute for backup/import, real-data migration or parity acceptance.
+
+
+## Consolidated verification update — 24 December 2026
+
+Exact source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102`: TypeScript, ESLint, all unit tests and production build. This includes the account-balance projection, legacy unknown-kind compatibility test and isolated synthetic workspace. The code remains staging-only; manual visual review and acceptance are still required.
