@@ -123,4 +123,60 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(absent).not.toHaveProperty("accountId");
     expect(JSON.parse(localStorage.getItem(restored.WORKSPACE_STORAGE_KEY) ?? "null")).toEqual(envelope);
   });
+
+  it("links an unlinked Cash transaction with an explicit treatment and an audit decision", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const transaction = { id: "legacy-cash-expense", kind: "Expense", amount: 250, date: "2026-12-01", title: "Old cash purchase", category: "Other Expenses", accountId: null, paymentMode: "Cash" };
+    store.setSharedTransactions([...store.getSharedTransactions(), transaction]);
+    const wallet = store.getWorkspaceSnapshot().accounts.find((item) => item.type === "Cash")!;
+    store.reviewHistoricalCashEntry({ key: "transaction:legacy-cash-expense", decision: "link", walletId: wallet.id, balanceTreatment: "include" });
+    expect(store.getSharedTransactions().find((item) => item.id === transaction.id)).toMatchObject({ accountId: wallet.id, cashBalanceTreatment: "include" });
+    expect(store.getWorkspaceSnapshot().cashLegacyReviews).toMatchObject([{ id: "transaction:legacy-cash-expense", key: "transaction:legacy-cash-expense", status: "linked", walletId: wallet.id, balanceTreatment: "include" }]);
+    expect(store.getWorkspaceSnapshot().auditLog.map((event) => event.entityType)).toEqual(["transaction", "cash-legacy-review"]);
+  });
+
+  it("updates a Cash repayment and its linked interest transaction atomically", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const wallet = store.getWorkspaceSnapshot().accounts.find((item) => item.type === "Cash")!;
+    const loan = { id: "legacy-cash-loan", borrower: "Synthetic borrower", principal: 1000, date: "2026-11-01", paymentMode: "Account", accountId: "acc-bank-1", balanceAffecting: true, repayments: [{ id: "legacy-cash-repay", principal: 200, interest: 20, date: "2026-12-01", paymentMode: "Cash", accountId: null, balanceAffecting: true }] };
+    const linkedInterest = { id: "legacy-cash-interest", kind: "Income", amount: 20, date: "2026-12-01", title: "Interest", category: "Interest Received", accountId: null, paymentMode: "Cash", lendingLoanId: loan.id, lendingRepaymentId: "legacy-cash-repay" };
+    store.setSharedLendingRecords({ lendingLoans: [loan] });
+    store.setSharedTransactions([...store.getSharedTransactions(), linkedInterest]);
+    store.reviewHistoricalCashEntry({ key: "repayment:legacy-cash-loan:legacy-cash-repay", decision: "link", walletId: wallet.id, balanceTreatment: "exclude" });
+    const savedLoan = store.getWorkspaceSnapshot().lendingLoans[0];
+    expect((savedLoan.repayments as Record<string, unknown>[])[0]).toMatchObject({ accountId: wallet.id, cashBalanceTreatment: "exclude" });
+    expect(store.getSharedTransactions().find((item) => item.id === linkedInterest.id)).toMatchObject({ accountId: wallet.id, cashBalanceTreatment: "exclude" });
+    expect(store.getWorkspaceSnapshot().auditLog.map((event) => event.entityType)).toEqual(["lending-loan", "transaction", "lending-loan", "transaction", "cash-legacy-review"]);
+  });
+
+  it("records intentionally unlinked decisions without changing the source transaction", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const transaction = { id: "legacy-left-alone", kind: "Income", amount: 100, date: "2026-12-01", title: "Legacy cash income", category: "Other Income", accountId: null, paymentMode: "Cash" };
+    store.setSharedTransactions([...store.getSharedTransactions(), transaction]);
+    store.reviewHistoricalCashEntry({ key: "transaction:legacy-left-alone", decision: "left_unlinked" });
+    expect(store.getSharedTransactions().find((item) => item.id === transaction.id)).toMatchObject({ accountId: null, paymentMode: "Cash" });
+    expect(store.getWorkspaceSnapshot().cashLegacyReviews.at(-1)).toMatchObject({ status: "left_unlinked" });
+  });
+
+  it("rolls back repayment, linked interest, review and audit changes when storage fails", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const wallet = store.getWorkspaceSnapshot().accounts.find((item) => item.type === "Cash")!;
+    const loan = { id: "atomic-loan", borrower: "Synthetic borrower", principal: 1000, date: "2026-11-01", paymentMode: "Account", accountId: "acc-bank-1", balanceAffecting: true, repayments: [{ id: "atomic-repay", principal: 200, interest: 20, date: "2026-12-01", paymentMode: "Cash", accountId: null, balanceAffecting: true }] };
+    const linkedInterest = { id: "atomic-interest", kind: "Income", amount: 20, date: "2026-12-01", title: "Interest", category: "Interest Received", accountId: null, paymentMode: "Cash", lendingLoanId: loan.id, lendingRepaymentId: "atomic-repay" };
+    store.setSharedLendingRecords({ lendingLoans: [loan] });
+    store.setSharedTransactions([...store.getSharedTransactions(), linkedInterest]);
+    const before = store.getWorkspaceSnapshot();
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("Quota exceeded", "QuotaExceededError"); });
+    expect(() => store.reviewHistoricalCashEntry({ key: "repayment:atomic-loan:atomic-repay", decision: "link", walletId: wallet.id, balanceTreatment: "include" })).toThrow(/Could not save staging data/);
+    expect(store.getWorkspaceSnapshot()).toEqual(before);
+  });
+
 });
