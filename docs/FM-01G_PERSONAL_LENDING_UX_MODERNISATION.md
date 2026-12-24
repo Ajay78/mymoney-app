@@ -106,4 +106,7 @@ These remain open obligations or separately sequenced work; this UI-only slice m
   - `fdecd94e447913d9c4fb0c39a550aee764b74894` — align Lending surfaces and responsive styling with the shared design language.
 - Added Pool activity and reconciliation empty states after the first read-only browser smoke test identified blank sections.
 - Added component tests for the new overview hierarchy, source-data immutability and both Pool empty states.
-- Exact-head checks, updated deployment and final browser review: pending.
+- Final branch head `7dce34fe8ba9eff7bd8e7fca7bc6088d8ca2a7f3` deployed to the isolated Cloudflare Pages project `mymoney-next-staging` as deployment `445568bd-50f5-4b03-bc01-1693af35a067`; build and deploy stages both succeeded. Preview: `https://feat-fm01g-lending-ux-modern.mymoney-next-staging.pages.dev`.
+- The Pages build runs `npm run build` (TypeScript project build plus Vite production build) and passed on that exact head. GitHub Actions workflow/status checks are not present for this stacked PR head; the new Vitest component tests have been added but are not yet verified as executed.
+- The read-only browser smoke test passed the main hierarchy/navigation/search/filter checks on the preceding implementation head and found the two empty-state issues; those are fixed in the final deployed head but have not yet been browser rechecked.
+- User iPhone Safari/Home Screen, desktop and accessibility review: pending.
