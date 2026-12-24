@@ -297,3 +297,8 @@ The approved Activity/Accounts hierarchy is being implemented in the real `Trans
 ### FM-01E integrated Activity / Accounts implementation verification — 24 December 2026
 
 PR #190's final code head `be8915fff07e6fffecd01ff5e3c488fd6437cc96` passed exact-head Actions run `51568810595` (typecheck, ESLint, unit tests and production build) and deployed successfully to the authoritative `mymoney-next-staging` Pages project as deployment `a5813313-d51c-4c55-befb-1dd1e66d3d80`. Normal Activity and Accounts route content/DOM checks passed. Rendered visual inspection and user iPhone Safari/Home Screen acceptance remain pending; PR #190 is open/unmerged. Do not treat this slice as full FM-01E completion or as production acceptance.
+
+
+### Shared design-system consistency — PR #190 initial implementation slice — 24 December 2026
+
+Activity/Accounts now adopt the Home Dashboard's visual direction for palette, typography, cards, controls and mobile SVG navigation. This is not full product-wide design-system completion; subsequent module redesigns must apply and validate the same shared visual contract. Exact-head CI/deployment and user iPhone visual acceptance remain required for this PR.
