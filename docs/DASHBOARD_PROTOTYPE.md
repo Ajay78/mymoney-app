@@ -1,6 +1,6 @@
 # Dashboard Visual Revision 2
 
-**Status:** Revised prototype on open PR #180; not merged or accepted  
+**Status:** Historical synthetic prototype; PR #180 merged to `staging-next`. This is not the workspace-backed default Dashboard.  
 **Decision context:** DEC-058 and Dashboard UX Blueprint  
 **Route:** ?showcase=dashboard  
 **Data:** Synthetic illustrative fixtures only
