@@ -222,11 +222,11 @@ function App() {
         </div>
       </section>
       <nav className="mobile-tabs" aria-label="Main navigation">
-        <button type="button" className={activeSection === "dashboard" ? "active" : ""} onClick={() => setActiveSection("dashboard")} aria-current={activeSection === "dashboard" ? "page" : undefined}><span aria-hidden="true">⌂</span><b>Home</b></button>
-        <button type="button" className={activeSection === "activity" ? "active" : ""} onClick={() => setActiveSection("activity")} aria-current={activeSection === "activity" ? "page" : undefined}><span aria-hidden="true">↕︎</span><b>Activity</b></button>
-        <button type="button" className={activeSection === "accounts" ? "active" : ""} onClick={() => setActiveSection("accounts")} aria-current={activeSection === "accounts" ? "page" : undefined}><span aria-hidden="true">▤</span><b>Accounts</b></button>
+        <button type="button" className={activeSection === "dashboard" ? "active" : ""} onClick={() => setActiveSection("dashboard")} aria-current={activeSection === "dashboard" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v10h-6v-6h-5v6h-6z" /></svg><b>Home</b></button>
+        <button type="button" className={activeSection === "activity" ? "active" : ""} onClick={() => setActiveSection("activity")} aria-current={activeSection === "activity" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg><b>Activity</b></button>
+        <button type="button" className={activeSection === "accounts" ? "active" : ""} onClick={() => setActiveSection("accounts")} aria-current={activeSection === "accounts" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M3.5 9h17M7 15h4" /></svg><b>Accounts</b></button>
         {lastMoreSection && <button type="button" className={"contextual-tab" + (activeSection === lastMoreSection ? " active" : "")} onClick={() => setActiveSection(lastMoreSection)} aria-current={activeSection === lastMoreSection ? "page" : undefined}><span aria-hidden="true">{moreNav.find((item) => item.id === lastMoreSection)?.icon ?? "•"}</span><b>{moreNav.find((item) => item.id === lastMoreSection)?.label ?? "Section"}</b></button>}
-        <button type="button" className={activeSection === "more" ? "active" : ""} onClick={() => setActiveSection("more")} aria-current={activeSection === "more" ? "page" : undefined}><span aria-hidden="true">•••</span><b>More</b></button>
+        <button type="button" className={activeSection === "more" ? "active" : ""} onClick={() => setActiveSection("more")} aria-current={activeSection === "more" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg><b>More</b></button>
       </nav>
     </main>
   );
