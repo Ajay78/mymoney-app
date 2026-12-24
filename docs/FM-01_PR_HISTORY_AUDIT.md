@@ -325,3 +325,15 @@ The latest exact-head checks for `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` have
 Added [FM-01E_MODULE_MODERNISATION_BRIEF.md](FM-01E_MODULE_MODERNISATION_BRIEF.md), a source-grounded parity/design document based on legacy main SHA c63bcd0cebf38544ae50e2ac38f7edeae6a7240f and staging-next baseline ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e. It records the existing test inventory, key balance/projection mismatch, missing Lending Activity events, account deletion reference gaps, historical Cash UI gap, store subscription gap, research patterns and staged work packages. This is a documentation/design planning change only; no FM-01E implementation code or financial rule change is included.
 
 PR status reconciliation: PR #171 merged as 7f673e87bd97aead7a70c5338bc31e50776792e3; PR #175 merged as c296bf345045bcfc4cd03354f6fe559dc382614c; PR #180 merged as e9588a989e008080606f2a739179850e6162d1d8; PR #182 merged as ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e; PR #181 and #183 closed unmerged; PR #184 remains open/unmerged for Dashboard runtime integration.
+
+
+## PR #186 — FM-01E Activity + Accounts design prototype — 24 December 2026
+
+- Title: feat: prototype modern Activity and Accounts module.
+- Base: staging-next at ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e; branch includes the FM-01E source parity/design brief and documentation reconciliation.
+- Code head verified: 67eb167c9bf53360b85f8b4d616b623a535d9522.
+- CI: Actions run 51543701386 passed TypeScript typecheck, ESLint, all unit tests and production build.
+- Pages: deployment 45e65fb8-5b68-4b42-8602-9dda23a5a6c2 succeeded at https://45e65fb8.mymoney-next-staging.pages.dev/?showcase=transactions-accounts.
+- Browser: run 3cbad488-dcfa-42d0-83ae-7f8d30223120 completed successfully. Verified Activity totals, search, kind/account/category/amount/date filters, Lending principal vs linked interest details, Quick Capture handoff, Accounts total/disclaimer, account breakdown/recent activity/reconciliation history, edit/Cash adjustment/reconciliation previews, Light/Dark and Activity/Accounts route handoffs. No records were created/edited/deleted/reconciled/submitted.
+- State: Open/unmerged; user design review pending. Prototype only; no implementation or parity completion.
+- PR #185 was closed unmerged as superseded by PR #186. PR #184 remains the separate Dashboard runtime integration PR; the two branches have overlapping documentation and App route changes and must be reconciled/rebased after PR #184 merge.
