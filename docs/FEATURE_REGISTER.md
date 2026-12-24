@@ -406,3 +406,10 @@ Source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Action
 ## FM-01E-04 historical Cash review — draft PR #197 — 24 December 2026
 
 Implementation is in draft PR #197 on feat/fm01e-04-historical-cash-review. It restores explicit Link only / Link and include / Leave unlinked decisions for unlinked Cash transactions and Lending repayments; updates linked interest in the same atomic save; previews date-effective wallet balance impact; persists review decisions and audit history; and adds the review collection to account-deletion reference checks. Automated TypeScript, ESLint, unit tests and production build are being verified on the exact final head. The isolated mymoney-next-staging preview is deployed. Interactive browser/iPhone acceptance and user review remain pending. Do not mark FM-01E-04 complete or start FM-01F until the entire FM-01E parity gate is closed or gaps are explicitly accepted.
+
+
+## FM-01E delivery checkpoint — 24 December 2026 (supersedes earlier PR #197 status)
+
+PR #197 (FM-01E-04 historical Cash review) is merged into `staging-next` at `8b6628d985e4a86b58a7ef536c26d7fb147632c9`; the user confirmed the merged staging app works. Historical Cash review restores Link only / Link and include / Leave unlinked, linked-interest atomicity, date-effective preview, audit history and deletion-reference protection.
+
+PR #198 is draft/open/unmerged and implements the next active parity requirement, FM-01E-05: canonical Lending principal events in Activity and account-detail history. It uses the existing Lending/Pool projection, preserves principal as neither Income nor Expense, excludes Pool events from account Activity, avoids linked-interest duplication and applies existing Activity filters. Synthetic tests and exact-head CI/Pages preview are pending. FM-01E remains In Progress; do not start FM-01F until all required FM-01E capabilities are complete or explicitly deferred with user acceptance. Production `main` remains untouched.
