@@ -1,0 +1,330 @@
+# My Money Next — Legacy Feature Parity Audit
+
+**Audit date:** 24 December 2026  
+**Status:** Read-only source comparison completed; implementation parity is not established.  
+**Reference:** Production baseline branch `main` (read only).  
+**Compared implementation:** `staging-next/frontend-next`.  
+**Related decision:** DEC-036 — My Money Next preserves the existing product and improves its UI/UX; it is not a feature-reduction rewrite.
+
+## 1. Purpose and scope
+
+This document records the first complete functional inventory of the legacy My Money product against the current My Money Next frontend. It is intended to be usable by a developer or AI agent without relying on chat history.
+
+The audit inspected the legacy application source in `main`, including its transaction/account balance logic, Data Health checks, Personal Lending and Lending Pool calculations, recurring/payment workflows, investments, assets/liabilities, budgets, goals, Dashboard, Calendar, reports, exports and backup/recovery functions. It also inspected the current Next navigation, Dashboard, TransactionsWorkspace, ledger/store and AuditHistory implementation on `staging-next`.
+
+This was a read-only source audit. No application code, production data, Cloudflare resource, Worker, D1 database, OAuth configuration, Google Drive backup or production deployment was changed. No production `main` changes were made.
+
+**Evidence limitation:** This audit verifies source-level behaviour and current code presence. It does not claim that every legacy path has been re-executed in a live browser, nor that current Next financial parity has passed runtime regression tests. A source inventory is the starting point for tests, not a substitute for them.
+
+## 2. Current Next implementation baseline
+
+The current Next app has a navigation shell for Home, Activity, Accounts and More, with destinations for Investments, Personal Lending, Payments & Recurring, Reports, Budgets, Savings Goals, Calendar, Wealth, Data Health and Settings & Backups.
+
+Current implementation status:
+
+| Area | Current Next status | Parity assessment |
+|---|---|---|
+| Dashboard | Visual dashboard using synthetic/static sample totals, activity and upcoming items | Visual prototype; not ledger-integrated |
+| Accounts | Partial account workspace; create/edit, purpose/notes, Cash Wallet, cash adjustments and reconciliation slices | Partial; full legacy balance behaviour and linked-record safeguards not established |
+| Activity | Partial transaction workspace with filters, create/edit/delete, transfers, Cash mode and CSV | Partial; linked Lending/Recurring events and full legacy workflow parity absent |
+| Data Health | Audit-history slice for account, transaction, cash adjustment and reconciliation records | Not equivalent to legacy Data Health |
+| Personal Lending | Navigation destination only | Not implemented |
+| Payments & Recurring | Navigation destination only | Not implemented |
+| Investments | Navigation destination only | Not implemented |
+| Wealth / Liabilities | Navigation destination only | Not implemented |
+| Budgets | Navigation destination only | Not implemented |
+| Savings Goals | Navigation destination only | Not implemented |
+| Calendar | Navigation destination only | Not implemented |
+| Reports | Navigation destination only | Not implemented |
+| Settings & Backups | Navigation destination only | Not implemented |
+
+The current Next workspace is synthetic and browser-local. Its limited data model covers accounts, transactions, cash adjustments, reconciliations and a bounded audit-event history. It is not yet the complete legacy financial model and must not be treated as a real-data migration target.
+
+## 3. Capability classification
+
+Use these classifications for every legacy capability:
+
+- **Preserve:** Existing behaviour is core product functionality and must remain.
+- **Improve:** Preserve the behaviour while improving usability, clarity, reliability or presentation.
+- **New:** A separately scoped capability that does not replace existing behaviour.
+- **Change:** A behavioural change requiring explicit user approval before implementation.
+- **Deferred:** Not delivered in the current module; the reason, dependency and revisit milestone must be recorded and accepted. Deferral is not deletion.
+
+A module cannot be declared complete while a legacy capability is unclassified, silently omitted, or deferred without an accepted reason.
+
+## 4. Accounts and Activity
+
+### 4.1 Legacy capabilities to preserve
+
+- Multiple accounts, including bank/other accounts and a separate Cash Wallet.
+- Account identity, institution, account type, purpose, opening balance, opening date where applicable, notes and display details.
+- Income, Expense, Investment and Transfer transactions with amount, date, description, category, account, destination for transfers and notes.
+- Cash payment mode mapped to the Cash Wallet rather than being treated as an ordinary bank account.
+- Search and filters including period/month, custom date range, transaction type, account, category and amount range.
+- Transaction details, edit and delete workflows.
+- Transfer source/destination handling; transfers move value between accounts and are not income or expenses.
+- Account statement-date balance calculation, reconciliation snapshots and transparent differences.
+- Cash Wallet physical cash adjustments with date, direction, reason and historical balance constraints.
+- Historical Cash treatment, including the distinction between linking an old record and linking it while including it in current balance calculations.
+- Account deletion protection when transactions or lending records still reference the account.
+
+### 4.2 Financial balance invariant
+
+The legacy account balance is not a transaction-only sum. Its source calculation includes:
+
+Opening balance  
++ income  
+− outflows  
++ transfer-in  
+− transfer-out  
+− principal lent from the account  
++ principal repayments received into the account  
+− transfers/funding from the account into Lending Pool  
++ cash adjustments.
+
+The calculation is date-aware and includes opening-date and historical Cash treatment rules. Linked interest receipts are represented separately as Income transactions, so interest increases the receiving account through the normal income path while principal is accounted for through the lending repayment path.
+
+**Preserve:** the complete balance semantics, statement-date behaviour and linked-record effects.  
+**Improve:** clearer balance breakdowns, readable reconciliation and safer edit/delete experiences.  
+**Change requiring approval:** the current Next transaction flow applies an insufficient-balance restriction to outgoing transactions; the legacy save workflow inspected does not apply the same general restriction. Decide deliberately whether this is a new business rule. Do not silently treat it as parity.
+
+### 4.3 Current Next gaps and safeguards
+
+The Next workspace has a useful partial ledger, Cash Wallet distinction, filters, reconciliation and basic edit/delete safeguards. However, its current balance model does not yet account for all legacy Lending, Lending Pool, historical Cash and linked-module effects. Account deletion currently checks transaction references; it must also protect every dependent legacy reference, including lending loan/repayment records and other linked records before parity can be claimed.
+
+### 4.4 Required regression scenarios
+
+- Opening balance plus income, expense and transfers, including transfer destination and source.
+- Cash Wallet opening date, pre-opening transactions and include/exclude historical Cash treatment.
+- Lending principal and repayment effects on account balances.
+- Lending Pool bank funding and cash adjustments.
+- Interest income as a single linked Income event, not a duplicate repayment.
+- Account deletion with transaction, loan, repayment, pool-funding, cash-adjustment and reconciliation references.
+- Editing/deleting transactions linked to recurring occurrences.
+- Reconciliation on current and historical statement dates, including invalid/undated records and positive/negative differences.
+
+## 5. Data Health, duplicate review and audit
+
+### 5.1 Legacy Data Health coverage
+
+Legacy Data Health checks include:
+
+- Invalid transaction amounts and dates.
+- Missing transaction accounts and transfer destinations.
+- Invalid lending principal, lending dates and optional due dates.
+- Missing/duplicate repayment IDs, invalid repayment amounts/dates, repayments before the loan date and repayments exceeding principal.
+- Missing lending/repayment account references.
+- Missing, duplicate or mismatched linked interest-income transactions, including amount, account and date mismatches.
+- One-time payment records with invalid amount/date/account and paid reminders whose linked Expense transaction is missing or inconsistent.
+- Recurring templates with invalid amount, missing/invalid next due date, missing frequency, unavailable account, paused status and overdue reminders.
+- Suspected duplicate transactions, with explicit human review rather than automatic deletion.
+- Historical Cash review and linking choices.
+
+Findings can link to the affected record. A user can mark a finding expected, dismiss it, revisit reviewed findings and show a finding again. Duplicate candidates are handled separately and support comparing both entries, editing, confirmed deletion or keeping both when intentional.
+
+### 5.2 Audit behaviour
+
+Legacy audit coverage includes more than the current Next audit timeline. It includes linked lending repayment and interest transaction snapshots, recurring template/payment changes, liability links, pool adjustments/reconciliations and other record changes. Audit output should explain the user-visible financial event rather than overwhelm the user with raw IDs, unchanged fields, duplicate linked-record rows or technical JSON.
+
+### 5.3 Current Next gaps
+
+Current Next AuditHistory is a limited audit slice. It is not full Data Health, duplicate review, safe correction/rollback or cross-module audit parity.
+
+**Preserve:** all meaningful legacy checks, review states, record navigation, duplicate safety and linked event history.  
+**Improve:** readable event summaries, concise change exports and safe, reversible correction workflows.  
+**Required:** define correction/rollback semantics and tests before implementing any automatic repair. No automatic deletion or silent balance correction.
+
+## 6. Personal Lending and Lending Pool
+
+### 6.1 Loan and interest rules
+
+- Loans are grouped by borrower and retain principal, lending date, monthly interest rate, payment mode, account reference, phone, purpose, notes and repayments.
+- Monthly simple interest is calculated as principal × monthly rate × elapsed months ÷ 100, rounded to two decimal places.
+- Automatic elapsed-month matching uses the agreed ±5-day anniversary window, including special handling around month boundaries.
+- Outside that window, the user enters the total elapsed months manually in 0.5-month increments.
+- Month count means total elapsed months since the original lending date, not months since the last repayment.
+- Partial principal repayments calculate interest on the principal returned; remaining principal continues accruing.
+- Interest-only repayment fixes principal at zero.
+- Only interest actually received is income. Unpaid interest carries forward; excess receipt becomes advance credit against future interest.
+- Existing saved interest due/month counts are retained during edits unless the relevant fields are changed.
+- Repayment edits and deletions update the associated linked interest-income transaction and include rollback protection if saving fails.
+
+### 6.2 Balance effects and linked transactions
+
+| Event | Account / Cash Wallet | Lending Pool | Income |
+|---|---|---|---|
+| Loan funded from account or Cash | Principal outflow | No effect | None |
+| Loan funded from pool | No account effect | Principal decreases | None |
+| Principal repayment to account/Cash | Principal increases | No effect | None |
+| Repayment to pool | No account effect | Principal + interest increases pool | Interest separately recorded |
+| Interest received to account/Cash | Interest increases receiving account through linked Income transaction | No effect | Actual interest only |
+| Historical/non-balance-affecting entry | Current balance unchanged | Current pool balance unchanged where excluded | Historical linked-interest semantics retained |
+
+The linked interest Income transaction is one representation of the interest component, not a second repayment. Principal must never be counted as income.
+
+### 6.3 Lending Pool
+
+Preserve opening balance, own-cash/bank funding, bank-to-pool internal transfer treatment, principal lending deductions, full principal-plus-interest receipts, pool adjustments, dated reconciliation snapshots, historical exclusions, movement ledger and CSV statement. Prevent pool lending/withdrawal beyond the available balance. Bank-to-pool funding must reduce the source account and increase the pool without being categorised as an expense.
+
+### 6.4 Borrower experience and exports
+
+Preserve borrower search/grouping, active/all/settled views, principal and interest due/received/pending, advance credit, repayment history, edit/delete repayment, interest-only action, borrower PDF/CSV statements and chronological principal running-balance statement. Preserve the accepted compact UI direction: pool balance and Add Balance first, two prominent overview figures, borrower list immediately below, and pool activity/analytics collapsed.
+
+### 6.5 Current Next status
+
+Personal Lending is a navigation placeholder. No Next Lending domain model, interest calculation, repayment workflow, pool ledger, linked Activity events, statements or exports are implemented.
+
+## 7. Payments and Recurring
+
+These are two distinct legacy systems and must not be collapsed into a generic reminder list.
+
+### 7.1 One-time commitments
+
+Preserve name, amount, due date, category, account and notes; create/edit/delete unpaid reminders; mark paid; retain completed history. Marking paid creates one Expense transaction in Activity and updates the selected account. The inspected one-time commitment workflow records a full payment; partial-payment capability belongs to recurring occurrences.
+
+### 7.2 Recurring templates and occurrences
+
+Preserve Income, Expense and Investment templates; weekly/monthly/quarterly/yearly frequencies; ongoing, fixed-month and fixed-date end modes; pause/resume/edit/delete; occurrence history; upcoming/overdue/partial/paid/missed states; actual payment dates; multiple partial payments; remaining amount; duplicate transaction matching/linking; SIP-recorded linking without duplicate creation; and next-due advancement only after full payment or an explicit missed status.
+
+The relationship is bidirectional: editing or deleting a linked Activity transaction recalculates its recurring occurrence and can move the template pointer back when an occurrence becomes unpaid. Prevent payments from exceeding the scheduled occurrence amount. Preserve audit and rollback behaviour.
+
+### 7.3 Calendar, forecast and alerts
+
+Calendar includes actual transactions, lending events and planned recurring occurrences. Planned events expose payment/SIP actions. Cash-flow forecasting combines unpaid one-time commitments and recurring occurrences over 30/60/90 days, uses liquid bank/Cash balances, includes expected income and outflows, excludes investment accounts from available cash, and shows upcoming/overdue alerts and projected negative-cash risk.
+
+### 7.4 Current Next status
+
+Payments & Recurring is a navigation placeholder. Next Activity does not yet implement linked recurring records or occurrence synchronisation.
+
+## 8. Investments, Wealth and Liabilities
+
+### 8.1 Investments
+
+Preserve manually maintained holdings, investment type, invested amount, current valuation, gain/loss and percentage, SIP contribution recording, independent current-value updates and independent invested-total edits. A SIP contribution increases invested value and creates an Investment transaction. No live market dependency is required. Do not double-count a holding when presenting Wealth.
+
+### 8.2 Wealth
+
+Legacy net worth combines bank/Cash balances, manual assets, investment valuations and outstanding personal lending receivables, less outstanding liabilities. The breakdown must use one authoritative source for each asset and avoid duplicated holding values.
+
+### 8.3 Liabilities and loan planning
+
+Preserve liability type, name, outstanding amount, rate, EMI, remaining tenure, optional extra monthly and annual prepayment assumptions, estimated payoff time, interest saved and dated balance-history tracking against the projected schedule. The loan payoff calculation models monthly interest, EMI, monthly extra and annual extra. Preserve progress baseline and variance reporting.
+
+Liabilities can link to an Expense recurring template for EMI. Preserve the relationship safely when either side is edited or deleted; avoid duplicate EMI reminders or orphaned links.
+
+### 8.4 Current Next status
+
+Investments and Wealth/Liabilities are navigation placeholders. No Next holdings, manual valuation, SIP, liability, payoff or net-worth calculation is implemented.
+
+## 9. Budgets and Savings Goals
+
+### 9.1 Budgets
+
+Preserve monthly overall expense limits and category limits, actual spending from Expense transactions for the selected month, remaining/over-budget values, 80% near-limit warnings, 100% over-budget warnings, month selection and copy-previous-month behaviour that does not overwrite existing destination limits.
+
+### 9.2 Savings Goals
+
+Preserve goal name, target amount, saved amount, optional target date, planned monthly contribution, completion percentage, remaining amount, required monthly amount, estimated completion and actual-vs-plan status. Goals are planning records: changing saved progress must not silently move money or create transactions.
+
+### 9.3 Current Next status
+
+Budgets and Savings Goals are navigation placeholders. No Next implementation or parity tests exist.
+
+## 10. Dashboard, Calendar, Reports and exports
+
+### 10.1 Dashboard
+
+Legacy Dashboard includes live-derived Financial Health, income/expense trends, wealth breakdown, upcoming payments, goals, budgets, investment, liability and personal lending widgets. Widget order/visibility preferences and collapsible sections are persisted locally. Dashboard figures must ultimately derive from the authoritative domain/ledger state, not hard-coded sample values.
+
+Current Next Dashboard is a synthetic visual prototype. Its sample figures and activity are not connected to a financial ledger.
+
+### 10.2 Calendar
+
+Preserve month navigation, selected-day transaction detail, daily income/expense/investment totals, Lending events and planned recurring occurrences, including payment actions.
+
+### 10.3 Reports and analytics
+
+Preserve monthly income, expenses, investments and free surplus; monthly comparisons; category spending analysis; daily average spending; trend periods; smart observations; and PDF/CSV transaction reports. Transfers are excluded from income/expense totals. Distinguish savings rate (income less expenses divided by income) from free surplus (income less expenses and investments).
+
+### 10.4 Current Next status
+
+Calendar and Reports are navigation placeholders. Dashboard is not ledger-integrated.
+
+## 11. Settings, backup and recovery
+
+### 11.1 Local data
+
+Preserve complete JSON export, import/restore with explicit replacement confirmation, invalid-file handling and explicit clear-data confirmation. Import/restore replaces local records and must be clearly distinguished from cloud operations.
+
+### 11.2 Google Drive
+
+Preserve connect/session handling, upload, automatic backup scheduling, manual backup, pending-upload flush, read-only inspection of available backups, latest-backup preview with record counts/timestamp, and separately confirmed restore.
+
+The following actions are distinct and must remain explicit:
+1. Keep local device records.
+2. Restore cloud backup into this device (replaces this device's records).
+3. Replace cloud backup with this device's records (replaces cloud copy).
+
+Inspection is read-only. Preview does not restore. Reconnect must not silently restore or overwrite. Restore must not upload. A local export should be available before replacement. Failure must preserve local records and report the correct state.
+
+### 11.3 Current Next status
+
+Settings & Backups is a navigation placeholder. No Next JSON export/import, Google Drive connection, inspect/preview/restore or backup scheduling implementation exists. Do not connect Next to production backup services without separate approval and proven isolation.
+
+## 12. Cross-module invariants
+
+1. Record a financial event once; present it consistently in every relevant view without double counting.
+2. Transfers are internal movements, not income or expenses.
+3. Loan principal is not income; only interest actually received is income.
+4. Lending Pool funding is an internal transfer; pool repayment adds principal plus interest, while interest remains separately classified.
+5. Cash is a distinct wallet, not a bank account.
+6. Historical records can remain visible without changing current balances when explicitly marked non-balance-affecting.
+7. Editing/deleting a linked record must update dependent records atomically or roll back fully.
+8. Deletion safeguards must check all dependent references, not only Activity transactions.
+9. Forecasts must distinguish actual transactions from planned occurrences and must not silently create transactions.
+10. Dashboard, reports, wealth and balances must derive from authoritative records and must reconcile to each other.
+11. Backups/restores must be non-ambiguous, non-destructive until explicit confirmation, and isolated from production.
+12. Preserve precision, date boundaries, historical fields, IDs and optional values through any future migration.
+
+## 13. Required delivery and test sequence
+
+Do not start by implementing screens independently. Establish the full legacy data/domain mapping and shared financial invariants first.
+
+| Order | Workstream | Required evidence before module acceptance |
+|---|---|---|
+| 1 | Complete account/transaction ledger and compatibility model | Balance calculation parity, historical Cash, transfers, lending/pool effects, reconciliation and linked deletion tests |
+| 2 | Full Data Health and audit | Every legacy check inventoried; review/duplicate workflow; linked event history; safe correction/rollback tests |
+| 3 | Personal Lending and Lending Pool | Interest/date-boundary scenarios, partial principal, interest-only, partial/advance interest, pool funding/repayment, linked income, statements and account balance tests |
+| 4 | Payments & Recurring | Frequency/end-date scenarios, partial payments, duplicate matching, SIP linking, pointer rollback, Calendar and forecast tests |
+| 5 | Investments, Wealth and Liabilities | SIP/valuation/invested edits, net-worth reconciliation, payoff/extra payment and recurring EMI link tests |
+| 6 | Budgets and Goals | Monthly/category totals, thresholds, copy-without-overwrite, goal plan and no-money-movement tests |
+| 7 | Dashboard, Calendar, Reports and exports | Cross-module totals reconcile; planned vs actual; all report/export contents and date scopes tested |
+| 8 | Settings and recovery | JSON round trip, malformed backup, Drive inspect/preview/restore/upload separation, failure/rollback and staging isolation tests |
+
+The canonical feature IDs and roadmap sequence remain governed by the Product Roadmap. This dependency sequence is a technical parity prerequisite, not an unapproved change to the approved roadmap.
+
+## 14. Open decisions and risk items
+
+- **Outgoing balance restriction:** Next currently applies an insufficient-balance check in its outgoing transaction flow. The legacy behaviour inspected does not apply the same general restriction. Treat this as a Change requiring explicit user decision; do not silently adopt or remove it.
+- **Legacy account deletion protection:** Next currently checks transaction references, while legacy protects lending references too. Expand safeguards to every dependent record before acceptance.
+- **Historical Cash:** Preserve both link-only and link-and-include behaviour; exact UI/ledger semantics and rollback scenarios require dedicated tests.
+- **Lending interest:** Reproduce the legacy formula and saved historical due values exactly; do not replace with a different accrual convention.
+- **Backup migration:** Next's current synthetic browser-local store is not a compatible replacement for legacy data or Drive backup. A complete mapping, versioning, import preview, migration and rollback plan is required before any real-data use.
+- **Approval boundary:** No new financial rule, feature removal, deferral of agreed functionality, backend integration, production data access, infrastructure change, production deployment, merge or cutover is approved by this audit.
+
+## 15. Completion definition
+
+This audit completes the first source-level legacy capability inventory. It does **not** complete FM-01E, certify financial parity, approve scope reductions, or authorise implementation against real data.
+
+Before a module can be accepted:
+- Every legacy capability is classified Preserve / Improve / New / Change / Deferred.
+- Change items have explicit user approval.
+- Deferred items have a reason, dependency/revisit point and user acceptance.
+- All Preserve/Improve behaviour is implemented.
+- Financial invariants and linked-record tests pass.
+- Cross-module regressions pass.
+- The user tests the exact isolated staging preview.
+- Documentation is reconciled before merge.
+- The exact merge, deployment and post-merge verification evidence is recorded.
+
+Production `main` remains the functional reference and must remain untouched unless the user separately authorises a production action.
