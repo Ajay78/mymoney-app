@@ -48,7 +48,7 @@ export function deriveLendingActivityEvents(snapshot: WorkspaceSnapshot, asOfDat
   for (const posting of projection.accountPostings) {
     const loan = posting.sourceRecordType === "loan" ? loanById.get(posting.sourceRecordId) : undefined;
     const repaymentOwner = posting.sourceRecordType === "repayment"
-      ? snapshot.lendingLoans.find(candidate => (candidate.repayments as Array<{id:string}>).some(r => r.id === posting.sourceRecordId))
+      ? snapshot.lendingLoans.find(candidate => Array.isArray(candidate.repayments) && (candidate.repayments as Array<{id:string}>).some(r => r.id === posting.sourceRecordId))
       : undefined;
     const repayment = repaymentOwner
       ? (repaymentOwner.repayments as Array<{id:string}>).find(r => r.id === posting.sourceRecordId) : undefined;
