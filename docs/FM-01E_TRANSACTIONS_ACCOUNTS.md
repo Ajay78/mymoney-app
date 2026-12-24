@@ -1,6 +1,6 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** In progress on `staging-next`. PRs #141–#151 delivered the first mock-only workspace slices; subsequent D1/D2/D3 foundations culminated in PR #170, merged as `bb580c4ef2f7d7064095b06262d57b6485a59cbc`. PR #171 is open for the DEC-050 transaction command and confirmation UI integration. The last explicit user preview acceptance remains the PR #151 audit-history slice; do not infer acceptance of later previews. Production `main` remains untouched. Full legacy parity and cross-module acceptance remain open. See [FM-01 PR history and documentation audit](FM-01_PR_HISTORY_AUDIT.md) for the full delivery ledger.  
+**Status:** In progress on `staging-next`. D1/D2/D3 foundations and DEC-050 command/UI integration are merged through PR #171. The Activity + Accounts hierarchy is now being integrated into the real workspace component on a separate staging-only branch/PR; the isolated PR #189 showcase remains a synthetic design prototype and is not final-device acceptance. Full legacy parity and cross-module acceptance remain open. Production `main` remains untouched. See [FM-01 PR history and documentation audit](FM-01_PR_HISTORY_AUDIT.md) for the full delivery ledger.  
 
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
@@ -516,3 +516,14 @@ PR #184's workspace-backed Dashboard integration is merged to `staging-next` at 
 ### Dashboard control refinement dependency — 24 December 2026
 
 The Dashboard now exposes balance masking contextually on its Financial Position card and layout customisation beside its introduction. Theme persistence is not part of FM-01E; it is an app-wide preference reserved for FM-01J Settings & Platform. Activity and Accounts should consume the eventual shared appearance preference rather than create module-local theme state.
+
+
+## Integrated Activity / Accounts hierarchy — 24 December 2026
+
+The user approved proceeding beyond the isolated FM-01E prototype to the actual Activity and Accounts workspace. The approved presentation hierarchy is:
+
+- **Activity:** show Income, Expenses and Invested summary cards inside Activity, above the existing transaction toolbar, filters and timeline. Values are derived from the workspace's existing transaction records for the selected Activity period; text/type/account/category filters do not silently change the summary. Future-dated records are excluded from actual-period totals. Transfers are excluded from all three measures. No sample fixture totals are introduced.
+- **Accounts:** show one prominent Total account balance tile first, with Bank & other accounts and Cash Wallet as a supporting breakdown. Place the primary Add account action immediately after that tile, then the account heading and existing account list. Cash Wallet remains distinct from bank/other accounts.
+- **Preservation:** existing transaction/account forms, DEC-050 assessment and confirmation, account balance calculations, Cash adjustments, reconciliation, account details, persistence and audit behaviour are not intentionally changed by this layout slice.
+
+Implementation is in a new staging-only integration PR, separate from PR #189's synthetic `?showcase=transactions-accounts` concept. The prototype is not the real module and cannot be used as final iPhone visual acceptance. The integrated normal Activity and Accounts routes must be deployed and reviewed on iPhone Safari/Home Screen before user acceptance. Automated tests must verify canonical summary values, transfer exclusion, period selection, future-date exclusion, summary independence from filters, total-tile-first order, Add account adjacency and Cash Wallet breakdown. Full FM-01E parity remains In Progress; this layout slice does not close the module.
