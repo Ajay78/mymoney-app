@@ -111,12 +111,10 @@ Before merge, reconcile the Feature Register, Product Roadmap, Decision Log, Enh
 ## 10. Session handoff — 24 December 2026
 
 - Base: `staging-next` at `17f8995de67ee0c84b3613d8c92727ff516ba9de`.
-- Work branch: `work/fm01e-lending-pool-projection`.
-- PR: [#174](https://github.com/Ajay78/mymoney-app/pull/174), open/ready for review, not merged; see PR #174 for the current head.
-- Scope proposal: [#173](https://github.com/Ajay78/mymoney-app/pull/173), open, documentation-only, not merged.
-- User approved implementation scope with “Proceed”; this is not merge approval.
-- Files changed so far: new Lending/Pool domain adapter/projection and focused tests; docs are being reconciled.
-- Tests/deployment: current-head GitHub Actions verification is pending; no staging URL claimed.
+- Scope proposal PR #173 merged as `8273d199e69e1b3c9abd69d047f25ffac0ca4f8f`.
+- Implementation PR #174 merged as `00ac592d94945b99a417b2694a71681de112218f`.
+- Exact-head run #232 passed on `30898337920c1a92807f4b2e083ac37ed3f57e5f`; the merged slice is pure projection/adapters only.
+- UI/store integration is tracked separately in PR #175; current exact-head CI/deployment evidence is recorded in the PR history and parity audit.
 - Data/infrastructure: no personal financial data or Cloudflare/backend resources touched.
 - Next permitted action: complete documentation, run exact-head CI, inspect results, then verify exact-head staging deployment and request user testing. Merge only after explicit approval.
 

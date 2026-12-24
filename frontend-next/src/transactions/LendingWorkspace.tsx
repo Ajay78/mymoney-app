@@ -17,6 +17,7 @@ const monthMatch = (start:string,end:string):number|null => { if(!validDate(star
 const outstanding = (l:Loan) => Math.max(0,n(l.principal)-l.repayments.reduce((s,r)=>s+n(r.principal),0));
 const csvCell = (v:unknown) => '"'+String(v??"").replace(/^[\s]*([=+@-])/,"'$1").replace(/"/g,'""')+'"';
 
+// Staging-only Personal Lending UI; all balances remain derived from the canonical source records.
 export default function LendingWorkspace() {
  const data=useSyncExternalStore(subscribeWorkspace,getWorkspaceSnapshot,getWorkspaceSnapshot);
  const loans=data.lendingLoans as Loan[];

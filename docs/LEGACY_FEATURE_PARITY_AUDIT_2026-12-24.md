@@ -358,14 +358,14 @@ PR #170 merged the pure date-effective assessment as bb580c4ef2f7d7064095b06262d
 
 ## Personal Lending and Lending Pool projection status — 24 December 2026
 
-The D1 source inventory remains the legacy behaviour reference. DEC-057 now authorises a pure Lending/Pool projection slice, currently in open PR #174. This is partial domain-foundation progress only: it does not deliver the Lending/Pool UI, save-command lifecycle, atomic persistence of repayment plus linked Income, recurring effects, account deletion/reference guards, exports, reports or full module parity. Do not mark Personal Lending or Lending Pool as complete. Exact-head CI is pending (the current head/run are tracked on PR #174); staging deployment and user acceptance for PR #174 remain pending.
+The D1 source inventory remains the legacy behaviour reference. DEC-057 pure Lending/Pool projection is merged in PR #174 (`00ac592d94945b99a417b2694a71681de112218f`). It remains a domain foundation only; the initial UI/store integration is tracked separately in PR #175. Neither PR completes Personal Lending or Pool parity. The PR #175 exact-head CI passed on `33ea3ada09456f8a3fe4e6a4c51cf5025eea5a73` (run #238), and that commit is deployed at https://809938d7.mymoney-next-staging.pages.dev; user staging acceptance remains pending. Full interest-position, statement/PDF, Pool edit/delete, date-specific reconciliation, linked account-reference guards and module-wide parity remain open.
 
 
 ## 10. Personal Lending / Pool UI implementation checkpoint — 24 December 2026
 
 **Branch:** `work/fm01e-lending-ui`  
 **Base:** `staging-next` at `00ac592d94945b99a417b2694a71681de112218f`  
-**Status:** Implementation in progress; exact-head verification and staging acceptance pending.
+**Status:** Implementation in progress; exact-head CI passed and exact-head Pages preview deployed; user staging acceptance pending.
 
 The staging implementation adds a dedicated Personal Lending workspace to the existing More navigation. It consumes the D3 pure Lending/Pool projection (PR #174) and extends the existing browser-local workspace envelope with optional, backward-compatible Lending and Pool source collections. Older workspace envelopes are normalised in memory with empty Lending/Pool collections; no stored records are rewritten. Lending/Pool changes are persisted in the same isolated workspace key and produce bounded audit events. The audit timeline now labels the new event types.
 
