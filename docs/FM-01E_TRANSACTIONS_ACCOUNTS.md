@@ -1,6 +1,6 @@
 # FM-01E — Transactions & Accounts
 
-**Status:** In progress on `staging-next`. PRs #141–#151 have delivered the first mock-only workspace slices; latest merge is PR #151, commit `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`. The user reported the audit-history preview passed and the matching merged staging deployment succeeded. Production `main` remains untouched. Full legacy parity and cross-module acceptance remain open. See [FM-01 PR history and documentation audit](FM-01_PR_HISTORY_AUDIT.md) for the full delivery ledger.  
+**Status:** In progress on `staging-next`. PRs #141–#151 delivered the first mock-only workspace slices; subsequent D1/D2/D3 foundations culminated in PR #170, merged as `bb580c4ef2f7d7064095b06262d57b6485a59cbc`. PR #171 is open for the DEC-050 transaction command and confirmation UI integration. The last explicit user preview acceptance remains the PR #151 audit-history slice; do not infer acceptance of later previews. Production `main` remains untouched. Full legacy parity and cross-module acceptance remain open. See [FM-01 PR history and documentation audit](FM-01_PR_HISTORY_AUDIT.md) for the full delivery ledger.  
 
 **Target integration branch:** `staging-next`  
 **Production impact:** None permitted.  
