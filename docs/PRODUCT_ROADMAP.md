@@ -416,3 +416,8 @@ The read-only Accounts/Transactions D1 mapping is documented in [FM-01E D1 Legac
 ## FM-01E D1 follow-up discovery — 24 December 2026
 
 The second read-only source trace is recorded in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). It maps historical Cash inclusion/exclusion, Cash adjustments, account and Pool reconciliation snapshots, linked Lending principal/interest effects, Pool movement destinations and date-only same-day DEC-050 checks. This closes source-level discovery for those named paths only. The complete source-field/reference inventory and executable fixture plan remain the gate before D2. FM-01E stays In progress; no app implementation, migration, deployment or roadmap reorder is authorised.
+
+
+## FM-01E D1 schema and compatibility audit — 24 December 2026
+
+The additional read-only source audit is documented in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). It maps Account/Transaction fields and linked metadata, identifies incomplete account-deletion reference guards, documents legacy JSON backup/import and CSV export contracts, and records date-only/timezone and numeric compatibility behaviour. This is still discovery, not implementation or parity acceptance. FM-01E remains In progress; complete the remaining Lending/Pool precision trace and executable fixture coverage before D1 closure. No roadmap reorder or D2 authorisation is implied.
