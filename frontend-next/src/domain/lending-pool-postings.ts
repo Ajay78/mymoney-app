@@ -199,11 +199,14 @@ export function deriveLendingPoolProjection(args: {
       continue;
     }
     const { loan, repayment } = match, tx = txs[0];
-    const poolReceipt = repayment.paymentMode === "Lending Pool" || loan.paymentMode === "Lending Pool";
+    const repaymentMode = repayment.paymentMode ?? loan.paymentMode;
+    const poolReceipt = repaymentMode === "Lending Pool";
     const validAccountReceipt = repayment.balanceAffecting !== false && !poolReceipt
       && repayment.interestMinor !== null && repayment.interestMinor > 0
       && !!repayment.accountId && tx.accountId === repayment.accountId
-      && tx.kind === "Income";
+      && tx.kind === "Income" && tx.amountMinor === repayment.interestMinor
+      && tx.effectiveDate !== null && repayment.effectiveDate !== null
+      && tx.effectiveDate === repayment.effectiveDate;
     if (!validAccountReceipt) {
       excludedLinkedIds.add(tx.id);
       if (repayment.balanceAffecting !== false || poolReceipt) {
@@ -214,7 +217,7 @@ export function deriveLendingPoolProjection(args: {
   for (const loan of args.loans) for (const repayment of loan.repayments) {
     const key = `${loan.id}:${repayment.id}`;
     if (repayment.balanceAffecting !== false && repayment.interestMinor !== null && repayment.interestMinor > 0
-      && repayment.paymentMode !== "Lending Pool" && loan.paymentMode !== "Lending Pool"
+      && (repayment.paymentMode ?? loan.paymentMode) !== "Lending Pool"
       && !linkedTransactions.has(key)) {
       issues.push({ code: "missing-linked-interest", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "A balance-affecting account repayment has interest received but no linked Income record; no interest posting was guessed." });
     }
@@ -245,7 +248,8 @@ export function deriveLendingPoolProjection(args: {
   }
   for (const loan of args.loans) for (const repayment of loan.repayments) {
     if (repayment.balanceAffecting === false) continue;
-    const poolReceipt = repayment.paymentMode === "Lending Pool" || loan.paymentMode === "Lending Pool";
+    const repaymentMode = repayment.paymentMode ?? loan.paymentMode;
+    const poolReceipt = repaymentMode === "Lending Pool";
     if (poolReceipt) {
       if (!inRange(repayment.effectiveDate, args.asOfDate)) { if (repayment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Pool repayment has no valid date; no Pool posting was created." }); continue; }
       if (repayment.principalMinor === null || repayment.interestMinor === null || repayment.principalMinor < 0 || repayment.interestMinor < 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Pool repayment principal or interest is invalid; no Pool posting was created." }); continue; }
@@ -253,14 +257,17 @@ export function deriveLendingPoolProjection(args: {
       if (repayment.interestMinor > 0) poolPostings.push({ sourceRecordType: "repayment", sourceRecordId: repayment.id, component: "interest-received", effectiveDate: repayment.effectiveDate!, amountMinor: repayment.interestMinor });
       continue;
     }
-    if (repayment.paymentMode !== "Account" && repayment.paymentMode !== "Cash") {
+    if (repaymentMode !== "Account" && repaymentMode !== "Cash") {
       issues.push({ code: "unknown-payment-mode", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Unknown repayment payment mode; no destination was inferred." }); continue;
     }
     if (!repayment.accountId || !accountIds.has(repayment.accountId)) { issues.push({ code: "missing-account", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId ?? undefined, message: "Account/Cash repayment has no valid receiving account; no account posting was guessed." }); continue; }
     if (repayment.cashBalanceTreatment === "exclude") continue;
     if (!inRange(repayment.effectiveDate, args.asOfDate)) { if (repayment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Repayment has no valid date; no account posting was created." }); continue; }
     const account = args.accounts.find(a => a.id === repayment.accountId)!;
-    if (account.accountType === "Cash" && account.openingDate && compareDateOnly(repayment.effectiveDate!, account.openingDate) > 0 && repayment.cashBalanceTreatment !== "include" && compareDateOnly(repayment.effectiveDate!, account.openingDate) < 0) continue;
+    if (account.accountType === "Cash" && account.openingDate) {
+      if (compareDateOnly(args.asOfDate, account.openingDate) < 0) continue;
+      if (compareDateOnly(repayment.effectiveDate!, account.openingDate) < 0 && repayment.cashBalanceTreatment !== "include") continue;
+    }
     if (repayment.principalMinor === null || repayment.principalMinor < 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Repayment principal is invalid; no account posting was created." }); continue; }
     if (repayment.principalMinor > 0) accountPostings.push({ accountId: repayment.accountId, sourceRecordType: "repayment", sourceRecordId: repayment.id, component: "repayment-principal", effectiveDate: repayment.effectiveDate!, amountMinor: repayment.principalMinor });
   }
@@ -272,14 +279,18 @@ export function deriveLendingPoolProjection(args: {
     }
     if (fund.sourceMode === "Opening balance" && args.poolOpening) continue;
     if (fund.amountMinor === null || fund.amountMinor <= 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Pool fund amount is invalid; no posting was created." }); continue; }
-    poolPostings.push({ sourceRecordType: "pool-fund", sourceRecordId: fund.id, component: "fund", effectiveDate: fund.effectiveDate!, amountMinor: fund.amountMinor });
+    let sourceAccount: AccountRecord | undefined;
     if (fund.sourceMode === "Account") {
-      if (!fund.accountId || !accountIds.has(fund.accountId)) { issues.push({ code: "missing-account", sourceRecordType: "pool-fund", sourceRecordId: fund.id, accountId: fund.accountId ?? undefined, message: "Account-funded Pool movement has no valid source account; no account posting was guessed." }); continue; }
-      const account = args.accounts.find(a => a.id === fund.accountId)!;
-      if (account.accountType === "Cash" && account.openingDate && compareDateOnly(fund.effectiveDate!, account.openingDate) < 0) continue;
-      accountPostings.push({ accountId: fund.accountId, sourceRecordType: "pool-fund", sourceRecordId: fund.id, component: "pool-funding", effectiveDate: fund.effectiveDate!, amountMinor: assertMinorUnits(-fund.amountMinor) });
+      sourceAccount = fund.accountId ? args.accounts.find(a => a.id === fund.accountId) : undefined;
+      if (!sourceAccount) { issues.push({ code: "missing-account", sourceRecordType: "pool-fund", sourceRecordId: fund.id, accountId: fund.accountId ?? undefined, message: "Account-funded Pool movement has no valid source account; neither leg was posted." }); continue; }
+      if (sourceAccount.accountType === "Cash" && sourceAccount.openingDate && compareDateOnly(args.asOfDate, sourceAccount.openingDate) < 0) continue;
+      if (sourceAccount.accountType === "Cash" && sourceAccount.openingDate && compareDateOnly(fund.effectiveDate!, sourceAccount.openingDate) < 0) continue;
     } else if (fund.sourceMode !== "Cash" && fund.sourceMode !== "Opening balance") {
-      issues.push({ code: "unknown-pool-source", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Unknown Pool funding source; no account destination was inferred." });
+      issues.push({ code: "unknown-pool-source", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Unknown Pool funding source; no Pool or account posting was guessed." }); continue;
+    }
+    poolPostings.push({ sourceRecordType: "pool-fund", sourceRecordId: fund.id, component: "fund", effectiveDate: fund.effectiveDate!, amountMinor: fund.amountMinor });
+    if (sourceAccount && fund.accountId) {
+      accountPostings.push({ accountId: fund.accountId, sourceRecordType: "pool-fund", sourceRecordId: fund.id, component: "pool-funding", effectiveDate: fund.effectiveDate!, amountMinor: assertMinorUnits(-fund.amountMinor) });
     }
   }
   for (const adjustment of args.poolAdjustments) {
