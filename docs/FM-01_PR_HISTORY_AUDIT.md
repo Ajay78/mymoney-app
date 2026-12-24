@@ -601,3 +601,13 @@ The initial shared-shell implementation did not fully match the intended UX. Fol
 ### PR #196 merge record — 24 December 2026
 
 PR #196 (shared shell, More-last contextual navigation, global appearance and Dashboard-only widget customisation) was approved by the user after staging review and merged into `feat/fm01g-lending-ux-modernisation` on 24 December 2026. Merge commit: `e868eb626921e57ebb2545d9499d9cc6444b37c4`. This is the intended stacked-PR integration into PR #195's feature branch; it is **not** a merge to `staging-next` or production `main`. PR #195 remains the next parent integration step, itself stacked on PR #194. The successful exact-head Pages build and preview review are recorded above; Vitest/ESLint and real-device mobile/theme acceptance were not claimed as automated checks. No financial data or financial rules changed.
+
+
+### Stacked PR consolidation — 24 December 2026
+
+The open delivery path has been simplified without discarding work:
+
+- PR #193 was closed as superseded after its synthetic fixture, isolated storage, test controls, tests and guide were integrated into PR #194 and then into PR #195. Its overlapping Activity/Accounts subscription patch was intentionally superseded by PR #194's stronger reactive implementation.
+- PR #194 was closed as superseded after exact-head GitHub Actions run `51598923007` passed at `1bd182433fff5be26daba4e87723e9c95e4b001c`. Its balance projection, legacy unknown-kind regression test, docs and PR #193 consolidation are preserved in PR #195 through merge commit `c9cec66f1758038aa7a75c7c6ad12e8a9b418065`.
+- PR #195 now targets `feat/fm01e-01-lossless-contracts-reference-registry` (PR #192), leaving the intended two-PR chain #192 → #195. PR #195 includes a regression test that the default All-loans view shows settled records.
+- PR #192 remains open/unmerged to `staging-next`. PR #195 remains open and unmerged. Its current exact-head Actions result and current-head `mymoney-next-staging` preview are not yet verified. No production `main` changes.
