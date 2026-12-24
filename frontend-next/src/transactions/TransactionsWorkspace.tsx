@@ -447,15 +447,15 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   }
   const currentWorkspace = getWorkspaceSnapshot();
   const currentBalanceProjection = useMemo(() => deriveWorkspaceAccountBalances({
-    accounts: currentWorkspace.accounts,
-    transactions: currentWorkspace.transactions,
-    cashAdjustments: currentWorkspace.cashAdjustments,
+    accounts,
+    transactions,
+    cashAdjustments,
     lendingLoans: currentWorkspace.lendingLoans,
     lendingPoolFunds: currentWorkspace.lendingPoolFunds,
     lendingPoolAdjustments: currentWorkspace.lendingPoolAdjustments,
     lendingPoolOpeningBalance: currentWorkspace.lendingPoolOpeningBalance,
     asOfDate: today,
-  }), [workspaceRevision, accounts, transactions, cashAdjustments]);
+  }), [workspaceRevision, accounts, transactions, cashAdjustments, currentWorkspace.lendingLoans, currentWorkspace.lendingPoolFunds, currentWorkspace.lendingPoolAdjustments, currentWorkspace.lendingPoolOpeningBalance]);
 
   function balanceOn(account: Account, asOf = today) {
     if (asOf === today) return currentBalanceProjection.balances.get(account.id) ?? 0;
