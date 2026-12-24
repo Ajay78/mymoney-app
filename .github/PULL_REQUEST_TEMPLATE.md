@@ -39,6 +39,14 @@ For every affected existing capability, classify it as one of:
 - [ ] No existing feature/workflow has been removed or simplified without approval.
 - Data/storage/backup impact (or "none"):
 
+## Future assistant compatibility (DEC-046; documentation preparedness only)
+
+- [ ] If this PR adds or materially changes a feature, its documentation identifies relevant navigation, entities/relationships, read/search operations, domain actions, validation, calculations, linked-record effects, audit requirements and known limitations.
+- Assistant support status (Not assessed / Read-only supported / Draftable / Write-enabled after confirmation / Unsupported or deferred):
+- [ ] No assistant implementation, new AI service, paid API or additional infrastructure is introduced unless separately approved.
+- [ ] No assistant write capability is inferred or granted automatically.
+- If not applicable, explain why:
+
 ## Validation
 - [ ] Typecheck / lint / build / relevant automated tests passed.
 - [ ] Legacy-vs-new parity scenarios tested.
