@@ -387,7 +387,8 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       setPendingBalanceConfirmation({ ...pending, assessment: result.assessment });
       return;
     }
-    persistTransactionDraft(pending.input, pending.editingId, result.status === "confirmation-required");
+    // The D3 assessment is authoritative here; do not re-run the legacy balance guard.
+    persistTransactionDraft(pending.input, pending.editingId, true);
   }
 
   function cancelNegativeBalanceConfirmation() {
