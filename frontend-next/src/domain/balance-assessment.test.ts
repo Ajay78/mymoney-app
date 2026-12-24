@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { assertDateOnly } from "./dates";
 import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyTransaction } from "./records";
 import { deriveAccountPostings } from "./account-postings";
 import { assessOutgoingTransactionBalance } from "./balance-assessment";
@@ -103,7 +104,7 @@ describe("FM-01E D3 DEC-050 date-effective balance assessment", () => {
     const transactions = [tx("future-income", "Income", 100, "2027-01-05", "a")];
     const candidate = tx("candidate", "Expense", 150, "2027-01-10", "a");
     const result = assessOutgoingTransactionBalance(candidate, accounts, transactions, []);
-    const today = deriveAccountPostings(accounts, transactions, [], "2026-12-24" as never);
+    const today = deriveAccountPostings(accounts, transactions, [], assertDateOnly("2026-12-24"));
     expect(result.status).toBe("ready");
     expect(today.accounts[0].breakdown.calculatedMinor).toBe(10000);
   });
