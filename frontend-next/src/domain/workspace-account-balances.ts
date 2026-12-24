@@ -63,12 +63,6 @@ export function deriveWorkspaceAccountBalances(args: {
   const projection = deriveLendingPoolProjection({
     accounts, transactions, cashAdjustments, loans, poolFunds, poolAdjustments,
     poolOpening: poolOpening?.value ?? null, asOfDate,
-    adapterIssues: [
-      ...args.lendingLoans.flatMap((item) => adaptLegacyLendingLoan(item).issues),
-      ...args.lendingPoolFunds.flatMap((item) => adaptLegacyLendingPoolFund(item).issues),
-      ...args.lendingPoolAdjustments.flatMap((item) => adaptLegacyLendingPoolAdjustment(item).issues),
-      ...(poolOpening?.issues ?? []),
-    ],
   });
 
   projection.accountProjection.issues.forEach((issue) => issues.push({
