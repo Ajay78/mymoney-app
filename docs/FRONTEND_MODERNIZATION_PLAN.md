@@ -451,4 +451,4 @@ Revised DEC-050 requires a date-effective insufficient-balance warning and expli
 
 The additional source-level compatibility audit is documented in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). It records Account/Transaction field mapping, missing linked metadata in current Next types, account deletion reference gaps, backup/import/export contracts, date-only/timezone handling and numeric/rounding observations. These findings reinforce DEC-036: the Next implementation must preserve the full existing record model and workflows rather than treating the current partial TypeScript interfaces as the complete product schema.
 
-D1 remains In progress pending the remaining Lending/Pool numeric-boundary trace and executable fixture evidence. No D2 implementation or migration is authorised by this documentation update.
+D1 remains In progress pending fixture-matrix review and executable fixture evidence. Source-level Lending/Pool numeric semantics are now documented. No D2 implementation or migration is authorised by this documentation update.
