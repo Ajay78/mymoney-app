@@ -47,7 +47,7 @@ const primaryNav: { id: SectionId; label: string; icon: string }[] = [
   { id: "more", label: "More", icon: "•••" },
 ];
 const moreNav = [{"id":"investments","label":"Investments","icon":"₹","description":"Portfolio value and returns"},{"id":"lending","label":"Personal Lending","icon":"↔","description":"Money lent, repayments and interest"},{"id":"recurring","label":"Payments & Recurring","icon":"↻","description":"One-time payments and regular reminders"},{"id":"reports","label":"Reports","icon":"▥","description":"Cash flow, spending and monthly trends"},{"id":"budgets","label":"Budgets","icon":"◷","description":"Monthly limits and alerts"},{"id":"goals","label":"Savings Goals","icon":"◎","description":"Targets and progress"},{"id":"calendar","label":"Calendar","icon":"▦","description":"Daily transaction timeline"},{"id":"wealth","label":"Wealth","icon":"◈","description":"Assets and liabilities"},{"id":"datahealth","label":"Data Health","icon":"✓","description":"Review possible record inconsistencies"},{"id":"settings","label":"Settings & Backups","icon":"⚙","description":"Export, restore and Google Drive"}];
-const isDashboardSection = (section: SectionId) => section === "dashboard";
+const isDashboardSection = (section: SectionId): boolean => section === "dashboard";
 const sectionDescriptions: Record<string, string> = {
   activity: "Income, expenses, investments and transfers in one clear timeline.",
   accounts: "Your bank accounts and separate cash wallet, together in one place.",
