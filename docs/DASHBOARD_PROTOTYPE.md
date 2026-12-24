@@ -63,9 +63,19 @@ The first implementation was a separate route but repeated the existing dashboar
 A visual prototype is not proof of functional parity or module completion. PR #180 remains open and unmerged until exact-head CI, staging preview, device review and explicit user acceptance are complete.
 
 
-## Validation checkpoint — 24 December 2026
 
-- Final reviewed code/test head at this checkpoint: d54c914d86826560b5bb1875431358e0eb697f67.
-- GitHub Actions run #? for this exact head completed successfully: TypeScript typecheck, ESLint, unit tests and production build all passed. (Run ID 51527669881.)
-- Cloudflare Pages deployed the exact same head successfully: https://2daa6e86.mymoney-staging.pages.dev. Dashboard route: https://2daa6e86.mymoney-staging.pages.dev/?showcase=dashboard.
-- User visual acceptance and iPhone Safari/Home Screen shortcut review remain open. PR #180 remains unmerged; no production or runtime integration is authorized.
+
+## Usability refinement and delivery checkpoint — 24 December 2026
+
+PR #180 remains open and unmerged. The preview routing issue was traced to using the legacy Pages project `mymoney-staging` (repository root, no build command) instead of the Next frontend project `mymoney-next-staging` (root directory `frontend-next`, command `npm run build`, output `dist`). Both projects are separate; the latter correctly serves the concept route. Never use a `mymoney-staging.pages.dev` URL for this prototype.
+
+The next usability refinement adds:
+- A responsive section-customisation panel that lets a reviewer show/hide the five Dashboard layers and reset the layout. Preferences are in-memory preview state only and are not persisted.
+- A transparent, deterministic money-insight example derived from the selected period's illustrative surplus divided by income. It is explicitly labelled as an insight preview, not AI advice.
+- A Quick Capture concept that lets the reviewer select an action and see the intended next-step explanation. It does not open a transaction form, accept financial data or save records.
+- Dynamic localised date text and masking for financial amounts in goals as well as other displayed balances.
+- Tests for customisation, insight arithmetic presentation and Quick Capture selection.
+
+All data remains synthetic. No live ledger, AI model, backend, localStorage, account state, navigation, financial rules or persistence is used. Real AI explanations, personalisation persistence, real reminders, Quick Add forms and Dashboard data binding remain deferred. This prototype does not establish functional parity.
+
+Code/test checkpoint: `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2`; GitHub Actions run `51531126791` passed TypeScript typecheck, ESLint, unit tests and production build. The final Pages deployment for this exact head was still running when this checkpoint was written; verify the `mymoney-next-staging` project deployment before sharing an exact deployment URL. PR #180 remains unmerged pending device review and explicit user acceptance.
