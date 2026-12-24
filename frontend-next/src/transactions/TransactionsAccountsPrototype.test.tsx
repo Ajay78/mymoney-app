@@ -66,12 +66,14 @@ describe("TransactionsAccountsPrototype", () => {
   });
 
   it("switches to Accounts and keeps Cash Wallet distinct", () => {
-    render(<TransactionsAccountsPrototype />);
+    const { container } = render(<TransactionsAccountsPrototype />);
     fireEvent.click(screen.getByRole("tab", { name: /Accounts/ }));
     expect(screen.getByRole("heading", { name: /Accounts/ })).toBeInTheDocument();
     expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
     expect(screen.getAllByText("Cash Wallet").length).toBeGreaterThan(1);
     expect(screen.getByText(/Not a net-worth total/)).toBeInTheDocument();
+    expect(container.querySelector(".ta-account-overview")?.nextElementSibling).toHaveClass("ta-account-add-row");
+    expect(within(container.querySelector(".ta-account-add-row") as HTMLElement).getByRole("button", { name: /Add account/ })).toBeInTheDocument();
   });
 
   it("shows account details, a balance breakdown and linked activity handoff", () => {
