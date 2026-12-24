@@ -353,10 +353,10 @@ export function deriveLendingPoolProjection(args: {
       continue;
     }
     let sourceAccount: AccountRecord | undefined;
-    if (fund.sourceMode === "Account") {
+    if (fund.sourceMode === "Account" || (fund.sourceMode === "Cash" && fund.accountId)) {
       sourceAccount = fund.accountId ? args.accounts.find(a => a.id === fund.accountId) : undefined;
-      if (!sourceAccount) {
-        issues.push({ code: "missing-account", sourceRecordType: "pool-fund", sourceRecordId: fund.id, accountId: fund.accountId ?? undefined, message: "Account-funded Pool movement has no valid source account; neither leg was posted." });
+      if (!sourceAccount || (fund.sourceMode === "Cash" && sourceAccount.accountType !== "Cash") || (fund.sourceMode === "Account" && sourceAccount.accountType === "Cash")) {
+        issues.push({ code: "missing-account", sourceRecordType: "pool-fund", sourceRecordId: fund.id, accountId: fund.accountId ?? undefined, message: "Pool movement has no valid source account/Cash Wallet; neither leg was posted." });
         continue;
       }
       if (sourceAccount.accountType === "Cash" && sourceAccount.openingDate) {
