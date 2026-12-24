@@ -54,7 +54,6 @@ function App() {
     const requested = new URLSearchParams(window.location.search).get("section") as SectionId | null;
     return requested && moreNav.some((item) => item.id === requested) ? requested : null;
   });
-  const moreSectionActive = moreNav.some((item) => item.id === activeSection);
   useEffect(() => { try { localStorage.setItem("mymoney-appearance", theme); } catch { /* Preference storage is optional. */ } }, [theme]);
   useEffect(() => {
     const syncRoute = () => {
