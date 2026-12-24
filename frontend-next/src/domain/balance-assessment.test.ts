@@ -18,6 +18,7 @@ describe("FM-01E D3 DEC-050 date-effective balance assessment", () => {
     expect(result.status).toBe("confirmation-required");
     expect(result.sourceBalanceBeforeMinor).toBe(10000);
     expect(result.sourceBalanceAfterMinor).toBe(-5000);
+    expect(result.candidateAmountMinor).toBe(15000);
   });
 
   it("accepts a future expense when previously recorded future income covers it", () => {
@@ -39,6 +40,20 @@ describe("FM-01E D3 DEC-050 date-effective balance assessment", () => {
     );
     expect(result.status).toBe("confirmation-required");
     expect(result.sourceBalanceAfterMinor).toBe(-5000);
+  });
+
+  it("includes future-dated outflows before the candidate date", () => {
+    const result = assessOutgoingTransactionBalance(
+      tx("candidate", "Expense", 60, "2027-01-10", "a"),
+      [account("a", 100)],
+      [
+        tx("future-income", "Income", 100, "2027-01-05", "a"),
+        tx("future-outflow", "Expense", 120, "2027-01-08", "a"),
+      ], [],
+    );
+    expect(result.status).toBe("confirmation-required");
+    expect(result.sourceBalanceBeforeMinor).toBe(8000);
+    expect(result.sourceBalanceAfterMinor).toBe(2000);
   });
 
   it("includes already-recorded same-day events as a date bucket", () => {
@@ -95,6 +110,18 @@ describe("FM-01E D3 DEC-050 date-effective balance assessment", () => {
     );
     expect(result.status).toBe("review-required");
     expect(result.issues.length).toBeGreaterThan(0);
+  });
+
+  it("rejects an unrecognised candidate historical Cash treatment for review", () => {
+    const candidate = adaptLegacyTransaction({
+      id: "candidate", kind: "Expense", amount: 10, date: "2026-12-24",
+      title: "Cash expense", category: "Test", accountId: "cash", cashBalanceTreatment: "mystery",
+    }).value;
+    const result = assessOutgoingTransactionBalance(
+      candidate, [account("cash", 100, "Cash", "2026-01-01")], [], [],
+    );
+    expect(result.status).toBe("invalid");
+    expect(result.issues[0].code).toBe("invalid-candidate");
   });
 
   it("assesses the requested effective date without changing today's projection", () => {
