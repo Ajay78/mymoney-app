@@ -319,3 +319,6 @@ The source-level audit in [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIV
 ## FM-01E-01 — implementation in review preparation
 
 The feature branch `feat/fm01e-01-lossless-contracts-reference-registry` contains the first lossless workspace contract and account-reference registry slice. It supports null/absent opening dates and transaction account links, unknown fields and types, avoids posting unknown transaction kinds, preserves extra transaction fields through edits, and checks currently available Cash/Lending/Pool/account references before deletion. Future Recurring, commitment and Cash-review collection wiring remains open. Status: implemented on branch; CI/PR review pending.
+
+ 
+**Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
