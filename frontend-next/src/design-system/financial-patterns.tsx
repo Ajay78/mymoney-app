@@ -70,7 +70,7 @@ export function CollapsibleSection({ title, description, defaultOpen = false, ch
           <span className="ds-collapsible__chevron" aria-hidden="true">{open ? "−" : "+"}</span>
         </button>
       </h3>
-      {open && <div className="ds-collapsible__content" id={panelId}>{children}</div>}
+      <div className="ds-collapsible__content" id={panelId} hidden={!open}>{children}</div>
     </section>
   );
 }
