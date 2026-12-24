@@ -387,3 +387,8 @@ The current Next staging baseline now includes the lossless optional/null Accoun
 ## FM-01E-04 / FM-01E-05 current status — 24 December 2026
 
 PR #197 has merged to `staging-next` at `8b6628d985e4a86b58a7ef536c26d7fb147632c9`, adding the historical Cash review decisions and atomic linked-interest/audit handling. PR #198 is draft and implements the next required parity slice: Lending principal disbursements and repayments in Activity/account detail, sourced from the canonical projection. Principal is not Income or Expense; linked interest remains one Income record; Lending Pool events stay in the Pool module. The PR is not merged and its exact-head automated checks, isolated Pages preview and iPhone acceptance remain pending. Recurring lifecycle, broader Data Health, exports and full FM-01E differential/regression acceptance remain open. FM-01E is In Progress.
+
+
+### FM-01E-05 scope refinement — account-funded Lending Pool contributions
+
+PR #198 also surfaces account-funded Lending Pool contributions as account outflow events because the canonical projection includes these movements in the source account balance. Lending Pool-funded loan disbursements and Pool-directed repayments remain exclusively in the Pool view. Cash-funded Pool contributions without an explicit Cash Wallet reference remain unlinked; no wallet is inferred. This refinement supersedes any earlier sentence in the PR #198 checkpoint that broadly said all Pool movements are excluded from account Activity.
