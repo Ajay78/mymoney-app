@@ -57,7 +57,7 @@ describe("FM-01E accounts and activity workspace", () => {
     render(<TransactionsWorkspace mode="activity" />);
     const summary = screen.getByRole("region", { name: "Activity summary" });
     expect(within(summary).getByText("₹54,000")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Activity period"), { target: { value: "2026-12" } });
+    fireEvent.change(screen.getByRole("combobox", { name: "Activity period" }), { target: { value: "2026-12" } });
     expect(within(summary).getByText("₹50,000")).toBeInTheDocument();
   });
 
