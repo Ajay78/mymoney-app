@@ -551,3 +551,12 @@ Each entry should include:
 - **Affected documents:** FM-01E Financial Domain & Ledger Foundation, FM-01E D1 Schema/Import/Date Audit, FM-01E D2 Money and Date Utilities, Feature Register, Product Roadmap and Frontend Modernisation Plan.
 - **Approval reference:** User instruction “Proceed” on 24 December 2026, after PR #162 was verified merged.
 - **Consequences / follow-up:** Implement and test exact paise conversion, safe-integer arithmetic, Gregorian date-only validation, calendar-day arithmetic and explicit timezone conversion. Preserve existing persisted rupee-number records and all legacy family-specific rounding semantics. D2 must pass CI and PR review before merge; D3 remains a separate milestone.
+
+### DEC-052 — Authorise typed FM-01E D2 record contracts
+
+- **Date:** 24 December 2026
+- **Status:** Approved for implementation; PR review and merge remain pending.
+- **Decision:** Proceed with standalone typed domain views and explicit, non-mutating compatibility adapters for legacy Account, Transaction, Cash Adjustment and Reconciliation records. Preserve the complete raw source object and unknown fields; preserve optional-field presence, historical Cash treatment, recurring/Lending links and historical unlinked Cash records. Invalid dates/amounts must be surfaced as issues without coercion or destructive rewrite. Reconciliation remains a snapshot, not a posting.
+- **Context:** The user instructed “Proceed” after the D2 money/date primitive slice. D1's schema/import/date audit identifies the field renames and metadata that must survive domain typing.
+- **Affected documents:** FM-01E D2 Domain Record Contracts, FM-01E Financial Domain & Ledger Design, FM-01E Transactions & Accounts, Feature Register, Product Roadmap and PR History Audit.
+- **Consequences:** This authorises only pure contracts/adapters and tests. It does not authorise store integration, UI changes, schema migration, postings, balance calculation, import/export, backend/Cloudflare work or production changes. D3 remains a separate milestone.
