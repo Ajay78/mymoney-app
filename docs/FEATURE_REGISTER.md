@@ -413,3 +413,8 @@ Implementation is in draft PR #197 on feat/fm01e-04-historical-cash-review. It r
 PR #197 (FM-01E-04 historical Cash review) is merged into `staging-next` at `8b6628d985e4a86b58a7ef536c26d7fb147632c9`; the user confirmed the merged staging app works. Historical Cash review restores Link only / Link and include / Leave unlinked, linked-interest atomicity, date-effective preview, audit history and deletion-reference protection.
 
 PR #198 is draft/open/unmerged and implements the next active parity requirement, FM-01E-05: canonical Lending principal events in Activity and account-detail history. It uses the existing Lending/Pool projection, preserves principal as neither Income nor Expense, excludes Pool events from account Activity, avoids linked-interest duplication and applies existing Activity filters. Synthetic tests and exact-head CI/Pages preview are pending. FM-01E remains In Progress; do not start FM-01F until all required FM-01E capabilities are complete or explicitly deferred with user acceptance. Production `main` remains untouched.
+
+
+### FM-01E-05 scope refinement — account-funded Lending Pool contributions
+
+PR #198 also surfaces account-funded Lending Pool contributions as account outflow events because the canonical projection includes these movements in the source account balance. Lending Pool-funded loan disbursements and Pool-directed repayments remain exclusively in the Pool view. Cash-funded Pool contributions without an explicit Cash Wallet reference remain unlinked; no wallet is inferred. This refinement supersedes any earlier sentence in the PR #198 checkpoint that broadly said all Pool movements are excluded from account Activity.
