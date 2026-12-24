@@ -274,3 +274,13 @@ The follow-up PR #180 code adds preview-only dashboard layer visibility controls
 ## PR #180 follow-up — Dashboard theme switch — 24 December 2026
 
 After reviewing the latest prototype, the user said the new Dashboard feels better than the previous design and requested a dark-mode switching option. A Light/Dark switch and separately authored dark palette were added to the existing PR #180 prototype, with a focused test for switching in both directions and accessible pressed state. Scope remains isolated, synthetic-data-only and preview-state-only; no global app theme, persistence, OS preference detection, financial behaviour, backend, infrastructure or production changes. Documentation updated in the Dashboard prototype, revision notes, Feature Register, Roadmap and Enhancement Backlog. PR #180 remains open and unmerged pending validation and explicit merge approval.
+
+
+### PR #180 theme-switch validation evidence — 24 December 2026
+
+- Exact code/test head: `741ac747a790cf619f94f0a171a620fc1847b2f7`.
+- GitHub Actions run `51533653722`: TypeScript typecheck, ESLint, unit tests and production build all passed.
+- Cloudflare Pages project `mymoney-next-staging`, preview deployment `eac147db`, exact commit match, deploy stage success: https://eac147db.mymoney-next-staging.pages.dev/?showcase=dashboard.
+- Browser automation confirmed concept route, Light → Dark and Dark → Light, accessible-name changes and dark overall treatment. No data was submitted or modified.
+- 375px viewport emulation unavailable; iPhone Safari/Home Screen shortcut validation remains open.
+- PR #180 remains open/unmerged. No production, financial rules, runtime integration, global theme preference or persistence changes.
