@@ -19,7 +19,7 @@ const signedActivityAmount = (value: number, tone: string) => {
   return tone === "transfer" ? `↔ ${amount}` : value >= 0 ? `+${amount}` : `−${amount}`;
 };
 
-export default function DashboardPrototype({ onNavigate }: { onNavigate: (section: "dashboard" | "activity" | "accounts" | "more") => void }) {
+export default function DashboardPrototype({ onNavigate = (section) => { window.location.assign(section === "dashboard" ? "/" : `/?section=${section}`); } }: { onNavigate?: (section: "dashboard" | "activity" | "accounts" | "more") => void } = {}) {
   const workspace = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
   const storageError = getStorageError();
   const [period, setPeriod] = useState<DashboardPeriod>("This month");
