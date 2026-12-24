@@ -34,6 +34,9 @@ Priorities are provisional; confirm dependencies and current implementation befo
 
 | EN-FM-AI-01 | Future My Money conversational assistant (zero-cost first) | After My Money Next technical-foundation and migration-readiness gates, add an in-app assistant for documented help, navigation, read-only financial search and deterministic analysis, followed by draft/review/explicit-confirmation operations. Must remain useful without a paid AI API; new features integrate through explicit, documented capability registration. | Approved future direction, but implementation is deliberately deferred while the data model, migration, backend boundaries and feature parity are still evolving. See docs/MY_MONEY_AI_ASSISTANT_ROADMAP.md and DEC-047. Revisit only after the readiness evidence is complete and the user separately authorises work. No assistant code, API spend, production integration or data access is authorised now. | P3 | Deferred |
 
+
+| EN-FM-UX-01 | FM-01 Product-wide Experience Modernisation | Research leading finance/fintech apps, define a shared premium design system, prototype the Dashboard and modernise module journeys while preserving financial behaviour and feature parity. | The migration's primary purpose is product and UX modernisation, not merely framework replacement or legacy UI recreation. Follow DEC-058 and docs/MY_MONEY_EXPERIENCE_MODERNISATION.md. Start with competitive research/design foundations and the Dashboard prototype; then sequence module redesigns by dependency and user value. | P1 | Prioritised (planning/design direction approved; implementation slices require separate scope and staging acceptance) |
+
 ## Backlog rules
 
 - Record related feature, user value, priority and status for each item.

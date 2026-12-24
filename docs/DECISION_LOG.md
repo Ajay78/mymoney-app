@@ -625,3 +625,18 @@ DEC-049 and DEC-053 implementation evidence is now recorded in [FM-01E D2 closeo
 - **Scope boundary:** Staging mock workspace and synthetic data only. No UI/store/save-command integration, persisted postings, Recurring, schema/data migration, real financial data, Worker, D1, OAuth, Google Drive backup, Cloudflare configuration or production `main`. The projection does not itself implement command-level Pool over-lending enforcement or atomic repayment persistence.
 - **Affected documents:** FM-01E D3 Lending/Pool projection, D3 account postings, Financial Domain & Ledger Design, D1 mappings, Feature Register, Product Roadmap, Legacy Feature Parity Audit and PR History Audit.
 - **Acceptance:** Exact-head typecheck, lint, full unit tests and production build; D1 differential fixtures and financial invariants; exact-head mock-only Pages staging deployment; user testing; complete historical documentation reconciliation. Explicit merge approval remains required.
+
+
+### DEC-058 — Product-wide experience modernisation and competitive UX research — 24 December 2026
+
+**Status:** Approved product direction and research/design planning.
+
+**Decision:** The primary purpose of the My Money migration is substantial product modernisation and UI/UX enhancement, not merely framework replacement or recreation of the legacy interface. My Money should study leading personal-finance and fintech products, critically adapt useful patterns, and create a more coherent, polished and capable experience. Preserve established financial behaviour, workflows, data integrity, linked effects and feature parity while rethinking presentation, information architecture and interaction design. New capabilities may be proposed where valuable; financial-rule changes still require explicit approval.
+
+**Rationale:** The migration is an opportunity to improve the product itself. Legacy behaviour is the functional baseline, but legacy visual design and navigation are not mandatory templates. The ambition is to create a distinctive, premium, mobile-first and explainable personal-finance experience.
+
+**Affected scope:** FM-01 product-wide modernisation; Dashboard, Transactions/Activity, Accounts/Cash, Personal Lending/Pool, Budgets/Goals, Wealth/Investments, Loans/Commitments, Analytics/Reports and Settings/Data Health. Related documents: PRODUCT_ROADMAP.md, FRONTEND_MODERNIZATION_PLAN.md, MY_MONEY_EXPERIENCE_MODERNISATION.md, Feature Register and Enhancement Backlog.
+
+**Approval reference:** User explicitly confirmed that migration's main purpose is modernisation and UI enhancement, with inspiration from leading market apps and an ambition to make My Money better than alternatives; user approved formalising the direction with “Ok” on 24 December 2026.
+
+**Consequences:** Establish a shared design system and competitive UX research process. Dashboard remains the first major visual milestone after technical foundation/data-isolation requirements. Create design deliverables and acceptance criteria before major module UI implementation. Continue DEC-036 parity classification and staging-first governance. This decision does not authorise financial-rule changes, production deployment/cutover, schema migration, external service integration or Cloudflare infrastructure changes.
