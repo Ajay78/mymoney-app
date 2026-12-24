@@ -207,3 +207,8 @@ Draft PR #198 (`feat/fm01e-05-linked-activity-events`) begins FM-01E-05. It deri
 The current PR #198 code includes synthetic tests for Account and Cash principal movements, Pool exclusion, interest non-duplication, balance-affecting flags and as-of dates. Exact-head CI and the correct isolated `mymoney-next-staging` preview are still pending. PR #198 is draft/open/unmerged. Manual iPhone review and differential acceptance remain required. Recurring-linked lifecycle remains dependent on FM-01F; broader Data Health/export parity and full FM-01E closeout remain open.
 
 This checkpoint supersedes earlier statements in this audit that PR #197 was draft/unmerged. Production `main`, real financial data, Worker/D1, OAuth and Drive backup remain untouched.
+
+
+### FM-01E-05 scope refinement — account-funded Lending Pool contributions
+
+PR #198 also surfaces account-funded Lending Pool contributions as account outflow events because the canonical projection includes these movements in the source account balance. Lending Pool-funded loan disbursements and Pool-directed repayments remain exclusively in the Pool view. Cash-funded Pool contributions without an explicit Cash Wallet reference remain unlinked; no wallet is inferred. This refinement supersedes any earlier sentence in the PR #198 checkpoint that broadly said all Pool movements are excluded from account Activity.
