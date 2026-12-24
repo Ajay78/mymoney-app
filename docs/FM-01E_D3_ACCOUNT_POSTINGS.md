@@ -1,6 +1,6 @@
 # FM-01E D3 — Pure account-posting projection
 
-**Status:** First D3 implementation slice; submitted for review.  
+**Status:** First D3 implementation slice; merged to `staging-next` via PR #168 (merge commit `84a5f1bb01b1f156c770b760801b3aee3b63280e`).  
 **Date:** 24 December 2026  
 **Target branch:** `staging-next`  
 **Decision:** DEC-054  
@@ -49,7 +49,7 @@ The focused D3 suite covers:
 
 The D1 reference oracle remains test-only and is not imported into runtime. These tests validate the supported D3 slice; they do not claim Lending/Pool/Recurring parity.
 
-**Implementation-head CI evidence:** GitHub Actions run #173 for implementation commit `86133ab86b3b9016e6643eac934dbb84c330f71f` passed TypeScript typecheck, ESLint, all 12 test files / 113 tests, and the production build. Cloudflare Pages has a successful preview for earlier commit `3624b03`; exact-head Pages deployment is still pending verification, so the earlier preview is not acceptance evidence.
+**Exact-head verification and merge evidence:** GitHub Actions run #175 for reviewed commit `9182a2f8ec80bf642da64f8a3e5c3c3757702077` passed TypeScript typecheck, ESLint, the unit-test step and production build. Cloudflare Pages deployed that exact commit successfully at https://91191952.mymoney-staging.pages.dev. PR #168 was squash-merged to `staging-next` as `84a5f1bb01b1f156c770b760801b3aee3b63280e`. The separate `mymoney-app` Worker build failed and was not deployed; Worker/backend work was outside this slice and no Worker or Cloudflare configuration was changed.
 
 ## 5. Explicit exclusions and remaining gates
 
