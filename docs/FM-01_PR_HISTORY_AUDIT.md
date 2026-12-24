@@ -552,3 +552,8 @@ Design/implementation scope and preserved behaviours are in [FM-01G Personal Len
 ### Lending Pool empty-state follow-up — 24 December 2026
 
 The first read-only browser pass on PR #195 confirmed the shared shell, overview hierarchy, summary cards, Borrowers / Lending Pool tabs, search, filters and Pool controls. It identified that the Pool activity and reconciliation history headings rendered without guidance when there were no records. PR #195 now adds explicit empty-state copy for both sections and a component test covering those states plus overview/source-data immutability. This is a presentation-only correction. Updated exact-head Pages deployment and automated verification are pending.
+
+
+### PR #196 — shared shell, appearance, navigation and module customisation — 24 December 2026
+
+User review of PR #195 identified four cross-cutting UX gaps. PR #196 (feat/shared-shell-theme-customise-consistency) is stacked on PR #195 and inherits the PR #194 dependency chain. It centralises Lending forms on the shared design-system Dialog/Button/input patterns; adds section URL/history handling and active More navigation; lifts light/dark appearance to App and applies it across routes; and adds all ten More modules to Dashboard Customise plus a module launcher. UI-only local preference keys are separate from finance records. No financial behaviour is intentionally changed. Earlier PRs #174, #175, #187, #188, #190, #191, #192, #193, #194 and #195 were reviewed. Exact-head CI, Pages deployment, browser/mobile/accessibility verification and user acceptance pending. PR remains open/unmerged.
