@@ -385,3 +385,8 @@ PR #181 was closed unmerged because PR #180 already implements the showcase rout
 - **Browser:** run `3e488c8e-aa96-4bdf-b598-5581d30f1b0a` confirmed normal-root Dashboard, source-derived values, no legacy fixture figures, disclaimers, period/masking/theme/layout, Quick Capture handoff and navigation. No records changed.
 - **Open validation:** Browser automation could not emulate 375px iPhone dimensions or visually inspect safe-area inset; actual iPhone Safari/Home Screen review and explicit user acceptance remain required.
 - **State:** Open, unmerged. Do not merge or promote to production without the user's explicit approval. Dashboard remains In Progress until acceptance. FM-01E remains next.
+
+
+### PR #187 follow-up UX refinement — 24 December 2026
+
+After the user's review of the three-dot control concept, PR #187 was refined on the same feature branch: the overflow menu is removed; the header is reduced to brand and staging marker; balance masking is placed on the Financial Position card; and a visible Customize action is placed beside the Dashboard introduction. A temporary local appearance toggle is available within Customize, with global persistent theme preferences explicitly deferred to FM-01J. Code and docs changes remain staging-only and unmerged pending exact-head CI, preview verification and user acceptance.
