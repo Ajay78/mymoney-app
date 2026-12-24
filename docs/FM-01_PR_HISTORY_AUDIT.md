@@ -95,3 +95,6 @@ PR #154 is the current `staging-next` baseline. The next financial-domain archit
 Following the merge of PR #156 (architecture proposal), the user approved DEC-048: canonical source records are the sole persisted source of truth and ledger postings/balances are deterministic derived projections. This approval is recorded in the Decision Log and cross-referenced in the FM-01E design and programme documents.
 
 DEC-048 is a product architecture decision, not an application PR or implementation authorisation. It does not change the PR #156 merge record, the active roadmap sequence, application code, schema, data, deployment or production/infrastructure state. The next documentation PR records this decision; all remaining open financial rules and implementation gates remain unresolved.
+## 10. Documentation-only architecture decision after PR #158 — 24 December 2026
+
+After PR #158 recorded DEC-048, the user approved DEC-049: use integer minor units (paise for INR) in the financial-domain layer, with explicit decimal-safe compatibility adapters for existing rupee-number records. This is a design decision, not an application PR. It does not authorise implementation, schema/data migration, production integration or new rounding/financial rules. The documentation follow-up PR is recorded separately from the application PR ledger.
