@@ -44,6 +44,21 @@ describe("DashboardPrototype", () => {
     expect(screen.getByText("Progress with a purpose.")).toBeInTheDocument();
   });
 
+
+  it("keeps Dashboard-wide privacy controls available when Financial Position is hidden", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByLabelText("Financial position"));
+    expect(screen.queryByText("Tracked account balances")).not.toBeInTheDocument();
+    const hideButton = screen.getByRole("button", { name: "Hide balances" });
+    fireEvent.click(hideButton);
+    expect(screen.getAllByText("••••••").length).toBeGreaterThan(0);
+    expect(screen.queryByText("₹50,000")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show balances" }));
+    expect(screen.getByText("₹50,000")).toBeInTheDocument();
+    expect(screen.queryByText("Tracked account balances")).not.toBeInTheDocument();
+  });
+
   it("hands Quick Capture to the existing Activity workflow without saving", () => {
     render(<DashboardPrototype />);
     fireEvent.click(screen.getByRole("button", { name: /Add a record/i }));
