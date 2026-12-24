@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Badge, Button } from "../design-system/components";
-import { CollapsibleSection, FinancialMetric, InlineAlert, ProgressBar, TransactionRow } from "../design-system/financial-patterns";
+import { CollapsibleSection, FinancialMetric, ProgressBar, TransactionRow } from "../design-system/financial-patterns";
 import "./DashboardPrototype.css";
 
 const money = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
