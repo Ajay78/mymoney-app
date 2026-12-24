@@ -755,3 +755,30 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .app-shell[data-theme="dark"] .workspace-back-link {
   color: var(--color-primary);
 }
+
+
+/* Complete Lending dark-mode coverage for overview, histories, warnings and helper surfaces. */
+.app-shell[data-theme="dark"] .lend-overview-hero { background:#172b36; color:#f4f5ef; }
+.app-shell[data-theme="dark"] .lend-overview-primary > span,
+.app-shell[data-theme="dark"] .lend-overview-primary > small,
+.app-shell[data-theme="dark"] .lend-overview-pool > span,
+.app-shell[data-theme="dark"] .lend-overview-pool > small { color:#c1d0c8; }
+.app-shell[data-theme="dark"] .lend-empty,
+.app-shell[data-theme="dark"] .lend-pool-empty { background:var(--color-surface-subtle); color:var(--color-text-muted); border-color:var(--color-border); }
+.app-shell[data-theme="dark"] .lend-repayments summary,
+.app-shell[data-theme="dark"] .lend-repayment-row,
+.app-shell[data-theme="dark"] .lend-repayment-row b,
+.app-shell[data-theme="dark"] .lend-pool-event,
+.app-shell[data-theme="dark"] .lend-pool-event b { color:var(--color-text); }
+.app-shell[data-theme="dark"] .lend-repayment-row small,
+.app-shell[data-theme="dark"] .lend-pool-event small,
+.app-shell[data-theme="dark"] .lend-loan-meta,
+.app-shell[data-theme="dark"] .lend-loan-top small,
+.app-shell[data-theme="dark"] .lend-loan-values small,
+.app-shell[data-theme="dark"] .lend-field span,
+.app-shell[data-theme="dark"] .lend-check,
+.app-shell[data-theme="dark"] .lend-modal-note { color:var(--color-text-muted); }
+.app-shell[data-theme="dark"] .lend-modal-note { background:var(--color-surface-subtle); border-color:var(--color-border); }
+.app-shell[data-theme="dark"] .lend-warning { background:#3a3020; border-color:#806a3d; color:#f2d89b; }
+.app-shell[data-theme="dark"] .lend-warning p,
+.app-shell[data-theme="dark"] .lend-warning li { color:#f2d89b; }
