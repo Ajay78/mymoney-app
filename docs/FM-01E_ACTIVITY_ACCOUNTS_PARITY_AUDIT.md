@@ -153,3 +153,15 @@ Added tests cover nullable/absent fields, unknown record properties/types, prese
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## Follow-up implementation audit — PRs #192–#194 — 24 December 2026
+
+**PR state verified from GitHub:** PR #192 is open/unmerged at head `64ffea4034f15e62fe8cf4c45065821bf72f8528` (exact-head CI run `51578053654` passed). PR #193 is open/unmerged at head `a158cd076d5f4d9d72d247502f93c849f693cfa6`, stacked on #192; its latest source-code head `fc711b04d5c9dd2ab2eb89684417e327d3980cce` passed run `51580038558`. PR #194 is a new draft stacked on #192, currently head `8d4dbb36535dafbd0a4c9196dd346a9b35701fac`; exact-head checks are in progress. None is merged.
+
+PR #194 introduces the first workspace integration of the D3 account and Lending/Pool projections through a common read-only selector. It is a partial FM-01E-02 implementation, not a closeout. It updates account overview balance calculation and the date-specific balance used by reconciliation preview. The selector adapts existing workspace records and does not persist postings or accept reconciliation snapshots as inputs.
+
+**Historical PR reconciliation:** PRs #174 (pure Lending/Pool projection) and #175 (Personal Lending/Pool workspace integration) were merged to `staging-next` on 24 December 2026. PRs #187, #188, #190 and #191 were also merged to `staging-next`; PR #190 delivers Activity summaries and Accounts hierarchy, and #191 documents the parity gaps. PR #192/#193/#194 remain open and unmerged. Production `main` remains separate and untouched by these staging branches.
+
+**Required correction before acceptance:** PR #192's description/docs say unknown historical transaction kinds do not post; `account-postings.ts` currently treats an unknown non-Income/non-Transfer kind as a legacy outflow. These statements conflict. Record the intended behaviour against the exact legacy source, then align code, tests, DECISION_LOG and feature documentation. Do not resolve this by assumption.
+
+PR #194 has not yet completed exact-head CI, correct-project `mymoney-next-staging` deployment, manual iPhone acceptance, or full differential testing against the legacy oracle. Historical Cash review, Lending/Pool edge cases, issue presentation and other parity gaps remain open.
