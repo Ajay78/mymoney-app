@@ -79,6 +79,34 @@ describe("FM-01E D3 deterministic account-posting projection", () => {
     expect(result.accounts[1].postings[1].amountMinor).toBe(12500);
   });
 
+  it("does not create a one-sided transfer when either account link is invalid", () => {
+    const result = deriveAccountPostings(
+      [account("source", "Savings", 500)],
+      [tx("broken-transfer", "Transfer", 125, "2026-12-24", "source")],
+      [], asOf("2026-12-31"),
+    );
+    expect(result.accounts[0].breakdown.calculatedMinor).toBe(50000);
+    expect(result.issues.map((issue) => issue.code)).toContain("invalid-transfer-links");
+  });
+
+  it("keeps historical transfer legs atomic across Cash opening-date treatment", () => {
+    const accounts = [
+      account("bank", "Savings", 500),
+      account("cash", "Cash", 1000, "2026-12-10"),
+    ];
+    const linkOnly = deriveAccountPostings(
+      accounts, [tx("old-transfer", "Transfer", 125, "2026-12-05", "bank", "cash")],
+      [], asOf("2026-12-31"),
+    );
+    expect(linkOnly.accounts.map((item) => item.breakdown.calculatedMinor)).toEqual([50000, 100000]);
+    const include = deriveAccountPostings(
+      accounts, [tx("old-transfer", "Transfer", 125, "2026-12-05", "bank", "cash", "include")],
+      [], asOf("2026-12-31"),
+    );
+    expect(include.accounts.map((item) => item.breakdown.calculatedMinor)).toEqual([37500, 112500]);
+    expect(include.accounts.reduce((total, item) => total + item.breakdown.calculatedMinor, 0)).toBe(150000);
+  });
+
   it("filters all events by effective date while keeping future activity available for later projections", () => {
     const accounts = [account("a", "Savings", 100)];
     const transactions = [
