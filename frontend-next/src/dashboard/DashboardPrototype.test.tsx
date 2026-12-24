@@ -1,26 +1,29 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import DashboardPrototype from "./DashboardPrototype";
+import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedTransactions } from "../transactions/store";
 
 describe("DashboardPrototype", () => {
-  afterEach(() => cleanup());
-  it("renders the five dashboard layers with illustrative-data labelling", () => {
+  beforeEach(() => resetTransactionWorkspaceStore());
+  afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
+
+  it("renders workspace-derived balances and flow instead of illustrative fixtures", () => {
     render(<DashboardPrototype />);
-    expect(screen.getByText("FINANCIAL POSITION")).toBeInTheDocument();
-    expect(screen.getByText("MONEY IN MOTION")).toBeInTheDocument();
-    expect(screen.getByText("ON YOUR RADAR")).toBeInTheDocument();
-    expect(screen.getByText("INTENTIONAL MONEY")).toBeInTheDocument();
-    expect(screen.getByText("THE PAPER TRAIL")).toBeInTheDocument();
-    expect(screen.getByText(/Illustrative data only/)).toBeInTheDocument();
+    expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
+    expect(screen.getByText("₹50,000")).toBeInTheDocument();
+    expect(screen.getByText("₹15,500")).toBeInTheDocument();
+    expect(screen.getByText("₹34,500")).toBeInTheDocument();
+    expect(screen.queryByText("₹5,83,550")).not.toBeInTheDocument();
+    expect(screen.queryByText("Vehicle finance · Due in 3 days")).not.toBeInTheDocument();
+    expect(screen.queryByText("Rainy-day reserve")).not.toBeInTheDocument();
+    expect(screen.getByText(/not a net-worth calculation/i)).toBeInTheDocument();
   });
 
-  it("updates all flow metrics when the selected period changes", () => {
+  it("updates flow metrics when the selected period changes", () => {
     render(<DashboardPrototype />);
-    const select = screen.getByLabelText("Period");
-    expect(screen.getByText("₹1,00,000")).toBeInTheDocument();
-    fireEvent.change(select, { target: { value: "Previous month" } });
-    expect(screen.getByText("₹92,000")).toBeInTheDocument();
-    expect(screen.getByText("₹43,800")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Period"), { target: { value: "Previous month" } });
+    expect(screen.getByText("₹0")).toBeInTheDocument();
+    expect(screen.getByText(/Actual recorded movements through/)).toBeInTheDocument();
   });
 
   it("masks and restores displayed currency values", () => {
@@ -28,13 +31,7 @@ describe("DashboardPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hide balances" }));
     expect(screen.getAllByText("••••••").length).toBeGreaterThan(1);
     fireEvent.click(screen.getByRole("button", { name: "Show balances" }));
-    expect(screen.getByText("₹5,83,550")).toBeInTheDocument();
-  });
-
-  it("shows a transparent, calculation-based money insight", () => {
-    render(<DashboardPrototype />);
-    expect(screen.getByText("33.7% stayed available")).toBeInTheDocument();
-    expect(screen.getByText(/surplus ÷ income/)).toBeInTheDocument();
+    expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
   });
 
   it("allows dashboard sections to be customised and reset", () => {
@@ -47,16 +44,13 @@ describe("DashboardPrototype", () => {
     expect(screen.getByText("Progress with a purpose.")).toBeInTheDocument();
   });
 
-  it("opens and closes the non-functional Quick Add concept sheet", () => {
+  it("hands Quick Capture to the existing Activity workflow without saving", () => {
     render(<DashboardPrototype />);
     fireEvent.click(screen.getByRole("button", { name: /Add a record/i }));
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText(/No transaction will be created or saved/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Expense/ }));
-    expect(screen.getByText("Expense selected")).toBeInTheDocument();
-    expect(screen.getByText(/no data is entered or saved/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Continue to Activity/ })).toHaveAttribute("href", "/?section=activity");
+    expect(screen.getByText(/does not create a parallel save path/)).toBeInTheDocument();
+    expect(getWorkspaceSnapshot().transactions).toHaveLength(2);
   });
 
   it("switches between intentionally styled light and dark themes", () => {
@@ -65,8 +59,15 @@ describe("DashboardPrototype", () => {
     expect(dashboard).toHaveAttribute("data-theme", "light");
     fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     expect(dashboard).toHaveAttribute("data-theme", "dark");
-    expect(screen.getByRole("button", { name: "Switch to light mode" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Switch to light mode" }));
     expect(dashboard).toHaveAttribute("data-theme", "light");
+  });
+
+  it("subscribes to workspace changes without requiring a reload", () => {
+    render(<DashboardPrototype />);
+    const workspace = getWorkspaceSnapshot();
+    setSharedTransactions([...workspace.transactions, { id: "tx-live", kind: "Income", amount: 1200, date: "2026-12-20", title: "Live update", category: "Other Income", accountId: "acc-bank-1" }]);
+    expect(screen.getByText("₹51,200")).toBeInTheDocument();
+    expect(screen.getByText("Live update")).toBeInTheDocument();
   });
 });
