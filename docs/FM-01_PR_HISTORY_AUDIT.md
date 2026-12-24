@@ -371,3 +371,17 @@ PR #181 was closed unmerged because PR #180 already implements the showcase rout
 - **Safety:** No financial rules, source records, persistence, schema, Worker/D1/OAuth/Drive, Cloudflare infrastructure or production `main` changes.
 - **Status:** Candidate branch only; PR creation, exact-head CI, normal-root Pages deployment, browser/mobile/accessibility regression and user acceptance are pending. Do not merge or call Dashboard complete before the gates pass.
 - **Next:** After Dashboard acceptance, reconcile the existing FM-01E PR #186 onto the latest `staging-next` base and continue Transactions & Accounts.
+
+
+
+### PR #187 — Workspace-backed Dashboard as default staging Home — 24 December 2026
+
+- **Title:** `feat: make workspace-backed Dashboard the staging Home`.
+- **Base:** `staging-next` at PR #184 merge `72f1043732d67707a38334427b1c30fe7a236471`.
+- **Branch / exact verified head:** `feat/dashboard-default-staging-home` / `a7824e3e0f2c724e5f7e8dc31bda54b8026fbe86`.
+- **Scope:** Render the PR #184 read-only workspace-backed Dashboard on the normal Home route; add safe-area-aware Home/Activity/Accounts/More mobile tabs; use shared App navigation state; update default-route and standalone Dashboard tests.
+- **CI:** Actions run `51547119904` passed TypeScript, ESLint, unit tests and production build at the exact head.
+- **Pages:** deployment `32d93121-a3a5-46bf-ae85-53432196c20b` succeeded for the exact head; normal-root preview https://32d93121.mymoney-next-staging.pages.dev/ .
+- **Browser:** run `3e488c8e-aa96-4bdf-b598-5581d30f1b0a` confirmed normal-root Dashboard, source-derived values, no legacy fixture figures, disclaimers, period/masking/theme/layout, Quick Capture handoff and navigation. No records changed.
+- **Open validation:** Browser automation could not emulate 375px iPhone dimensions or visually inspect safe-area inset; actual iPhone Safari/Home Screen review and explicit user acceptance remain required.
+- **State:** Open, unmerged. Do not merge or promote to production without the user's explicit approval. Dashboard remains In Progress until acceptance. FM-01E remains next.
