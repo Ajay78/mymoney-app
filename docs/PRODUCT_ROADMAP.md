@@ -22,6 +22,13 @@ Current operating state (23 December 2026; verify live GitHub state before actin
 - The stable staging alias is `https://staging-next.mymoney-next-staging.pages.dev`; verify the exact deployed commit before future testing.
 - Production `main` and the production Pages app remain unchanged. Branch protection is not confirmed/configured.
 
+## Future initiative — Zero-cost-first conversational assistant (DEC-047)
+
+The user has approved the direction for a future in-app conversational assistant, tracked as EN-FM-AI-01. Its detailed, durable specification and phased plan are in [My Money AI Assistant Roadmap](MY_MONEY_AI_ASSISTANT_ROADMAP.md).
+
+**Status: Deferred until My Money Next is technically ready.** This is not part of the active migration scope and does not change its current priority or sequence. Do not begin assistant implementation until the documented readiness gates are evidenced and the user separately authorises the initiative.
+
+The initial approach must work without a paid AI API or additional paid infrastructure: deterministic help, navigation, search and financial analysis first; controlled draft/review/explicit-confirmation operations later. Every financial mutation requires review and confirmation of the exact action. New features should document assistant-relevant capabilities, but no generic or automatic write access is granted.
 ## 1. Product vision
 
 My Money should become a dependable personal financial management system, not merely an expense tracker.

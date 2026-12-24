@@ -32,6 +32,8 @@ Priorities are provisional; confirm dependencies and current implementation befo
 
 | EN-P4-01 | P4 Personal Lending / FM-01 Next Lending | Add safe editing of the original principal lent on an existing loan, with cumulative-repayment validation, revised outstanding-principal and Account/Cash/Lending Pool impact preview, preserved actual receipts, controlled derived-interest recalculation and atomic audit/ledger updates. | Corrects an original loan amount without deleting/recreating the loan or corrupting repayment history. This is a new improvement; legacy `main` currently edits borrower details/rate/notes but not principal. Detailed design: `FM-01_PERSONAL_LENDING_DESIGN.md`. | P1 | Prioritised (design only; implementation not authorised) |
 
+| EN-FM-AI-01 | Future My Money conversational assistant (zero-cost first) | After My Money Next technical-foundation and migration-readiness gates, add an in-app assistant for documented help, navigation, read-only financial search and deterministic analysis, followed by draft/review/explicit-confirmation operations. Must remain useful without a paid AI API; new features integrate through explicit, documented capability registration. | Approved future direction, but implementation is deliberately deferred while the data model, migration, backend boundaries and feature parity are still evolving. See docs/MY_MONEY_AI_ASSISTANT_ROADMAP.md and DEC-047. Revisit only after the readiness evidence is complete and the user separately authorises work. No assistant code, API spend, production integration or data access is authorised now. | P3 | Deferred |
+
 ## Backlog rules
 
 - Record related feature, user value, priority and status for each item.
