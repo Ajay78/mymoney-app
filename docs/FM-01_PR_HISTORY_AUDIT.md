@@ -516,3 +516,7 @@ Implementation branch: `feat/fm01e-01-lossless-contracts-reference-registry`, ba
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## PR #193 — FM-01E isolated synthetic test workspace (in progress)
+
+Branch `feat/fm01e-test-workspace-fixtures` is stacked on PR #192's head `5279fc24b26c1f47513f328224971bc20534ec78` and is intended to provide the realistic test data requested before mobile validation. It adds a deterministic fixture, an explicit staging/local-only `?testData=1` mode, a separate storage key, Load/Reset controls in More, tests for fixture coverage/reference discovery/storage isolation, and a user-facing test guide. It does not change production, Worker/D1/OAuth/Drive, real user data or financial rules. PR/CI/Pages preview and visual verification are pending; it must remain separate and unmerged until exact-head checks and review pass.
