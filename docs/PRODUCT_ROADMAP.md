@@ -643,3 +643,5 @@ FM-01E-01 (lossless workspace contracts and account-reference registry) is imple
 ## FM-01E testability checkpoint — 24 December 2026
 
 Before asking for manual FM-01E validation, provide a realistic, repeatable synthetic dataset. Implementation is on `feat/fm01e-test-workspace-fixtures`, stacked on PR #192, with an explicit `?testData=1` staging-only mode and a separate storage key. Load/Reset controls and fixture coverage span Accounts, Activity, Cash, Lending, Lending Pool and legacy edge cases. CI and current-head preview remain pending. Keep FM-01E parity work open; this tooling is a prerequisite for reliable review, not a parity completion or merge approval.
+
+**PR #193 exact-head verification — 24 December 2026:** Head `8a824758beae7903ec4d3cad4c69bcf66ce8589d` passed GitHub Actions run `51578104150`: TypeScript typecheck, ESLint, unit tests and production build all succeeded. Cloudflare Pages has confirmed a successful preview at earlier fixture commit `bb9a14d53860aca520648084c1839c8c07da9813`; a deployment for the latest exact head `8a82475` is not yet confirmed. PR #193 remains draft/open and unmerged; manual iPhone review is pending.
