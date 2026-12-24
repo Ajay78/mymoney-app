@@ -423,3 +423,10 @@ FM-01E is not complete until the ledger/domain model, linked effects, full parit
 A documentation-only architecture proposal is available in [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md). It defines proposed source-record ownership, deterministic derived balance effects, account/pool projections, atomic commands, date/money handling, compatibility boundaries and a staged implementation sequence.
 
 **Status:** Proposed for review only. It does not authorise implementation, schema changes, a new stored ledger, product behaviour changes or roadmap reordering. FM-01E remains In progress. Resolve the proposal's open decisions and source mappings before implementation.
+
+
+## 11. Architecture decision update — 24 December 2026
+
+DEC-048 approves canonical business/source records as the sole persisted source of truth, with deterministic derived postings and balances for Accounts, Cash Wallet and Lending Pool. A cached projection is acceptable only if disposable and fully rebuildable; it must never become an independent authority. See [DEC-048 in the Decision Log](DECISION_LOG.md) and Section 15 of the [Financial Domain & Ledger Foundation design](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md).
+
+This resolves the architecture choice only. Money precision, date rules, insufficient-balance behaviour, historical Cash mapping, Lending Pool/interest linkage, reference registry, schema evolution and migration remain open. FM-01E remains In progress; no implementation or migration is authorised by this decision.
