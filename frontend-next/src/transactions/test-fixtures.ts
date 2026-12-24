@@ -64,6 +64,7 @@ export function createFullTestSnapshot(): WorkspaceSnapshot {
       { id: "test-recon-hdfc", accountId: "test-acc-hdfc", date: "2026-12-20", actualBalance: 237600, appBalance: 237600, difference: 0 },
     ],
     auditLog: [],
+    cashLegacyReviews: [],
     lendingLoans: [
       {
         id: "test-loan-active", borrower: "Rohan Mehta", borrowerPhone: "9000000001", purpose: "Personal loan", principal: 12000,
