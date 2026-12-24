@@ -477,7 +477,7 @@ The user authorised the initial D2 implementation under DEC-051. D2 starts with 
 
 ## D2 domain contract checkpoint — 24 December 2026
 
-PR #163 merged to `staging-next` and introduced standalone money/date primitives. PR #164 subsequently merged as `e888dbab9808fa216267bbe73fd36417890e5d74`, adding the typed domain compatibility boundary for Accounts, Transactions, Cash Adjustments and Reconciliation snapshots. The adapters preserve blank optional opening dates, Cash/Recurring/Lending metadata, unlinked historical Cash records and unknown/malformed raw fields. Reconciliation remains an observation only. PR #165 adds pure structural validation; the existing workspace store, UI, ledger calculations and balance validation remain intentionally untouched.
+PR #163 merged to `staging-next` and introduced standalone money/date primitives. PR #164 subsequently merged as `e888dbab9808fa216267bbe73fd36417890e5d74`, adding the typed domain compatibility boundary for Accounts, Transactions, Cash Adjustments and Reconciliation snapshots. The adapters preserve blank optional opening dates, Cash/Recurring/Lending metadata, unlinked historical Cash records and unknown/malformed raw fields. Reconciliation remains an observation only. PR #165 merged to `staging-next` as `7984786991147a310ddb1be3e9f626f298c21e78`, adding pure structural validation; the existing workspace store, UI, ledger calculations and balance validation remain intentionally untouched.
 
 
 ## D2 typed contracts and validation checkpoint — 24 December 2026
