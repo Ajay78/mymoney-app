@@ -58,4 +58,15 @@ describe("DashboardPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
+
+  it("switches between intentionally styled light and dark themes", () => {
+    render(<DashboardPrototype />);
+    const dashboard = screen.getByRole("main");
+    expect(dashboard).toHaveAttribute("data-theme", "light");
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
+    expect(dashboard).toHaveAttribute("data-theme", "dark");
+    expect(screen.getByRole("button", { name: "Switch to light mode" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    expect(dashboard).toHaveAttribute("data-theme", "light");
+  });
 });
