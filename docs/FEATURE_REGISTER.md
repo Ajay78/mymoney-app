@@ -302,3 +302,8 @@ PR #190's final code head `be8915fff07e6fffecd01ff5e3c488fd6437cc96` passed exac
 ### Shared design-system consistency — PR #190 initial implementation slice — 24 December 2026
 
 Activity/Accounts now adopt the Home Dashboard's visual direction for palette, typography, cards, controls and mobile SVG navigation. This is not full product-wide design-system completion; subsequent module redesigns must apply and validate the same shared visual contract. Exact-head CI/deployment and user iPhone visual acceptance remain required for this PR.
+
+
+### Shared app shell and global navigation — PR #190 — 24 December 2026
+
+Home, Activity and Accounts now render within one App shell rather than separate route-level headers/navigation. The mobile primary navigation is fixed to Home / Activity / Accounts / More on every route. Other modules must use this same shell; module-local navigation may not duplicate or replace global navigation. Final responsive visual validation remains pending.
