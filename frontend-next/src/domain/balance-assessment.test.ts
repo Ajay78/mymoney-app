@@ -44,7 +44,7 @@ describe("FM-01E D3 DEC-050 date-effective balance assessment", () => {
 
   it("includes future-dated outflows before the candidate date", () => {
     const result = assessOutgoingTransactionBalance(
-      tx("candidate", "Expense", 60, "2027-01-10", "a"),
+      tx("candidate", "Expense", 100, "2027-01-10", "a"),
       [account("a", 100)],
       [
         tx("future-income", "Income", 100, "2027-01-05", "a"),
@@ -53,7 +53,7 @@ describe("FM-01E D3 DEC-050 date-effective balance assessment", () => {
     );
     expect(result.status).toBe("confirmation-required");
     expect(result.sourceBalanceBeforeMinor).toBe(8000);
-    expect(result.sourceBalanceAfterMinor).toBe(2000);
+    expect(result.sourceBalanceAfterMinor).toBe(-2000);
   });
 
   it("includes already-recorded same-day events as a date bucket", () => {
