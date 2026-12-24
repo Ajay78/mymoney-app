@@ -5,7 +5,7 @@ import { deriveWorkspaceAccountBalances } from "../domain/workspace-account-bala
 import { assessOutgoingTransactionBalance, type BalanceAssessment } from "../domain/balance-assessment";
 import { Badge } from "../design-system/components";
 import { createTransaction, deleteTransaction, updateTransaction, sampleAccounts, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
-import { getSharedAccounts, getSharedTransactions, getSharedCashAdjustments, getSharedReconciliations, getWorkspaceSnapshot, getStorageError, setSharedAccounts, setSharedTransactions, setSharedCashAdjustments, setSharedReconciliations, type CashAdjustment, type Reconciliation } from "./store";
+import { getSharedAccounts, getSharedTransactions, getSharedCashAdjustments, getSharedReconciliations, getWorkspaceSnapshot, subscribeWorkspace, getStorageError, setSharedAccounts, setSharedTransactions, setSharedCashAdjustments, setSharedReconciliations, type CashAdjustment, type Reconciliation } from "./store";
 import "./transactions.css";
 
 type Mode = "accounts" | "activity";
@@ -33,6 +33,7 @@ function BankMark({ institution, cash = false }: { institution: string; cash?: b
 
 export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [accounts, setAccountsState] = useState<Account[]>(getSharedAccounts);
+  const [, setWorkspaceRevision] = useState(0);
   const [transactions, setTransactionsState] = useState<Transaction[]>(getSharedTransactions);
   const [storageMessage] = useState(getStorageError);
   function setAccounts(update: Account[] | ((current: Account[]) => Account[])) {
@@ -108,6 +109,18 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [pendingBalanceConfirmation, setPendingBalanceConfirmation] = useState<{ input: Omit<Transaction, "id">; assessment: BalanceAssessment; editingId: string | null } | null>(null);
   const categoryOptions = transactionKind === "Transfer" ? [] : transactionCategories[transactionKind];
   const displayedCategoryOptions = editingTransactionId && category && !categoryOptions.includes(category) ? [...categoryOptions, category] : categoryOptions;
+
+  useEffect(() => {
+    const unsubscribe = subscribeWorkspace(() => {
+      const workspace = getWorkspaceSnapshot();
+      setAccountsState(workspace.accounts);
+      setTransactionsState(workspace.transactions);
+      setCashAdjustmentsState(workspace.cashAdjustments);
+      setReconciliationsState(workspace.reconciliations);
+      setWorkspaceRevision((revision) => revision + 1);
+    });
+    return () => { unsubscribe(); };
+  }, []);
 
   useEffect(() => {
     setShowAccountForm(false);
@@ -432,7 +445,20 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   function adjustmentsFor(accountId: string, asOf = today) {
     return cashAdjustments.filter((item) => item.accountId === accountId && item.date <= asOf);
   }
+  const currentWorkspace = getWorkspaceSnapshot();
+  const currentBalanceProjection = useMemo(() => deriveWorkspaceAccountBalances({
+    accounts: currentWorkspace.accounts,
+    transactions: currentWorkspace.transactions,
+    cashAdjustments: currentWorkspace.cashAdjustments,
+    lendingLoans: currentWorkspace.lendingLoans,
+    lendingPoolFunds: currentWorkspace.lendingPoolFunds,
+    lendingPoolAdjustments: currentWorkspace.lendingPoolAdjustments,
+    lendingPoolOpeningBalance: currentWorkspace.lendingPoolOpeningBalance,
+    asOfDate: today,
+  }), [workspaceRevision, accounts, transactions, cashAdjustments]);
+
   function balanceOn(account: Account, asOf = today) {
+    if (asOf === today) return currentBalanceProjection.balances.get(account.id) ?? 0;
     const workspace = getWorkspaceSnapshot();
     const projection = deriveWorkspaceAccountBalances({
       accounts: workspace.accounts,
