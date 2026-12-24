@@ -523,3 +523,7 @@ The PR #180 prototype Light/Dark switch passed exact-head CI at `741ac747a790cf6
 ### Dashboard prototype device check — 24 December 2026
 
 The user confirmed the latest Dashboard preview and Light/Dark switch work on iPhone. This closes the immediate device-check item for the theme interaction. PR #180 remains an isolated prototype and has not been merged. The product-wide Light / Dark / System preference remains a separate proposed enhancement, and no production integration is authorised by this device check.
+
+### Next FM-01E planning checkpoint — 24 December 2026
+
+Before another implementation PR, reconcile the complete current FM-01E parity inventory against `main` and the latest `staging-next` source. Candidate workstreams, in dependency order, are: (1) a safe account-reference registry and delete/reassignment guards covering Transactions, Lending, Recurring and all other linked records; (2) historical unlinked Cash compatibility and explicit Link only / Link and include treatment across linked Lending repayment and interest events; (3) real Lending/Recurring read-only Activity and audit integration with exactly-once balance effects; (4) remaining audit review/correction/rollback scope and export parity; (5) Dashboard totals sourced from the approved shared projections. This is a planning recommendation, not implementation approval or a change to financial rules. Each workstream needs a complete legacy inventory, scope/decision review, isolated PR, exact-head tests/preview and user acceptance. Keep FM-01E In progress.
