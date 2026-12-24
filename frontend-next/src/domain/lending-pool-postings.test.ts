@@ -137,4 +137,31 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
     expect(result.poolPostings).toEqual([]);
   });
 
+  it("debits the linked Cash Wallet when Pool funds are added from Cash", () => {
+    const result = deriveLendingPoolProjection({
+      accounts: [account("wallet", "Cash", 1000, "2026-12-01")],
+      transactions: [], cashAdjustments: [], loans: [],
+      poolFunds: [fund({ id: "cash-fund", amount: 100, date: "2026-12-10", sourceMode: "Cash", accountId: "wallet" })],
+      poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(90000);
+    expect(result.accountPostings).toEqual([expect.objectContaining({
+      accountId: "wallet", sourceRecordType: "pool-fund", component: "pool-funding", amountMinor: -10000,
+    })]);
+    expect(result.poolBalanceMinor).toBe(10000);
+    expect(result.issues).toEqual([]);
+  });
+
+  it("keeps legacy unlinked own-cash Pool funds unlinked rather than guessing a Cash Wallet", () => {
+    const result = deriveLendingPoolProjection({
+      accounts: [account("wallet", "Cash", 1000, "2026-12-01")],
+      transactions: [], cashAdjustments: [], loans: [],
+      poolFunds: [fund({ id: "legacy-cash-fund", amount: 100, date: "2026-12-10", sourceMode: "Cash" })],
+      poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(100000);
+    expect(result.accountPostings).toEqual([]);
+    expect(result.poolBalanceMinor).toBe(10000);
+  });
+
 });
