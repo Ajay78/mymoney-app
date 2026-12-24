@@ -80,7 +80,7 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
     navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
     expect(navigation.getByRole("button", { name: /Personal Lending/ })).not.toHaveClass("active");
-    expect(navigation.getAllByRole("button").at(-1)).toHaveAccessibleName("More");
+    expect(navigation.getAllByRole("button").slice(-1)[0]).toHaveAccessibleName("More");
 
     fireEvent.click(screen.getByRole("button", { name: /Budgets/ }));
     navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
