@@ -148,3 +148,7 @@ The programme is not complete when the Dashboard looks modern or all routes exis
 - an explicit, accepted list of any remaining deferred scope.
 
 Production release remains a separate decision after the whole programme passes the release and rollback gates.
+
+## 10. PR #181 route-fix validation update — 24 December 2026
+
+The separate Dashboard showcase route fix remains open and unmerged at head `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9`. Exact-head GitHub Actions run `51537123282` passed typecheck, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` successfully deployed that exact head at [the modern Dashboard preview](https://8c0d9e14.mymoney-next-staging.pages.dev/?showcase=dashboard). The separate legacy Pages project also deployed but is not the correct review target. Two Worker build checks reported failures on the same commit; these are distinct from the successful modern Pages deployment and require separate infrastructure/build triage. Do not conflate the Worker checks with the Pages result. PR #181 has not been merged and no production change has occurred.
