@@ -93,3 +93,12 @@ The first implementation misunderstood two requests and is superseded by the cor
 - More remains a permanent navigation item. A single fifth contextual item displays the currently selected More module; opening a different More module replaces that item. It does not replace or hide More, nor create an accumulating set of tabs.
 - Dark-mode contrast corrections include secondary/helper copy and Dashboard history/category cards. Manual visual contrast review remains required.
 - Dashboard Customise contains Dashboard widgets only. More modules remain reachable from More and are not presented as customisable Dashboard widgets.
+
+
+### Latest navigation and dark-mode review correction — 24 December 2026
+
+- The four permanent destinations are ordered Home, Activity, Accounts, More, with **More always the final tab**.
+- One contextual tab is retained immediately before More once a More module has been opened. Visiting More or another permanent tab does not remove it. Selecting it returns to that module.
+- Opening a different module from More replaces the retained contextual tab; no additional tabs accumulate. The contextual tab uses that module's own assigned icon and label in both desktop and mobile navigation.
+- Dark-mode Activity summary figures (Income, Expense and related values) must use the primary readable text token at full opacity; supporting labels use the readable muted-text token. The explicit summary-card contrast override is part of PR #196.
+- These corrections supersede earlier PR #196 wording that described replacing the fourth navigation slot or rendering the contextual tab only while its module was active. They remain staging-only until exact-head build, automated tests, browser checks and user review are complete. No production or financial behaviour changes are included.
