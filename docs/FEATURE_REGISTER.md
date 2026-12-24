@@ -221,3 +221,8 @@ FM-01 is explicitly a **whole-product modernisation programme**. Dashboard is th
 ## Dashboard route integration checkpoint — 24 December 2026
 
 PR #180 already integrated the explicit showcase route in frontend-next/src/main.tsx. The route was re-verified at https://d7e4828f.mymoney-next-staging.pages.dev/?showcase=dashboard: concept route, Light/Dark, layout panel, Quick Capture selection/close and normal-root-route isolation passed. The extra App.tsx wrapper proposed in PR #181/#183 was redundant and has been removed. PR #183 is documentation-only and records DEC-059; PR #181 remains stale/open and must not be merged. Dashboard remains In Progress because live staging-workspace binding, data-source coverage, functional navigation handoff, responsive/accessibility regression and complete module acceptance remain open.
+
+
+## Dashboard runtime integration checkpoint — PR #184 — 24 December 2026
+
+PR #184 replaces synthetic Dashboard fixture values with a read-only model derived from the staging WorkspaceSnapshot and approved D3 account/Lending/Pool projection. It adds date-effective account balances, actual period flows, recent transaction/principal activity, Pool separation, honest unavailable states for unimplemented module sources, and Activity/Accounts handoff. Focused projection/UI tests are added. Exact-head Actions run 51540750890 is in progress; no latest-head deployment or acceptance is claimed. Dashboard remains In Progress. PR #183 is closed unmerged as superseded; PR #180 already provides the showcase route.
