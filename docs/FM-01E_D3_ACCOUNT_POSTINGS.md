@@ -20,7 +20,7 @@ It is deliberately not a workspace integration or a complete account command sys
 | Income | Positive amount to its source/receiving account. |
 | Expense | Negative amount to its paying account. |
 | Investment contribution | Negative amount to its paying account; classification remains distinct in the source record. |
-| Transfer | Equal-and-opposite source debit and destination credit, each tied to the same transaction ID. |
+| Transfer | Equal-and-opposite source debit and destination credit, each tied to the same transaction ID; malformed/missing links suppress both legs, and historical Cash opening treatment is evaluated atomically. |
 | Cash adjustment | Signed increase/decrease, only against a Cash Wallet, subject to the Cash opening date. |
 
 The projection uses the D2 integer-paise domain representation and date-only comparisons. It includes only events effective on or before the requested as-of date. Re-running for a later date naturally includes previously recorded future-dated events without changing the earlier projection.
@@ -45,7 +45,7 @@ The focused D3 suite covers:
 3. Transfer equal-and-opposite invariant and combined-account cash conservation.
 4. As-of filtering and future-dated activity.
 5. Invalid dates and malformed amounts surfaced without guessed values.
-6. Reconciliation/audit exclusion from the posting input contract.
+6. Invalid transfer links create no one-sided posting; historical Cash pre-opening transfer treatment remains atomic.\n7. Reconciliation/audit exclusion from the posting input contract.
 
 The D1 reference oracle remains test-only and is not imported into runtime. These tests validate the supported D3 slice; they do not claim Lending/Pool/Recurring parity.
 
