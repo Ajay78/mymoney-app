@@ -322,3 +322,7 @@ The feature branch `feat/fm01e-01-lossless-contracts-reference-registry` contain
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## FM-01E test workspace tooling — 24 December 2026
+
+Status: implementation in review preparation on `feat/fm01e-test-workspace-fixtures` (stacked on PR #192). Adds an explicit staging-only test mode with a separate browser-storage namespace, deterministic synthetic fixture, and Load/Reset controls under More. Normal staging workspace key is preserved; production hostnames are not allowlisted. Automated verification and preview review remain pending. The fixture enables manual parity testing but does not mark any underlying feature as implemented.
