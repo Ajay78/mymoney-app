@@ -36,7 +36,7 @@ describe("Personal Lending workspace presentation", () => {
     }] });
     render(<LendingWorkspace />);
     expect(screen.getByText("Settled Test Borrower")).toBeInTheDocument();
-    expect(screen.getByText("Settled")).toBeInTheDocument();
+    expect(screen.getByText("Settled Test Borrower").closest(".lend-loan-card")).toHaveTextContent("Settled");
   });
 
   it("explains empty Pool activity and reconciliation history", () => {
@@ -50,13 +50,13 @@ describe("Personal Lending workspace presentation", () => {
     render(<LendingWorkspace />);
     fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
     expect(screen.getByRole("dialog")).toHaveClass("ds-dialog");
-    expect(screen.getByRole("form")).toHaveClass("lend-form");
+    expect(screen.getByLabelText("Borrower name").closest("form")).toHaveClass("lend-form");
     expect(screen.getByLabelText("Borrower name")).toHaveClass("ds-input");
     expect(screen.getByRole("button", { name: "Save loan" })).toHaveClass("ds-button");
     fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
     fireEvent.click(screen.getByRole("button", { name: /Add funds/ }));
     expect(screen.getByRole("heading", { name: "Add funds to Lending Pool" })).toBeInTheDocument();
-    expect(screen.getByRole("form")).toHaveClass("lend-form");
+    expect(screen.getByLabelText("Amount (₹)").closest("form")).toHaveClass("lend-form");
     expect(screen.getByLabelText("Amount (₹)")).toHaveClass("ds-input");
   });
 });
