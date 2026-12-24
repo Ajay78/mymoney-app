@@ -123,4 +123,4 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(absent).not.toHaveProperty("accountId");
     expect(JSON.parse(localStorage.getItem(restored.WORKSPACE_STORAGE_KEY) ?? "null")).toEqual(envelope);
   });
-}
+});
