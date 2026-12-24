@@ -325,3 +325,16 @@
 .dp-customise-close:hover{background:#f0f3ed;color:var(--dp-ink)}
 .dp-customise-close:focus-visible{outline:3px solid #8aa98a;outline-offset:2px}
 .dashboard-prototype[data-theme="dark"] .dp-customise-close:hover{background:#2d4145;color:#f4f5ef}
+
+
+/* iPhone review: keep the Dashboard privacy action fully inside its grid cell. */
+@media(max-width:760px){
+  .dp-intro-actions{grid-template-columns:minmax(0,1.05fr) minmax(0,1.1fr) minmax(0,1fr)}
+  .dp-intro-actions>button,.dp-intro-actions .ds-button,.dp-privacy-toggle{box-sizing:border-box;max-width:100%}
+  .dp-privacy-toggle{gap:3px;padding-inline:4px;overflow:hidden}
+  .dp-privacy-toggle svg{flex:0 0 15px}
+}
+@media(max-width:380px){
+  .dp-intro-actions{grid-template-columns:minmax(0,1.05fr) minmax(0,1.1fr) minmax(0,1fr)}
+  .dp-privacy-toggle{gap:2px;padding-inline:3px;font-size:9px}
+}
