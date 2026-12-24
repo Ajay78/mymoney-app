@@ -330,3 +330,6 @@ The feature branch `feat/fm01e-01-lossless-contracts-reference-registry` contain
 **Not complete:** full differential legacy-oracle coverage, projection issue presentation, reactive updates after Lending/Pool mutations, performance review, all account-detail/reconciliation surfaces, correct `mymoney-next-staging` deployment and iPhone/desktop acceptance. FM-01E remains In Progress.
 
 **Dependency/status correction:** PR #174 and #175 are merged to `staging-next`; PR #192, #193 and #194 remain open/unmerged. PR #194 is stacked on PR #192. The unknown historical transaction-kind posting conflict between PR #192 documentation and D3 code remains an acceptance blocker.
+
+
+**Exact-head verification update — 24 December 2026:** PR #194 head `936b56c6ab16a065ac9554638d3c13e314d2f69d` passed GitHub Actions run `51582864514`: TypeScript, ESLint, unit tests and production build all succeeded. Cloudflare Pages project `mymoney-next-staging` deployed the same exact head successfully at `https://b3024a35.mymoney-next-staging.pages.dev` (deployment `b3024a35-fc52-41d4-ba99-91e06bbd403c`). The separate legacy `mymoney-staging` preview is not the review target. Worker build checks are unrelated to this frontend-only change and no Worker deployment is part of the PR. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
