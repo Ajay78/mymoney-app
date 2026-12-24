@@ -376,3 +376,8 @@ The first complete source-level legacy capability inventory is now recorded in [
 The audit is a discovery/documentation milestone only. FM-01E remains In progress; the current Next Dashboard is synthetic, Accounts/Activity are partial, Data Health is incomplete, and other module destinations are placeholders. No feature removal, simplification or deferral has been approved. The outgoing insufficient-balance restriction is recorded as a behavioural change requiring explicit user approval.
 
 The canonical roadmap feature IDs and sequence are unchanged. Use the audit's dependency-aware test sequence when planning implementation, but do not silently reorder the approved roadmap or begin real-data/backend work. Production `main`, Cloudflare resources and production backup remain outside scope.
+
+
+## Personal Lending improvement intake — 24 December 2026
+
+The user selected EN-P4-01, safe editing of original principal lent, for design. This is a new My Money Next improvement beyond the legacy parity inventory: current `main` supports editing borrower details/rate/notes but not the original principal. The design is recorded in [FM-01 Personal Lending Design Notes](FM-01_PERSONAL_LENDING_DESIGN.md) and DEC-046. It is prioritised for design only; implementation is not authorised. Preserve the current Lending roadmap/dependency sequence and do not begin a form-only implementation before the canonical lending calculations, balance effects, pool movement and audit model are defined.
