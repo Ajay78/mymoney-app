@@ -234,3 +234,9 @@ PR closure correction — 24 December 2026: PR #181 (stale route wrapper) and PR
 ### Dashboard exact-head verification — 24 December 2026
 
 PR #184 code head 1fa8c70769d1fd68e2406806ecc4189b97fec115 passed Actions 51541341260 (typecheck, ESLint, tests, production build), Pages deployment ef349bc6-580a-40dd-817f-063fe96affda, and browser verification of seeded workspace values, missing-source states, Pool separation, no fixture leakage, hide/show, theme, layout, Quick Capture handoff and Activity/Accounts navigation. No records were written. User iPhone/Home Screen review and staging acceptance remain pending. PR #184 is open/unmerged; Dashboard is not yet promoted to the default route.
+
+
+
+## Dashboard default Home integration candidate — 24 December 2026
+
+PR #184 is merged to `staging-next` at `72f1043732d67707a38334427b1c30fe7a236471`; it delivered the read-only WorkspaceSnapshot-backed Dashboard but intentionally left it behind `?showcase=dashboard`. The user authorised a staging-only promotion candidate on `feat/dashboard-default-staging-home`: normal Home now selects the workspace-backed Dashboard, and a safe-area-aware mobile bottom navigation exposes Home, Activity, Accounts and More. The legacy mock Dashboard must not be shown as the default Home. This is a candidate branch, not merged or accepted. Require exact-head CI, deployed normal-root staging preview, real-route handoff checks, iPhone Safari/Home Screen and accessibility/responsive regression, then explicit user acceptance. Dashboard remains In Progress until all agreed feature-parity gaps are classified; the modernisation programme continues through FM-01E–FM-01K for every module.
