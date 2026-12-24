@@ -8,7 +8,8 @@ describe("FM-01E D2 legacy record contracts", () => {
   it("maps account bank/opening and preserves blank opening date, optional notes and unknown fields", () => {
     const raw = { id: "a1", bank: "Custom Bank", name: "Main", type: "Savings", purpose: "Household", opening: 123.45, openingDate: "", extraLegacy: { keep: true } };
     const adapted = adaptLegacyAccount(raw);
-    expect(adapted.value).toMatchObject({ institution: "Custom Bank", openingDate: null, notes: undefined });
+    expect(adapted.value).toMatchObject({ institution: "Custom Bank", openingDate: null });
+    expect(adapted.value.notes).toBeUndefined();
     expect(adapted.value.openingBalanceMinor).toBe(12345);
     expect(restoreLegacyAccount(adapted.value)).toEqual(raw);
   });
