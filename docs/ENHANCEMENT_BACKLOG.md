@@ -182,3 +182,8 @@ The older Dashboard preview is a useful capability reference, but its displayed 
 Current branch head `a30fc73f0dfd997aa7e0279d5161ab4e02b2ffe5) passed GitHub Actions run `51555383553`: TypeScript typecheck, ESLint, all unit tests and production build. A preceding intermediate run failed because the App-level accessibility test still expected the old "Hide balances" label; the assertion was corrected to "Hide amounts"/"Show amounts", and the final run passed.
 
 Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` deployed successfully (deployment `f53c1ee3-3e23-4770-a843-5eab25c52843`). Browser smoke run `eefe3bc3-7511-4644-bb9d-c9182d66e3d9` passed all four exact-head checks: Customize close button, Escape dismissal, dynamic privacy action label, and Overall-specific heading. A prior preview browser run `72dbac7f-fd5c-42b7-8aab-4a9a67e275ae` additionally verified Customize reopen/section toggles and no data mutation. Exact viewport dimensions could not be obtained; real iPhone Safari/Home Screen and safe-area review remain outstanding. PR #187 remains open and unmerged pending user acceptance.
+
+
+### EN-DASH-01 / EN-DASH-02 implementation validation — 24 December 2026
+
+A staging preview for branch head `6e33b0c899d387e0168093b368030218af92cc4a` is live at https://4569ac3a.mymoney-next-staging.pages.dev/. Browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0` passed six-month trend, partial-month, income/expense series, category and reconciliation checks without visible runtime errors or record mutation. Automated CI remains pending due to the stacked PR base restriction; after PR #187 merges, retarget PR #188 to `staging-next` and run TypeScript, ESLint, unit tests and build before considering these items complete.
