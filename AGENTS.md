@@ -136,3 +136,12 @@ Stop and ask the user rather than guessing if:
 - a release, merge, deployment, migration or cutover lacks explicit approval for that exact action.
 
 When stopping, report the known facts, the unknowns, why they matter, and the single decision or evidence needed to proceed. Do not perform a "helpful" workaround that crosses the same boundary.
+
+
+## Mandatory legacy parity inventory
+
+Before implementing, simplifying, deferring or declaring any My Money Next module complete, read [Legacy Feature Parity Audit](docs/LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md) alongside the current source on `main` and the module-specific implementation document. The audit is a baseline, not a substitute for rechecking current source and PR history.
+
+For each capability, record Preserve / Improve / New / Change (requires explicit user approval) / Deferred (reason, dependency, revisit point and user acceptance). Test linked financial effects and cross-module invariants, not only the destination screen. In particular, do not treat transaction-only account balances as full parity; Lending, Lending Pool, historical Cash, recurring links, Data Health and backup/recovery have dependent behaviour. Do not silently change outgoing-balance restrictions, interest conventions, historical treatment, restore semantics or record deletion rules.
+
+Update the parity audit or its successor, Feature Register, Product Roadmap, module implementation document, Decision Log when a decision is made, and Enhancement Backlog only for genuinely optional work. Keep the canonical feature IDs and approved sequence unchanged unless the user explicitly approves a roadmap change. A successful build or preview does not establish legacy parity.
