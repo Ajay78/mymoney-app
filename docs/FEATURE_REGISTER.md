@@ -100,3 +100,8 @@ DEC-048 is approved: canonical source records remain the sole persisted source o
 ## FM-01E behaviour decision — DEC-050
 
 DEC-050 now classifies insufficient-balance handling as **Approved behaviour, implementation pending**: evaluate the date-effective balance and require explicit confirmation before an ordinary transaction makes it negative. Future transactions use projected balances including previously recorded future income and outflows; historical corrections remain possible with confirmation. Keep unrelated validation and strict Personal Lending Pool safeguards. FM-01E remains In progress.
+
+
+## FM-01E D1 discovery status — 24 December 2026
+
+Accounts/Transactions source-level D1 mapping is documented in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). This is a discovery milestone only: FM-01E remains In progress and no application capability is marked complete from this work. The mapping records legacy date-effective balance inputs and current Next gaps, while preserving unresolved historical Cash, reconciliation and linked Lending/Pool items as open gates. No implementation or data migration is authorised by this documentation update.
