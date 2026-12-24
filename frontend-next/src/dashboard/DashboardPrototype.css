@@ -129,3 +129,71 @@
 .dp-continue-link{display:inline-flex;gap:8px;margin-top:10px;color:var(--dp-ink);font-size:12px;font-weight:800;text-decoration:none}
 .dp-mobile-tabs button{border:0;background:transparent;font:inherit;cursor:pointer}
 .dashboard-prototype[data-theme="dark"] .dp-nav button,.dashboard-prototype[data-theme="dark"] .dp-activity-actions button{color:#a8b7b0}
+
+
+/* iPhone refinement from the first real-device review (PR #187). */
+@media(max-width:760px){
+  .dp-header{
+    height:auto;
+    min-height:0;
+    padding:12px 16px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+  }
+  .dp-brand{
+    min-width:0;
+    width:max-content;
+    max-width:100%;
+    white-space:nowrap;
+    flex-wrap:nowrap;
+    font-size:19px;
+    gap:9px;
+  }
+  .dp-brand>span:last-child{white-space:nowrap}
+  .dp-brand-mark{flex:0 0 36px;width:36px;height:36px}
+  .dp-header-right{
+    min-width:0;
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:7px;
+  }
+  .dp-header-right .ds-button{
+    min-width:0;
+    width:100%;
+    min-height:38px;
+    padding:6px 5px;
+    white-space:normal;
+    line-height:1.15;
+    font-size:11px;
+  }
+  .dp-sheet-backdrop{
+    z-index:50;
+    align-items:flex-end;
+    padding:10px 10px calc(10px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+  }
+  .dp-sheet{
+    box-sizing:border-box;
+    width:min(100%,520px);
+    max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    border-radius:18px;
+    padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+    margin:auto auto 0;
+  }
+  .dp-sheet .dp-section-top{gap:12px}
+  .dp-sheet .dp-section-top h2{font-size:19px;line-height:1.25}
+  .dp-quick-grid{gap:9px;margin-top:16px}
+  .dp-quick-grid button{min-width:0;min-height:54px;line-height:1.3}
+  .dp-mobile-tabs{z-index:30}
+}
+@media(max-width:380px){
+  .dp-header-right .ds-button{font-size:10px;padding-inline:3px}
+  .dp-quick-grid{grid-template-columns:1fr}
+}
+.dp-mobile-tabs button span{font-family:Arial,sans-serif;font-variant-emoji:text}
