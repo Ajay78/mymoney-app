@@ -373,3 +373,8 @@ Deferred/held: exact legacy interest position and carry-forward (including pendi
 ## FM-01E module modernisation audit checkpoint — 24 December 2026
 
 The detailed source comparison, current Next code/test inventory, parity gaps and proposed modern Activity/Accounts experience are in [FM-01E_MODULE_MODERNISATION_BRIEF.md](FM-01E_MODULE_MODERNISATION_BRIEF.md). Critical gaps include inconsistent balance selectors (transaction-only Activity/Accounts versus composite Lending/Pool projection), DEC-050 assessment not yet including Lending/Pool effects, missing Lending events in Activity, incomplete account deletion dependency checks, missing historical Cash review UI and stale local state in TransactionsWorkspace. These are planning findings; no financial rule changes are approved. PR #184 Dashboard integration remains open/unmerged; its preview is a staging-only read-only consumer.
+
+
+## FM-01E prototype checkpoint — 24 December 2026
+
+PR #186 provides a synthetic, isolated Activity + Accounts design prototype at `https://45e65fb8.mymoney-next-staging.pages.dev/?showcase=transactions-accounts`. Exact-head CI and browser checks passed for search, filters, linked Lending event distinction, account detail/balance breakdown, Cash Wallet adjustment/reconciliation previews, theme and existing Activity/Accounts handoffs. The prototype contains no write path and does not close any legacy parity row. User review is pending; existing staging Activity/Accounts implementation remains partial until the approved design is implemented and all parity scenarios pass.
