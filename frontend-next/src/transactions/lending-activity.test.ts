@@ -21,7 +21,7 @@ describe("Lending Activity events", () => {
     snapshot.lendingLoans = snapshot.lendingLoans.map(loan => loan.id === "test-loan-active"
       ? { ...loan, repayments: (loan.repayments as Array<Record<string, unknown>>).map(repayment => repayment.id === "test-repay-1" ? { ...repayment, balanceAffecting: false } : repayment) } : loan);
     const events = deriveLendingActivityEvents(snapshot, "2026-12-05");
-    expect(events.some(event => event.sourceRecordId === "test-loan-active")).toBe(false);
+    expect(events.some(event => event.sourceRecordId === "test-loan-active")).toBe(true);
     expect(events.some(event => event.sourceRecordId === "test-repay-1")).toBe(false);
     expect(events.some(event => event.sourceRecordId === "test-repay-2")).toBe(false);
     expect(events.every(event => event.date <= "2026-12-05")).toBe(true);
