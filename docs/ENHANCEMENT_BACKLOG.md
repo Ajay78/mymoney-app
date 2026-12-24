@@ -119,3 +119,8 @@ PR #180 was open at this historical checkpoint and subsequently merged to `stagi
 ## Product-wide modernisation scope — 24 December 2026
 
 The user's confirmed scope is all My Money modules, not Dashboard alone. The Dashboard prototype is the first visual milestone; the complete product-area inventory and staged delivery/acceptance process are in [PRODUCT_WIDE_MODERNISATION_PROGRAM.md](PRODUCT_WIDE_MODERNISATION_PROGRAM.md). This is programme scope, not a new optional enhancement and not permission to change financial behaviour. Keep the canonical FM-01E–FM-01K sequence and DEC-036 parity gates. The global Light / Dark / System preference remains a separately tracked enhancement (EN-FM-UX-05), to be designed as a shared app-shell capability rather than implemented only inside Dashboard. PR #180 is merged to `staging-next`; PR #181 is the separate open route-fix PR at the documented head in the PR history audit.
+
+
+## Dashboard integration status — 24 December 2026
+
+EN-FM-UX-02's high-fidelity synthetic concept and theme interaction have been reviewed by the user. PR #183 now connects the explicit showcase route on the current staging base and has passed exact-head CI and Pages/browser verification. This does not complete Dashboard functionality: the concept still uses synthetic fixtures, and DEC-059 now authorises a separate staging-only read-only integration with available workspace records and approved projections. Do not mark EN-FM-UX-02 or Dashboard complete until that integration, unavailable-source states, navigation handoffs, responsive/accessibility checks and cross-module regression are accepted. Product-wide Light/Dark/System persistence remains separately tracked by EN-FM-UX-05.
