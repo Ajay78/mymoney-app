@@ -142,7 +142,7 @@ export type LendingPoolPosting = Readonly<{
 export type LendingProjectionIssue = Readonly<{
   code: "invalid-source" | "missing-account" | "unlinked-repayment" | "unknown-payment-mode" | "unknown-pool-source"
     | "unknown-adjustment-direction" | "duplicate-loan-id" | "duplicate-repayment-id" | "duplicate-linked-interest"
-    | "missing-linked-interest" | "invalid-linked-interest" | "undated-source" | "invalid-source-amount" | "pool-negative-balance" | "repayment-before-loan";
+    | "missing-linked-interest" | "invalid-linked-interest" | "undated-source" | "invalid-source-amount" | "pool-negative-balance" | "repayment-before-loan" | "unknown-cash-treatment";
   sourceRecordType: string; sourceRecordId: string; accountId?: string; message: string;
 }>;
 export type LendingPoolProjection = Readonly<{
@@ -179,9 +179,9 @@ export function deriveLendingPoolProjection(args: {
     if (loanIds.has(loan.id)) issues.push({ code: "duplicate-loan-id", sourceRecordType: "loan", sourceRecordId: loan.id, message: "Duplicate loan IDs make linked repayment ownership ambiguous." });
     loanIds.add(loan.id);
     for (const repayment of loan.repayments) {
-      if (repaymentIds.has(repayment.id)) issues.push({ code: "duplicate-repayment-id", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Duplicate repayment IDs make linked interest matching ambiguous." });
+      if (repaymentIds.has(repayment.id)) { duplicateRepaymentIds.add(repayment.id); issues.push({ code: "duplicate-repayment-id", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Duplicate repayment IDs make linked interest matching ambiguous." }); }
       repaymentIds.add(repayment.id);
-      repaymentByLink.set(`${loan.id}:${repayment.id}`, { loan, repayment });
+      if (!duplicateLoanIds.has(loan.id) && !duplicateRepaymentIds.has(repayment.id)) repaymentByLink.set(`${loan.id}:${repayment.id}`, { loan, repayment });
     }
   }
   const linkedTransactions = new Map<string, TransactionRecord[]>();
@@ -264,7 +264,7 @@ export function deriveLendingPoolProjection(args: {
       issues.push({ code: "unknown-payment-mode", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Unknown repayment payment mode; no destination was inferred." }); continue;
     }
     if (!repayment.accountId || !accountIds.has(repayment.accountId)) { issues.push({ code: "missing-account", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId ?? undefined, message: "Account/Cash repayment has no valid receiving account; no account posting was guessed." }); continue; }
-    if (repayment.cashBalanceTreatment === "exclude") continue;
+    if (repayment.cashBalanceTreatment === "exclude") continue;\n    if (repayment.cashBalanceTreatment !== undefined && repayment.cashBalanceTreatment !== "include") {\n      issues.push({ code: "unknown-cash-treatment", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Unknown historical Cash treatment; repayment was suppressed rather than assigned a guessed balance effect." });\n      continue;\n    }
     if (!inRange(repayment.effectiveDate, args.asOfDate)) { if (repayment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Repayment has no valid date; no account posting was created." }); continue; }
     const account = args.accounts.find(a => a.id === repayment.accountId)!;
     if (account.accountType === "Cash" && account.openingDate) {
