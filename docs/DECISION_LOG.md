@@ -744,3 +744,6 @@ PR #196 (shared shell, More-last contextual navigation, global appearance and Da
 
 
 **Consolidated PR #195 exact source/test-head verification — 24 December 2026:** Code/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions “Frontend Next verification” run `51600517102`: TypeScript, ESLint, all unit tests and production build succeeded. The preceding run `51600124590` identified five test-only failures; assertions/setup were corrected and the complete suite then passed. The successful CI result does not replace the isolated `mymoney-next-staging` deployment, visual review or user iPhone acceptance, which remain pending. No staging or production merge is implied.
+
+
+**PR #195 staging preview evidence — 24 December 2026:** Cloudflare Pages project `mymoney-next-staging` deployed current PR head `b158cbba46a8aefae91bc3f03c4f84aa5e4935b6` successfully as preview deployment `aeb214c0-4376-4325-a838-7bc6d700382c` at `https://aeb214c0.mymoney-next-staging.pages.dev`. The project's production deployments are disabled. Read-only fetch confirmed the Dashboard shell and the explicit `?testData=1&section=more` test-workspace entry. No fixture was loaded and no data changed. User iPhone review remains pending; no merge to `staging-next` or `main` has occurred.
