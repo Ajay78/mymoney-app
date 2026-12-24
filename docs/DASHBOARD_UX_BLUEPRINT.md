@@ -254,3 +254,8 @@ This section records the concrete My Money Next progress already achieved by 24 
 ## Shared design-system foundation — 24 December 2026
 
 The current starter system has been inspected and its reusable contract is documented in [DESIGN_SYSTEM_FOUNDATION.md](DESIGN_SYSTEM_FOUNDATION.md). This specification extends, rather than replaces, the existing semantic tokens and components. It remains design-only; no runtime system refinements have been implemented or authorised. The next design stage is the Dashboard mobile-first wireframe and responsive high-fidelity prototype mapped to the shared system. PR #175 has since merged as `c296bf345045bcfc4cd03354f6fe559dc382614c`; the user reports it works with issues, which remain unresolved and held for later triage.
+
+
+## Shared design-system handoff update — 24 December 2026
+
+The shared foundation specification was merged as PR #178. The follow-on staging implementation is now underway on `feat/shared-design-system-foundation`: semantic tokens and reusable presentational financial patterns are being added to the existing system, with a richer synthetic-data showcase and focused tests. These patterns are not yet integrated into the Dashboard. After exact-head CI, Pages preview and user device review, the next design deliverable remains the mobile-first Dashboard wireframe and responsive high-fidelity prototype. Every displayed value must remain synthetic until source/formula traceability is approved. See `DESIGN_SYSTEM_IMPLEMENTATION.md`.
