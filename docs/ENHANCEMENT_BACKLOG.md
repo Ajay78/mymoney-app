@@ -103,7 +103,7 @@ Status: In progress; PR #180 open and unmerged. Revision 1 was rejected as insuf
 
 ### EN-FM-UX-02 validation checkpoint — 24 December 2026
 
-Revision 2 exact head d54c914d86826560b5bb1875431358e0eb697f67 passed typecheck, ESLint, unit tests and production build in GitHub Actions run ID 51527669881. Exact-head Pages deployment succeeded at https://2daa6e86.mymoney-staging.pages.dev. Await user visual acceptance and iPhone Safari/Home Screen shortcut review. PR #180 remains open and unmerged.
+Superseded by the Dashboard usability refinement checkpoint below. The earlier Pages URL used the legacy project; use `mymoney-next-staging` for the Next frontend prototype.
 
 ### EN-FM-UX-02 — Dashboard usability refinement checkpoint — 24 December 2026
 
