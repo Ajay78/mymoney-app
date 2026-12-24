@@ -32,7 +32,7 @@ describe("D2 date-only primitives", () => {
     expect(addCalendarDays(assertDateOnly("2027-01-01"), -1)).toBe("2026-12-31");
     expect(addCalendarDays(assertDateOnly("2024-02-28"), 1)).toBe("2024-02-29");
     expect(addCalendarDays(assertDateOnly("2024-02-29"), 1)).toBe("2024-03-01");
-    expect(addCalendarDays(assertDateOnly("0001-01-01"), -1)).toBe("0000-12-31");
+    expect(() => addCalendarDays(assertDateOnly("0001-01-01"), -1)).toThrow(RangeError);
   });
 
   it("derives an effective date from an instant only with an explicit timezone", () => {
