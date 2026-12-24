@@ -109,7 +109,7 @@ Accounts/Transactions source-level D1 mapping is documented in [FM-01E D1 Legacy
 
 ## FM-01E D1 follow-up discovery — 24 December 2026
 
-The second source-level mapping is documented in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). Historical Cash link treatments, Cash adjustments, account/Pool reconciliation snapshots, Lending principal/repayment/linked-interest atomicity, Pool destination effects and date-only DEC-050 same-day checks are now mapped from legacy source. This is discovery evidence only; the fixture inventory has not been executed, and complete field/reference compatibility remains open. Do not mark any feature complete. FM-01E remains In progress and D2 implementation is not authorised by this documentation checkpoint.
+The second source-level mapping is documented in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). Historical Cash link treatments, Cash adjustments, account/Pool reconciliation snapshots, Lending principal/repayment/linked-interest atomicity, Pool destination effects and date-only DEC-050 same-day checks are now mapped from legacy source. This was a D1 source-discovery checkpoint. PR #162 subsequently completed and merged the compatibility inventory and fixture classification; D1 is now closed. The wider FM-01E parity requirements remain open. D2's initial money/date utility slice is authorised under DEC-051 and is in progress.
 
 
 ## FM-01E D1 compatibility audit update — 24 December 2026
