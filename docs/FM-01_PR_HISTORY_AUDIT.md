@@ -544,3 +544,8 @@ No schema/data migration, real financial data, backend, Worker, D1, OAuth, Googl
 Correction to PR #192 wording: “unknown kinds are not interpreted as income or expense postings” was too broad and contradicted the legacy oracle. The accurate contract is: unknown kinds are preserved losslessly; they are not treated as Income or Transfer; for account-balance compatibility they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. New transaction creation continues to reject unsupported kinds. Do not relabel the historical source record or silently map it to a supported kind.
 
 Regression coverage must assert the outflow amount and review issue together. This resolves the acceptance blocker for this classification question only; it does not close the remaining FM-01E parity work or imply PR merge/user acceptance.
+
+
+### PR #193 consolidation into PR #194 — 24 December 2026
+
+PR #193's synthetic test workspace is now integrated into the PR #194 account-balance branch by merge commit `0eb7a6ec2a28d57429ce5121aabf1bb82c724fbf` (first parent PR #194 head `fffde53dd4f0753a963caa74c1e16aa260ae58b8`; second parent PR #193 head `a158cd076d5f4d9d72d247502f93c849f693cfa6`). The consolidation preserves the test fixture, dedicated storage namespace, staging/local activation, confirmation-gated load/reset, guide and tests. PR #194's more complete reactive Activity/Accounts implementation is retained; PR #193's overlapping subscription patch is intentionally not overlaid. The separate PR #193 is now redundant and should be closed only after the consolidated exact-head CI passes. No PR has been merged to `staging-next` or production `main` by this consolidation.
