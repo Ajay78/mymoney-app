@@ -28,15 +28,15 @@ describe("DashboardPrototype", () => {
 
   it("masks and restores displayed currency values", () => {
     render(<DashboardPrototype />);
-    fireEvent.click(screen.getByRole("button", { name: "Hide balances" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hide amounts" }));
     expect(screen.getAllByText("••••••").length).toBeGreaterThan(1);
-    fireEvent.click(screen.getByRole("button", { name: "Show balances" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
     expect(screen.getAllByText("₹2,43,150").length).toBeGreaterThanOrEqual(2);
   });
 
   it("allows dashboard sections to be customised and reset", () => {
     render(<DashboardPrototype />);
-    fireEvent.click(screen.getByRole("button", { name: "Customise view" }));
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     expect(screen.getByLabelText("Goals & progress")).toBeChecked();
     fireEvent.click(screen.getByLabelText("Goals & progress"));
     expect(screen.queryByText("Progress with a purpose.")).not.toBeInTheDocument();
@@ -44,11 +44,51 @@ describe("DashboardPrototype", () => {
     expect(screen.getByText("Progress with a purpose.")).toBeInTheDocument();
   });
 
+
+  it("keeps Dashboard-wide privacy controls available when Financial Position is hidden", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByLabelText("Financial position"));
+    expect(screen.queryByText("Tracked account balances")).not.toBeInTheDocument();
+    const hideButton = screen.getByRole("button", { name: "Hide amounts" });
+    fireEvent.click(hideButton);
+    expect(screen.getAllByText("••••••").length).toBeGreaterThan(0);
+    expect(screen.queryByText("₹50,000")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
+    expect(screen.getByText("₹50,000")).toBeInTheDocument();
+    expect(screen.queryByText("Tracked account balances")).not.toBeInTheDocument();
+  });
+
+
+  it("closes Customize from its close button and Escape key", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.getByRole("region", { name: "Customise dashboard sections" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close customise panel" }));
+    expect(screen.queryByRole("region", { name: "Customise dashboard sections" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("region", { name: "Customise dashboard sections" })).not.toBeInTheDocument();
+  });
+
+  it("uses a clear action label for the privacy control in both states", () => {
+    render(<DashboardPrototype />);
+    expect(screen.getByRole("button", { name: "Hide amounts" })).toHaveTextContent("Hide amounts");
+    fireEvent.click(screen.getByRole("button", { name: "Hide amounts" }));
+    expect(screen.getByRole("button", { name: "Show amounts" })).toHaveTextContent("Show amounts");
+  });
+
+  it("uses a period-neutral heading for the Overall view", () => {
+    render(<DashboardPrototype />);
+    fireEvent.change(screen.getByLabelText("Period"), { target: { value: "Overall" } });
+    expect(screen.getByText("Your money, decoded.")).toBeInTheDocument();
+  });
+
   it("hands Quick Capture to the existing Activity workflow without saving", () => {
     render(<DashboardPrototype />);
     fireEvent.click(screen.getByRole("button", { name: /Add a record/i }));
     fireEvent.click(screen.getByRole("button", { name: /Expense/ }));
-    expect(screen.getByRole("link", { name: /Continue to Activity/ })).toHaveAttribute("href", "/?section=activity");
+    expect(screen.getByRole("button", { name: /Continue to Activity/ })).toBeInTheDocument();
     expect(screen.getByText(/does not create a parallel save path/)).toBeInTheDocument();
     expect(getWorkspaceSnapshot().transactions).toHaveLength(2);
   });
@@ -57,9 +97,10 @@ describe("DashboardPrototype", () => {
     render(<DashboardPrototype />);
     const dashboard = screen.getByRole("main");
     expect(dashboard).toHaveAttribute("data-theme", "light");
-    fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark" }));
     expect(dashboard).toHaveAttribute("data-theme", "dark");
-    fireEvent.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to light" }));
     expect(dashboard).toHaveAttribute("data-theme", "light");
   });
 

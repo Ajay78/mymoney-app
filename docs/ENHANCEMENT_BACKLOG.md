@@ -134,3 +134,51 @@ DEC-059 implementation is underway in PR #184. The concept fixture values are be
 ### Dashboard integration verification — 24 December 2026
 
 PR #184 code head 1fa8c70769d1fd68e2406806ecc4189b97fec115 passed exact-head typecheck, lint, unit tests and build (Actions 51541341260), deployed successfully to the exact-head Pages preview https://ef349bc6.mymoney-next-staging.pages.dev/?showcase=dashboard, and passed browser checks for actual staging workspace values, no old fixtures, date-effective balances, Pool separation, unavailable states, masking, theme, layout, Quick Capture handoff and Activity/Accounts navigation. No records were modified. Keep Dashboard In Progress until user iPhone/Home Screen review and explicit staging acceptance; default-route cutover and merge are not yet approved.
+
+
+
+## Dashboard default Home integration candidate — 24 December 2026
+
+The user authorised promotion of the already merged PR #184 workspace-backed read-only Dashboard from the explicit showcase route to the normal Home route on staging only. Candidate branch: `feat/dashboard-default-staging-home`. It also adds iPhone-safe bottom navigation (Home, Activity, Accounts, More). This is delivery of the selected EN-FM-UX-02 Dashboard milestone, not a separate optional enhancement. It must pass exact-head CI, deployed normal-root Pages preview, browser/mobile/accessibility/cross-module regression and explicit user acceptance before merge. Do not change financial behaviour or promote to production. Keep product-wide modernisation active; Transactions & Accounts (FM-01E) remains next.
+
+
+
+### EN-FM-UX-02 — default Home staging verification — 24 December 2026
+
+PR #187 exact head `a7824e3e0f2c724e5f7e8dc31bda54b8026fbe86` passed Actions run `51547119904` and deployed successfully at https://32d93121.mymoney-next-staging.pages.dev/ (deployment `32d93121-a3a5-46bf-ae85-53432196c20b`). Browser verification `3e488c8e-aa96-4bdf-b598-5581d30f1b0a` confirmed the normal root route now serves the workspace-backed Dashboard and validated data labels, real staging figures, no legacy fixtures, controls, Quick Capture handoff and primary navigation. No financial records changed. Actual iPhone viewport/safe-area visual validation and user acceptance remain open; PR #187 is not merged. Keep EN-FM-UX-02 and Dashboard In Progress until acceptance.
+
+
+### Dashboard control hierarchy refinement — 24 December 2026
+
+User-approved direction: contextualise controls instead of grouping unrelated actions in an overflow menu. Hide/show balances belongs on Financial Position; Customize belongs beside the Dashboard introduction; app-wide theme belongs in Settings. Current Dashboard preview exposes appearance inside Customize as a temporary local-only control; persistent Light/Dark/System preference and cross-module application remain a Settings & Platform backlog item. No financial-rule or data changes.
+
+
+### Dashboard-wide Hide/Show control — 24 December 2026
+
+The privacy toggle is a Dashboard-level control, not part of Financial Position. Its placement is beside the introduction actions, in the order **Add a record → Hide/Show → Customize**. It remains available even when Financial Position is unchecked in Customize. When enabled, it masks every rendered monetary amount across visible Dashboard sections (account balances, money-flow totals/breakdown/insight and recent-activity amounts) while retaining dates, labels, descriptions, counts and percentage context. It is display-only: calculations, projections, source records and other modules are unchanged. Customize controls section visibility independently and must not reset the privacy state. The global preference is currently component-local preview state and is not represented as persisted or app-wide.
+
+
+### Hide/Show refinement verification — 24 December 2026
+
+The implementation commit `413b9794e2ca00b38964f0b17393efbdeed2f960` passed GitHub Actions run `51553474815`: TypeScript typecheck, ESLint, unit tests and production build all succeeded. The subsequent branch-head commits are documentation-only. The matching code was deployed successfully in Pages preview `https://c2314a9b.mymoney-next-staging.pages.dev/` (deployment `c2314a9b-3630-4bf9-ae96-39ffd9bb60e0`, commit `22e9aad4a5f8e1fc436a8dc4fa58659350047b41`). Browser verification run `eda99bd7-4ccf-4fea-8eba-5ae5a4b0d933` confirmed action order, masking of all visible monetary values, Hide/Show availability and operation with Financial Position hidden, independent section visibility/reset, and Quick Capture no-save handoff. No financial records were changed. The browser could not explicitly set a mobile viewport; actual iPhone Safari/Home Screen review remains pending. PR #187 remains open/unmerged pending user staging acceptance and explicit merge approval.
+
+
+### Dashboard parity follow-ups from legacy comparison — 24 December 2026
+
+The older Dashboard preview is a useful capability reference, but its displayed metrics and payment/category rows were hard-coded showcase fixtures. Do not restore those sample values. Rebuild the following from canonical workspace records and owning-module projections:
+
+| ID | Related feature | Enhancement idea | Rationale / safe implementation | Priority | Status |
+|---|---|---|---|---|---|
+| EN-DASH-01 | FM-01 Dashboard | Add a six-month income/expense trend visualisation from dated canonical transactions. | Restores historical context without using illustrative fixtures; include empty/partial-month handling and test period boundaries. | P2 | Proposed |
+| EN-DASH-02 | FM-01 Dashboard | Add a category-level spending breakdown for the selected period. | Derive from actual expense categories, show uncategorised amounts explicitly, and reconcile totals to the expense total. | P2 | Proposed |
+| EN-DASH-03 | FM-01 Dashboard | Integrate upcoming commitments and a Financial Health summary. | Wait for canonical Payments & Recurring and Budgets/Goals data; do not fabricate reminders, due dates, budget states or savings rates. | P2 | Deferred — module dependencies |
+| EN-DASH-04 | FM-01 Dashboard | Reconcile the asset strip with Investments, Lending and Wealth projections. | Show investment holdings, lending receivables and liabilities only when source projections are available; keep Lending Pool separate and prevent double counting. | P1 | Deferred — projection/parity audit |
+| EN-DASH-05 | FM-01 Navigation | Ensure persistent Home, Activity, Accounts and More navigation is discoverable on desktop and mobile. | Compare the default Home shell with submodule navigation and retain the agreed four-item primary navigation without duplicate controls. | P2 | Proposed |
+| EN-DASH-06 | FM-01 Dashboard | Add clear trends/context to the summary metrics and handle empty or partial periods. | Adds decision-useful context only when sufficient real data exists; no invented comparison percentages. | P3 | Proposed |
+
+
+### Dashboard follow-up UX verification — 24 December 2026
+
+Current branch head `a30fc73f0dfd997aa7e0279d5161ab4e02b2ffe5) passed GitHub Actions run `51555383553`: TypeScript typecheck, ESLint, all unit tests and production build. A preceding intermediate run failed because the App-level accessibility test still expected the old "Hide balances" label; the assertion was corrected to "Hide amounts"/"Show amounts", and the final run passed.
+
+Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` deployed successfully (deployment `f53c1ee3-3e23-4770-a843-5eab25c52843`). Browser smoke run `eefe3bc3-7511-4644-bb9d-c9182d66e3d9` passed all four exact-head checks: Customize close button, Escape dismissal, dynamic privacy action label, and Overall-specific heading. A prior preview browser run `72dbac7f-fd5c-42b7-8aab-4a9a67e275ae` additionally verified Customize reopen/section toggles and no data mutation. Exact viewport dimensions could not be obtained; real iPhone Safari/Home Screen and safe-area review remain outstanding. PR #187 remains open and unmerged pending user acceptance.
