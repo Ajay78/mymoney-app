@@ -445,3 +445,10 @@ The financial-domain target uses integer minor units (paise for INR) internally,
 ## Approved ordinary-transaction balance behaviour — DEC-050
 
 Revised DEC-050 requires a date-effective insufficient-balance warning and explicit confirmation before an ordinary transaction makes an account balance negative. Future-dated transactions use projected balances including previously recorded future activity; historical corrections remain possible with confirmation. Keep unrelated validations and strict Lending Pool safeguards. This product decision does not authorise implementation in this documentation PR.
+
+
+## 18. FM-01E D1 schema and compatibility audit — 24 December 2026
+
+The additional source-level compatibility audit is documented in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). It records Account/Transaction field mapping, missing linked metadata in current Next types, account deletion reference gaps, backup/import/export contracts, date-only/timezone handling and numeric/rounding observations. These findings reinforce DEC-036: the Next implementation must preserve the full existing record model and workflows rather than treating the current partial TypeScript interfaces as the complete product schema.
+
+D1 remains In progress pending the remaining Lending/Pool numeric-boundary trace and executable fixture evidence. No D2 implementation or migration is authorised by this documentation update.
