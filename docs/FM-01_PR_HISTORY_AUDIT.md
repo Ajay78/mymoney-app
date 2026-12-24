@@ -121,3 +121,12 @@ PR #161 — [Complete FM-01E D1 Cash and Lending source mapping](https://github.
 PR #161 — [Complete FM-01 D1 Cash and Lending source mapping](https://github.com/Ajay78/mymoney-app/pull/161) — was squash-merged into `staging-next` with merge commit `646e9860f4453deab449d32d680dd35797cd1c85`. It added the Cash/Lending/Reconciliation source mapping and cross-document references; it changed documentation only, not application code, schema, data, tests, deployment or production infrastructure.
 
 This entry supersedes the earlier statement in Section 12 that the PR #161 follow-up was not yet merged. The next read-only audit, [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md), extends the D1 evidence. It does not close D1: remaining precision-boundary and executable-fixture gates are still open.
+
+
+## 14. PR #162 and D1 closure — 24 December 2026
+
+PR #162 — [Complete FM-01E D1 schema and compatibility audit](https://github.com/Ajay78/mymoney-app/pull/162) — was squash-merged into staging-next with merge commit 49839e7f9a58627fc91c9125429f294e58818571. It completed the cross-family field/reference inventory, account-deletion dependency audit, import/export and date/time compatibility trace, numeric/rounding trace, 17-case fixture disposition and nine-test test-only legacy calculation oracle. Frontend Next CI passed typecheck, lint, 76 tests and build on the recorded test head; Pages PR previews succeeded. The Worker preview check failed before deployment because the existing preview D1 binding configuration is absent; no Worker or Cloudflare setting was changed. D1 source discovery is closed; full FM-01E feature parity is not.
+
+## 15. D2 implementation authorisation — 24 December 2026
+
+After PR #162 merged, the user authorised the initial D2 slice. The work is on feature/fm01e-d2-money-date-foundation and is limited to pure TypeScript integer-paise money primitives, explicit rupee-number compatibility adapters, date-only calendar utilities, and tests. It does not change UI behaviour, the transaction ledger, persistence/schema, real data, backend services, Cloudflare configuration or production main. D3 account-posting projections remain a separate approval gate.
