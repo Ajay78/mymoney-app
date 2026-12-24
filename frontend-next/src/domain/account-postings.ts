@@ -200,6 +200,14 @@ export function deriveAccountPostings(
           });
           continue;
         }
+        if (adjustment.direction !== "increase" && adjustment.direction !== "decrease") {
+          issues.push({
+            code: "invalid-cash-adjustment-direction", sourceRecordType: "cash-adjustment",
+            sourceRecordId: adjustment.id, accountId: account.id,
+            message: "The Cash adjustment direction is unsupported; no sign was guessed and no amount was posted.",
+          });
+          continue;
+        }
         const increase = adjustment.direction === "increase";
         postings.push({
           accountId: account.id, sourceRecordType: "cash-adjustment", sourceRecordId: adjustment.id,
