@@ -260,3 +260,6 @@ Required product-wide UX modernisation follow-through: align the existing Person
 ## Shared shell / design-system consistency corrections — 24 December 2026
 
 User-reported gaps are active correctness/usability work, not optional backlog: standardise Personal Lending dialogs/forms, preserve route/navigation state when opening More modules, propagate global dark mode to every module, and include all More modules in Dashboard Customise. Implementation tracked in APP_SHELL_THEME_CUSTOMISATION_UX.md and PR #196. Do not defer or mark complete before exact-head verification and user review.
+
+
+**Verification checkpoint — PR #196:** Exact-head Pages build and deployment succeeded for code head 3042f79f020cd6a839eaada2822b7a2ebf1f8de5 (deployment 4670814d-515e-4cfc-a37e-457335a3ce11). Browser smoke test confirmed all ten module shortcuts/customisation, More route state, theme toggle state and standard Lending dialogs. Dark palette screenshots, browser Back/Forward, Vitest/ESLint, iPhone and accessibility checks remain open. Do not close this work until those gates and user acceptance are satisfied.
