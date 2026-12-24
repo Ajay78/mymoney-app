@@ -1,66 +1,63 @@
-# Dashboard High-Fidelity Prototype — Staging Design Milestone
+# Dashboard Visual Revision 2
 
-**Status:** Prototype implementation on feature branch; not yet reviewed or merged  
+**Status:** Revised prototype on open PR #180; not merged or accepted  
 **Decision context:** DEC-058 and Dashboard UX Blueprint  
-**Target:** `staging-next` via isolated preview only  
-**Preview route:** `?showcase=dashboard`  
+**Route:** ?showcase=dashboard  
 **Data:** Synthetic illustrative fixtures only
 
-## 1. Purpose and boundary
+## Why revision 2 exists
 
-This milestone turns the approved five-layer Dashboard blueprint into a testable, responsive visual prototype. It is a design artefact, not an operational financial dashboard. It must not read, write, migrate or infer personal financial data.
+The first implementation was a separate route but repeated the existing dashboard's familiar structure: generic page heading, four metric cards, balance strip, chart panels, reminders and activity list. The user correctly observed that this did not feel like a meaningful product redesign. Revision 2 changes the visual grammar and composition rather than applying cosmetic colour changes to the same card layout.
 
-The prototype reuses the shared design-system primitives and keeps the existing Home / Activity / Accounts / More navigation untouched. The normal app route remains unchanged. No Dashboard runtime integration is included.
+## Experience direction
 
-## 2. Experience architecture
+- **Distinctive financial-position stage:** deep ink/navy surface, oversized total-assets figure, compact asset-mix visual and explicit data-quality caveat. Assets are not presented as verified net worth because liabilities are not connected.
+- **Asset breakdown:** compact, colour-keyed strip for bank accounts, investments, cash wallet and lending receivable. These remain distinct asset classes.
+- **Money-flow story:** one visual allocation track for expenses, investment contributions and surplus, with period selector and clear arithmetic. Investments remain separate from expenses.
+- **Priority rail:** contrasting warm-toned “On your radar” area for sample reminders/goals, not a generic stack of alert cards.
+- **Goal progress:** two compact progress rows.
+- **Activity feed:** editorial timeline-style list with concise metadata, dates and signed amounts.
+- **Quick capture concept:** clearly non-functional overlay; no record creation or financial mutation.
 
-1. **Financial position:** one hero panel with a clear illustrative position, component breakdown and explicit caveat that liabilities are not connected and the displayed asset sum is not verified net worth.
-2. **Monthly money flow:** period selector, four separate measures (income, expenses, investment contributions, surplus) and a compact allocation bar. Surplus follows the established definition: income minus expenses minus investment contributions.
-3. **Attention centre:** short actionable-looking reminder list with clear sample labels. No payment, transaction or balance mutation is possible.
-4. **Goals and progress:** sample savings-goal and budget progress using the shared accessible ProgressBar component.
-5. **Recent activity:** compact rows using the shared TransactionRow pattern, with a small show-more interaction.
+## Visual system
 
-A contextual Quick Add sheet demonstrates the intended entry point and transaction-type choices. Its choices intentionally do not open forms or create records.
+- Warm mineral canvas, dark ink hero, restrained lime/blue/amber/violet data accents.
+- Stronger typographic contrast and fewer repeated rounded-card surfaces.
+- Asymmetric desktop composition; deliberate single-column mobile flow.
+- Compact controls, readable amounts, touch-friendly actions, safe gutters and reduced-motion handling.
+- A proposed visual direction, not a final brand-system lock.
 
-## 3. Accuracy and presentation safeguards
+## Accuracy and safety
 
-- Every value is hard-coded synthetic demonstration data and the page is labelled as a design preview.
-- Net worth is intentionally labelled **Estimated** and explicitly says liabilities are not connected; the footnote states the shown assets total is before liabilities and not a verified net-worth calculation.
-- Bank, Cash Wallet, investments and lending receivable are separate concepts.
-- Investment contributions remain separate from expenses.
+- All amounts, dates, reminders, goals and activity rows are synthetic fixtures.
+- No personal financial data, localStorage, backend, API or live app state is accessed.
+- Hero says **Estimated total assets**, not verified net worth. Liabilities are explicitly not connected.
+- Allocation visual is illustrative only and does not simulate a financial ledger.
+- Income, expenses, investment contributions and surplus remain separate. Surplus is income minus expenses minus investment contributions.
 - Actual balances and future projections are not combined.
-- No internal transfer, Lending Pool or linked-interest calculations are simulated.
-- Hide/show balances masks displayed amounts only; it does not change source data.
-- Quick Add, View all and period controls are prototype interactions only.
+- No Lending Pool, linked-interest, transfer or recurring-payment calculation is simulated.
+- Hide/show masks displayed amounts only.
+- Period selector, activity expansion and Quick Add are showcase-only interactions.
 
-## 4. Responsive and accessibility intent
+## Review and acceptance
 
-- Mobile-first single-column layout; desktop uses restrained multi-column grouping.
-- Supports 320px+ widths, safe content gutters, wrapping amounts and a compact bottom-up action sheet.
-- Native select and button controls retain keyboard operation and visible focus behaviour from the shared design system.
-- Shared financial components provide semantic status and accessible progress values.
-- Reduced-motion preference is respected.
-- This prototype is not a WCAG conformance claim. Validate iPhone Safari, Home Screen shortcut, text scaling, keyboard/focus, screen-reader labels and contrast during review.
+1. Open the exact-head Pages preview at ?showcase=dashboard; confirm it is clearly a different composition from the existing app.
+2. Review the dark financial-position hero and asset mix; confirm the liability caveat is prominent.
+3. Switch This month / Previous month / Overall and verify flow values change together.
+4. Hide and restore balances.
+5. Review priority rail, goals and activity timeline.
+6. Open and close Quick Add; confirm no form or record is created.
+7. Test 320px, 375px, 390px, tablet and desktop widths, browser zoom, text scaling, keyboard/focus and reduced motion on iPhone Safari/Home Screen shortcut.
+8. Confirm ordinary app route and design-system showcase remain unchanged.
 
-## 5. Review scenarios
+## Deferred — separate scope and approval required
 
-1. Open `?showcase=dashboard` and confirm the page is visibly marked as a concept with synthetic data.
-2. Change This month / Previous month / Overall; verify all four flow metrics update together and retain separate investment treatment.
-3. Toggle Hide balances; verify all displayed currency values are masked and restored.
-4. Open and close Quick Add; verify no form is submitted and no data changes.
-5. Expand the dashboard-principles disclosure.
-6. Use View all / Show less for recent activity.
-7. Check 320px, 375px, 390px, tablet and desktop widths, light theme, browser zoom and reduced motion.
-8. Confirm normal app route and `?showcase=design-system` remain unchanged.
-
-## 6. Deferred / separate approval
-
-- Runtime Dashboard integration with real app state or domain projections.
-- Financial-position/net-worth formulas and liability source completeness.
-- Real attention rules, recurring occurrence status and alert dismissal.
-- Real goals/budget data binding and drill-down navigation.
-- Quick Add forms and transaction save integration.
+- Runtime Dashboard integration with actual app state/domain projections.
+- Verified financial-position/net-worth formulas and liability source completeness.
+- Real attention rules, recurring occurrence status, alert dismissal and drill-down navigation.
+- Real goals/budget data binding and navigation.
+- Functional Quick Add forms and save integration.
 - Dashboard customisation/reordering.
-- Any navigation, financial-rule, persistence, schema, Worker, D1, OAuth, Google Drive or production changes.
+- Navigation, financial-rule, schema/persistence migration, Worker, D1, OAuth, Google Drive, Cloudflare infrastructure or production main changes.
 
-These items require separate parity discovery, implementation scope, testing and user approval. A visual prototype does not establish functional parity or module completion.
+A visual prototype is not proof of functional parity or module completion. PR #180 remains open and unmerged until exact-head CI, staging preview, device review and explicit user acceptance are complete.
