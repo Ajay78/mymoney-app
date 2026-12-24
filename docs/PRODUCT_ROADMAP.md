@@ -636,3 +636,6 @@ The next work remains inside FM-01E. Do not advance to FM-01F until the required
 ## FM-01E-01 delivery checkpoint — 24 December 2026
 
 FM-01E-01 (lossless workspace contracts and account-reference registry) is implemented on a staging feature branch after PR #191 merged. The slice includes nullable/absent legacy account/transaction references, preservation of unknown fields/types, safe handling of unknown transaction kinds, a reusable cross-module account-reference registry and integration of current workspace references into account deletion blocking. It is pending exact-head CI and PR review; do not mark it merged or complete yet. No production change or real-data import.
+
+ 
+**Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
