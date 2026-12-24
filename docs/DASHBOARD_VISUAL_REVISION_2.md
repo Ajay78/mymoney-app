@@ -77,3 +77,8 @@ The supplied `797359ed.mymoney-staging.pages.dev` host belongs to the legacy Pag
 The user accepted the revised visual direction as better than the previous Dashboard and requested a dark-mode switching option. PR #180 now adds an explicit Light/Dark switch in the prototype header. Both palettes are separately designed, including card surfaces, hierarchy, muted text, borders, attention panel, progress visuals, insight panel, activity feed and Quick Capture sheet. The hero retains its own dark identity in both themes. The switch exposes an accessible label and pressed state; the initial theme is Light and the selection is in-memory only.
 
 This is limited to the isolated synthetic-data prototype. No global theme provider, persisted preference, system-theme detection or runtime integration is included. The implementation is covered by a focused toggle test. Device review must validate the dark palette on iPhone Safari/Home Screen shortcut, including contrast and small-screen header fit.
+
+
+## Theme-switch validation — 24 December 2026
+
+The Light/Dark switch was verified in the deployed preview. Browser automation successfully switched both directions and confirmed the accessible name changes and overall dark background/light text treatment. The exact code/test head `741ac747a790cf619f94f0a171a620fc1847b2f7` passed GitHub Actions run `51533653722` (typecheck, ESLint, unit tests and production build) and was deployed successfully to `mymoney-next-staging` at https://eac147db.mymoney-next-staging.pages.dev/?showcase=dashboard. A 375px viewport could not be emulated by the browser tool, so iPhone device review remains outstanding. PR #180 remains open and unmerged.
