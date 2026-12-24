@@ -419,4 +419,4 @@ The D1 follow-up is recorded in [FM-01E D1 Schema, References, Import/Export and
 
 The design must preserve unknown/optional source fields and linked IDs through adapters and typed updates. It must not interpret a report CSV as a restorable backup or convert date-only financial dates through UTC. DEC-049's integer-paise representation does not authorise a global rounding rule; the legacy balance formula has no explicit per-event rounding and family-specific tolerances remain to be preserved and tested.
 
-D1 is ready for closure review: source mapping is complete, the fixture matrix is classified, and the nine-test reference oracle passes CI. Closure awaits PR #162 merge and user sign-off. D2 implementation remains a separate explicit approval gate.
+D1 is closed following PR #162 merge (49839e7f9a58627fc91c9125429f294e58818571). The fixture matrix is classified and the nine-test reference oracle passed CI. The user authorised the initial D2 money/date utility slice under DEC-051; see FM-01E_D2_MONEY_DATE_UTILITIES.md.
