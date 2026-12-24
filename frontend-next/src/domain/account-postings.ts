@@ -22,7 +22,7 @@ export type AccountPosting = Readonly<{
 }>;
 
 export type AccountProjectionIssue = Readonly<{
-  code: "invalid-opening-amount" | "invalid-transaction-amount" | "invalid-cash-adjustment"
+  code: "invalid-opening-amount" | "invalid-transaction-amount" | "invalid-cash-adjustment" | "invalid-cash-adjustment-direction"
     | "undated-transaction" | "undated-cash-adjustment" | "unknown-transaction-kind"
     | "unknown-cash-treatment" | "cash-adjustment-on-non-cash-account"
     | "missing-account-reference" | "unlinked-transaction";
