@@ -22,7 +22,7 @@ const asOf = (value: string) => assertDateOnly(value);
 describe("FM-01E D3 deterministic account-posting projection", () => {
   it("matches the D1 legacy account-balance vector for opening, income, outflows, transfers and Cash adjustments", () => {
     const result = deriveAccountPostings(
-      [account("a", "Savings", 10000), account("b", "Savings", 5000)],
+      [account("a", "Savings", 10000), account("b", "Savings", 5000), account("cash", "Cash", 10000, "2026-11-01")],
       [
         tx("i", "Income", 500, "2026-12-01", "a"),
         tx("e", "Expense", 100, "2026-12-02", "a"),
@@ -32,18 +32,19 @@ describe("FM-01E D3 deterministic account-posting projection", () => {
         tx("excluded", "Income", 999, "2026-12-05", "a", undefined, "exclude"),
         tx("future", "Income", 900, "2027-01-01", "a"),
       ],
-      [adjustment("inc", "a", 50, "2026-12-09", "increase"),
-        adjustment("dec", "a", 20, "2026-12-10", "decrease")],
+      [adjustment("inc", "cash", 50, "2026-12-09", "increase"),
+        adjustment("dec", "cash", 20, "2026-12-10", "decrease")],
       asOf("2026-12-31"),
     );
     const a = result.accounts.find((item) => item.accountId === "a")!;
     const b = result.accounts.find((item) => item.accountId === "b")!;
-    expect(a.breakdown.calculatedMinor).toBe(9950 * 100);
+    expect(a.breakdown.calculatedMinor).toBe(10030 * 100);
     expect(a.breakdown).toMatchObject({
       openingMinor: 1000000, incomeMinor: 50000, outflowsMinor: 30000,
-      transferInMinor: 10000, transferOutMinor: 30000, cashAdjustmentsMinor: 3000,
+      transferInMinor: 10000, transferOutMinor: 30000, cashAdjustmentsMinor: 0,
     });
     expect(b.breakdown.calculatedMinor).toBe(500000 + 30000 - 10000);
+    expect(result.accounts.find((item) => item.accountId === "cash")?.breakdown.calculatedMinor).toBe(1003000);
     expect(result.issues).toEqual([]);
   });
 
