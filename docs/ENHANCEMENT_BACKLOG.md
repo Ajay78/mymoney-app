@@ -319,3 +319,8 @@ Exact source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub 
 ## Active core-parity clarification — FM-01E-05 — 24 December 2026
 
 Lending principal events in Activity/account history are an existing-product parity requirement, not an optional backlog enhancement. They are being implemented in draft PR #198 from the canonical Lending/Pool projection. Do not move this item to the enhancement backlog or treat a visual-only Activity implementation as complete. Recurring-linked lifecycle remains coordinated with FM-01F; reports and full backup/import remain FM-01I/FM-01J.
+
+
+### FM-01E-05 scope refinement — account-funded Lending Pool contributions
+
+PR #198 also surfaces account-funded Lending Pool contributions as account outflow events because the canonical projection includes these movements in the source account balance. Lending Pool-funded loan disbursements and Pool-directed repayments remain exclusively in the Pool view. Cash-funded Pool contributions without an explicit Cash Wallet reference remain unlinked; no wallet is inferred. This refinement supersedes any earlier sentence in the PR #198 checkpoint that broadly said all Pool movements are excluded from account Activity.
