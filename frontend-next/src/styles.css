@@ -803,3 +803,45 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
   color: var(--color-text-muted) !important;
   opacity: 1;
 }
+
+
+/* Bind the design-system dark palette at the shared shell boundary, not only
+   inside Dashboard. This keeps all routed workspaces on the same dark tokens. */
+.app-shell[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #111a17;
+  --color-surface: #18231f;
+  --color-surface-subtle: #202e28;
+  --color-surface-raised: #24332d;
+  --color-text: #edf4ef;
+  --color-text-muted: #b0c0b7;
+  --color-text-subtle: #8fa197;
+  --color-border: #304239;
+  --color-border-strong: #52685b;
+  --color-positive: #7ed0a7;
+  --color-positive-subtle: #203b2d;
+  --color-warning: #e5c17b;
+  --color-warning-subtle: #403722;
+  --color-danger: #f09a9a;
+  --color-danger-subtle: #432929;
+  --color-info: #a8b5e5;
+  --color-info-subtle: #2b324b;
+  background: #111a17;
+  color: #edf4ef;
+}
+.app-shell[data-theme="dark"] .main-area,
+.app-shell[data-theme="dark"] .content {
+  background: #111a17;
+  color: #edf4ef;
+}
+.app-shell[data-theme="dark"] .transactions-workspace {
+  color: #edf4ef;
+}
+.app-shell[data-theme="dark"] .tw-activity-summary-card {
+  background: #18231f;
+  border-color: #304239;
+  color: #edf4ef;
+}
+.app-shell[data-theme="dark"] .tw-activity-summary-card > strong {
+  color: #edf4ef !important;
+}
