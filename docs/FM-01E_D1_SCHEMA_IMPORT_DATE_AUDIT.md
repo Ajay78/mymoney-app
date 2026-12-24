@@ -1,0 +1,208 @@
+# FM-01E D1 — Schema, references, import/export and date audit
+
+**Date:** 24 December 2026  
+**Status:** Read-only source audit; D1 remains open pending the final fixture and numeric-boundary review.  
+**Legacy source:** `main/index.html`, inspected snapshot SHA `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f`.  
+**Next source:** `staging-next` after PR #161 merge `646e9860f4453deab449d32d680dd35797cd1c85`.  
+**Related decisions:** DEC-036, DEC-048, DEC-049, revised DEC-050.  
+**Parent documents:** [D1 legacy-to-domain mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md), [D1 Cash/Lending/Reconciliation mapping](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md).
+
+## 1. Scope and safety boundary
+
+This audit closes additional source-discovery questions for the FM-01E Accounts/Transactions domain: account and transaction field compatibility, account-reference dependencies, backup/import/export behaviour, and date/time representation. It also records the numeric and rounding behaviour visible in the inspected source.
+
+This is not runtime parity certification. No application code, tests, schema, sample data, deployment, production `main`, Worker, D1, OAuth, Google Drive backup or Cloudflare setting was changed. The Next workspace remains synthetic-only. No real-data migration or D2/D3 implementation is authorised.
+
+## 2. Account and transaction schema inventory
+
+### 2.1 Legacy Account record
+
+The legacy account creation path constructs these fields:
+
+| Field | Meaning / observed use | Compatibility note |
+|---|---|---|
+| `id` | Stable account identifier | Preserve exactly; referenced by multiple record families. |
+| `bank` | Institution / provider label; Cash uses `Cash`, custom providers are free text | Next calls this `institution`; map explicitly, do not drop custom values. |
+| `name` | User-facing account nickname | Preserve exact value. |
+| `type` | Account type, including Cash | Preserve type-specific rules and unknown legacy values for review; do not silently coerce. |
+| `purpose` | Account purpose/category | Free-form historical values may exist; preserve them. |
+| `opening` | Opening amount in rupees | Next calls this `openingBalance`; adapter required. |
+| `openingDate` | Effective opening date, populated for Cash; other account types may have an empty value | Next currently requires a string. Do not invent a date for legacy blanks. |
+| `notes` | Optional user notes | Preserve absent, empty and populated states without unintended overwrite. |
+
+Legacy account editing changes only `name`, `purpose` and `notes`; bank, type, opening amount and opening date are deliberately kept unchanged to protect transaction history and balance calculations.
+
+### 2.2 Legacy ordinary Transaction record
+
+The ordinary transaction save path creates or updates:
+
+| Field | Meaning / observed use |
+|---|---|
+| `id` | Stable transaction identifier |
+| `kind` | Income, Expense, Investment or Transfer |
+| `amount` | Positive rupee amount |
+| `title` | Description |
+| `date` | Effective date stored as a date-only string |
+| `category` | Category; Transfer uses the Transfer label |
+| `accountId` | Source/receiving account; may be absent for preserved unlinked historical Cash records |
+| `toAccountId` | Transfer destination; null/absent for non-transfer records |
+| `paymentMode` | Account or Cash for Income/Expense; other ordinary kinds use Account |
+| `notes` | Optional notes |
+
+Additional linked/history metadata observed on transaction records:
+
+- `cashBalanceTreatment`: `exclude` (Link only) or `include` (Link and include) for reviewed historical Cash records.
+- `recurringTemplateId` and `recurringDueDate`: link a recorded payment to a recurring template/occurrence.
+- `lendingLoanId` and `lendingRepaymentId`: link an interest Income transaction to its Lending loan and repayment.
+
+These fields are not disposable UI metadata. They control balance inclusion, linked-record editing/deletion, recurring occurrence totals, and Lending principal/interest exactly-once effects.
+
+### 2.3 Current Next type mapping
+
+| Legacy field | Next field | Current compatibility state |
+|---|---|---|
+| Account `bank` | Account `institution` | Explicit rename required |
+| Account `opening` | Account `openingBalance` | Explicit rupee-value adapter required |
+| Account `openingDate` | Account `openingDate` | Next requires a string; legacy non-Cash blank values must remain meaningful |
+| Transaction core fields | Similar names, with some type differences | Current type is only a partial subset |
+| `cashBalanceTreatment` | Not in Next Transaction interface | Missing from typed domain model |
+| `recurringTemplateId`, `recurringDueDate` | Not in Next Transaction interface | Missing from typed domain model |
+| `lendingLoanId`, `lendingRepaymentId` | Not in Next Transaction interface | Missing from typed domain model |
+
+The current Next `Account` interface uses `institution` and `openingBalance`; `Transaction` omits the legacy Cash, Recurring and Lending metadata. Its storage validator checks a limited set of required fields and returns the parsed envelope without an explicit field-stripping pass, so unknown JSON properties can survive initial loading. That is not sufficient compatibility assurance: typed edits/reconstruction (notably `updateTransaction`, which builds a replacement from the editable input) can drop metadata not represented in the type. Any future adapter/editor must preserve unknown and linked fields deliberately and test round trips.
+
+## 3. Account-reference dependency registry
+
+### 3.1 Active account references found in legacy source
+
+| Record family | Reference fields | Why it matters |
+|---|---|---|
+| `transactions` | `accountId`, `toAccountId` | Ordinary account effects and both transfer legs |
+| `lendingLoans` | `accountId` | Account/Cash-funded principal |
+| `lendingLoans[].repayments` | `accountId` | Actual principal receipt destination |
+| `lendingPoolFunds` | `accountId` when `sourceMode === 'Account'` | Account-to-Pool funding debit |
+| `cashAdjustments` | `accountId` | Physical Cash Wallet corrections |
+| `accountReconciliations` | `accountId` | Historical account statement snapshots |
+| `recurringTemplates` | `accountId` | Future scheduled payment/income account |
+| `paymentCommitments` | `accountId` | One-time payment destination/source account |
+| `cashLegacyReviews` | `walletId` for linked review decisions | Historical Cash link decision and selected wallet |
+
+Linked provenance that must also remain intact includes transaction `lendingLoanId`/`lendingRepaymentId`, recurring `recurringTemplateId`/`recurringDueDate`, occurrence `templateId`/`transactionId`/`transactionIds`, and the liability/recurring-template relationship. Audit snapshots may retain historical account IDs after later changes and must not be silently rewritten.
+
+### 3.2 Existing deletion guards and gaps
+
+- Legacy generic `deleteItem('accounts', id)` blocks deletion when ordinary transactions refer to the account or when a Lending loan / nested repayment refers to it.
+- The inspected legacy guard does **not** check `cashAdjustments`, `accountReconciliations`, Account-sourced `lendingPoolFunds`, `recurringTemplates`, `paymentCommitments`, or linked `cashLegacyReviews.walletId`.
+- Current Next `removeAccount` checks only `transactions.accountId` and `transactions.toAccountId`. It does not check its own `cashAdjustments` or `reconciliations` collections.
+- The current Next workspace does not yet model the other legacy record families, so absence from its store is not evidence that those references do not exist in the product.
+
+**Required treatment:** retain the existing protections and expand the reference registry before any account deletion capability is considered parity-safe. A dependent record must not be orphaned or silently deleted. The exact future user workflow (block, reassign, archive or an approved alternative) remains a product/design decision; this source audit does not choose a new deletion policy.
+
+## 4. Import, export and backup compatibility
+
+### 4.1 Legacy JSON backup
+
+- `exportData()` serialises the entire `db` object as formatted JSON; it does not export only visible Accounts/Transactions fields.
+- Therefore all top-level collections, nested repayment records, linked IDs, review metadata, audit history and unrecognised top-level properties are included in the exported payload.
+- The export filename uses `new Date().toISOString().slice(0, 10)`, which is a UTC date, not necessarily the user's local calendar date.
+- The legacy payload has no explicit schema-version field in the inspected backup path.
+
+### 4.2 Legacy JSON import
+
+The import path parses JSON, requires truthy `accounts`, `transactions`, `assets` and `liabilities`, asks for confirmation, then merges the payload over `blank()`. It explicitly defaults `budgets` and `investments` to arrays if missing; other absent known collections inherit the blank defaults. Unknown top-level keys survive the object spread.
+
+The validation is intentionally noted as weak: it does not verify that the required properties are arrays or validate each record's shape, IDs, references, dates or numeric values. Import is a full browser-data replacement, not a merge. This permissive legacy behaviour must be understood when designing compatibility; it must not be copied as unsafe validation, nor may a stricter importer silently discard fields/records it does not recognise.
+
+### 4.3 Other legacy exports traced
+
+- Monthly transaction CSV: columns are Date, Type, Description, Category, Account, Transfer to, Amount (INR), Notes; UTF-8 BOM and CRLF row separators are emitted.
+- Audit-change CSV: exports audit changes separately.
+- Personal Lending borrower CSV: includes loan/repayment events, principal and interest metrics, account/payment mode, historical/balance treatment and running principal.
+- Lending Pool statement CSV: includes opening balance, movements, balance impact/status, reconciliation snapshot amounts and notes.
+- PDF report/statement exports are separate presentation artefacts; they do not replace the full JSON backup.
+
+No standalone Accounts-only CSV export was found in the inspected paths. Preserve existing export purpose, field meanings and linked record semantics; do not treat a report CSV as a complete restorable backup.
+
+### 4.4 Current Next storage boundary
+
+The Next workspace stores a version-1 browser-local envelope with only `accounts`, `transactions`, `cashAdjustments`, `reconciliations` and `auditLog`. It is synthetic-only and currently has no equivalent JSON import/export workflow. The validator requires these collections and a fixed schema version; it does not constitute a legacy backup importer or migration. No real legacy backup should be loaded into this staging workspace.
+
+## 5. Date-only and timezone compatibility
+
+### 5.1 Effective dates vs timestamps
+
+- Financial effective dates in the traced legacy records are date-only strings in `YYYY-MM-DD` form. They are not UTC instants and carry no durable time-of-day ordering.
+- `localToday()` builds a date-only value from local year/month/day components.
+- Account balance date validation round-trips the date through a local `new Date(year, month - 1, day)` and checks the components.
+- Display helpers commonly parse date-only values with `T00:00:00`, avoiding JavaScript's UTC interpretation of bare ISO date strings in those display paths.
+- Audit/creation timestamps use `new Date().toISOString()`; those are UTC instants and must remain distinct from effective dates.
+
+### 5.2 UTC/local date hazards
+
+The inspected source also uses `new Date().toISOString().slice(0, 10)` for some date-input defaults and export filenames. In a positive-offset timezone such as India, that UTC calendar date can differ from the local date around midnight. One SIP date default already applies a timezone-offset correction, while the ordinary transaction default and some filenames do not.
+
+**Compatibility requirement:** define and test separate date-only and instant adapters. Do not parse a date-only value as an instant, and do not derive a local business date from a UTC ISO timestamp without an explicit conversion rule. Preserve legacy effective-date strings during import/export; do not shift them through timezone conversion.
+
+### 5.3 Date validation differences
+
+- Legacy ordinary transaction save requires a non-empty date but does not impose a future-date cutoff; this is consistent with revised DEC-050's future projection rule.
+- Some specialised records have their own date restrictions (Cash adjustment, reconciliation, Lending repayment, Pool adjustment); those must remain operation-specific.
+- Legacy balance projection excludes records after the requested as-of date and surfaces invalid/missing account-linked dates as undated references rather than assigning a guessed date.
+- The current Next ordinary transaction function has a fixed cutoff at `2026-12-23`, and the form also caps the date at today. It therefore cannot currently represent valid future-dated ordinary transactions required by DEC-050.
+- Same-day financial events have no durable intra-day sequence in the legacy ordinary transaction model. Use the date-bucket rule already recorded in the D1 Cash/Lending mapping; do not invent ordering.
+
+## 6. Numeric validation and rounding observations
+
+- Legacy ordinary transaction entry converts the form amount to a JavaScript number and requires a finite value greater than zero.
+- Legacy account balance calculations use JavaScript numeric coercion and expressions such as `Number(value) || 0` / unary `+`; malformed, empty or non-numeric legacy values can therefore be treated as zero in some paths, while positive infinity is not reliably neutralised by that pattern.
+- The read-only Data Health checks flag invalid/non-positive ordinary transaction amounts and several Lending amount/link anomalies, but they do not constitute an automatic repair or a guarantee that every numeric field in every collection is valid.
+- The account balance formula does not apply an explicit per-event rounding step. It accumulates JavaScript floating-point values.
+- Recurring payment accumulation explicitly uses `toFixed(2)` and uses small tolerances (including `0.005`) when comparing scheduled amounts. Other handlers use their own tolerances. These are existing business/compatibility behaviours, not a licence to apply one global rounding rule.
+- Lending interest and Pool/report calculations have additional family-specific calculations and formatting; their complete precision-boundary fixture coverage remains open.
+
+**DEC-049 constraint:** the target domain uses integer paise internally with explicit adapters, but no new rounding, interest, tax, allocation or truncation rule is approved. Before converting legacy values, identify values with more than two decimal places, numeric strings, empty values, non-finite values and boundary amounts. Reject or quarantine unrepresentable values explicitly; never silently truncate or coerce them.
+
+## 7. D1 fixture matrix — source-derived, not yet executed
+
+| ID | Fixture | Expected invariant |
+|---|---|---|
+| D1-S01 | Account round-trip with custom bank, blank non-Cash opening date, purpose and notes | All fields and empty/absent distinctions survive adapter/export/import |
+| D1-S02 | Transaction round-trip with every optional linked field populated | Cash treatment, recurring links and Lending IDs survive edit and persistence |
+| D1-S03 | Unknown account/transaction property in backup | Unknown property is retained or surfaced for explicit review; never silently discarded |
+| D1-S04 | Account referenced by ordinary source/destination transaction | Account deletion is blocked or requires an explicit safe resolution |
+| D1-S05 | Account referenced by loan, nested repayment, Pool funding, Cash adjustment or reconciliation | Every dependency is detected |
+| D1-S06 | Account referenced by recurring template, one-time commitment or historical Cash review | Every dependency is detected |
+| D1-S07 | Full legacy JSON export/import with all collections and nested records | Round-trip preserves counts, IDs, optional fields, relationships and numeric values |
+| D1-S08 | Older backup missing optional top-level collections | Defaults are explicit and no required legacy information is silently lost |
+| D1-S09 | Backup contains malformed required collection or malformed record | Import refuses safely with original local data unchanged and a useful diagnostic |
+| D1-S10 | Transaction date around local midnight in Asia/Kolkata | Date-only effective date remains the user's selected local calendar date |
+| D1-S11 | UTC audit timestamp vs date-only effective date | Instant formatting and effective-date comparison remain separate |
+| D1-S12 | Future-dated ordinary transaction with recorded future income/outflow | DEC-050 uses the projected balance on the effective date |
+| D1-S13 | Missing, malformed and impossible date-only strings | No guessed date or accidental timezone shift; review diagnostic is produced |
+| D1-S14 | Amounts 0.1 + 0.2, 1.005, 1.999, negative, empty, numeric string, NaN/Infinity-like imported value | Explicit decimal-safe adapter and preserved legacy semantics; no silent truncation |
+| D1-S15 | Recurring payment split into multiple partial payments around 0.005 boundary | Existing two-decimal accumulation and tolerance behaviour is preserved |
+| D1-S16 | Lending principal/interest and Pool movement near paise boundaries | Existing family-specific rounding and destination effects are preserved |
+| D1-S17 | Monthly transaction CSV, borrower CSV, Pool statement CSV and audit CSV | Headers, BOM/encoding, row order, sign, account labels and snapshot-vs-posting meaning remain compatible |
+
+These are specifications for executable fixtures. No tests were run as part of this source audit, and the fixture matrix does not itself prove implementation parity.
+
+## 8. Findings and remaining D1 gates
+
+**Source-level findings now documented:**
+- Legacy Account and ordinary Transaction fields, Next field renames/omissions and linked metadata.
+- Active account-reference families and the gaps in both legacy and Next deletion guards.
+- Legacy full JSON backup/import semantics and the distinct CSV/PDF export purposes.
+- Date-only effective dates versus UTC audit timestamps, including local-midnight hazards.
+- Observed numeric coercion and selected rounding/tolerance behaviour.
+
+**Still open before D1 closure:**
+1. Finish the field-level schema/reference inventory for every balance-affecting source family, including all Lending Pool opening/funding/adjustment/reconciliation variants and historical optional fields.
+2. Complete the Lending interest and Pool numeric-boundary trace and turn the source-derived matrix into executable fixtures without changing financial rules.
+3. Review the fixture matrix for completeness against the exact current `main` snapshot and current Next branch before D1 sign-off.
+4. Record test execution evidence once the relevant domain functions exist; do not claim tests passed from an inventory alone.
+
+D1 remains **In progress**. The next step is to finish these remaining source/fixture gates and present a D1 closure review. D2 implementation must not begin until the user explicitly approves that phase.
+
+## 9. Change log
+
+- 24 December 2026 — Added source-level schema, account-reference, backup/import/export, date/time and numeric compatibility audit. Read-only; no application code, tests, data or infrastructure changed.
