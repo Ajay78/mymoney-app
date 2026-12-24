@@ -733,3 +733,11 @@ PR #194 implements a read-only integration of already-approved D2/D3 domain proj
 ### PR #196 merge record — 24 December 2026
 
 PR #196 (shared shell, More-last contextual navigation, global appearance and Dashboard-only widget customisation) was approved by the user after staging review and merged into `feat/fm01g-lending-ux-modernisation` on 24 December 2026. Merge commit: `e868eb626921e57ebb2545d9499d9cc6444b37c4`. This is the intended stacked-PR integration into PR #195's feature branch; it is **not** a merge to `staging-next` or production `main`. PR #195 remains the next parent integration step, itself stacked on PR #194. The successful exact-head Pages build and preview review are recorded above; Vitest/ESLint and real-device mobile/theme acceptance were not claimed as automated checks. No financial data or financial rules changed.
+
+
+### DEC-064 — Consolidated FM-01E / Lending staging review path — 24 December 2026
+
+- **Status:** Approved PR housekeeping and staging review arrangement; no financial-rule decision.
+- **Decision:** Keep PR #192 as the foundation change targeting `staging-next`. Consolidate PR #193's synthetic test workspace and PR #194's unified account-balance work into the existing PR #195 branch rather than opening another integration PR. PR #195 now targets the PR #192 feature branch, so the delivery path is #192 → #195.
+- **PR housekeeping:** PR #193 is closed as superseded; its useful fixture work is preserved. PR #194 is closed as superseded after its exact-head checks passed; its implementation and documentation are preserved in PR #195. PR #196 remains integrated into PR #195's branch only.
+- **Boundary:** This is not a merge to `staging-next` or production `main`. The consolidated PR #195 exact-head CI, isolated `mymoney-next-staging` preview and user iPhone review are still required before integration.
