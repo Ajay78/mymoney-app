@@ -83,7 +83,7 @@ Remaining parity is held: full legacy interest-position/carry-forward and ±5-da
 
 | ID | Area | Improvement | Value / scope | Priority | Status |
 |---|---|---|---|---|---|
-| EN-FM-UX-04 | Product-wide design system | Audit and evolve existing semantic tokens, reusable primitives, financial patterns, responsive page shell, accessibility and preview/test gallery. | Build one coherent, premium and accessible visual language before Dashboard and module redesigns. Existing starter primitives must be extended, not replaced with an unrelated system. Specification: `docs/DESIGN_SYSTEM_FOUNDATION.md`. | P1 | In progress (specification complete; staging implementation PR #179 open) |
+| EN-FM-UX-04 | Product-wide design system | Audit and evolve existing semantic tokens, reusable primitives, financial patterns, responsive page shell, accessibility and preview/test gallery. | Build one coherent, premium and accessible visual language before Dashboard and module redesigns. Existing starter primitives must be extended, not replaced with an unrelated system. Specification: `docs/DESIGN_SYSTEM_FOUNDATION.md`. | P1 | In progress (specification complete; staging implementation PR #179 merged) |
 
 
 ### EN-FM-UX-04 implementation checkpoint — 24 December 2026
@@ -104,3 +104,7 @@ Status: In progress; PR #180 open and unmerged. Revision 1 was rejected as insuf
 ### EN-FM-UX-02 validation checkpoint — 24 December 2026
 
 Revision 2 exact head d54c914d86826560b5bb1875431358e0eb697f67 passed typecheck, ESLint, unit tests and production build in GitHub Actions run ID 51527669881. Exact-head Pages deployment succeeded at https://2daa6e86.mymoney-staging.pages.dev. Await user visual acceptance and iPhone Safari/Home Screen shortcut review. PR #180 remains open and unmerged.
+
+### EN-FM-UX-02 — Dashboard usability refinement checkpoint — 24 December 2026
+
+PR #180 remains In Progress and unmerged. The concept now includes a preview-only section customiser, transparent formula-based money insight, selectable Quick Capture concept feedback, dynamic date text and complete masking of sample financial amounts. These are design/usability validation interactions, not live personalisation, AI, transaction creation or persisted preferences. The wrong-preview issue was traced to the legacy `mymoney-staging` Pages project; use `mymoney-next-staging` for the Next frontend. Code/test head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2` passed Actions run `51531126791`; exact-head deployment and iPhone review remain pending. Runtime data integration, AI, alerts and actual Quick Add remain separate backlog items.
