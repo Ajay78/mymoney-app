@@ -63,13 +63,16 @@ describe("My Money Next staging Home", () => {
     expect(document.querySelector(".dashboard-prototype[data-theme=\"dark\"]")).toBeTruthy();
   });
 
-  it("keeps More selected and records a browser-history route when opening a specialist module", () => {
+  it("replaces the More navigation slot with the active module and provides a return path", () => {
     render(<App />);
     fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /More/ }));
     fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
     expect(screen.getByRole("heading", { name: "Personal Lending" })).toBeInTheDocument();
     expect(window.location.search).toContain("section=lending");
-    expect(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /More/ })).toHaveClass("active");
+    const moduleTab = within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /Personal Lending/ });
+    expect(moduleTab).toHaveClass("active");
+    fireEvent.click(moduleTab);
+    expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
   });
 
   it("applies the selected appearance to the shared shell and Lending forms", () => {
@@ -78,6 +81,7 @@ describe("My Money Next staging Home", () => {
     fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
     fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /More/ }));
     fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
+    expect(screen.getByRole("button", { name: /Back to More/ })).toBeInTheDocument();
     expect(document.querySelector('.app-shell[data-theme="dark"]')).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
     expect(screen.getByRole("dialog")).toHaveClass("ds-dialog");
