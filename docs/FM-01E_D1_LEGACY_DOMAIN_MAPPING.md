@@ -198,4 +198,4 @@ The additional read-only compatibility audit is recorded in [FM-01E D1 Schema, R
 
 **Account deletion clarification:** a generic legacy `deleteItem('accounts', id)` handler does exist. Its current guard covers ordinary transaction source/destination references and Lending loan/nested repayment references, but not every discovered dependency. Current Next `removeAccount` checks only ordinary transactions and misses its own Cash adjustment and reconciliation references. The complete observed dependency families and required guard gaps are now documented in the new audit. This supersedes any reading that no legacy account-deletion handler exists.
 
-D1 remains In progress. The complete cross-family numeric-boundary review and executable fixture evidence are still open; no D2 implementation is authorised.
+D1 remains In progress. The source-level Lending/Pool precision semantics are now mapped in the compatibility audit; fixture-matrix review and executable fixture evidence remain open. No D2 implementation is authorised.
