@@ -89,3 +89,8 @@ FM-01E remains **In progress**. This audit does not mark a module complete, appr
 
 
 **FM-01E domain foundation design (24 December 2026):** A proposed framework-independent financial domain and derived-posting architecture is documented in [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md). This is a planning artefact only; it does not change FM-01E status, acceptance evidence, product behaviour or implementation authorisation. The proposal's open decisions must be reviewed before code work.
+
+
+## Architecture decision update — 24 December 2026
+
+DEC-048 is approved: canonical source records remain the sole persisted source of truth; ledger postings and balances are deterministic derived projections, not a second independently authoritative ledger. This is an architecture decision within FM-01E, not a delivered feature or implementation approval. FM-01E remains **In progress** and all parity, validation and user-staging gates remain open. See the Decision Log and FM-01E Financial Domain & Ledger Foundation design.
