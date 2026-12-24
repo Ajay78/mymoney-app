@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TransactionsWorkspace from "./TransactionsWorkspace";
-import { getSharedTransactions, resetTransactionWorkspaceStore, setSharedTransactions, setSharedLendingRecords } from "./store";
+import { getSharedTransactions, resetTransactionWorkspaceStore, setSharedTransactions, setSharedLendingRecords, reviewHistoricalCashEntry, getWorkspaceSnapshot } from "./store";
 
 describe("FM-01E accounts and activity workspace", () => {
   afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
@@ -542,6 +542,22 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("This transaction will make the account balance negative");
     expect(screen.getByText("Projected destination balance")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Confirm and save anyway" })).toBeInTheDocument();
+  });
+
+
+  it("retains a historical Cash review wallet reference in the account deletion guard", () => {
+    const wallet = getWorkspaceSnapshot().accounts.find((item) => item.type === "Cash")!;
+    const transaction = { id: "cash-review-reference", kind: "Expense", amount: 50, date: "2026-12-01", title: "Historical cash reference", category: "Other Expenses", accountId: null, paymentMode: "Cash" };
+    setSharedTransactions([...getSharedTransactions(), transaction]);
+    reviewHistoricalCashEntry({ key: "transaction:cash-review-reference", decision: "link", walletId: wallet.id, balanceTreatment: "exclude" });
+    setSharedTransactions(getSharedTransactions().filter((item) => item.id !== transaction.id));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    render(<TransactionsWorkspace mode="accounts" />);
+    const cashCard = screen.getAllByText("Cash Wallet").map((item) => item.closest(".tw-account-card")).find(Boolean) as HTMLElement;
+    fireEvent.click(within(cashCard).getByRole("button", { name: "Delete" }));
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Historical Cash review wallet");
+    confirm.mockRestore();
   });
 
 });

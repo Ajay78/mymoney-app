@@ -6,7 +6,9 @@ describe("FM-01E deterministic synthetic workspace", () => {
   it("covers the primary modules and legacy edge cases with stable fixture IDs", () => {
     const data = createFullTestSnapshot();
     expect(data.accounts).toHaveLength(6);
-    expect(data.transactions).toHaveLength(37);
+    expect(data.transactions).toHaveLength(38);
+    expect(data.cashLegacyReviews).toEqual([]);
+    expect(data.lendingLoans.find((loan) => loan.id === "test-loan-active")?.repayments).toContainEqual(expect.objectContaining({ id: "test-repay-2", accountId: null, paymentMode: "Cash" }));
     expect(data.lendingLoans).toHaveLength(3);
     expect(data.cashAdjustments).toHaveLength(2);
     expect(data.reconciliations).toHaveLength(1);

@@ -241,6 +241,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       reconciliations: workspace.reconciliations,
       lendingLoans: workspace.lendingLoans,
       lendingPoolFunds: workspace.lendingPoolFunds,
+      cashLegacyReviews: workspace.cashLegacyReviews,
     });
     if (linkedRecords.length > 0) {
       const families = [...new Set(linkedRecords.map((reference) => reference.description))];

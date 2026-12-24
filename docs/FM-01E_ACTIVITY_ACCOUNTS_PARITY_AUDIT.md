@@ -62,31 +62,31 @@ Classification:
 
 ## 4. Confirmed implementation and compatibility gaps
 
-### 4.1 Account deletion omits Lending references
+### 4.1 Account deletion references — current collections guarded; future modules pending
 
-Legacy `deleteItem('accounts', id)` checks both ordinary transaction references and `lendingLoans[].accountId` / `lendingLoans[].repayments[].accountId` before deletion (legacy `index.html`, around line 3402). Next `removeAccount` checks only `transactions[].accountId` and `toAccountId` (Next workspace around lines 221–228). The current guard is therefore weaker than legacy behaviour.
+PR #192's lossless-contract/reference-registry work is merged into staging-next through PR #195. The current removeAccount path calls the pure findAccountReferences registry with transactions (both source and transfer destination), Cash adjustments, reconciliation snapshots, Lending loans and nested repayments, and Account-funded Lending Pool contributions. It blocks deletion and leaves all records unchanged when references exist.
 
-**Required:** centralise an account-reference registry/assessment and include every supported source collection before deletion. At minimum include transactions, Lending loans and repayments, and later Recurring/liability references when those source collections are integrated. Block deletion with a clear explanation and navigation to dependent records. No automatic reassignment or deletion.
+Draft PR #197 additionally passes the new cashLegacyReviews collection into the same guard, so a retained historical Cash decision cannot leave a stale wallet reference if its source record is later removed. The registry already defines Recurring-template and payment-commitment adapters, but those collections are not yet live in the Next workspace; wire them when their canonical modules are integrated. No reassignment, archival or cascade deletion is introduced.
 
-### 4.2 Historical unlinked Cash workflow is absent
+### 4.2 Historical unlinked Cash review — implemented on draft PR #197; acceptance pending
 
-Legacy Data Health identifies Cash transactions and repayments with no wallet reference. The user can link only, link and include the historical balance effect, or intentionally leave unlinked. Repayment linking also updates its linked interest Income and writes an audit event. Next has loss-preserving adapter fields and projection rules for `cashBalanceTreatment`, but no UI/command to review, link, retain the choice or record the corresponding review state.
+Legacy Data Health identifies Cash transactions and repayments with no wallet reference. The preserved choices are Link only (exclude the historical balance effect), Link and include (include it under the existing Cash opening-date rules), or Leave unlinked. Repayment linking must update its linked interest Income record with the same wallet/treatment and must not create a duplicate income event.
 
-**Required:** implement as an explicit, previewed, atomic command with before/after balance, linked-interest handling, audit history and rollback tests. Preserve the user's existing link-only versus link-and-include distinction. Do not infer a wallet or treatment.
+Draft PR #197 adds the Data Health review queue, explicit wallet selection, treatment choice, date-aware before/after balance preview, retained review decisions and readable Audit History labels. The store command updates a repayment, its linked interest transaction and the review/audit records in one storage commit; a failed storage write publishes none of those changes. The new additive cashLegacyReviews collection defaults to empty when absent in older workspace envelopes. The existing balanceAffecting=false flag remains authoritative and is not overridden by a Cash treatment choice; the UI explains when that flag means the balance will not move.
 
-### 4.3 The displayed account balance is not yet the complete domain projection
+Exact-head automated checks and isolated Pages deployment are being verified on PR #197. Interactive browser and iPhone acceptance remain pending; this draft is not merged and does not authorise real-data migration.
 
-Next `TransactionsWorkspace.balanceOn` currently composes `ledger.accountBalance` with Cash adjustments. The ordinary ledger helper applies opening-date filtering and ordinary transaction signs, but it does not itself compose the D3 account-posting projection with all historical Cash treatment and Lending/Pool effects. The legacy account balance/reconciliation breakdown includes Lending principal lent/repaid and account-funded Lending Pool movements where applicable.
+### 4.3 Unified account balance projection — integrated; full surface parity remains open
 
-**Required:** integrate the already-approved pure domain projections as the single read model for account balances and reconciliation previews. Do not create a second posting source, duplicate financial calculations, or change source records. Keep actual/current and date-effective projected balances clearly distinguished. Validate Cash include/exclude, Lending/Pool, future dates and malformed/undated records against the D1 reference oracle.
+PR #195 carries PR #194's deriveWorkspaceAccountBalances read model into the merged staging-next baseline. Account overview/current balances and the date-specific balance used by reconciliation preview now compose the approved D3 account-posting and Lending/Pool projections with ordinary transactions, Cash adjustments, Lending loan/repayment movements, Pool funding/adjustments and Pool opening balance. Reconciliation snapshots remain observations, never posting inputs. The selector is read-only and does not persist a second ledger.
 
-### 4.4 Historical unlinked records are not representable in the current workspace contract
+The remaining gap is not the core account overview projection: account-detail history and Activity still need complete Lending principal event presentation without double counting linked interest; projection issue presentation and full differential comparison of every legacy balance/reconciliation breakdown also remain open. Do not mark FM-01E-02 complete from the selector integration alone.
 
-The D2 adapter intentionally preserves an absent/null legacy transaction `accountId` and retains raw source fields. However, the current Next `Transaction` interface and store validator require a string `accountId`. This means a legacy unlinked Cash transaction cannot yet be represented as a valid workspace transaction without a deliberate lossless contract adjustment.
+### 4.4 Lossless optional/null workspace contract — implemented for the documented fields
 
-Similarly, the D2 Account adapter allows a blank/missing opening date to be represented as null, while the current workspace Account contract requires a string. Do not coerce these cases to a guessed account, date or zero. The source adapters are not yet integrated as the canonical persisted workspace representation.
+PR #192, integrated through PR #195, updates the Next Account/Transaction contracts and version-1 store validation to preserve absent/null transaction account links and absent/null Cash opening dates. Unknown source properties, account types and historical transaction kinds are retained rather than coerced. Unknown historical transaction kinds follow the exact legacy non-Income/non-Transfer outflow treatment and are flagged for review; new transaction creation still rejects unsupported kinds.
 
-**Required:** make the workspace record contract lossless for documented legacy optional/null cases before any future import or migration. Keep the current synthetic-only boundary; this is not approval for real-data migration.
+This closes the previously documented representation mismatch for these fields in the synthetic workspace. It does not provide a legacy JSON importer, schema migration, real-data adapter pipeline or approval to load real financial data into staging.
 
 ### 4.5 Linked Activity and Recurring dependencies remain incomplete
 
@@ -96,18 +96,18 @@ Legacy Activity includes Lending principal events and account detail history inc
 
 ### 4.6 Audit, Data Health and exports are not interchangeable
 
-The current Next audit log is a useful foundation, but it does not replace the legacy Data Health review workflow, historical Cash decisions, full transaction/report exports or complete JSON backup/restore. Keep each contract distinct and assign the owning delivery milestone. No export should be described as a restorable backup unless it contains the complete required source collections and metadata.
+Draft PR #197 extends the Next audit log to retain historical Cash link/review decisions and the associated transaction/repayment/linked-interest before-and-after changes. This is still not full legacy Data Health parity: duplicate, missing-reference, malformed-date/amount findings, safe correction navigation and broader review-state workflows remain open. Full transaction/report export parity and complete JSON backup/restore are separate contracts; backup/import remains FM-01J and reports remain FM-01I.
 
 ## 5. Recommended dependency-aware implementation sequence
 
 This sequence does not reorder FM-01E–FM-01K or approve a financial-rule change.
 
-1. **FM-01E-01 — Lossless workspace contracts and reference registry.** Reconcile optional/null legacy fields, raw unknown-field retention and source-reference discovery. Add tests for unlinked Cash, blank opening dates, unknown fields, duplicate IDs and dependent-record discovery. Synthetic fixtures only.
-2. **FM-01E-02 — Canonical account balance/read-model integration.** Compose ordinary account, Cash adjustment, Lending and Pool effects using the approved pure projections. Use the same projection for account cards, account details, Activity context and reconciliation preview. Differential tests against the legacy oracle.
-3. **FM-01E-03 — Complete account deletion safeguards.** Block deletion for all known dependent transaction, Lending and Pool/Recurring references; provide actionable details. Re-run the reference registry tests whenever a new module adds a relation.
-4. **FM-01E-04 — Historical Cash review command and UI.** Link-only, link-and-include and intentionally-unlinked paths, including linked interest update, preview, audit and rollback.
-5. **FM-01E-05 — Linked Activity and account detail events.** Add Lending principal events and preserve linked-interest classification; add recurring-linked events/lifecycle only when FM-01F canonical records are integrated.
-6. **FM-01E-06 — Audit/Data Health and export parity closeout.** Reconcile all supported audit entities, review findings and export contracts. Full backup/import remains owned by FM-01J; reports by FM-01I. Maintain explicit cross-module regression coverage.
+1. FM-01E-01 — Lossless workspace contracts and reference registry. Implemented for documented optional/null fields and unknown source fields in PR #192, integrated through PR #195. No legacy import/migration is included.
+2. FM-01E-02 — Canonical account balance/read-model integration. Core selector integrated through PR #195. Complete Activity/account-detail event parity, issue presentation and differential legacy breakdown tests remain open.
+3. FM-01E-03 — Account deletion safeguards. Current live transaction/Cash/reconciliation/Lending/Pool references are guarded by the registry in PR #192/#195; draft PR #197 adds historical Cash review wallet references. Recurring/payment-commitment adapters await those canonical collections.
+4. FM-01E-04 — Historical Cash review command and UI. Implemented on draft PR #197: Link only, Link and include, Leave unlinked, repayment/linked-interest atomicity, balance preview, audit and rollback. Merge and user staging acceptance are pending.
+5. FM-01E-05 — Linked Activity and account detail events. Add Lending principal events and preserve linked-interest classification; add recurring-linked events/lifecycle only when FM-01F canonical records are integrated.
+6. FM-01E-06 — Audit/Data Health and export parity closeout. Reconcile all supported audit entities, broader Data Health findings/review and export contracts. Full backup/import remains FM-01J; reports remain FM-01I. Maintain explicit cross-module regression coverage.
 
 Each implementation slice requires a separate staging PR, exact-head checks, synthetic-only Pages preview, documentation reconciliation and explicit user merge approval. No production changes or real-data migration.
 
@@ -134,20 +134,19 @@ Each implementation slice requires a separate staging PR, exact-head checks, syn
 
 ## 8. Audit conclusion
 
-PR #190 successfully delivered the approved Activity summary and Accounts hierarchy integration, but it did not complete FM-01E parity. The most consequential blockers are the weaker account deletion guard, missing historical Cash review workflow, incomplete canonical balance integration, lossless optional/null field mismatch, and missing linked Lending/Recurring Activity effects. The audit is a planning and documentation artefact only; no application code or production resource was changed.
-
+PR #190 delivered the initial Activity summary and Accounts hierarchy. PR #192 and PR #195 subsequently integrated the lossless workspace contract, current-source account-reference safeguards, unified account-balance projection, synthetic test workspace and Personal Lending/shared-shell integration into staging-next. Draft PR #197 adds the historical Cash review workflow and extends account-deletion references to its review-decision collection. FM-01E remains incomplete: linked Lending Activity/account-detail events, recurring lifecycle, broader Data Health, export parity, full differential legacy testing and cross-module/device acceptance remain open. No production resource or real financial data is changed by these staging-only slices.
 
 ## 9. FM-01E-01 implementation checkpoint — 24 December 2026
 
 Implementation has started on `feat/fm01e-01-lossless-contracts-reference-registry`, based on the merged PR #191 staging baseline. The current slice:
 - Extends the Next workspace Account/Transaction shapes to retain nullable/missing legacy opening dates and account references, unknown account types/kinds and unknown source properties.
 - Relaxes the version-1 staging envelope validator only for these documented legacy-compatible cases; it does not migrate or rewrite existing local data.
-- Keeps unknown historical transaction kinds visible but excludes them from balance postings; ordinary transaction creation rejects unsupported kinds and accounts with unknown type or missing/invalid opening date.
+- Keeps unknown historical transaction kinds visible; they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. Ordinary transaction creation rejects unsupported kinds and accounts with unknown type or missing/invalid opening date.
 - Preserves unknown existing transaction properties when an ordinary transaction is edited.
 - Adds a pure account-reference registry covering transactions (both transfer legs), Cash adjustments, reconciliation snapshots, Lending loan and nested repayment references, Account-sourced Pool funds, recurring templates, payment commitments and historical Cash review wallet links.
 - Integrates deletion protection for the currently available workspace collections (transactions, Cash adjustments, reconciliations, Lending loans/repayments and Account-sourced Pool funds).
 
-The registry's future collection adapters (Recurring, payment commitments and historical Cash reviews) are tested as pure inputs but are not yet live workspace collections. They must be wired when their canonical modules are integrated. Account deletion remains a blocking workflow; this slice does not introduce reassignment, archival or cascade deletion.
+At the PR #192 checkpoint, the registry's Recurring, payment-commitment and historical Cash review adapters were tested as pure inputs but were not yet live workspace collections. Subsequent draft PR #197 wires the cashLegacyReviews collection into the workspace and account-deletion guard. Recurring and payment-commitment collections still await their canonical modules. Account deletion remains a blocking workflow; no reassignment, archival or cascade deletion is introduced.
 
 Added tests cover nullable/absent fields, unknown record properties/types, preservation during edit, unknown-kind non-posting, registry discovery and deletion's current supported references. Final exact-head CI passed at `3bd8923c8f6a712e68f29848ee690550393484aa` (run `51576804274`): TypeScript, ESLint, unit tests and production build. Cloudflare Pages reported a successful preview at commit `f5ae0cfb5436680c6fbc4cb2aae5636f1b3525cf`; this is not the final PR head, so a current-head visual preview is not yet verified. No real data, production, schema migration or financial rule change.
 
@@ -190,3 +189,10 @@ PR #193's deterministic synthetic fixture and isolated `?testData=1` workspace h
 ## Consolidated branch verification update — 24 December 2026
 
 The current consolidated source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102` (TypeScript, ESLint, all unit tests and production build). This includes the unified account-balance projection, legacy unknown-kind outflow/review regression and synthetic test-workspace isolation. The result does not close the listed FM-01E parity gaps. Current-head isolated Pages preview and user iPhone review remain pending.
+
+
+## 10. Current FM-01E staging checkpoint — PRs #192, #195 and draft #197 — 24 December 2026
+
+PR #192 and PR #195 are merged into staging-next in dependency order (merge commits 39613380edc098d0777a113adf08a962a85bb6df and 9e34d75468788c8579ef8eb4c6447d7888aec7f9). PR #193 and #194 were closed as superseded with their useful changes carried into #195. The user confirmed the merged staging app is working. Production main remains untouched.
+
+Draft PR #197 (feat/fm01e-04-historical-cash-review) implements FM-01E-04 and is not merged. Automated verification, exact-head Pages deployment, the synthetic test workspace and manual user review are separate acceptance gates. Static page extraction confirmed the new Data Health section is rendered, but interactive browser/iPhone checks were not completed in this session. Do not mark FM-01E-04 or FM-01E complete until the draft is merged and user acceptance is recorded.

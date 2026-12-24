@@ -23,6 +23,7 @@ export function createFullTestSnapshot(): WorkspaceSnapshot {
       { id: "test-tx-cash-expense", kind: "Expense", amount: 650, date: "2026-12-08", title: "Local groceries · cash", category: "Groceries", accountId: "test-acc-cash", paymentMode: "Cash" },
       { id: "test-tx-linked-interest", kind: "Income", amount: 360, date: "2026-12-01", title: "Interest from Rohan", category: "Interest Received", accountId: "test-acc-axis", lendingLoanId: "test-loan-active", lendingRepaymentId: "test-repay-1", systemManaged: true, linkedRecordType: "lending", notes: "Synthetic linked interest record" },
       { id: "test-tx-cash-unlinked", kind: "Expense", amount: 275, date: "2026-12-09", title: "Historical cash expense · unlinked", category: "Other Expenses", accountId: null, paymentMode: "Cash", cashBalanceTreatment: "exclude", legacySourceId: "legacy-cash-001" },
+      { id: "test-tx-repayment-interest", kind: "Income", amount: 180, date: "2026-12-15", title: "Interest from Rohan · historical Cash", category: "Interest Received", accountId: null, paymentMode: "Cash", cashBalanceTreatment: "exclude", lendingLoanId: "test-loan-active", lendingRepaymentId: "test-repay-2", systemManaged: true, linkedRecordType: "lending" },
       { id: "test-tx-null-link", kind: "Expense", amount: 125, date: "2026-11-28", title: "Legacy transaction · missing account", category: "Uncategorised", accountId: null, legacyImport: true },
       { id: "test-tx-unknown-kind", kind: "LegacyAdjustment", amount: 400, date: "2026-11-25", title: "Unknown historical kind · review only", category: "Legacy", accountId: null, legacyPayload: { source: "v1-import", preserved: true } },
 
@@ -63,13 +64,14 @@ export function createFullTestSnapshot(): WorkspaceSnapshot {
       { id: "test-recon-hdfc", accountId: "test-acc-hdfc", date: "2026-12-20", actualBalance: 237600, appBalance: 237600, difference: 0 },
     ],
     auditLog: [],
+    cashLegacyReviews: [],
     lendingLoans: [
       {
         id: "test-loan-active", borrower: "Rohan Mehta", borrowerPhone: "9000000001", purpose: "Personal loan", principal: 12000,
         date: "2026-11-01", monthlyInterestRate: 3, paymentMode: "Account", accountId: "test-acc-hdfc", balanceAffecting: true,
         repayments: [
           { id: "test-repay-1", principal: 3000, interest: 360, interestDue: 360, interestMonths: 1, date: "2026-12-01", paymentMode: "Account", accountId: "test-acc-axis", balanceAffecting: true },
-          { id: "test-repay-2", principal: 2000, interest: 180, interestDue: 180, interestMonths: 0.5, date: "2026-12-15", paymentMode: "Cash", accountId: "test-acc-cash", balanceAffecting: false, cashBalanceTreatment: "exclude" },
+          { id: "test-repay-2", principal: 2000, interest: 180, interestDue: 180, interestMonths: 0.5, date: "2026-12-15", paymentMode: "Cash", accountId: null, balanceAffecting: true, cashBalanceTreatment: "exclude" },
         ],
       },
       {

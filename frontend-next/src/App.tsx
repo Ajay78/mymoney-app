@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
+import CashLegacyReview from "./transactions/CashLegacyReview";
 import LendingWorkspace from "./transactions/LendingWorkspace";
 import DashboardPrototype from "./dashboard/DashboardPrototype";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot } from "./transactions/store";
@@ -64,7 +65,7 @@ function SectionWorkspace({ section, onNavigate }: { section: SectionId; onNavig
   </section>;
   if (section === "activity") return <TransactionsWorkspace mode="activity" />;
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
-  if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><AuditHistory onBack={() => onNavigate("more")} /></>;
+  if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><CashLegacyReview /><AuditHistory onBack={() => onNavigate("more")} /></>;
   if (section === "lending") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><LendingWorkspace /></>;
   return <section className="section-workspace">
     <button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button>
