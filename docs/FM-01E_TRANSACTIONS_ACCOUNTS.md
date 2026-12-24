@@ -50,7 +50,7 @@ This is a source map, not permission to reuse legacy code wholesale. The current
 - Treat Cash as an account/wallet with its own balance, not merely a payment-mode label.
 - Support dated opening balance for a Cash account.
 - Support physical-cash adjustment with direction, amount, date and mandatory reason; it is a separate balance adjustment, not income or expense.
-- Preserve the historical Cash-entry review concept. Never auto-link historical unlinked Cash transactions or infer a wallet from them. If this is not included in the first implementation slice, keep the UI explicitly out of scope and document the deferral.
+- Preserve the historical Cash-entry review concept. Never auto-link historical unlinked Cash transactions or infer a wallet from them. FM-01E-04 implements explicit Link only / Link and include / Leave unlinked decisions in draft PR #197; merge and user acceptance remain pending.
 - Keep Cash Wallet separate from the Personal Lending Pool.
 
 ### D. Balance and reconciliation
@@ -69,7 +69,7 @@ This is a source map, not permission to reuse legacy code wholesale. The current
 - No backend/API, Worker, D1, OAuth, Google Drive, cloud backup, production data or external bank connection.
 - **Superseded 23 December 2026:** Browser-local localStorage persistence is approved and implemented for synthetic FM-01E staging data only. No backend or production persistence is included.
 - No automatic migration, import, deletion, deduplication, relinking or mutation of historical records.
-- No redesign or implementation of Budgets, Savings Goals, Recurring Payments, Personal Lending, Investments, Wealth, Reports, Data Health or Settings.
+- No full Data Health suite or broad Data Health redesign in this module slice. The historical Cash review workflow is an explicit FM-01E-04 parity exception; duplicate/reference/date/amount findings and broader correction tools remain deferred. Other listed modules remain outside this scope.
 - No live market data or automatic bank feeds.
 - No change to legacy `main`, production Pages/GitHub Pages, Worker/D1, secrets, bindings, service worker, backups or production URLs.
 - No merge to `main`, production deployment or cutover.
@@ -600,3 +600,19 @@ The FM-01E synthetic fixture is documented in [FM-01E Test Workspace](FM-01E_TES
 ## Consolidated verification update — 24 December 2026
 
 Exact source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102`: TypeScript, ESLint, all unit tests and production build. This includes the account-balance projection, legacy unknown-kind compatibility test and isolated synthetic workspace. The code remains staging-only; manual visual review and acceptance are still required.
+
+
+## 8. FM-01E-04 — historical Cash review workflow (draft PR #197)
+
+The Next Data Health page identifies these pending historical entries:
+- Activity transactions where paymentMode is Cash, the account link is absent/null, and the kind is Income or Expense.
+- Personal Lending repayments where paymentMode is Cash and the account link is absent/null.
+
+The user must select a Cash Wallet before linking. The available decisions are:
+- **Link only:** attach the wallet and set cashBalanceTreatment to exclude; today's wallet balance is preserved.
+- **Link and include:** attach the wallet and set cashBalanceTreatment to include; the existing date-effective Cash projection applies the historical event, including the legacy opening-date rule.
+- **Leave unlinked:** retain the original source record and persist an explicit reviewed decision; no wallet is inferred.
+
+For Lending repayments, the same command updates the repayment and its linked interest Income transaction with the same wallet/treatment in one storage write. It never creates a second interest transaction. The transaction/repayment changes, review decision and audit events commit atomically; storage failure leaves the prior workspace snapshot intact. A repayment explicitly marked balanceAffecting=false remains non-balance-affecting even if its Cash treatment is set to include; the UI discloses that distinction rather than silently changing the financial flag.
+
+The additive cashLegacyReviews workspace collection stores stable review keys, decision status, wallet/treatment where linked and review timestamp. Older version-1 workspace envelopes without this collection normalize to an empty array. The collection is included in account-reference checks so a retained linked decision cannot orphan a wallet reference. This is staging-only synthetic functionality; no legacy import, production data migration or backend persistence is included. PR #197 remains draft pending final exact-head verification and user review.
