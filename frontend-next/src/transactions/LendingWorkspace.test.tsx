@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import LendingWorkspace from "./LendingWorkspace";
-import { getWorkspaceSnapshot, resetTransactionWorkspaceStore } from "./store";
+import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedLendingRecords } from "./store";
 
 describe("Personal Lending workspace presentation", () => {
   beforeEach(() => {
@@ -24,6 +24,19 @@ describe("Personal Lending workspace presentation", () => {
     expect(screen.getByText("INTEREST RECEIVED")).toBeInTheDocument();
     expect(screen.getByText("ACTIVE LOANS")).toBeInTheDocument();
     expect(getWorkspaceSnapshot()).toEqual(before);
+  });
+
+  it("shows settled loans in the default All view", () => {
+    setSharedLendingRecords({ lendingLoans: [{
+      id: "settled-loan",
+      borrower: "Settled Test Borrower",
+      principal: 1000,
+      date: "2026-01-10",
+      repayments: [{ id: "settled-repayment", principal: 1000, interest: 0, date: "2026-02-10" }],
+    }] });
+    render(<LendingWorkspace />);
+    expect(screen.getByText("Settled Test Borrower")).toBeInTheDocument();
+    expect(screen.getByText("Settled")).toBeInTheDocument();
   });
 
   it("explains empty Pool activity and reconciliation history", () => {
