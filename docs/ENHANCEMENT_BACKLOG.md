@@ -88,7 +88,7 @@ Remaining parity is held: full legacy interest-position/carry-forward and ±5-da
 
 ### EN-FM-UX-04 implementation checkpoint — 24 December 2026
 
-The shared-system implementation has started on `feat/shared-design-system-foundation` after explicit user approval. Scope: evolve existing tokens; add presentational FinancialMetric, InlineAlert, ProgressBar, CollapsibleSection and TransactionRow patterns; expand the synthetic-data showcase; add focused tests. No financial workflow integration or behaviour/navigation/data/schema/production change. Status remains In progress pending exact-head CI, preview and device review. See `DESIGN_SYSTEM_IMPLEMENTATION.md`.
+The shared-system implementation was merged via PR #179 to `staging-next` as `aca425637d6c5d5ed8dfc57c81b778db8f135681`. It adds semantic tokens and reusable presentational financial patterns with tests; it does not integrate them into financial workflows. The design-system implementation slice is delivered; broader product-wide adoption remains ongoing and must be tracked as separate module work.
 
 
 ## 24 December 2026 — Dashboard prototype status update
