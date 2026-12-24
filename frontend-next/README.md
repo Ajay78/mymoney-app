@@ -63,3 +63,9 @@ Open a successful Pages Preview and append `?showcase=design-system` to inspect 
 ## Financial domain architecture decision
 
 DEC-048 approves canonical business/source records as the sole persisted source of truth. Account, Cash Wallet and Lending Pool postings/balances are deterministic derived projections; any future cache must be disposable and rebuildable, never independently authoritative or editable. This is an architecture decision only. It does not authorise implementation, schema/data migration, real financial data, backend/Cloudflare integration or production cutover. See `docs/DECISION_LOG.md` and `docs/FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md`.
+## Money representation constraint
+
+DEC-049 approves integer minor units (paise for INR) inside the financial-domain layer, with explicit decimal-safe adapters for existing rupee-number records and interfaces. Existing persisted data is not to be rewritten by this decision. Preserve legacy calculation and rounding behaviour; implementation and any schema/data migration remain separately gated. See docs/DECISION_LOG.md and docs/FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md.
+## Ordinary transaction balance behaviour
+
+Revised DEC-050 requires a date-effective insufficient-balance warning and explicit confirmation before an ordinary Expense, Investment contribution or Transfer makes an account balance negative. Future-dated transactions use projected balances including previously recorded future income, expenses and transfer legs. Historical corrections remain possible with confirmation. Lending Pool over-lending/over-withdrawal safeguards remain strict. This is an approved product rule; implementation and tests are still pending.

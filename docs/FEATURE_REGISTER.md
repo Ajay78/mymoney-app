@@ -79,7 +79,7 @@ The first source-level comparison of legacy `main` against current Next staging 
 - **Inventory:** completed for all existing product areas, including ledger/balance behaviour, Data Health, lending/pool, recurring/payment workflows, investments, wealth/liabilities, budgets/goals, Dashboard, Calendar, reports/exports and backup/recovery.
 - **Parity:** not established. Dashboard is synthetic and not ledger-integrated; Accounts/Activity are partial; Data Health is only an audit-history slice; Personal Lending, Payments & Recurring, Investments, Wealth/Liabilities, Budgets, Goals, Calendar, Reports and Settings/Backups remain navigation placeholders.
 - **Required preservation:** no legacy capability is approved for removal or simplification. DEC-036 classifications and module exit criteria remain mandatory.
-- **Open behavioural decision:** Next's outgoing insufficient-balance restriction differs from the legacy transaction-save behaviour inspected. It is a Change requiring explicit user approval.
+- **Approved behaviour (DEC-050):** date-effective insufficient-balance warning and explicit confirmation; future-dated transactions use projected balances including previously recorded future activity. Implementation and parity tests remain outstanding.
 - **Cross-module blockers:** full account balance effects, lending references in account deletion, historical Cash treatment, linked Lending/Recurring events, full Data Health/correction, backup/recovery parity and cross-module regression remain open.
 
 FM-01E remains **In progress**. This audit does not mark a module complete, approve a deferral, authorise backend integration or permit production cutover.
@@ -94,3 +94,9 @@ FM-01E remains **In progress**. This audit does not mark a module complete, appr
 ## Architecture decision update — 24 December 2026
 
 DEC-048 is approved: canonical source records remain the sole persisted source of truth; ledger postings and balances are deterministic derived projections, not a second independently authoritative ledger. This is an architecture decision within FM-01E, not a delivered feature or implementation approval. FM-01E remains **In progress** and all parity, validation and user-staging gates remain open. See the Decision Log and FM-01E Financial Domain & Ledger Foundation design.
+## Architecture decision update — DEC-049
+
+**FM-01E financial-domain foundation:** The approved internal money representation is integer minor units (paise for INR), with explicit decimal-safe compatibility adapters for existing rupee-number records. This is an architecture constraint, not delivered functionality. Mark no feature complete on this basis. Implementation remains gated on adapter tests, legacy calculation parity, and a separately approved schema/data migration plan if one is ever needed.
+## FM-01E behaviour decision — DEC-050
+
+DEC-050 now classifies insufficient-balance handling as **Approved behaviour, implementation pending**: evaluate the date-effective balance and require explicit confirmation before an ordinary transaction makes it negative. Future transactions use projected balances including previously recorded future income and outflows; historical corrections remain possible with confirmation. Keep unrelated validation and strict Personal Lending Pool safeguards. FM-01E remains In progress.

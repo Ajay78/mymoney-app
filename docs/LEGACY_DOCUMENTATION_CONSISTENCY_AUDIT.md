@@ -88,3 +88,9 @@ The parity inventory remains a source-level discovery result, not runtime parity
 PR #156 merged to `staging-next` as `ca07b924b98d0e0c70f6bb720d9ba254ffa078f2` and added the FM-01E financial-domain/ledger architecture proposal. After that merge, the user approved DEC-048: canonical source records remain the sole persisted source of truth, with deterministic derived ledger projections. This resolves the proposal's architecture choice only.
 
 The remaining money/date/validation/historical Cash/Lending Pool/reference-registry/schema decisions remain open. No implementation, schema migration, production data access, backend/Cloudflare change or production deployment is authorised. This is a documentation follow-up; source-level parity and staging-isolation findings remain open.
+## 9. Follow-up after PR #158 — DEC-049
+
+The user approved integer minor units (paise for INR) as the internal financial-domain money representation, with explicit decimal-safe compatibility adapters for existing rupee-number records. Existing persisted values and legacy calculation semantics must be preserved. This decision does not authorise a data/schema migration, implementation, production integration or new rounding rules. The detailed constraints are recorded in the FM-01E financial-domain design and DEC-049 in the Decision Log.
+## 10. Follow-up after PR #158 — DEC-050
+
+The user initially approved preserving legacy ordinary save flexibility, then revised DEC-050 on 24 December 2026: check the date-effective balance and require explicit confirmation before an ordinary transaction makes it negative. Future-dated transactions use projected balances including previously recorded future activity; historical corrections remain possible with confirmation. Other validations and strict Lending Pool safeguards remain. Implementation is not authorised by this documentation decision.

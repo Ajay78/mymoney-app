@@ -380,7 +380,7 @@ The earlier dated PR #147–#151 paragraphs in this roadmap are retained in Git 
 
 The first complete source-level legacy capability inventory is now recorded in [Legacy Feature Parity Audit — 24 December 2026](LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md). It covers every existing product area and documents the current Next implementation boundary, legacy financial rules, linked-record behaviour, backup/recovery workflows, parity gaps, required tests and open approval items.
 
-The audit is a discovery/documentation milestone only. FM-01E remains In progress; the current Next Dashboard is synthetic, Accounts/Activity are partial, Data Health is incomplete, and other module destinations are placeholders. No feature removal, simplification or deferral has been approved. The outgoing insufficient-balance restriction is recorded as a behavioural change requiring explicit user approval.
+The audit is a discovery/documentation milestone only. FM-01E remains In progress; the current Next Dashboard is synthetic, Accounts/Activity are partial, Data Health is incomplete, and other module destinations are placeholders. No feature removal, simplification or deferral has been approved. Insufficient-balance handling is resolved by revised DEC-050: date-effective warning and confirmation, with future projected-balance evaluation; implementation remains pending.
 
 The canonical roadmap feature IDs and sequence are unchanged. Use the audit's dependency-aware test sequence when planning implementation, but do not silently reorder the approved roadmap or begin real-data/backend work. Production `main`, Cloudflare resources and production backup remain outside scope.
 
@@ -394,9 +394,15 @@ The user selected EN-P4-01, safe editing of original principal lent, for design.
 
 Following the complete legacy parity inventory and PR #154, a documentation-only proposal has been prepared in [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md). This work remains within the canonical FM-01E Transactions & Accounts module; it does not reorder the roadmap or authorise early Lending/Recurring implementation.
 
-The proposal recommends a framework-independent domain layer and deterministic balance-effect projections from canonical source records. It explicitly leaves money representation, persisted-vs-derived ledger choice, insufficient-balance behaviour, future-date validation, historical Cash mapping and Lending Pool/interest linkage open for review. No application code, schema, infrastructure or production data changed. FM-01E remains In progress.
+The proposal recommends a framework-independent domain layer and deterministic balance-effect projections from canonical source records. It explicitly leaves future-date validation, historical Cash mapping and Lending Pool/interest linkage open for review; money representation and insufficient-balance handling were resolved later by DEC-049 and revised DEC-050. No application code, schema, infrastructure or production data changed. FM-01E remains In progress.
 
 
 ## FM-01E architecture decision update — 24 December 2026
 
 DEC-048 resolves the source-of-truth architecture: persist canonical business/source records; derive account, Cash Wallet and Lending Pool postings/balances deterministically. Any cache must be rebuildable and non-authoritative. This does not reorder the roadmap, complete FM-01E, resolve the remaining financial behaviour decisions or authorise implementation/migration. Continue FM-01E in its existing canonical sequence; keep production `main`, production data and Cloudflare infrastructure untouched.
+## FM-01E architecture decision update — DEC-049
+
+The approved internal money representation is integer minor units (paise for INR), with explicit compatibility adapters around existing rupee-denominated records. This decision informs the FM-01E domain foundation but does not change roadmap order, authorise implementation or migration, or close any legacy parity requirement. Preserve existing business rounding and financial behaviour.
+## FM-01E behaviour decision — DEC-050
+
+Revised DEC-050 requires a date-effective insufficient-balance warning and explicit confirmation before an ordinary transaction makes an account balance negative. Future transactions use projected balances including previously recorded future activity; historical corrections remain possible with confirmation. Lending Pool safeguards remain strict. Implement and validate this within FM-01E without reordering the roadmap or marking the feature complete.
