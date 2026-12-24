@@ -536,3 +536,8 @@ The user has confirmed that modernisation applies to **all My Money modules**, n
 ## FM-01E next milestone — 24 December 2026
 
 FM-01E discovery/design is underway. The new [FM-01E Module Modernisation Brief](FM-01E_MODULE_MODERNISATION_BRIEF.md) records source-level legacy parity, current Next gaps and a research-informed Activity/Accounts design direction. The next output is a reviewable prototype, then implementation in isolated staging slices. Critical first dependency is one composite date-effective workspace projection shared by Activity, Accounts, Lending and Dashboard; do not duplicate balance formulas. Preserve DEC-050 and require explicit approval for any financial rule change.
+
+
+## FM-01E Activity + Accounts prototype — 24 December 2026
+
+PR #186 now provides a reviewable synthetic Activity + Accounts concept preview at `https://45e65fb8.mymoney-next-staging.pages.dev/?showcase=transactions-accounts`. Exact-head typecheck/lint/tests/build, Pages deployment and browser interactions passed. It demonstrates the proposed search/filter hierarchy, linked Lending event details, account breakdown, Cash Wallet, reconciliation and Quick Capture handoff. No data is saved. Await user design review before FM-01E implementation; the critical shared-projection/deletion/subscription/Cash-history gaps remain open. PR #184 Dashboard acceptance/merge is still a separate gate.
