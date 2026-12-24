@@ -70,3 +70,10 @@ DEC-048 approves the canonical-source-record and deterministic-derived-projectio
 ## Core-parity implementation note — 24 December 2026
 
 The Lending and Lending Pool account/Pool projection work authorised under DEC-057 is a required FM-01E core-parity dependency, not an optional EN-* enhancement. It is tracked in the Feature Register, Product Roadmap and [D3 Lending/Pool implementation note](FM-01E_D3_LENDING_POOL_POSTINGS.md); no optional backlog item was promoted or reprioritised by this scope approval.
+
+
+## PR #175 delivery checkpoint — 24 December 2026
+
+PR #175 is the initial staging-only Personal Lending / Lending Pool workspace slice. The user reports that the preview is working but has some issues; the individual symptoms were not itemised in this checkpoint and must not be represented as resolved. This checkpoint records the observed partial acceptance only. Further defect triage and full parity work are deliberately held for a later scoped follow-up. Do not treat this slice as complete module acceptance.
+
+Remaining parity is held: full legacy interest-position/carry-forward and ±5-day month-boundary behaviour; borrower PDF and complete chronological statements; Pool funding/adjustment edit-delete and complete audit lifecycle; date-specific reconciliation; all Lending/Pool account-reference deletion guards; historical Cash include/exclude and linked effects; and full browser/iPhone/Home Screen/desktop regression. Original principal editing remains separately approval-gated under EN-P4-01. No financial rule is changed by this checkpoint.
