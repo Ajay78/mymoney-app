@@ -442,3 +442,8 @@ PR #163 merged to `staging-next` as `62069a8842fecc77cfd83305d16513b67515608c`, 
 ## FM-01E D2 pure record validation — 24 December 2026
 
 PR #164 is merged to `staging-next` as `e888dbab9808fa216267bbe73fd36417890e5d74`. The next D2 implementation slice adds pure structural validators over the typed records. Validation reports hard errors separately from review warnings and preserves historical unlinked records/unknown kinds without assigning or reclassifying them. It does not perform workspace-aware reference checks, account balance calculations, posting derivation, mutation or UI integration. The architecture sequence keeps account-posting projections in D3; no D3 work is authorised by this checkpoint. FM-01E remains In progress.
+
+
+## FM-01E D3 DEC-050 assessment update — 24 December 2026
+
+The next D3 pure-domain slice is under review in PR #170: [Pure DEC-050 date-effective balance assessment](https://github.com/Ajay78/mymoney-app/pull/170). It evaluates outgoing ordinary transactions against the shared account projection on their effective date, includes previously recorded future events through that date, excludes the old candidate during edits, treats same-day events as a date bucket, and assesses transfer legs atomically. It returns an explicit confirmation-required outcome when the source would become negative, but does not save records or implement the user-facing confirmation path. Exact-head CI, staging preview and documentation review remain merge gates. This does not complete DEC-050 runtime behaviour or FM-01E; production `main` and infrastructure remain untouched.
