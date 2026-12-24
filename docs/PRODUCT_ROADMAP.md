@@ -631,3 +631,8 @@ A root-cause audit found Dashboard used a separate local header and bottom navig
 The source-level gap analysis is in [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIVITY_ACCOUNTS_PARITY_AUDIT.md). FM-01E remains **In Progress**. The initial Activity summaries and Accounts hierarchy are implemented; remaining required work includes lossless historical record contracts, complete account-reference deletion guards, canonical balance projection integration (including Cash/Lending/Pool effects), historical Cash review, Lending/Recurring linked Activity and lifecycle, and audit/Data Health/export parity.
 
 The next work remains inside FM-01E. Do not advance to FM-01F until the required FM-01E Preserve/Improve capabilities and cross-module acceptance are complete or explicitly deferred with user acceptance. No financial-rule changes, real-data import, production integration or production merge are authorised by this audit.
+
+
+## FM-01E-01 delivery checkpoint — 24 December 2026
+
+FM-01E-01 (lossless workspace contracts and account-reference registry) is implemented on a staging feature branch after PR #191 merged. The slice includes nullable/absent legacy account/transaction references, preservation of unknown fields/types, safe handling of unknown transaction kinds, a reusable cross-module account-reference registry and integration of current workspace references into account deletion blocking. It is pending exact-head CI and PR review; do not mark it merged or complete yet. No production change or real-data import.
