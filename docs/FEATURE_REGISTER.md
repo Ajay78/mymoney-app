@@ -184,3 +184,8 @@ The shared design-system foundation implementation is underway on the isolated b
 - Dashboard high-fidelity prototype is being delivered separately on `feat/dashboard-high-fidelity-prototype`; it is synthetic-only and not yet merged or accepted.
 - Five blueprint layers are represented: financial position, monthly money flow, attention centre, goals/progress and recent activity.
 - Runtime integration, financial calculations, navigation and persistence remain out of scope. FM-01 and Dashboard work remain In progress.
+
+
+## EN-FM-UX-02 — Dashboard concept prototype — 24 December 2026 update
+
+Status remains In Progress. PR #180 remains open and unmerged. Revision 1 was superseded after user feedback that it looked too similar to the existing dashboard. Revision 2 changes the visual composition and hierarchy while preserving the approved five information layers and synthetic-only boundary. It does not establish runtime feature parity or authorize Dashboard integration, financial-rule changes, navigation, persistence, schema, backend, infrastructure or production changes. Exact-head CI, updated staging preview and device acceptance remain open. See DASHBOARD_PROTOTYPE.md and DASHBOARD_VISUAL_REVISION_2.md.
