@@ -662,3 +662,8 @@ An unresolved code/documentation conflict exists for unknown historical transact
 Correction to PR #192 wording: “unknown kinds are not interpreted as income or expense postings” was too broad and contradicted the legacy oracle. The accurate contract is: unknown kinds are preserved losslessly; they are not treated as Income or Transfer; for account-balance compatibility they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. New transaction creation continues to reject unsupported kinds. Do not relabel the historical source record or silently map it to a supported kind.
 
 Regression coverage must assert the outflow amount and review issue together. This resolves the acceptance blocker for this classification question only; it does not close the remaining FM-01E parity work or imply PR merge/user acceptance.
+
+
+## FM-01E synthetic validation support — 24 December 2026
+
+The isolated synthetic test workspace from PR #193 has been consolidated into the PR #194 account-balance branch. It supports repeatable Activity/Accounts/Lending/Cash/Pool validation using a dedicated opt-in staging storage namespace. This is a testability improvement only and does not change the FM-01E completion criteria or authorize moving to FM-01F. Remaining parity gaps stay open until implemented and accepted.
