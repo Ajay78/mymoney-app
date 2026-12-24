@@ -205,3 +205,10 @@ This is required core FM-01E implementation, not an optional enhancement. Activi
 - **First slice:** PR #190 aligns Activity/Accounts surfaces, navy/lime palette, typography, card shape/elevation, controls, shell branding and mobile SVG line icons.
 - **Validation still required:** exact-head CI + Pages deployment + user iPhone Safari/Home Screen review. Check 320–430px widths, safe-area/footer clearance, touch targets, long INR values and text scaling.
 - **Programme follow-through:** apply the shared design-system contract to every module as its redesign begins; do not treat this first slice as full design-system adoption.
+
+
+### Global shell duplication / route-dependent navigation — root cause addressed in PR #190 — 24 December 2026
+
+- Root cause: DashboardPrototype had its own header and bottom tabs and bypassed App.tsx; other modules used App.tsx. Activity/Accounts could also show a contextual fifth mobile tab.
+- PR #190 refactors all routes to use the single App shell and fixes primary mobile navigation to Home / Activity / Accounts / More.
+- Validate shared header consistency, four-tab consistency, desktop sidebar, mobile safe-area/footer clearance, and no duplicate navigation across every route. Extend this rule to all future modules.
