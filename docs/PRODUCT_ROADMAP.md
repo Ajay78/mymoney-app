@@ -504,3 +504,7 @@ PR #180 remains open and unmerged. Following user feedback that revision 1 looke
 ### Dashboard visual revision 2 — validation evidence — 24 December 2026
 
 PR #180 revision 2 exact code/test head d54c914d86826560b5bb1875431358e0eb697f67 passed GitHub Actions run ID 51527669881 (typecheck, ESLint, unit tests and production build). Cloudflare Pages deployed that exact head successfully at https://2daa6e86.mymoney-staging.pages.dev. The concept route is ?showcase=dashboard. User visual acceptance and iPhone device review remain open; PR #180 remains unmerged.
+
+## Dashboard usability refinement — 24 December 2026
+
+The PR #180 Dashboard concept has a verified preview-routing distinction: `mymoney-staging` is the legacy Pages project and must not be used for the Next frontend showcase; `mymoney-next-staging` builds from `frontend-next` and serves `?showcase=dashboard`. PR #180 remains open and unmerged. A follow-up preview-only refinement adds section visibility controls, a transparent arithmetic-based insight example, clearer Quick Capture selection feedback, dynamic date text and complete balance masking. It does not implement AI, live financial data, saved personalisation, transaction forms, navigation or financial rules. Exact code/test head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2` passed Actions run `51531126791`; verify the exact-head Pages deployment and device behaviour before acceptance. Runtime integration remains a separate gated milestone.
