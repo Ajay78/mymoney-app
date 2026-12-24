@@ -7,12 +7,13 @@ export type AuditEvent = {
   entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
+export type LendingSourceRecord = Record<string, unknown> & { id: string };
 export type WorkspaceSnapshot = {
   accounts: Account[]; transactions: Transaction[]; cashAdjustments: CashAdjustment[];
   reconciliations: Reconciliation[]; auditLog: AuditEvent[];
-  lendingLoans: Record<string, unknown>[]; lendingPoolFunds: Record<string, unknown>[];
-  lendingPoolAdjustments: Record<string, unknown>[]; lendingPoolOpeningBalance: Record<string, unknown> | null;
-  lendingPoolReconciliations: Record<string, unknown>[];
+  lendingLoans: LendingSourceRecord[]; lendingPoolFunds: LendingSourceRecord[];
+  lendingPoolAdjustments: LendingSourceRecord[]; lendingPoolOpeningBalance: LendingSourceRecord | null;
+  lendingPoolReconciliations: LendingSourceRecord[];
 };
 type WorkspaceEnvelope = { schemaVersion: 1; createdAt: string; updatedAt: string; data: WorkspaceSnapshot };
 
@@ -20,7 +21,7 @@ export const WORKSPACE_STORAGE_KEY = "mymoney-next:fm01e:workspace:v1";
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
-  cashAdjustments: [], reconciliations: [], auditLog: [],
+  cashAdjustments: [], reconciliations: [], auditLog: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [],
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
@@ -73,8 +74,9 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     lendingPoolReconciliations: Array.isArray(data.lendingPoolReconciliations) ? data.lendingPoolReconciliations : [],
   };
   for (const key of ["lendingLoans", "lendingPoolFunds", "lendingPoolAdjustments", "lendingPoolReconciliations"] as const) {
-    if (!isArrayOfRecords(normalized[key])) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
+    if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
   }
+  if (normalized.lendingPoolOpeningBalance !== null && typeof normalized.lendingPoolOpeningBalance.id !== "string") throw new Error("Saved Lending Pool opening balance is invalid. The original data has been preserved.");
   return { ...(value as unknown as WorkspaceEnvelope), data: normalized as unknown as WorkspaceSnapshot };
 }
 function publish(next: WorkspaceSnapshot) {

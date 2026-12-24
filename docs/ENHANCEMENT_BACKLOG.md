@@ -65,3 +65,6 @@ DEC-048 approves the canonical-source-record and deterministic-derived-projectio
 ## Core-parity implementation note — 24 December 2026
 
 The Lending and Lending Pool account/Pool projection work authorised under DEC-057 is a required FM-01E core-parity dependency, not an optional EN-* enhancement. It is tracked in the Feature Register, Product Roadmap and [D3 Lending/Pool implementation note](FM-01E_D3_LENDING_POOL_POSTINGS.md); no optional backlog item was promoted or reprioritised by this scope approval.
+
+
+**24 December 2026 status check:** EN-P4-01 (edit original principal) remains **Prioritised — design only; implementation not authorised**. PR #175 intentionally keeps the original principal read-only while delivering the initial staging Lending UI. Do not infer approval for EN-P4-01 from the broader Lending workspace implementation.

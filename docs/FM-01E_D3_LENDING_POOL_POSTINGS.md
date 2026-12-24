@@ -1,6 +1,6 @@
 # FM-01E D3 — Lending and Lending Pool pure projection
 
-**Status:** Open for review; PR #174 is not merged. Exact-head CI is pending; the latest commit and run are tracked on PR #174.  
+**Status:** Merged to `staging-next` via PR #174 (merge commit `00ac592d94945b99a417b2694a71681de112218f`). Exact-head CI passed on `30898337920c1a92807f4b2e083ac37ed3f57e5f`; the pure projection is available to the staging UI.  
 **Date:** 24 December 2026  
 **Target branch:** `staging-next`  
 **Implementation branch:** `work/fm01e-lending-pool-projection`  
@@ -12,7 +12,7 @@
 
 Extend the D3 pure account projection to include the canonical source effects of Personal Lending and the Lending Pool. The implementation is a deterministic, non-mutating read model. It does not persist postings, replace source records, change existing financial formulas, or integrate with the workspace/store/UI.
 
-The current implementation is staging-only and synthetic-data-only. It does not access real financial records or production resources.
+The current implementation is staging-only and synthetic-data-only. It does not access real financial records or production resources. PR #175 integrates an initial browser-local Lending workspace; it does not change the pure-projection boundary or authorise real-data migration.
 
 ## 2. Source contracts and compatibility
 
@@ -119,3 +119,8 @@ Before merge, reconcile the Feature Register, Product Roadmap, Decision Log, Enh
 - Tests/deployment: current-head GitHub Actions verification is pending; no staging URL claimed.
 - Data/infrastructure: no personal financial data or Cloudflare/backend resources touched.
 - Next permitted action: complete documentation, run exact-head CI, inspect results, then verify exact-head staging deployment and request user testing. Merge only after explicit approval.
+
+
+## 10. UI integration follow-up — PR #175
+
+The follow-up staging branch `work/fm01e-lending-ui` consumes this pure projection through loss-preserving adapters and adds a dedicated Personal Lending / Pool workspace. It extends the existing mock workspace envelope with optional Lending/Pool collections and audit event types; older version-1 envelopes remain readable without rewriting stored records. This is a UI/store integration slice, not a persisted-posting architecture change. Exact-head CI and user staging acceptance remain required. Legacy interest-position parity, borrower PDF/complete statements, Pool funding/adjustment edit-delete, date-specific reconciliation and full account-reference deletion guards remain open.

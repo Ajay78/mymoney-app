@@ -7,13 +7,13 @@ const fieldNames: Record<string, string> = {
   notes: "Notes", openingBalance: "Opening balance", openingDate: "Opening date",
   title: "Description", kind: "Type", amount: "Amount", date: "Date", category: "Category",
   accountId: "Account", toAccountId: "Destination account", paymentMode: "Payment mode",
-  direction: "Direction", reason: "Reason", actualBalance: "Statement / counted balance",
+  direction: "Direction", reason: "Reason", borrower: "Borrower", borrowerPhone: "Mobile number", principal: "Principal", monthlyInterestRate: "Monthly interest rate", interest: "Interest received", interestDue: "Interest due", interestMonths: "Interest months", balanceAffecting: "Balance treatment", actualBalance: "Statement / counted balance",
   appBalance: "App balance", difference: "Difference",
 };
 
 const entityNames: Record<AuditEvent["entityType"], string> = {
   account: "Account", transaction: "Transaction", "cash-adjustment": "Cash adjustment",
-  reconciliation: "Reconciliation",
+  reconciliation: "Reconciliation", "lending-loan": "Lending loan", "lending-pool-fund": "Lending Pool funding", "lending-pool-adjustment": "Lending Pool adjustment", "lending-pool-opening": "Lending Pool opening balance", "lending-pool-reconciliation": "Lending Pool reconciliation",
 };
 
 function record(value: unknown): Record<string, unknown> {
@@ -110,7 +110,7 @@ export default function AuditHistory({ onBack }: { onBack: () => void }) {
     <div className="section-heading">
       <p className="eyebrow">RECORD HISTORY</p>
       <h1>Audit history</h1>
-      <p className="welcome-copy">A read-only timeline of account, transaction, cash adjustment and reconciliation changes.</p>
+      <p className="welcome-copy">A read-only timeline of account, transaction, lending, pool, cash adjustment and reconciliation changes.</p>
     </div>
     <div className="audit-toolbar">
       <div><strong>{events.length}</strong><span> retained events · newest first · maximum 250</span></div>
@@ -119,7 +119,7 @@ export default function AuditHistory({ onBack }: { onBack: () => void }) {
         <button type="button" className="ds-button ds-button--secondary" disabled={!events.length} onClick={() => exportAuditCsv(events, accountNames, "detailed")}>Export detailed CSV</button>
       </div>
     </div>
-    {!events.length ? <div className="panel audit-empty"><span aria-hidden="true">✓</span><h2>No audit events yet</h2><p>Changes to accounts, transactions, cash adjustments and reconciliations will appear here.</p></div> :
+    {!events.length ? <div className="panel audit-empty"><span aria-hidden="true">✓</span><h2>No audit events yet</h2><p>Changes to accounts, transactions, lending, pool, cash adjustments and reconciliations will appear here.</p></div> :
       <div className="audit-list">{events.slice(0, visibleCount).map((event) => {
         const changes = eventChanges(event);
         return <article className="panel audit-event" key={event.id}>

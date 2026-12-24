@@ -28,7 +28,7 @@ Current implementation status:
 | Accounts | Partial account workspace; create/edit, purpose/notes, Cash Wallet, cash adjustments and reconciliation slices | Partial; full legacy balance behaviour and linked-record safeguards not established |
 | Activity | Partial transaction workspace with filters, create/edit/delete, transfers, Cash mode and CSV | Partial; linked Lending/Recurring events and full legacy workflow parity absent |
 | Data Health | Audit-history slice for account, transaction, cash adjustment and reconciliation records | Not equivalent to legacy Data Health |
-| Personal Lending | Navigation destination only | Not implemented |
+| Personal Lending | Initial staging workspace: borrower list/search/filters, loan create/details edit, repayment create/edit/delete, linked interest Income, Lending Pool funding/opening/adjustment/reconciliation and CSV export | Partial; see 24 Dec implementation checkpoint below. Full interest-position, statement/PDF, Data Health and linked-reference parity remain open |
 | Payments & Recurring | Navigation destination only | Not implemented |
 | Investments | Navigation destination only | Not implemented |
 | Wealth / Liabilities | Navigation destination only | Not implemented |
@@ -359,3 +359,34 @@ PR #170 merged the pure date-effective assessment as bb580c4ef2f7d7064095b06262d
 ## Personal Lending and Lending Pool projection status — 24 December 2026
 
 The D1 source inventory remains the legacy behaviour reference. DEC-057 now authorises a pure Lending/Pool projection slice, currently in open PR #174. This is partial domain-foundation progress only: it does not deliver the Lending/Pool UI, save-command lifecycle, atomic persistence of repayment plus linked Income, recurring effects, account deletion/reference guards, exports, reports or full module parity. Do not mark Personal Lending or Lending Pool as complete. Exact-head CI is pending (the current head/run are tracked on PR #174); staging deployment and user acceptance for PR #174 remain pending.
+
+
+## 10. Personal Lending / Pool UI implementation checkpoint — 24 December 2026
+
+**Branch:** `work/fm01e-lending-ui`  
+**Base:** `staging-next` at `00ac592d94945b99a417b2694a71681de112218f`  
+**Status:** Implementation in progress; exact-head verification and staging acceptance pending.
+
+The staging implementation adds a dedicated Personal Lending workspace to the existing More navigation. It consumes the D3 pure Lending/Pool projection (PR #174) and extends the existing browser-local workspace envelope with optional, backward-compatible Lending and Pool source collections. Older workspace envelopes are normalised in memory with empty Lending/Pool collections; no stored records are rewritten. Lending/Pool changes are persisted in the same isolated workspace key and produce bounded audit events. The audit timeline now labels the new event types.
+
+| Capability | Classification | Current implementation |
+|---|---|---|
+| Borrower search and Active / All / Settled filters | Preserve + Improve | Implemented in staging branch |
+| Create loan with borrower, phone, purpose, principal, date, rate, funding mode and source | Preserve | Implemented; Pool-funded loan is blocked when the derived Pool is unavailable/insufficient |
+| Edit borrower details, purpose and rate | Preserve | Implemented; original principal is deliberately read-only |
+| Record and edit partial / interest-only repayments | Preserve | Initial workflow implemented; exact legacy interest-position calculation still requires parity work |
+| Delete repayment and linked interest Income together | Preserve | Single workspace commit updates both source collections |
+| Separate principal and actual interest receipt | Preserve | Principal is retained in the loan repayment; actual interest creates one linked Income record |
+| Account / Cash / Lending Pool payment modes | Preserve | Initial mode selection and destination handling implemented |
+| Pool funding from account or own Cash | Preserve | Implemented; account-source funding uses the projected account balance |
+| Dedicated Pool opening balance and movement projection | Preserve | Implemented through D3 projection |
+| Pool adjustments and reconciliation snapshots | Preserve | Initial create flows; reconciliation remains snapshot-only |
+| Pool movement and borrower CSV export | Preserve | Initial CSV exports implemented |
+| Original-principal editing | New / approval-gated | Not implemented; EN-P4-01 remains design-only |
+| Legacy ±5-day month suggestion, complete interest carry-forward / advance-credit position | Preserve | Not yet parity-verified; current UI must not be treated as a complete interest calculator |
+| Borrower PDF and full chronological principal/interest statements | Preserve | Not yet implemented in Next |
+| Pool funding/adjustment edit-delete and complete historical audit rollback | Preserve | Not yet implemented |
+| Pool reconciliation date-specific calculation and full Data Health checks | Preserve | Not yet parity-complete |
+| Account deletion guards for every Lending/Pool reference | Preserve | Existing Next account deletion guard still requires extension before parity can be claimed |
+
+**Important validation boundary:** the workspace remains synthetic and browser-local. The new code does not import or migrate production legacy records, connect a Worker/D1/OAuth/Drive backup, or change Cloudflare configuration or production `main`. No feature or phase is marked Completed by this checkpoint. All listed gaps remain visible until implemented, tested against the legacy source and accepted on staging.
