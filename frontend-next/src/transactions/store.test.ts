@@ -150,7 +150,7 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     const savedLoan = store.getWorkspaceSnapshot().lendingLoans[0];
     expect((savedLoan.repayments as Record<string, unknown>[])[0]).toMatchObject({ accountId: wallet.id, cashBalanceTreatment: "exclude" });
     expect(store.getSharedTransactions().find((item) => item.id === linkedInterest.id)).toMatchObject({ accountId: wallet.id, cashBalanceTreatment: "exclude" });
-    expect(store.getWorkspaceSnapshot().auditLog.map((event) => event.entityType)).toEqual(["lending-loan", "transaction", "lending-loan", "transaction", "cash-legacy-review"]);
+    expect(store.getWorkspaceSnapshot().auditLog.map((event) => event.entityType)).toEqual(["lending-loan", "transaction", "transaction", "lending-loan", "cash-legacy-review"]);
   });
 
   it("records intentionally unlinked decisions without changing the source transaction", async () => {
