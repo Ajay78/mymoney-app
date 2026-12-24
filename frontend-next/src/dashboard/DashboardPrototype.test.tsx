@@ -36,7 +36,7 @@ describe("DashboardPrototype", () => {
 
   it("allows dashboard sections to be customised and reset", () => {
     render(<DashboardPrototype />);
-    fireEvent.click(screen.getByRole("button", { name: "Customise view" }));
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     expect(screen.getByLabelText("Goals & progress")).toBeChecked();
     fireEvent.click(screen.getByLabelText("Goals & progress"));
     expect(screen.queryByText("Progress with a purpose.")).not.toBeInTheDocument();
@@ -57,9 +57,10 @@ describe("DashboardPrototype", () => {
     render(<DashboardPrototype />);
     const dashboard = screen.getByRole("main");
     expect(dashboard).toHaveAttribute("data-theme", "light");
-    fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark" }));
     expect(dashboard).toHaveAttribute("data-theme", "dark");
-    fireEvent.click(screen.getByRole("button", { name: "Switch to light mode" }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to light" }));
     expect(dashboard).toHaveAttribute("data-theme", "light");
   });
 
