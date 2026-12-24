@@ -126,3 +126,8 @@ These are treated as cross-cutting architecture corrections rather than Personal
 ## Consolidated Lending review follow-through — 24 December 2026
 
 The Borrowers list now defaults to **All** so settled loans remain visible alongside active loans; the Active and Settled filters remain available. A component regression test verifies that a fully repaid loan appears in the default view with its Settled status. This is a presentation/default-filter choice only; repayment, outstanding-principal and interest calculations are unchanged. The code is included in consolidated PR #195; exact-head verification remains pending.
+
+
+## Consolidated source/test verification — 24 December 2026
+
+Exact code/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102` (TypeScript, ESLint, all unit tests and production build). This includes the settled-loan default-All regression and shared-dialog/component tests. Isolated `mymoney-next-staging` deployment, manual responsive/theme checks and user iPhone acceptance remain pending; no merge or production release is implied.
