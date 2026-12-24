@@ -74,9 +74,9 @@ export function selectDashboardModel(
   const openingAdapter = workspace.lendingPoolOpeningBalance
     ? adaptLegacyLendingPoolOpening(workspace.lendingPoolOpeningBalance) : null;
   const adapterIssues = [
-    ...accountAdapters.flatMap((item) => item.issues),
-    ...transactionAdapters.flatMap((item) => item.issues),
-    ...cashAdapters.flatMap((item) => item.issues),
+    ...accountAdapters.flatMap((item) => item.issues.map((issue) => ({ recordType: "account", recordId: item.value.id, ...issue }))),
+    ...transactionAdapters.flatMap((item) => item.issues.map((issue) => ({ recordType: "transaction", recordId: item.value.id, ...issue }))),
+    ...cashAdapters.flatMap((item) => item.issues.map((issue) => ({ recordType: "cash-adjustment", recordId: item.value.id, ...issue }))),
     ...loanAdapters.flatMap((item) => item.issues),
     ...fundAdapters.flatMap((item) => item.issues),
     ...adjustmentAdapters.flatMap((item) => item.issues),
