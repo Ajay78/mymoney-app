@@ -122,12 +122,12 @@ export default function TransactionsAccountsPrototype() {
         </> : <>
           <section className="ta-page-heading">
             <div><p className="ta-eyebrow">YOUR FINANCIAL FOUNDATION</p><h1>Accounts<span>.</span></h1><p>Every balance, with its own place and purpose.</p></div>
-            <div className="ta-heading-actions"><button className="ta-primary" onClick={() => { setEditingAccount(null); setShowAccountForm(true); }}>＋ Add account</button></div>
           </section>
           <section className="ta-account-overview">
             <div><span>TRACKED ACCOUNT BALANCES</span><strong>{money(totalAccounts)}</strong><small>As of 24 December 2026 · Not a net-worth total</small></div>
             <div className="ta-account-overview-side"><span>3 ACCOUNTS</span><p>Bank & savings <b>{money(234500)}</b></p><p>Cash Wallet <b>{money(8650)}</b></p></div>
           </section>
+          <div className="ta-account-add-row"><button className="ta-primary" onClick={() => { setEditingAccount(null); setShowAccountForm(true); }}>＋ Add account</button></div>
           <div className="ta-account-toolbar"><div className="ta-filter-chips" role="group" aria-label="Account type filter">{(["All", "Bank", "Cash", "Investment"] as const).map((option) => <button type="button" key={option} className={accountTypeFilter === option ? "selected" : ""} aria-pressed={accountTypeFilter === option} onClick={() => setAccountTypeFilter(option)}>{option === "All" ? "All accounts" : option}</button>)}</div><label className="ta-account-search"><span>⌕</span><input aria-label="Search accounts" placeholder="Find an account" onChange={(event) => setQuery(event.target.value)} /></label></div>
           <section className="ta-account-grid" aria-label="Accounts list">
             {displayedAccounts.filter((account) => [account.name, account.institution, account.purpose].join(" ").toLowerCase().includes(query.toLowerCase())).map((account) => <button type="button" className={"ta-account-card " + (account.type === "Cash" ? "cash-card" : "")} key={account.id} onClick={() => setSelectedAccount(account)}>
