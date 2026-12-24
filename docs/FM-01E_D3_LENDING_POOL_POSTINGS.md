@@ -1,6 +1,6 @@
 # FM-01E D3 — Lending and Lending Pool pure projection
 
-**Status:** Open for review; PR #174 is not merged. Exact-head CI is pending.  
+**Status:** Open for review; PR #174 is not merged. Exact-head CI run #226 is pending on head `d58d2790dea288229058640001120270289fe64b`.  
 **Date:** 24 December 2026  
 **Target branch:** `staging-next`  
 **Implementation branch:** `work/fm01e-lending-pool-projection`  
@@ -61,7 +61,7 @@ Pool balance is derived as:
 
 `Pool = opening balance + funds + Pool repayment principal + Pool repayment interest - Pool-funded principal lent + Pool adjustments`
 
-The output includes signed, source-identified `poolPostings` and an as-of `poolBalanceMinor`.
+The output includes signed, source-identified `poolPostings` and an as-of `poolBalanceMinor`. A negative result is surfaced as a strict-safeguard issue, not a user-confirmable Pool debit.
 
 - Account-source funding debits the source account and credits Pool as an atomic pair. If the source account is missing or invalid, neither leg is posted.
 - Own-Cash funding credits Pool only.
@@ -88,7 +88,10 @@ The new focused test file covers:
 5. Duplicate linked interest suppression;
 6. Historical non-balance-affecting loan and Cash link-only treatment;
 7. Explicit historical Cash inclusion after wallet opening; and
-8. malformed amount/date review handling.
+8. malformed amount/date review handling;
+9. atomic suppression when an Account-source Pool funding record has no valid source account;
+10. dedicated Pool opening-date lower boundary for loans, funds and adjustments; and
+11. negative Pool balance warning plus intentional suppression of Pool-only linked Income from the account review list.
 
 **Verification status:** The PR is a draft. Exact-head typecheck, lint, full unit tests and production build have not yet been verified. No staging deployment or user acceptance is claimed. Update this section with exact commit/run/deployment evidence before requesting review/merge.
 
@@ -109,10 +112,10 @@ Before merge, reconcile the Feature Register, Product Roadmap, Decision Log, Enh
 
 - Base: `staging-next` at `17f8995de67ee0c84b3613d8c92727ff516ba9de`.
 - Work branch: `work/fm01e-lending-pool-projection`.
-- PR: [#174](https://github.com/Ajay78/mymoney-app/pull/174), open/ready for review, not merged.
+- PR: [#174](https://github.com/Ajay78/mymoney-app/pull/174), open/ready for review, not merged; current head `d58d2790dea288229058640001120270289fe64b`.
 - Scope proposal: [#173](https://github.com/Ajay78/mymoney-app/pull/173), open, documentation-only, not merged.
 - User approved implementation scope with “Proceed”; this is not merge approval.
 - Files changed so far: new Lending/Pool domain adapter/projection and focused tests; docs are being reconciled.
-- Tests/deployment: current-head GitHub Actions run #221 is pending; no staging URL claimed.
+- Tests/deployment: current-head GitHub Actions run #226 is pending; no staging URL claimed.
 - Data/infrastructure: no personal financial data or Cloudflare/backend resources touched.
 - Next permitted action: complete documentation, run exact-head CI, inspect results, then verify exact-head staging deployment and request user testing. Merge only after explicit approval.
