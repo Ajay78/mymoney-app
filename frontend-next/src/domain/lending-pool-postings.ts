@@ -173,22 +173,16 @@ export function deriveLendingPoolProjection(args: {
     code: "invalid-source", sourceRecordType: x.recordType, sourceRecordId: x.recordId,
     message: `${x.field}: ${x.message}`,
   }));
-  const loanIds = new Set<string>(), repaymentIds = new Set<string>();
-  const duplicateLoanIds = new Set<string>(), duplicateRepaymentIds = new Set<string>();
+  const loanCounts = new Map<string, number>(), repaymentCounts = new Map<string, number>();
   for (const loan of args.loans) {
-    if (loanIds.has(loan.id)) {
-      duplicateLoanIds.add(loan.id);
-      issues.push({ code: "duplicate-loan-id", sourceRecordType: "loan", sourceRecordId: loan.id, message: "Duplicate loan IDs make linked repayment ownership ambiguous." });
-    }
-    loanIds.add(loan.id);
-    for (const repayment of loan.repayments) {
-      if (repaymentIds.has(repayment.id)) {
-        duplicateRepaymentIds.add(repayment.id);
-        issues.push({ code: "duplicate-repayment-id", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Duplicate repayment IDs make linked interest matching ambiguous." });
-      }
-      repaymentIds.add(repayment.id);
-    }
+    loanCounts.set(loan.id, (loanCounts.get(loan.id) ?? 0) + 1);
+    for (const repayment of loan.repayments) repaymentCounts.set(repayment.id, (repaymentCounts.get(repayment.id) ?? 0) + 1);
   }
+  const duplicateLoanIds = new Set([...loanCounts].filter(([, count]) => count > 1).map(([id]) => id));
+  const duplicateRepaymentIds = new Set([...repaymentCounts].filter(([, count]) => count > 1).map(([id]) => id));
+  for (const id of duplicateLoanIds) issues.push({ code: "duplicate-loan-id", sourceRecordType: "loan", sourceRecordId: id, message: "Duplicate loan IDs make linked repayment ownership ambiguous; all matching loan effects are suppressed." });
+  for (const id of duplicateRepaymentIds) issues.push({ code: "duplicate-repayment-id", sourceRecordType: "repayment", sourceRecordId: id, message: "Duplicate repayment IDs make linked interest matching ambiguous; all matching repayment effects are suppressed." });
+
   const repaymentByLink = new Map<string, { loan: LendingLoanRecord; repayment: LendingRepaymentRecord }>();
   for (const loan of args.loans) {
     if (duplicateLoanIds.has(loan.id)) continue;
@@ -213,113 +207,188 @@ export function deriveLendingPoolProjection(args: {
     const { loan, repayment } = match, tx = txs[0];
     const repaymentMode = repayment.paymentMode ?? loan.paymentMode;
     const poolReceipt = repaymentMode === "Lending Pool";
-    if (poolReceipt && tx.kind === "Income" && !tx.accountId && repayment.interestMinor !== null
-      && tx.amountMinor === repayment.interestMinor && tx.effectiveDate !== null
-      && repayment.effectiveDate !== null && tx.effectiveDate === repayment.effectiveDate) continue;
-    const validAccountReceipt = repayment.balanceAffecting !== false && !poolReceipt
-      && repayment.interestMinor !== null && repayment.interestMinor > 0
-      && !!repayment.accountId && tx.accountId === repayment.accountId
-      && tx.kind === "Income" && tx.amountMinor === repayment.interestMinor
-      && tx.effectiveDate !== null && repayment.effectiveDate !== null
+    const linkedShapeMatches = tx.kind === "Income" && repayment.interestMinor !== null
+      && repayment.effectiveDate !== null && tx.amountMinor === repayment.interestMinor
       && tx.effectiveDate === repayment.effectiveDate;
+    if (poolReceipt && linkedShapeMatches && !tx.accountId) continue;
+    const accountReceiptMatches = repayment.balanceAffecting !== false
+      && repayment.raw.balanceAffecting === undefined || typeof repayment.raw.balanceAffecting === "boolean";
+    const validAccountReceipt = accountReceiptMatches && !poolReceipt && linkedShapeMatches
+      && repayment.interestMinor !== null && repayment.interestMinor > 0
+      && !!repayment.accountId && tx.accountId === repayment.accountId;
     if (!validAccountReceipt) {
       excludedLinkedIds.add(tx.id);
-      if (repayment.balanceAffecting !== false || poolReceipt) {
-        issues.push({ code: "invalid-linked-interest", sourceRecordType: "transaction", sourceRecordId: tx.id, message: "Linked interest does not belong in an account projection for this repayment; it is suppressed." });
-      }
+      issues.push({ code: "invalid-linked-interest", sourceRecordType: "transaction", sourceRecordId: tx.id, message: "Linked Income does not match the repayment's amount, date and destination rules; it is suppressed pending review." });
     }
   }
   for (const loan of args.loans) for (const repayment of loan.repayments) {
-    const key = `${loan.id}:${repayment.id}`;
-    if (repayment.balanceAffecting !== false && repayment.interestMinor !== null && repayment.interestMinor > 0
-      && (repayment.paymentMode ?? loan.paymentMode) !== "Lending Pool"
-      && !linkedTransactions.has(key)) {
+    if (duplicateLoanIds.has(loan.id) || duplicateRepaymentIds.has(repayment.id)) continue;
+    const mode = repayment.paymentMode ?? loan.paymentMode;
+    if (repayment.balanceAffecting !== false && repayment.raw.balanceAffecting === undefined
+      && mode !== "Lending Pool" && repayment.interestMinor !== null && repayment.interestMinor > 0
+      && !linkedTransactions.has(`${loan.id}:${repayment.id}`)) {
       issues.push({ code: "missing-linked-interest", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "A balance-affecting account repayment has interest received but no linked Income record; no interest posting was guessed." });
     }
   }
+
   const ordinaryTransactions = args.transactions.filter(tx => !excludedLinkedIds.has(tx.id));
   const base = deriveAccountPostings(args.accounts, ordinaryTransactions, args.cashAdjustments, args.asOfDate);
   const accountPostings: LendingAccountPosting[] = [], poolPostings: LendingPoolPosting[] = [];
   const accountIds = new Set(args.accounts.map(a => a.id));
+  const poolStart = args.poolOpening?.effectiveDate;
+
   for (const loan of args.loans) {
+    if (duplicateLoanIds.has(loan.id)) continue;
+    if (loan.raw.balanceAffecting !== undefined && typeof loan.raw.balanceAffecting !== "boolean") {
+      issues.push({ code: "invalid-source", sourceRecordType: "loan", sourceRecordId: loan.id, message: "Malformed balanceAffecting flag; loan principal was suppressed pending review." });
+      continue;
+    }
     if (loan.balanceAffecting === false) continue;
     if (loan.paymentMode === "Lending Pool") {
-      if (!inRange(loan.effectiveDate, args.asOfDate)) {
+      if (!inRange(loan.effectiveDate, args.asOfDate, poolStart)) {
         if (loan.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "loan", sourceRecordId: loan.id, message: "Pool-funded loan has no valid date; no Pool posting was created." });
         continue;
       }
-      if (loan.principalMinor === null || loan.principalMinor <= 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "loan", sourceRecordId: loan.id, message: "Loan principal is invalid; no Pool posting was created." }); continue; }
+      if (loan.principalMinor === null || loan.principalMinor <= 0) {
+        issues.push({ code: "invalid-source-amount", sourceRecordType: "loan", sourceRecordId: loan.id, message: "Loan principal is invalid; no Pool posting was created." });
+        continue;
+      }
       poolPostings.push({ sourceRecordType: "loan", sourceRecordId: loan.id, component: "principal-lent", effectiveDate: loan.effectiveDate!, amountMinor: assertMinorUnits(-loan.principalMinor) });
     } else if (loan.paymentMode === "Account" || loan.paymentMode === "Cash") {
-      if (!loan.accountId || !accountIds.has(loan.accountId)) { issues.push({ code: "missing-account", sourceRecordType: "loan", sourceRecordId: loan.id, accountId: loan.accountId ?? undefined, message: "Account/Cash-funded loan has no valid linked account; no account posting was guessed." }); continue; }
-      if (!inRange(loan.effectiveDate, args.asOfDate)) { if (loan.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "loan", sourceRecordId: loan.id, accountId: loan.accountId, message: "Loan has no valid date; no account posting was created." }); continue; }
+      if (!loan.accountId || !accountIds.has(loan.accountId)) {
+        issues.push({ code: "missing-account", sourceRecordType: "loan", sourceRecordId: loan.id, accountId: loan.accountId ?? undefined, message: "Account/Cash-funded loan has no valid linked account; no account posting was guessed." });
+        continue;
+      }
+      if (!inRange(loan.effectiveDate, args.asOfDate)) {
+        if (loan.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "loan", sourceRecordId: loan.id, accountId: loan.accountId, message: "Loan has no valid date; no account posting was created." });
+        continue;
+      }
       const account = args.accounts.find(a => a.id === loan.accountId)!;
       if (account.accountType === "Cash" && account.openingDate && compareDateOnly(loan.effectiveDate!, account.openingDate) < 0) continue;
-      if (loan.principalMinor === null || loan.principalMinor <= 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "loan", sourceRecordId: loan.id, accountId: loan.accountId, message: "Loan principal is invalid; no account posting was created." }); continue; }
+      if (loan.principalMinor === null || loan.principalMinor <= 0) {
+        issues.push({ code: "invalid-source-amount", sourceRecordType: "loan", sourceRecordId: loan.id, accountId: loan.accountId, message: "Loan principal is invalid; no account posting was created." });
+        continue;
+      }
       accountPostings.push({ accountId: loan.accountId, sourceRecordType: "loan", sourceRecordId: loan.id, component: "loan-principal", effectiveDate: loan.effectiveDate!, amountMinor: assertMinorUnits(-loan.principalMinor) });
     } else {
       issues.push({ code: "unknown-payment-mode", sourceRecordType: "loan", sourceRecordId: loan.id, message: "Unknown loan payment mode; no destination was inferred." });
     }
   }
+
   for (const loan of args.loans) for (const repayment of loan.repayments) {
+    if (duplicateLoanIds.has(loan.id) || duplicateRepaymentIds.has(repayment.id)) continue;
+    if (repayment.raw.balanceAffecting !== undefined && typeof repayment.raw.balanceAffecting !== "boolean") {
+      issues.push({ code: "invalid-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Malformed balanceAffecting flag; repayment was suppressed pending review." });
+      continue;
+    }
+    if (repayment.effectiveDate && loan.effectiveDate && compareDateOnly(repayment.effectiveDate, loan.effectiveDate) < 0) {
+      issues.push({ code: "repayment-before-loan", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Repayment date precedes its loan date; no balance posting was created." });
+      continue;
+    }
     if (repayment.balanceAffecting === false) continue;
     const repaymentMode = repayment.paymentMode ?? loan.paymentMode;
     const poolReceipt = repaymentMode === "Lending Pool";
     if (poolReceipt) {
-      if (!inRange(repayment.effectiveDate, args.asOfDate, args.poolOpening?.effectiveDate)) { if (repayment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Pool repayment has no valid date; no Pool posting was created." }); continue; }
-      if (repayment.principalMinor === null || repayment.interestMinor === null || repayment.principalMinor < 0 || repayment.interestMinor < 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Pool repayment principal or interest is invalid; no Pool posting was created." }); continue; }
+      if (!inRange(repayment.effectiveDate, args.asOfDate, poolStart)) {
+        if (repayment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Pool repayment has no valid date; no Pool posting was created." });
+        continue;
+      }
+      if (repayment.principalMinor === null || repayment.interestMinor === null
+        || repayment.principalMinor < 0 || repayment.interestMinor < 0
+        || (repayment.principalMinor === 0 && repayment.interestMinor === 0)) {
+        issues.push({ code: "invalid-source-amount", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Pool repayment principal/interest is invalid or the combined receipt is zero; no Pool posting was created." });
+        continue;
+      }
       if (repayment.principalMinor > 0) poolPostings.push({ sourceRecordType: "repayment", sourceRecordId: repayment.id, component: "principal-repaid", effectiveDate: repayment.effectiveDate!, amountMinor: repayment.principalMinor });
       if (repayment.interestMinor > 0) poolPostings.push({ sourceRecordType: "repayment", sourceRecordId: repayment.id, component: "interest-received", effectiveDate: repayment.effectiveDate!, amountMinor: repayment.interestMinor });
       continue;
     }
     if (repaymentMode !== "Account" && repaymentMode !== "Cash") {
-      issues.push({ code: "unknown-payment-mode", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Unknown repayment payment mode; no destination was inferred." }); continue;
+      issues.push({ code: "unknown-payment-mode", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Unknown repayment payment mode; no destination was inferred." });
+      continue;
     }
-    if (!repayment.accountId || !accountIds.has(repayment.accountId)) { issues.push({ code: "missing-account", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId ?? undefined, message: "Account/Cash repayment has no valid receiving account; no account posting was guessed." }); continue; }
-    if (repayment.cashBalanceTreatment === "exclude") continue;\n    if (repayment.cashBalanceTreatment !== undefined && repayment.cashBalanceTreatment !== "include") {\n      issues.push({ code: "unknown-cash-treatment", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Unknown historical Cash treatment; repayment was suppressed rather than assigned a guessed balance effect." });\n      continue;\n    }
-    if (!inRange(repayment.effectiveDate, args.asOfDate)) { if (repayment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Repayment has no valid date; no account posting was created." }); continue; }
+    if (!repayment.accountId || !accountIds.has(repayment.accountId)) {
+      issues.push({ code: "missing-account", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId ?? undefined, message: "Account/Cash repayment has no valid receiving account; no account posting was guessed." });
+      continue;
+    }
+    if (repayment.cashBalanceTreatment === "exclude") continue;
+    if (repayment.cashBalanceTreatment !== undefined && repayment.cashBalanceTreatment !== "include") {
+      issues.push({ code: "unknown-cash-treatment", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Unknown historical Cash treatment; repayment was suppressed rather than assigned a guessed balance effect." });
+      continue;
+    }
+    if (!inRange(repayment.effectiveDate, args.asOfDate)) {
+      if (repayment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Repayment has no valid date; no account posting was created." });
+      continue;
+    }
     const account = args.accounts.find(a => a.id === repayment.accountId)!;
     if (account.accountType === "Cash" && account.openingDate) {
       if (compareDateOnly(args.asOfDate, account.openingDate) < 0) continue;
       if (compareDateOnly(repayment.effectiveDate!, account.openingDate) < 0 && repayment.cashBalanceTreatment !== "include") continue;
     }
-    if (repayment.principalMinor === null || repayment.principalMinor < 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Repayment principal is invalid; no account posting was created." }); continue; }
+    if (repayment.principalMinor === null || repayment.principalMinor < 0
+      || (repayment.principalMinor === 0 && (repayment.interestMinor ?? 0) === 0)) {
+      issues.push({ code: "invalid-source-amount", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Repayment principal is invalid or the combined receipt is zero; no principal posting was created." });
+      continue;
+    }
     if (repayment.principalMinor > 0) accountPostings.push({ accountId: repayment.accountId, sourceRecordType: "repayment", sourceRecordId: repayment.id, component: "repayment-principal", effectiveDate: repayment.effectiveDate!, amountMinor: repayment.principalMinor });
   }
+
   for (const fund of args.poolFunds) {
+    if (fund.raw.balanceAffecting !== undefined && typeof fund.raw.balanceAffecting !== "boolean") {
+      issues.push({ code: "invalid-source", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Malformed balanceAffecting flag; Pool funding was suppressed pending review." });
+      continue;
+    }
     if (fund.balanceAffecting === false) continue;
-    if (!inRange(fund.effectiveDate, args.asOfDate, args.poolOpening?.effectiveDate)) {
+    if (!inRange(fund.effectiveDate, args.asOfDate, poolStart)) {
       if (fund.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Pool fund has no valid date; no posting was created." });
       continue;
     }
     if (fund.sourceMode === "Opening balance" && args.poolOpening) continue;
-    if (fund.sourceMode === "Opening balance" && args.poolOpening) continue;
-    if (fund.amountMinor === null || fund.amountMinor <= 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Pool fund amount is invalid; no posting was created." }); continue; }
+    if (fund.amountMinor === null || fund.amountMinor <= 0) {
+      issues.push({ code: "invalid-source-amount", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Pool fund amount is invalid; no posting was created." });
+      continue;
+    }
     let sourceAccount: AccountRecord | undefined;
     if (fund.sourceMode === "Account") {
       sourceAccount = fund.accountId ? args.accounts.find(a => a.id === fund.accountId) : undefined;
-      if (!sourceAccount) { issues.push({ code: "missing-account", sourceRecordType: "pool-fund", sourceRecordId: fund.id, accountId: fund.accountId ?? undefined, message: "Account-funded Pool movement has no valid source account; neither leg was posted." }); continue; }
-      if (sourceAccount.accountType === "Cash" && sourceAccount.openingDate && compareDateOnly(args.asOfDate, sourceAccount.openingDate) < 0) continue;
-      if (sourceAccount.accountType === "Cash" && sourceAccount.openingDate && compareDateOnly(fund.effectiveDate!, sourceAccount.openingDate) < 0) continue;
+      if (!sourceAccount) {
+        issues.push({ code: "missing-account", sourceRecordType: "pool-fund", sourceRecordId: fund.id, accountId: fund.accountId ?? undefined, message: "Account-funded Pool movement has no valid source account; neither leg was posted." });
+        continue;
+      }
+      if (sourceAccount.accountType === "Cash" && sourceAccount.openingDate) {
+        if (compareDateOnly(args.asOfDate, sourceAccount.openingDate) < 0
+          || compareDateOnly(fund.effectiveDate!, sourceAccount.openingDate) < 0) continue;
+      }
     } else if (fund.sourceMode !== "Cash" && fund.sourceMode !== "Opening balance") {
-      issues.push({ code: "unknown-pool-source", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Unknown Pool funding source; no Pool or account posting was guessed." }); continue;
+      issues.push({ code: "unknown-pool-source", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Unknown Pool funding source; no Pool or account posting was guessed." });
+      continue;
     }
     poolPostings.push({ sourceRecordType: "pool-fund", sourceRecordId: fund.id, component: "fund", effectiveDate: fund.effectiveDate!, amountMinor: fund.amountMinor });
-    if (sourceAccount && fund.accountId) {
-      accountPostings.push({ accountId: fund.accountId, sourceRecordType: "pool-fund", sourceRecordId: fund.id, component: "pool-funding", effectiveDate: fund.effectiveDate!, amountMinor: assertMinorUnits(-fund.amountMinor) });
-    }
+    if (sourceAccount && fund.accountId) accountPostings.push({
+      accountId: fund.accountId, sourceRecordType: "pool-fund", sourceRecordId: fund.id,
+      component: "pool-funding", effectiveDate: fund.effectiveDate!, amountMinor: assertMinorUnits(-fund.amountMinor),
+    });
   }
+
   for (const adjustment of args.poolAdjustments) {
-    if (!inRange(adjustment.effectiveDate, args.asOfDate, args.poolOpening?.effectiveDate)) {
+    if (!inRange(adjustment.effectiveDate, args.asOfDate, poolStart)) {
       if (adjustment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "pool-adjustment", sourceRecordId: adjustment.id, message: "Pool adjustment has no valid date; no posting was created." });
       continue;
     }
-    if (adjustment.amountMinor === null || adjustment.amountMinor <= 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "pool-adjustment", sourceRecordId: adjustment.id, message: "Pool adjustment amount is invalid; no posting was created." }); continue; }
-    if (adjustment.direction !== "increase" && adjustment.direction !== "decrease") { issues.push({ code: "unknown-adjustment-direction", sourceRecordType: "pool-adjustment", sourceRecordId: adjustment.id, message: "Unknown Pool adjustment direction; no sign was inferred." }); continue; }
+    if (adjustment.amountMinor === null || adjustment.amountMinor <= 0) {
+      issues.push({ code: "invalid-source-amount", sourceRecordType: "pool-adjustment", sourceRecordId: adjustment.id, message: "Pool adjustment amount is invalid; no posting was created." });
+      continue;
+    }
+    if (adjustment.direction !== "increase" && adjustment.direction !== "decrease") {
+      issues.push({ code: "unknown-adjustment-direction", sourceRecordType: "pool-adjustment", sourceRecordId: adjustment.id, message: "Unknown Pool adjustment direction; no sign was inferred." });
+      continue;
+    }
     const increase = adjustment.direction === "increase";
     poolPostings.push({ sourceRecordType: "pool-adjustment", sourceRecordId: adjustment.id, component: increase ? "adjustment-increase" : "adjustment-decrease", effectiveDate: adjustment.effectiveDate!, amountMinor: increase ? adjustment.amountMinor : assertMinorUnits(-adjustment.amountMinor) });
   }
-  const openingActive = !!args.poolOpening && args.poolOpening.effectiveDate !== null && compareDateOnly(args.asOfDate, args.poolOpening.effectiveDate) >= 0;
+
+  const openingActive = !!args.poolOpening && args.poolOpening.effectiveDate !== null
+    && compareDateOnly(args.asOfDate, args.poolOpening.effectiveDate) >= 0;
   if (args.poolOpening && (args.poolOpening.effectiveDate === null || args.poolOpening.amountMinor === null)) {
     issues.push({ code: "invalid-source", sourceRecordType: "pool-opening", sourceRecordId: "opening", message: "Dedicated Pool opening balance is malformed; the Pool balance is unavailable rather than guessed." });
   }
@@ -328,15 +397,18 @@ export function deriveLendingPoolProjection(args: {
       ? addMinorUnits(args.poolOpening.amountMinor, sum(poolPostings.map(p => p.amountMinor)))
       : args.poolOpening.effectiveDate !== null && compareDateOnly(args.asOfDate, args.poolOpening.effectiveDate) < 0 ? zero() : null
     : sum(poolPostings.map(p => p.amountMinor));
+  if (poolBalanceMinor !== null && poolBalanceMinor < 0) {
+    issues.push({ code: "pool-negative-balance", sourceRecordType: "pool", sourceRecordId: "calculated", message: "Calculated Pool balance is negative; strict Pool over-lending/withdrawal validation must block new reductions." });
+  }
+
   const extraByAccount = new Map<string, MinorUnits>();
-  for (const p of accountPostings) extraByAccount.set(p.accountId, addMinorUnits(extraByAccount.get(p.accountId) ?? zero(), p.amountMinor));
+  for (const posting of accountPostings) extraByAccount.set(posting.accountId, addMinorUnits(extraByAccount.get(posting.accountId) ?? zero(), posting.amountMinor));
   const accountProjection: AccountPostingProjection = {
     ...base,
-    accounts: base.accounts.map(a => {
-      const extra = extraByAccount.get(a.accountId) ?? zero();
-      return { ...a, breakdown: { ...a.breakdown, calculatedMinor: addMinorUnits(a.breakdown.calculatedMinor, extra) } };
+    accounts: base.accounts.map(account => {
+      const extra = extraByAccount.get(account.accountId) ?? zero();
+      return { ...account, breakdown: { ...account.breakdown, calculatedMinor: addMinorUnits(account.breakdown.calculatedMinor, extra) } };
     }),
-    issues: base.issues,
   };
   return { asOfDate: args.asOfDate, accountProjection, accountPostings, poolPostings, poolBalanceMinor, issues };
 }
