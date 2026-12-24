@@ -474,3 +474,13 @@ The starter system audit and product-wide component/token contract are recorded 
 ## DEC-058 shared design-system implementation checkpoint — 24 December 2026
 
 The documentation foundation was merged in PR #178. The user then approved a separately scoped staging implementation. The current branch extends the existing design tokens and adds presentational financial patterns and a synthetic-data showcase, with focused component tests. It does not alter financial behaviour, existing module screens, navigation, persistence, schema, backend or production. Exact-head CI, preview and iPhone acceptance are required before calling the system milestone accepted. Dashboard wireframe/high-fidelity design follows; runtime integration remains separately gated. See `DESIGN_SYSTEM_IMPLEMENTATION.md`.
+
+## 21. Product-wide modernisation scope confirmation — 24 December 2026
+
+The user has explicitly confirmed that the modernisation target is **all modules**, not Dashboard alone. The authoritative programme scope, complete product-area inventory, canonical module sequence, staged workflow and quality/exit criteria are in [PRODUCT_WIDE_MODERNISATION_PROGRAM.md](PRODUCT_WIDE_MODERNISATION_PROGRAM.md). This applies DEC-058 across the product while retaining DEC-036 parity requirements and all existing approval boundaries.
+
+Dashboard remains the first major visual milestone. It does not replace FM-01E Transactions & Accounts, FM-01F Budgets/Goals/Recurring, FM-01G Personal Lending, FM-01H Investments/Wealth, FM-01I Analytics/Reports, FM-01J Settings/Platform or FM-01K Integration/Release. Navigation and design-system work remain cross-cutting foundations.
+
+The dated staging baseline for this update is `e9588a989e008080606f2a739179850e6162d1d8`. PR #181 (`fix/dashboard-prototype-route`) is open and unmerged at `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9`; it must be checked independently and is not treated as merged. The source-level parity audit identifies Dashboard as synthetic-only, Accounts/Activity as partial, Data Health as a limited audit slice, and the remaining named modules as navigation placeholders. Refresh these facts against live source before each implementation slice.
+
+**Next permitted work:** complete the Dashboard route PR's validation/review without merging absent approval; maintain staging-only isolation; then continue FM-01E parity and domain integration. For every other module, create a dedicated legacy capability inventory, competitive UX research/design brief, user review checklist, focused implementation plan and cross-module regression suite before declaring its implementation ready. Do not connect real data or production services.
