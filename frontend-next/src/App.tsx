@@ -99,11 +99,7 @@ const upcoming = [
   { day: "30", month: "DEC", title: "Credit card bill", note: "In 7 days · Card payment", amount: 6700 },
 ];
 
-function App() {
-  // Keep the concept isolated behind an explicit showcase query parameter.
-  if (new URLSearchParams(window.location.search).get("showcase") === "dashboard") {
-    return <DashboardPrototype />;
-  }
+function AppContent() {
   const [period, setPeriod] = useState<Period>("monthly");
   const [activeSection, setActiveSection] = useState<SectionId>("dashboard");
   const [lastMoreSection, setLastMoreSection] = useState<SectionId | null>(null);
@@ -227,4 +223,10 @@ function App() {
     </main>
   );
 }
+function App() {
+  // Keep route selection in a hook-free wrapper so AppContent always calls its hooks unconditionally.
+  const isDashboardShowcase = new URLSearchParams(window.location.search).get("showcase") === "dashboard";
+  return isDashboardShowcase ? <DashboardPrototype /> : <AppContent />;
+}
+
 export default App;
