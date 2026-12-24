@@ -305,7 +305,7 @@ The canonical feature IDs and roadmap sequence remain governed by the Product Ro
 
 ## 14. Open decisions and risk items
 
-- **Outgoing balance restriction:** Next currently applies an insufficient-balance check in its outgoing transaction flow. The legacy behaviour inspected does not apply the same general restriction. Treat this as a Change requiring explicit user decision; do not silently adopt or remove it.
+- **Outgoing balance handling (DEC-050 supersedes the earlier open item):** The user approved a date-effective warning and explicit confirmation before an ordinary Expense, Investment contribution or Transfer makes the source account negative. Future-dated transactions include previously recorded future activity through the candidate date; historical corrections remain recordable with confirmation. The legacy save path did not impose a general negative-balance rejection or future-date cutoff. Implementation remains incomplete until the assessment is wired into the transaction command/UI and exact staging scenarios pass.
 - **Legacy account deletion protection:** Next currently checks transaction references, while legacy protects lending references too. Expand safeguards to every dependent record before acceptance.
 - **Historical Cash:** Preserve both link-only and link-and-include behaviour; exact UI/ledger semantics and rollback scenarios require dedicated tests.
 - **Lending interest:** Reproduce the legacy formula and saved historical due values exactly; do not replace with a different accrual convention.
@@ -344,3 +344,8 @@ The selected design allows principal correction while preserving repayment recor
 The detailed source findings are recorded in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). For Accounts/Transactions parity, preserve legacy Account and Transaction fields plus Cash historical-treatment, Recurring and Lending link metadata. Current Next interfaces do not yet model all of these fields. The legacy and Next account-deletion guards are both incomplete against the observed account-reference registry. Legacy JSON backup/import and CSV export behaviours are distinct contracts; date-only effective dates must not be conflated with UTC timestamps.
 
 These are **Preserve** requirements and compatibility blockers, not permission to change financial behaviour. D1 is closed following PR #162 merge (49839e7f9a58627fc91c9125429f294e58818571). Source-level Lending/Pool precision rules are documented, the 17-case fixture matrix is classified and the nine-test reference oracle passed CI. This closes source discovery, not the wider FM-01E parity requirements.
+
+
+## 6.8 DEC-050 implementation checkpoint — 24 December 2026
+
+PR #170 adds a pure date-effective balance assessment for outgoing ordinary transaction candidates. It reuses the D3 posting projection, includes previously recorded events on or before the candidate date, excludes the prior candidate version during edits, follows date-bucket same-day semantics and assesses transfers atomically. The pure result distinguishes ready, confirmation-required, review-required and invalid. This does not yet implement the save command or confirmation UI, and does not establish full DEC-050 runtime behaviour. PR #170 remains under exact-head verification and review; preserve this as an open parity requirement until the complete user-facing flow is integrated and tested.
