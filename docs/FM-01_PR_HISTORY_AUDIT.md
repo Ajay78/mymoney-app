@@ -85,7 +85,8 @@ The original application PR ledger above covers #132–#151. The following docum
 | PR | Result | PR head SHA | Merge commit SHA | Scope / documentation significance |
 |---:|---|---|---|---|
 | #153 | Merged | `817ec5f0b0ee4b33e11cd2468c312f2e06b59d34` | `6064f94ebe07b531feab6688840505d0eeec2898` | Reconciled legacy documentation and current frontend status; included the cross-document consistency audit and unresolved staging-isolation/approval-history items. |
-| #154 | Merged | `71c6f6a7624c7464982e92889b8057f017e95f4d` | `d998724768afeb5d88e8732cb5c123c89e48df1c` | Added the complete source-level legacy feature parity inventory and the Personal Lending original-principal edit design (DEC-046 / EN-P4-01). Design only; no lending implementation. |\n| #160 | Merged | `362744eefc9c4c7a24f638afe9b79bc8b01f2a15` | `b1022ef288914d515b3e9fa62a1a51c6a17e50ec` | Mapped legacy account/ordinary transaction balance inputs, date-effective rules and current Next gaps; documentation only. |
+| #154 | Merged | `71c6f6a7624c7464982e92889b8057f017e95f4d` | `d998724768afeb5d88e8732cb5c123c89e48df1c` | Added the complete source-level legacy feature parity inventory and the Personal Lending original-principal edit design (DEC-046 / EN-P4-01). Design only; no lending implementation. |
+| #160 | Merged | `362744eefc9c4c7a24f638afe9b79bc8b01f2a15` | `b1022ef288914d515b3e9fa62a1a51c6a17e50ec` | Mapped legacy account/ordinary transaction balance inputs, date-effective rules and current Next gaps; documentation only. |
 
 PR #154 established the feature-inventory baseline at that point. Later architecture decisions and PR #160 extend the documentation record; none of these documentation-only changes count as delivered application code or as approval to implement.
 
