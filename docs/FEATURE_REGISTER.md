@@ -345,3 +345,8 @@ The feature branch `feat/fm01e-01-lossless-contracts-reference-registry` contain
 Correction to PR #192 wording: “unknown kinds are not interpreted as income or expense postings” was too broad and contradicted the legacy oracle. The accurate contract is: unknown kinds are preserved losslessly; they are not treated as Income or Transfer; for account-balance compatibility they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. New transaction creation continues to reject unsupported kinds. Do not relabel the historical source record or silently map it to a supported kind.
 
 Regression coverage must assert the outflow amount and review issue together. This resolves the acceptance blocker for this classification question only; it does not close the remaining FM-01E parity work or imply PR merge/user acceptance.
+
+
+## FM-01E synthetic test workspace — 24 December 2026
+
+A deterministic, synthetic-only FM-01E test workspace is now included on the unified account-balance branch through PR #193 consolidation commit `0eb7a6ec2a28d57429ce5121aabf1bb82c724fbf`. It is opt-in on allowlisted local/staging hosts and uses a separate browser-storage namespace. This is test infrastructure, not a user-facing financial feature and not a completion claim for FM-01E. Exact-head CI, preview and iPhone acceptance are pending.
