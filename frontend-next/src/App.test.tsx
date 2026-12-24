@@ -57,6 +57,6 @@ describe("My Money Next staging Home", () => {
     expect(screen.getAllByText("••••••").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
-    expect(screen.getByRole("main").querySelector('[data-theme="dark"]') || document.querySelector('.dashboard-prototype[data-theme="dark"]')).toBeTruthy();
+    expect(document.querySelector(".dashboard-prototype[data-theme=\"dark\"]")).toBeTruthy();
   });
 });
