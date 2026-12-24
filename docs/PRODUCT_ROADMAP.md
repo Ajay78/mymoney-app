@@ -13,7 +13,7 @@ This document is the durable source of truth for the product direction discussed
 
 
 
-**FM-01E D2 update — 24 December 2026:** D1 is closed (PR #162); D2's approved pure-domain scope is implemented by PRs #163–#165 and its merge documentation reconciled by PR #166. D2 closeout is submitted for review in [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). This does not mean FM-01E is complete: account postings, workspace-aware date-effective balance checks, DEC-050 runtime warning/confirmation, linked-module integration and full parity remain outstanding. D3 is the next proposed stage but requires separate explicit user approval before implementation.
+**FM-01E D2 update — 24 December 2026:** D1 is closed (PR #162); D2's approved pure-domain scope is implemented by PRs #163–#165, merge documentation was reconciled by PR #166, and D2 closeout PR #167 is merged. See [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). FM-01E remains in progress: workspace-aware balance checks, DEC-050 runtime warning/confirmation, linked-module integration and full parity remain outstanding. D3's first pure account-posting slice is now under review; see [D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md).
 
 
 The highest active priority is FM-01, documented in [the My Money Next modernisation plan](FRONTEND_MODERNIZATION_PLAN.md). The legacy roadmap phases below remain preserved but paused; do not resume them without a new explicit user instruction.
