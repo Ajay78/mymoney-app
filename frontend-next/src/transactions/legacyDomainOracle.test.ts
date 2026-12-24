@@ -148,6 +148,7 @@ describe("FM-01E D1 legacy financial reference fixtures", () => {
       {id:"r2",principal:0,interestDue:0,interest:400,date:"2026-10-01"},
     ]};
     expect(interestPosition(loan,"2026-12-31",7)).toEqual({outstanding:5000,returned:5000,storedDue:600,accrued:1050,totalDue:1650,received:700,pending:950,prepaid:0});
+  });
 
   it("uses the full same-day event bucket and excludes the old candidate version when evaluating an edit", () => {
     const d=empty();
@@ -193,6 +194,5 @@ describe("FM-01E D1 legacy financial reference fixtures", () => {
     expect(paidAfterSecond).toBe(0.3);
     expect(remaining).toBe(0);
     expect(remaining<=0.005).toBe(true);
-  });
   });
 });
