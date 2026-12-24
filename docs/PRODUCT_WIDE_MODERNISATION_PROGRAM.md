@@ -152,3 +152,8 @@ Production release remains a separate decision after the whole programme passes 
 ## 10. PR #181 route-fix validation update — 24 December 2026
 
 The separate Dashboard showcase route fix remains open and unmerged at head `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9`. Exact-head GitHub Actions run `51537123282` passed typecheck, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` successfully deployed that exact head at [the modern Dashboard preview](https://8c0d9e14.mymoney-next-staging.pages.dev/?showcase=dashboard). The separate legacy Pages project also deployed but is not the correct review target. Two Worker build checks reported failures on the same commit; these are distinct from the successful modern Pages deployment and require separate infrastructure/build triage. Do not conflate the Worker checks with the Pages result. PR #181 has not been merged and no production change has occurred.
+
+
+## FM-01E module kickoff — 24 December 2026
+
+FM-01E Transactions & Accounts discovery/design has begun with [FM-01E_MODULE_MODERNISATION_BRIEF.md](FM-01E_MODULE_MODERNISATION_BRIEF.md). It establishes the exact legacy source map, current Next feature/test inventory, financial parity risks, competitive UX research, design direction, work packages and acceptance matrix. The next deliverable is a reviewable Activity + Accounts prototype. Implementation remains staging-only and module-by-module; preserve DEC-036 and DEC-050, and keep Dashboard user acceptance/merge as a separate gate.
