@@ -53,3 +53,8 @@ Open a successful Pages Preview and append `?showcase=design-system` to inspect 
 - [Transactions & Accounts scope and parity](../docs/FM-01E_TRANSACTIONS_ACCOUNTS.md)
 - [Browser persistence and audit design](../docs/FM-01E_STORAGE_AUDIT_DESIGN.md)
 - [Frontend modernisation plan](../docs/FRONTEND_MODERNIZATION_PLAN.md)
+
+
+## Financial domain design
+
+- [FM-01E Financial Domain & Ledger Foundation](../docs/FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md) — proposed source-record ownership, balance-effect projections, atomic mutations and implementation gates. Planning only; not implementation authorisation.
