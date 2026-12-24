@@ -12,7 +12,7 @@ const today = () => { const d=new Date(); return [d.getFullYear(),String(d.getMo
 const money = (v:number) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number.isFinite(v)?v:0);
 const uid = () => "lend-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
 const n = (v:unknown) => Number.isFinite(Number(v))?Number(v):0;
-const validDate = (v:string) => { const m=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(v); if(!m)return false; const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),date=new Date(y,mo-1,d); return date.getFullYear()===y&&date.getMonth()===mo-1&&date.getDate()===d; };
+const validDate = (v:string) => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if(!m)return false; const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),date=new Date(y,mo-1,d); return date.getFullYear()===y&&date.getMonth()===mo-1&&date.getDate()===d; }; if(!m)return false; const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),date=new Date(y,mo-1,d); return date.getFullYear()===y&&date.getMonth()===mo-1&&date.getDate()===d; };
 const monthMatch = (start:string,end:string):number|null => { if(!validDate(start)||!validDate(end)||end<start)return null; const a=new Date(start+"T00:00:00"),b=new Date(end+"T00:00:00"); const m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth(); const ann=new Date(a.getFullYear(),a.getMonth()+m,a.getDate()); return Math.abs(Math.round((b.getTime()-ann.getTime())/86400000))<=5?m:null; };
 const outstanding = (l:Loan) => Math.max(0,n(l.principal)-l.repayments.reduce((s,r)=>s+n(r.principal),0));
 const csvCell = (v:unknown) => '"'+String(v??"").replace(/^[\s]*([=+@-])/,"'$1").replace(/"/g,'""')+'"';
