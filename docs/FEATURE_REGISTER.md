@@ -189,3 +189,7 @@ The shared design-system foundation implementation is underway on the isolated b
 ## EN-FM-UX-02 — Dashboard concept prototype — 24 December 2026 update
 
 Status remains In Progress. PR #180 remains open and unmerged. Revision 1 was superseded after user feedback that it looked too similar to the existing dashboard. Revision 2 changes the visual composition and hierarchy while preserving the approved five information layers and synthetic-only boundary. It does not establish runtime feature parity or authorize Dashboard integration, financial-rule changes, navigation, persistence, schema, backend, infrastructure or production changes. Exact-head CI, updated staging preview and device acceptance remain open. See DASHBOARD_PROTOTYPE.md and DASHBOARD_VISUAL_REVISION_2.md.
+
+### EN-FM-UX-02 validation checkpoint — 24 December 2026
+
+Exact revision 2 head d54c914d86826560b5bb1875431358e0eb697f67 passed TypeScript typecheck, ESLint, unit tests and production build (GitHub Actions run ID 51527669881). Exact-head Cloudflare Pages preview succeeded at https://2daa6e86.mymoney-staging.pages.dev. Status remains In Progress pending user visual/device acceptance; PR #180 remains unmerged.
