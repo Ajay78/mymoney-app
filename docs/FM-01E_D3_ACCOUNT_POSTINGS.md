@@ -61,7 +61,7 @@ Not implemented in this slice:
 - Persisted postings, cached ledger, schema change, data migration, backend, Worker, D1, OAuth or Drive backup.
 - Production `main`, deployment or Cloudflare configuration changes.
 
-DEC-050 remains approved product behaviour but is not runtime-enforced by this pure projection. D3 must continue with additional slices and differential tests before D4 UI/store integration.
+DEC-050 is runtime-enforced in the staging Activity save flow for Expense, Investment and Transfer through PR #171, merged as `7f673e87bd97aead7a70c5338bc31e50776792e3`. This command/UI integration does not complete FM-01E parity; historical correction/import workflows, linked-module effects and broader differential regression remain open.
 
 ## 6. Review and release gates
 
