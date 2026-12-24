@@ -338,6 +338,20 @@ The feature branch `feat/fm01e-01-lossless-contracts-reference-registry` contain
 **Final source-head verification update — 24 December 2026:** The latest source/test head is `ab94987b872589672bca7e08729bcd040a602473`. GitHub Actions run `51583496268` passed TypeScript, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` deployed that exact head successfully as deployment `7367c59e-9a11-4f2a-b4d1-9ae82e5743f1`, preview `https://7367c59e.mymoney-next-staging.pages.dev`; the deployment's build and deploy stages both report success. A read-only page fetch confirmed the app shell loads. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
 
 
+## Unknown historical transaction-kind compatibility correction — 24 December 2026
+
+**Resolved against the legacy oracle; no new financial rule is introduced.** The exact legacy `main:index.html` implementation (`accountBalance` and `accountBalanceBreakdown`) treats every transaction kind other than `Income` and `Transfer` as an account outflow. The legacy breakdown explicitly adds the amount to `outflows` for every non-Income, non-Transfer kind. The current D3 `account-postings.ts` implementation already follows that same rule: unknown kinds are retained, posted as outflows, and surfaced with an `unknown-transaction-kind` review issue. This is the compatibility behaviour to preserve.
+
+Correction to PR #192 wording: “unknown kinds are not interpreted as income or expense postings” was too broad and contradicted the legacy oracle. The accurate contract is: unknown kinds are preserved losslessly; they are not treated as Income or Transfer; for account-balance compatibility they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. New transaction creation continues to reject unsupported kinds. Do not relabel the historical source record or silently map it to a supported kind.
+
+Regression coverage must assert the outflow amount and review issue together. This resolves the acceptance blocker for this classification question only; it does not close the remaining FM-01E parity work or imply PR merge/user acceptance.
+
+
+## FM-01E synthetic test workspace — 24 December 2026
+
+A deterministic, synthetic-only FM-01E test workspace is now included on the unified account-balance branch through PR #193 consolidation commit `0eb7a6ec2a28d57429ce5121aabf1bb82c724fbf`. It is opt-in on allowlisted local/staging hosts and uses a separate browser-storage namespace. This is test infrastructure, not a user-facing financial feature and not a completion claim for FM-01E. Exact-head CI, preview and iPhone acceptance are pending.
+
+
 ## Personal Lending UX modernisation — 24 December 2026
 
 Personal Lending / Lending Pool is receiving the same shared design-system treatment as Home, Activity and Accounts. This is a visual and information-hierarchy improvement to the already integrated workspace, not completion of FM-01G and not permission to change lending formulas or workflows. Implementation branch `feat/fm01g-lending-ux-modernisation` is stacked on open PR #194. Overview hierarchy, supporting metrics, shared App shell and responsive component styling are being updated. All legacy borrower, repayment, interest-link, Pool and CSV workflows remain required. Full interest-position, borrower PDF, Pool lifecycle, historical Cash, audit and account-reference parity remain open. See [FM-01G Personal Lending UX Modernisation](FM-01G_PERSONAL_LENDING_UX_MODERNISATION.md). Verification and user acceptance are pending.

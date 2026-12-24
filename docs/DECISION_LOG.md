@@ -676,6 +676,19 @@ PR #194 implements a read-only integration of already-approved D2/D3 domain proj
 **Final source-head verification update — 24 December 2026:** The latest source/test head is `ab94987b872589672bca7e08729bcd040a602473`. GitHub Actions run `51583496268` passed TypeScript, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` deployed that exact head successfully as deployment `7367c59e-9a11-4f2a-b4d1-9ae82e5743f1`, preview `https://7367c59e.mymoney-next-staging.pages.dev`; the deployment's build and deploy stages both report success. A read-only page fetch confirmed the app shell loads. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
 
 
+## DEC-062 — Preserve legacy treatment of unknown historical transaction kinds — 24 December 2026
+
+**Status: Engineering compatibility clarification; no new financial rule.** The exact legacy `main:index.html` `accountBalance` and `accountBalanceBreakdown` functions treat every transaction kind other than `Income` and `Transfer` as an outflow. Preserve that behaviour in the new projection. Unknown kinds remain losslessly stored and visible, are never rewritten or reclassified, and produce an `unknown-transaction-kind` review issue; unsupported kinds remain unavailable for new transaction creation. This corrects the overbroad non-posting statement in PR #192. Regression tests must verify both the legacy outflow and review issue. No formula, source record, schema or production data change is authorised by this clarification.
+
+
+### DEC-063 — Isolated synthetic FM-01E test workspace — 24 December 2026
+
+- **Status:** Approved implementation support on staging; no financial-rule change.
+- **Decision:** Provide an explicit `?testData=1` synthetic workspace on allowlisted local/staging hosts, stored under a dedicated localStorage namespace distinct from ordinary staging data. Load/reset actions require confirmation. The fixture must remain synthetic and deterministic; it is not a migration, backup, or evidence that parity gaps are closed.
+- **Integration:** PR #193's fixture, storage isolation, load/reset controls and tests were consolidated into PR #194's account-balance branch using merge commit `0eb7a6ec2a28d57429ce5121aabf1bb82c724fbf`. PR #194's stronger Activity/Accounts subscription implementation is retained instead of the overlapping earlier PR #193 implementation.
+- **Acceptance:** Exact-head CI, staging deployment, iPhone review and confirmation that normal staging storage remains isolated. Production `main`, real data and financial calculations are outside scope.
+
+
 ### DEC-060 — Shared shell, global appearance and complete module customisation — 24 December 2026
 
 - **Status:** User-directed staging implementation; merge and production release remain separate approval gates.
