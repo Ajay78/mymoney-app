@@ -442,3 +442,6 @@ DEC-048 now approves canonical source records as the only persisted source of tr
 ## Approved financial-domain representation — DEC-049
 
 The financial-domain target uses integer minor units (paise for INR) internally, with decimal-safe adapters preserving existing rupee-number persistence and interfaces. This is an approved design constraint only. It does not authorise schema/data migration, implementation, production integration or changes to existing financial rules.
+## Approved ordinary-transaction balance behaviour — DEC-050
+
+The user approved preserving the legacy save workflow for ordinary outgoing transactions. The Next-only insufficient-balance rejection is an approved parity gap to remove; valid Expenses, Investment contributions and Transfers may produce a negative account balance. Keep unrelated validations and separate Lending Pool safeguards. This approval does not authorise implementation in this documentation PR.
