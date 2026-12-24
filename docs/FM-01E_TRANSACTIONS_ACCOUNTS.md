@@ -467,3 +467,10 @@ The additional source audit is in [FM-01E D1 Schema, References, Import/Export a
 Do not treat the current Next TypeScript interfaces as a complete legacy schema. In particular, historical Cash treatment and Recurring/Lending transaction links are absent from the Next Transaction type, and a typed edit that reconstructs a record can drop fields it does not model. Preserve unknown/optional fields through explicit adapters and round-trip fixtures. The legacy account-deletion guard is partial; Next's guard is narrower still. Neither is a complete safe-deletion registry.
 
 D1 is ready for closure review: source mapping is complete, the 17-case fixture matrix is classified and the nine-test reference oracle passes CI. Closure awaits PR #162 merge and user sign-off. No D2 implementation or migration is authorised by this audit.
+
+
+## D1 closure and D2 foundation hand-off — 24 December 2026
+
+PR #162 closed D1 source discovery by merging the complete schema/reference/import-export/date audit and test-only reference oracle into staging-next. The broader FM-01E parity gaps remain open.
+
+The user authorised the initial D2 implementation under DEC-051. D2 starts with pure integer-paise money primitives, explicit adapters for existing rupee-number records, date-only Gregorian utilities and explicit timezone conversion. The first slice does not change the transaction workspace, current balance calculation, UI, storage/schema or existing financial behaviour. D3 account-posting projection work remains separate and is not included in this approval.
