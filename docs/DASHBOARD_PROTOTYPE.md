@@ -129,3 +129,8 @@ PR #183 was closed unmerged as superseded by PR #184. PR #180 remains the origin
 ### PR #181 / #183 closure reconciliation — 24 December 2026
 
 PR #181 was closed unmerged after confirming the showcase route already exists in the merged PR #180 entrypoint (main.tsx); its extra App.tsx wrapper was redundant. PR #183 was also closed unmerged as a documentation-only superseded branch. No changes from either PR were merged. PR #184 carries the documentation reconciliation and DEC-059 runtime implementation.
+
+
+### PR #184 exact-code-head verification — 24 December 2026
+
+Code head 1fa8c70769d1fd68e2406806ecc4189b97fec115 passed GitHub Actions run 51541341260: TypeScript typecheck, ESLint, unit tests and production build. Cloudflare Pages project mymoney-next-staging deployed that exact code head successfully at https://ef349bc6.mymoney-next-staging.pages.dev/?showcase=dashboard (deployment ef349bc6-580a-40dd-817f-063fe96affda). Browser verification on that exact deployment confirmed all seeded staging values (tracked accounts ₹2,43,150; bank ₹2,34,500; Cash Wallet ₹8,650; current-month income ₹50,000; expenses ₹15,500; surplus ₹34,500), no legacy illustrative ₹5,83,550 or sample reminders/goals, correct not-net-worth and Pool separation labels, unavailable states, balance masking, Light/Dark, layout customisation, Quick Capture handoff without saving, and Activity/Accounts navigation. No financial record was created, edited, deleted or submitted. User's iPhone/Home Screen review and explicit staging acceptance remain pending. PR #184 remains open/unmerged pending user review and separate merge approval.
