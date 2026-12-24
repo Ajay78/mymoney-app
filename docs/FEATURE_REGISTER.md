@@ -226,3 +226,6 @@ PR #180 already integrated the explicit showcase route in frontend-next/src/main
 ## Dashboard runtime integration checkpoint — PR #184 — 24 December 2026
 
 PR #184 replaces synthetic Dashboard fixture values with a read-only model derived from the staging WorkspaceSnapshot and approved D3 account/Lending/Pool projection. It adds date-effective account balances, actual period flows, recent transaction/principal activity, Pool separation, honest unavailable states for unimplemented module sources, and Activity/Accounts handoff. Focused projection/UI tests are added. Exact-head Actions run 51540750890 is in progress; no latest-head deployment or acceptance is claimed. Dashboard remains In Progress. PR #183 is closed unmerged as superseded; PR #180 already provides the showcase route.
+
+
+PR closure correction — 24 December 2026: PR #181 (stale route wrapper) and PR #183 (superseded documentation-only branch) are both closed unmerged. PR #180 remains the merged showcase-route implementation. PR #184 is the active Dashboard runtime integration PR.
