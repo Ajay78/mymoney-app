@@ -424,3 +424,18 @@
 .dashboard-prototype[data-theme="dark"] .dp-sheet { background: #18231f; color: #edf4ef; border-color: #304239; }
 .dashboard-prototype[data-theme="dark"] .dp-quick-grid button { background: #202e28; color: #edf4ef; border-color: #304239; }
 .dashboard-prototype[data-theme="dark"] .dp-quick-preview { background: #202e28; border-color: #304239; }
+
+
+/* Independent history/category cards are first-class Dashboard widgets. */
+.dashboard-prototype[data-theme="dark"] .dp-history,
+.dashboard-prototype[data-theme="dark"] .dp-categories { background:#18231f; border-color:#304239; color:#edf4ef; }
+.dashboard-prototype[data-theme="dark"] .dp-history-month strong,
+.dashboard-prototype[data-theme="dark"] .dp-category-heading strong,
+.dashboard-prototype[data-theme="dark"] .dp-category-heading b,
+.dashboard-prototype[data-theme="dark"] .dp-category-total strong { color:#edf4ef; }
+.dashboard-prototype[data-theme="dark"] .dp-history-month small,
+.dashboard-prototype[data-theme="dark"] .dp-history-legend,
+.dashboard-prototype[data-theme="dark"] .dp-category-row small,
+.dashboard-prototype[data-theme="dark"] .dp-category-total span { color:#b0c0b7; }
+.dashboard-prototype[data-theme="dark"] .dp-category-total,
+.dashboard-prototype[data-theme="dark"] .dp-category-track { background:#202e28; border-color:#304239; }
