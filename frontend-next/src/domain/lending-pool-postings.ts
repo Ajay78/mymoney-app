@@ -174,14 +174,26 @@ export function deriveLendingPoolProjection(args: {
     message: `${x.field}: ${x.message}`,
   }));
   const loanIds = new Set<string>(), repaymentIds = new Set<string>();
-  const repaymentByLink = new Map<string, { loan: LendingLoanRecord; repayment: LendingRepaymentRecord }>();
+  const duplicateLoanIds = new Set<string>(), duplicateRepaymentIds = new Set<string>();
   for (const loan of args.loans) {
-    if (loanIds.has(loan.id)) issues.push({ code: "duplicate-loan-id", sourceRecordType: "loan", sourceRecordId: loan.id, message: "Duplicate loan IDs make linked repayment ownership ambiguous." });
+    if (loanIds.has(loan.id)) {
+      duplicateLoanIds.add(loan.id);
+      issues.push({ code: "duplicate-loan-id", sourceRecordType: "loan", sourceRecordId: loan.id, message: "Duplicate loan IDs make linked repayment ownership ambiguous." });
+    }
     loanIds.add(loan.id);
     for (const repayment of loan.repayments) {
-      if (repaymentIds.has(repayment.id)) { duplicateRepaymentIds.add(repayment.id); issues.push({ code: "duplicate-repayment-id", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Duplicate repayment IDs make linked interest matching ambiguous." }); }
+      if (repaymentIds.has(repayment.id)) {
+        duplicateRepaymentIds.add(repayment.id);
+        issues.push({ code: "duplicate-repayment-id", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Duplicate repayment IDs make linked interest matching ambiguous." });
+      }
       repaymentIds.add(repayment.id);
-      if (!duplicateLoanIds.has(loan.id) && !duplicateRepaymentIds.has(repayment.id)) repaymentByLink.set(`${loan.id}:${repayment.id}`, { loan, repayment });
+    }
+  }
+  const repaymentByLink = new Map<string, { loan: LendingLoanRecord; repayment: LendingRepaymentRecord }>();
+  for (const loan of args.loans) {
+    if (duplicateLoanIds.has(loan.id)) continue;
+    for (const repayment of loan.repayments) {
+      if (!duplicateRepaymentIds.has(repayment.id)) repaymentByLink.set(`${loan.id}:${repayment.id}`, { loan, repayment });
     }
   }
   const linkedTransactions = new Map<string, TransactionRecord[]>();
