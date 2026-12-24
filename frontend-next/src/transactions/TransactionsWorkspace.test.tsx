@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TransactionsWorkspace from "./TransactionsWorkspace";
-import { resetTransactionWorkspaceStore } from "./store";
+import { getSharedTransactions, resetTransactionWorkspaceStore, setSharedTransactions } from "./store";
 
 describe("FM-01E accounts and activity workspace", () => {
   afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
@@ -441,6 +441,22 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Revised household expenses")).toBeInTheDocument();
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
   });
+
+
+  it("routes malformed relevant prior history to review instead of guessing a balance", () => {
+    setSharedTransactions(getSharedTransactions().map((transaction) => transaction.id === "tx-1"
+      ? { ...transaction, date: "not-a-date" }
+      : transaction));
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "100" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Needs review" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("The balance cannot be checked safely");
+    expect(screen.queryByText("Needs review")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Confirm and save anyway" })).not.toBeInTheDocument();
+  });
+
 
   it("requires confirmation for an overdrawn transfer and shows the destination projection", () => {
     render(<TransactionsWorkspace mode="activity" />);
