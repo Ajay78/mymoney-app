@@ -147,3 +147,8 @@ The user authorised making the PR #184 workspace-backed Dashboard the normal Hom
 ### Dashboard control placement refinement — 24 December 2026
 
 Following the user's review, the generic three-dot control has been removed. The brand header is intentionally quiet (brand plus staging marker only). Balance masking is now a contextual eye control inside the Financial Position card; Dashboard section visibility is opened by a labelled Customize action beside the Dashboard introduction. The Customize panel includes the current preview appearance toggle and section visibility/reset controls. Theme is still local to this Dashboard preview; promoting Light/Dark/System to a persistent app-wide preference belongs to the Settings & Platform milestone and must not be represented as complete here. No financial behaviour or record-write paths change.
+
+
+### Dashboard-wide Hide/Show control — 24 December 2026
+
+The privacy toggle is a Dashboard-level control, not part of Financial Position. Its placement is beside the introduction actions, in the order **Add a record → Hide/Show → Customize**. It remains available even when Financial Position is unchecked in Customize. When enabled, it masks every rendered monetary amount across visible Dashboard sections (account balances, money-flow totals/breakdown/insight and recent-activity amounts) while retaining dates, labels, descriptions, counts and percentage context. It is display-only: calculations, projections, source records and other modules are unchanged. Customize controls section visibility independently and must not reset the privacy state. The global preference is currently component-local preview state and is not represented as persisted or app-wide.
