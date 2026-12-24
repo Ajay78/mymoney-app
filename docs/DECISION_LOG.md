@@ -587,3 +587,15 @@ DEC-049 and DEC-053 implementation evidence is now recorded in [FM-01E D2 closeo
 - **Context:** D2 was formally closed by merged PR #167. The user explicitly authorised proceeding to D3.
 - **Scope boundary:** This does not authorise workspace/store/UI integration, persisted postings, Lending/Pool/Recurring adapters, DEC-050 runtime confirmation, schema/data migration, backend/Cloudflare work or production changes. Those require subsequent scoped reviews and approvals.
 - **Acceptance:** Exact-head typecheck, lint, full unit tests and production build; D1-compatible fixture review; staging preview; documentation reconciliation; separate explicit merge approval.
+
+
+### DEC-055 — Authorise pure DEC-050 date-effective balance assessment
+
+- **Date:** 24 December 2026
+- **Status:** Approved for implementation; PR review and merge remain separate gates.
+- **Decision:** Continue FM-01E D3 with a pure, non-mutating assessment for ordinary outgoing Expense, Investment and Transfer candidates. Use the shared D3 account-posting projection at the candidate's effective date; include all previously recorded events effective on or before that date, exclude the prior record with the candidate ID during edits, and treat same-day records as a date bucket. Transfers must be assessed as two atomic, equal-and-opposite legs.
+- **Outcome contract:** Return `ready`, `confirmation-required`, `review-required` or `invalid`; never save, mutate, auto-correct or infer missing account links. A negative source result requires a later explicit user confirmation before a command may save.
+- **Context / approval:** The user instructed “Proceed” after the next D3 slice was described as a pure DEC-050 date-effective assessment on 24 December 2026.
+- **Scope boundary:** This does not implement the transaction save path, confirmation UI, workspace/store integration, Lending/Pool/Recurring effects, schema/data migration, backend/Worker/D1/OAuth/Drive integration, Cloudflare configuration or production changes. DEC-050 is not runtime-enforced by this assessment alone.
+- **Affected documents:** FM-01E D3 DEC-050 Assessment, FM-01E D3 Account Postings, FM-01E Financial Domain & Ledger Design, Feature Register, Product Roadmap and PR History Audit.
+- **Acceptance:** Exact-head typecheck, lint, full unit tests, production build, D1-compatible scenario review, exact-head staging preview and documentation reconciliation; explicit user merge approval remains required.
