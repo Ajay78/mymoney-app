@@ -473,3 +473,10 @@ After PR #187 merged, PR #188 was retargeted from `feat/dashboard-default-stagin
 - **Current state:** PR #188 closed/merged. EN-DASH-01 and EN-DASH-02 are implemented on `staging-next`. Dashboard overall remains In Progress due to remaining parity and module dependencies.
 
 This final record supersedes earlier chronological PR #188 checkpoints in this file that state the PR was open, awaiting CI, awaiting staging acceptance, or awaiting merge approval.
+
+
+### FM-01E prototype reconciliation — 24 December 2026
+
+PR #186 was audited against the accepted Dashboard baseline before any merge. Its branch was based on `ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e`; comparison with current `staging-next` (`db250631673ee3fd3081cfa214ae6f90e5b6cef4`) showed 33 commits ahead / 117 behind and a diverged history. The old PR's `App.tsx` and `App.test.tsx` retain the legacy sample Dashboard and must not be merged because they would regress the workspace-backed Home delivered by #187/#188.
+
+A clean replacement branch, `feat/fm01e-prototype-staging-reconciled`, was created directly from current `staging-next`; PR #189 carries only the isolated `?showcase=transactions-accounts` component, styles, focused component tests and the showcase route in `main.tsx`. The current app shell and canonical Dashboard remain unchanged. The prototype is synthetic and preview-only, not an implementation or parity-completion claim. User design review and explicit acceptance are still required. PR #186 remains open/unmerged pending replacement verification; do not merge it. No production `main` changes.
