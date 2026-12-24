@@ -338,3 +338,25 @@ The Section 11 item “persisted ledger vs derived postings” and the Section 1
 ### Change log
 
 - 24 December 2026 — DEC-048 approved source records as canonical truth with deterministic derived ledger projections. No code or schema changed.
+## 13. Approved money representation — DEC-049
+
+The user approved integer minor units for internal financial-domain money representation, with compatibility adapters for existing rupee-number records.
+
+- Use integer minor units for domain calculations and derived posting amounts (paise for INR).
+- Parse rupee-denominated input using decimal-safe conversion; do not rely on naïve binary floating-point multiplication as the conversion contract.
+- Convert values for legacy reads, UI display, exports and existing interfaces through explicit adapters with tests.
+- Validate internal values as finite safe integers. Reject or explicitly handle values outside the supported range; never silently truncate or coerce.
+- Preserve the exact meaning and value of existing persisted records. This decision does not authorise rewriting the legacy schema, bulk conversion, data migration or changing the current persisted representation.
+- Define and test round-trip behaviour for supported values and preserve the existing currency precision.
+- Discover and preserve each legacy business rule's rounding boundary (including lending interest and percentage calculations). DEC-049 does not choose new interest, tax, allocation or date rules, nor does it approve rounding differences.
+
+### Required implementation evidence
+
+Before this decision can be considered implemented, provide:
+1. Decimal-safe rupee-to-minor-unit and minor-unit-to-rupee adapters with boundary and round-trip tests.
+2. Safe-integer/range validation and explicit handling of unsupported precision.
+3. Fixtures proving existing rupee-number records retain their original meaning through read/write-compatible adapters.
+4. Differential tests showing legacy calculations and outputs remain equivalent wherever the old rule is being preserved.
+5. A separately reviewed migration/compatibility plan before any persisted schema or data format changes.
+
+DEC-049 is a representation decision only. It does not authorise financial behaviour changes, schema migration, production data access, backend integration or implementation in a particular PR.
