@@ -31,11 +31,30 @@ describe("DashboardPrototype", () => {
     expect(screen.getByText("₹5,83,550")).toBeInTheDocument();
   });
 
+  it("shows a transparent, calculation-based money insight", () => {
+    render(<DashboardPrototype />);
+    expect(screen.getByText("33.7% stayed available")).toBeInTheDocument();
+    expect(screen.getByText(/surplus ÷ income/)).toBeInTheDocument();
+  });
+
+  it("allows dashboard sections to be customised and reset", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customise view" }));
+    expect(screen.getByLabelText("Goals & progress")).toBeChecked();
+    fireEvent.click(screen.getByLabelText("Goals & progress"));
+    expect(screen.queryByText("Progress with a purpose.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reset layout" }));
+    expect(screen.getByText("Progress with a purpose.")).toBeInTheDocument();
+  });
+
   it("opens and closes the non-functional Quick Add concept sheet", () => {
     render(<DashboardPrototype />);
     fireEvent.click(screen.getByRole("button", { name: /Add a record/i }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText(/do not open forms or create records/)).toBeInTheDocument();
+    expect(screen.getByText(/No transaction will be created or saved/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Expense" }));
+    expect(screen.getByText("Expense selected")).toBeInTheDocument();
+    expect(screen.getByText(/no data is entered or saved/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
