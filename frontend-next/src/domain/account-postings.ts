@@ -131,6 +131,11 @@ export function deriveAccountPostings(
           const source = transaction.accountId ? accountById.get(transaction.accountId) : undefined;
           const destination = transaction.toAccountId ? accountById.get(transaction.toAccountId) : undefined;
           if (!source || !destination || source.id === destination.id) continue;
+          const sourceCashNotYetOpen = source.accountType === "Cash" && source.openingDate !== null
+            && compareDateOnly(asOfDate, source.openingDate) < 0;
+          const destinationCashNotYetOpen = destination.accountType === "Cash" && destination.openingDate !== null
+            && compareDateOnly(asOfDate, destination.openingDate) < 0;
+          if (sourceCashNotYetOpen || destinationCashNotYetOpen) continue;
           const sourceBeforeCashOpening = source.accountType === "Cash" && source.openingDate !== null
             && compareDateOnly(transaction.effectiveDate, source.openingDate) < 0;
           const destinationBeforeCashOpening = destination.accountType === "Cash" && destination.openingDate !== null
