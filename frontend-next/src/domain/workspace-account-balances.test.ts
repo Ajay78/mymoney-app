@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+import { deriveWorkspaceAccountBalances } from "./workspace-account-balances";
+
+const account = {
+  id: "bank-1", name: "Salary account", institution: "HDFC", type: "Savings",
+  openingBalance: 1000, openingDate: "2026-01-01", purpose: "Salary",
+};
+
+describe("FM-01E-02 unified workspace account balance read model", () => {
+  it("composes ordinary transactions, Lending principal, linked interest and account-funded Pool movements exactly once", () => {
+    const result = deriveWorkspaceAccountBalances({
+      accounts: [account],
+      transactions: [
+        { id: "salary", kind: "Income", amount: 500, date: "2026-01-02", title: "Salary", category: "Salary", accountId: "bank-1" },
+        { id: "expense", kind: "Expense", amount: 100, date: "2026-01-03", title: "Bills", category: "Bills", accountId: "bank-1" },
+        { id: "interest", kind: "Income", amount: 10, date: "2026-01-10", title: "Loan interest", category: "Interest", accountId: "bank-1", lendingLoanId: "loan-1", lendingRepaymentId: "rep-1" },
+      ],
+      cashAdjustments: [],
+      lendingLoans: [{
+        id: "loan-1", borrower: "Borrower", principal: 200, date: "2026-01-04",
+        accountId: "bank-1", paymentMode: "Account", balanceAffecting: true,
+        repayments: [{ id: "rep-1", principal: 50, interest: 10, interestDue: 0, date: "2026-01-10", accountId: "bank-1", paymentMode: "Account", balanceAffecting: true }],
+      }],
+      lendingPoolFunds: [{ id: "fund-1", amount: 100, date: "2026-01-05", sourceMode: "Account", accountId: "bank-1", balanceAffecting: true }],
+      lendingPoolAdjustments: [],
+      asOfDate: "2026-01-31",
+    });
+
+    expect(result.balances.get("bank-1")).toBe(1160);
+    expect(result.poolBalance).toBe(100);
+    expect(result.issues).toEqual([]);
+  });
+
+  it("uses date-effective projections and keeps future movements out of an earlier balance", () => {
+    const result = deriveWorkspaceAccountBalances({
+      accounts: [account],
+      transactions: [
+        { id: "income", kind: "Income", amount: 500, date: "2026-01-02", title: "Income", category: "Income", accountId: "bank-1" },
+        { id: "future", kind: "Expense", amount: 200, date: "2026-02-02", title: "Future expense", category: "Expense", accountId: "bank-1" },
+      ],
+      cashAdjustments: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [],
+      asOfDate: "2026-01-31",
+    });
+    expect(result.balances.get("bank-1")).toBe(1500);
+  });
+
+  it("keeps source collections unchanged and rejects an invalid as-of date", () => {
+    const accounts = [{ ...account }];
+    const before = JSON.stringify(accounts);
+    expect(() => deriveWorkspaceAccountBalances({
+      accounts, transactions: [], cashAdjustments: [], lendingLoans: [],
+      lendingPoolFunds: [], lendingPoolAdjustments: [], asOfDate: "2026-02-30",
+    })).toThrow("valid YYYY-MM-DD");
+    expect(JSON.stringify(accounts)).toBe(before);
+  });
+});
