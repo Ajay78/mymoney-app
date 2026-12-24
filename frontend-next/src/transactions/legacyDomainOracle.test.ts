@@ -112,7 +112,10 @@ describe("FM-01E D1 legacy financial reference fixtures", () => {
 
   it("counts invalid-date account references as undated without assigning their value", () => {
     const d=empty();
-    d.transactions=[{id:"bad",kind:"Expense",amount:75,date:"",accountId:"a"}];
+    d.transactions=[
+      {id:"bad",kind:"Expense",amount:75,date:"",accountId:"a"},
+      {id:"excluded-bad",kind:"Expense",amount:200,date:"",accountId:"a",cashBalanceTreatment:"exclude"},
+    ];
     d.cashAdjustments=[{accountId:"a",amount:10,date:"not-a-date",direction:"increase"}];
     const result=accountAsOf({id:"a",type:"Savings",opening:1000},d,"2026-12-31");
     expect(result.undated).toBe(2);
@@ -131,6 +134,9 @@ describe("FM-01E D1 legacy financial reference fixtures", () => {
     d.loans=[{id:"pool",principal:400,date:"2026-12-14",paymentMode:"Lending Pool",balanceAffecting:true,repayments:[{id:"pr",principal:100,interest:10,date:"2026-12-15",paymentMode:"Lending Pool",balanceAffecting:true}]}];
     d.poolAdjustments=[{amount:50,date:"2026-12-16",direction:"increase"},{amount:20,date:"2026-12-17",direction:"decrease"}];
     expect(poolAsOf(d,"2026-12-31")).toBe(1440);
+    const legacyOnly=empty();
+    legacyOnly.poolFunds=[{amount:300,date:"2026-12-05",sourceMode:"Opening balance",balanceAffecting:true}];
+    expect(poolAsOf(legacyOnly,"2026-12-31")).toBe(300);
   });
 
   it("preserves Lending interest rounding, half-month input and stored-due/advance-credit arithmetic", () => {
