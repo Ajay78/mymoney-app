@@ -1,0 +1,45 @@
+.ds-financial-metric { min-width: 0; display: grid; gap: var(--space-2); }
+.ds-financial-metric__label { color: var(--color-text-muted); font-size: var(--font-size-label); font-weight: 650; }
+.ds-financial-metric__value { color: var(--color-text); font: 750 clamp(22px, 3vw, 30px)/1.15 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.6px; overflow-wrap: anywhere; }
+.ds-financial-metric__meta { display: flex; min-height: 22px; align-items: center; flex-wrap: wrap; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--font-size-caption); }
+.ds-inline-alert { display: flex; align-items: flex-start; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background: var(--color-surface); }
+.ds-inline-alert__mark { flex: 0 0 22px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; font-size: 12px; font-weight: 800; }
+.ds-inline-alert strong { display: block; font-size: 12px; line-height: 1.4; }
+.ds-inline-alert__copy { margin-top: 3px; color: var(--color-text-muted); font-size: 12px; line-height: 1.5; }
+.ds-inline-alert--info { border-color: color-mix(in srgb, var(--color-info) 35%, var(--color-border)); }
+.ds-inline-alert--info .ds-inline-alert__mark { color: var(--color-info); background: var(--color-info-subtle); }
+.ds-inline-alert--positive { border-color: color-mix(in srgb, var(--color-positive) 35%, var(--color-border)); }
+.ds-inline-alert--positive .ds-inline-alert__mark { color: var(--color-positive); background: var(--color-positive-subtle); }
+.ds-inline-alert--warning { border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border)); }
+.ds-inline-alert--warning .ds-inline-alert__mark { color: var(--color-warning); background: var(--color-warning-subtle); }
+.ds-inline-alert--danger { border-color: color-mix(in srgb, var(--color-danger) 40%, var(--color-border)); }
+.ds-inline-alert--danger .ds-inline-alert__mark { color: var(--color-danger); background: var(--color-danger-subtle); }
+.ds-progress { display: grid; gap: var(--space-2); }
+.ds-progress__heading { display: flex; justify-content: space-between; gap: var(--space-3); color: var(--color-text-muted); font-size: 12px; }
+.ds-progress__heading strong { color: var(--color-text); font-variant-numeric: tabular-nums; }
+.ds-progress__track { height: 8px; overflow: hidden; border-radius: var(--radius-full); background: var(--color-surface-subtle); }
+.ds-progress__fill { display: block; height: 100%; border-radius: inherit; background: var(--color-primary); transition: width var(--motion-normal) ease; }
+.ds-collapsible { border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.ds-collapsible__heading { margin: 0; }
+.ds-collapsible__trigger { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 0; border-radius: inherit; color: var(--color-text); background: transparent; text-align: left; cursor: pointer; }
+.ds-collapsible__trigger:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.ds-collapsible__trigger strong, .ds-collapsible__trigger small { display: block; }
+.ds-collapsible__trigger strong { font-size: 13px; }
+.ds-collapsible__trigger small { margin-top: 3px; color: var(--color-text-muted); font-size: 11px; }
+.ds-collapsible__chevron { color: var(--color-primary); font-size: 20px; }
+.ds-collapsible__content { padding: 0 var(--space-4) var(--space-4); color: var(--color-text-muted); font-size: 12px; line-height: 1.55; }
+.ds-transaction-row { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+.ds-transaction-row:last-child { border-bottom: 0; }
+.ds-transaction-row__main { min-width: 0; display: grid; gap: 3px; }
+.ds-transaction-row__main strong { overflow: hidden; color: var(--color-text); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.ds-transaction-row__main span, .ds-transaction-row__date { color: var(--color-text-muted); font-size: 10px; }
+.ds-transaction-row__amount { white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums; }
+.ds-transaction-row__amount--positive { color: var(--color-positive); }
+.ds-transaction-row__amount--negative { color: var(--color-danger); }
+.ds-transaction-row__amount--neutral { color: var(--color-text); }
+@media (max-width: 480px) {
+  .ds-transaction-row { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); }
+  .ds-transaction-row__date { grid-column: 1; grid-row: 2; }
+  .ds-transaction-row__amount { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (prefers-reduced-motion: reduce) { .ds-progress__fill { transition: none; } }
