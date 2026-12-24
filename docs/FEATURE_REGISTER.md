@@ -221,3 +221,8 @@ FM-01 is explicitly a **whole-product modernisation programme**. Dashboard is th
 ## FM-01E modernisation kickoff — 24 December 2026
 
 The full Transactions & Accounts parity inventory, source map, current implementation gaps, UX research and proposed work packages are documented in [FM-01E_MODULE_MODERNISATION_BRIEF.md](FM-01E_MODULE_MODERNISATION_BRIEF.md). FM-01E remains In Progress. The next deliverable is a user-reviewable Activity + Accounts prototype; no financial rule change or production integration is authorised.
+
+
+## FM-01E prototype checkpoint — PR #186 — 24 December 2026
+
+The isolated Activity + Accounts concept prototype is deployed at `https://45e65fb8.mymoney-next-staging.pages.dev/?showcase=transactions-accounts`. Exact-head CI run 51543701386 passed TypeScript, ESLint, unit tests and production build; Pages deployment 45e65fb8 succeeded; browser checks confirmed Activity search/filter/detail, Lending principal vs linked interest, Accounts/Cash Wallet details, reconciliation preview, theme and Activity/Accounts handoffs. No financial records were written. PR #186 remains open/unmerged pending user design review. Feature status remains Prototype / In Progress, not parity-complete.
