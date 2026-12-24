@@ -74,9 +74,12 @@ describe("My Money design system primitives", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Sample only.");
   });
 
-  it("bounds progress values and exposes an accessible progressbar", () => {
-    render(<ProgressBar label="Monthly budget" value={125} max={100} />);
-    expect(screen.getByRole("progressbar", { name: "Monthly budget" })).toHaveAttribute("aria-valuenow", "100");
+  it("bounds progress values, exposes formatted accessible text and supports semantic tones", () => {
+    render(<ProgressBar label="Monthly budget" value={125} max={100} valueLabel="₹1,250 of ₹1,000 · ₹250 over" tone="danger" />);
+    const progress = screen.getByRole("progressbar", { name: "Monthly budget" });
+    expect(progress).toHaveAttribute("aria-valuenow", "100");
+    expect(progress).toHaveAttribute("aria-valuetext", "₹1,250 of ₹1,000 · ₹250 over");
+    expect(progress.querySelector(".ds-progress__fill")).toHaveClass("ds-progress__fill--danger");
   });
 
   it("supports keyboard-operable progressive disclosure", () => {
