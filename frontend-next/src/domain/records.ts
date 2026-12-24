@@ -138,7 +138,7 @@ export function restoreLegacyCashAdjustment(record: CashAdjustmentRecord): RawRe
   const raw = cloneRaw(record.raw); raw.id = record.id; raw.accountId = record.accountId;
   raw.direction = record.direction; raw.reason = record.reason;
   if (record.effectiveDate !== null) raw.date = record.effectiveDate;
-  if (record.amountMinor !== null) raw.amount = Number((Number(record.amountMinor) / 100).toFixed(2));
+  if (record.amountMinor !== null) raw.amount = minorUnitsToRupeeNumber(record.amountMinor);
   return raw;
 }
 
