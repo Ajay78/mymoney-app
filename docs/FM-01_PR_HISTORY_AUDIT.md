@@ -448,3 +448,11 @@ PR #188 (`feat: restore canonical Dashboard cash-flow and category views`) is st
 ### PR #188 base reconciliation and final check — 24 December 2026
 
 After PR #187's CI workflow and documentation updates, PR #188 was synchronized with the latest base branch. Merge commit `48a07ec2536d98b201682999ef7131fecd5f1bbe` now contains both PR #187's latest base and the PR #188 implementation; compare reports the follow-up branch ahead by 28 commits and behind by zero. Final exact merge-commit verification run `51561305970` passed TypeScript, ESLint, all 160 tests and production build. PR #188 remains open/unmerged pending user staging review and the #187-before-#188 approval sequence.
+
+### PR #187 — merged after user staging acceptance — 24 December 2026
+
+PR #187 (`feat: make workspace-backed Dashboard the staging Home`) was merged to `staging-next` after the user confirmed the iPhone staging review passed. GitHub reports successful merge commit `374ce46e9d5abda616e38421de479f091fcc87a5`. Exact PR-head Frontend Next verification run `51562290435` passed. This is a staging-branch merge only; it does not change production `main`.
+
+### PR #188 — retargeted and reconciled after PR #187 merge — 24 December 2026
+
+After PR #187 merged, PR #188 was retargeted from `feat/dashboard-default-staging-home` to `staging-next`. Its branch was reconciled with merge commit `813864e7df561ed65be75e2bd91689f6f4db4cbb`, whose parents are the prior PR #188 head `3583737253613d17502b1e0c1812d39d2883df30` and PR #187 merge commit `374ce46e9d5abda616e38421de479f091fcc87a5`. The comparison now reports 30 commits ahead and zero behind; GitHub reports the PR mergeable. User staging review of the Dashboard parity preview passed. Exact-head verification run `51562290435` was queued at the time of this documentation update. PR #188 remains open/unmerged pending exact-head CI/preview confirmation and separate explicit merge approval. No production `main` changes.
