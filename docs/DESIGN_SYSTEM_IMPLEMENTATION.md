@@ -88,3 +88,8 @@ PR #190 now routes Home through the same `App.tsx` shell as every other module, 
 ### Primary action colour consistency — 24 December 2026
 
 User identified that Home's Dashboard “Add a record” primary button differed in colour from Activity/Accounts. Root cause: design-system `--color-primary` remained legacy green while the Activity/Accounts stylesheet locally overrode `.ds-button--primary` to the Home lime accent. PR #190 updates the shared light/dark primary tokens to lime `#C7F36B`, navy `#172B36` on-primary text, and hover `#B8E75A`; Activity/Accounts local styling now agrees with the global token. Future modules must use shared `Button` variants and semantic tokens rather than route-specific primary colour overrides. Verify all primary actions in the deployed app, including dark theme.
+
+
+### Primary action token ownership — 24 December 2026
+
+The Activity/Accounts stylesheet no longer overrides `.ds-button--primary` or its hover state. Primary action colour is owned by the shared semantic `--color-primary`, `--color-on-primary` and `--color-primary-hover` tokens. Module styles may shape layout and component surfaces, but must not redefine primary button colours locally. The App-level test also asserts that the obsolete Dashboard-local preview tag is absent now that Home uses the shared application shell.
