@@ -153,3 +153,40 @@ Added tests cover nullable/absent fields, unknown record properties/types, prese
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## Follow-up implementation audit — PRs #192–#194 — 24 December 2026
+
+**PR state verified from GitHub:** PR #192 is open/unmerged at head `64ffea4034f15e62fe8cf4c45065821bf72f8528` (exact-head CI run `51578053654` passed). PR #193 is open/unmerged at head `a158cd076d5f4d9d72d247502f93c849f693cfa6`, stacked on #192; its latest source-code head `fc711b04d5c9dd2ab2eb89684417e327d3980cce` passed run `51580038558`. PR #194 is a new draft stacked on #192, currently head `8d4dbb36535dafbd0a4c9196dd346a9b35701fac`; exact-head checks are in progress. None is merged.
+
+PR #194 introduces the first workspace integration of the D3 account and Lending/Pool projections through a common read-only selector. It is a partial FM-01E-02 implementation, not a closeout. It updates account overview balance calculation and the date-specific balance used by reconciliation preview. The selector adapts existing workspace records and does not persist postings or accept reconciliation snapshots as inputs.
+
+**Historical PR reconciliation:** PRs #174 (pure Lending/Pool projection) and #175 (Personal Lending/Pool workspace integration) were merged to `staging-next` on 24 December 2026. PRs #187, #188, #190 and #191 were also merged to `staging-next`; PR #190 delivers Activity summaries and Accounts hierarchy, and #191 documents the parity gaps. PR #192/#193/#194 remain open and unmerged. Production `main` remains separate and untouched by these staging branches.
+
+**Required correction before acceptance:** PR #192's description/docs say unknown historical transaction kinds do not post; `account-postings.ts` currently treats an unknown non-Income/non-Transfer kind as a legacy outflow. These statements conflict. Record the intended behaviour against the exact legacy source, then align code, tests, DECISION_LOG and feature documentation. Do not resolve this by assumption.
+
+PR #194 has not yet completed exact-head CI, correct-project `mymoney-next-staging` deployment, manual iPhone acceptance, or full differential testing against the legacy oracle. Historical Cash review, Lending/Pool edge cases, issue presentation and other parity gaps remain open.
+
+
+**Exact-head verification update — 24 December 2026:** PR #194 head `936b56c6ab16a065ac9554638d3c13e314d2f69d` passed GitHub Actions run `51582864514`: TypeScript, ESLint, unit tests and production build all succeeded. Cloudflare Pages project `mymoney-next-staging` deployed the same exact head successfully at `https://b3024a35.mymoney-next-staging.pages.dev` (deployment `b3024a35-fc52-41d4-ba99-91e06bbd403c`). The separate legacy `mymoney-staging` preview is not the review target. Worker build checks are unrelated to this frontend-only change and no Worker deployment is part of the PR. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
+
+
+**Final source-head verification update — 24 December 2026:** The latest source/test head is `ab94987b872589672bca7e08729bcd040a602473`. GitHub Actions run `51583496268` passed TypeScript, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` deployed that exact head successfully as deployment `7367c59e-9a11-4f2a-b4d1-9ae82e5743f1`, preview `https://7367c59e.mymoney-next-staging.pages.dev`; the deployment's build and deploy stages both report success. A read-only page fetch confirmed the app shell loads. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
+
+
+## Unknown historical transaction-kind compatibility correction — 24 December 2026
+
+**Resolved against the legacy oracle; no new financial rule is introduced.** The exact legacy `main:index.html` implementation (`accountBalance` and `accountBalanceBreakdown`) treats every transaction kind other than `Income` and `Transfer` as an account outflow. The legacy breakdown explicitly adds the amount to `outflows` for every non-Income, non-Transfer kind. The current D3 `account-postings.ts` implementation already follows that same rule: unknown kinds are retained, posted as outflows, and surfaced with an `unknown-transaction-kind` review issue. This is the compatibility behaviour to preserve.
+
+Correction to PR #192 wording: “unknown kinds are not interpreted as income or expense postings” was too broad and contradicted the legacy oracle. The accurate contract is: unknown kinds are preserved losslessly; they are not treated as Income or Transfer; for account-balance compatibility they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. New transaction creation continues to reject unsupported kinds. Do not relabel the historical source record or silently map it to a supported kind.
+
+Regression coverage must assert the outflow amount and review issue together. This resolves the acceptance blocker for this classification question only; it does not close the remaining FM-01E parity work or imply PR merge/user acceptance.
+
+
+## Synthetic parity-validation workspace — 24 December 2026
+
+PR #193's deterministic synthetic fixture and isolated `?testData=1` workspace have been consolidated into the PR #194 account-balance branch. The test namespace is separate from normal staging storage, and confirmation-gated load/reset is available only on allowlisted local/staging hosts. PR #194's reactive Activity/Accounts subscription and balance projection remain authoritative; the overlapping earlier PR #193 subscription patch was not copied over them. The fixture supports manual and automated parity checks but does not implement or close any listed parity gap. Exact-head verification and iPhone review remain pending.
+
+
+## Consolidated branch verification update — 24 December 2026
+
+The current consolidated source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102` (TypeScript, ESLint, all unit tests and production build). This includes the unified account-balance projection, legacy unknown-kind outflow/review regression and synthetic test-workspace isolation. The result does not close the listed FM-01E parity gaps. Current-head isolated Pages preview and user iPhone review remain pending.

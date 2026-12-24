@@ -45,3 +45,25 @@
  .audit-change { grid-template-columns:minmax(72px,.85fr) minmax(0,1fr) 12px minmax(0,1fr); gap:5px; font-size:9px; padding:7px; }
  .audit-snapshot-grid { grid-template-columns:1fr; }
 }
+
+
+/* Audit history follows the App-owned global appearance. */
+.app-shell[data-theme="dark"] .audit-toolbar,
+.app-shell[data-theme="dark"] .audit-event,
+.app-shell[data-theme="dark"] .audit-reason,
+.app-shell[data-theme="dark"] .audit-change,
+.app-shell[data-theme="dark"] .audit-snapshot-grid pre,
+.app-shell[data-theme="dark"] .audit-empty { background: var(--color-surface); border-color: var(--color-border); color: var(--color-text); }
+.app-shell[data-theme="dark"] .audit-reason,
+.app-shell[data-theme="dark"] .audit-event-label,
+.app-shell[data-theme="dark"] .audit-event-heading time,
+.app-shell[data-theme="dark"] .audit-change > span,
+.app-shell[data-theme="dark"] .audit-empty p { color: var(--color-text-muted); }
+.app-shell[data-theme="dark"] .audit-change > strong,
+.app-shell[data-theme="dark"] .audit-toolbar > div strong,
+.app-shell[data-theme="dark"] .audit-empty h2 { color: var(--color-text); }
+.app-shell[data-theme="dark"] .audit-action { background: var(--color-positive-subtle); color: var(--color-positive); }
+.app-shell[data-theme="dark"] .audit-action--delete { background: var(--color-danger-subtle); color: var(--color-danger); }
+.app-shell[data-theme="dark"] .audit-action--update { background: var(--color-info-subtle); color: var(--color-info); }
+.app-shell[data-theme="dark"] .audit-snapshots summary { color: var(--color-primary); }
+.app-shell[data-theme="dark"] .audit-snapshot-grid pre { color: var(--color-text-muted); }

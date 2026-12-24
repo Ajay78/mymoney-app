@@ -1,11 +1,17 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import App from "./App";
 
 describe("My Money Next staging Home", () => {
+  beforeEach(() => {
+    if (!HTMLDialogElement.prototype.showModal) HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+    if (!HTMLDialogElement.prototype.close) HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); };
+  });
   afterEach(() => {
     cleanup();
     window.history.pushState({}, "", "/");
+    localStorage.removeItem("mymoney-appearance");
+    localStorage.removeItem("mymoney-dashboard-layout-v1");
   });
 
   it("renders the workspace-backed Dashboard as the default Home instead of legacy sample figures", () => {
@@ -59,5 +65,59 @@ describe("My Money Next staging Home", () => {
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
     expect(document.querySelector(".dashboard-prototype[data-theme=\"dark\"]")).toBeTruthy();
+  });
+
+  it("keeps More last and preserves one replaceable contextual module tab", () => {
+    render(<App />);
+    let navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    fireEvent.click(navigation.getByRole("button", { name: "More" }));
+    fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
+    expect(screen.getByRole("heading", { name: "Personal Lending" })).toBeInTheDocument();
+    expect(window.location.search).toContain("section=lending");
+
+    navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    const tabs = navigation.getAllByRole("button").map((button) => button.textContent?.trim());
+    expect(tabs).toEqual(["Home", "Activity", "Accounts", "↔Personal Lending", "More"]);
+    expect(navigation.getByRole("button", { name: /Personal Lending/ })).toHaveClass("active");
+
+    fireEvent.click(navigation.getByRole("button", { name: "More" }));
+    expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
+    navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    expect(navigation.getByRole("button", { name: /Personal Lending/ })).not.toHaveClass("active");
+    expect(navigation.getAllByRole("button").slice(-1)[0]).toHaveAccessibleName("More");
+
+    fireEvent.click(screen.getByRole("button", { name: /Budgets/ }));
+    navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    expect(navigation.getByRole("button", { name: /Budgets/ })).toHaveClass("active");
+    expect(navigation.queryByRole("button", { name: /Personal Lending/ })).not.toBeInTheDocument();
+    expect(navigation.getAllByRole("button").slice(-1)[0]).toHaveAccessibleName("More");
+  });
+
+  it("applies the selected appearance to the shared shell and Lending forms", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /Activity/ }));
+    expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
+    expect(document.querySelector('.app-shell[data-theme="dark"]')).toBeTruthy();
+    expect(document.querySelectorAll(".tw-activity-summary-card > strong").length).toBeGreaterThanOrEqual(2);
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /More/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
+    expect(screen.getByRole("button", { name: /Back to More/ })).toBeInTheDocument();
+    expect(document.querySelector('.app-shell[data-theme="dark"]')).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
+    expect(screen.getByRole("dialog")).toHaveClass("ds-dialog");
+    expect(screen.getByLabelText("Borrower name").closest("form")).toHaveClass("lend-form");
+    expect(screen.getByRole("button", { name: "Save loan" })).toHaveClass("ds-button");
+  });
+
+  it("restores the selected workspace when browser history changes", () => {
+    render(<App />);
+    window.history.pushState({ section: "lending" }, "", "/?section=lending");
+    fireEvent.popState(window);
+    expect(screen.getByRole("heading", { name: "Personal Lending" })).toBeInTheDocument();
+    window.history.pushState({ section: "more" }, "", "/?section=more");
+    fireEvent.popState(window);
+    expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
   });
 });

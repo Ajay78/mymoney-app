@@ -119,6 +119,20 @@ describe("FM-01E D3 deterministic account-posting projection", () => {
     expect(future.accounts[0].breakdown.calculatedMinor).toBe(30000);
   });
 
+  it("preserves unknown historical kinds and applies the legacy non-Income/non-Transfer outflow rule with a review issue", () => {
+    const legacy = tx("legacy-kind", "LegacySpecial", 25, "2026-12-01", "a");
+    const result = deriveAccountPostings([account("a", "Savings", 100)], [legacy], [], asOf("2026-12-31"));
+    expect(result.accounts[0].breakdown.outflowsMinor).toBe(rupeesToMinorUnits(25));
+    expect(result.accounts[0].breakdown.calculatedMinor).toBe(rupeesToMinorUnits(75));
+    expect(result.accounts[0].postings).toContainEqual(expect.objectContaining({
+      sourceRecordId: "legacy-kind", component: "outflow", amountMinor: -rupeesToMinorUnits(25),
+    }));
+    expect(result.issues).toContainEqual(expect.objectContaining({
+      code: "unknown-transaction-kind", sourceRecordId: "legacy-kind",
+    }));
+    expect(legacy.kind).toBe("LegacySpecial");
+  });
+
   it("surfaces invalid dates and malformed amounts without assigning a guessed date or zero amount", () => {
     const invalidDate = adaptLegacyTransaction({
       id: "bad-date", kind: "Expense", amount: 10, date: "2026-02-30",

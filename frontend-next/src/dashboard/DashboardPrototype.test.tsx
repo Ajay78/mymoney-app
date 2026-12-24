@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import DashboardPrototype from "./DashboardPrototype";
@@ -5,7 +6,7 @@ import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedTransact
 
 describe("DashboardPrototype", () => {
   beforeEach(() => resetTransactionWorkspaceStore());
-  afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
+  afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); localStorage.removeItem("mymoney-dashboard-layout-v1"); });
 
   it("renders workspace-derived balances and flow instead of illustrative fixtures", () => {
     render(<DashboardPrototype />);
@@ -110,7 +111,11 @@ describe("DashboardPrototype", () => {
   });
 
   it("switches between intentionally styled light and dark themes", () => {
-    render(<DashboardPrototype />);
+    function DashboardThemeHarness() {
+      const [theme, setTheme] = useState<"light" | "dark">("light");
+      return <DashboardPrototype theme={theme} onThemeChange={setTheme} />;
+    }
+    render(<DashboardThemeHarness />);
     const dashboard = document.querySelector(".dashboard-prototype");
     expect(dashboard).not.toBeNull();
     expect(dashboard).toHaveAttribute("data-theme", "light");
@@ -127,5 +132,21 @@ describe("DashboardPrototype", () => {
     act(() => setSharedTransactions([...workspace.transactions, { id: "tx-live", kind: "Income", amount: 1200, date: "2026-12-20", title: "Live update", category: "Other Income", accountId: "acc-bank-1" }]));
     expect(screen.getByText("₹51,200")).toBeInTheDocument();
     expect(screen.getByText("Live update")).toBeInTheDocument();
+  });
+
+  it("customises Dashboard widgets independently, including six-month history and categories", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.getByLabelText("Past six months")).toBeChecked();
+    expect(screen.getByLabelText("Spending categories")).toBeChecked();
+    fireEvent.click(screen.getByLabelText("Past six months"));
+    expect(screen.queryByRole("heading", { name: "Six months at a glance." })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Where it goes." })).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Spending categories"));
+    expect(screen.queryByRole("heading", { name: "Where it goes." })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reset layout" }));
+    expect(screen.getByRole("heading", { name: "Six months at a glance." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Where it goes." })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Your modules." })).not.toBeInTheDocument();
   });
 });

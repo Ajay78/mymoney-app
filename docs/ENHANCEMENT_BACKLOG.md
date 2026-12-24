@@ -237,3 +237,80 @@ Do not mark these Deferred or reduce their scope without user acceptance. The re
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## FM-01E-02 — unified account balance integration progress — 24 December 2026
+
+- **FM01E-PAR-02 — Partial implementation (draft PR #194):** a common read-only workspace selector now composes ordinary D3 account postings with the existing Lending/Pool projection and is used by Accounts overview and date-specific reconciliation balance calculation. Focused unit and workspace tests were added. This does not close the item.
+- Still required: full differential comparison against the legacy accountBalance/accountBalanceBreakdown oracle; issue review UI or safe disclosure; verified refresh after Lending/Pool mutations; account-detail/reconciliation surface audit; performance and iPhone/desktop review.
+- **Acceptance blocker:** reconcile the conflict where PR #192 docs specify unknown historical kinds as non-posting but D3 code applies a legacy outflow rule. Do not silently choose either interpretation.
+- PR #194 remains draft/unmerged and depends on PR #192. Exact-head CI, correct-project staging deployment and user acceptance are pending.
+
+
+**Exact-head verification update — 24 December 2026:** PR #194 head `936b56c6ab16a065ac9554638d3c13e314d2f69d` passed GitHub Actions run `51582864514`: TypeScript, ESLint, unit tests and production build all succeeded. Cloudflare Pages project `mymoney-next-staging` deployed the same exact head successfully at `https://b3024a35.mymoney-next-staging.pages.dev` (deployment `b3024a35-fc52-41d4-ba99-91e06bbd403c`). The separate legacy `mymoney-staging` preview is not the review target. Worker build checks are unrelated to this frontend-only change and no Worker deployment is part of the PR. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
+
+
+**Final source-head verification update — 24 December 2026:** The latest source/test head is `ab94987b872589672bca7e08729bcd040a602473`. GitHub Actions run `51583496268` passed TypeScript, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` deployed that exact head successfully as deployment `7367c59e-9a11-4f2a-b4d1-9ae82e5743f1`, preview `https://7367c59e.mymoney-next-staging.pages.dev`; the deployment's build and deploy stages both report success. A read-only page fetch confirmed the app shell loads. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
+
+
+## Unknown historical transaction-kind compatibility correction — 24 December 2026
+
+**Resolved against the legacy oracle; no new financial rule is introduced.** The exact legacy `main:index.html` implementation (`accountBalance` and `accountBalanceBreakdown`) treats every transaction kind other than `Income` and `Transfer` as an account outflow. The legacy breakdown explicitly adds the amount to `outflows` for every non-Income, non-Transfer kind. The current D3 `account-postings.ts` implementation already follows that same rule: unknown kinds are retained, posted as outflows, and surfaced with an `unknown-transaction-kind` review issue. This is the compatibility behaviour to preserve.
+
+Correction to PR #192 wording: “unknown kinds are not interpreted as income or expense postings” was too broad and contradicted the legacy oracle. The accurate contract is: unknown kinds are preserved losslessly; they are not treated as Income or Transfer; for account-balance compatibility they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. New transaction creation continues to reject unsupported kinds. Do not relabel the historical source record or silently map it to a supported kind.
+
+Regression coverage must assert the outflow amount and review issue together. This resolves the acceptance blocker for this classification question only; it does not close the remaining FM-01E parity work or imply PR merge/user acceptance.
+
+
+## FM-01E isolated synthetic test workspace — 24 December 2026
+
+The deterministic synthetic workspace from PR #193 has been consolidated into the FM-01E-02 account-balance branch (merge commit `0eb7a6ec2a28d57429ce5121aabf1bb82c724fbf`). It uses a separate storage key and explicit staging/local `?testData=1` activation, with confirmation-gated load/reset. It is a validation aid only: it does not close historical Cash review, full Lending Activity, recurring lifecycle, audit/export or other open FM-01E parity gaps. Exact-head CI and user iPhone review remain required.
+
+
+## Personal Lending design-system alignment — 24 December 2026
+
+Required product-wide UX modernisation follow-through: align the existing Personal Lending and Lending Pool workspace with the accepted Home / Activity / Accounts design language. This is a UI-only delivery slice, not a new financial feature or a change to the canonical module sequence. Track implementation and acceptance in [FM-01G Personal Lending UX Modernisation](FM-01G_PERSONAL_LENDING_UX_MODERNISATION.md). Do not mark the wider Lending module complete; existing parity gaps from PR #175 remain open.
+
+
+## Shared shell / design-system consistency corrections — 24 December 2026
+
+User-reported gaps are active correctness/usability work, not optional backlog: standardise Personal Lending dialogs/forms, preserve route/navigation state when opening More modules, propagate global dark mode to every module, and include all More modules in Dashboard Customise. Implementation tracked in APP_SHELL_THEME_CUSTOMISATION_UX.md and PR #196. Do not defer or mark complete before exact-head verification and user review.
+
+
+**Verification checkpoint — PR #196:** Exact-head Pages build and deployment succeeded for code head 3042f79f020cd6a839eaada2822b7a2ebf1f8de5 (deployment 4670814d-515e-4cfc-a37e-457335a3ce11). Browser smoke test confirmed all ten module shortcuts/customisation, More route state, theme toggle state and standard Lending dialogs. Dark palette screenshots, browser Back/Forward, Vitest/ESLint, iPhone and accessibility checks remain open. Do not close this work until those gates and user acceptance are satisfied.
+
+
+### PR #196 user-review correction — 24 December 2026
+
+The initial shared-shell implementation did not fully match the intended UX. Follow-up corrections are being made on the same staging PR: (1) use a 16px minimum for mobile editable controls to prevent iOS Safari focus zoom without disabling user zoom; (2) keep More as the final permanent tab, retain one contextual module tab immediately before it even while visiting More or another permanent tab, and replace that contextual tab only when a different More module is opened; module pages also provide a clear Back to More route; (3) improve dark-mode text contrast across secondary/helper content and Dashboard widgets; and (4) limit Dashboard Customise to independently configurable Dashboard widgets, including Past six months and Spending categories, not all More modules. See `APP_SHELL_THEME_CUSTOMISATION_UX.md` and DEC-061. These changes remain unmerged and staging-only; manual iPhone contrast/interaction review and automated tests are still required.
+
+
+### Latest navigation and dark-mode review correction — 24 December 2026
+
+- The four permanent destinations are ordered Home, Activity, Accounts, More, with **More always the final tab**.
+- One contextual tab is retained immediately before More once a More module has been opened. Visiting More or another permanent tab does not remove it. Selecting it returns to that module.
+- Opening a different module from More replaces the retained contextual tab; no additional tabs accumulate. The contextual tab uses that module's own assigned icon and label in both desktop and mobile navigation.
+- Dark-mode Activity summary figures (Income, Expense and related values) must use the primary readable text token at full opacity; supporting labels use the readable muted-text token. The explicit summary-card contrast override is part of PR #196.
+- These corrections supersede earlier PR #196 wording that described replacing the fourth navigation slot or rendering the contextual tab only while its module was active. They remain staging-only until exact-head build, automated tests, browser checks and user review are complete. No production or financial behaviour changes are included.
+
+
+### Exact-head verification update — 24 December 2026
+
+- PR #196 code head `ef4cad9fe11129f9f53b7b3adcfb9845808991e2` completed the Cloudflare Pages `npm run build` successfully (TypeScript project build + Vite production build) and deployed successfully to the isolated `mymoney-next-staging` preview: `https://90cb0ee3.mymoney-next-staging.pages.dev`, deployment `90cb0ee3-a721-448f-b5e9-57d916327cca`.
+- Read-only browser regression on the earlier source-equivalent navigation build verified Home / Activity / Accounts / contextual module / More ordering, More-last placement, contextual tab persistence when visiting More, replacement by a second module, correct module-specific icon/label and no visible runtime errors. The automation rendered desktop only; iPhone bottom-tab behaviour remains for user review.
+- The first dark-mode browser assessment reported Activity as light despite the theme switch state changing. The latest code now explicitly applies the design-system dark tokens at the shared App shell and gives Activity summary figures explicit high-contrast text. The latest visual contrast still requires confirmation on the preview and on the user's iPhone.
+- Vitest and ESLint have not been executed; do not treat the successful production build as a substitute. PR #196 remains draft/open/unmerged. No production or financial data changes occurred.
+
+
+### PR #196 merge record — 24 December 2026
+
+PR #196 (shared shell, More-last contextual navigation, global appearance and Dashboard-only widget customisation) was approved by the user after staging review and merged into `feat/fm01g-lending-ux-modernisation` on 24 December 2026. Merge commit: `e868eb626921e57ebb2545d9499d9cc6444b37c4`. This is the intended stacked-PR integration into PR #195's feature branch; it is **not** a merge to `staging-next` or production `main`. PR #195 remains the next parent integration step, itself stacked on PR #194. The successful exact-head Pages build and preview review are recorded above; Vitest/ESLint and real-device mobile/theme acceptance were not claimed as automated checks. No financial data or financial rules changed.
+
+
+## PR-chain consolidation — 24 December 2026
+
+PR #193's synthetic validation workspace and PR #194's unified account-balance implementation are preserved in consolidated PR #195. PR #193 and PR #194 are closed as superseded; no work was discarded. PR #192 remains the foundation PR to `staging-next`, and PR #195 is its single downstream integration PR. The remaining FM-01E parity items listed above remain open; this consolidation does not mark FM-01E complete.
+
+
+## Consolidated PR #195 verification — 24 December 2026
+
+Exact source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102`: TypeScript, ESLint, all unit tests and production build. Isolated `mymoney-next-staging` preview and user iPhone review remain pending. The open FM-01E parity items above are unchanged and are not closed by this verification.

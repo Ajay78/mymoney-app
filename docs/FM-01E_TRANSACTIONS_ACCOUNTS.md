@@ -565,3 +565,38 @@ This is a compatibility foundation only, not legacy backup import or real-data m
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## FM-01E-02 — unified workspace balance integration checkpoint — 24 December 2026
+
+PR #194 (`feat/fm01e-02-unified-account-balance`) is a draft stacked on the current PR #192 lossless-contract branch. It adds `deriveWorkspaceAccountBalances`, a read-only workspace selector that adapts the current rupee-denominated synthetic records through D2 and composes the D3 account-posting and Lending/Pool projections. Account overview totals and the existing date-specific reconciliation calculation now call this shared selector. Reconciliation snapshots remain observations, never posting inputs.
+
+Focused tests cover ordinary transactions plus Lending principal, exactly-once linked interest, Account-funded Pool movement, future-dated exclusion, source immutability and invalid dates; a workspace-level account overview regression covers Lending/Pool effects. Exact-head CI and the correct `mymoney-next-staging` deployment are not yet verified. No merge or user acceptance is claimed.
+
+**Open review blocker:** PR #192 describes unknown historical transaction kinds as retained but non-posting; the existing D3 account-postings code applies a legacy non-Income/non-Transfer outflow treatment. This is a documented code/spec conflict. Do not treat unknown-kind balance behaviour as accepted until the source mapping, decision log and tests are reconciled. No silent financial classification change is authorised.
+
+PR #194 does not complete FM-01E-02. Remaining work includes reviewable projection issues, parity/differential tests for the full legacy balance breakdown, performance/memoisation and reactive updates across Lending/Pool mutations, full iPhone/desktop acceptance, and confirmation that every account/reconciliation surface uses the same read model. No source record, schema, backend, Worker, D1, OAuth, Drive, Cloudflare configuration or production resource is changed.
+
+
+**Exact-head verification update — 24 December 2026:** PR #194 head `936b56c6ab16a065ac9554638d3c13e314d2f69d` passed GitHub Actions run `51582864514`: TypeScript, ESLint, unit tests and production build all succeeded. Cloudflare Pages project `mymoney-next-staging` deployed the same exact head successfully at `https://b3024a35.mymoney-next-staging.pages.dev` (deployment `b3024a35-fc52-41d4-ba99-91e06bbd403c`). The separate legacy `mymoney-staging` preview is not the review target. Worker build checks are unrelated to this frontend-only change and no Worker deployment is part of the PR. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
+
+
+**Final source-head verification update — 24 December 2026:** The latest source/test head is `ab94987b872589672bca7e08729bcd040a602473`. GitHub Actions run `51583496268` passed TypeScript, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` deployed that exact head successfully as deployment `7367c59e-9a11-4f2a-b4d1-9ae82e5743f1`, preview `https://7367c59e.mymoney-next-staging.pages.dev`; the deployment's build and deploy stages both report success. A read-only page fetch confirmed the app shell loads. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
+
+
+## Unknown historical transaction-kind compatibility correction — 24 December 2026
+
+**Resolved against the legacy oracle; no new financial rule is introduced.** The exact legacy `main:index.html` implementation (`accountBalance` and `accountBalanceBreakdown`) treats every transaction kind other than `Income` and `Transfer` as an account outflow. The legacy breakdown explicitly adds the amount to `outflows` for every non-Income, non-Transfer kind. The current D3 `account-postings.ts` implementation already follows that same rule: unknown kinds are retained, posted as outflows, and surfaced with an `unknown-transaction-kind` review issue. This is the compatibility behaviour to preserve.
+
+Correction to PR #192 wording: “unknown kinds are not interpreted as income or expense postings” was too broad and contradicted the legacy oracle. The accurate contract is: unknown kinds are preserved losslessly; they are not treated as Income or Transfer; for account-balance compatibility they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. New transaction creation continues to reject unsupported kinds. Do not relabel the historical source record or silently map it to a supported kind.
+
+Regression coverage must assert the outflow amount and review issue together. This resolves the acceptance blocker for this classification question only; it does not close the remaining FM-01E parity work or imply PR merge/user acceptance.
+
+
+## Isolated synthetic test workspace
+
+The FM-01E synthetic fixture is documented in [FM-01E Test Workspace](FM-01E_TEST_WORKSPACE.md). It is enabled only with `?testData=1` on allowlisted local/staging hosts and uses `mymoney-next:fm01e:test-workspace:v1`, separate from the normal workspace key. Load/reset are confirmation-gated. It is a testing aid only; never use it as a substitute for backup/import, real-data migration or parity acceptance.
+
+
+## Consolidated verification update — 24 December 2026
+
+Exact source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102`: TypeScript, ESLint, all unit tests and production build. This includes the account-balance projection, legacy unknown-kind compatibility test and isolated synthetic workspace. The code remains staging-only; manual visual review and acceptance are still required.

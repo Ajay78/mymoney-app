@@ -1,0 +1,133 @@
+# My Money Next — Personal Lending UX Modernisation
+
+**Status:** UI implementation in progress on `feat/fm01g-lending-ux-modernisation`.  
+**Date:** 24 December 2026  
+**Scope:** Visual and interaction-hierarchy alignment only; no new financial capability or rule change.  
+**Base:** PR #194 head `7809128dabf405598204c8ebdbd7c0d31f0f2df1` (stacked on PR #192).  
+**User direction:** Bring Personal Lending and Lending Pool into the same experience as the modern Dashboard, Activity and Accounts screens.
+
+## 1. Purpose
+
+The current Personal Lending workspace is functional but visually disconnected from the newer Home, Activity and Accounts experience. It uses an older green hero, compact legacy-style cards and a local Back-to-More action that competes with the shared app navigation.
+
+This slice applies the shared My Money visual language and improves information hierarchy while preserving every existing lending workflow and financial behaviour. It is not a declaration that FM-01G is complete and does not reorder the canonical FM-01E–FM-01K programme.
+
+## 2. Design contract
+
+Use the workspace-backed Dashboard and the integrated Activity / Accounts routes as the visual reference:
+
+- Warm off-white page canvas, deep navy primary surfaces, restrained lime accent, muted slate text and subtle neutral borders.
+- Shared typography, compact spacing, restrained radii, clear numeric hierarchy and consistent control states.
+- The one shared App shell remains the owner of the brand header, sidebar and Home / Activity / Accounts / More navigation. Lending must not introduce a second global header or a separate primary-navigation system.
+- Local Borrowers / Lending Pool tabs are allowed because they switch views within this module; they are not global tabs.
+- Mobile-first layouts must avoid clipped amounts, horizontal overflow, inaccessible dialogs and controls hidden behind the fixed navigation.
+
+## 3. Information hierarchy
+
+### Lending overview
+
+1. Page introduction and primary **New loan** action.
+2. A single navy overview surface showing total principal outstanding as the primary figure and the available Lending Pool as a clearly separate secondary figure/action.
+3. Four concise supporting metrics: principal lent, principal recovered, interest received and active loans.
+4. Local Borrowers / Lending Pool switch.
+5. Borrower search, Active / All / Settled filters and compact loan cards.
+
+The Lending Pool remains separate from bank accounts and Cash Wallet. The overview must not imply that Pool funds are ordinary spendable account cash.
+
+### Borrower cards
+
+Retain the existing borrower identity, contact/purpose context, status, outstanding principal, original principal, interest received, lending date, funding mode and rate. Keep Edit details, Repayment, Export CSV, Delete (only when no repayments exist), and expandable repayment history available. Improve visual grouping and tap targets without removing actions or changing their permission/availability rules.
+
+### Lending Pool
+
+Retain the existing Pool balance breakdown, Add funds, opening balance, adjustment, reconciliation, activity history, reconciliation history and CSV export. Use the same surfaces, labels, controls and responsive rules as the rest of My Money. Keep reconciliation as a snapshot only.
+
+### Dialogs
+
+Keep existing loan, repayment, funding, opening-balance, adjustment and reconciliation forms and their validation. Match shared control styling and use a mobile bottom sheet with safe-area padding. Preserve visible error and explanatory states.
+
+## 4. Financial and functional invariants — unchanged
+
+- Original principal is not editable in this slice; EN-P4-01 remains a separately documented design-only proposal.
+- Monthly simple-interest calculations, elapsed-month matching, ±5-day anniversary tolerance and manual 0.5-month entry remain unchanged.
+- Principal and interest remain separate; principal is not Income.
+- Only interest actually received is linked to an Income transaction, exactly once.
+- Repayment create/edit/delete remains an atomic update of the loan record and its linked interest Income.
+- Account, Cash Wallet and Lending Pool source/receiving modes retain their existing semantics.
+- Lending Pool over-lending and reductions remain strictly blocked; no DEC-050 warning-and-confirm path is added to Pool operations.
+- Historical/non-balance-affecting treatment remains unchanged.
+- Account and Pool balances continue to derive from canonical source records and approved projections; no persisted postings or duplicate transaction ledger is introduced.
+- No source records, formulas, dates, rounding, account links, interest snapshots, exports or audit semantics are changed by a visual refactor.
+
+## 5. Earlier implementation and parity audit
+
+The following earlier PRs were reviewed before this slice:
+
+- **PR #174:** pure Lending / Pool projection foundation. Retains deterministic read-only account and Pool effects, linked-interest matching and malformed-record issues.
+- **PR #175:** Personal Lending / Pool workspace integration. Provides borrower search and Active / All / Settled filters, loan and repayment forms, linked Income updates, Pool funding/opening/adjustment/reconciliation, audit labels and CSV exports. It explicitly leaves interest-position carry-forward, PDF statements, Pool edit/delete, complete audit lifecycle and full account-reference safeguards open.
+- **PR #192:** lossless workspace contracts and reference registry; this branch inherits its open dependency and does not change those contracts.
+- **PR #193:** synthetic test workspace fixtures; it is not a comprehensive Lending acceptance suite and is not included in this branch.
+- **PR #194:** unified read-only account balance projection; this branch is stacked on its current draft head and does not alter its calculations.
+
+The implementation baseline and known limitations are recorded in the PR #175 body, `FM-01E_ACTIVITY_ACCOUNTS_PARITY_AUDIT.md`, `LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md` and `FM-01_PR_HISTORY_AUDIT.md`.
+
+## 6. Explicitly out of scope / still open
+
+This UI alignment does not close these existing parity gaps:
+
+- Full interest position, unpaid-interest carry-forward and advance-credit parity.
+- Borrower PDF and complete chronological statement.
+- Pool funding / adjustment edit-delete, complete audit lifecycle and date-specific reconciliation.
+- Complete account-reference deletion safeguards across all Lending / Pool records.
+- Historical Cash include/exclude review and linked-interest handling.
+- Full legacy Data Health and duplicate review.
+- Original-principal editing (EN-P4-01) and any recalculation of interest due.
+- Full iPhone Safari, Home Screen shortcut, desktop, narrow-width and accessibility acceptance.
+
+These remain open obligations or separately sequenced work; this UI-only slice must not relabel them as completed or silently defer them.
+
+## 7. Acceptance gates
+
+- Exact-head TypeScript, ESLint, unit/component tests and production build pass.
+- Exact-head deployment to the isolated `mymoney-next-staging` Pages project.
+- Browser verification confirms the shared shell, overview hierarchy, both local views, every existing action and dialog, Pool warning/reconciliation states, and no record mutation during inspection.
+- Responsive review at 320–430px, tablet and desktop; verify long INR values, zoom/text scaling, safe-area clearance, keyboard/focus and screen-reader labels.
+- Cross-module regression confirms Activity, Accounts, Dashboard, account balances, Lending Pool and linked interest remain unchanged.
+- User reviews the exact staging preview. Preview success is not merge approval.
+- PR remains open/unmerged until explicit user approval. No production `main`, real financial data, Worker, D1, OAuth, Drive or Cloudflare configuration changes.
+
+## 8. Implementation record
+
+- Branch: `feat/fm01g-lending-ux-modernisation`
+- Initial base: PR #194 head `7809128dabf405598204c8ebdbd7c0d31f0f2df1`
+- First UI commits:
+  - `8c951a3f88ceb881861d1b270d81dbf4c1f2d372` — Lending overview hierarchy and summary figures.
+  - `440d818d4d1737493d7e147db9d3418ee5e98404` — use shared App navigation rather than a Lending-local Back-to-More control.
+  - `fdecd94e447913d9c4fb0c39a550aee764b74894` — align Lending surfaces and responsive styling with the shared design language.
+- Added Pool activity and reconciliation empty states after the first read-only browser smoke test identified blank sections.
+- Added component tests for the new overview hierarchy, source-data immutability and both Pool empty states.
+- Final branch head `7dce34fe8ba9eff7bd8e7fca7bc6088d8ca2a7f3` deployed to the isolated Cloudflare Pages project `mymoney-next-staging` as deployment `445568bd-50f5-4b03-bc01-1693af35a067`; build and deploy stages both succeeded. Preview: `https://feat-fm01g-lending-ux-modern.mymoney-next-staging.pages.dev`.
+- The Pages build runs `npm run build` (TypeScript project build plus Vite production build) and passed on that exact head. GitHub Actions workflow/status checks are not present for this stacked PR head; the new Vitest component tests have been added but are not yet verified as executed.
+- The read-only browser smoke test passed the main hierarchy/navigation/search/filter checks on the preceding implementation head and found the two empty-state issues; those are fixed in the final deployed head but have not yet been browser rechecked.
+- User iPhone Safari/Home Screen, desktop and accessibility review: pending.
+
+
+## User review follow-up — four shared-shell gaps — 24 December 2026
+
+After the first Lending preview, the user identified:
+1. New loan and Add funds forms did not match the standard design system.
+2. Pages opened from More were not being represented correctly in shared navigation.
+3. Dark mode was not applied outside Dashboard.
+4. Dashboard Customise did not include all modules.
+
+These are treated as cross-cutting architecture corrections rather than Personal Lending-only polish. PR #196 (feat/shared-shell-theme-customise-consistency), stacked on PR #195, adopts shared Dialog/Button/field components for Lending forms, section URL/history and active More navigation, App-owned global appearance, and customisable Dashboard shortcuts for all More modules. The full scope and acceptance gates are in [APP_SHELL_THEME_CUSTOMISATION_UX.md](APP_SHELL_THEME_CUSTOMISATION_UX.md). This does not change Lending financial behaviour or close existing PR #175 parity gaps. Exact-head verification and user acceptance remain pending.
+
+
+## Consolidated Lending review follow-through — 24 December 2026
+
+The Borrowers list now defaults to **All** so settled loans remain visible alongside active loans; the Active and Settled filters remain available. A component regression test verifies that a fully repaid loan appears in the default view with its Settled status. This is a presentation/default-filter choice only; repayment, outstanding-principal and interest calculations are unchanged. The code is included in consolidated PR #195; exact-head verification remains pending.
+
+
+## Consolidated source/test verification — 24 December 2026
+
+Exact code/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102` (TypeScript, ESLint, all unit tests and production build). This includes the settled-loan default-All regression and shared-dialog/component tests. Isolated `mymoney-next-staging` deployment, manual responsive/theme checks and user iPhone acceptance remain pending; no merge or production release is implied.
