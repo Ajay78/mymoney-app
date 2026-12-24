@@ -388,3 +388,10 @@ The canonical roadmap feature IDs and sequence are unchanged. Use the audit's de
 ## Personal Lending improvement intake — 24 December 2026
 
 The user selected EN-P4-01, safe editing of original principal lent, for design. This is a new My Money Next improvement beyond the legacy parity inventory: current `main` supports editing borrower details/rate/notes but not the original principal. The design is recorded in [FM-01 Personal Lending Design Notes](FM-01_PERSONAL_LENDING_DESIGN.md) and DEC-046. It is prioritised for design only; implementation is not authorised. Preserve the current Lending roadmap/dependency sequence and do not begin a form-only implementation before the canonical lending calculations, balance effects, pool movement and audit model are defined.
+
+
+## FM-01E financial domain and ledger design proposal — 24 December 2026
+
+Following the complete legacy parity inventory and PR #154, a documentation-only proposal has been prepared in [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md). This work remains within the canonical FM-01E Transactions & Accounts module; it does not reorder the roadmap or authorise early Lending/Recurring implementation.
+
+The proposal recommends a framework-independent domain layer and deterministic balance-effect projections from canonical source records. It explicitly leaves money representation, persisted-vs-derived ledger choice, insufficient-balance behaviour, future-date validation, historical Cash mapping and Lending Pool/interest linkage open for review. No application code, schema, infrastructure or production data changed. FM-01E remains In progress.

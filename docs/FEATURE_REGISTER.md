@@ -86,3 +86,6 @@ FM-01E remains **In progress**. This audit does not mark a module complete, appr
 
 
 **Personal Lending improvement intake (24 December 2026):** EN-P4-01 — editable original loan principal — is prioritised for design under DEC-046. This is a new improvement, not a legacy-parity requirement. Its detailed validation, balance/pool effects, interest treatment, atomicity and acceptance scenarios are in [FM-01 Personal Lending Design Notes](FM-01_PERSONAL_LENDING_DESIGN.md). Implementation is not yet authorised; P4's historical legacy delivery status is unchanged.
+
+
+**FM-01E domain foundation design (24 December 2026):** A proposed framework-independent financial domain and derived-posting architecture is documented in [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md). This is a planning artefact only; it does not change FM-01E status, acceptance evidence, product behaviour or implementation authorisation. The proposal's open decisions must be reviewed before code work.
