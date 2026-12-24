@@ -2,6 +2,7 @@ import type { WorkspaceSnapshot } from "./store";
 
 /**
  * Deterministic, synthetic-only FM-01E test workspace.
+ * The 36 transaction events span the year so timelines and projections are not sparse.
  * Dates and IDs are fixed so screenshots, manual checks and tests are repeatable.
  */
 export function createFullTestSnapshot(): WorkspaceSnapshot {
