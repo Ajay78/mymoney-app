@@ -124,6 +124,12 @@ export default function DashboardPrototype() {
       </div>
 
       {quickAddOpen && <div className="dp-sheet-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuickAddOpen(false); }}><section className="dp-sheet" role="dialog" aria-modal="true" aria-labelledby="dp-sheet-title"><div className="dp-sheet-handle" /><div className="dp-section-top"><div><p className="dp-eyebrow">QUICK CAPTURE</p><h2 id="dp-sheet-title">What are we recording?</h2></div><Button variant="ghost" size="sm" onClick={() => { setQuickAddOpen(false); setSelectedQuickType(null); }}>Close</Button></div><div className="dp-quick-grid">{["Expense", "Income", "Investment", "Transfer", "Lending repayment"].map((item, index) => <button type="button" key={item} aria-pressed={selectedQuickType === item} onClick={() => setSelectedQuickType(item)}><span>{["−", "+", "↗", "⇄", "↩"][index]}</span>{item}</button>)}</div>{selectedQuickType ? <div className="dp-quick-preview"><strong>{selectedQuickType} selected</strong><p>Continue in the existing Activity workflow. The Dashboard does not create a parallel save path.</p><a className="dp-continue-link" href="/?section=activity">Continue to Activity <span>↗</span></a></div> : <p className="dp-flow-note">Choose an action to continue to the existing Activity workflow. Nothing is saved from this sheet.</p>}</section></div>}
+      <nav className="dp-mobile-tabs" aria-label="Main navigation">
+        <a className="active" href="/"><span aria-hidden="true">⌂</span><b>Home</b></a>
+        <a href="/?section=activity"><span aria-hidden="true">↕</span><b>Activity</b></a>
+        <a href="/?section=accounts"><span aria-hidden="true">▤</span><b>Accounts</b></a>
+        <a href="/?section=more"><span aria-hidden="true">•••</span><b>More</b></a>
+      </nav>
     </main>
   );
 }
