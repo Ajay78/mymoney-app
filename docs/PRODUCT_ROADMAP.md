@@ -2,14 +2,18 @@
 
 **Document status:** Product direction and development guardrails  
 **Roadmap version:** 1.3  
-**Last reviewed:** 23 December 2026  
+**Last reviewed:** 24 December 2026  
 **Repository:** `Ajay78/mymoney-app`
 
 This document is the durable source of truth for the product direction discussed and agreed for My Money. It exists to preserve continuity across development sessions and prevent feature drift. Before proposing or implementing a new feature, read this document and check the current application and open pull requests.
 
 ## Read this first — current operating direction
 
-**FM-01E D2 update — 24 December 2026:** D1 is closed (PR #162); D2's approved pure-domain scope is implemented by PRs #163–#165 and its merge documentation reconciled by PR #166. D2 closeout is submitted for review in [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). This does not mean FM-01E is complete: account postings, workspace-aware date-effective balance checks, DEC-050 runtime warning/confirmation, linked-module integration and full parity remain outstanding. D3 is the next proposed stage but requires separate explicit user approval before implementation.
+**FM-01E D3 update — 24 December 2026:** D2 closeout PR #167 is merged. The first D3 slice now adds a pure, date-effective account-posting projection for opening balances, ordinary Income/Expense/Investment/Transfer and Cash adjustments. It is under review; implementation-head CI passed (12 files / 113 tests) and exact-head Pages preview remains pending. No UI/store integration, persisted postings, Lending/Pool/Recurring integration or DEC-050 runtime command is included. See [D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md). Continue staging-first; no production `main` changes.
+
+
+
+**FM-01E D2 update — 24 December 2026:** D1 is closed (PR #162); D2's approved pure-domain scope is implemented by PRs #163–#165, merge documentation was reconciled by PR #166, and D2 closeout PR #167 is merged. See [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). FM-01E remains in progress: workspace-aware balance checks, DEC-050 runtime warning/confirmation, linked-module integration and full parity remain outstanding. D3's first pure account-posting slice is now under review; see [D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md).
 
 
 The highest active priority is FM-01, documented in [the My Money Next modernisation plan](FRONTEND_MODERNIZATION_PLAN.md). The legacy roadmap phases below remain preserved but paused; do not resume them without a new explicit user instruction.

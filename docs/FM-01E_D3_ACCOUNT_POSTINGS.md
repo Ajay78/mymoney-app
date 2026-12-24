@@ -1,0 +1,73 @@
+# FM-01E D3 — Pure account-posting projection
+
+**Status:** First D3 implementation slice; submitted for review.  
+**Date:** 24 December 2026  
+**Target branch:** `staging-next`  
+**Decision:** DEC-054  
+**Prerequisites:** D1 source mapping/oracle (PR #162); D2 pure-domain foundation (PRs #163–#165; D2 closeout PR #167).
+
+## 1. Scope
+
+This slice implements a deterministic, pure projection from canonical Account, ordinary Transaction and Cash Adjustment source records to signed account postings and a per-account balance breakdown as of a supplied date.
+
+It is deliberately not a workspace integration or a complete account command system. It does not change existing UI behaviour or persistence.
+
+## 2. Implemented source effects
+
+| Source | Posting rule |
+|---|---|
+| Account opening | Positive opening position; Cash opening balance is inactive until its valid opening date. |
+| Income | Positive amount to its source/receiving account. |
+| Expense | Negative amount to its paying account. |
+| Investment contribution | Negative amount to its paying account; classification remains distinct in the source record. |
+| Transfer | Equal-and-opposite source debit and destination credit, each tied to the same transaction ID; malformed/missing links suppress both legs, and historical Cash opening treatment is evaluated atomically. |
+| Cash adjustment | Signed increase/decrease, only against a Cash Wallet, subject to the Cash opening date. |
+
+The projection uses the D2 integer-paise domain representation and date-only comparisons. It includes only events effective on or before the requested as-of date. Re-running for a later date naturally includes previously recorded future-dated events without changing the earlier projection.
+
+## 3. Historical and compatibility behaviour
+
+- A transaction explicitly marked `cashBalanceTreatment: "exclude"` contributes no posting.
+- A Cash transaction before the Cash opening date is included only when explicitly marked `include`.
+- A Cash adjustment before Cash opening is excluded.
+- Missing/invalid transaction or adjustment dates are surfaced as undated references; their amounts are not posted.
+- Missing/malformed/non-positive transaction and adjustment amounts are surfaced and not converted to zero.
+- Unknown transaction kinds are retained and surfaced as review warnings; for legacy balance compatibility, non-Income, non-Transfer kinds follow the legacy outflow treatment. This is not a reclassification of the source record.
+- Unsupported Cash adjustment directions are surfaced and not assigned a guessed sign.
+- Unknown source account references and historical unlinked transactions are surfaced. No missing account is inferred or assigned.
+- Reconciliation snapshots and audit events are not accepted as posting inputs and cannot change the projection.
+
+## 4. Tests added
+
+The focused D3 suite covers:
+1. Opening, Income, Expense, Investment, transfer-in/out and Cash adjustment arithmetic.
+2. Cash opening-date activation and explicit historical include/exclude.
+3. Transfer equal-and-opposite invariant and combined-account cash conservation.
+4. As-of filtering and future-dated activity.
+5. Invalid dates and malformed amounts surfaced without guessed values.
+6. Invalid transfer links create no one-sided posting; historical Cash pre-opening transfer treatment remains atomic.\n7. Reconciliation/audit exclusion from the posting input contract.
+
+The D1 reference oracle remains test-only and is not imported into runtime. These tests validate the supported D3 slice; they do not claim Lending/Pool/Recurring parity.
+
+**Implementation-head CI evidence:** GitHub Actions run #173 for implementation commit `86133ab86b3b9016e6643eac934dbb84c330f71f` passed TypeScript typecheck, ESLint, all 12 test files / 113 tests, and the production build. Cloudflare Pages has a successful preview for earlier commit `3624b03`; exact-head Pages deployment is still pending verification, so the earlier preview is not acceptance evidence.
+
+## 5. Explicit exclusions and remaining gates
+
+Not implemented in this slice:
+- Lending principal/repayments, linked interest income, Lending Pool funding/movements or Pool balance projection.
+- Recurring occurrences or linked transaction lifecycle.
+- Workspace-wide duplicate-ID/reference validation, account deletion guards or DEC-050 transaction command confirmation.
+- Integration with existing Account list/detail, Activity, Dashboard, reports, reconciliation UI or current store.
+- Persisted postings, cached ledger, schema change, data migration, backend, Worker, D1, OAuth or Drive backup.
+- Production `main`, deployment or Cloudflare configuration changes.
+
+DEC-050 remains approved product behaviour but is not runtime-enforced by this pure projection. D3 must continue with additional slices and differential tests before D4 UI/store integration.
+
+## 6. Review and release gates
+
+- Exact-head TypeScript typecheck, ESLint, full unit tests and production build must pass.
+- Staging Pages preview must deploy from the exact reviewed head; inspect the preview without using production data.
+- Review the complete diff for accidental UI, persistence, schema or infrastructure changes.
+- Reconcile Feature Register, Roadmap, Decision Log, FM-01E design, D2 closeout and PR history before merge.
+- No merge without explicit user approval for this PR.
+

@@ -1,6 +1,6 @@
 # FM-01E D2 — Pure financial-domain foundation closeout
 
-**Status:** D2 complete for its approved pure-domain scope; closeout submitted for review.  
+**Status:** D2 complete for its approved pure-domain scope; closeout PR #167 merged to `staging-next`.  
 **Date:** 24 December 2026  
 **Integration branch:** `staging-next`  
 **Related decisions:** DEC-036, DEC-048, DEC-049, DEC-050, DEC-053  
@@ -50,21 +50,21 @@ The following remain later-stage work and must not be described as implemented:
 - D1's nine-test legacy oracle remains test-only. Its passing tests are reference coverage, not proof of runtime parity.
 - No UI or runtime balance behaviour was changed by these D2 slices. The current app must not be represented as enforcing DEC-050 merely because the decision is approved.
 
-## 5. Next stage gate — D3
+## 5. D3 handoff and remaining gates
 
-D3 is the next proposed implementation stage: deterministic account postings for opening balances, Income, Expense, Investment, Transfer and Cash adjustments, with parity tests against the D1 legacy oracle. It is a separate stage and is **not authorised by this D2 closeout**.
+D3 has begun after separate user approval. The first pure account-posting slice is documented in [FM-01E D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md) and is under PR review. D2 remains closed; this D3 slice does not authorise UI/store integration or cross-module posting work.
 
-Before D3 implementation, obtain explicit user approval for that stage, then:
+Remaining D3 work must:
 - use the D1 source map and fixture matrix as the compatibility oracle;
 - preserve effective-date and same-day rules without inventing intra-day ordering;
-- include already-recorded future income/outflows when evaluating a future effective date, while keeping today's actual balance separate;
+- keep today's actual balance separate from future-date projections;
 - model transfers atomically and prove the combined-cash invariant;
 - preserve historical Cash include/exclude/review treatment;
 - prove reconciliation snapshots and audit events do not post money;
 - add differential tests for all supported record families and document unsupported cases;
 - keep Lending/Pool/Recurring integration gated until their own compatibility contracts are approved.
 
-No D3 code should be merged until exact-head CI, staging preview and documented parity review pass, and the user explicitly approves the PR.
+No D3 slice should be merged until exact-head CI, staging preview and documented parity review pass, and the user explicitly approves the relevant PR.
 
 ## 6. Data, deployment and release boundary
 
