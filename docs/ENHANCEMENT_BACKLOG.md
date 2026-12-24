@@ -69,7 +69,7 @@ DEC-048 approves the canonical-source-record and deterministic-derived-projectio
 
 ## Core-parity implementation note — 24 December 2026
 
-The Lending and Lending Pool account/Pool projection work authorised under DEC-057 is a required FM-01E core-parity dependency, not an optional EN-* enhancement. It is tracked in the Feature Register, Product Roadmap and [D3 Lending/Pool implementation note](FM-01E_D3_LENDING_POOL_POSTINGS.md); no optional backlog item was promoted or reprioritised by this scope approval.
+The Lending and Lending Pool account/Pool projection work authorised under DEC-057 is a required FM-01E core-parity dependency, not an optional EN-* enhancement. Draft PR #197's historical Cash review is also a legacy-parity restoration, not a new EN-* enhancement and not a change to the already production-verified EN-P2-01 legacy workflow. It is tracked in the Feature Register, Product Roadmap and [D3 Lending/Pool implementation note](FM-01E_D3_LENDING_POOL_POSTINGS.md); no optional backlog item was promoted or reprioritised by this scope approval.
 
 
 ## PR #175 delivery checkpoint — 24 December 2026

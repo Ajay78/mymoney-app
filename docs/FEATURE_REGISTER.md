@@ -392,11 +392,17 @@ The initial shared-shell implementation did not fully match the intended UX. Fol
 PR #196 (shared shell, More-last contextual navigation, global appearance and Dashboard-only widget customisation) was approved by the user after staging review and merged into `feat/fm01g-lending-ux-modernisation` on 24 December 2026. Merge commit: `e868eb626921e57ebb2545d9499d9cc6444b37c4`. This is the intended stacked-PR integration into PR #195's feature branch; it is **not** a merge to `staging-next` or production `main`. PR #195 remains the next parent integration step, itself stacked on PR #194. The successful exact-head Pages build and preview review are recorded above; Vitest/ESLint and real-device mobile/theme acceptance were not claimed as automated checks. No financial data or financial rules changed.
 
 
-## FM-01E / Lending consolidated review path — 24 December 2026
+## FM-01E / Lending consolidated staging merge — 24 December 2026
 
-The isolated synthetic test workspace and unified account-balance integration are carried into PR #195 alongside the Personal Lending UX and shared-shell work. PR #193 and PR #194 are closed as superseded, not dropped. PR #192 remains the foundation PR; PR #195 is the downstream integration PR. Exact-head verification and staging acceptance for the consolidated branch remain pending. No FM-01E parity gap is closed solely by this consolidation.
+PR #192 and PR #195 are merged into staging-next in dependency order. Merge commits: #192 39613380edc098d0777a113adf08a962a85bb6df; #195 9e34d75468788c8579ef8eb4c6447d7888aec7f9. PR #193 and #194 were closed as superseded after their useful work was integrated into #195. The user confirmed the merged staging app is working. Production main remains untouched.
 
+The consolidated staging baseline includes the lossless workspace contract/reference registry, unified account-balance projection, synthetic test workspace and Personal Lending/shared-shell integration. This does not close FM-01E or FM-01G parity; linked Activity/account-detail events, recurring lifecycle, full Data Health and export parity remain open.
 
 ## Consolidated FM-01E / Lending verification — 24 December 2026
 
 Source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102` (TypeScript, ESLint, all unit tests and production build). The fixture, unified account-balance projection, legacy-kind correction and Lending UX are present on PR #195. Current isolated preview and user acceptance remain pending; FM-01E and FM-01G are not marked parity-complete.
+
+
+## FM-01E-04 historical Cash review — draft PR #197 — 24 December 2026
+
+Implementation is in draft PR #197 on feat/fm01e-04-historical-cash-review. It restores explicit Link only / Link and include / Leave unlinked decisions for unlinked Cash transactions and Lending repayments; updates linked interest in the same atomic save; previews date-effective wallet balance impact; persists review decisions and audit history; and adds the review collection to account-deletion reference checks. Automated TypeScript, ESLint, unit tests and production build are being verified on the exact final head. The isolated mymoney-next-staging preview is deployed. Interactive browser/iPhone acceptance and user review remain pending. Do not mark FM-01E-04 complete or start FM-01F until the entire FM-01E parity gate is closed or gaps are explicitly accepted.

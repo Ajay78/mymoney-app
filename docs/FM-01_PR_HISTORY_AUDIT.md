@@ -623,3 +623,13 @@ The corrected source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed
 ### Exact consolidated Pages preview — 24 December 2026
 
 The current PR #195 branch head `b158cbba46a8aefae91bc3f03c4f84aa5e4935b6` deployed successfully as a **preview** to the correct isolated Cloudflare Pages project `mymoney-next-staging`: deployment `aeb214c0-4376-4325-a838-7bc6d700382c`, URL `https://aeb214c0.mymoney-next-staging.pages.dev`. Initialize, clone, build and deploy stages all succeeded. A read-only browser fetch confirmed the Dashboard shell renders and the opt-in `?testData=1&section=more` route exposes the synthetic test-workspace control; no test fixture was loaded and no records were changed. The source/test code head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102`; commits from that source/test head to the deployed PR head are documentation-only. Manual iPhone review remains pending. The Pages project has production deployments disabled; this is not a production release.
+
+
+## Current staging merge and draft PR status — 24 December 2026
+
+- **PR #192** merged into staging-next; merge commit 39613380edc098d0777a113adf08a962a85bb6df.
+- **PR #195** merged into staging-next after #192; merge commit 9e34d75468788c8579ef8eb4c6447d7888aec7f9. The branch includes the consolidated PR #193/#194 work and PR #196 integration. The user reviewed the resulting staging app and confirmed all working.
+- PR #193 and #194 remain closed as superseded, with their useful implementation carried forward. The #192 → #195 chain is no longer open; both PRs are merged.
+- **PR #197** is a separate draft to staging-next, branch feat/fm01e-04-historical-cash-review, implementing FM-01E-04. It adds the historical Cash review queue, atomic transaction/repayment + linked-interest update, explicit decision history, audit readability and deletion-reference integration. It is not merged and does not change main.
+- Exact-head verification and the correct mymoney-next-staging preview for PR #197 are recorded in the PR checks. Worker build checks have failed on this frontend-only branch; no Worker deployment is part of the PR. Static page extraction confirmed the Data Health section renders. Interactive browser/iPhone QA was not completed because the installed browser QA skill parameter is rejected by the connected automation tool; do not describe this as a functional or visual browser pass.
+- Production main, production Pages, Worker/D1, OAuth, Google Drive and real financial data remain untouched. PR #197 remains draft pending user review and explicit merge approval.

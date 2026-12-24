@@ -377,3 +377,8 @@ The detailed post-integration comparison is now recorded in [FM-01E Activity & A
 The audit confirms that PR #190 is merged and the initial Activity/Accounts presentation slice is implemented. It also confirms the source-level inventory is not sufficient to declare runtime parity: account deletion lacks Lending reference checks; balance/reconciliation views do not yet compose all approved Cash/Lending/Pool projections; historical unlinked Cash decisions are not available in Next; optional/null legacy record cases are not representable in the current store contract; Lending events and recurring-linked lifecycle are not integrated into Activity; Data Health and export contracts remain incomplete.
 
 These are open Preserve/Improve requirements, not approved deferrals. Keep full JSON backup/import under FM-01J and reports under FM-01I. Do not connect real data or mark FM-01E complete.
+
+
+## FM-01E current implementation reconciliation — 24 December 2026
+
+The current Next staging baseline now includes the lossless optional/null Account/Transaction contract, current-source account-reference registry, unified account-balance projection and isolated synthetic test workspace through merged PRs #192 and #195. The user confirmed the merged staging app is working. Draft PR #197 restores historical unlinked Cash review in Next (Link only / Link and include / Leave unlinked, linked-interest atomicity, preview and audit); it is not merged or user-accepted yet. The remaining parity inventory is unchanged for linked Lending Activity/account-detail events, recurring lifecycle, broader Data Health findings, exports, full backup/import and cross-module/device regression. FM-01E remains In Progress.
