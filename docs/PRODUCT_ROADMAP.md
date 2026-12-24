@@ -598,3 +598,7 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 ### Dashboard parity preview validation — 24 December 2026
 
 The EN-DASH-01/02 implementation branch deployed successfully at https://4569ac3a.mymoney-next-staging.pages.dev/ (head `6e33b0c899d387e0168093b368030218af92cc4a`). Browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0` passed the six-month trend, current-month partial label, income/expense series, category display, reconciliation and no-visible-runtime-error checks. Figures observed were staging sample data only; no source records were changed. Automated CI is pending because the PR is stacked on #187 and the current workflow only targets PRs against `staging-next`. Keep EN-DASH-01/02 in progress until #187 is merged, #188 is retargeted, CI passes and the user reviews the resulting preview.
+
+### Dashboard parity automated verification — 24 December 2026
+
+EN-DASH-01/02 exact verification head `a3cd482c9fb8340926fddf8a7c8d5bfa1ec09371` passed Actions run `51560753454`: TypeScript, ESLint, unit tests and production build. Browser verification passed on the app-code preview https://4569ac3a.mymoney-next-staging.pages.dev/. User staging review and correct stacked merge order remain outstanding.
