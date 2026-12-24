@@ -1,0 +1,112 @@
+import { describe, expect, it } from "vitest";
+import { assertDateOnly } from "./dates";
+import { adaptLegacyAccount, adaptLegacyTransaction, adaptLegacyCashAdjustment } from "./records";
+import {
+  adaptLegacyLendingLoan, adaptLegacyLendingPoolFund, adaptLegacyLendingPoolAdjustment,
+  adaptLegacyLendingPoolOpening, deriveLendingPoolProjection,
+} from "./lending-pool-postings";
+
+const account = (id: string, type = "Savings", opening = 0, openingDate = "") =>
+  adaptLegacyAccount({ id, name: id, bank: type === "Cash" ? "Cash" : "Bank", type, purpose: "", opening, openingDate }).value;
+const tx = (id: string, amount: number, date: string, loanId: string, repaymentId: string, accountId?: string) =>
+  adaptLegacyTransaction({ id, kind: "Income", amount, date, title: "Interest Received", category: "Interest Received",
+    lendingLoanId: loanId, lendingRepaymentId: repaymentId, ...(accountId ? { accountId } : {}) }).value;
+const loan = (value: unknown) => adaptLegacyLendingLoan(value);
+const fund = (value: unknown) => adaptLegacyLendingPoolFund(value).value;
+const adjustment = (value: unknown) => adaptLegacyLendingPoolAdjustment(value).value;
+const day = (value: string) => assertDateOnly(value);
+
+describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
+  it("projects account principal, repayment principal, linked interest once, and atomic Pool funding", () => {
+    const loans = [
+      loan({ id: "L1", principal: 1000, date: "2026-12-01", paymentMode: "Account", accountId: "a",
+        repayments: [{ id: "R1", principal: 400, interest: 30, date: "2026-12-02", paymentMode: "Account", accountId: "a" }] }),
+      loan({ id: "L2", principal: 50, date: "2026-12-03", paymentMode: "Lending Pool",
+        repayments: [{ id: "R2", principal: 100, interest: 10, date: "2026-12-04", paymentMode: "Lending Pool" }] }),
+    ];
+    const result = deriveLendingPoolProjection({
+      accounts: [account("a", "Savings", 10000)], transactions: [tx("interest-1", 30, "2026-12-02", "L1", "R1", "a")],
+      cashAdjustments: [], loans: loans.map(x => x.value),
+      poolFunds: [fund({ id: "F1", amount: 200, date: "2026-12-05", sourceMode: "Account", accountId: "a" }),
+        fund({ id: "F2", amount: 50, date: "2026-12-06", sourceMode: "Cash" })],
+      poolAdjustments: [adjustment({ id: "A1", amount: 20, date: "2026-12-07", direction: "increase" }),
+        adjustment({ id: "A2", amount: 5, date: "2026-12-08", direction: "decrease" })],
+      poolOpening: adaptLegacyLendingPoolOpening({ amount: 100, date: "2026-12-01" }).value, asOfDate: day("2026-12-31"),
+    });
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(923000);
+    expect(result.accountPostings.map(x => x.component)).toEqual(["loan-principal", "repayment-principal", "pool-funding"]);
+    expect(result.poolBalanceMinor).toBe(42500);
+    expect(result.poolPostings.reduce((s, x) => s + x.amountMinor, 0)).toBe(32500);
+    expect(result.issues).toEqual([]);
+  });
+
+  it("keeps Pool repayment interest in Pool and never credits an account", () => {
+    const poolLoan = loan({ id: "L", principal: 100, date: "2026-12-01", paymentMode: "Lending Pool",
+      repayments: [{ id: "R", principal: 20, interest: 5, date: "2026-12-02", paymentMode: "Lending Pool" }] }).value;
+    const poolInterest = tx("pool-interest", 5, "2026-12-02", "L", "R");
+    const result = deriveLendingPoolProjection({
+      accounts: [account("a", "Savings", 1000)], transactions: [poolInterest], cashAdjustments: [],
+      loans: [poolLoan], poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(100000);
+    expect(result.poolBalanceMinor).toBe(-7500);
+    expect(result.accountPostings).toEqual([]);
+    expect(result.poolPostings.map(x => x.component)).toEqual(["principal-lent", "principal-repaid", "interest-received"]);
+  });
+
+  it("suppresses duplicate linked interest transactions rather than double counting", () => {
+    const l = loan({ id: "L", principal: 100, date: "2026-12-01", paymentMode: "Account", accountId: "a",
+      repayments: [{ id: "R", principal: 0, interest: 10, date: "2026-12-02", paymentMode: "Account", accountId: "a" }] }).value;
+    const result = deriveLendingPoolProjection({
+      accounts: [account("a", "Savings", 1000)],
+      transactions: [tx("I1", 10, "2026-12-02", "L", "R", "a"), tx("I2", 10, "2026-12-02", "L", "R", "a")],
+      cashAdjustments: [], loans: [l], poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(100000);
+    expect(result.issues.map(x => x.code)).toContain("duplicate-linked-interest");
+  });
+
+  it("preserves historical non-balance-affecting loans and Cash link-only repayments", () => {
+    const l = loan({ id: "L", principal: 500, date: "2026-12-01", paymentMode: "Account", accountId: "cash", balanceAffecting: false,
+      repayments: [{ id: "R", principal: 100, interest: 0, date: "2026-12-05", paymentMode: "Cash", accountId: "cash", cashBalanceTreatment: "exclude" }] }).value;
+    const result = deriveLendingPoolProjection({
+      accounts: [account("cash", "Cash", 1000, "2026-12-10")], transactions: [], cashAdjustments: [], loans: [l],
+      poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(100000);
+    expect(result.accountPostings).toEqual([]);
+  });
+
+  it("includes explicitly included historical Cash repayment only after wallet opening", () => {
+    const l = loan({ id: "L", principal: 100, date: "2026-11-01", paymentMode: "Account", accountId: "cash",
+      repayments: [{ id: "R", principal: 25, interest: 0, date: "2026-12-05", paymentMode: "Cash", accountId: "cash", cashBalanceTreatment: "include" }] }).value;
+    const args = { accounts: [account("cash", "Cash", 1000, "2026-12-10")], transactions: [], cashAdjustments: [],
+      loans: [l], poolFunds: [], poolAdjustments: [] };
+    const before = deriveLendingPoolProjection({ ...args, asOfDate: day("2026-12-09") });
+    const after = deriveLendingPoolProjection({ ...args, asOfDate: day("2026-12-10") });
+    expect(before.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(0);
+    expect(after.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(102500);
+  });
+
+  it("excludes legacy opening-fund duplicates when a dedicated Pool opening exists", () => {
+    const result = deriveLendingPoolProjection({
+      accounts: [], transactions: [], cashAdjustments: [], loans: [],
+      poolFunds: [fund({ id: "opening-copy", amount: 300, date: "2026-12-11", sourceMode: "Opening balance" })],
+      poolAdjustments: [], poolOpening: adaptLegacyLendingPoolOpening({ amount: 500, date: "2026-12-10" }).value,
+      asOfDate: day("2026-12-31"),
+    });
+    expect(result.poolBalanceMinor).toBe(50000);
+    expect(result.poolPostings).toEqual([]);
+  });
+
+  it("surfaces malformed source values without guessing amounts or dates", () => {
+    const adapted = loan({ id: "bad", principal: "12.345", date: "2026-02-30", paymentMode: "Account", accountId: "a", repayments: [] });
+    const result = deriveLendingPoolProjection({
+      accounts: [account("a", "Savings", 100)], transactions: [], cashAdjustments: [], loans: [adapted.value],
+      poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"), adapterIssues: adapted.issues,
+    });
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(10000);
+    expect(result.accountPostings).toEqual([]);
+    expect(result.issues.map(x => x.code)).toContain("invalid-source");
+  });
+});
