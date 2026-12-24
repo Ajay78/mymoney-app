@@ -134,7 +134,7 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     store.reviewHistoricalCashEntry({ key: "transaction:legacy-cash-expense", decision: "link", walletId: wallet.id, balanceTreatment: "include" });
     expect(store.getSharedTransactions().find((item) => item.id === transaction.id)).toMatchObject({ accountId: wallet.id, cashBalanceTreatment: "include" });
     expect(store.getWorkspaceSnapshot().cashLegacyReviews).toMatchObject([{ id: "transaction:legacy-cash-expense", key: "transaction:legacy-cash-expense", status: "linked", walletId: wallet.id, balanceTreatment: "include" }]);
-    expect(store.getWorkspaceSnapshot().auditLog.map((event) => event.entityType)).toEqual(["transaction", "cash-legacy-review"]);
+    expect(store.getWorkspaceSnapshot().auditLog.map((event) => event.entityType)).toEqual(["transaction", "transaction", "cash-legacy-review"]);
   });
 
   it("updates a Cash repayment and its linked interest transaction atomically", async () => {
