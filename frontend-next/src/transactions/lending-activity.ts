@@ -7,7 +7,7 @@ export type LendingActivityEvent = Readonly<{
   date: string;
   accountId: string;
   title: string;
-  category: "Lending · Principal";
+  category: string;
   kind: "Lending";
   direction: "inflow" | "outflow";
   amount: number;
