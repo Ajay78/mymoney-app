@@ -394,7 +394,7 @@ The user selected EN-P4-01, safe editing of original principal lent, for design.
 
 Following the complete legacy parity inventory and PR #154, a documentation-only proposal has been prepared in [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md). This work remains within the canonical FM-01E Transactions & Accounts module; it does not reorder the roadmap or authorise early Lending/Recurring implementation.
 
-The proposal recommends a framework-independent domain layer and deterministic balance-effect projections from canonical source records. It explicitly leaves money representation, persisted-vs-derived ledger choice, insufficient-balance behaviour, future-date validation, historical Cash mapping and Lending Pool/interest linkage open for review. No application code, schema, infrastructure or production data changed. FM-01E remains In progress.
+The proposal recommends a framework-independent domain layer and deterministic balance-effect projections from canonical source records. It explicitly leaves future-date validation, historical Cash mapping and Lending Pool/interest linkage open for review; money representation and insufficient-balance handling were resolved later by DEC-049 and revised DEC-050. No application code, schema, infrastructure or production data changed. FM-01E remains In progress.
 
 
 ## FM-01E architecture decision update — 24 December 2026
