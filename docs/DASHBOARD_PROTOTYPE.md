@@ -157,3 +157,25 @@ The privacy toggle is a Dashboard-level control, not part of Financial Position.
 ### Hide/Show refinement verification — 24 December 2026
 
 The implementation commit `413b9794e2ca00b38964f0b17393efbdeed2f960` passed GitHub Actions run `51553474815`: TypeScript typecheck, ESLint, unit tests and production build all succeeded. The subsequent branch-head commits are documentation-only. The matching code was deployed successfully in Pages preview `https://c2314a9b.mymoney-next-staging.pages.dev/` (deployment `c2314a9b-3630-4bf9-ae96-39ffd9bb60e0`, commit `22e9aad4a5f8e1fc436a8dc4fa58659350047b41`). Browser verification run `eda99bd7-4ccf-4fea-8eba-5ae5a4b0d933` confirmed action order, masking of all visible monetary values, Hide/Show availability and operation with Financial Position hidden, independent section visibility/reset, and Quick Capture no-save handoff. No financial records were changed. The browser could not explicitly set a mobile viewport; actual iPhone Safari/Home Screen review remains pending. PR #187 remains open/unmerged pending user staging acceptance and explicit merge approval.
+
+
+### Legacy Dashboard comparison audit — 24 December 2026
+
+Compared the current workspace-backed Dashboard preview with the earlier reference preview `a4dc21f5.mymoney-next-staging.pages.dev`. The older screen had a six-month income/expense chart, category-spend breakdown, four summary metrics, a Coming Up payments panel, expandable Financial Health, a five-part balance strip, and a persistent workspace navigation/sidebar. The newer screen improves privacy masking, section customisation, the Financial Position composition, explicit read-only/data-quality messaging, and avoids presenting unverified sample values as personal financial facts.
+
+**Important provenance finding:** the earlier Dashboard implementation in `frontend-next/src/App.tsx` contains hard-coded illustrative `overallTotals`, `monthlyTotals`, `categories`, `activity`, and `upcoming` fixtures. Those figures and reminder rows are not a valid data source and must not be copied into the workspace-backed Dashboard. The older visual capabilities are useful parity references, but must be rebuilt from canonical workspace records and module projections.
+
+**Parity gaps to carry forward (not silently dropped):**
+- Six-month cash-flow trend: derive monthly income/expense aggregates from dated canonical transactions; no hard-coded historical series.
+- Category spending breakdown: aggregate expense transactions by their real category; handle uncategorised/invalid categories transparently.
+- Upcoming commitments and Financial Health: integrate only after Payments & Recurring and Budgets/Goals provide canonical, date-aware data; never invent due items or status.
+- Full asset/lending context: reconcile investment holdings, lending receivable and liabilities through the appropriate Investments, Lending and Wealth projections; keep Lending Pool separate and avoid double-counting account balances, receivables or invested cash.
+- Navigation continuity: ensure Home, Activity, Accounts and More are consistently reachable on desktop and mobile without adding duplicate navigation systems.
+- Period context: the flow heading is now period-aware ("Your month, decoded" for monthly periods; "Your money, decoded" for Overall).
+
+The previous version's demo-only values (including its sample category percentages, sample upcoming payments, sample investment valuation and sample total assets) are expressly excluded from production-like staging data. The Dashboard remains read-only; these parity capabilities require separate selector/domain tests and source-module integration before they can be represented as live figures.
+
+
+### Dashboard UX follow-up — 24 December 2026
+
+The Customize panel now has an explicit accessible close control and Escape-key dismissal. The privacy action label reflects the next action: **Hide amounts** while values are visible and **Show amounts** while values are masked. The Overall period heading reads "Your money, decoded" rather than the month-specific heading. These are display-only refinements and do not change data or financial rules.
