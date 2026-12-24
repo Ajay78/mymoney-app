@@ -495,3 +495,8 @@ Following the merged foundation specification (PR #178) and the user's explicit 
 ## 24 December 2026 — Dashboard prototype milestone
 
 PR #179 has established the shared design-system implementation on `staging-next` (merge commit `aca425637d6c5d5ed8dfc57c81b778db8f135681`). The next design deliverable is a separate high-fidelity, responsive Dashboard prototype using synthetic data and the five approved blueprint layers. Prototype review and iPhone validation precede any runtime integration. The prototype does not authorise changes to financial rules, data contracts, navigation, persistence, infrastructure or production `main`.
+
+
+## Dashboard visual revision 2 checkpoint — 24 December 2026
+
+PR #180 remains open and unmerged. Following user feedback that revision 1 looked too similar to the existing dashboard, the prototype was reworked to change its visual composition rather than merely restyle the legacy card layout. Revision 2 introduces a dark financial-position stage with an illustrative asset mix, a single money-flow allocation story, a contrasting priority rail, compact goal progress and an editorial activity timeline. It remains synthetic-only and isolated behind the dashboard showcase route. No runtime integration, financial-rule changes, navigation changes, persistence, backend, Cloudflare infrastructure or production main changes are included. See DASHBOARD_PROTOTYPE.md and DASHBOARD_VISUAL_REVISION_2.md. Exact-head CI, updated Pages deployment and iPhone review remain pending; do not merge without explicit user approval.
