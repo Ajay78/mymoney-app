@@ -406,3 +406,8 @@ The approved internal money representation is integer minor units (paise for INR
 ## FM-01E behaviour decision — DEC-050
 
 Revised DEC-050 requires a date-effective insufficient-balance warning and explicit confirmation before an ordinary transaction makes an account balance negative. Future transactions use projected balances including previously recorded future activity; historical corrections remain possible with confirmation. Lending Pool safeguards remain strict. Implement and validate this within FM-01E without reordering the roadmap or marking the feature complete.
+
+
+## FM-01E D1 source-mapping checkpoint — 24 December 2026
+
+The read-only Accounts/Transactions D1 mapping is documented in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). It confirms the multi-source, date-effective legacy balance model and identifies current Next gaps, including the fixed future-date cutoff, insufficient-balance rejection and separate Cash adjustment arithmetic. FM-01E remains In progress. D1 source review is not implementation or parity acceptance; unresolved historical Cash, reconciliation and Lending/Pool mapping gates remain open. No roadmap order change or implementation authorisation is implied.
