@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { assertDateOnly } from "./dates";
 import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyTransaction } from "./records";
+import { deriveAccountPostings } from "./account-postings";
 import { assessOutgoingTransactionBalance } from "./balance-assessment";
 
 const account = (id: string, opening: number, type = "Savings", openingDate = "") =>
@@ -9,7 +9,6 @@ const tx = (id: string, kind: string, amount: number, date: string, accountId: s
   adaptLegacyTransaction({ id, kind, amount, date, title: id, category: "Test", accountId, ...(toAccountId ? { toAccountId } : {}) }).value;
 const adjustment = (id: string, accountId: string, amount: number, date: string, direction: string) =>
   adaptLegacyCashAdjustment({ id, accountId, amount, date, direction, reason: "Test" }).value;
-const date = (value: string) => assertDateOnly(value);
 
 describe("FM-01E D3 DEC-050 date-effective balance assessment", () => {
   it("requires confirmation when a today-dated outgoing transaction would make balance negative", () => {
@@ -104,8 +103,8 @@ describe("FM-01E D3 DEC-050 date-effective balance assessment", () => {
     const transactions = [tx("future-income", "Income", 100, "2027-01-05", "a")];
     const candidate = tx("candidate", "Expense", 150, "2027-01-10", "a");
     const result = assessOutgoingTransactionBalance(candidate, accounts, transactions, []);
-    const today = date("2026-12-24");
+    const today = deriveAccountPostings(accounts, transactions, [], "2026-12-24" as never);
     expect(result.status).toBe("ready");
-    expect(today).toBe("2026-12-24");
+    expect(today.accounts[0].breakdown.calculatedMinor).toBe(10000);
   });
 });
