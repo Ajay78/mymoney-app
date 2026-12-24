@@ -46,9 +46,11 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     && typeof item.openingBalance === "number" && Number.isFinite(item.openingBalance)
     && (item.openingDate === null || item.openingDate === undefined || typeof item.openingDate === "string") && typeof item.purpose === "string");
   const validTransactions = isArrayOfRecords(data.transactions) && data.transactions.every((item) =>
-    typeof item.id === "string" && ["Income", "Expense", "Investment", "Transfer"].includes(String(item.kind))
+    typeof item.id === "string" && typeof item.kind === "string"
     && typeof item.amount === "number" && Number.isFinite(item.amount) && typeof item.date === "string"
-    && typeof item.title === "string" && typeof item.category === "string" && typeof item.accountId === "string");
+    && typeof item.title === "string" && typeof item.category === "string"
+    && (item.accountId === undefined || item.accountId === null || typeof item.accountId === "string")
+    && (item.toAccountId === undefined || item.toAccountId === null || typeof item.toAccountId === "string"));
   const validAdjustments = isArrayOfRecords(data.cashAdjustments) && data.cashAdjustments.every((item) =>
     typeof item.id === "string" && typeof item.accountId === "string" && typeof item.date === "string"
     && ["increase", "decrease"].includes(String(item.direction)) && typeof item.amount === "number"
