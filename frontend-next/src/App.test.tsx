@@ -63,18 +63,30 @@ describe("My Money Next staging Home", () => {
     expect(document.querySelector(".dashboard-prototype[data-theme=\"dark\"]")).toBeTruthy();
   });
 
-  it("replaces the More navigation slot with the active module and provides a return path", () => {
+  it("keeps More last and preserves one replaceable contextual module tab", () => {
     render(<App />);
-    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /More/ }));
+    let navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    fireEvent.click(navigation.getByRole("button", { name: "More" }));
     fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
     expect(screen.getByRole("heading", { name: "Personal Lending" })).toBeInTheDocument();
     expect(window.location.search).toContain("section=lending");
-    const navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
-    expect(navigation.getByRole("button", { name: "More" })).toBeInTheDocument();
-    const moduleTab = navigation.getByRole("button", { name: /Personal Lending/ });
-    expect(moduleTab).toHaveClass("active");
+
+    navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    let tabs = navigation.getAllByRole("button").map((button) => button.textContent?.trim());
+    expect(tabs).toEqual(["⌂Home", "↕Activity", "▤Accounts", "↔Personal Lending", "•••More"]);
+    expect(navigation.getByRole("button", { name: /Personal Lending/ })).toHaveClass("active");
+
     fireEvent.click(navigation.getByRole("button", { name: "More" }));
     expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
+    navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    expect(navigation.getByRole("button", { name: /Personal Lending/ })).not.toHaveClass("active");
+    expect(navigation.getAllByRole("button").at(-1)).toHaveAccessibleName("More");
+
+    fireEvent.click(screen.getByRole("button", { name: /Budgets/ }));
+    navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    expect(navigation.getByRole("button", { name: /Budgets/ })).toHaveClass("active");
+    expect(navigation.queryByRole("button", { name: /Personal Lending/ })).not.toBeInTheDocument();
+    expect(navigation.getAllByRole("button").at(-1)).toHaveAccessibleName("More");
   });
 
   it("applies the selected appearance to the shared shell and Lending forms", () => {
