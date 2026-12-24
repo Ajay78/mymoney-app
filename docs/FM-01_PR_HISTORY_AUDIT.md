@@ -167,3 +167,10 @@ PR #165 was squash-merged to `staging-next` after explicit user approval. Verifi
 D2 closeout is documented in [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). The approved pure-domain scope is implemented by PR #163 (money/date primitives), PR #164 (typed domain record contracts and non-mutating legacy adapters) and PR #165 (pure structural validators); PR #166 reconciles PR #165's merge evidence. Recorded exact-head CI and Pages preview evidence is summarised in the closeout document. Do not infer test counts for PRs #164/#165 where workflow metadata did not report them.
 
 D2 completion is limited to primitives, typed record compatibility and structural validation. It does not implement account postings, balance projections, workspace-aware date-effective checks, DEC-050 runtime warning/confirmation, UI/store integration, schema/data migration or full FM-01E parity. D3 is the next proposed stage, not authorised by this documentation closeout. Production `main`, Worker, D1, OAuth, Drive backup and Cloudflare settings remain unchanged.
+
+
+## 20. FM-01E D3 first account-posting projection — 24 December 2026
+
+The first D3 implementation slice is documented in [FM-01E D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md). It adds a pure TypeScript projection from typed Account, ordinary Transaction and Cash Adjustment source records to deterministic signed account postings and an as-of breakdown. Focused tests cover opening balances, Income/Expense/Investment, both transfer legs and conservation, Cash opening/history, Cash adjustments, date filtering, malformed/undated records and the exclusion of reconciliation/audit from posting inputs.
+
+The slice is deliberately not wired into the workspace/store/UI and does not persist postings. Lending, Lending Pool, Recurring, linked interest, account deletion guards and DEC-050 runtime confirmation remain open. No schema/data migration, backend/Worker/D1/OAuth/Drive integration, production deployment or Cloudflare configuration change is included. PR review and exact-head CI/Pages validation remain required before merge.
