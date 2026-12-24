@@ -5,13 +5,14 @@ export type CashAdjustment = { id: string; accountId: string; date: string; dire
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 export type AuditEvent = {
   id: string; timestamp: string; action: "create" | "update" | "delete";
-  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation";
+  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
+export type CashLegacyReview = { key: string; status: "linked" | "left_unlinked"; walletId?: string; balanceTreatment?: "include" | "exclude"; reviewedAt: string };
 export type WorkspaceSnapshot = {
   accounts: Account[]; transactions: Transaction[]; cashAdjustments: CashAdjustment[];
-  reconciliations: Reconciliation[]; auditLog: AuditEvent[];
+  reconciliations: Reconciliation[]; auditLog: AuditEvent[]; cashLegacyReviews: CashLegacyReview[];
   lendingLoans: LendingSourceRecord[]; lendingPoolFunds: LendingSourceRecord[];
   lendingPoolAdjustments: LendingSourceRecord[]; lendingPoolOpeningBalance: LendingSourceRecord | null;
   lendingPoolReconciliations: LendingSourceRecord[];
@@ -34,7 +35,7 @@ export const isTestWorkspaceEnabled = () => TEST_WORKSPACE_ACTIVE;
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
-  cashAdjustments: [], reconciliations: [], auditLog: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [],
+  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [],
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
@@ -81,7 +82,9 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     throw new Error("Saved staging data is incomplete or invalid. The original data has been preserved; do not clear site data.");
   }
   if ((data.auditLog as unknown[]).length > 250) throw new Error("Saved audit history exceeds the supported retention limit. The original data has been preserved.");
-  const normalized = { ...data,
+  const validCashReviews = data.cashLegacyReviews === undefined || (Array.isArray(data.cashLegacyReviews) && data.cashLegacyReviews.every((item) => isRecord(item) && typeof item.key === "string" && ["linked", "left_unlinked"].includes(String(item.status)) && typeof item.reviewedAt === "string" && (item.walletId === undefined || typeof item.walletId === "string") && (item.balanceTreatment === undefined || ["include", "exclude"].includes(String(item.balanceTreatment)))));
+  if (!validCashReviews) throw new Error("Saved historical Cash review decisions are invalid. The original data has been preserved.");
+  const normalized = { ...data, cashLegacyReviews: Array.isArray(data.cashLegacyReviews) ? data.cashLegacyReviews : [],
     lendingLoans: Array.isArray(data.lendingLoans) ? data.lendingLoans : [],
     lendingPoolFunds: Array.isArray(data.lendingPoolFunds) ? data.lendingPoolFunds : [],
     lendingPoolAdjustments: Array.isArray(data.lendingPoolAdjustments) ? data.lendingPoolAdjustments : [],
@@ -162,6 +165,7 @@ function commit(patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: st
     ...(patch.lendingPoolAdjustments ? auditDiff(snapshot.lendingPoolAdjustments, patch.lendingPoolAdjustments, "lending-pool-adjustment", () => "Lending Pool adjustment", reason) : []),
     ...(patch.lendingPoolOpeningBalance ? auditDiff(snapshot.lendingPoolOpeningBalance ? [snapshot.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}] : [], [patch.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}], "lending-pool-opening", () => "Lending Pool opening balance", reason) : []),
     ...(patch.lendingPoolReconciliations ? auditDiff(snapshot.lendingPoolReconciliations, patch.lendingPoolReconciliations, "lending-pool-reconciliation", (item) => `Pool reconciliation ${String(item.date ?? "")}`, reason) : []),
+    ...(patch.cashLegacyReviews ? auditDiff(snapshot.cashLegacyReviews, patch.cashLegacyReviews, "cash-legacy-review", (item) => item.key, reason) : []),
   ];
   if (!events.length) return;
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
@@ -181,6 +185,58 @@ export function setSharedTransactions(value: Transaction[], reason?: string) { c
 export function setSharedCashAdjustments(value: CashAdjustment[], reason?: string) { commit({ cashAdjustments: value }, reason); }
 export function setSharedReconciliations(value: Reconciliation[], reason?: string) { commit({ reconciliations: value }, reason); }
 export function setSharedLendingRecords(patch: Partial<Pick<WorkspaceSnapshot, "lendingLoans" | "lendingPoolFunds" | "lendingPoolAdjustments" | "lendingPoolOpeningBalance" | "lendingPoolReconciliations" | "transactions">>, reason?: string) { commit(patch, reason); }
+
+export type HistoricalCashReviewRequest =
+  | { key: string; decision: "left_unlinked" }
+  | { key: string; decision: "link"; walletId: string; balanceTreatment: "include" | "exclude" };
+
+/** Commit the wallet link, linked interest and review decision in one storage write. */
+export function reviewHistoricalCashEntry(request: HistoricalCashReviewRequest): void {
+  if (!request.key || snapshot.cashLegacyReviews.some((item) => item.key === request.key)) {
+    throw new Error("This historical Cash entry has already been reviewed. Refresh the list before trying again.");
+  }
+  const reviewedAt = new Date().toISOString();
+  const review: CashLegacyReview = request.decision === "left_unlinked"
+    ? { key: request.key, status: "left_unlinked", reviewedAt }
+    : { key: request.key, status: "linked", walletId: request.walletId, balanceTreatment: request.balanceTreatment, reviewedAt };
+  if (request.decision === "left_unlinked") {
+    commit({ cashLegacyReviews: [...snapshot.cashLegacyReviews, review] }, "Historical Cash entry intentionally left unlinked.");
+    return;
+  }
+  const wallet = snapshot.accounts.find((item) => item.id === request.walletId && item.type === "Cash");
+  if (!wallet) throw new Error("Choose a valid Cash Wallet.");
+  if (request.balanceTreatment !== "include" && request.balanceTreatment !== "exclude") throw new Error("Choose Link only or Link and include.");
+  if (request.key.startsWith("transaction:")) {
+    const id = request.key.slice("transaction:".length);
+    const record = snapshot.transactions.find((item) => item.id === id);
+    if (!record || record.paymentMode !== "Cash" || record.accountId || !["Income", "Expense"].includes(record.kind)) {
+      throw new Error("This transaction has changed and is no longer an unlinked historical Cash entry.");
+    }
+    const transactions = snapshot.transactions.map((item) => item.id === id ? { ...item, accountId: wallet.id, cashBalanceTreatment: request.balanceTreatment } : item);
+    commit({ transactions, cashLegacyReviews: [...snapshot.cashLegacyReviews, review] }, `Historical Cash transaction linked to ${wallet.name}; treatment: ${request.balanceTreatment}.`);
+    return;
+  }
+  const match = request.key.match(/^repayment:([^:]+):(.+)$/);
+  if (!match) throw new Error("The historical Cash review reference is invalid.");
+  const [, loanId, repaymentId] = match;
+  const loan = snapshot.lendingLoans.find((item) => item.id === loanId);
+  const repayment = (loan?.repayments as Record<string, unknown>[] | undefined)?.find((item) => item.id === repaymentId);
+  if (!loan || !repayment || repayment.paymentMode !== "Cash" || repayment.accountId) {
+    throw new Error("This repayment has changed and is no longer an unlinked historical Cash entry.");
+  }
+  const lendingLoans = snapshot.lendingLoans.map((item) => item.id !== loanId ? item : {
+    ...item, repayments: (item.repayments as Record<string, unknown>[]).map((entry) => entry.id === repaymentId
+      ? { ...entry, accountId: wallet.id, cashBalanceTreatment: request.balanceTreatment } : entry),
+  });
+  const transactions = snapshot.transactions.map((item) => {
+    if (item.lendingRepaymentId !== repaymentId) return item;
+    if (item.accountId && item.accountId !== wallet.id) throw new Error("The linked interest record already points to a different account. Review the linked records before continuing.");
+    return { ...item, accountId: wallet.id, cashBalanceTreatment: request.balanceTreatment };
+  });
+  commit({ lendingLoans, transactions, cashLegacyReviews: [...snapshot.cashLegacyReviews, review] },
+    `Historical Cash repayment linked to ${wallet.name}; treatment: ${request.balanceTreatment}. Linked interest updated atomically.`);
+}
+
 export function resetTransactionWorkspaceStore() {
   const initial = sampleSnapshot();
   if (typeof window !== "undefined") {
