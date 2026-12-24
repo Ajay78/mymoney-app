@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
 import LendingWorkspace from "./transactions/LendingWorkspace";
+import DashboardPrototype from "./dashboard/DashboardPrototype";
 
 type Period = "overall" | "monthly";
 type Category = { name: string; amount: number; tone: "home" | "life" | "travel" | "other" };
@@ -222,4 +223,9 @@ function App() {
     </main>
   );
 }
-export default App;
+function AppRoute() {
+  // Keep the showcase isolated from the normal app route and its hooks/state.
+  const isDashboardShowcase = new URLSearchParams(window.location.search).get("showcase") === "dashboard";
+  return isDashboardShowcase ? <DashboardPrototype /> : <App />;
+}
+export default AppRoute;
