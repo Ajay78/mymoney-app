@@ -21,6 +21,59 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByRole("heading", { name: "Transaction activity" })).toBeInTheDocument();
   });
 
+  it("shows canonical Income, Expenses and Invested summaries on Activity", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    const summary = screen.getByRole("region", { name: "Activity summary" });
+    expect(within(summary).getByText("INCOME")).toBeInTheDocument();
+    expect(within(summary).getByText("₹50,000")).toBeInTheDocument();
+    expect(within(summary).getByText("EXPENSES")).toBeInTheDocument();
+    expect(within(summary).getByText("₹15,500")).toBeInTheDocument();
+    expect(within(summary).getByText("INVESTED")).toBeInTheDocument();
+    expect(within(summary).getByText("₹0")).toBeInTheDocument();
+  });
+
+  it("keeps Activity summaries independent of filters and excludes transfers and future-dated records", () => {
+    setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "tx-summary-transfer", kind: "Transfer", amount: 7000, date: "2026-12-10", title: "Internal movement", category: "", accountId: "acc-bank-1", toAccountId: "acc-cash-1" },
+      { id: "tx-summary-future", kind: "Income", amount: 30000, date: "2027-01-05", title: "Future income", category: "Salary", accountId: "acc-bank-1" },
+    ]);
+    render(<TransactionsWorkspace mode="activity" />);
+    const summary = screen.getByRole("region", { name: "Activity summary" });
+    expect(within(summary).getByText("₹50,000")).toBeInTheDocument();
+    expect(within(summary).getByText("₹15,500")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "no matching record" } });
+    expect(within(summary).getByText("₹50,000")).toBeInTheDocument();
+    expect(within(summary).getByText("₹15,500")).toBeInTheDocument();
+    expect(within(summary).getByText("₹0")).toBeInTheDocument();
+  });
+
+  it("updates Activity summaries when the selected period changes", () => {
+    setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "tx-summary-november", kind: "Income", amount: 4000, date: "2026-11-20", title: "November income", category: "Other Income", accountId: "acc-bank-1" },
+    ]);
+    render(<TransactionsWorkspace mode="activity" />);
+    const summary = screen.getByRole("region", { name: "Activity summary" });
+    expect(within(summary).getByText("₹54,000")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Activity period" }), { target: { value: "2026-12" } });
+    expect(within(summary).getByText("₹50,000")).toBeInTheDocument();
+  });
+
+  it("places Add account immediately after the total balance tile and before the account list", () => {
+    const { container } = render(<TransactionsWorkspace mode="accounts" />);
+    const overview = screen.getByRole("region", { name: "Account balance overview" });
+    const addRow = overview.nextElementSibling as HTMLElement;
+    expect(addRow).toHaveClass("tw-account-add-row");
+    expect(within(addRow).getByRole("button", { name: /Add account/i })).toBeInTheDocument();
+    expect(container.querySelector(".tw-account-list")).not.toBeNull();
+    expect(addRow.compareDocumentPosition(container.querySelector(".tw-account-list")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(overview).getByText("Bank & other accounts")).toBeInTheDocument();
+    expect(within(overview).getByText("Cash Wallet")).toBeInTheDocument();
+  });
+
   it("adds a bank account with an opening balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));

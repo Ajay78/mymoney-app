@@ -602,3 +602,23 @@ EN-DASH-01 (six-month cash-flow trend) and EN-DASH-02 (selected-period category 
 ### Dashboard parity merge checkpoint — 24 December 2026
 
 The workspace-backed Dashboard default Home (PR #187) and canonical six-month cash-flow/category parity (PR #188) are now merged to `staging-next`. PR #187 merge: `374ce46e9d5abda6168093b368030218af92cc4a`. PR #188 merge: `4e0aeee8ec6d1ded572f03fe2f16785df920987d`. Dashboard milestone continues as In Progress because EN-DASH-03 through EN-DASH-06 and other module-dependent parity work remain; do not mark the whole Dashboard or product modernisation complete. Production `main` remains unchanged.
+
+
+## FM-01E Activity / Accounts integration checkpoint — 24 December 2026
+
+The user clarified that the FM-01E showcase prototype is not a valid final iPhone acceptance target. Continue with actual integration into the existing Activity and Accounts workspace routes on a separate staging-only branch. Activity summary cards (Income, Expenses, Invested) must be derived from real workspace transaction records for the selected period, excluding transfers and future-dated records and remaining independent of search/type/account/category filters. Accounts hierarchy is total balance tile first, Add account immediately below, then the existing account list, with Bank & other accounts and Cash Wallet shown as a distinct breakdown. Preserve all existing workflows and financial behaviour. PR #189 remains a synthetic concept prototype and is not implementation acceptance. Do not merge or promote until exact-head CI, normal-root staging verification, cross-module regression and explicit user iPhone visual acceptance pass. Production `main` remains untouched.
+
+
+### PR #190 integrated Activity / Accounts exact-head checkpoint — 24 December 2026
+
+The actual Activity and Accounts workspace hierarchy is implemented on PR #190. Final head `be8915fff07e6fffecd01ff5e3c488fd6437cc96` passed exact-head Actions run `51568810595` (TypeScript, ESLint, unit tests, production build) and deployed successfully as Pages deployment `a5813313-d51c-4c55-befb-1dd1e66d3d80`. Normal-route content/DOM checks confirmed Activity summary placement and Accounts total-balance → Add account → list order. Rendered visual and iPhone Safari/Home Screen review remains outstanding; PR #190 is open/unmerged pending explicit user acceptance. PR #189 remains prototype-only. Production `main` remains untouched.
+
+
+### Cross-module visual consistency — ongoing quality gate — 24 December 2026
+
+User iPhone review identified that Activity/Accounts did not visually match Home. PR #190 applies the Home Dashboard's warm canvas, navy/lime palette, compact surfaces, typography and SVG navigation icon language to Activity/Accounts. This is a first consistency pass only. The same design-system review is now an explicit acceptance requirement for all subsequent module work. Updated iPhone visual review remains required after the final exact-head staging deployment.
+
+
+### Single shared app shell — PR #190 implementation — 24 December 2026
+
+A root-cause audit found Dashboard used a separate local header and bottom navigation while other modules used App.tsx. PR #190 moves Dashboard content into the same App shell and standardises four primary mobile tabs (Home, Activity, Accounts, More). The shared shell is now an architectural acceptance requirement for all module routes. Final iPhone review remains pending.

@@ -473,3 +473,29 @@ After PR #187 merged, PR #188 was retargeted from `feat/dashboard-default-stagin
 - **Current state:** PR #188 closed/merged. EN-DASH-01 and EN-DASH-02 are implemented on `staging-next`. Dashboard overall remains In Progress due to remaining parity and module dependencies.
 
 This final record supersedes earlier chronological PR #188 checkpoints in this file that state the PR was open, awaiting CI, awaiting staging acceptance, or awaiting merge approval.
+
+
+### FM-01E integrated Activity / Accounts hierarchy — 24 December 2026
+
+The user clarified that PR #189 is only an isolated synthetic prototype and cannot establish final iPhone appearance. Work therefore proceeds in a separate integration PR based directly on the current `staging-next` baseline. The real `TransactionsWorkspace` component is being updated rather than routing the app to the showcase. Activity receives read-only Income, Expenses and Invested summaries derived from existing transaction records for the selected Activity period; transfers and future-dated records are excluded, and search/type/account/category filters do not alter the period totals. Accounts receives a single total-balance overview first, with bank/other and Cash Wallet breakdowns, followed immediately by Add account and then the existing account list. Existing financial calculations, DEC-050 command flow, records, persistence, cash adjustment and reconciliation logic remain unchanged by design. PR #189 remains an isolated prototype and must not be described as integrated implementation or final iPhone acceptance. The new integration PR must pass exact-head CI, deployed normal-root Activity/Accounts route checks, regression tests and user iPhone visual review before any merge. No production `main` changes.
+
+
+### PR #190 — integrated Activity / Accounts hierarchy — exact-head verification — 24 December 2026
+
+- **PR:** [#190](https://github.com/Ajay78/mymoney-app/pull/190), target `staging-next`, still open/unmerged.
+- **Final code head:** `be8915fff07e6fffecd01ff5e3c488fd6437cc96`.
+- **Exact-head GitHub Actions:** run `51568810595` completed successfully: TypeScript typecheck, ESLint, all unit tests and production build passed. The immediately preceding test attempt exposed a test-selector issue because the Period control is inside collapsed filters; the test now expands filters before selecting the period. The final exact-head run passed.
+- **Exact-head Cloudflare Pages:** project `mymoney-next-staging`, deployment `a5813313-d51c-4c55-befb-1dd1e66d3d80`, URL `https://a5813313.mymoney-next-staging.pages.dev`, stable branch alias `https://feat-fm01e-activity-accounts-ryzn.mymoney-next-staging.pages.dev`; deployment stage succeeded for the exact final code head.
+- **Normal-route content/DOM verification:** `?section=activity` exposes the three summary cards (synthetic staging values: Income ₹50,000, Expenses ₹15,500, Invested ₹0) before the Activity toolbar. `?section=accounts` exposes Total account balance ₹2,43,150, followed immediately by Add account, then the existing account heading/list; bank/other ₹2,34,500 and Cash Wallet ₹8,650 remain separately disclosed. These values are synthetic browser-local staging fixtures, not the user's real records.
+- **Not yet accepted:** rendered visual/device review was not performed. The browser QA skill's required `website-qa` option is not accepted by the currently exposed browser tool schema, so no rendered visual, interaction or iPhone viewport result is claimed. User must inspect both normal routes on iPhone Safari/Home Screen and explicitly accept before merge.
+- **Scope:** real `TransactionsWorkspace` presentation/summary integration and focused tests/docs only. No financial-rule, source-record, schema, backend, Worker, D1, OAuth, Drive, production infrastructure or `main` changes. PR #189 remains prototype-only and is not the implementation acceptance target.
+
+
+### PR #190 — iPhone feedback: align Activity/Accounts visual language with Home — 24 December 2026
+
+User-provided iPhone screenshot showed the correct account information hierarchy but exposed a visual mismatch from Home. A presentation-only refinement was implemented on the PR branch: Home-aligned warm canvas/navy/lime palette, compact white card surfaces, typography/radius/elevation/control styling, shared header branding and SVG line icons in mobile navigation. Existing layout order and financial behaviour remain unchanged. Exact-head checks and fresh Pages deployment are pending; user iPhone visual acceptance must be obtained before merge. This is an initial consistency slice; product-wide design-system adoption remains ongoing.
+
+
+### PR #190 — root-cause fix for route-dependent header/navigation — 24 December 2026
+
+Follow-up audit established why earlier CSS alignment did not fully solve the user's complaint: DashboardPrototype owned a separate header and bottom navigation and was returned early from App.tsx, bypassing the common shell. Activity/Accounts used App.tsx and could conditionally display a fifth contextual tab. PR #190 removes Dashboard's duplicate global shell and renders Dashboard content inside the common App shell; global mobile navigation is consistently Home / Activity / Accounts / More. This is an architectural correction, not merely a palette tweak. Verify final iPhone appearance and interactions before merge.

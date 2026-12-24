@@ -287,3 +287,23 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 ### EN-DASH-01 / EN-DASH-02 final delivery — 24 December 2026
 
 PR #188 is merged to `staging-next` after user staging acceptance. Exact reconciled-head Actions run `51562486118` passed TypeScript, ESLint, unit tests and production build. Exact-head modern staging Pages deployment succeeded at https://6317adcf.mymoney-next-staging.pages.dev. The features remain read-only, canonical-data-backed and subject to Dashboard-wide amount masking. Upcoming commitments, Financial Health, full asset context and further parity remain tracked separately; Dashboard is not declared wholly complete. No production `main` changes.
+
+
+## FM-01E integrated Activity / Accounts layout checkpoint — 24 December 2026
+
+The approved Activity/Accounts hierarchy is being implemented in the real `TransactionsWorkspace` rather than the isolated showcase: Activity shows canonical Income, Expenses and Invested summaries above the existing activity controls; Accounts shows total account balance first, then Add account, then the existing account list, with Cash Wallet distinct and included only in the supporting balance breakdown. PR #189 remains a synthetic prototype only. The separate integration PR must pass exact-head automated checks, normal-route staging verification and user iPhone visual acceptance. This is a presentation/derived-read-model slice only; it does not complete FM-01E parity or authorise financial-rule changes, production deployment or cutover.
+
+
+### FM-01E integrated Activity / Accounts implementation verification — 24 December 2026
+
+PR #190's final code head `be8915fff07e6fffecd01ff5e3c488fd6437cc96` passed exact-head Actions run `51568810595` (typecheck, ESLint, unit tests and production build) and deployed successfully to the authoritative `mymoney-next-staging` Pages project as deployment `a5813313-d51c-4c55-befb-1dd1e66d3d80`. Normal Activity and Accounts route content/DOM checks passed. Rendered visual inspection and user iPhone Safari/Home Screen acceptance remain pending; PR #190 is open/unmerged. Do not treat this slice as full FM-01E completion or as production acceptance.
+
+
+### Shared design-system consistency — PR #190 initial implementation slice — 24 December 2026
+
+Activity/Accounts now adopt the Home Dashboard's visual direction for palette, typography, cards, controls and mobile SVG navigation. This is not full product-wide design-system completion; subsequent module redesigns must apply and validate the same shared visual contract. Exact-head CI/deployment and user iPhone visual acceptance remain required for this PR.
+
+
+### Shared app shell and global navigation — PR #190 — 24 December 2026
+
+Home, Activity and Accounts now render within one App shell rather than separate route-level headers/navigation. The mobile primary navigation is fixed to Home / Activity / Accounts / More on every route. Other modules must use this same shell; module-local navigation may not duplicate or replace global navigation. Final responsive visual validation remains pending.

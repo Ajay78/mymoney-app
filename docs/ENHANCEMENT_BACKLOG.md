@@ -191,3 +191,24 @@ Both enhancements are implemented on PR #188 and passed automated verification (
 ### EN-DASH-01 / EN-DASH-02 merge confirmation — 24 December 2026
 
 PR #188 merged to `staging-next` at `4e0aeee8ec6d1ded572f03fe2f16785df920987d` after user staging acceptance. Exact reconciled-head Actions run `51562486118` passed TypeScript, ESLint, unit tests and production build. Exact-head Pages deployments succeeded for both `mymoney-next-staging` (`https://6317adcf.mymoney-next-staging.pages.dev`) and the legacy `mymoney-staging` project (`https://2f811f8c.mymoney-staging.pages.dev`); the modern Next preview is the authoritative app preview. Two separate Cloudflare Workers preview-build checks failed: `mymoney-app` because its Wrangler configuration lacks a `previews` block, and `docs-fm03-isolation-audit-2026-12-23` because its build token belongs to a departed organisation member. These are not the successful Pages deployments and no Worker was deployed by this PR; track the infrastructure/build-token issues separately. PR #188 changes frontend Dashboard views and documentation only. No production `main` changes.
+
+
+## FM-01E Activity / Accounts approved hierarchy — 24 December 2026
+
+This is required core FM-01E implementation, not an optional enhancement. Activity summary cards must derive from canonical workspace transactions and respect the selected Activity period while remaining independent of search and non-period filters. Accounts must present the combined total balance first, Add account immediately below it, then the account list; Bank & other accounts and Cash Wallet remain separately disclosed. PR #189 is only a synthetic prototype; integrated module and iPhone acceptance are tracked in the separate implementation PR. No EN-* backlog priority is changed.
+
+
+### UX consistency: Activity / Accounts versus Home — in progress — 24 December 2026
+
+- **User feedback:** actual iPhone screenshot showed Activity/Accounts using a visibly different UI language from Home.
+- **Reference:** workspace-backed Home Dashboard (`frontend-next/src/dashboard/DashboardPrototype.tsx` + `DashboardPrototype.css`).
+- **First slice:** PR #190 aligns Activity/Accounts surfaces, navy/lime palette, typography, card shape/elevation, controls, shell branding and mobile SVG line icons.
+- **Validation still required:** exact-head CI + Pages deployment + user iPhone Safari/Home Screen review. Check 320–430px widths, safe-area/footer clearance, touch targets, long INR values and text scaling.
+- **Programme follow-through:** apply the shared design-system contract to every module as its redesign begins; do not treat this first slice as full design-system adoption.
+
+
+### Global shell duplication / route-dependent navigation — root cause addressed in PR #190 — 24 December 2026
+
+- Root cause: DashboardPrototype had its own header and bottom tabs and bypassed App.tsx; other modules used App.tsx. Activity/Accounts could also show a contextual fifth mobile tab.
+- PR #190 refactors all routes to use the single App shell and fixes primary mobile navigation to Home / Activity / Accounts / More.
+- Validate shared header consistency, four-tab consistency, desktop sidebar, mobile safe-area/footer clearance, and no duplicate navigation across every route. Extend this rule to all future modules.

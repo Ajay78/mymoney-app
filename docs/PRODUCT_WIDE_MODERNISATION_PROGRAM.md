@@ -187,3 +187,13 @@ PR #187 exact head `a7824e3e0f2c724e5f7e8dc31bda54b8026fbe86` passed Actions run
 ### Cross-module preference boundary — 24 December 2026
 
 Dashboard-specific layout and balance visibility remain contextual Dashboard controls. Theme is an app-wide preference and should ultimately be owned by the Settings & Platform milestone (FM-01J), not duplicated as a Dashboard-only setting. The current staging preview keeps a clearly labelled temporary local appearance control in Customize; persistent Light/Dark/System state and propagation across modules are deferred until the shared settings foundation is implemented.
+
+
+### Cross-module design coherence — active quality requirement — 24 December 2026
+
+User feedback on the actual iPhone Accounts screen identified a visible design-language gap from Home. Home's workspace-backed Dashboard (`DashboardPrototype`) is the current visual reference: warm off-white canvas, deep navy, restrained lime accent, compact white surfaces, understated borders, consistent typography and SVG line icons. PR #190 brings Activity/Accounts closer to that reference and aligns the shared mobile navigation/header. This is a first implementation slice, not permission to declare the design system complete. Every module must be checked against the same design-system contract during its design and implementation review; module-specific information architecture is allowed, disconnected visual language is not. Record and resolve inconsistencies in typography, spacing, surface/radius/elevation, control states, iconography, navigation, responsive behaviour and safe-area handling.
+
+
+### Architecture rule: one app shell, one navigation system — 24 December 2026
+
+User identified that Home and Activity/Accounts appeared to have different navigation and changing My Money headers. Root cause was duplicate shell ownership: DashboardPrototype had its own header/mobile tabs and bypassed App.tsx via an early route return, while all other modules used App.tsx. The latter also conditionally inserted a contextual fifth tab. PR #190 removes Dashboard-local shell elements and renders Home inside the common App shell; primary mobile navigation is now always Home / Activity / Accounts / More. No module may introduce its own global brand header, primary navigation or alternate app shell. Module-local tabs/filters are permitted only for local workflows and must not replace the global shell.

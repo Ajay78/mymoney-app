@@ -421,6 +421,21 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   }
   const bankTotal = accounts.filter((account) => account.type !== "Cash").reduce((sum, account) => sum + balanceOn(account), 0);
   const cashTotal = accounts.filter((account) => account.type === "Cash").reduce((sum, account) => sum + balanceOn(account), 0);
+
+  // Activity summaries use canonical transaction records, independent of text/type/account filters.
+  // Future-dated entries are excluded from actual-period totals.
+  const activitySummary = useMemo(() => transactions.reduce((totals, transaction) => {
+    if (transaction.date > today) return totals;
+    const inSelectedPeriod = periodFilter === "All"
+      || (periodFilter === "Custom"
+        ? Boolean(appliedDateFrom && appliedDateTo && transaction.date >= appliedDateFrom && transaction.date <= appliedDateTo)
+        : transaction.date.slice(0, 7) === periodFilter);
+    if (!inSelectedPeriod) return totals;
+    if (transaction.kind === "Income") totals.income += transaction.amount;
+    if (transaction.kind === "Expense") totals.expenses += transaction.amount;
+    if (transaction.kind === "Investment") totals.invested += transaction.amount;
+    return totals;
+  }, { income: 0, expenses: 0, invested: 0 }), [transactions, periodFilter, appliedDateFrom, appliedDateTo]);
   function saveCashAdjustment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const account = accounts.find((item) => item.id === selectedAccount);
@@ -445,15 +460,20 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
 
   return <section className="section-workspace transactions-workspace">
     <div className="section-heading"><p className="eyebrow">{mode === "accounts" ? "WHERE YOUR MONEY LIVES" : "YOUR MONEY MOVEMENT"}</p><h1>{mode === "accounts" ? "Accounts" : "Activity"}</h1><p className="welcome-copy">{mode === "accounts" ? "Manage accounts and keep your Cash Wallet separate." : "Search and review income, expenses, investments and transfers."}</p></div>
-    {mode === "accounts" && <div className="tw-balance-grid">
-      <article className="tw-balance-card"><span>Bank & other accounts</span><strong>{formatMoney(bankTotal)}</strong></article>
-      <article className="tw-balance-card"><span>Cash Wallet</span><strong>{formatMoney(cashTotal)}</strong></article>
-      <article className="tw-balance-card tw-balance-total"><span>Total account balances</span><strong>{formatMoney(bankTotal + cashTotal)}</strong></article>
-    </div>}
+    {mode === "activity" && <section className="tw-activity-summary" aria-label="Activity summary">
+      <article className="tw-activity-summary-card"><span>INCOME</span><strong className="tw-positive">{formatMoney(activitySummary.income)}</strong><small>Recorded inflows</small></article>
+      <article className="tw-activity-summary-card"><span>EXPENSES</span><strong>{formatMoney(activitySummary.expenses)}</strong><small>Recorded outflows</small></article>
+      <article className="tw-activity-summary-card"><span>INVESTED</span><strong>{formatMoney(activitySummary.invested)}</strong><small>Investment contributions</small></article>
+    </section>}
+    {mode === "accounts" && <section className="tw-account-overview" aria-label="Account balance overview">
+      <article className="tw-balance-card tw-balance-total"><span>Total account balance</span><strong>{formatMoney(bankTotal + cashTotal)}</strong>
+        <div className="tw-balance-breakdown"><span>Bank & other accounts <strong>{formatMoney(bankTotal)}</strong></span><span>Cash Wallet <strong>{formatMoney(cashTotal)}</strong></span></div>
+      </article>
+    </section>}
+    {mode === "accounts" && <div className="tw-account-add-row"><button className="ds-button ds-button--primary" type="button" onClick={() => { setShowAccountForm((value) => !value); setFormError(""); }}>＋ Add account</button></div>}
     <div className="tw-toolbar">
       <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Synthetic staging workspace · saved in this browser</p></div>
       <div className="tw-actions">
-        {mode === "accounts" && <button className="ds-button ds-button--secondary" type="button" onClick={() => { setShowAccountForm((value) => !value); setFormError(""); }}>＋ Add account</button>}
         {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { setPendingBalanceConfirmation(null); setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode("Account"); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
       </div>
     </div>
