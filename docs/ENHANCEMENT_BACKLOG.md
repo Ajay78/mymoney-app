@@ -151,3 +151,8 @@ PR #187 exact head `a7824e3e0f2c724e5f7e8dc31bda54b8026fbe86` passed Actions run
 ### Dashboard control hierarchy refinement — 24 December 2026
 
 User-approved direction: contextualise controls instead of grouping unrelated actions in an overflow menu. Hide/show balances belongs on Financial Position; Customize belongs beside the Dashboard introduction; app-wide theme belongs in Settings. Current Dashboard preview exposes appearance inside Customize as a temporary local-only control; persistent Light/Dark/System preference and cross-module application remain a Settings & Platform backlog item. No financial-rule or data changes.
+
+
+### Dashboard-wide Hide/Show control — 24 December 2026
+
+The privacy toggle is a Dashboard-level control, not part of Financial Position. Its placement is beside the introduction actions, in the order **Add a record → Hide/Show → Customize**. It remains available even when Financial Position is unchecked in Customize. When enabled, it masks every rendered monetary amount across visible Dashboard sections (account balances, money-flow totals/breakdown/insight and recent-activity amounts) while retaining dates, labels, descriptions, counts and percentage context. It is display-only: calculations, projections, source records and other modules are unchanged. Customize controls section visibility independently and must not reset the privacy state. The global preference is currently component-local preview state and is not represented as persisted or app-wide.
