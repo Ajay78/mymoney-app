@@ -52,7 +52,7 @@ describe("DashboardPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: /Add a record/i }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(screen.getByText(/No transaction will be created or saved/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Expense" }));
+    fireEvent.click(screen.getByRole("button", { name: /Expense/ }));
     expect(screen.getByText("Expense selected")).toBeInTheDocument();
     expect(screen.getByText(/no data is entered or saved/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
