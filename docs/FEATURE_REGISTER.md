@@ -216,3 +216,8 @@ User confirmed the deployed preview and Light/Dark switching work on their iPhon
 ## Product-wide scope clarification — 24 December 2026
 
 FM-01 is explicitly a **whole-product modernisation programme**. Dashboard is the first visual milestone, not the only redesign target. All product areas in [Product-wide Modernisation Programme](PRODUCT_WIDE_MODERNISATION_PROGRAM.md) must receive a modern experience and full legacy-capability accounting: Dashboard; Transactions/Activity; Accounts/Cash; Budgets/Goals; Payments/Calendar/Recurring; Personal Lending/Lending Pool; Wealth/Investments; Loans/Liabilities; Analytics/Reports; Data Health/Audit/Corrections; Settings/Backup/Platform; and cross-cutting navigation/design system. Preserve canonical workstream IDs FM-01E–FM-01K; this clarification does not reorder or redefine them. Current implementation status remains as recorded in the dated Legacy Feature Parity Audit: many destinations are still placeholders and Dashboard is synthetic-only. Do not mark a module complete based on visual design, route presence or a prototype. Apply DEC-036 module gates and explicit user acceptance to every module.
+
+
+## FM-01E modernisation kickoff — 24 December 2026
+
+The full Transactions & Accounts parity inventory, source map, current implementation gaps, UX research and proposed work packages are documented in [FM-01E_MODULE_MODERNISATION_BRIEF.md](FM-01E_MODULE_MODERNISATION_BRIEF.md). FM-01E remains In Progress. The next deliverable is a user-reviewable Activity + Accounts prototype; no financial rule change or production integration is authorised.
