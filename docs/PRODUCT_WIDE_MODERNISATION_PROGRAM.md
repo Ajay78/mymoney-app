@@ -1,0 +1,154 @@
+# My Money — Product-wide Modernisation Programme
+
+**Programme:** FM-01 / DEC-058  
+**Status:** Approved product direction; programme planning and module delivery in progress  
+**Planning baseline:** `staging-next` commit `e9588a989e008080606f2a739179850e6162d1d8` (24 December 2026)  
+**Production baseline:** `main` remains read-only for this programme  
+**Data mode:** Synthetic/mock-only until a separately approved and proven isolated test environment exists
+
+## 1. Purpose
+
+Modernise the whole My Money product, not only its Dashboard. Every module must receive a coherent improvement in visual quality, information architecture, interaction design, accessibility, responsiveness and usability. The Dashboard prototype is the first visual reference and a design-direction input; it is not the definition or completion of the programme.
+
+The objective is a premium, trustworthy personal-finance product in which all modules feel intentionally designed as one application. Preserve the established capabilities, financial meanings, workflows, data integrity and cross-module effects while improving how people understand and use them.
+
+This programme clarifies the product-wide application of DEC-058. It does not create a new permission to change financial rules, migrate real data, connect production services, change infrastructure, merge to `main`, or cut over production.
+
+## 2. Product-wide scope map
+
+The following is the complete planning inventory. It consolidates user-facing areas into workstreams while retaining the canonical FM-01 module identifiers in the Product Roadmap. A workstream may span several legacy destinations; it must not create duplicate navigation or duplicate functionality.
+
+| Product area | Modern experience to deliver | Essential parity and safety obligations |
+|---|---|---|
+| Dashboard / Financial Home | Financial position, monthly money flow, attention centre, goals, recent activity, useful quick actions and progressive disclosure | Correct sourced totals; assets distinct from liabilities; actual vs projected values; no double counting; real alerts only when rules/data support them |
+| Transactions & Activity | Fast, clear income/expense/investment/transfer capture; searchable timeline; details, filters, editing and safe corrections | Existing categories, payment modes, account selection, Cash treatment, date rules, transfer pairing, linked records, DEC-050 safeguards, exports and audit |
+| Accounts & Cash Wallet | Account overview, account detail, balance breakdown, institution identity, Cash Wallet, reconciliation and cash adjustments | Full date-effective balance semantics, opening dates, historical Cash include/exclude, lending/pool effects, reference-safe deletion and reconciliation history |
+| Budgets & Savings Goals | Budget overview, category progress, goal progress, contribution history, useful warnings and planning views | Preserve period boundaries, category mapping, rollover/overspend semantics, goal targets/contributions and all existing calculations |
+| Payments, Calendar & Recurring | Unified commitments view, calendar, upcoming/overdue status, recurring templates and occurrence history | Preserve recurrence frequencies, next-due calculations, pause/resume, occurrence-to-transaction links, paid status, reminders and no automatic financial mutation |
+| Personal Lending & Lending Pool | Borrower workspace, loan detail, clear outstanding/interest position, repayment capture, pool overview, reconciliation and borrower statements | Preserve irregular repayment semantics, full calendar-month interest, partial principal logic, ±5-day prompt/manual half-month choice, interest-only, advance credit, pool boundaries, linked interest and historical cash rules |
+| Wealth & Investments | Portfolio overview and asset allocation; manual MF, stock, EPF, PPF and gold records; valuation history | Preserve original cost/value, units, manual valuation, return calculations, asset/liability separation and no live-market dependency unless separately approved |
+| Loans & Liabilities | Liability overview, EMI/commitment tracking, actual lender figures, rate/term history and clearly labelled projections | Never infer lender-confirmed principal or interest; preserve actual-vs-estimate distinction, EMI associations, prepayments and repayment schedules |
+| Analytics & Reports | Understandable trends, period comparisons, cash flow, spending, investment and net-worth analysis; PDF/CSV reports | Reconcile every total to canonical records; preserve filters, date ranges, export fields and rounding; distinguish actuals from projections |
+| Data Health, Audit & Corrections | Actionable data-quality centre, duplicate review, readable audit timeline, safe correction/recovery workflows | Preserve all legacy checks and review states; no automatic deletion, repair or silent mutation; linked-event integrity and export parity |
+| Settings, Backup & Platform | Clear preferences, app behaviour, account/configuration controls, backup/restore status and data-health guidance | Preserve settings, backup formats, restore safeguards, retention, PWA behaviour and existing production backup implementation; no infrastructure changes in this programme |
+| Cross-cutting navigation & design system | Consistent page shell, Home / Activity / Accounts / More navigation, contextual module navigation, theme, responsive components and accessible patterns | More remains last; no unnecessary tabs; common components must not weaken module-specific financial warnings or controls |
+
+## 3. Canonical workstream sequence
+
+Keep the existing canonical IDs and their meanings. The current approved sequence remains:
+
+1. **FM-01E — Transactions & Accounts:** complete the core record and account workflows, financial-domain integration and parity.
+2. **FM-01F — Budgets, Goals & Recurring:** budget and savings-goal experiences plus recurring templates, calendar/occurrences and payment commitments.
+3. **FM-01G — Personal Lending:** borrower, loan, repayment, interest, Lending Pool, reconciliation, analytics and borrower outputs.
+4. **FM-01H — Investments & Wealth:** investment records, valuation, asset allocation, wealth and liabilities.
+5. **FM-01I — Analytics & Reports:** cross-module reporting and exports with verified source calculations.
+6. **FM-01J — Settings & Platform:** settings, Data Health, audit, backup/recovery and PWA/platform workflows.
+7. **FM-01K — Integration & Release:** cross-module acceptance, isolation evidence, compatibility, cutover and rollback planning; production release remains separately approval-gated.
+
+Dashboard visual design is the first major visual milestone and a cross-cutting home experience. It does not replace or reorder FM-01E–FM-01K. Navigation and design-system work are shared foundations, not extra bottom tabs or replacements for canonical modules.
+
+## 4. Delivery model — every module, same quality bar
+
+Every module must pass the following stages:
+
+### A. Legacy discovery and parity inventory
+- Inspect the live `main` source at an exact recorded SHA and the current `staging-next` implementation.
+- Trace routes, entry points, forms, fields, defaults, validation, calculations, date/time behaviour, settings, linked records, exports, audit events and error/empty states.
+- Include normal, boundary, historical, malformed, correction, deletion, duplicate, permission/confirmation and cross-module scenarios as applicable.
+- Use `MODULE_PARITY_TEMPLATE.md`; classify each capability as Preserve, Improve, New, Change (explicit user approval required), or Deferred (reason and revisit milestone required).
+
+### B. Product research and experience design
+- Research relevant leading fintech and personal-finance products for the specific module; adapt useful patterns critically rather than copying.
+- Define user jobs, information hierarchy, primary actions, navigation, progressive disclosure, states and mobile/desktop layouts.
+- Use the shared My Money design system. A module may have a distinctive composition, but not a disconnected visual language.
+- Prototype the meaningful workflows, including empty, loading, error, warning, confirmation and long-content states.
+- Present the design for user review before major implementation.
+
+### C. Implementation
+- Implement in focused, reviewable slices on branches targeting `staging-next`.
+- Keep domain calculations independent of React presentation; use canonical source records and deterministic projections per DEC-048/DEC-049.
+- Preserve current financial behaviour unless a Change item has explicit approval and a recorded decision.
+- Use synthetic fixtures and mock adapters. Do not connect real financial data, production APIs, Worker, D1, OAuth or Google Drive.
+- Do not introduce new tabs or duplicate existing destinations without a separately approved information-architecture reason.
+
+### D. Validation and acceptance
+- Exact-head typecheck, lint, unit/component tests and production build.
+- Module parity scenarios and financial invariants; cross-module regression for all affected neighbours.
+- iPhone Safari and Home Screen shortcut, narrow phone widths, desktop, zoom/text scaling, keyboard/focus, reduced motion and light/dark theme.
+- Verify exact-head isolated Pages deployment and ensure no production data or infrastructure is touched.
+- User reviews the staging experience. A successful preview is not merge approval.
+
+### E. Documentation and merge
+- Reconcile module scope/parity inventory, Feature Register, Product Roadmap, Decision Log, Enhancement Backlog, implementation guides and PR-history audit.
+- Audit all relevant earlier merged, open and closed-unmerged PRs and superseding changes—not just the latest PR.
+- Record exact branches, SHAs, checks, deployment IDs/URLs, user acceptance, known gaps and next permitted action.
+- Request explicit approval for that specific merge. Verify the actual merge commit and staging deployment afterward.
+
+## 5. Shared product quality standard
+
+All modules must meet these cross-cutting requirements:
+
+- **Coherent design:** shared typography, spacing, surfaces, semantic colour, controls, page shell and interaction patterns.
+- **Theme support:** deliberate Light and Dark palettes; a product-wide preference contract (including whether System mode is supported) must be specified before global rollout. Prototype-local theme state is not the final setting.
+- **Mobile-first:** iPhone Safari and Home Screen shortcut are primary; no clipped controls, inaccessible sheets, hidden actions or horizontal overflow.
+- **Accessibility:** semantic labels, keyboard and screen-reader operation, visible focus, contrast, text scaling and reduced motion; target WCAG 2.2 AA and record exceptions.
+- **Financial clarity:** distinguish actual, estimated, pending, stale, unavailable and projected values. Explain sources and calculations where users make decisions.
+- **Safe actions:** explicit review/confirmation for consequential operations; no silent mutation; errors explain recovery.
+- **Performance and resilience:** loading, empty, partial, offline/error and stale states; avoid unnecessary dependencies and excessive motion.
+- **Navigation discipline:** preserve Home / Activity / Accounts / More, with More last and contextual module navigation where appropriate.
+
+## 6. Current verified baseline and constraints
+
+At planning time, `staging-next` is at `e9588a989e008080606f2a739179850e6162d1d8` (PR #180 merge). The first Dashboard prototype is present as an isolated synthetic concept route; PR #181, which fixes the hook-safe route integration into the App wrapper, is open at head `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` and has not been merged. Do not treat the prototype as the live default Dashboard or as a data-connected feature.
+
+The source-level Legacy Feature Parity Audit dated 24 December 2026 reports:
+- Dashboard: visual/synthetic only, not ledger-integrated.
+- Accounts and Activity: partial implementations; complete legacy balance and linked-record parity is not established.
+- Data Health: limited audit-history slice, not full legacy Data Health.
+- Personal Lending, Payments/Recurring, Investments, Wealth/Liabilities, Budgets, Savings Goals, Calendar, Reports and Settings/Backups: navigation destinations/placeholders rather than complete module implementations.
+
+This inventory is a source-level status, not runtime parity evidence. Refresh branch heads, PRs, deployment state and the parity audit before acting; the baseline above is a dated handoff, not a substitute for live verification.
+
+Protected boundaries:
+- `main` and the production app remain unchanged.
+- No real financial data or production backup files in development/staging.
+- No Worker, D1, OAuth, Google Drive, production service-worker, Cloudflare settings or production infrastructure changes.
+- No schema/data migration, production integration, cutover or release without a separate proposal and explicit approval.
+- Staging data remains synthetic/mock-only until isolation is independently proven and integration is separately authorised.
+
+## 7. First implementation priorities
+
+1. Close the Dashboard showcase route fix through its own checks/review; do not mistake this for Dashboard integration.
+2. Finish the shared design-system contract and use it consistently across modules, including a product-wide theme-setting proposal.
+3. Complete FM-01E Transactions & Accounts parity and core domain integration before relying on it as the source for other modules.
+4. For each subsequent FM-01 module, create its own legacy-parity inventory, competitive UX research/design brief, acceptance checklist and implementation slices.
+5. Build Dashboard live data integration only from validated canonical domain projections once the required source modules and liabilities are trustworthy. Until then retain clear synthetic labels and avoid false net-worth claims.
+6. Keep a cross-module regression suite and release-readiness ledger throughout the programme.
+
+## 8. Explicit non-goals and approval gates
+
+This programme does not approve:
+- changes to financial formulas, interest, rounding, date rules, balance semantics, recurring occurrence semantics or payment behaviour;
+- deletion, merging, relabelling, backfilling or migration of real financial records;
+- production data access, live API integration, Worker/D1/OAuth/Drive changes or Cloudflare configuration;
+- new production URLs, service-worker scope changes, production deployment or cutover;
+- merging any PR without the user's explicit approval.
+
+Any such proposal must state its rationale, exact scope, data and infrastructure impact, rollback plan and required tests, then obtain approval before implementation.
+
+## 9. Definition of product-wide modernisation
+
+The programme is not complete when the Dashboard looks modern or all routes exist. It is complete only when every in-scope module has:
+- a complete, classified legacy capability inventory;
+- a modern, user-reviewed experience covering the full inventory;
+- preserved financial semantics and approved changes only;
+- tested implementation and cross-module regression evidence;
+- exact staging deployment and user acceptance;
+- reconciled documentation and verified post-merge staging state;
+- an explicit, accepted list of any remaining deferred scope.
+
+Production release remains a separate decision after the whole programme passes the release and rollback gates.
+
+## 10. PR #181 route-fix validation update — 24 December 2026
+
+The separate Dashboard showcase route fix remains open and unmerged at head `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9`. Exact-head GitHub Actions run `51537123282` passed typecheck, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` successfully deployed that exact head at [the modern Dashboard preview](https://8c0d9e14.mymoney-next-staging.pages.dev/?showcase=dashboard). The separate legacy Pages project also deployed but is not the correct review target. Two Worker build checks reported failures on the same commit; these are distinct from the successful modern Pages deployment and require separate infrastructure/build triage. Do not conflate the Worker checks with the Pages result. PR #181 has not been merged and no production change has occurred.
