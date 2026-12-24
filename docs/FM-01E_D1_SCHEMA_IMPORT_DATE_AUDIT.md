@@ -11,7 +11,7 @@
 
 This audit closes additional source-discovery questions for the FM-01E Accounts/Transactions domain: account and transaction field compatibility, account-reference dependencies, backup/import/export behaviour, and date/time representation. It also records the numeric and rounding behaviour visible in the inspected source.
 
-This is not runtime parity certification. No application code, tests, schema, sample data, deployment, production `main`, Worker, D1, OAuth, Google Drive backup or Cloudflare setting was changed. The Next workspace remains synthetic-only. No real-data migration or D2/D3 implementation is authorised.
+This is not runtime parity certification. No application runtime code, schema, sample data, deployment, production `main`, Worker, D1, OAuth, Google Drive backup or Cloudflare setting was changed. A test-only reference oracle is described in Section 12; it is not imported by app runtime. The Next workspace remains synthetic-only. No real-data migration or D2/D3 implementation is authorised.
 
 ## 2. Account and transaction schema inventory
 
@@ -193,19 +193,21 @@ These are specifications for executable fixtures. No tests were run as part of t
 - Active account-reference families and the gaps in both legacy and Next deletion guards.
 - Legacy full JSON backup/import semantics and the distinct CSV/PDF export purposes.
 - Date-only effective dates versus UTC audit timestamps, including local-midnight hazards.
-- Observed numeric coercion and selected rounding/tolerance behaviour.
+- Cross-family field inventory for Cash adjustments, account reconciliation, Lending/repayments, Pool movements/baseline/reconciliation, historical Cash reviews, recurring records, commitments and audit events.
+- Observed numeric coercion, Lending interest rounding and selected recurring/Pool tolerance behaviour.
 
 **Still open before D1 closure:**
-1. Finish the field-level schema/reference inventory for every balance-affecting source family, including all Lending Pool opening/funding/adjustment/reconciliation variants and historical optional fields.
-2. Turn the source-derived matrix into executable fixtures without changing financial rules; the Lending/Pool numeric semantics are now mapped in Section 10.
-3. Review the fixture matrix for completeness against the exact current `main` snapshot and current Next branch before D1 sign-off.
-4. Record test execution evidence once the relevant domain functions exist; do not claim tests passed from an inventory alone.
+1. Review the consolidated field/reference inventory and 17-case fixture matrix against the exact inspected legacy `main` snapshot and current Next branch; record any remaining omissions explicitly.
+2. Decide which matrix rows can be exercised by a D1-only reference oracle and which require future adapters/commands. The five current oracle tests cover the principal account, Cash, Pool and Lending calculation paths; they do not yet execute backup import/export, deletion UI, or timezone adapters.
+3. Extend the test-only reference fixture set for any additional source-calculation edge cases found in that review. Keep the oracle isolated from app runtime.
+4. Add differential tests against the new domain projections only after D2 functions exist; passing the reference oracle alone is not Next parity evidence.
 
-D1 remains **In progress**. The next step is to finish these remaining source/fixture gates and present a D1 closure review. D2 implementation must not begin until the user explicitly approves that phase.
+D1 remains **In progress**. The next step is to complete the fixture-matrix review and present a D1 closure review. D2 implementation must not begin until the user explicitly approves that phase.
 
 ## 9. Change log
 
-- 24 December 2026 — Added source-level schema, account-reference, backup/import/export, date/time and numeric compatibility audit. Read-only; no application code, tests, data or infrastructure changed.
+- 24 December 2026 — Added source-level schema, account-reference, backup/import/export, date/time and numeric compatibility audit. No application runtime code, schema, data or infrastructure changed.
+- 24 December 2026 — Added a test-only legacy calculation oracle and recorded successful CI evidence in Section 12; no runtime behaviour changed.
 
 
 ## 10. Lending interest and Pool precision trace — 24 December 2026
