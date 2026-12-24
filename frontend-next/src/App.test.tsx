@@ -69,9 +69,11 @@ describe("My Money Next staging Home", () => {
     fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
     expect(screen.getByRole("heading", { name: "Personal Lending" })).toBeInTheDocument();
     expect(window.location.search).toContain("section=lending");
-    const moduleTab = within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /Personal Lending/ });
+    const navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    expect(navigation.getByRole("button", { name: "More" })).toBeInTheDocument();
+    const moduleTab = navigation.getByRole("button", { name: /Personal Lending/ });
     expect(moduleTab).toHaveClass("active");
-    fireEvent.click(moduleTab);
+    fireEvent.click(navigation.getByRole("button", { name: "More" }));
     expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
   });
 
