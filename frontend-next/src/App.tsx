@@ -1,43 +1,8 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
 import LendingWorkspace from "./transactions/LendingWorkspace";
 import DashboardPrototype from "./dashboard/DashboardPrototype";
-
-type Period = "overall" | "monthly";
-type Category = { name: string; amount: number; tone: "home" | "life" | "travel" | "other" };
-type DashboardTotals = { income: number; expenses: number; investments: number; categories: Category[] };
-
-const overallTotals: DashboardTotals = {
-  income: 845000, expenses: 382500, investments: 165000,
-  categories: [
-    { name: "Home & bills", amount: 153000, tone: "home" },
-    { name: "Daily living", amount: 114750, tone: "life" },
-    { name: "Transport", amount: 68850, tone: "travel" },
-    { name: "Other", amount: 45900, tone: "other" },
-  ],
-};
-const monthlyTotals: Record<string, DashboardTotals> = {
-  "Dec 2026": { income: 100000, expenses: 46280, investments: 20000, categories: [
-    { name: "Home & bills", amount: 18400, tone: "home" }, { name: "Daily living", amount: 13900, tone: "life" }, { name: "Transport", amount: 8330, tone: "travel" }, { name: "Other", amount: 5650, tone: "other" },
-  ] },
-  "Nov 2026": { income: 92000, expenses: 43800, investments: 18000, categories: [
-    { name: "Home & bills", amount: 17520, tone: "home" }, { name: "Daily living", amount: 13140, tone: "life" }, { name: "Transport", amount: 7884, tone: "travel" }, { name: "Other", amount: 5256, tone: "other" },
-  ] },
-  "Oct 2026": { income: 98000, expenses: 51000, investments: 22000, categories: [
-    { name: "Home & bills", amount: 20400, tone: "home" }, { name: "Daily living", amount: 15300, tone: "life" }, { name: "Transport", amount: 9180, tone: "travel" }, { name: "Other", amount: 6120, tone: "other" },
-  ] },
-  "Sep 2026": { income: 88000, expenses: 44000, investments: 18000, categories: [
-    { name: "Home & bills", amount: 17600, tone: "home" }, { name: "Daily living", amount: 13200, tone: "life" }, { name: "Transport", amount: 7920, tone: "travel" }, { name: "Other", amount: 5280, tone: "other" },
-  ] },
-  "Aug 2026": { income: 90000, expenses: 48000, investments: 20000, categories: [
-    { name: "Home & bills", amount: 19200, tone: "home" }, { name: "Daily living", amount: 14400, tone: "life" }, { name: "Transport", amount: 8640, tone: "travel" }, { name: "Other", amount: 5760, tone: "other" },
-  ] },
-  "Jul 2026": { income: 85000, expenses: 42000, investments: 16000, categories: [
-    { name: "Home & bills", amount: 16800, tone: "home" }, { name: "Daily living", amount: 12600, tone: "life" }, { name: "Transport", amount: 7560, tone: "travel" }, { name: "Other", amount: 5040, tone: "other" },
-  ] },
-};
-
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
 const primaryNav: { id: SectionId; label: string; icon: string }[] = [
@@ -79,29 +44,7 @@ function SectionWorkspace({ section, onNavigate }: { section: SectionId; onNavig
   </section>;
 }
 
-const money = (amount: number) => new Intl.NumberFormat("en-IN", {
-  style: "currency", currency: "INR", maximumFractionDigits: 0,
-}).format(amount);
-const surplus = ({ income, expenses, investments }: DashboardTotals) => income - expenses - investments;
-const monthEntries = Object.entries(monthlyTotals);
-const chartMax = Math.max(...monthEntries.map(([, value]) => value.income));
-const chartMonths = monthEntries.slice().reverse().map(([label, value]) => ({
-  label: label.slice(0, 3), income: value.income / chartMax * 100, expenses: value.expenses / chartMax * 100,
-}));
-const activity = [
-  { title: "Monthly salary", detail: "Primary account · Income", date: "23 Dec · 9:42 AM", amount: 100000, kind: "income" },
-  { title: "Groceries", detail: "Household · Bank transfer", date: "22 Dec 2026", amount: -2840, kind: "expense" },
-  { title: "Mutual fund SIP", detail: "Investments · Auto debit", date: "21 Dec 2026", amount: -10000, kind: "investment" },
-  { title: "Electricity bill", detail: "Utilities · UPI", date: "19 Dec 2026", amount: -1250, kind: "expense" },
-];
-const upcoming = [
-  { day: "25", month: "DEC", title: "Home loan EMI", note: "In 2 days · Monthly repayment", amount: 24600 },
-  { day: "28", month: "DEC", title: "Solar EMI", note: "In 5 days · Loan payment", amount: 3250 },
-  { day: "30", month: "DEC", title: "Credit card bill", note: "In 7 days · Card payment", amount: 6700 },
-];
-
 function App() {
-  const [period, setPeriod] = useState<Period>("monthly");
   const [activeSection, setActiveSection] = useState<SectionId>(() => {
     const requested = new URLSearchParams(window.location.search).get("section");
     const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
@@ -111,12 +54,6 @@ function App() {
   function navigateTo(section: SectionId) {
     setActiveSection(section);
   }
-  const [selectedMonth, setSelectedMonth] = useState("Dec 2026");
-  const [healthOpen, setHealthOpen] = useState(false);
-  const current = period === "overall" ? overallTotals : monthlyTotals[selectedMonth];
-  const currentSurplus = useMemo(() => surplus(current), [current]);
-  const isOverall = period === "overall";
-  const categoryTotal = current.categories.reduce((sum, category) => sum + category.amount, 0);
 
   return (
     <main className="app-shell">
