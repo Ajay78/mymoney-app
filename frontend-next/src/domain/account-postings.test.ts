@@ -110,6 +110,18 @@ describe("FM-01E D3 deterministic account-posting projection", () => {
     );
   });
 
+  it("surfaces historical unlinked transactions without assigning an account", () => {
+    const unlinked = adaptLegacyTransaction({
+      id: "legacy-unlinked", kind: "Expense", amount: 20, date: "2026-01-01",
+      title: "Old cash", category: "Cash",
+    }).value;
+    const result = deriveAccountPostings(
+      [account("a", "Savings", 100)], [unlinked], [], asOf("2026-12-31"),
+    );
+    expect(result.accounts[0].breakdown.calculatedMinor).toBe(10000);
+    expect(result.issues.map((issue) => issue.code)).toContain("unlinked-transaction");
+  });
+
   it("treats reconciliation and audit records as outside the posting input contract", () => {
     const result = deriveAccountPostings([account("a", "Savings", 250)], [], [], asOf("2026-12-24"));
     expect(result.accounts[0].postings).toHaveLength(1);
