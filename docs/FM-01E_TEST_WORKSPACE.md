@@ -39,3 +39,6 @@ The fixture is re-created from source with stable IDs and dates. It contains six
 - The fixture does not imply that every listed legacy parity workflow is implemented. In particular, historical Cash Link only / Link and include, complete Lending-aware account balances, recurring lifecycle, full Data Health and export parity remain separate implementation gaps.
 - Reset is destructive to edits in the test namespace only; it does not touch normal staging or production data.
 - The fixture is deterministic; do not use real names, phone numbers, account numbers, or personally identifying data.
+
+
+**Dataset expansion:** The fixture now contains 36 deterministic transaction records across the full 2026 calendar year, including monthly salary credits, varied expense categories, investment contributions, transfers in both directions, and cash spending. This makes Activity timelines and account projections meaningfully populated rather than relying on a handful of examples.
