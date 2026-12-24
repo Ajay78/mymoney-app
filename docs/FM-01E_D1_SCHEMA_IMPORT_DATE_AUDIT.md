@@ -1,9 +1,9 @@
 # FM-01E D1 — Schema, references, import/export and date audit
 
 **Date:** 24 December 2026  
-**Status:** Read-only source audit; D1 remains open pending the final fixture and numeric-boundary review.  
+**Status:** D1 source audit completed and closed after PR #162 merged to staging-next on 24 December 2026.  
 **Legacy source:** `main/index.html`, inspected file blob SHA `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f`.  
-**Next source:** `staging-next` after PR #161 merge `646e9860f4453deab449d32d680dd35797cd1c85`.  
+**Next source:** `staging-next` after PR #162 merge `49839e7f9a58627fc91c9125429f294e58818571`.  
 **Related decisions:** DEC-036, DEC-048, DEC-049, revised DEC-050.  
 **Parent documents:** [D1 legacy-to-domain mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md), [D1 Cash/Lending/Reconciliation mapping](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md).
 
@@ -11,7 +11,7 @@
 
 This audit closes additional source-discovery questions for the FM-01E Accounts/Transactions domain: account and transaction field compatibility, account-reference dependencies, backup/import/export behaviour, and date/time representation. It also records the numeric and rounding behaviour visible in the inspected source.
 
-This is not runtime parity certification. No application runtime code, schema, sample data, deployment, production `main`, Worker, D1, OAuth, Google Drive backup or Cloudflare setting was changed. A test-only reference oracle is described in Section 12; it is not imported by app runtime. The Next workspace remains synthetic-only. No real-data migration or D2/D3 implementation is authorised.
+This is not runtime parity certification. No application runtime code, schema, sample data, deployment, production `main`, Worker, D1, OAuth, Google Drive backup or Cloudflare setting was changed. A test-only reference oracle is described in Section 12; it is not imported by app runtime. The Next workspace remains synthetic-only. No real-data migration or production integration is authorised. D2 implementation is separately authorised for the money/date utility slice only.
 
 ## 2. Account and transaction schema inventory
 
@@ -184,7 +184,7 @@ The inspected source also uses `new Date().toISOString().slice(0, 10)` for some 
 | D1-S16 | Lending principal/interest and Pool movement near paise boundaries | Existing family-specific rounding and destination effects are preserved |
 | D1-S17 | Monthly transaction CSV, borrower CSV, Pool statement CSV and audit CSV | Headers, BOM/encoding, row order, sign, account labels and snapshot-vs-posting meaning remain compatible |
 
-These are specifications for executable fixtures. No tests were run as part of this source audit, and the fixture matrix does not itself prove implementation parity.
+These are acceptance specifications. The D1-only reference oracle executes nine source-calculation fixture groups; backup/import/export, account-deletion command and date-adapter scenarios remain future acceptance tests. The oracle does not prove Next domain parity.
 
 ## 8. Findings and remaining D1 gates
 
@@ -198,7 +198,7 @@ These are specifications for executable fixtures. No tests were run as part of t
 
 **D1 source-audit status:** the 17-case matrix has been reviewed and classified in Section 13. The nine-test reference oracle passes in CI. Backup/import/export, deletion-command and date-adapter cases are retained as future acceptance tests because those Next capabilities do not yet exist.
 
-**D1 is ready for closure review**, pending review and merge of PR #162 into `staging-next` and user sign-off. Differential tests against the new domain projections belong to D2, after those pure functions exist. D2 implementation must not begin until the user explicitly approves that phase.
+**D1 is closed:** PR #162 was merged to `staging-next` as `49839e7f9a58627fc91c9125429f294e58818571`, and the user then authorised D2. The D1 oracle remains a test-only source baseline. Differential tests against new domain functions are required as those functions are introduced in D2.
 
 ## 9. Change log
 
@@ -299,3 +299,8 @@ The source-discovery deliverables are now present:
 - Successful typecheck, lint, test and build evidence for the current test branch.
 
 **D1 is ready for closure review, not yet marked closed.** The documentation and test-only oracle are in PR #162, which must be reviewed and merged into `staging-next` before the D1 record can be finalised. D2 remains a separate implementation phase and requires explicit user approval. Its first work is pure money/date utilities and differential tests against the D1 reference oracle; no real-data migration or production integration is implied.
+
+
+## 14. D1 closure and D2 hand-off — 24 December 2026
+
+PR #162 merged successfully to staging-next as 49839e7f9a58627fc91c9125429f294e58818571. The 17-case matrix was classified, and the nine-test legacy reference oracle passed in CI. D1 is closed as a source-discovery phase; this does not mean the entire FM-01E product module has achieved feature parity. The user explicitly authorised D2 after the merge. D2 begins with pure integer-paise money primitives and date-only calendar utilities. No UI integration, persisted-data migration, real financial data, backend integration or production change is authorised by this phase approval.
