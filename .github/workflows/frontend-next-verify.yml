@@ -5,6 +5,7 @@ on:
     branches:
       - staging-next
       - feat/dashboard-default-staging-home
+      - feat/fm01e-01-lossless-contracts-reference-registry
     paths:
       - "frontend-next/**"
       - ".github/workflows/frontend-next-verify.yml"
