@@ -9,7 +9,7 @@ describe("My Money Next dashboard", () => {
     window.history.pushState({}, "", "/?showcase=dashboard");
     render(<App />);
     expect(screen.getByText("CONCEPT PREVIEW")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /dark mode/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /switch to dark mode/i })).toBeInTheDocument();
     window.history.pushState({}, "", "/");
   });
 
