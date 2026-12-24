@@ -390,3 +390,8 @@ The initial shared-shell implementation did not fully match the intended UX. Fol
 ### PR #196 merge record — 24 December 2026
 
 PR #196 (shared shell, More-last contextual navigation, global appearance and Dashboard-only widget customisation) was approved by the user after staging review and merged into `feat/fm01g-lending-ux-modernisation` on 24 December 2026. Merge commit: `e868eb626921e57ebb2545d9499d9cc6444b37c4`. This is the intended stacked-PR integration into PR #195's feature branch; it is **not** a merge to `staging-next` or production `main`. PR #195 remains the next parent integration step, itself stacked on PR #194. The successful exact-head Pages build and preview review are recorded above; Vitest/ESLint and real-device mobile/theme acceptance were not claimed as automated checks. No financial data or financial rules changed.
+
+
+## FM-01E / Lending consolidated review path — 24 December 2026
+
+The isolated synthetic test workspace and unified account-balance integration are carried into PR #195 alongside the Personal Lending UX and shared-shell work. PR #193 and PR #194 are closed as superseded, not dropped. PR #192 remains the foundation PR; PR #195 is the downstream integration PR. Exact-head verification and staging acceptance for the consolidated branch remain pending. No FM-01E parity gap is closed solely by this consolidation.
