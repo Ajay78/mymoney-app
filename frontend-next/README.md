@@ -58,3 +58,8 @@ Open a successful Pages Preview and append `?showcase=design-system` to inspect 
 ## Financial domain design
 
 - [FM-01E Financial Domain & Ledger Foundation](../docs/FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md) — proposed source-record ownership, balance-effect projections, atomic mutations and implementation gates. Planning only; not implementation authorisation.
+
+
+## Financial domain architecture decision
+
+DEC-048 approves canonical business/source records as the sole persisted source of truth. Account, Cash Wallet and Lending Pool postings/balances are deterministic derived projections; any future cache must be disposable and rebuildable, never independently authoritative or editable. This is an architecture decision only. It does not authorise implementation, schema/data migration, real financial data, backend/Cloudflare integration or production cutover. See `docs/DECISION_LOG.md` and `docs/FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md`.
