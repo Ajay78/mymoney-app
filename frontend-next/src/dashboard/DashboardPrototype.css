@@ -277,3 +277,41 @@
   .dp-intro-actions{gap:7px}
   .dp-intro-actions button{font-size:11px;padding-inline:8px}
 }
+
+
+/* Dashboard-wide privacy control stays available independently of section visibility. */
+.dp-intro-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.dp-intro-actions .ds-button{white-space:nowrap}
+.dp-privacy-toggle{
+  min-height:38px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:0 12px;
+  border:1px solid var(--dp-line);
+  border-radius:10px;
+  background:rgba(255,255,255,.58);
+  color:var(--dp-ink);
+  font:inherit;
+  font-size:12px;
+  font-weight:750;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.dp-privacy-toggle svg{width:17px;height:17px;flex:0 0 17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dp-privacy-toggle:hover{background:#fff;border-color:var(--dp-muted)}
+.dp-privacy-toggle:focus-visible{outline:3px solid #8aa98a;outline-offset:2px}
+.dashboard-prototype[data-theme="dark"] .dp-privacy-toggle{background:#243438;border-color:#405056;color:#e8eee8}
+.dashboard-prototype[data-theme="dark"] .dp-privacy-toggle:hover{background:#2d4145}
+@media(max-width:760px){
+  .dp-intro-actions{width:100%;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1fr);gap:7px}
+  .dp-intro-actions>button,.dp-intro-actions .ds-button{width:100%;min-width:0;min-height:40px;padding-inline:7px;justify-content:center;font-size:11px}
+  .dp-privacy-toggle{min-width:0;padding-inline:5px;gap:4px;font-size:10px}
+  .dp-privacy-toggle svg{width:15px;height:15px;flex-basis:15px}
+}
+@media(max-width:380px){
+  .dp-intro-actions{gap:5px}
+  .dp-intro-actions>button,.dp-intro-actions .ds-button{font-size:10px;padding-inline:5px}
+  .dp-privacy-toggle{font-size:9px}
+}
