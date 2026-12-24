@@ -544,3 +544,8 @@ PR #184 is implementing DEC-059: replace concept fixtures with read-only staging
 
 
 PR status correction — 24 December 2026: PR #181 (stale route wrapper) and PR #183 (superseded documentation-only branch) are closed unmerged. PR #180 remains the original showcase route. PR #184 is the active Dashboard runtime integration workstream.
+
+
+### Dashboard verification checkpoint — 24 December 2026
+
+PR #184's code head passed exact-head CI (typecheck, lint, unit tests and build), deployed successfully to the modern staging Pages project, and passed browser verification of live staging workspace-derived balances/flows, Pool separation, unavailable states, masking/theme/layout, Quick Capture handoff and Activity/Accounts navigation. No financial records were modified. Await the user's iPhone/Home Screen review and explicit staging acceptance before merge or default-route promotion. Dashboard remains In Progress until those gates pass; FM-01E follows Dashboard acceptance.
