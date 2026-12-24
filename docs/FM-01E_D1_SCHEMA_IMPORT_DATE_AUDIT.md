@@ -158,7 +158,7 @@ The inspected source also uses `new Date().toISOString().slice(0, 10)` for some 
 - The read-only Data Health checks flag invalid/non-positive ordinary transaction amounts and several Lending amount/link anomalies, but they do not constitute an automatic repair or a guarantee that every numeric field in every collection is valid.
 - The account balance formula does not apply an explicit per-event rounding step. It accumulates JavaScript floating-point values.
 - Recurring payment accumulation explicitly uses `toFixed(2)` and uses small tolerances (including `0.005`) when comparing scheduled amounts. Other handlers use their own tolerances. These are existing business/compatibility behaviours, not a licence to apply one global rounding rule.
-- Lending interest and Pool/report calculations have additional family-specific calculations and formatting; their complete precision-boundary fixture coverage remains open.
+- Lending interest has family-specific cent-level rounding described in Section 10; principal outstanding and Pool movement sums do not apply a global rounding step. Complete precision-boundary fixture execution remains open.
 
 **DEC-049 constraint:** the target domain uses integer paise internally with explicit adapters, but no new rounding, interest, tax, allocation or truncation rule is approved. Before converting legacy values, identify values with more than two decimal places, numeric strings, empty values, non-finite values and boundary amounts. Reject or quarantine unrepresentable values explicitly; never silently truncate or coerce them.
 
@@ -197,7 +197,7 @@ These are specifications for executable fixtures. No tests were run as part of t
 
 **Still open before D1 closure:**
 1. Finish the field-level schema/reference inventory for every balance-affecting source family, including all Lending Pool opening/funding/adjustment/reconciliation variants and historical optional fields.
-2. Complete the Lending interest and Pool numeric-boundary trace and turn the source-derived matrix into executable fixtures without changing financial rules.
+2. Turn the source-derived matrix into executable fixtures without changing financial rules; the Lending/Pool numeric semantics are now mapped in Section 10.
 3. Review the fixture matrix for completeness against the exact current `main` snapshot and current Next branch before D1 sign-off.
 4. Record test execution evidence once the relevant domain functions exist; do not claim tests passed from an inventory alone.
 
@@ -206,3 +206,19 @@ D1 remains **In progress**. The next step is to finish these remaining source/fi
 ## 9. Change log
 
 - 24 December 2026 — Added source-level schema, account-reference, backup/import/export, date/time and numeric compatibility audit. Read-only; no application code, tests, data or infrastructure changed.
+
+
+## 10. Lending interest and Pool precision trace — 24 December 2026
+
+The following rules were traced in the legacy Lending calculation and save handlers. They are existing behaviour to preserve, not proposed new rules:
+
+- Anniversary matching uses the loan date and repayment date. It accepts the anniversary window within ±5 days, with a specific first-of-month boundary window. Outside the window, the user may enter total months since lending in 0.5-month increments; the suggested month count rounds to a half-month.
+- Interest on principal is calculated as `principal × monthlyRate × months ÷ 100`, then rounded to two decimal places using `Math.round((value + Number.EPSILON) × 100) ÷ 100`.
+- Stored interest due plus newly accrued interest is rounded to two decimals. Net due after subtracting actual interest received is also rounded to two decimals. Pending interest and advance-interest credit are derived from that net amount.
+- The repayment record stores `interestDue` and, when needed, `interestMonths`. Changing the loan's monthly rate is documented in the legacy editor as applying to future principal repayments; previously saved repayment interest values are not recalculated.
+- Principal outstanding is calculated from original principal minus the sum of principal repayments, bounded at zero; that aggregation has no separate global rounding step. Principal and interest received remain separate values and linked Income is created only for actual interest received.
+- Interest-only repayments set principal to zero. Excess actual interest receipts can become credit against future accrual; unpaid interest carries forward. These behaviours must be tested together with partial principal repayments and editing/deleting linked interest Income.
+- The Lending Pool projection adds/subtracts recorded movement amounts using numeric sums and does not apply a global per-movement rounding step. Pool decrease/over-lending checks remain strict. Pool reconciliation is a snapshot and never posts a movement.
+- The legacy general currency formatter displays INR with zero maximum fraction digits in the ordinary UI, while borrower PDF statement amounts are formatted to two decimals and CSV exports carry numeric values. This is a presentation difference, not permission to round stored values or alter calculations.
+
+Required precision fixtures therefore include half-paise/one-paise boundaries, a value ending in 0.005, repeated partial repayments, interest-only and advance-credit scenarios, changed future rates with historical saved interest, and Pool funding/repayment/adjustment sums. DEC-049 adapters must preserve these legacy calculation boundaries and must not silently apply the UI's whole-rupee display formatting to stored or exported values.
