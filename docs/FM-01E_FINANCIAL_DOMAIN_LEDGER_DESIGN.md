@@ -1,6 +1,6 @@
 # FM-01E — Financial Domain & Ledger Foundation
 
-**Status:** Approved architecture baseline; D1 and D2 closed; D3 pure account-posting projection first slice implemented and submitted for review. Workspace/UI integration and cross-module posting compatibility remain later gates. See [D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md).ne; D1 closed; D2 pure-domain foundation implemented and closeout submitted for review. D3 account-posting projection remains a separate, not-yet-authorised stage. See [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md).
+**Status:** Approved architecture baseline; D1 and D2 closed; D3 pure account-posting projection first slice implemented and submitted for review. Workspace/UI integration and cross-module posting compatibility remain later gates. See [D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md).
 **Date:** 24 December 2026
 **Target branch:** `staging-next`
 **Design branch:** `docs/fm01e-financial-domain-ledger-design`
