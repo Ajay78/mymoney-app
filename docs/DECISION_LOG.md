@@ -572,3 +572,8 @@ Each entry should include:
 - **Affected documents:** FM-01E D2 Domain Validation, FM-01E Financial Domain & Ledger Design, FM-01E Transactions & Accounts, Feature Register, Product Roadmap and PR History Audit.
 - **Approval reference:** User replied “Ok” to the next-D2-slice proposal on 24 December 2026; implementation is deliberately narrowed to the D2-safe validation portion so it does not cross the explicit D3 gate.
 - **Consequences:** Validators must be pure, deterministic, non-mutating and covered by fixtures. Historical unlinked records and unsupported values remain recoverable and reviewable; no automatic repair or reclassification is permitted.
+
+
+## D2 implementation status note — 24 December 2026
+
+DEC-049 and DEC-053 implementation evidence is now recorded in [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). The decisions themselves remain append-only and unchanged: their approval is distinct from implementation evidence. DEC-050 remains approved product behaviour but is not yet enforced by a runtime transaction command. D2 completion does not authorise D3, UI/store integration, schema migration or production changes.
