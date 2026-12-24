@@ -560,3 +560,15 @@ Each entry should include:
 - **Context:** The user instructed “Proceed” after the D2 money/date primitive slice. D1's schema/import/date audit identifies the field renames and metadata that must survive domain typing.
 - **Affected documents:** FM-01E D2 Domain Record Contracts, FM-01E Financial Domain & Ledger Design, FM-01E Transactions & Accounts, Feature Register, Product Roadmap and PR History Audit.
 - **Consequences:** This authorises only pure contracts/adapters and tests. It does not authorise store integration, UI changes, schema migration, postings, balance calculation, import/export, backend/Cloudflare work or production changes. D3 remains a separate milestone.
+
+
+### DEC-053 — Authorise pure FM-01E D2 record validation
+
+- **Date:** 24 December 2026
+- **Status:** Approved for implementation; PR review and merge remain separate gates.
+- **Decision:** Continue D2 with pure, non-mutating structural validators for the typed Account, Transaction, Cash Adjustment and Reconciliation records introduced in PR #164. Validators distinguish hard structural errors from review warnings, preserve unknown legacy transaction kinds for review, and never assign missing historical account links.
+- **Context:** The user approved continuing D2 after PR #164 merged. Existing adapters establish the typed compatibility boundary; pure validators are the next safe step before any application integration.
+- **Scope boundary:** This does not authorise account-balance projection, financial postings, DEC-050 command enforcement, workspace/store integration, UI changes, schema/persistence changes, import/export changes, Lending/Pool calculations, data migration, backend/Cloudflare work or production changes. The design classifies account-posting projections as D3 and they remain separately gated.
+- **Affected documents:** FM-01E D2 Domain Validation, FM-01E Financial Domain & Ledger Design, FM-01E Transactions & Accounts, Feature Register, Product Roadmap and PR History Audit.
+- **Approval reference:** User replied “Ok” to the next-D2-slice proposal on 24 December 2026; implementation is deliberately narrowed to the D2-safe validation portion so it does not cross the explicit D3 gate.
+- **Consequences:** Validators must be pure, deterministic, non-mutating and covered by fixtures. Historical unlinked records and unsupported values remain recoverable and reviewable; no automatic repair or reclassification is permitted.
