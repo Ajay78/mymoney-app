@@ -473,3 +473,8 @@ After PR #187 merged, PR #188 was retargeted from `feat/dashboard-default-stagin
 - **Current state:** PR #188 closed/merged. EN-DASH-01 and EN-DASH-02 are implemented on `staging-next`. Dashboard overall remains In Progress due to remaining parity and module dependencies.
 
 This final record supersedes earlier chronological PR #188 checkpoints in this file that state the PR was open, awaiting CI, awaiting staging acceptance, or awaiting merge approval.
+
+
+### FM-01E integrated Activity / Accounts hierarchy — 24 December 2026
+
+The user clarified that PR #189 is only an isolated synthetic prototype and cannot establish final iPhone appearance. Work therefore proceeds in a separate integration PR based directly on the current `staging-next` baseline. The real `TransactionsWorkspace` component is being updated rather than routing the app to the showcase. Activity receives read-only Income, Expenses and Invested summaries derived from existing transaction records for the selected Activity period; transfers and future-dated records are excluded, and search/type/account/category filters do not alter the period totals. Accounts receives a single total-balance overview first, with bank/other and Cash Wallet breakdowns, followed immediately by Add account and then the existing account list. Existing financial calculations, DEC-050 command flow, records, persistence, cash adjustment and reconciliation logic remain unchanged by design. PR #189 remains an isolated prototype and must not be described as integrated implementation or final iPhone acceptance. The new integration PR must pass exact-head CI, deployed normal-root Activity/Accounts route checks, regression tests and user iPhone visual review before any merge. No production `main` changes.
