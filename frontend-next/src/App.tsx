@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
 import LendingWorkspace from "./transactions/LendingWorkspace";
+import DashboardPrototype from "./dashboard/DashboardPrototype";
 
 type Period = "overall" | "monthly";
 type Category = { name: string; amount: number; tone: "home" | "life" | "travel" | "other" };
@@ -117,6 +118,9 @@ function App() {
   const currentSurplus = useMemo(() => surplus(current), [current]);
   const isOverall = period === "overall";
   const categoryTotal = current.categories.reduce((sum, category) => sum + category.amount, 0);
+
+  // The staging-next Home route uses the real, read-only workspace-backed Dashboard.
+  if (activeSection === "dashboard") return <DashboardPrototype />;
 
   return (
     <main className="app-shell">
