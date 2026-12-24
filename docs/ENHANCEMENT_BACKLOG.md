@@ -186,4 +186,4 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 
 ### EN-DASH-01 / EN-DASH-02 implementation status — 24 December 2026
 
-Both enhancements are implemented on PR #188 and passed automated verification (Actions run `51560753454`: TypeScript, ESLint, 160 tests, production build). The app-code preview https://4569ac3a.mymoney-next-staging.pages.dev/ passed browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0`. Keep both in **In implementation — user staging review pending** until the user reviews the preview and PR #187 → PR #188 merge order is completed.
+Both enhancements are implemented on PR #188 and passed automated verification (Actions run `51560753454`: TypeScript, ESLint, 160 tests, production build). The app-code preview https://4569ac3a.mymoney-next-staging.pages.dev/ passed browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0`. Keep both in **In implementation — staging review passed; PR #188 exact-head verification and merge approval pending**. PR #187 was merged to `staging-next` on 24 December 2026; PR #188 has been retargeted and reconciled to that base.
