@@ -24,11 +24,11 @@ Current implementation status:
 
 | Area | Current Next status | Parity assessment |
 |---|---|---|
-| Dashboard | Visual dashboard using synthetic/static sample totals, activity and upcoming items | Visual prototype; not ledger-integrated |
-| Accounts | Partial account workspace; create/edit, purpose/notes, Cash Wallet, cash adjustments and reconciliation slices | Partial; full legacy balance behaviour and linked-record safeguards not established |
-| Activity | Partial transaction workspace with filters, create/edit/delete, transfers, Cash mode and CSV | Partial; linked Lending/Recurring events and full legacy workflow parity absent |
-| Data Health | Audit-history slice for account, transaction, cash adjustment and reconciliation records | Not equivalent to legacy Data Health |
-| Personal Lending | Navigation destination only | Not implemented |
+| Dashboard | PR #180 visual prototype; PR #184 open with read-only staging WorkspaceSnapshot integration and approved composite projection; exact code preview and browser checks passed | Runtime integration is in review, not merged; user iPhone review/acceptance and full future-module source coverage remain open |
+| Accounts | Partial account workspace; create/edit, purpose/notes, Cash Wallet, cash adjustments and reconciliation; D3 composite projection exists but TransactionsWorkspace still uses transaction-only balance arithmetic | Partial; inconsistent balance sources, full historical Cash and linked-reference guards remain open |
+| Activity | Partial transaction workspace with search, type/account/category/amount/date filters, create/edit/delete and transfers | Partial; Lending event timeline, full linked-record treatment, exports/audit and complete legacy parity remain open |
+| Data Health | Bounded AuditHistory slice for account, transaction, cash adjustment, reconciliation and some Lending/Pool source records | Not equivalent to legacy Data Health or duplicate-review/correction workflows |
+| Personal Lending | Partial staging borrower/loan/repayment and Lending Pool workspace merged via PR #175; composite projection and CSV statements exist | Partial; complete legacy interest, edit/delete rollback, PDF/statement, Activity integration and edge-case parity remain open |
 | Payments & Recurring | Navigation destination only | Not implemented |
 | Investments | Navigation destination only | Not implemented |
 | Wealth / Liabilities | Navigation destination only | Not implemented |
@@ -38,7 +38,7 @@ Current implementation status:
 | Reports | Navigation destination only | Not implemented |
 | Settings & Backups | Navigation destination only | Not implemented |
 
-The current Next workspace is synthetic and browser-local. Its limited data model covers accounts, transactions, cash adjustments, reconciliations and a bounded audit-event history. It is not yet the complete legacy financial model and must not be treated as a real-data migration target.
+The current Next workspace is synthetic and browser-local. Its model covers accounts, transactions, cash adjustments, reconciliations, bounded audit events and partial Lending/Pool records. It is not yet the complete legacy financial model and must not be treated as a real-data migration target.
 
 ## 3. Capability classification
 
@@ -90,7 +90,7 @@ The calculation is date-aware and includes opening-date and historical Cash trea
 
 ### 4.3 Current Next gaps and safeguards
 
-The Next workspace has a useful partial ledger, Cash Wallet distinction, filters, reconciliation and basic edit/delete safeguards. However, its current balance model does not yet account for all legacy Lending, Lending Pool, historical Cash and linked-module effects. Account deletion currently checks transaction references; it must also protect every dependent legacy reference, including lending loan/repayment records and other linked records before parity can be claimed.
+The Next workspace has a useful partial ledger, Cash Wallet distinction, filters, reconciliation and basic edit/delete safeguards. A composite D3 Lending/Pool projection exists and is consumed by LendingWorkspace, but TransactionsWorkspace still uses transaction-only ledger.accountBalance plus separate Cash adjustments, and its DEC-050 assessment uses the account-only projection. Account list/detail/reconciliation/Activity can therefore disagree with Lending-aware views. Activity does not merge Lending events as legacy does. Account deletion checks transaction references only, while legacy also protects loan/repayment references; Pool funding/adjustment/reconciliation and other dependent references need explicit coverage. Historical Cash link-only/include review is not yet implemented in Next UI. TransactionsWorkspace also holds local useState snapshots rather than subscribing to the shared store, so cross-module updates can appear stale.
 
 ### 4.4 Required regression scenarios
 
@@ -172,7 +172,7 @@ Preserve borrower search/grouping, active/all/settled views, principal and inter
 
 ### 6.5 Current Next status
 
-Personal Lending is a navigation placeholder. No Next Lending domain model, interest calculation, repayment workflow, pool ledger, linked Activity events, statements or exports are implemented.
+PR #175 merged a partial staging Personal Lending/Lending Pool workspace with borrower/loan/repayment entry, Pool funding/opening/adjustment/reconciliation flows and a composite read-only projection. It is not full legacy parity: linked Lending events are not merged into the Next Activity timeline, and all legacy interest edge cases, rollback, PDF statements, audit/Data Health and cross-module safeguards remain open.
 
 ## 7. Payments and Recurring
 
@@ -248,7 +248,7 @@ Preserve monthly income, expenses, investments and free surplus; monthly compari
 
 ### 10.4 Current Next status
 
-Calendar and Reports are navigation placeholders. Dashboard is not ledger-integrated.
+Calendar and Reports remain navigation placeholders. Dashboard runtime integration is being reviewed in PR #184: its exact code head passed CI and was deployed/browser-verified against synthetic staging WorkspaceSnapshot data, but PR #184 is unmerged and the current staging baseline remains the prior prototype. User iPhone review, acceptance and merge remain pending.
 
 ## 11. Settings, backup and recovery
 
@@ -368,3 +368,8 @@ PR #175 delivers the initial Next staging workspace. The user reports it is work
 Implemented: borrower search/status filters; loan creation and borrower-detail/rate editing; repayment create/edit/delete with linked interest Income updated atomically in the workspace commit; Account/Cash/Pool modes; projection-derived Pool balance; initial Pool funding/opening/adjustment/reconciliation creation; borrower/Pool CSV; audit event labels; backward-compatible optional browser-local Lending/Pool collections. Exact PR-head Actions run #241 passed on `1c61a8cab36d837d73c0b465172246c5d0f4e529`; exact preview deployment succeeded at `https://6b5106e5.mymoney-next-staging.pages.dev`.
 
 Deferred/held: exact legacy interest position and carry-forward (including pending/prepaid/advance credit), ±5-day/month-end matching; borrower PDF and complete statements; Pool movement edit/delete and full audit lifecycle; date-specific reconciliation; all account-reference deletion guards; historical Cash include/exclude linked effects; complete module/cross-module and device acceptance. EN-P4-01 original-principal edit remains design-only. No feature is Completed and no financial behaviour has been redefined. Follow-up requires explicit issue reproduction and a separately scoped staging implementation.
+
+
+## FM-01E module modernisation audit checkpoint — 24 December 2026
+
+The detailed source comparison, current Next code/test inventory, parity gaps and proposed modern Activity/Accounts experience are in [FM-01E_MODULE_MODERNISATION_BRIEF.md](FM-01E_MODULE_MODERNISATION_BRIEF.md). Critical gaps include inconsistent balance selectors (transaction-only Activity/Accounts versus composite Lending/Pool projection), DEC-050 assessment not yet including Lending/Pool effects, missing Lending events in Activity, incomplete account deletion dependency checks, missing historical Cash review UI and stale local state in TransactionsWorkspace. These are planning findings; no financial rule changes are approved. PR #184 Dashboard integration remains open/unmerged; its preview is a staging-only read-only consumer.
