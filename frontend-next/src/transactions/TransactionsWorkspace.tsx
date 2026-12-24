@@ -33,7 +33,7 @@ function BankMark({ institution, cash = false }: { institution: string; cash?: b
 
 export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [accounts, setAccountsState] = useState<Account[]>(getSharedAccounts);
-  const [, setWorkspaceRevision] = useState(0);
+  const [workspaceRevision, setWorkspaceRevision] = useState(0);
   const [transactions, setTransactionsState] = useState<Transaction[]>(getSharedTransactions);
   const [storageMessage] = useState(getStorageError);
   function setAccounts(update: Account[] | ((current: Account[]) => Account[])) {
