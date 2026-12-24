@@ -693,7 +693,7 @@ PR #194 implements a read-only integration of already-approved D2/D3 domain proj
 ### DEC-061 — Contextual More navigation and Dashboard-only customisation
 - **Date:** 24 December 2026
 - **Status:** Approved
-- **Decision:** Keep Home, Activity and Accounts fixed. The fourth navigation slot represents More when the More index is open and is replaced by the currently open More module when one is selected; selecting that slot or the page's Back to More action returns to More. Selecting another More module replaces the same contextual slot. Dashboard Customise manages Dashboard widgets only, not the app's More modules. Each Dashboard widget, including Past six months and Spending categories, is independently configurable.
+- **Decision:** Keep Home, Activity, Accounts and More as permanent navigation items. When a More module is open, add one contextual fifth navigation item for that module. Opening another More module replaces that contextual item rather than adding another. More remains available as its own tab, and each module page also has a visible Back to More action. Dashboard Customise manages Dashboard widgets only, not the app's More modules. Each Dashboard widget, including Past six months and Spending categories, is independently configurable.
 - **Context and rationale:** The initial PR #196 implementation incorrectly kept More as the active slot and treated module shortcuts as Dashboard customisation options. The user's review clarified the intended navigation and customisation model.
 - **Affected documents:** `APP_SHELL_THEME_CUSTOMISATION_UX.md`, `PRODUCT_ROADMAP.md`, `FEATURE_REGISTER.md`, `ENHANCEMENT_BACKLOG.md`, `FM-01_PR_HISTORY_AUDIT.md`.
 - **Approval reference:** User's explicit correction in chat on 24 December 2026.
