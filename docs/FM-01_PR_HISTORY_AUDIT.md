@@ -529,3 +529,6 @@ PR #194 adds `frontend-next/src/domain/workspace-account-balances.ts` and focuse
 **Audit finding:** PR #192's prose specifies that unknown historical transaction kinds do not post, while `frontend-next/src/domain/account-postings.ts` currently applies a legacy non-Income/non-Transfer outflow rule. This conflict must be resolved against the legacy source and documented before acceptance; PR #194 makes no policy choice.
 
 No schema/data migration, real financial data, backend, Worker, D1, OAuth, Google Drive, Cloudflare configuration or production changes are included. PR #194 remains draft and unmerged; no user acceptance or merge is claimed.
+
+
+**Exact-head verification update — 24 December 2026:** PR #194 head `936b56c6ab16a065ac9554638d3c13e314d2f69d` passed GitHub Actions run `51582864514`: TypeScript, ESLint, unit tests and production build all succeeded. Cloudflare Pages project `mymoney-next-staging` deployed the same exact head successfully at `https://b3024a35.mymoney-next-staging.pages.dev` (deployment `b3024a35-fc52-41d4-ba99-91e06bbd403c`). The separate legacy `mymoney-staging` preview is not the review target. Worker build checks are unrelated to this frontend-only change and no Worker deployment is part of the PR. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
