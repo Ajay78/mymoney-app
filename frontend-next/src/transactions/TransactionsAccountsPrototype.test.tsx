@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import TransactionsAccountsPrototype from "./TransactionsAccountsPrototype";
 
@@ -36,17 +36,19 @@ describe("TransactionsAccountsPrototype", () => {
   it("opens advanced filters for account, category, amount and date range", () => {
     render(<TransactionsAccountsPrototype />);
     fireEvent.click(screen.getByRole("button", { name: /Filters/ }));
-    expect(screen.getByRole("heading", { name: "Filters" })).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Account"), { target: { value: "cash" } });
-    fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-12-01" } });
-    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-12-24" } });
-    fireEvent.click(screen.getByRole("button", { name: /Show/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByRole("heading", { name: "Filters" })).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText("Account"), { target: { value: "cash" } });
+    fireEvent.change(within(dialog).getByLabelText("From date"), { target: { value: "2026-12-01" } });
+    fireEvent.change(within(dialog).getByLabelText("To date"), { target: { value: "2026-12-24" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: /Show/ }));
     expect(screen.getByText("Coffee & snacks")).toBeInTheDocument();
     expect(screen.queryByText("Monthly salary")).not.toBeInTheDocument();
   });
 
   it("opens transaction detail with linked-event context", () => {
     render(<TransactionsAccountsPrototype />);
+    fireEvent.change(screen.getByLabelText("Search activity"), { target: { value: "Interest from Ravi" } });
     fireEvent.click(screen.getByRole("button", { name: /Interest from Ravi/ }));
     expect(screen.getByRole("heading", { name: "Interest from Ravi" })).toBeInTheDocument();
     expect(screen.getByText("Linked interest income, represented once.")).toBeInTheDocument();
@@ -58,7 +60,7 @@ describe("TransactionsAccountsPrototype", () => {
     fireEvent.click(screen.getByRole("tab", { name: /Accounts/ }));
     expect(screen.getByRole("heading", { name: "Accounts." })).toBeInTheDocument();
     expect(screen.getByText("₹2,43,150")).toBeInTheDocument();
-    expect(screen.getByText("Cash Wallet")).toBeInTheDocument();
+    expect(screen.getAllByText("Cash Wallet").length).toBeGreaterThan(1);
     expect(screen.getByText(/Not a net-worth total/)).toBeInTheDocument();
   });
 
@@ -85,8 +87,9 @@ describe("TransactionsAccountsPrototype", () => {
   it("hands Quick Capture to the existing Activity workflow without a prototype save", () => {
     render(<TransactionsAccountsPrototype />);
     fireEvent.click(screen.getByRole("button", { name: /Add transaction/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Investment/ }));
-    expect(screen.getByRole("link", { name: /Continue to Activity/ })).toHaveAttribute("href", "/?section=activity");
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /Investment/ }));
+    expect(within(dialog).getByRole("link", { name: /Continue to Activity/ })).toHaveAttribute("href", "/?section=activity");
     expect(screen.getByText(/No record is saved in this concept prototype/)).toBeInTheDocument();
   });
 
