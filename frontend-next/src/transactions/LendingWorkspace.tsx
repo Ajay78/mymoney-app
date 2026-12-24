@@ -18,7 +18,7 @@ const outstanding = (l:Loan) => Math.max(0,n(l.principal)-l.repayments.reduce((s
 const csvCell = (v:unknown) => '"'+String(v??"").replace(/^[\s]*([=+@-])/,"'$1").replace(/"/g,'""')+'"';
 
 // Staging-only Personal Lending UI; all balances remain derived from the canonical source records.
-export default function LendingWorkspace({onBack}:{onBack:()=>void}) {
+export default function LendingWorkspace() {
  const data=useSyncExternalStore(subscribeWorkspace,getWorkspaceSnapshot,getWorkspaceSnapshot);
  const loans=data.lendingLoans as Loan[];
  const [search,setSearch]=useState(""); const [filter,setFilter]=useState("active"); const [tab,setTab]=useState<"borrowers"|"pool">("borrowers");
@@ -70,9 +70,9 @@ export default function LendingWorkspace({onBack}:{onBack:()=>void}) {
 
  const field=(label:string,value:string,set:(v:string)=>void,type="text",step?:string,disabled=false)=><label className="lend-field"><span>{label}</span><input type={type} step={step} value={value} onChange={e=>set(e.target.value)} required disabled={disabled}/></label>;
  return <section className="lending-workspace">
-  <button type="button" className="lend-back" onClick={onBack}>← Back to More</button><header className="lending-heading"><div><p className="eyebrow">MONEY YOU HAVE LENT</p><h1>Personal Lending</h1><p>Borrowers, repayments, interest and your available lending pool.</p></div><button className="lend-primary" onClick={()=>{reset();setDialog("loan");}}>＋ New loan</button></header>
-  <section className="lend-pool-hero"><div><span>AVAILABLE LENDING POOL</span><strong>{pool===null?"Needs review":money(pool)}</strong><small>Derived from dated funding, loans, repayments and adjustments</small></div><button onClick={()=>{reset();setDialog("fund");}}>＋ Add balance</button></section>
-  <div className="lend-metrics"><article><small>OUTSTANDING PRINCIPAL</small><strong>{money(owed)}</strong></article><article><small>PRINCIPAL LENT</small><strong>{money(lent)}</strong></article><article><small>PRINCIPAL RECOVERED</small><strong>{money(lent-owed)}</strong></article><article><small>ACTIVE LOANS</small><strong>{active}</strong></article></div>
+  <header className="lending-heading"><div><p className="lend-eyebrow">YOUR FINANCIAL TOOLKIT <span> / PERSONAL LENDING</span></p><h1>Personal Lending</h1><p>Keep track of money lent, repayments and interest received.</p></div><button className="lend-primary" onClick={()=>{reset();setDialog("loan");}}>＋ New loan</button></header>
+  <section className="lend-overview-hero"><div className="lend-overview-primary"><span>TOTAL PRINCIPAL OUTSTANDING</span><strong>{money(owed)}</strong><small>{active} active loans · {loans.length} total loans</small></div><div className="lend-overview-pool"><span>AVAILABLE LENDING POOL</span><strong>{pool===null?"Needs review":money(pool)}</strong><small>Separate from your bank accounts and Cash Wallet</small><button onClick={()=>{reset();setDialog("fund");}}>＋ Add funds</button></div></section>
+  <div className="lend-metrics"><article><small>PRINCIPAL LENT</small><strong>{money(lent)}</strong></article><article><small>PRINCIPAL RECOVERED</small><strong>{money(lent-owed)}</strong></article><article><small>INTEREST RECEIVED</small><strong>{money(loans.reduce((s,l)=>s+l.repayments.reduce((v,r)=>v+n(r.interest),0),0))}</strong></article><article><small>ACTIVE LOANS</small><strong>{active}</strong></article></div>
   <div className="lend-tabs"><button className={tab==="borrowers"?"active":""} onClick={()=>setTab("borrowers")}>Borrowers</button><button className={tab==="pool"?"active":""} onClick={()=>setTab("pool")}>Lending Pool</button></div>
   {projection.issues.length>0&&<div className="lend-warning"><strong>{projection.issues.length} item(s) need review</strong><p>Some source records are malformed, unlinked or ambiguous; they are not silently included in calculated balances.</p><details><summary>Review details</summary><ul>{projection.issues.slice(0,10).map((x,i)=><li key={i}>{x.message}</li>)}</ul></details></div>}
   {tab==="borrowers"?<>
