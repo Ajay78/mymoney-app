@@ -456,3 +456,20 @@ PR #187 (`feat: make workspace-backed Dashboard the staging Home`) was merged to
 ### PR #188 — retargeted and reconciled after PR #187 merge — 24 December 2026
 
 After PR #187 merged, PR #188 was retargeted from `feat/dashboard-default-staging-home` to `staging-next`. Its branch was reconciled with merge commit `813864e7df561ed65be75e2bd91689f6f4db4cbb`, whose parents are the prior PR #188 head `3583737253613d17502b1e0c1812d39d2883df30` and PR #187 merge commit `374ce46e9d5abda616e38421de479f091fcc87a5`. The comparison now reports 30 commits ahead and zero behind; GitHub reports the PR mergeable. User staging review of the Dashboard parity preview passed. Exact-head verification run `51562290435` was queued at the time of this documentation update. PR #188 remains open/unmerged pending exact-head CI/preview confirmation and separate explicit merge approval. No production `main` changes.
+
+
+## PR #188 final merge record — 24 December 2026
+
+- **PR:** #188 — `feat: restore canonical Dashboard cash-flow and category views`.
+- **Final base:** `staging-next`.
+- **Final head:** `d7df086693c89616ceb13215cad8de8ff86933e3`.
+- **Merge commit:** `4e0aeee8ec6d1ded572f03fe2f16785df920987d`.
+- **Sequence:** PR #187 merged first at `374ce46e9d5abda6168093b368030218af92cc4a`; PR #188 was then retargeted to `staging-next`, reconciled with zero commits behind, and merged after explicit user approval.
+- **User acceptance:** User confirmed the iPhone staging review passed.
+- **Exact-head CI:** Actions run `51562486118` passed TypeScript typecheck, ESLint, unit tests and production build.
+- **Exact-head Pages:** `mymoney-next-staging` deployed successfully at https://6317adcf.mymoney-next-staging.pages.dev; legacy `mymoney-staging` also deployed successfully at https://2f811f8c.mymoney-staging.pages.dev but is not the authoritative Next frontend preview.
+- **Non-blocking Worker preview build failures:** `mymoney-app` failed because Wrangler preview configuration lacks a `previews` block; `docs-fm03-isolation-audit-2026-12-23` failed because its build token belongs to a departed organisation member. These are separate Worker build configuration/credential issues, not Pages deployment failures; no Worker was deployed by PR #188. Track them separately; do not hide or attribute them to the frontend PR.
+- **Scope/safety:** Frontend Dashboard and documentation only; canonical read-only transaction projections; no financial rule, source record, schema, backend, Worker, D1, OAuth, Drive, production infrastructure or `main` change.
+- **Current state:** PR #188 closed/merged. EN-DASH-01 and EN-DASH-02 are implemented on `staging-next`. Dashboard overall remains In Progress due to remaining parity and module dependencies.
+
+This final record supersedes earlier chronological PR #188 checkpoints in this file that state the PR was open, awaiting CI, awaiting staging acceptance, or awaiting merge approval.
