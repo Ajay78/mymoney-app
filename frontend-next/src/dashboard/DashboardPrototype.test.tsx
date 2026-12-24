@@ -111,7 +111,8 @@ describe("DashboardPrototype", () => {
 
   it("switches between intentionally styled light and dark themes", () => {
     render(<DashboardPrototype />);
-    const dashboard = screen.getByRole("main");
+    const dashboard = document.querySelector(".dashboard-prototype");
+    expect(dashboard).not.toBeNull();
     expect(dashboard).toHaveAttribute("data-theme", "light");
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     fireEvent.click(screen.getByRole("button", { name: "Switch to dark" }));
