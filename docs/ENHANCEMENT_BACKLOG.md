@@ -259,3 +259,8 @@ Do not mark these Deferred or reduce their scope without user acceptance. The re
 Correction to PR #192 wording: “unknown kinds are not interpreted as income or expense postings” was too broad and contradicted the legacy oracle. The accurate contract is: unknown kinds are preserved losslessly; they are not treated as Income or Transfer; for account-balance compatibility they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. New transaction creation continues to reject unsupported kinds. Do not relabel the historical source record or silently map it to a supported kind.
 
 Regression coverage must assert the outflow amount and review issue together. This resolves the acceptance blocker for this classification question only; it does not close the remaining FM-01E parity work or imply PR merge/user acceptance.
+
+
+## FM-01E isolated synthetic test workspace — 24 December 2026
+
+The deterministic synthetic workspace from PR #193 has been consolidated into the FM-01E-02 account-balance branch (merge commit `0eb7a6ec2a28d57429ce5121aabf1bb82c724fbf`). It uses a separate storage key and explicit staging/local `?testData=1` activation, with confirmation-gated load/reset. It is a validation aid only: it does not close historical Cash review, full Lending Activity, recurring lifecycle, audit/export or other open FM-01E parity gaps. Exact-head CI and user iPhone review remain required.
