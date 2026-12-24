@@ -25,7 +25,7 @@ export type AccountProjectionIssue = Readonly<{
   code: "invalid-opening-amount" | "invalid-transaction-amount" | "invalid-cash-adjustment" | "invalid-cash-adjustment-direction"
     | "undated-transaction" | "undated-cash-adjustment" | "unknown-transaction-kind"
     | "unknown-cash-treatment" | "cash-adjustment-on-non-cash-account"
-    | "missing-account-reference" | "unlinked-transaction";
+    | "missing-account-reference" | "unlinked-transaction" | "invalid-transfer-links";
   sourceRecordType: "account" | "transaction" | "cash-adjustment";
   sourceRecordId: string;
   accountId?: string;
@@ -80,6 +80,7 @@ export function deriveAccountPostings(
   const projections: AccountProjection[] = [];
   const issues: AccountProjectionIssue[] = [];
   const accountIds = new Set(accounts.map((account) => account.id));
+  const accountById = new Map(accounts.map((account) => [account.id, account]));
 
   for (const account of accounts) {
     const postings: AccountPosting[] = [];
@@ -126,7 +127,17 @@ export function deriveAccountPostings(
           continue;
         }
         if (compareDateOnly(transaction.effectiveDate, asOfDate) > 0) continue;
-        if (cashOpeningDate !== null
+        if (transaction.kind === "Transfer") {
+          const source = transaction.accountId ? accountById.get(transaction.accountId) : undefined;
+          const destination = transaction.toAccountId ? accountById.get(transaction.toAccountId) : undefined;
+          if (!source || !destination || source.id === destination.id) continue;
+          const sourceBeforeCashOpening = source.accountType === "Cash" && source.openingDate !== null
+            && compareDateOnly(transaction.effectiveDate, source.openingDate) < 0;
+          const destinationBeforeCashOpening = destination.accountType === "Cash" && destination.openingDate !== null
+            && compareDateOnly(transaction.effectiveDate, destination.openingDate) < 0;
+          if ((sourceBeforeCashOpening || destinationBeforeCashOpening)
+            && transaction.cashBalanceTreatment !== "include") continue;
+        } else if (cashOpeningDate !== null
           && compareDateOnly(transaction.effectiveDate, cashOpeningDate) < 0
           && transaction.cashBalanceTreatment !== "include") continue;
 
@@ -244,6 +255,15 @@ export function deriveAccountPostings(
   }
 
   for (const transaction of transactions) {
+    if (transaction.kind === "Transfer") {
+      const source = transaction.accountId ? accountById.get(transaction.accountId) : undefined;
+      const destination = transaction.toAccountId ? accountById.get(transaction.toAccountId) : undefined;
+      if (!source || !destination || source.id === destination.id) issues.push({
+        code: "invalid-transfer-links", sourceRecordType: "transaction",
+        sourceRecordId: transaction.id,
+        message: "A transfer needs two distinct accounts present in the projection; neither leg was posted.",
+      });
+    }
     if (!transaction.accountId) issues.push({
       code: "unlinked-transaction", sourceRecordType: "transaction",
       sourceRecordId: transaction.id,
