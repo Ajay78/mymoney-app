@@ -102,3 +102,7 @@ Exact code/test head: `741ac747a790cf619f94f0a171a620fc1847b2f7`.
 ## User iPhone validation — 24 December 2026
 
 The user has now confirmed that the preview is working on their iPhone, including the Light/Dark switching interaction. This closes the previously outstanding basic device check for the theme control. It is user-reported validation, not a substitute for a full responsive/accessibility regression across every Dashboard state. No defect was reported. The prototype remains synthetic-data-only and preview-state-only; the theme selection still resets on reload.
+
+## Status reconciliation — 24 December 2026
+
+The historical status statements above describing PR #180 as open/unmerged are superseded. PR #180 was merged to `staging-next` as commit `e9588a989e008080606f2a739179850e6162d1d8`. The Dashboard remains an **isolated synthetic-data prototype**, not the default live Dashboard and not a real-data-connected implementation. PR #181 (`fix/dashboard-prototype-route`) is the separate open route-integration fix, targeting `staging-next` from head `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9`; it has not been merged as of this documentation baseline. The prototype's iPhone visual/theme review does not establish full responsive/accessibility coverage, functional parity or acceptance of all future Dashboard integration work. See [Product-wide Modernisation Programme](PRODUCT_WIDE_MODERNISATION_PROGRAM.md): Dashboard is the first visual milestone within a programme covering every My Money module.
