@@ -72,7 +72,7 @@ describe("My Money Next staging Home", () => {
     expect(window.location.search).toContain("section=lending");
 
     navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
-    let tabs = navigation.getAllByRole("button").map((button) => button.textContent?.trim());
+    const tabs = navigation.getAllByRole("button").map((button) => button.textContent?.trim());
     expect(tabs).toEqual(["⌂Home", "↕Activity", "▤Accounts", "↔Personal Lending", "•••More"]);
     expect(navigation.getByRole("button", { name: /Personal Lending/ })).toHaveClass("active");
 
@@ -86,7 +86,7 @@ describe("My Money Next staging Home", () => {
     navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
     expect(navigation.getByRole("button", { name: /Budgets/ })).toHaveClass("active");
     expect(navigation.queryByRole("button", { name: /Personal Lending/ })).not.toBeInTheDocument();
-    expect(navigation.getAllByRole("button").at(-1)).toHaveAccessibleName("More");
+    expect(navigation.getAllByRole("button").slice(-1)[0]).toHaveAccessibleName("More");
   });
 
   it("applies the selected appearance to the shared shell and Lending forms", () => {
