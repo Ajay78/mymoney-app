@@ -13,7 +13,7 @@ const fieldNames: Record<string, string> = {
 
 const entityNames: Record<AuditEvent["entityType"], string> = {
   account: "Account", transaction: "Transaction", "cash-adjustment": "Cash adjustment",
-  reconciliation: "Reconciliation", "lending-loan": "Lending loan", "lending-pool-fund": "Lending Pool funding", "lending-pool-adjustment": "Lending Pool adjustment", "lending-pool-opening": "Lending Pool opening balance", "lending-pool-reconciliation": "Lending Pool reconciliation",
+  reconciliation: "Reconciliation", "lending-loan": "Lending loan", "lending-pool-fund": "Lending Pool funding", "lending-pool-adjustment": "Lending Pool adjustment", "lending-pool-opening": "Lending Pool opening balance", "lending-pool-reconciliation": "Lending Pool reconciliation", "cash-legacy-review": "Historical Cash review",
 };
 
 function record(value: unknown): Record<string, unknown> {
