@@ -19,7 +19,7 @@ In **More → Test workspace**:
 - **Reset sample data** restores the exact baseline fixture after manual edits.
 - Both actions require browser confirmation and display a result message.
 
-The fixture is re-created from source with stable IDs and dates. It contains six accounts, 37 ordinary income/expense/investment/transfer records, Cash Wallet adjustments, account reconciliation, three Lending loans (active, pool-funded and settled), nested repayments, linked interest, account- and Cash-funded Pool contributions, Pool opening/adjustment/reconciliation records, a nullable account opening date, null account links, an unknown historical transaction kind, and an intentionally unreferenced account.
+The fixture is re-created from source with stable IDs and dates. It contains six accounts, 37 transaction records (income, expense, investment, transfer and legacy edge-case types), Cash Wallet adjustments, account reconciliation, three Lending loans (active, pool-funded and settled), nested repayments, linked interest, account- and Cash-funded Pool contributions, Pool opening/adjustment/reconciliation records, a nullable account opening date, null account links, an unknown historical transaction kind, and an intentionally unreferenced account.
 
 ## Manual scenario map
 
