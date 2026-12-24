@@ -108,3 +108,10 @@ Superseded by the Dashboard usability refinement checkpoint below. The earlier P
 ### EN-FM-UX-02 — Dashboard usability refinement checkpoint — 24 December 2026
 
 PR #180 remains In Progress and unmerged. The concept now includes a preview-only section customiser, transparent formula-based money insight, selectable Quick Capture concept feedback, dynamic date text and complete masking of sample financial amounts. These are design/usability validation interactions, not live personalisation, AI, transaction creation or persisted preferences. The wrong-preview issue was traced to the legacy `mymoney-staging` Pages project; use `mymoney-next-staging` for the Next frontend. Code/test head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2` passed Actions run `51531126791`; the exact code/test head was deployed and content-checked at https://f8f720f3.mymoney-next-staging.pages.dev/?showcase=dashboard. Later PR commits only reconcile documentation. iPhone review remains pending. Runtime data integration, AI, alerts and actual Quick Add remain separate backlog items.
+
+
+## EN-FM-UX-05 — Product-wide theme preference
+
+| ID | Area | Enhancement | Value / expected behaviour | Priority | Status |
+|---|---|---|---|---|---|
+| EN-FM-UX-05 | Product-wide appearance | Provide an application-wide Light / Dark / System appearance setting, with a clear current-mode indicator, accessible contrast and a persisted user preference. | Lets users choose comfortable viewing conditions consistently across Dashboard and every module; System follows the device preference unless the user explicitly selects Light or Dark. Define theme tokens, chart/semantic colour behaviour, dialogs, forms and focus states before rollout. The Dashboard prototype's local Light/Dark switch is only a visual validation step and is not the global implementation. | P2 | Proposed — requires app-shell/theme architecture and separate prioritisation |
