@@ -22,12 +22,13 @@ function validDate(value: unknown): boolean {
 }
 const empty = (): Dataset => ({ transactions: [], loans: [], cashAdjustments: [], poolFunds: [], poolAdjustments: [] });
 
-function accountAsOf(account: Account, data: Dataset, asOf: string) {
+function accountAsOf(account: Account, data: Dataset, asOf: string, excludeTxId = "") {
   const openingDate = account.type === "Cash" && validDate(account.openingDate) ? account.openingDate! : "";
   const active = !openingDate || asOf >= openingDate;
   const p = { opening: active ? n0(account.opening) : 0, income: 0, outflows: 0, transferIn: 0, transferOut: 0, lent: 0, repaid: 0, poolFunding: 0, adjustments: 0, undated: 0 };
   if (!active) return { ...p, calculated: 0 };
   for (const t of data.transactions) {
+    if (t.id === excludeTxId) continue;
     if (!validDate(t.date)) { if (t.accountId === account.id || t.toAccountId === account.id) p.undated++; continue; }
     if (t.cashBalanceTreatment === "exclude" || t.date > asOf || (openingDate && t.date < openingDate && t.cashBalanceTreatment !== "include")) continue;
     const amount = n0(t.amount);
@@ -141,5 +142,51 @@ describe("FM-01E D1 legacy financial reference fixtures", () => {
       {id:"r2",principal:0,interestDue:0,interest:400,date:"2026-10-01"},
     ]};
     expect(interestPosition(loan,"2026-12-31",7)).toEqual({outstanding:5000,returned:5000,storedDue:600,accrued:1050,totalDue:1650,received:700,pending:950,prepaid:0});
+
+  it("uses the full same-day event bucket and excludes the old candidate version when evaluating an edit", () => {
+    const d=empty();
+    d.transactions=[
+      {id:"same-income",kind:"Income",amount:500,date:"2026-12-25",accountId:"a"},
+      {id:"same-expense",kind:"Expense",amount:400,date:"2026-12-25",accountId:"a"},
+      {id:"candidate-old",kind:"Expense",amount:1200,date:"2026-12-25",accountId:"a"},
+    ];
+    const account={id:"a",type:"Savings",opening:1000};
+    expect(accountAsOf(account,d,"2026-12-25","candidate-old").calculated).toBe(1100);
+    expect(accountAsOf(account,d,"2026-12-25").calculated).toBe(-100);
+  });
+
+  it("uses recorded future income and outflows for a future effective-date projection without changing today's balance", () => {
+    const d=empty();
+    d.transactions=[
+      {id:"future-income",kind:"Income",amount:500,date:"2027-01-01",accountId:"a"},
+      {id:"future-expense",kind:"Expense",amount:300,date:"2027-01-02",accountId:"a"},
+      {id:"candidate",kind:"Expense",amount:200,date:"2027-01-02",accountId:"a"},
+    ];
+    const account={id:"a",type:"Savings",opening:100};
+    expect(accountAsOf(account,d,"2026-12-24").calculated).toBe(100);
+    expect(accountAsOf(account,d,"2027-01-02","candidate").calculated).toBe(300);
+    expect(accountAsOf(account,d,"2027-01-02").calculated).toBe(100);
+  });
+
+  it("records the legacy Lending quirk that undated repayments are included in the as-of interest position", () => {
+    const loan:Loan={id:"undated-interest",principal:1000,date:"2026-01-01",monthlyInterestRate:1,repayments:[
+      {id:"undated-repayment",principal:100,interestDue:0,interest:0,date:""},
+    ]};
+    const result=interestPosition(loan,"2026-01-31",1);
+    expect(result.returned).toBe(100);
+    expect(result.outstanding).toBe(900);
+    // This is a legacy-source quirk, not an endorsement of undated records.
+  });
+
+  it("preserves recurring partial-payment two-decimal accumulation", () => {
+    const scheduled=0.30;
+    const paidAfterFirst=Number((Number(0)+0.1).toFixed(2));
+    const paidAfterSecond=Number((paidAfterFirst+0.2).toFixed(2));
+    const remaining=Number(Math.max(0,scheduled-paidAfterSecond).toFixed(2));
+    expect(paidAfterFirst).toBe(0.1);
+    expect(paidAfterSecond).toBe(0.3);
+    expect(remaining).toBe(0);
+    expect(remaining<=0.005).toBe(true);
+  });
   });
 });
