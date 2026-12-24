@@ -435,3 +435,8 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 ### PR #187 — iPhone privacy action button fit follow-up — 24 December 2026
 
 The user reviewed the current staging Dashboard on iPhone and reported that the Hide amounts / Show amounts text extended outside its button. A CSS-only mobile layout refinement rebalances the three action columns and constrains the privacy button's sizing, icon spacing and box model, including a narrow-width rule. The action order, accessible labels, display-only masking and financial behaviour are unchanged. Exact-head CI and a refreshed staging preview must be verified before asking the user to recheck. PR #187 remains open/unmerged; no production changes.
+
+
+### Stacked Dashboard PR verification workflow — 24 December 2026
+
+The Frontend Next verification workflow was extended to include pull requests targeting `feat/dashboard-default-staging-home`, in addition to `staging-next`. This enables stacked follow-up PRs such as #188 to run TypeScript, ESLint, unit tests and production build before #187 merges. This is a CI trigger-only change; it does not alter app runtime, source records, Worker/D1/OAuth/Drive, Cloudflare infrastructure or production. The updated workflow passed PR #187 Actions run `51560525904`; PR #188's final code/test head passed run `51560753454`.
