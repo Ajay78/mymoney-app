@@ -707,3 +707,8 @@ The initial shared-shell implementation did not fully match the intended UX. Fol
 ### PR #196 merge record — 24 December 2026
 
 PR #196 (shared shell, More-last contextual navigation, global appearance and Dashboard-only widget customisation) was approved by the user after staging review and merged into `feat/fm01g-lending-ux-modernisation` on 24 December 2026. Merge commit: `e868eb626921e57ebb2545d9499d9cc6444b37c4`. This is the intended stacked-PR integration into PR #195's feature branch; it is **not** a merge to `staging-next` or production `main`. PR #195 remains the next parent integration step, itself stacked on PR #194. The successful exact-head Pages build and preview review are recorded above; Vitest/ESLint and real-device mobile/theme acceptance were not claimed as automated checks. No financial data or financial rules changed.
+
+
+## Consolidated staging delivery path — 24 December 2026
+
+The FM-01E foundation remains in PR #192. The synthetic test workspace, unified account-balance integration and Personal Lending/shared-shell work are consolidated into the existing PR #195 branch, now stacked on PR #192. PR #193 and PR #194 are closed as superseded with their useful changes preserved. This reduces the open chain to #192 → #195 without creating another PR. Do not merge until the consolidated exact-head checks, isolated `mymoney-next-staging` review and user acceptance are complete. Remaining FM-01E parity requirements are unchanged.
