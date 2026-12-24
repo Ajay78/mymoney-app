@@ -61,3 +61,11 @@ The first implementation was a separate route but repeated the existing dashboar
 - Navigation, financial-rule, schema/persistence migration, Worker, D1, OAuth, Google Drive, Cloudflare infrastructure or production main changes.
 
 A visual prototype is not proof of functional parity or module completion. PR #180 remains open and unmerged until exact-head CI, staging preview, device review and explicit user acceptance are complete.
+
+
+## Validation checkpoint — 24 December 2026
+
+- Final reviewed code/test head at this checkpoint: d54c914d86826560b5bb1875431358e0eb697f67.
+- GitHub Actions run #? for this exact head completed successfully: TypeScript typecheck, ESLint, unit tests and production build all passed. (Run ID 51527669881.)
+- Cloudflare Pages deployed the exact same head successfully: https://2daa6e86.mymoney-staging.pages.dev. Dashboard route: https://2daa6e86.mymoney-staging.pages.dev/?showcase=dashboard.
+- User visual acceptance and iPhone Safari/Home Screen shortcut review remain open. PR #180 remains unmerged; no production or runtime integration is authorized.
