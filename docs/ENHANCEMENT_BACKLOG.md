@@ -196,3 +196,12 @@ PR #188 merged to `staging-next` at `4e0aeee8ec6d1ded572f03fe2f16785df920987d` a
 ## FM-01E Activity / Accounts approved hierarchy — 24 December 2026
 
 This is required core FM-01E implementation, not an optional enhancement. Activity summary cards must derive from canonical workspace transactions and respect the selected Activity period while remaining independent of search and non-period filters. Accounts must present the combined total balance first, Add account immediately below it, then the account list; Bank & other accounts and Cash Wallet remain separately disclosed. PR #189 is only a synthetic prototype; integrated module and iPhone acceptance are tracked in the separate implementation PR. No EN-* backlog priority is changed.
+
+
+### UX consistency: Activity / Accounts versus Home — in progress — 24 December 2026
+
+- **User feedback:** actual iPhone screenshot showed Activity/Accounts using a visibly different UI language from Home.
+- **Reference:** workspace-backed Home Dashboard (`frontend-next/src/dashboard/DashboardPrototype.tsx` + `DashboardPrototype.css`).
+- **First slice:** PR #190 aligns Activity/Accounts surfaces, navy/lime palette, typography, card shape/elevation, controls, shell branding and mobile SVG line icons.
+- **Validation still required:** exact-head CI + Pages deployment + user iPhone Safari/Home Screen review. Check 320–430px widths, safe-area/footer clearance, touch targets, long INR values and text scaling.
+- **Programme follow-through:** apply the shared design-system contract to every module as its redesign begins; do not treat this first slice as full design-system adoption.
