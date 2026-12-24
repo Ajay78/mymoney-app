@@ -169,8 +169,8 @@ The older Dashboard preview is a useful capability reference, but its displayed 
 
 | ID | Related feature | Enhancement idea | Rationale / safe implementation | Priority | Status |
 |---|---|---|---|---|---|
-| EN-DASH-01 | FM-01 Dashboard | Add a six-month income/expense trend visualisation from dated canonical transactions. | Restores historical context without using illustrative fixtures; includes empty months and marks the current month partial. | P2 | In implementation — staging validation pending |
-| EN-DASH-02 | FM-01 Dashboard | Add a category-level spending breakdown for the selected period. | Derive from actual expense categories, show uncategorised amounts explicitly, and disclose reconciliation mismatches. | P2 | In implementation — staging validation pending |
+| EN-DASH-01 | FM-01 Dashboard | Add a six-month income/expense trend visualisation from dated canonical transactions. | Canonical data; zero months retained; current month marked partial. | P2 | Implemented on PR #188 — user review pending |
+| EN-DASH-02 | FM-01 Dashboard | Add a category-level spending breakdown for the selected period. | Canonical expenses; Uncategorised retained; mismatches disclosed. | P2 | Implemented on PR #188 — user review pending |
 | EN-DASH-03 | FM-01 Dashboard | Integrate upcoming commitments and a Financial Health summary. | Wait for canonical Payments & Recurring and Budgets/Goals data; do not fabricate reminders, due dates, budget states or savings rates. | P2 | Deferred — module dependencies |
 | EN-DASH-04 | FM-01 Dashboard | Reconcile the asset strip with Investments, Lending and Wealth projections. | Show investment holdings, lending receivables and liabilities only when source projections are available; keep Lending Pool separate and prevent double counting. | P1 | Deferred — projection/parity audit |
 | EN-DASH-05 | FM-01 Navigation | Ensure persistent Home, Activity, Accounts and More navigation is discoverable on desktop and mobile. | Compare the default Home shell with submodule navigation and retain the agreed four-item primary navigation without duplicate controls. | P2 | Proposed |
@@ -184,10 +184,6 @@ Current branch head `a30fc73f0dfd997aa7e0279d5161ab4e02b2ffe5) passed GitHub Act
 Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` deployed successfully (deployment `f53c1ee3-3e23-4770-a843-5eab25c52843`). Browser smoke run `eefe3bc3-7511-4644-bb9d-c9182d66e3d9` passed all four exact-head checks: Customize close button, Escape dismissal, dynamic privacy action label, and Overall-specific heading. A prior preview browser run `72dbac7f-fd5c-42b7-8aab-4a9a67e275ae` additionally verified Customize reopen/section toggles and no data mutation. Exact viewport dimensions could not be obtained; real iPhone Safari/Home Screen and safe-area review remain outstanding. PR #187 remains open and unmerged pending user acceptance.
 
 
-### EN-DASH-01 / EN-DASH-02 implementation validation — 24 December 2026
+### EN-DASH-01 / EN-DASH-02 implementation status — 24 December 2026
 
-A staging preview for branch head `6e33b0c899d387e0168093b368030218af92cc4a` is live at https://4569ac3a.mymoney-next-staging.pages.dev/. Browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0` passed six-month trend, partial-month, income/expense series, category and reconciliation checks without visible runtime errors or record mutation. Automated CI remains pending due to the stacked PR base restriction; after PR #187 merges, retarget PR #188 to `staging-next` and run TypeScript, ESLint, unit tests and build before considering these items complete.
-
-### EN-DASH-01 / EN-DASH-02 final automated verification — 24 December 2026
-
-Final Actions run `51560753454` on head `a3cd482c9fb8340926fddf8a7c8d5bfa1ec09371` passed TypeScript, ESLint, unit tests and production build. The app-code preview at https://4569ac3a.mymoney-next-staging.pages.dev/ passed browser verification for the six-month trend, partial current month, categories and reconciliation. Both items remain pending user staging review; do not mark complete or merge before the PR #187 → PR #188 sequence is resolved.
+Both enhancements are implemented on PR #188 and passed automated verification (Actions run `51560753454`: TypeScript, ESLint, 160 tests, production build). The app-code preview https://4569ac3a.mymoney-next-staging.pages.dev/ passed browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0`. Keep both in **In implementation — user staging review pending** until the user reviews the preview and PR #187 → PR #188 merge order is completed.
