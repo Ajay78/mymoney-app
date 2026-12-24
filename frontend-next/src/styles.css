@@ -683,3 +683,75 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .app-shell[data-theme="dark"] .ds-dialog__header h2 { color: var(--color-text); }
 .app-shell[data-theme="dark"] .ds-dialog__header p { color: var(--color-text-muted); }
 .app-shell[data-theme="dark"] .ds-dialog__header .ds-button--ghost { color: var(--color-text-muted); }
+
+
+/* iOS Safari keeps the viewport steady when editable controls use a 16px minimum. */
+@media (max-width: 760px) {
+  .app-shell input,
+  .app-shell select,
+  .app-shell textarea,
+  .app-shell .ds-input,
+  .app-shell .lend-toolbar input,
+  .app-shell .lend-field input,
+  .app-shell .lend-field select,
+  .app-shell .tw-form input,
+  .app-shell .tw-form select,
+  .app-shell .tw-form textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Dark-mode contrast pass: keep secondary copy, form labels and helper text legible. */
+.app-shell[data-theme="dark"] .section-workspace,
+.app-shell[data-theme="dark"] .section-workspace h1,
+.app-shell[data-theme="dark"] .section-workspace h2,
+.app-shell[data-theme="dark"] .section-workspace h3,
+.app-shell[data-theme="dark"] .section-workspace label,
+.app-shell[data-theme="dark"] .section-workspace p,
+.app-shell[data-theme="dark"] .section-workspace small {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .section-workspace p,
+.app-shell[data-theme="dark"] .section-workspace small,
+.app-shell[data-theme="dark"] .section-workspace .welcome-copy {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .lend-toolbar p,
+.app-shell[data-theme="dark"] .lend-toolbar small,
+.app-shell[data-theme="dark"] .lend-field label,
+.app-shell[data-theme="dark"] .lend-field small,
+.app-shell[data-theme="dark"] .lend-loan-card p,
+.app-shell[data-theme="dark"] .lend-loan-card small,
+.app-shell[data-theme="dark"] .lend-metrics span,
+.app-shell[data-theme="dark"] .lend-pool-breakdown span,
+.app-shell[data-theme="dark"] .lend-empty-state,
+.app-shell[data-theme="dark"] .lend-summary,
+.app-shell[data-theme="dark"] .lend-helper,
+.app-shell[data-theme="dark"] .lend-toolbar label {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .tw-activity-row,
+.app-shell[data-theme="dark"] .tw-activity-row p,
+.app-shell[data-theme="dark"] .tw-activity-row small,
+.app-shell[data-theme="dark"] .tw-account-card p,
+.app-shell[data-theme="dark"] .tw-account-card small,
+.app-shell[data-theme="dark"] .tw-account-detail,
+.app-shell[data-theme="dark"] .tw-transaction-detail,
+.app-shell[data-theme="dark"] .tw-empty-state,
+.app-shell[data-theme="dark"] .tw-form label,
+.app-shell[data-theme="dark"] .tw-form small,
+.app-shell[data-theme="dark"] .tw-filters label,
+.app-shell[data-theme="dark"] .tw-filter-grid label,
+.app-shell[data-theme="dark"] .tw-date-range label {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .lend-toolbar input::placeholder,
+.app-shell[data-theme="dark"] .lend-field input::placeholder,
+.app-shell[data-theme="dark"] .tw-form input::placeholder,
+.app-shell[data-theme="dark"] .tw-form textarea::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+.app-shell[data-theme="dark"] .workspace-back-link {
+  color: var(--color-primary);
+}
