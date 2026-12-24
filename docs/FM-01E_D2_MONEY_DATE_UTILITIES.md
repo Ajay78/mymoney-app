@@ -69,3 +69,17 @@ The D1 reference oracle remains a test-only legacy source baseline. These D2 tes
 - PR documents exact test evidence and any limitations.
 - User reviews the PR; only after approval can it merge to staging-next.
 - Staging verification uses synthetic data only. D3 remains a separate step after this slice is accepted.
+
+## 7. Observed CI evidence — 24 December 2026
+
+The frontend verification workflow completed successfully for code commit 3a849618f96fdb461333e405b6057efe82af9f6a:
+- TypeScript typecheck: passed.
+- ESLint: passed.
+- Unit tests: **9 test files, 89 tests passed**. The new money suite contributed 7 tests and the date suite 6 tests; all existing transaction, store, audit, app and design-system suites also passed.
+- Production build: passed.
+
+Both Cloudflare Pages PR preview projects completed successfully for that same code commit:
+- mymoney-next-staging preview: https://2019a98d.mymoney-next-staging.pages.dev
+- mymoney-staging preview: https://cc870d22.mymoney-staging.pages.dev
+
+The commits after 3a84961 only reconcile documentation; the money/date implementation and test files are unchanged. The previews are PR previews, not production deployments. No Worker preview, backend, D1, OAuth, Drive, or Cloudflare configuration change was part of this slice.
