@@ -452,3 +452,10 @@ Revised DEC-050 requires a date-effective insufficient-balance warning and expli
 The additional source-level compatibility audit is documented in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). It records Account/Transaction field mapping, missing linked metadata in current Next types, account deletion reference gaps, backup/import/export contracts, date-only/timezone handling and numeric/rounding observations. These findings reinforce DEC-036: the Next implementation must preserve the full existing record model and workflows rather than treating the current partial TypeScript interfaces as the complete product schema.
 
 D1 is ready for closure review: source-level Lending/Pool numeric semantics are documented, the 17-case fixture matrix is classified and the nine-test reference oracle passes CI. Closure awaits PR #162 merge and user sign-off. No D2 implementation or migration is authorised by this documentation update.
+
+
+## 19. FM-01E D1 closure and D2 utility implementation — 24 December 2026
+
+PR #162 merged to staging-next as 49839e7f9a58627fc91c9125429f294e58818571, closing the D1 source-discovery phase. The 17-case compatibility matrix is classified and the nine-test reference oracle passed CI. D1 closure does not mean FM-01E feature parity is complete.
+
+The user authorised the initial D2 slice under DEC-051. Its scope is pure TypeScript integer-paise money primitives, explicit decimal-safe adapters around existing rupee-number records, date-only calendar validation/arithmetic and explicit timezone conversion, with focused tests. No UI, transaction-ledger, balance projection, schema, persisted data, backend, Cloudflare or production changes are included. D3 remains separately gated.
