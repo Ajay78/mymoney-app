@@ -180,3 +180,8 @@ PR #194 has not yet completed exact-head CI, correct-project `mymoney-next-stagi
 Correction to PR #192 wording: “unknown kinds are not interpreted as income or expense postings” was too broad and contradicted the legacy oracle. The accurate contract is: unknown kinds are preserved losslessly; they are not treated as Income or Transfer; for account-balance compatibility they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. New transaction creation continues to reject unsupported kinds. Do not relabel the historical source record or silently map it to a supported kind.
 
 Regression coverage must assert the outflow amount and review issue together. This resolves the acceptance blocker for this classification question only; it does not close the remaining FM-01E parity work or imply PR merge/user acceptance.
+
+
+## Synthetic parity-validation workspace — 24 December 2026
+
+PR #193's deterministic synthetic fixture and isolated `?testData=1` workspace have been consolidated into the PR #194 account-balance branch. The test namespace is separate from normal staging storage, and confirmation-gated load/reset is available only on allowlisted local/staging hosts. PR #194's reactive Activity/Accounts subscription and balance projection remain authoritative; the overlapping earlier PR #193 subscription patch was not copied over them. The fixture supports manual and automated parity checks but does not implement or close any listed parity gap. Exact-head verification and iPhone review remain pending.
