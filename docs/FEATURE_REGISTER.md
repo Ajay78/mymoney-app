@@ -336,3 +336,8 @@ The feature branch `feat/fm01e-01-lossless-contracts-reference-registry` contain
 
 
 **Final source-head verification update — 24 December 2026:** The latest source/test head is `ab94987b872589672bca7e08729bcd040a602473`. GitHub Actions run `51583496268` passed TypeScript, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` deployed that exact head successfully as deployment `7367c59e-9a11-4f2a-b4d1-9ae82e5743f1`, preview `https://7367c59e.mymoney-next-staging.pages.dev`; the deployment's build and deploy stages both report success. A read-only page fetch confirmed the app shell loads. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
+
+
+## Personal Lending UX modernisation — 24 December 2026
+
+Personal Lending / Lending Pool is receiving the same shared design-system treatment as Home, Activity and Accounts. This is a visual and information-hierarchy improvement to the already integrated workspace, not completion of FM-01G and not permission to change lending formulas or workflows. Implementation branch `feat/fm01g-lending-ux-modernisation` is stacked on open PR #194. Overview hierarchy, supporting metrics, shared App shell and responsive component styling are being updated. All legacy borrower, repayment, interest-link, Pool and CSV workflows remain required. Full interest-position, borrower PDF, Pool lifecycle, historical Cash, audit and account-reference parity remain open. See [FM-01G Personal Lending UX Modernisation](FM-01G_PERSONAL_LENDING_UX_MODERNISATION.md). Verification and user acceptance are pending.
