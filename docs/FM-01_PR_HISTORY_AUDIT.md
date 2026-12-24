@@ -429,3 +429,9 @@ The Customize panel now has an explicit accessible close control and Escape-key 
 Current branch head `a30fc73f0dfd997aa7e0279d5161ab4e02b2ffe5) passed GitHub Actions run `51555383553`: TypeScript typecheck, ESLint, all unit tests and production build. A preceding intermediate run failed because the App-level accessibility test still expected the old "Hide balances" label; the assertion was corrected to "Hide amounts"/"Show amounts", and the final run passed.
 
 Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` deployed successfully (deployment `f53c1ee3-3e23-4770-a843-5eab25c52843`). Browser smoke run `eefe3bc3-7511-4644-bb9d-c9182d66e3d9` passed all four exact-head checks: Customize close button, Escape dismissal, dynamic privacy action label, and Overall-specific heading. A prior preview browser run `72dbac7f-fd5c-42b7-8aab-4a9a67e275ae` additionally verified Customize reopen/section toggles and no data mutation. Exact viewport dimensions could not be obtained; real iPhone Safari/Home Screen and safe-area review remain outstanding. PR #187 remains open and unmerged pending user acceptance.
+
+
+
+### PR #187 — iPhone privacy action button fit follow-up — 24 December 2026
+
+The user reviewed the current staging Dashboard on iPhone and reported that the Hide amounts / Show amounts text extended outside its button. A CSS-only mobile layout refinement rebalances the three action columns and constrains the privacy button's sizing, icon spacing and box model, including a narrow-width rule. The action order, accessible labels, display-only masking and financial behaviour are unchanged. Exact-head CI and a refreshed staging preview must be verified before asking the user to recheck. PR #187 remains open/unmerged; no production changes.
