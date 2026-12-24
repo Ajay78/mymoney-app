@@ -86,8 +86,9 @@ The original application PR ledger above covers #132–#151. The following docum
 |---:|---|---|---|---|
 | #153 | Merged | `817ec5f0b0ee4b33e11cd2468c312f2e06b59d34` | `6064f94ebe07b531feab6688840505d0eeec2898` | Reconciled legacy documentation and current frontend status; included the cross-document consistency audit and unresolved staging-isolation/approval-history items. |
 | #154 | Merged | `71c6f6a7624c7464982e92889b8057f017e95f4d` | `d998724768afeb5d88e8732cb5c123c89e48df1c` | Added the complete source-level legacy feature parity inventory and the Personal Lending original-principal edit design (DEC-046 / EN-P4-01). Design only; no lending implementation. |
+| #160 | Merged | `362744eefc9c4c7a24f638afe9b79bc8b01f2a15` | `b1022ef288914d515b3e9fa62a1a51c6a17e50ec` | Mapped legacy account/ordinary transaction balance inputs, date-effective rules and current Next gaps; documentation only. |
 
-PR #154 is the current `staging-next` baseline. The next financial-domain architecture document is being proposed separately; it must not be counted as delivered application code or as approval to implement.
+PR #154 established the feature-inventory baseline at that point. Later architecture decisions and PR #160 extend the documentation record; none of these documentation-only changes count as delivered application code or as approval to implement.
 
 
 ## 9. Documentation-only architecture decision after PR #156 — 24 December 2026
@@ -106,3 +107,10 @@ Alongside DEC-049, the user initially approved DEC-050 to preserve legacy ordina
 ## Documentation-only D1 discovery follow-up — 24 December 2026
 
 A D1 read-only source mapping was prepared in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). It maps the legacy account/transaction balance components and save-path behaviour to current Next records, identifies the date-effective DEC-050 requirement and records unresolved historical Cash, reconciliation and Lending/Pool gates. This is documentation/discovery only: no application code, schema, synthetic data, deployment, production main or Cloudflare resource changed. Record the PR number and merge SHA here after the documentation PR is reviewed and merged.
+
+
+## 12. PR #160 and D1 follow-up — 24 December 2026
+
+PR #160 — [Map legacy account and transaction domain for FM-01E D1](https://github.com/Ajay78/mymoney-app/pull/160) — was squash-merged into `staging-next` with merge commit `b1022ef288914d515b3e9fa62a1a51c6a17e50ec`. It added the initial source-level account/ordinary-transaction mapping and cross-document references; it did not change application code, schema, data, tests or deployment.
+
+The next read-only source trace is documented in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). It maps historical Cash treatment, Cash adjustment and reconciliation lifecycle, Lending repayment/interest links, Pool movements and date-only same-day DEC-050 behaviour. This follow-up is a separate documentation PR and is not yet merged. No application implementation, schema/data migration, production main, Worker, D1, OAuth, Drive backup or Cloudflare setting was changed.

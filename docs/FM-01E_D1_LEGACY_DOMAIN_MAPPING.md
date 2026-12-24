@@ -124,7 +124,9 @@ Interest income must be traced against the linked repayment destination before i
 
 ## 7. Known unknowns and explicit follow-up gates
 
-The following details must be re-traced against exact legacy handlers and representative fixtures before implementing their adapters:
+**Status reconciliation after the D1 follow-up:** items 2, 3, 4, 6 and 8 below have now been source-traced in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). Their source-level behaviour is documented there; this does not mean the fixtures have run or that runtime parity is certified. The unresolved D1 gates are the complete optional-field/schema inventory, account deletion reference registry, import/export and timezone/date-only compatibility, account-type opening-date differences, and malformed legacy numeric/rounding behaviour. The follow-up also records where no dedicated edit/delete handler was found rather than inventing one.
+
+The original mapping-time list is retained below as historical context; use the status reconciliation above and the linked follow-up as the current source of truth before implementation:
 
 1. Complete schema inventory for all account and transaction optional fields, including historical unlinked Cash records and payment-mode edge cases.
 2. Exact historical Cash link-only vs link-and-include creation/edit/delete lifecycle and how it interacts with account opening dates.
@@ -174,3 +176,17 @@ Current Next is only a partial implementation of that model. It has no full lega
 ## 10. Change log
 
 - 24 December 2026 — Initial D1 source mapping from legacy `main` and current synthetic Next sources. Read-only; no application changes.
+
+
+## 11. D1 follow-up source trace — 24 December 2026
+
+The follow-up source trace is documented in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). It resolves the source-level behaviour for historical Cash link-only vs link-and-include, Cash adjustment validation, account and Lending Pool reconciliation snapshots, Lending repayment principal/linked interest, Pool movement destinations and date-only same-day DEC-050 candidate checks.
+
+Key confirmed requirements:
+- Historical Cash treatment is explicit persisted metadata. A repayment's treatment and its linked interest Income transaction must stay aligned.
+- Cash adjustments are separate dated Cash-only balance records; reconciliation records are immutable comparison snapshots and never postings.
+- Lending repayment principal and linked interest have separate balance effects and must be updated/deleted atomically.
+- Pool-funded lending/repayment affects the Pool, not an account; Account/Cash repayment credits principal to its actual destination and linked interest as Income.
+- Legacy ordinary transaction records are date-only. DEC-050 candidate checks include all other already-recorded events on/before the candidate date and exclude the old version when editing; no unsupported intra-day ordering is invented.
+
+This closes source-level tracing for these named paths at the inspected source snapshot, not full repository parity or runtime certification. Account deletion registry, complete optional-field/schema inventory, import/export, timezone and malformed legacy value handling remain final D1 review gates. The follow-up fixture inventory is specified in the linked document; no tests were executed and no implementation is authorised.
