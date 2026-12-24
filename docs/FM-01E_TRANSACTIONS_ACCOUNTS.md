@@ -433,3 +433,8 @@ This resolves the architecture choice only. Money precision, date rules, insuffi
 ## Money representation decision — DEC-049 (24 December 2026)
 
 The approved target for the FM-01E financial-domain layer is integer minor units (paise for INR), with explicit decimal-safe adapters at rupee-based UI, export and legacy persistence boundaries. Existing persisted rupee-number records remain unchanged unless a separately reviewed migration is approved. Preserve existing calculation and rounding semantics; do not infer new rounding rules from the integer representation. See the detailed requirements in FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md and the approval record in DECISION_LOG.md (DEC-049).
+## Ordinary outgoing transaction balance behaviour — DEC-050
+
+DEC-050 approves **Preserve** for the legacy ordinary-transaction save workflow. Valid Expenses, Investment contributions and Transfers must not be rejected solely because the source account's date-effective balance is insufficient; the resulting derived account balance may be negative. All other legacy validation remains in force, including valid amounts/dates/accounts and distinct valid transfer source/destination.
+
+This does not remove Personal Lending Pool over-lending/over-withdrawal safeguards or other separate domain-specific limits. The existing Next insufficient-balance guard is therefore an approved parity gap to remove during the FM-01E implementation, not a desired product rule. This is a design decision only; implementation remains gated.
