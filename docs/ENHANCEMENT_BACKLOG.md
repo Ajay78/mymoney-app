@@ -134,3 +134,9 @@ DEC-059 implementation is underway in PR #184. The concept fixture values are be
 ### Dashboard integration verification — 24 December 2026
 
 PR #184 code head 1fa8c70769d1fd68e2406806ecc4189b97fec115 passed exact-head typecheck, lint, unit tests and build (Actions 51541341260), deployed successfully to the exact-head Pages preview https://ef349bc6.mymoney-next-staging.pages.dev/?showcase=dashboard, and passed browser checks for actual staging workspace values, no old fixtures, date-effective balances, Pool separation, unavailable states, masking, theme, layout, Quick Capture handoff and Activity/Accounts navigation. No records were modified. Keep Dashboard In Progress until user iPhone/Home Screen review and explicit staging acceptance; default-route cutover and merge are not yet approved.
+
+
+
+## Dashboard default Home integration candidate — 24 December 2026
+
+The user authorised promotion of the already merged PR #184 workspace-backed read-only Dashboard from the explicit showcase route to the normal Home route on staging only. Candidate branch: `feat/dashboard-default-staging-home`. It also adds iPhone-safe bottom navigation (Home, Activity, Accounts, More). This is delivery of the selected EN-FM-UX-02 Dashboard milestone, not a separate optional enhancement. It must pass exact-head CI, deployed normal-root Pages preview, browser/mobile/accessibility/cross-module regression and explicit user acceptance before merge. Do not change financial behaviour or promote to production. Keep product-wide modernisation active; Transactions & Accounts (FM-01E) remains next.
