@@ -83,6 +83,7 @@ describe("My Money design system primitives", () => {
     render(<CollapsibleSection title="Breakdown">Opening balance and included entries.</CollapsibleSection>);
     const trigger = screen.getByRole("button", { name: /Breakdown/ });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByText("Opening balance and included entries.")).not.toBeVisible();
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Opening balance and included entries.")).toBeInTheDocument();
