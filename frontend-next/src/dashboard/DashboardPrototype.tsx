@@ -3,7 +3,7 @@ import { Button } from "../design-system/components";
 import { dateOnlyFromInstant } from "../domain/dates";
 import { assertMinorUnits, minorUnitsToRupeeNumber } from "../domain/money";
 import { getStorageError, getWorkspaceSnapshot, subscribeWorkspace } from "../transactions/store";
-import { selectDashboardModel, type DashboardPeriod } from "./selectors";
+import { selectDashboardExpenseCategories, selectDashboardModel, selectDashboardSixMonthFlow, type DashboardPeriod } from "./selectors";
 import "./DashboardPrototype.css";
 
 const money = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
@@ -121,6 +121,53 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
             <button className="dp-text-link" type="button" onClick={() => onNavigate("activity")}>Review your money activity <span>↗</span></button>
           </section>}
         </div>
+
+        {visibleSections.flow && <section className="dp-history" aria-labelledby="dp-history-title">
+          <div className="dp-section-top"><div><p className="dp-eyebrow">THE BIGGER PICTURE</p><h2 id="dp-history-title">Six months at a glance.</h2><p>Recorded income and expenses by calendar month. The current month is partial through {model.asOfDate}.</p></div><span className="dp-muted-tag">LAST 6 MONTHS</span></div>
+          {(() => {
+            const months = selectDashboardSixMonthFlow(workspace, today);
+            const maxValue = Math.max(1, ...months.flatMap((item) => [item.incomeMinor, item.expensesMinor]));
+            return <div className="dp-history-grid" aria-label="Six-month income and expense trend">
+              {months.map((item) => {
+                const label = new Intl.DateTimeFormat("en-IN", { month: "short", year: "2-digit", timeZone: "UTC" }).format(new Date(item.month + "-01T00:00:00Z"));
+                const incomeHeight = item.incomeMinor / maxValue * 100;
+                const expenseHeight = item.expensesMinor / maxValue * 100;
+                return <div className="dp-history-month" key={item.month}>
+                  <div className="dp-history-bars" role="img" aria-label={label + ": income " + moneyMinor(item.incomeMinor) + ", expenses " + moneyMinor(item.expensesMinor)}>
+                    <span className="income" style={{ height: Math.max(item.incomeMinor > 0 ? 3 : 0, incomeHeight) + "%" }} />
+                    <span className="expense" style={{ height: Math.max(item.expensesMinor > 0 ? 3 : 0, expenseHeight) + "%" }} />
+                  </div>
+                  <strong>{label}</strong>{item.isPartial && <small>To date</small>}
+                </div>;
+              })}
+            </div>;
+          })()}
+          <div className="dp-history-legend"><span><i className="income" />Income</span><span><i className="expense" />Expenses</span></div>
+          <p className="dp-flow-note">Only valid, dated Income and Expense transactions are included. Transfers and investment contributions are excluded; empty months remain visible as zero.</p>
+        </section>}
+
+        {visibleSections.flow && <section className="dp-categories" aria-labelledby="dp-categories-title">
+          <div className="dp-section-top"><div><p className="dp-eyebrow">SPENDING BREAKDOWN</p><h2 id="dp-categories-title">Where it goes.</h2><p>Expense categories for {period.toLowerCase()}, using recorded transactions.</p></div></div>
+          {(() => {
+            const categories = selectDashboardExpenseCategories(workspace, period, today);
+            const categoryTotal = categories.reduce((sum, item) => sum + item.amountMinor, 0);
+            const expectedTotal = model.totals.expensesMinor;
+            return <>
+              {categories.length ? <div className="dp-category-list">
+                {categories.map((item) => {
+                  const share = categoryTotal > 0 ? item.amountMinor / categoryTotal * 100 : 0;
+                  return <div className="dp-category-row" key={item.category}>
+                    <div className="dp-category-heading"><strong>{item.category}</strong><b>{mask(moneyMinor(item.amountMinor))}</b></div>
+                    <div className="dp-category-track" role="img" aria-label={item.category + ": " + share.toFixed(1) + "% of recorded expenses"}><span style={{ width: share + "%" }} /></div>
+                    <small>{share.toFixed(1)}%</small>
+                  </div>;
+                })}
+              </div> : <p className="dp-empty-state">No recorded expenses in this period yet.</p>}
+              <div className="dp-category-total"><span>Total recorded expenses</span><strong>{mask(moneyMinor(categoryTotal))}</strong></div>
+              <p className="dp-flow-note">{categoryTotal === expectedTotal ? "Category totals reconcile with the Dashboard expense total." : "Category data does not fully reconcile with the current Dashboard projection; review source records before relying on this breakdown."} Blank category names are shown as Uncategorised.</p>
+            </>;
+          })()}
+        </section>}
 
         {visibleSections.goals && <section className="dp-goals" aria-labelledby="dp-goals-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">INTENTIONAL MONEY</p><h2 id="dp-goals-title">Progress with a purpose.</h2></div><span className="dp-muted-tag">NOT CONNECTED</span></div>
