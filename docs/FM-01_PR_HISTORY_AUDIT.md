@@ -308,3 +308,13 @@ Earlier entries in this ledger that say PR #180 is open/unmerged are superseded 
 - **Safety:** Synthetic prototype only; no financial data, backend, persistence, Worker/D1, production `main` or infrastructure changes.
 
 This reconciliation supersedes all earlier statements in this ledger that PR #180 remains open/unmerged or that its iPhone theme check is still pending. Historical validation details remain valid for the specific code/test heads and deployments they identify; they are not claims about later commits.
+
+### PR #181 exact-head validation update — 24 December 2026
+
+The latest exact-head checks for `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` have now completed:
+
+- GitHub Actions run `51537123282` passed TypeScript typecheck, ESLint, unit tests and production build.
+- Cloudflare Pages project `mymoney-next-staging` deployed the exact commit successfully as preview `https://8c0d9e14.mymoney-next-staging.pages.dev/?showcase=dashboard`.
+- The separate legacy Pages project `mymoney-staging` also reported a successful deployment, but it is not the modern Next staging project and must not be used for prototype review.
+- Two Cloudflare Workers build checks (`docs-fm03-isolation-audit-2026-12-23` and `mymoney-app`) reported failures. These are Worker build checks, not the successful `mymoney-next-staging` Pages deployment; they must be triaged separately and do not establish a Worker deployment or a Pages failure.
+- PR #181 remains open and unmerged. The exact modern preview deployment is verified by the Pages check, but browser/device verification and explicit merge approval remain separate gates.
