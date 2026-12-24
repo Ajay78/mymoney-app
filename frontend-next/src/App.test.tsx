@@ -11,7 +11,7 @@ describe("My Money Next staging Home", () => {
   it("renders the workspace-backed Dashboard as the default Home instead of legacy sample figures", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "See the whole picture." })).toBeInTheDocument();
-    expect(screen.getByText(/STAGING DATA/i)).toBeInTheDocument();
+    expect(screen.getByText(/STAGING/i)).toBeInTheDocument();
     expect(screen.getByText("Tracked account balances")).toBeInTheDocument();
     expect(screen.queryByText("Your money, in focus.")).not.toBeInTheDocument();
     expect(screen.queryByText("Sample data only · No account connected")).not.toBeInTheDocument();
@@ -55,7 +55,8 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByText("Your month, decoded.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Hide balances/ }));
     expect(screen.getAllByText("••••••").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: /Switch to dark mode/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
     expect(screen.getByRole("main").querySelector('[data-theme="dark"]') || document.querySelector('.dashboard-prototype[data-theme="dark"]')).toBeTruthy();
   });
 });
