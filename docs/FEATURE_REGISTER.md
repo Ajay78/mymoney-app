@@ -192,7 +192,7 @@ Status remains In Progress. PR #180 remains open and unmerged. Revision 1 was su
 
 ### EN-FM-UX-02 validation checkpoint — 24 December 2026
 
-Exact revision 2 head d54c914d86826560b5bb1875431358e0eb697f67 passed TypeScript typecheck, ESLint, unit tests and production build (GitHub Actions run ID 51527669881). Exact-head Cloudflare Pages preview succeeded at https://2daa6e86.mymoney-staging.pages.dev. Status remains In Progress pending user visual/device acceptance; PR #180 remains unmerged.
+Superseded by the EN-FM-UX-02 Dashboard usability refinement checkpoint appended below. The prior preview URL was from the legacy Pages project and is not valid evidence for the Next frontend prototype.
 
 ## EN-FM-UX-02 — Dashboard usability refinement — 24 December 2026
 
