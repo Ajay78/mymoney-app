@@ -284,3 +284,8 @@ After reviewing the latest prototype, the user said the new Dashboard feels bett
 - Browser automation confirmed concept route, Light → Dark and Dark → Light, accessible-name changes and dark overall treatment. No data was submitted or modified.
 - 375px viewport emulation unavailable; iPhone Safari/Home Screen shortcut validation remains open.
 - PR #180 remains open/unmerged. No production, financial rules, runtime integration, global theme preference or persistence changes.
+
+
+### PR #180 — user iPhone theme check — 24 December 2026
+
+The user confirmed that the deployed Dashboard preview and Light/Dark switch are working on their iPhone. This records user-reported device validation for the theme interaction. No defect was reported. The prototype remains isolated and synthetic-data-only; theme preference is not persisted or global. PR #180 remains open and unmerged pending explicit merge approval. This is not full Dashboard parity acceptance or production release approval.
