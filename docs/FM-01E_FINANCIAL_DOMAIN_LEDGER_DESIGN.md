@@ -423,7 +423,7 @@ D1 is closed following PR #162 merge (49839e7f9a58627fc91c9125429f294e58818571).
 
 ## D2 implementation checkpoint — typed source-record contracts
 
-PR #163 merged to `staging-next` (merge commit `62069a8842fecc77cfd83305d16513b67515608c`) with pure integer-paise money and date-only utilities. PR #164 adds standalone typed views and compatibility adapters for Account, Transaction, Cash Adjustment and Reconciliation source records. The adapters retain raw source fields and report invalid values without coercion; linked/historical metadata and optional-field presence are preserved. PR #164 is open and pending exact-head validation and review. No workspace/store integration, schema change, financial posting, balance calculation, UI behaviour or data migration is included. D2 remains in progress; D3 is not started by this PR.
+PR #163 merged to `staging-next` (merge commit `62069a8842fecc77cfd83305d16513b67515608c`) with pure integer-paise money and date-only utilities. PR #164 merged as `e888dbab9808fa216267bbe73fd36417890e5d74`, adding standalone typed views and compatibility adapters for Account, Transaction, Cash Adjustment and Reconciliation source records. The adapters retain raw source fields and report invalid values without coercion; linked/historical metadata and optional-field presence are preserved. PR #165 continues D2 with pure structural validation; its exact-head CI and Pages preview passed and it is subject to separate user merge approval. No workspace/store integration, schema change, financial posting, balance calculation, UI behaviour or data migration is included. D2 remains in progress; D3 is not started.
 
 
 ## D2 continuation checkpoint — pure record validation — 24 December 2026
