@@ -22,6 +22,7 @@ const activity = [
 
 export default function DashboardPrototype() {
   const [period, setPeriod] = useState<Period>("This month");
+  const [theme, setTheme] = useState<"light" | "dark">("light");
   const [hideBalances, setHideBalances] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const [showAllActivity, setShowAllActivity] = useState(false);
@@ -40,10 +41,10 @@ export default function DashboardPrototype() {
   ];
 
   return (
-    <main className="dashboard-prototype">
+    <main className="dashboard-prototype" data-theme={theme}>
       <header className="dp-header">
         <a className="dp-brand" href="#dp-home" aria-label="My Money concept home"><span className="dp-brand-mark">m</span><span>my money<span className="dp-brand-dot">.</span></span></a>
-        <div className="dp-header-right"><span className="dp-preview-tag"><i /> CONCEPT PREVIEW</span><Button size="sm" variant="secondary" onClick={() => setHideBalances((v) => !v)} aria-pressed={hideBalances}>{hideBalances ? "Show balances" : "Hide balances"}</Button><Button size="sm" variant="secondary" onClick={() => setShowCustomize((v) => !v)} aria-expanded={showCustomize} aria-label="Customise view">Layout</Button></div>
+        <div className="dp-header-right"><span className="dp-preview-tag"><i /> CONCEPT PREVIEW</span><Button size="sm" variant="secondary" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")} aria-pressed={theme === "dark"} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>{theme === "dark" ? "☀ Light" : "☾ Dark"}</Button><Button size="sm" variant="secondary" onClick={() => setHideBalances((v) => !v)} aria-pressed={hideBalances}>{hideBalances ? "Show balances" : "Hide balances"}</Button><Button size="sm" variant="secondary" onClick={() => setShowCustomize((v) => !v)} aria-expanded={showCustomize} aria-label="Customise view">Layout</Button></div>
       </header>
 
       {showCustomize && <section className="dp-customise" aria-label="Customise dashboard sections"><div><strong>Make this space yours</strong><p>Choose what stays on your dashboard. This preview does not save preferences.</p></div><div className="dp-customise-options">{(Object.keys(sectionLabels) as SectionKey[]).map((key) => <label key={key}><input type="checkbox" checked={visibleSections[key]} onChange={() => toggleSection(key)} />{sectionLabels[key]}</label>)}</div><Button size="sm" variant="ghost" onClick={() => setVisibleSections({ assets: true, flow: true, attention: true, goals: true, activity: true })}>Reset layout</Button></section>}
