@@ -326,3 +326,5 @@ The feature branch `feat/fm01e-01-lossless-contracts-reference-registry` contain
 ## FM-01E test workspace tooling — 24 December 2026
 
 Status: implementation in review preparation on `feat/fm01e-test-workspace-fixtures` (stacked on PR #192). Adds an explicit staging-only test mode with a separate browser-storage namespace, deterministic synthetic fixture, and Load/Reset controls under More. Normal staging workspace key is preserved; production hostnames are not allowlisted. Automated verification and preview review remain pending. The fixture enables manual parity testing but does not mark any underlying feature as implemented.
+
+**PR #193 exact-head verification — 24 December 2026:** Head `8a824758beae7903ec4d3cad4c69bcf66ce8589d` passed GitHub Actions run `51578104150`: TypeScript typecheck, ESLint, unit tests and production build all succeeded. Cloudflare Pages has confirmed a successful preview at earlier fixture commit `bb9a14d53860aca520648084c1839c8c07da9813`; a deployment for the latest exact head `8a82475` is not yet confirmed. PR #193 remains draft/open and unmerged; manual iPhone review is pending.
