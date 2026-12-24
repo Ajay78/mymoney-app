@@ -230,7 +230,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     });
     if (linkedRecords.length > 0) {
       const families = [...new Set(linkedRecords.map((reference) => reference.description))];
-      setFormError(`This account is still referenced by ${linkedRecords.length} record(s): ${families.join(", ")}. Resolve those records first; none have been changed.`);
+      setFormError(`This account has transaction history or linked records (${linkedRecords.length} reference(s): ${families.join(", ")}). Resolve those records first; none have been changed.`);
       return;
     }
     if (!window.confirm(`Delete “${account.name}”? This account has no linked transactions. This cannot be undone.`)) return;
