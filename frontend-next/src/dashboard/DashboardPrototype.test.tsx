@@ -11,7 +11,7 @@ describe("DashboardPrototype", () => {
     render(<DashboardPrototype />);
     expect(screen.getAllByText("₹2,43,150").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("₹50,000")).toBeInTheDocument();
-    expect(screen.getByText("₹15,500")).toBeInTheDocument();
+    expect(screen.getAllByText("₹15,500").length).toBeGreaterThan(1);
     expect(screen.getAllByText("₹34,500").length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText("₹5,83,550")).not.toBeInTheDocument();
     expect(screen.queryByText("Vehicle finance · Due in 3 days")).not.toBeInTheDocument();
