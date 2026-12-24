@@ -85,4 +85,34 @@ describe("FM-01E ledger invariants", () => {
       .toThrow(/before the source account opening date/);
   });
 
-});
+
+  it("does not invent an opening period or apply dated postings to an account with no opening date", () => {
+    const historicalAccount = { ...sampleAccounts[0], id: "legacy-no-opening-date", openingDate: null };
+    expect(accountBalance(historicalAccount, [
+      { id: "old-income", kind: "Income", amount: 5000, date: "2026-01-01", title: "Old", category: "Other", accountId: historicalAccount.id },
+    ])).toBe(historicalAccount.openingBalance);
+    expect(() => createTransaction({
+      kind: "Expense", amount: 10, date: "2026-12-10", title: "Needs date", category: "Other", accountId: historicalAccount.id,
+    }, [historicalAccount])).toThrow(/opening date needs review/);
+  });
+
+  it("preserves unknown source fields when an ordinary transaction is edited", () => {
+    const original = { ...sampleTransactions[1], legacyMetadata: { source: "legacy", version: 4 }, lendingLoanId: "linked-loan" };
+    const records = sampleTransactions.map((item) => item.id === original.id ? original : item);
+    const updated = updateTransaction(original.id, {
+      kind: "Expense", amount: 17000, date: "2026-12-04", title: "Updated household",
+      category: "Home", accountId: "acc-bank-1", notes: "Monthly supplies",
+    }, sampleAccounts, records);
+    expect(updated.find((item) => item.id === original.id)).toMatchObject({
+      legacyMetadata: { source: "legacy", version: 4 }, lendingLoanId: "linked-loan",
+    });
+  });
+
+  it("does not post an unknown historical transaction kind as income or expense", () => {
+    const unknown = { id: "legacy-kind", kind: "LegacySpecial", amount: 900, date: "2026-12-04", title: "Legacy", category: "Other", accountId: "acc-bank-1" };
+    expect(accountBalance(sampleAccounts[0], [...sampleTransactions, unknown])).toBe(234500);
+    expect(() => createTransaction({
+      kind: "LegacySpecial", amount: 10, date: "2026-12-10", title: "Unknown", category: "Other", accountId: "acc-bank-1",
+    }, sampleAccounts)).toThrow(/read-only until its behaviour is reviewed/);
+  });
+}
