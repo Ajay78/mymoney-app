@@ -35,11 +35,12 @@ export function InlineAlert({ tone = "info", title, children }: {
   );
 }
 
-export function ProgressBar({ label, value, max, valueLabel }: {
+export function ProgressBar({ label, value, max, valueLabel, tone = "primary" }: {
   label: string;
   value: number;
   max: number;
   valueLabel?: string;
+  tone?: "primary" | "positive" | "warning" | "danger";
 }) {
   const safeMax = Number.isFinite(max) && max > 0 ? max : 1;
   const safeValue = Number.isFinite(value) ? Math.max(0, value) : 0;
@@ -47,8 +48,8 @@ export function ProgressBar({ label, value, max, valueLabel }: {
   return (
     <div className="ds-progress">
       <div className="ds-progress__heading"><span>{label}</span><strong>{valueLabel ?? `${Math.round(percent)}%`}</strong></div>
-      <div className="ds-progress__track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={Math.min(safeValue, safeMax)}>
-        <span className="ds-progress__fill" style={{ width: `${percent}%` }} />
+      <div className="ds-progress__track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={Math.min(safeValue, safeMax)} aria-valuetext={valueLabel ?? `${Math.round(percent)}%`}>
+        <span className={`ds-progress__fill ds-progress__fill--${tone}`} style={{ width: `${percent}%` }} />
       </div>
     </div>
   );
