@@ -82,3 +82,8 @@ This is limited to the isolated synthetic-data prototype. No global theme provid
 ## Theme-switch validation — 24 December 2026
 
 The Light/Dark switch was verified in the deployed preview. Browser automation successfully switched both directions and confirmed the accessible name changes and overall dark background/light text treatment. The exact code/test head `741ac747a790cf619f94f0a171a620fc1847b2f7` passed GitHub Actions run `51533653722` (typecheck, ESLint, unit tests and production build) and was deployed successfully to `mymoney-next-staging` at https://eac147db.mymoney-next-staging.pages.dev/?showcase=dashboard. A 375px viewport could not be emulated by the browser tool, so iPhone device review remains outstanding. PR #180 remains open and unmerged.
+
+
+## User device acceptance checkpoint — 24 December 2026
+
+The user confirmed the deployed preview and Light/Dark switch are working on their iPhone. This validates the requested theme interaction on the user's device. No specific defect was reported. Full responsive and accessibility coverage across all Dashboard states remains a future quality task; the current theme switch remains local, non-persistent prototype state.
