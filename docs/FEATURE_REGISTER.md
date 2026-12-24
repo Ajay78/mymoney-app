@@ -346,3 +346,6 @@ Personal Lending / Lending Pool is receiving the same shared design-system treat
 ## Cross-cutting shared shell consistency — 24 December 2026
 
 In progress under PR #196. Fixes four user-reported product-wide consistency gaps: shared-design-system Lending forms; section URL/history and active More navigation for routes opened from More; global light/dark appearance across modules; and Dashboard Customise support for all ten More modules via a module launcher. UI preferences are isolated in local storage and do not alter finance records. This does not close FM-01G parity or authorise financial-rule changes. See APP_SHELL_THEME_CUSTOMISATION_UX.md. Exact-head verification and user acceptance pending.
+
+
+**Verification checkpoint — PR #196:** Exact code head 3042f79f020cd6a839eaada2822b7a2ebf1f8de5 passed the isolated Pages TypeScript + Vite production build and deployment 4670814d-515e-4cfc-a37e-457335a3ce11. Read-only browser regression passed the module shortcuts/customisation, More active route, theme state toggle and shared Lending dialogs; no visible runtime errors or financial data mutation. Screenshot-based dark palette review, browser Back/Forward, Vitest/ESLint execution, iPhone and accessibility acceptance remain pending. PR remains open/unmerged.
