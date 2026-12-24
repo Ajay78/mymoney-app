@@ -58,3 +58,6 @@ Alternative: host the folder on any static HTTPS hosting provider. Do not publis
 - The app backs up changes automatically after a short delay to a private Google Drive `appDataFolder` file. It does not make the backup public or put a client secret in the code.
 - On another device, connect the same Google account. If a cloud backup exists, choose Restore to bring it to that device, or Cancel to upload that device's local data instead.
 - Google access tokens are temporary. If the app asks you to reconnect, tap Connect again. Your local data continues to work while disconnected.
+
+
+> **Legacy feature parity inventory:** Before implementing or accepting a My Money Next module, consult [Legacy Feature Parity Audit — 24 December 2026](docs/LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md). It records the legacy capabilities, current Next gaps, financial invariants, linked-record effects, backup/recovery requirements and required regression sequence. This is a source-level inventory, not proof of runtime parity.

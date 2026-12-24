@@ -1,0 +1,106 @@
+# My Money Next — Personal Lending Design Notes
+
+**Status:** Design approved for documentation/planning only; implementation not yet authorised.  
+**Date:** 24 December 2026  
+**Related feature:** FM-01 Personal Lending within the My Money Next modernisation programme.  
+**Enhancement:** EN-P4-01 — Edit original loan principal safely.  
+**Legacy reference:** `main/index.html`, especially `openEditLendingDetails` / `saveLendingDetails` and the lending balance, interest, repayment and pool-ledger helpers.
+
+## 1. Purpose
+
+Add a safe way to correct the **original principal lent** on an existing loan. The current legacy edit workflow supports borrower name, mobile number, purpose, monthly interest rate and notes, but does not expose the original principal amount. This is a new improvement, not a claim that the legacy app already supports principal editing.
+
+The feature must fit the compact Lending experience: an **Edit loan** action belongs with the relevant loan's actions. It must not require users to recreate a loan or delete/re-enter repayment history.
+
+## 2. Scope classification
+
+| Capability | Classification | Initial scope |
+|---|---|---|
+| Edit original principal lent | **New** | Add to existing loan-details edit workflow |
+| Edit borrower name, phone, purpose, rate and notes | Preserve | Retain legacy edit behaviour |
+| Recompute outstanding principal | Preserve + Improve | Derive from edited original principal less recorded principal repayments |
+| Reflect correction in Account/Cash/Lending Pool balances | Improve | Apply the principal delta once through the existing loan/pool ledger model |
+| Preview financial impact and confirm | New | Show old/new principal, delta, outstanding principal and affected balance/pool |
+| Audit before/after correction | Preserve + Improve | One understandable correction event, linked to the loan |
+| Edit lending date, funding mode or funding account | Deferred from this slice | Keep existing values unchanged; assess separately after domain-model review |
+| Edit/delete repayment records | Preserve | Existing separate repayment workflows remain authoritative |
+| Change interest already received | Out of scope | Never rewrite actual receipts |
+
+## 3. User experience and validation
+
+The loan details editor should include:
+- Borrower name, mobile number, purpose, monthly interest rate and notes (existing fields).
+- **Original principal lent (₹)**, prefilled with the saved original amount.
+- A read-only summary of total principal already repaid and the resulting outstanding principal.
+- A change preview before commit: old principal, new principal, increase/decrease, revised outstanding principal, and the affected Account/Cash Wallet or Lending Pool balance treatment.
+- A clear confirmation when changing principal would alter accrued/unpaid interest calculations.
+
+Validation rules:
+1. Principal must be a finite positive amount, stored to the application's currency precision (two decimal places).
+2. New original principal must be at least the sum of all recorded principal repayments. Reject a value that would make cumulative principal repaid exceed the original principal.
+3. Recalculate outstanding principal as edited original principal minus the sum of recorded principal repayments. Do not edit, remove, duplicate or rewrite repayment amounts.
+4. Preserve the loan's existing lending date, payment mode, source account and historical/current-balance treatment in this first slice.
+5. A no-op save must not create an audit event or ledger movement.
+6. Require explicit confirmation after showing the calculated impact; do not silently save a financially material correction.
+
+## 4. Financial and linked-record invariants
+
+Let `P_old` be the saved original principal, `P_new` the proposed principal, `R` the sum of recorded principal repayments, and `Δ = P_new − P_old`.
+
+- Revised outstanding principal is `P_new − R`; it must never be negative.
+- For a loan funded from a bank account or Cash Wallet, the existing loan record remains the source of the principal outflow. Changing principal changes that same derived balance effect by `−Δ`, subject to the loan's existing historical inclusion rules. Do not create an ordinary Expense or Income transaction for principal.
+- For a loan funded from Lending Pool, the pool's net principal-lent effect changes by `−Δ`. The pool movement history must show an auditable principal-correction delta linked to the loan (or an equivalent traceable before/after event) without counting the same delta twice.
+- If the loan is historical/non-balance-affecting, retain that treatment. Editing its principal must not unexpectedly change today's Account/Cash balance or current pool balance.
+- Principal is never income. Interest received remains represented by the existing linked Income transaction and must not be duplicated.
+- Keep all repayment IDs, dates, principal received, interest received, payment modes, account destinations, historical flags and actual receipt transactions unchanged.
+- If borrower name is changed in the same edit, update the descriptive title/notes of linked interest-income transactions using the established legacy behaviour; do not change their amount, date, account or identity.
+
+### Interest treatment
+
+Changing original principal changes the principal base used by the loan's interest calculation. Before saving, use the canonical lending-domain calculation to preview the effect on accrued interest and unpaid interest/credit. Preserve actual interest amounts received and their linked Income transactions exactly.
+
+The implementation must explicitly define and test how recalculated interest-due snapshots are updated for each repayment date. It must not silently overwrite historical snapshots or change actual receipts. The confirmation must disclose the before/after interest-due impact. If the domain model cannot safely distinguish derived due values from actual receipts, stop and extend the model/design rather than guessing.
+
+## 5. Atomicity, audit and failure handling
+
+The principal correction, derived balance/pool effect, any pool correction movement, recalculated derived interest snapshots and audit event must be committed as one logical operation. If validation, storage or any linked update fails, retain the complete pre-edit state; never leave a loan changed while its pool/audit/interest state remains stale.
+
+Audit should capture one user-facing **Loan principal corrected** event with:
+- borrower/loan context;
+- original principal before and after;
+- principal already repaid and outstanding principal before and after;
+- source type (Account, Cash Wallet or Lending Pool) and whether the existing historical treatment excluded current-balance impact;
+- interest-due preview before and after when recalculation applies.
+
+Do not expose raw internal IDs, JSON snapshots or duplicate linked-record rows in the ordinary audit CSV. Technical snapshots may remain available in the detailed audit view under existing policy.
+
+## 6. Acceptance and regression scenarios
+
+1. Edit an unrepaid bank-funded loan: increase and decrease principal; verify account balance delta is applied exactly once.
+2. Edit an unrepaid Cash-funded loan: verify Cash Wallet delta and historical treatment.
+3. Edit a Lending Pool-funded loan: verify pool balance and movement ledger show one correction delta, not a duplicate principal movement.
+4. Edit a loan with multiple partial principal repayments: cumulative repayments remain unchanged and outstanding principal derives correctly.
+5. Attempt principal below cumulative principal repaid: reject without any state/audit/balance change.
+6. Edit a loan with interest-only repayments, partial interest receipts, unpaid interest and advance credit: preserve actual receipts and verify the recalculated due/credit preview.
+7. Edit a loan with later-dated repayments: calculate the impact as of each repayment date without changing event dates/order.
+8. Edit a historical/non-balance-affecting loan: no current Account/Cash/Pool movement is introduced.
+9. Change borrower name and principal together: linked interest Income descriptions update once; amount/date/account/ID remain unchanged.
+10. Save without changing values: no audit or pool movement is created.
+11. Force a storage/linked-update failure: loan, repayments, linked Income, balances, pool ledger and audit all remain at the pre-edit state.
+12. Reopen the loan and borrower statement/PDF/CSV: original principal, running principal balance, outstanding principal and interest summaries agree.
+13. Run cross-module regressions for account deletion protection, Activity linked events, Data Health, borrower statements and Lending Pool CSV export.
+
+## 7. Delivery gates and boundaries
+
+- First complete the Lending domain/ledger design and source-to-domain mapping; do not implement this as a form-only patch.
+- Reuse one canonical principal/interest calculation and one authoritative balance/pool movement model.
+- Add unit, component, integration and regression tests before requesting iPhone staging review.
+- Keep Next data synthetic and isolated. No production data, backend/API, Worker, D1, OAuth, Google Drive backup, Cloudflare settings or production deployment changes are included.
+- This design note and the user's “Proceed” instruction authorise documentation and design work only. Implementation requires a separate explicit go-ahead after the design is reviewed; merge and production release each require their own approval.
+
+## 8. Open technical questions
+
+- Identify the exact legacy historical flag/field and all current-balance inclusion branches before mapping it into the Next domain model.
+- Decide whether pool correction is represented as an immutable adjustment event or a versioned loan movement correction; it must be auditable and counted once.
+- Separate derived interest-due snapshots from actual interest receipts in the Next model before enabling recalculation.
+- Confirm whether any existing legacy records contain cumulative principal repayments greater than original principal; such records require Data Health review, not automatic repair.

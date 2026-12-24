@@ -402,3 +402,17 @@ Current delivered slices include:
 **Latest verified staging checkpoint:** PR #151 merge commit `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; matching Pages deployment succeeded; user reported “Preview passed”. Stable alias: `https://staging-next.mymoney-next-staging.pages.dev`. Production `main`, Worker/D1, OAuth, Drive backup and Cloudflare settings were not changed by these FM-01E slices.
 
 **Remaining parity and release gaps:** real Personal Lending/Recurring linked-record models and read-only Activity/audit events; lending-reference account deletion protection; historical unlinked Cash handling; full legacy Data Health checks and safe review/correction workflows; audit rollback/restore; any remaining legacy export/report behaviours; Dashboard-ledger integration; broader cross-module regression and any unconfirmed desktop/320px/Home Screen shortcut checks. The parity inventory must be completed and all deferrals explicitly reasoned and accepted before FM-01E can exit. Earlier sections that describe PR #147–#151 as pending are historical snapshots and are superseded by this checkpoint.
+
+
+## Cross-module legacy parity findings — 24 December 2026
+
+The source-level legacy inventory is consolidated in [Legacy Feature Parity Audit](LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md). For FM-01E, the key additional findings are:
+
+1. Account balances must include lending principal outflows/repayments, Lending Pool bank funding, Cash adjustments, historical Cash include/exclude treatment and linked interest income—not just transaction rows.
+2. Account deletion must protect every dependent reference, including lending loans and repayments, not only Activity transactions.
+3. Activity must eventually present Lending principal events and linked recurring events without double-counting linked interest income or duplicating recurring transactions.
+4. Editing/deleting a linked recurring transaction must recalculate its occurrence and template pointer atomically, with rollback on save failure.
+5. Data Health must restore legacy account/transaction/lending/recurring integrity checks, duplicate review and historical Cash review; the current AuditHistory slice is not a substitute.
+6. The current Next insufficient-balance restriction differs from the legacy transaction-save behaviour inspected and remains an unapproved Change pending explicit user decision.
+
+FM-01E is not complete until the ledger/domain model, linked effects, full parity matrix, safe correction workflows, regression suite and user staging acceptance satisfy DEC-036. No implementation or data migration is authorised by this audit.
