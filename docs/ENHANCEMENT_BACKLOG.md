@@ -255,3 +255,8 @@ Do not mark these Deferred or reduce their scope without user acceptance. The re
 ## Personal Lending design-system alignment — 24 December 2026
 
 Required product-wide UX modernisation follow-through: align the existing Personal Lending and Lending Pool workspace with the accepted Home / Activity / Accounts design language. This is a UI-only delivery slice, not a new financial feature or a change to the canonical module sequence. Track implementation and acceptance in [FM-01G Personal Lending UX Modernisation](FM-01G_PERSONAL_LENDING_UX_MODERNISATION.md). Do not mark the wider Lending module complete; existing parity gaps from PR #175 remain open.
+
+
+## Shared shell / design-system consistency corrections — 24 December 2026
+
+User-reported gaps are active correctness/usability work, not optional backlog: standardise Personal Lending dialogs/forms, preserve route/navigation state when opening More modules, propagate global dark mode to every module, and include all More modules in Dashboard Customise. Implementation tracked in APP_SHELL_THEME_CUSTOMISATION_UX.md and PR #196. Do not defer or mark complete before exact-head verification and user review.
