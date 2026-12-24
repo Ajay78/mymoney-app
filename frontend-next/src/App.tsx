@@ -120,7 +120,7 @@ function App() {
   const categoryTotal = current.categories.reduce((sum, category) => sum + category.amount, 0);
 
   // The staging-next Home route uses the real, read-only workspace-backed Dashboard.
-  if (activeSection === "dashboard") return <DashboardPrototype />;
+  if (activeSection === "dashboard") return <DashboardPrototype onNavigate={navigateTo} />;
 
   return (
     <main className="app-shell">
