@@ -483,3 +483,8 @@ PR #163 merged to `staging-next` and introduced standalone money/date primitives
 ## D2 typed contracts and validation checkpoint — 24 December 2026
 
 PR #164 merged to `staging-next` as `e888dbab9808fa216267bbe73fd36417890e5d74`; its typed adapters preserve legacy Account/Transaction/Cash Adjustment/Reconciliation fields and source snapshots. The next D2 slice adds pure structural validation only. It does not change transaction save behaviour, balance selectors, DEC-050 warning/confirmation, workspace persistence or UI. Workspace-aware account existence/opening-date checks and date-effective balance projection are not part of this slice; account-posting projection remains D3.
+
+
+## D3 domain implementation status — 24 December 2026
+
+The first pure D3 account-posting projection is under review. It derives opening, ordinary transaction, transfer and Cash adjustment effects from typed D2 records, with as-of filtering, historical Cash treatment and review issues for malformed/undated records. It does not replace the existing workspace balance selector, alter store persistence or UI, or implement Lending/Pool/Recurring. See [FM-01E D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md). DEC-050 remains approved but not runtime-enforced.
