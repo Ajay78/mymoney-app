@@ -115,4 +115,4 @@ describe("FM-01E ledger invariants", () => {
       kind: "LegacySpecial", amount: 10, date: "2026-12-10", title: "Unknown", category: "Other", accountId: "acc-bank-1",
     }, sampleAccounts)).toThrow(/read-only until its behaviour is reviewed/);
   });
-}
+});
