@@ -368,3 +368,11 @@ Phase 1 is Completed as of 17 December 2026. Account Reconciliation (`P1A`) is C
 PRs #147–#151 are merged to `staging-next`. PR #150 established versioned browser-local synthetic persistence and atomic audit capture (`6cdf624c87974ca162aca4c4dd13222aacc92660`). PR #151 added the read-only audit timeline, before/after field changes, expandable snapshots, 30-event pagination, and Summary/Detailed CSV exports (`f43688e871a260ecfc77b5c6e7da30dae0d20f4e`). The user reported the preview passed; the matching merged staging deployment succeeded. Production `main` remains untouched.
 
 The earlier dated PR #147–#151 paragraphs in this roadmap are retained in Git history but are superseded by this current checkpoint. FM-01E remains In progress. Open parity includes actual Lending/Recurring linked events and safeguards, lending-reference account deletion protection, historical unlinked Cash handling, full Data Health checks/review/correction, audit rollback/restore, remaining exports and cross-module regressions, Dashboard-ledger integration, and complete device/viewport acceptance. No feature is complete merely because its current slice is merged.
+
+## Legacy parity audit checkpoint — 24 December 2026
+
+The first complete source-level legacy capability inventory is now recorded in [Legacy Feature Parity Audit — 24 December 2026](LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md). It covers every existing product area and documents the current Next implementation boundary, legacy financial rules, linked-record behaviour, backup/recovery workflows, parity gaps, required tests and open approval items.
+
+The audit is a discovery/documentation milestone only. FM-01E remains In progress; the current Next Dashboard is synthetic, Accounts/Activity are partial, Data Health is incomplete, and other module destinations are placeholders. No feature removal, simplification or deferral has been approved. The outgoing insufficient-balance restriction is recorded as a behavioural change requiring explicit user approval.
+
+The canonical roadmap feature IDs and sequence are unchanged. Use the audit's dependency-aware test sequence when planning implementation, but do not silently reorder the approved roadmap or begin real-data/backend work. Production `main`, Cloudflare resources and production backup remain outside scope.
