@@ -49,6 +49,8 @@ The focused D3 suite covers:
 
 The D1 reference oracle remains test-only and is not imported into runtime. These tests validate the supported D3 slice; they do not claim Lending/Pool/Recurring parity.
 
+**Implementation-head CI evidence:** GitHub Actions run #173 for implementation commit `86133ab86b3b9016e6643eac934dbb84c330f71f` passed TypeScript typecheck, ESLint, all 12 test files / 113 tests, and the production build. Cloudflare Pages has a successful preview for earlier commit `3624b03`; exact-head Pages deployment is still pending verification, so the earlier preview is not acceptance evidence.
+
 ## 5. Explicit exclusions and remaining gates
 
 Not implemented in this slice:
