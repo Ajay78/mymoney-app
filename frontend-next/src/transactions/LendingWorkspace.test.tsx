@@ -1,9 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import LendingWorkspace from "./LendingWorkspace";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore } from "./store";
 
 describe("Personal Lending workspace presentation", () => {
+  beforeEach(() => {
+    if (!HTMLDialogElement.prototype.showModal) HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+    if (!HTMLDialogElement.prototype.close) HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); };
+  });
   afterEach(() => {
     cleanup();
     resetTransactionWorkspaceStore();
