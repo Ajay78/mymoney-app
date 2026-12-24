@@ -263,7 +263,7 @@ This is a proposed dependency sequence **inside FM-01E**; it does not reorder ca
 |---|---|---|
 | D1 | Resolve source-to-domain mapping for every FM-01E record/field, legacy balance branches, historical Cash flags and open behaviour decisions | **Closed:** PR #162 merged; 17-case matrix classified; nine-test reference oracle passed CI |
 | D2 | Add central money/date utilities and pure typed domain functions without changing UI behaviour | **Closed:** PRs #163–#165 merged; closeout PR #167 merged; no UI or persistence integration |
-| D3 | Derive account postings for opening balances, Income, Expense, Investment, Transfer and Cash adjustments | **In progress:** first pure projection and focused tests submitted in PR #168; exact-head CI and staging preview pending |
+| D3 | Derive account postings for opening balances, Income, Expense, Investment, Transfer and Cash adjustments | **In progress:** first pure projection and focused tests submitted in PR #168; implementation-head CI passed (12 files / 113 tests); exact-head Pages preview pending |
 | D4 | Integrate projections into Account list/detail, Activity, reconciliation and audit | All screens show the same balance; edit/delete and failure rollback tests pass |
 | D5 | Add compatibility contracts/fixtures for Lending, Lending Pool, Recurring and historical Cash links without prematurely implementing those modules | Cross-module fixture tests prove no double counting and account-reference guards |
 | D6 | Restore full FM-01E linked activity, deletion protection, Data Health and remaining export parity as scoped and dependency-approved | Full FM-01E parity matrix, regression and user staging acceptance |
