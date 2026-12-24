@@ -674,3 +674,14 @@ PR #194 implements a read-only integration of already-approved D2/D3 domain proj
 
 
 **Final source-head verification update — 24 December 2026:** The latest source/test head is `ab94987b872589672bca7e08729bcd040a602473`. GitHub Actions run `51583496268` passed TypeScript, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` deployed that exact head successfully as deployment `7367c59e-9a11-4f2a-b4d1-9ae82e5743f1`, preview `https://7367c59e.mymoney-next-staging.pages.dev`; the deployment's build and deploy stages both report success. A read-only page fetch confirmed the app shell loads. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
+
+
+### DEC-060 — Shared shell, global appearance and complete module customisation — 24 December 2026
+
+- **Status:** User-directed staging implementation; merge and production release remain separate approval gates.
+- **Decision:** Treat form consistency, route/history navigation, light/dark appearance and Dashboard module customisation as shared product architecture, not one-off Lending patches. Use the common design-system Dialog/Button/field patterns; maintain section routes in browser history and visibly mark More active while a More module is open; own appearance in the App shell and apply it to all modules; expose every More module in Dashboard Customise and provide configurable Dashboard shortcuts.
+- **Preference isolation:** Theme and Dashboard layout preferences may be stored in namespaced local UI keys. They must remain separate from canonical finance records, financial calculations, exports and backup payloads unless separately approved.
+- **Preservation:** Existing form fields, validation, loan/repayment/interest formulas, Pool strict safeguards, account balance projections and canonical record semantics remain unchanged. Hiding a Dashboard shortcut never removes or disables its module in More navigation.
+- **Context / approval:** User reported on 24 December 2026 that Lending forms were not standard, pages opened from More were not reflected in navigation, dark mode did not cover non-Dashboard pages, and Dashboard Customise omitted modules; this instruction authorises correcting those reported gaps on staging.
+- **Scope boundary:** No financial-rule changes, data migration, production main branch, Worker, D1, OAuth, Google Drive, Cloudflare configuration or production deployment.
+- **Acceptance:** Exact-head typecheck, lint, all unit/component tests and build; route/back-forward tests; all-route light/dark and dialog visual checks; module customisation persistence/reset; responsive and accessibility review; exact-head isolated Pages deployment; user staging acceptance; explicit separate merge approval.
