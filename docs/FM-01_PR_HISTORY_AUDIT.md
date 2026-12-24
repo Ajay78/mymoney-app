@@ -343,3 +343,8 @@ The latest exact-head checks for `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` have
 - State: Open/unmerged; explicit user merge approval required.
 - Relationship: PR #183 was closed unmerged as superseded by PR #184. PR #180 already introduced the showcase route in main.tsx. PR #181 remains stale/open and must not be merged.
 - Safety: synthetic/browser-local staging workspace only; no source-record writes, new financial rules, schema migration, backend, Worker/D1/OAuth/Drive, Cloudflare infrastructure or production main.
+
+
+## PR #181 and PR #183 closure correction — 24 December 2026
+
+PR #181 was closed unmerged because PR #180 already implements the showcase route in main.tsx; the additional App.tsx wrapper was redundant. PR #183 was closed unmerged as a superseded documentation-only branch. No code from either was merged. PR #184 carries the relevant DEC-059 documentation and the active read-only Dashboard workspace integration. Keep this closure status authoritative in future audits.
