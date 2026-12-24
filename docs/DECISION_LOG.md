@@ -688,3 +688,13 @@ PR #194 implements a read-only integration of already-approved D2/D3 domain proj
 
 
 **DEC-060 implementation verification checkpoint — 24 December 2026:** PR #196 code head 3042f79f020cd6a839eaada2822b7a2ebf1f8de5 passed the isolated Pages TypeScript + Vite production build and deployment 4670814d-515e-4cfc-a37e-457335a3ce11. Browser smoke test confirmed the requested module shortcut/customisation behaviour, More route state, theme state toggle and standard Lending dialogs. Screenshot-based dark palette review, browser Back/Forward, Vitest/ESLint execution and user iPhone/accessibility acceptance remain pending. No merge or production action is authorised.
+
+
+### DEC-061 — Contextual More navigation and Dashboard-only customisation
+- **Date:** 24 December 2026
+- **Status:** Approved
+- **Decision:** Keep Home, Activity and Accounts fixed. The fourth navigation slot represents More when the More index is open and is replaced by the currently open More module when one is selected; selecting that slot or the page's Back to More action returns to More. Selecting another More module replaces the same contextual slot. Dashboard Customise manages Dashboard widgets only, not the app's More modules. Each Dashboard widget, including Past six months and Spending categories, is independently configurable.
+- **Context and rationale:** The initial PR #196 implementation incorrectly kept More as the active slot and treated module shortcuts as Dashboard customisation options. The user's review clarified the intended navigation and customisation model.
+- **Affected documents:** `APP_SHELL_THEME_CUSTOMISATION_UX.md`, `PRODUCT_ROADMAP.md`, `FEATURE_REGISTER.md`, `ENHANCEMENT_BACKLOG.md`, `FM-01_PR_HISTORY_AUDIT.md`.
+- **Approval reference:** User's explicit correction in chat on 24 December 2026.
+- **Consequences:** Implement on the existing staging-only PR #196 branch. iOS form-control zoom prevention must retain user pinch-zoom accessibility. Dark-mode text contrast and responsive navigation require renewed manual review. No financial behaviour or production data is changed.
