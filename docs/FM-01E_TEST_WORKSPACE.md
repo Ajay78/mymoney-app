@@ -19,7 +19,7 @@ In **More → Test workspace**:
 - **Reset sample data** restores the exact baseline fixture after manual edits.
 - Both actions require browser confirmation and display a result message.
 
-The fixture is re-created from source with stable IDs and dates. It contains six accounts, ordinary income/expense/investment/transfer records, Cash Wallet adjustments, account reconciliation, three Lending loans (active, pool-funded and settled), nested repayments, linked interest, account- and Cash-funded Pool contributions, Pool opening/adjustment/reconciliation records, a nullable account opening date, null account links, an unknown historical transaction kind, and an intentionally unreferenced account.
+The fixture is re-created from source with stable IDs and dates. It contains six accounts, 37 ordinary income/expense/investment/transfer records, Cash Wallet adjustments, account reconciliation, three Lending loans (active, pool-funded and settled), nested repayments, linked interest, account- and Cash-funded Pool contributions, Pool opening/adjustment/reconciliation records, a nullable account opening date, null account links, an unknown historical transaction kind, and an intentionally unreferenced account.
 
 ## Manual scenario map
 
@@ -29,8 +29,8 @@ The fixture is re-created from source with stable IDs and dates. It contains six
 | Transfers | `test-tx-transfer` | Source and destination are both referenced and both balance legs are represented |
 | Historical compatibility | `test-acc-no-date`, `test-tx-null-link`, `test-tx-unknown-kind` | No guessed opening date/account link; unknown kind is retained but not posted |
 | Cash | `test-cash-adjust-plus`, `test-cash-adjust-minus`, `test-tx-cash-unlinked` | Cash adjustment display and historical unlinked record review |
-| Lending | `test-loan-active`, `test-loan-pool`, `test-loan-settled` | Active/settled filtering, principal outstanding, nested repayments, linked interest |
-| Lending Pool | `test-pool-fund-account`, `test-pool-fund-cash`, `test-pool-opening` | Account/Cash source distinction, Pool projection and reconciliation snapshot |
+| Lending | `test-loan-active`, `test-loan-pool`, `test-loan-settled` | Borrowers opens with **All** selected so all three loans are visible; Active and Settled filters remain available. Repayment history is expanded per loan. |
+| Lending Pool | `test-pool-fund-account`, `test-pool-fund-cash`, `test-pool-opening` | Open the separate **Lending Pool** tab inside Personal Lending to inspect funding, opening balance, adjustment and reconciliation. |
 
 ## Safety and limitations
 
@@ -41,4 +41,4 @@ The fixture is re-created from source with stable IDs and dates. It contains six
 - The fixture is deterministic; do not use real names, phone numbers, account numbers, or personally identifying data.
 
 
-**Dataset expansion:** The fixture now contains 36 deterministic transaction records across the full 2026 calendar year, including monthly salary credits, varied expense categories, investment contributions, transfers in both directions, and cash spending. This makes Activity timelines and account projections meaningfully populated rather than relying on a handful of examples.
+**Dataset contents:** The fixture contains 37 deterministic transaction records across the full 2026 calendar year, including monthly salary credits, varied expense categories, investment contributions, transfers in both directions, cash spending and legacy edge cases. Activity and Accounts subscribe to workspace updates so a fixture load is reflected without relying on stale component state. The Activity list defaults to All dates; clear any search or filters if records appear missing. Accounts shows six account records; account-linked lending movements are not yet fully integrated into the account-history projection and remain an FM-01E parity gap.
