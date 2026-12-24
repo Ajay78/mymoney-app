@@ -1,6 +1,6 @@
 # FM-01E — Financial Domain & Ledger Foundation
 
-**Status:** Approved architecture baseline; D1 closed; initial D2 money/date utility implementation authorised and in progress. See FM-01E_D2_MONEY_DATE_UTILITIES.md.
+**Status:** Approved architecture baseline; D1 closed; D2 pure-domain foundation implemented and closeout submitted for review. D3 account-posting projection remains a separate, not-yet-authorised stage. See [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md).ne; D1 closed; initial D2 money/date utility implementation authorised and in progress. See FM-01E_D2_MONEY_DATE_UTILITIES.md.
 **Date:** 24 December 2026
 **Target branch:** `staging-next`
 **Design branch:** `docs/fm01e-financial-domain-ledger-design`
