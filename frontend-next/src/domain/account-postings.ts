@@ -25,7 +25,7 @@ export type AccountProjectionIssue = Readonly<{
   code: "invalid-opening-amount" | "invalid-transaction-amount" | "invalid-cash-adjustment"
     | "undated-transaction" | "undated-cash-adjustment" | "unknown-transaction-kind"
     | "unknown-cash-treatment" | "cash-adjustment-on-non-cash-account"
-    | "missing-account-reference";
+    | "missing-account-reference" | "unlinked-transaction";
   sourceRecordType: "account" | "transaction" | "cash-adjustment";
   sourceRecordId: string;
   accountId?: string;
@@ -244,6 +244,11 @@ export function deriveAccountPostings(
   }
 
   for (const transaction of transactions) {
+    if (!transaction.accountId) issues.push({
+      code: "unlinked-transaction", sourceRecordType: "transaction",
+      sourceRecordId: transaction.id,
+      message: "This transaction has no source account link; it is preserved for review and no account is inferred.",
+    });
     for (const reference of [transaction.accountId, transaction.toAccountId]) {
       if (reference && !accountIds.has(reference)) issues.push({
         code: "missing-account-reference", sourceRecordType: "transaction",
