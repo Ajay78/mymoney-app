@@ -251,3 +251,8 @@ PR #187 exact head `a7824e3e0f2c724e5f7e8dc31bda54b8026fbe86` passed Actions run
 ### Dashboard UX refinement — 24 December 2026
 
 The Dashboard control hierarchy has been revised after user feedback: remove the three-dot overflow menu; keep the header to brand/staging context; place balance masking directly on the Financial Position card; expose layout controls through a labelled Customize action beside the Dashboard introduction. Appearance remains a preview-local toggle in the Customize panel until global Settings preferences are implemented. This is a UI-only change; data projections and financial semantics are unchanged.
+
+
+### Dashboard-wide Hide/Show control — 24 December 2026
+
+The privacy toggle is a Dashboard-level control, not part of Financial Position. Its placement is beside the introduction actions, in the order **Add a record → Hide/Show → Customize**. It remains available even when Financial Position is unchecked in Customize. When enabled, it masks every rendered monetary amount across visible Dashboard sections (account balances, money-flow totals/breakdown/insight and recent-activity amounts) while retaining dates, labels, descriptions, counts and percentage context. It is display-only: calculations, projections, source records and other modules are unchanged. Customize controls section visibility independently and must not reset the privacy state. The global preference is currently component-local preview state and is not represented as persisted or app-wide.
