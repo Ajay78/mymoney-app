@@ -415,4 +415,4 @@ The read-only follow-up is recorded in [FM-01E D1 Schema, References, Import/Exp
 
 The design must preserve unknown/optional source fields and linked IDs through adapters and typed updates. It must not interpret a report CSV as a restorable backup or convert date-only financial dates through UTC. DEC-049's integer-paise target does not authorise a global rounding rule; the legacy balance formula has no explicit per-event rounding and family-specific tolerances remain to be traced and tested.
 
-D1 remains In progress. The source-level Lending/Pool precision trace is now documented; review and execute the fixture matrix before requesting D1 closure or beginning D2.
+D1 is ready for closure review: source mapping is complete, the fixture matrix is classified, and the nine-test reference oracle passes CI. Closure awaits PR #162 merge and user sign-off. D2 implementation remains a separate explicit approval gate.
