@@ -182,3 +182,8 @@ PR #184 merged to `staging-next` at `72f1043732d67707a38334427b1c30fe7a236471`, 
 ### Dashboard default Home candidate verification — 24 December 2026
 
 PR #187 exact head `a7824e3e0f2c724e5f7e8dc31bda54b8026fbe86` passed Actions run `51547119904` and deployed successfully to https://32d93121.mymoney-next-staging.pages.dev/ (Pages deployment `32d93121-a3a5-46bf-ae85-53432196c20b`). Browser run `3e488c8e-aa96-4bdf-b598-5581d30f1b0a` verified the default root route, live staging-derived figures, honest unavailable states, core Dashboard controls and Home/Activity/Accounts/More handoffs without record mutation. iPhone-sized viewport and safe-area visual checks remain pending; user must review the actual staging page. PR #187 is open/unmerged. The product-wide programme and canonical FM-01E–FM-01K sequence remain active; FM-01E follows Dashboard acceptance.
+
+
+### Cross-module preference boundary — 24 December 2026
+
+Dashboard-specific layout and balance visibility remain contextual Dashboard controls. Theme is an app-wide preference and should ultimately be owned by the Settings & Platform milestone (FM-01J), not duplicated as a Dashboard-only setting. The current staging preview keeps a clearly labelled temporary local appearance control in Customize; persistent Light/Dark/System state and propagation across modules are deferred until the shared settings foundation is implemented.
