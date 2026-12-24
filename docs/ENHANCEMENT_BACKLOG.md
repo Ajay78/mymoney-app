@@ -161,3 +161,17 @@ The privacy toggle is a Dashboard-level control, not part of Financial Position.
 ### Hide/Show refinement verification — 24 December 2026
 
 The implementation commit `413b9794e2ca00b38964f0b17393efbdeed2f960` passed GitHub Actions run `51553474815`: TypeScript typecheck, ESLint, unit tests and production build all succeeded. The subsequent branch-head commits are documentation-only. The matching code was deployed successfully in Pages preview `https://c2314a9b.mymoney-next-staging.pages.dev/` (deployment `c2314a9b-3630-4bf9-ae96-39ffd9bb60e0`, commit `22e9aad4a5f8e1fc436a8dc4fa58659350047b41`). Browser verification run `eda99bd7-4ccf-4fea-8eba-5ae5a4b0d933` confirmed action order, masking of all visible monetary values, Hide/Show availability and operation with Financial Position hidden, independent section visibility/reset, and Quick Capture no-save handoff. No financial records were changed. The browser could not explicitly set a mobile viewport; actual iPhone Safari/Home Screen review remains pending. PR #187 remains open/unmerged pending user staging acceptance and explicit merge approval.
+
+
+### Dashboard parity follow-ups from legacy comparison — 24 December 2026
+
+The older Dashboard preview is a useful capability reference, but its displayed metrics and payment/category rows were hard-coded showcase fixtures. Do not restore those sample values. Rebuild the following from canonical workspace records and owning-module projections:
+
+| ID | Related feature | Enhancement idea | Rationale / safe implementation | Priority | Status |
+|---|---|---|---|---|---|
+| EN-DASH-01 | FM-01 Dashboard | Add a six-month income/expense trend visualisation from dated canonical transactions. | Restores historical context without using illustrative fixtures; include empty/partial-month handling and test period boundaries. | P2 | Proposed |
+| EN-DASH-02 | FM-01 Dashboard | Add a category-level spending breakdown for the selected period. | Derive from actual expense categories, show uncategorised amounts explicitly, and reconcile totals to the expense total. | P2 | Proposed |
+| EN-DASH-03 | FM-01 Dashboard | Integrate upcoming commitments and a Financial Health summary. | Wait for canonical Payments & Recurring and Budgets/Goals data; do not fabricate reminders, due dates, budget states or savings rates. | P2 | Deferred — module dependencies |
+| EN-DASH-04 | FM-01 Dashboard | Reconcile the asset strip with Investments, Lending and Wealth projections. | Show investment holdings, lending receivables and liabilities only when source projections are available; keep Lending Pool separate and prevent double counting. | P1 | Deferred — projection/parity audit |
+| EN-DASH-05 | FM-01 Navigation | Ensure persistent Home, Activity, Accounts and More navigation is discoverable on desktop and mobile. | Compare the default Home shell with submodule navigation and retain the agreed four-item primary navigation without duplicate controls. | P2 | Proposed |
+| EN-DASH-06 | FM-01 Dashboard | Add clear trends/context to the summary metrics and handle empty or partial periods. | Adds decision-useful context only when sufficient real data exists; no invented comparison percentages. | P3 | Proposed |
