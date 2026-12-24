@@ -354,3 +354,8 @@ PR #170 merged as `bb580c4ef2f7d7064095b06262d57b6485a59cbc`, adding a pure date
 ### 6.9 DEC-050 transaction command/UI integration — 24 December 2026
 
 PR #170 merged the pure date-effective assessment as bb580c4ef2f7d7064095b06262d57b6485a59cbc. DEC-056 authorised its integration into the staging Transactions/Activity command and confirmation UI in PR #171. Exact-head CI passed on `440e9325b1eba0a1505b7bed5e824f7e6e8055cd`; the user tested the runtime preview at https://ea9230b4.mymoney-staging.pages.dev (runtime commit `def2ac660134bdb5e5ff326da081d689059e18e7`) and confirmed the warning behaviour works. The exact PR head differs only by a test-only commit; an exact-head Pages deployment is not claimed. Preserve the existing source-record model, edit/delete safeguards, Cash historical treatment and audit events. Future-dated activity is evaluated only through the candidate date; the existing account summary remains today's balance. Keep DEC-050 open until historical correction/import behaviour and cross-module compatibility are validated.
+
+
+## Personal Lending and Lending Pool projection status — 24 December 2026
+
+The D1 source inventory remains the legacy behaviour reference. DEC-057 now authorises a pure Lending/Pool projection slice, currently in draft PR #174. This is partial domain-foundation progress only: it does not deliver the Lending/Pool UI, save-command lifecycle, atomic persistence of repayment plus linked Income, recurring effects, account deletion/reference guards, exports, reports or full module parity. Do not mark Personal Lending or Lending Pool as complete. Exact-head CI, staging deployment and user acceptance for PR #174 remain pending.
