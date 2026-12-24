@@ -458,3 +458,12 @@ The second read-only source trace is recorded in [FM-01E D1 Follow-up — Histor
 - Date-only same-day events are treated as one effective-date bucket for DEC-050; the candidate check includes all other already-recorded events on/before that date and excludes the prior candidate when editing.
 
 This completes source-level tracing for the named Cash, reconciliation and Lending/Pool paths, not full FM-01E parity. Complete account deletion references, optional-field/schema inventory, import/export, timezone and malformed legacy value handling remain final D1 gates. The fixture inventory is documented but not executed. FM-01E remains In progress; no implementation or migration is authorised.
+
+
+## D1 schema and compatibility audit — 24 December 2026
+
+The additional source audit is in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). It records legacy Account/Transaction fields, Next type omissions and renames, linked Cash/Recurring/Lending metadata, account deletion dependencies, full JSON backup/import semantics, CSV export contracts, date-only versus UTC timestamp handling and numeric compatibility observations.
+
+Do not treat the current Next TypeScript interfaces as a complete legacy schema. In particular, historical Cash treatment and Recurring/Lending transaction links are absent from the Next Transaction type, and a typed edit that reconstructs a record can drop fields it does not model. Preserve unknown/optional fields through explicit adapters and round-trip fixtures. The legacy account-deletion guard is partial; Next's guard is narrower still. Neither is a complete safe-deletion registry.
+
+D1 remains In progress pending the final cross-family precision review and executable fixture evidence. No implementation or migration is authorised by this audit.
