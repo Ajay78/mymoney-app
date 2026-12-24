@@ -250,7 +250,7 @@ This does not claim that the legacy JSON has a closed schema: the backup importe
 
 ### 11.2 Remaining D1 status
 
-The source-level field/reference inventory, account-deletion guard audit, import/export trace, date/time trace and Lending/Pool numeric-rule trace are documented. The fixture matrix is reviewed and classified; its nine-test reference oracle passes CI. These tests establish a source baseline, not parity of the not-yet-built Next domain layer. D1 is ready for closure review pending PR #162 merge and user sign-off; D2 requires separate explicit approval.
+The source-level field/reference inventory, account-deletion guard audit, import/export trace, date/time trace and Lending/Pool numeric-rule trace are documented. The fixture matrix is reviewed and classified; its nine-test reference oracle passed CI. These tests establish a source baseline, not complete Next parity. D1 is closed following PR #162 merge (49839e7f9a58627fc91c9125429f294e58818571); the user authorised the initial D2 money/date utility slice under DEC-051.
 
 
 
@@ -298,7 +298,7 @@ The source-discovery deliverables are now present:
 - A 17-row acceptance fixture matrix plus a nine-test executable, test-only legacy calculation oracle.
 - Successful typecheck, lint, test and build evidence for the current test branch.
 
-**D1 is ready for closure review, not yet marked closed.** The documentation and test-only oracle are in PR #162, which must be reviewed and merged into `staging-next` before the D1 record can be finalised. D2 remains a separate implementation phase and requires explicit user approval. Its first work is pure money/date utilities and differential tests against the D1 reference oracle; no real-data migration or production integration is implied.
+**D1 is closed.** PR #162 merged to staging-next as 49839e7f9a58627fc91c9125429f294e58818571. The user then authorised the initial D2 money/date utility slice under DEC-051. Differential tests against new domain projections remain a D2 requirement as those functions are introduced; no real-data migration or production integration is implied.
 
 
 ## 14. D1 closure and D2 hand-off — 24 December 2026
