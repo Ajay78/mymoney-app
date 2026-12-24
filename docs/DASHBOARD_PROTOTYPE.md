@@ -79,3 +79,10 @@ The next usability refinement adds:
 All data remains synthetic. No live ledger, AI model, backend, localStorage, account state, navigation, financial rules or persistence is used. Real AI explanations, personalisation persistence, real reminders, Quick Add forms and Dashboard data binding remain deferred. This prototype does not establish functional parity.
 
 Code/test checkpoint: `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2`; GitHub Actions run `51531126791` passed TypeScript typecheck, ESLint, unit tests and production build. Cloudflare Pages deployed this exact code/test head successfully in project `mymoney-next-staging` at https://f8f720f3.mymoney-next-staging.pages.dev/?showcase=dashboard. The deployment was built from commit `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2`; documentation-only commits later advanced the PR head without changing the Dashboard source or tests. The deployed page content was independently checked and showed the revised composition and insight preview. PR #180 remains unmerged pending device review and explicit user acceptance.
+
+
+## Light / Dark theme review — 24 December 2026
+
+Following user review, the Dashboard prototype now includes an explicit header switch between Light and Dark themes. Both palettes are authored intentionally: the dark palette uses deep slate surfaces, adjusted text/border contrast, subdued semantic panels and retained data-visualisation accents; it is not a CSS inversion or filter. The choice is component-local preview state and resets on reload. No browser storage, OS preference detection, global app theme provider or persisted user setting is introduced. Tests cover default Light, switching to Dark, accessible pressed state and switching back. This is a prototype interaction, not yet the application-wide theme-setting implementation.
+
+Further design review should assess readability at iPhone brightness levels, contrast, focus visibility, charts/data colours, modals and all modules before deciding on a product-wide theme contract. A future app-level setting may offer Light / Dark / System and persist the user's choice, but that is a separate scope decision.
