@@ -11,6 +11,7 @@ export type BalanceAssessment = Readonly<{
   effectiveDate: TransactionRecord["effectiveDate"];
   sourceAccountId: string | null;
   destinationAccountId: string | null;
+  candidateAmountMinor: MinorUnits | null;
   sourceBalanceBeforeMinor: MinorUnits | null;
   sourceBalanceAfterMinor: MinorUnits | null;
   destinationBalanceBeforeMinor: MinorUnits | null;
@@ -39,6 +40,7 @@ export function assessOutgoingTransactionBalance(
     effectiveDate: candidate.effectiveDate,
     sourceAccountId: candidate.accountId ?? null,
     destinationAccountId: candidate.kind === "Transfer" ? candidate.toAccountId ?? null : null,
+    candidateAmountMinor: candidate.amountMinor,
     sourceBalanceBeforeMinor: null as MinorUnits | null,
     sourceBalanceAfterMinor: null as MinorUnits | null,
     destinationBalanceBeforeMinor: null as MinorUnits | null,
@@ -51,12 +53,16 @@ export function assessOutgoingTransactionBalance(
   if (!["Expense", "Investment", "Transfer"].includes(candidate.kind)) {
     return invalid("unsupported-kind", "Balance assessment applies only to Expense, Investment and Transfer transactions.");
   }
-  if (!candidate.id.trim() || candidate.amountMinor === null || candidate.amountMinor <= 0
+  if (!candidate.id.trim() || candidate.amountMinor === null || !Number.isSafeInteger(candidate.amountMinor) || candidate.amountMinor <= 0
     || candidate.effectiveDate === null) {
     return invalid("invalid-candidate", "The candidate needs a valid ID, positive exact amount and valid effective date.");
   }
   try { assertDateOnly(candidate.effectiveDate); }
   catch { return invalid("invalid-candidate", "The candidate effective date is invalid."); }
+  if (candidate.cashBalanceTreatment !== undefined
+    && candidate.cashBalanceTreatment !== "include" && candidate.cashBalanceTreatment !== "exclude") {
+    return invalid("invalid-candidate", "The candidate has an unrecognised historical Cash treatment; review it before assessing a balance.");
+  }
 
   const sourceId = candidate.accountId;
   if (!sourceId) return invalid("missing-source", "An outgoing transaction requires a source account.");
