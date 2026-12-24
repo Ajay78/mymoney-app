@@ -341,3 +341,8 @@ The feature branch `feat/fm01e-01-lossless-contracts-reference-registry` contain
 ## Personal Lending UX modernisation — 24 December 2026
 
 Personal Lending / Lending Pool is receiving the same shared design-system treatment as Home, Activity and Accounts. This is a visual and information-hierarchy improvement to the already integrated workspace, not completion of FM-01G and not permission to change lending formulas or workflows. Implementation branch `feat/fm01g-lending-ux-modernisation` is stacked on open PR #194. Overview hierarchy, supporting metrics, shared App shell and responsive component styling are being updated. All legacy borrower, repayment, interest-link, Pool and CSV workflows remain required. Full interest-position, borrower PDF, Pool lifecycle, historical Cash, audit and account-reference parity remain open. See [FM-01G Personal Lending UX Modernisation](FM-01G_PERSONAL_LENDING_UX_MODERNISATION.md). Verification and user acceptance are pending.
+
+
+## Cross-cutting shared shell consistency — 24 December 2026
+
+In progress under PR #196. Fixes four user-reported product-wide consistency gaps: shared-design-system Lending forms; section URL/history and active More navigation for routes opened from More; global light/dark appearance across modules; and Dashboard Customise support for all ten More modules via a module launcher. UI preferences are isolated in local storage and do not alter finance records. This does not close FM-01G parity or authorise financial-rule changes. See APP_SHELL_THEME_CUSTOMISATION_UX.md. Exact-head verification and user acceptance pending.
