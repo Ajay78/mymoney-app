@@ -434,3 +434,8 @@ DEC-036 remains mandatory. No legacy feature has been approved for removal or si
 After PR #154 completed the source-level legacy inventory, the next planning artefact is [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md). This is deliberately scoped inside the canonical FM-01E Transactions & Accounts module. It does not reorder feature IDs, authorise implementation or approve any financial behaviour change.
 
 The proposal is based on the live `staging-next` baseline after PR #154 (`d998724768afeb5d88e8732cb5c123c89e48df1c`) and legacy `main` source commit `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`. It records the current partial ledger limitations and lists decisions that must be reviewed before implementation. Keep the app synthetic-only and all protected production/infrastructure boundaries unchanged.
+
+
+## 17. Approved financial-domain architecture decision — 24 December 2026
+
+DEC-048 now approves canonical source records as the only persisted source of truth, with deterministic derived ledger projections. A projection cache, if later justified, must be disposable and rebuildable and must never be independently edited or authoritative. This resolves the architecture choice in the FM-01E design; it does not approve a framework/data migration, financial behaviour change, implementation, real-data access or production cutover. The remaining open decisions and DEC-036 parity workflow continue to govern the work.
