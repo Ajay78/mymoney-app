@@ -120,3 +120,7 @@ The source audit [FM-01E D1 Schema, References, Import/Export and Date Audit](FM
 ## FM-01E D2 implementation checkpoint — 24 December 2026
 
 D1 is closed following PR #162. The user has authorised the initial D2 slice: pure TypeScript integer-paise money primitives and date-only calendar utilities. Implementation is in progress on feature/fm01e-d2-money-date-foundation. Scope is limited to domain utilities and tests; existing UI, ledger behaviour, storage/schema and production resources remain unchanged. Do not mark FM-01E complete; D3 account-posting projections and the wider parity gates remain outstanding.
+
+## FM-01E D2 domain-record contracts checkpoint — 24 December 2026
+
+PR #163 has merged to `staging-next` (merge commit `62069a8842fecc77cfd83305d16513b67515608c`), delivering standalone integer-paise money and date-only utilities. PR #164 adds typed, read-only domain views and round-trip compatibility adapters for legacy Accounts, Transactions, Cash Adjustments and Reconciliation snapshots. It preserves historical Cash/Recurring/Lending metadata, optional-field presence, unknown fields and malformed original values for review. PR #164 is open and awaits exact-head CI/preview and user review. No UI, store, schema, posting/balance logic or production resource changes are included. FM-01E remains In progress; D2 is not complete.

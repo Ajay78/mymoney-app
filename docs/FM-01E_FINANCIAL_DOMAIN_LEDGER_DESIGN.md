@@ -420,3 +420,7 @@ The D1 follow-up is recorded in [FM-01E D1 Schema, References, Import/Export and
 The design must preserve unknown/optional source fields and linked IDs through adapters and typed updates. It must not interpret a report CSV as a restorable backup or convert date-only financial dates through UTC. DEC-049's integer-paise representation does not authorise a global rounding rule; the legacy balance formula has no explicit per-event rounding and family-specific tolerances remain to be preserved and tested.
 
 D1 is closed following PR #162 merge (49839e7f9a58627fc91c9125429f294e58818571). The fixture matrix is classified and the nine-test reference oracle passed CI. The user authorised the initial D2 money/date utility slice under DEC-051; see FM-01E_D2_MONEY_DATE_UTILITIES.md.
+
+## D2 implementation checkpoint — typed source-record contracts
+
+PR #163 merged to `staging-next` (merge commit `62069a8842fecc77cfd83305d16513b67515608c`) with pure integer-paise money and date-only utilities. PR #164 adds standalone typed views and compatibility adapters for Account, Transaction, Cash Adjustment and Reconciliation source records. The adapters retain raw source fields and report invalid values without coercion; linked/historical metadata and optional-field presence are preserved. PR #164 is open and pending exact-head validation and review. No workspace/store integration, schema change, financial posting, balance calculation, UI behaviour or data migration is included. D2 remains in progress; D3 is not started by this PR.
