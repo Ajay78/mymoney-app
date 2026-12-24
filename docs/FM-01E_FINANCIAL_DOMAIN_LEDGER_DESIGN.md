@@ -1,0 +1,323 @@
+# FM-01E — Financial Domain & Ledger Foundation
+
+**Status:** Proposed architecture for review; documentation only. No implementation is authorised by this document.
+**Date:** 24 December 2026
+**Target branch:** `staging-next`
+**Design branch:** `docs/fm01e-financial-domain-ledger-design`
+**Baseline:** `d998724768afeb5d88e8732cb5c123c89e48df1c`
+**Legacy reference:** `main` at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`
+**Related requirements:** DEC-036, FM-01E Transactions & Accounts, Legacy Feature Parity Audit — 24 December 2026.
+
+## 1. Purpose and boundary
+
+Define a framework-independent financial domain and balance-derivation foundation for the existing My Money Next programme. The immediate product module remains **FM-01E Transactions & Accounts**. This design does not reorder the approved roadmap or authorise early implementation of Personal Lending, Recurring, Investments, Wealth, Budgets or Goals.
+
+The objective is one consistent interpretation of each financial event across Account balances, Cash Wallet, Lending Pool, Activity, Dashboard, reconciliation, reports and audit. A financial event must affect each relevant balance exactly once. UI components must not implement their own financial arithmetic.
+
+This proposal is deliberately limited to domain boundaries, source records, derived balance effects, mutation safety, compatibility and a staged implementation sequence. It does not authorise:
+- application code or schema changes;
+- real financial data, production storage or data migration;
+- API, Worker, D1, OAuth, Google Drive or backup integration;
+- Cloudflare or production configuration changes;
+- a change to any legacy financial rule;
+- PR merge or production release.
+
+## 2. Verified baseline and evidence
+
+### 2.1 Repository state
+
+- `staging-next` is at `d998724768afeb5d88e8732cb5c123c89e48df1c` after documentation-only PR #154.
+- PRs #153 and #154 are merged; there are no open PRs at the time this design was prepared.
+- Production `main` remains separate and is not a development target.
+- Latest verified legacy source reference for the FM-01E account/transaction scope is `main` commit `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`.
+- Current Next data remains synthetic-only in origin-scoped browser storage. It is not a production-data migration target.
+
+### 2.2 Current Next implementation inspected
+
+- `frontend-next/src/transactions/ledger.ts`: Account and Transaction types, sample records, basic balance calculation, transaction validation and update/delete helpers.
+- `frontend-next/src/transactions/store.ts`: schema-version-1 workspace envelope, localStorage load/validation, accounts/transactions/cash adjustments/reconciliations/audit collections, and a shared commit path.
+- `frontend-next/src/transactions/TransactionsWorkspace.tsx`: presentation and workspace interactions (must remain a consumer of domain operations, not a second financial rules engine).
+- `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`: current FM-01E scope, legacy source map, invariants, acceptance criteria and known deferrals.
+- `docs/FM-01E_STORAGE_AUDIT_DESIGN.md`: synthetic staging persistence and atomic audit design.
+- `docs/LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md`: complete source-level feature inventory and legacy behaviour baseline.
+
+The current Next ledger is intentionally partial. Its balance function handles opening balances and basic Income, Expense, Investment and Transfer transactions. It does not yet derive all legacy effects from lending principal/repayments, Lending Pool funding/movements, historical Cash treatment or linked recurring records. The current transaction creation helper also contains a fixed date cutoff and an outgoing insufficient-balance rejection. Both require explicit source-to-source parity review; the latter is already classified as a behavioural Change requiring the user's decision. This design does not silently approve either behaviour.
+
+### 2.3 Evidence limitations
+
+This is a source/document review, not a runtime certification. No new app tests, browser tests, deployment or live financial calculations were run for this design. The exact legacy branches for historical inclusion and Lending Pool repayment destination must be re-traced in the implementation slice before coding.
+
+## 3. Proposed domain boundaries
+
+Keep financial rules in plain TypeScript modules with no React, DOM, localStorage, network or Cloudflare dependencies. UI, persistence and external integrations call domain operations through explicit interfaces.
+
+| Layer | Responsibility | Must not do |
+|---|---|---|
+| Domain records | Typed source records and relationships | Render UI or read browser storage |
+| Domain calculations | Money, dates, interest, balance and validation rules | Persist or mutate records |
+| Financial-effect projection | Derive balance effects from source records | Become a second manually edited source of truth |
+| Application commands | Validate a requested action, prepare one consistent next state and audit | Contain screen-specific arithmetic |
+| Repository/storage adapter | Load and atomically persist a versioned workspace | Redefine financial rules |
+| Read models/selectors | Account balances, statements, Activity and summaries | Independently recalculate financial meaning |
+| UI | Forms, previews, confirmation and accessible presentation | Directly mutate ledger records or calculate balances |
+
+Suggested code boundaries (names are proposals, not committed files):
+
+```text
+frontend-next/src/domain/
+  money.ts
+  dates.ts
+  records/
+    account.ts
+    transaction.ts
+    cash-adjustment.ts
+    reconciliation.ts
+    lending.ts              # added when its approved module is implemented
+    recurring.ts            # added when its approved module is implemented
+  calculations/
+    account-postings.ts
+    account-balance.ts
+    lending-interest.ts     # added with Lending domain implementation
+    lending-pool.ts         # added with Lending domain implementation
+  commands/
+    account-commands.ts
+    transaction-commands.ts
+  projections/
+    activity.ts
+    account-statement.ts
+    financial-health.ts
+frontend-next/src/application/
+  workspace-repository.ts
+  workspace-commands.ts
+  selectors.ts
+frontend-next/src/transactions/   # existing UI/workspace; migrate incrementally
+```
+
+Do not create empty modules or perform a broad folder refactor solely to match this sketch. Introduce only the boundaries needed by the next tested slice.
+
+## 4. Source records and canonical ownership
+
+Persist the user-editable/source records once. Other views are projections of those records.
+
+| Record family | Canonical owner | Balance meaning |
+|---|---|---|
+| Account / Cash Wallet | Accounts domain | Opening balance and account-level postings |
+| Income / Expense / Investment / Transfer | Transactions domain | Ordinary account cash movements and classifications |
+| Cash adjustment | Accounts/Cash domain | Physical cash correction; not income or expense |
+| Reconciliation | Accounts domain | Observation of actual vs calculated balance; never a posting |
+| Lending loan / repayment | Personal Lending domain | Principal receivable and repayment effects, with destination-specific cash effects |
+| Lending Pool movement | Lending Pool domain | Funding, principal lent, collected repayment and adjustment movements |
+| Recurring template / occurrence | Payments & Recurring domain | Planned obligation until an actual payment is recorded/linked |
+| Investment holding / valuation | Investments domain | Invested basis and valuation; contribution cash movement is recorded once |
+| Liability / actual balance update | Wealth & Liabilities domain | Outstanding obligation and dated factual updates; estimates remain labelled |
+| Budget / Goal | Planning domains | Limits and targets only; no direct cash posting |
+
+The canonical owner controls create/edit/delete rules and linked-record lifecycle. Activity, Dashboard, reports and statements display source records and derived events; they must not create duplicate financial records just to display them.
+
+A future module may link an existing transaction to an occurrence or receipt. The link must identify the authoritative record and must not cause the same payment to be posted twice.
+
+## 5. Proposed derived financial-effect model
+
+### 5.1 Source records first; postings are derived
+
+For review, adopt a **derived-posting projection** as the preferred design:
+- source records remain the persisted business records;
+- pure, deterministic adapters translate each source record into zero or more signed balance effects;
+- account and pool balances are sums of opening positions plus applicable derived effects;
+- postings are rebuilt from source records and can be compared in tests;
+- a cached projection, if later needed, is disposable and rebuildable, never an independent editable source of truth.
+
+This is a proposal requiring review. Do not persist a second manually maintained ledger alongside the source records unless a later performance requirement demonstrates the need and an explicit consistency/recovery design is approved.
+
+### 5.2 Posting shape
+
+A derived posting should carry enough context to explain and trace the effect:
+
+| Field | Purpose |
+|---|---|
+| `postingKey` | Deterministic identity from source type, source ID and posting leg |
+| `sourceType` / `sourceId` | Exact source record that produced the effect |
+| `effectiveDate` | Local calendar date on which the effect applies |
+| `ledgerAccountId` | Account or Lending Pool receiving the effect |
+| `amountMinor` | Signed amount in the currency's minor unit |
+| `effectKind` | Income, expense, investment contribution, transfer, lending principal, repayment, pool funding, cash adjustment, etc. |
+| `balanceScope` | Account, Cash Wallet or Lending Pool projection to which it belongs |
+| `historicalTreatment` | Explicit inclusion/exclusion/review state where legacy behaviour requires it |
+| `displaySource` | Human-readable source label for Activity and statements |
+
+Posting keys must be stable and deterministic. Generating the same workspace twice must produce the same posting set. A linked source record must not create duplicate posting keys or duplicate cash effects.
+
+### 5.3 Core account effects
+
+- Opening balance becomes effective from the account's opening date.
+- Income increases the receiving account once.
+- Expense reduces the paying account once.
+- Investment contribution reduces the selected cash/bank account once; it is not also counted as a second expense.
+- Transfer produces exactly two effects: source decrease and destination increase. It is not income or expense.
+- Cash adjustment changes the Cash Wallet balance in its recorded direction and is not income or expense.
+- Reconciliation produces no posting.
+- Lending principal and repayment effects come from the canonical Lending records, not from duplicate editable Activity transactions.
+- A linked interest-income record must preserve the legacy relationship and contribute the interest cash effect exactly once. The implementation must determine whether its posting is cash-affecting or classification-only from the actual repayment destination and legacy data model; never assume both paths should add cash.
+
+### 5.4 Lending Pool and repayment destination
+
+The Lending Pool is a separate internal cash ledger, not a bank account and not the user's Cash Wallet.
+
+The eventual Lending adapter must distinguish:
+- own bank/Cash funding into the pool (internal transfer, not expense);
+- principal lent from the pool (pool cash decreases; borrower receivable increases);
+- principal and interest collected back into the pool (pool cash increases according to the recorded receipt);
+- repayments received directly into a bank account or Cash Wallet;
+- interest-income classification and its linked Income record;
+- historical/non-balance-affecting entries;
+- explicit pool adjustments and dated reconciliations.
+
+A repayment received into the pool must not also increase a bank/Cash account unless the source record says that was the destination. A linked interest Income record must not duplicate the cash receipt. The exact legacy mapping for pool receipt, interest destination and historical flags is a mandatory discovery gate before implementing the Lending adapter.
+
+## 6. Balance projections and financial invariants
+
+### 6.1 One authoritative projection
+
+Provide pure selectors such as:
+- `accountBalance(accountId, asOfDate, workspace)`;
+- `accountBalanceBreakdown(accountId, asOfDate, workspace)`;
+- `lendingPoolBalance(asOfDate, workspace)` when the Lending domain is implemented;
+- `accountStatement(accountId, fromDate, toDate, workspace)`.
+
+Every UI surface consumes these selectors. Do not separately calculate balances in Account cards, Activity, Dashboard, reports or reconciliation dialogs.
+
+### 6.2 Invariants
+
+1. Every real-world cash movement is represented once for each actual cash destination/source.
+2. A transfer decreases one ledger and increases another by the same amount; combined cash is unchanged.
+3. Income and Expense classifications do not duplicate principal, repayment or recurring-linked cash effects.
+4. Investment contributions reduce cash once; investment basis increases once; valuation is not added as cash.
+5. Lending principal is a receivable movement, never income or expense.
+6. Principal repayment reduces receivable; the cash effect follows the recorded destination.
+7. Interest received is income; actual receipt history is immutable when correcting original principal.
+8. Pool funding is an internal movement, not household expense or income.
+9. Historical inclusion is explicit and date-aware; no automatic relinking or inferred flags.
+10. Reconciliation is a snapshot, never a balance-changing posting.
+11. Budgets and goals are planning records; editing them moves no money.
+12. A linked transaction/occurrence/repayment has one authoritative owner and one cash effect.
+13. Account deletion is blocked while any source record references it, including future Lending, Pool, Recurring and other linked records.
+14. Audit events describe mutations but never affect balances.
+15. All derived views agree for the same workspace and as-of date.
+
+### 6.3 Date and money precision
+
+- Use local calendar dates for financial effective dates; do not parse a date-only value as a UTC instant and accidentally move it to the previous/next day.
+- Use explicit timestamps for audit ordering only.
+- Centralise currency parsing, validation, rounding and formatting. Preserve the legacy rule for each calculation; Lending interest is specifically rounded to paise.
+- This design proposes evaluating integer minor-unit arithmetic for stored/calculated money to avoid floating-point drift. It is **not yet a selected migration**: first map current rupee-number fields, legacy rounding points, CSV/PDF values and all existing sample records. Do not change stored representation until a field-by-field compatibility plan and tests are reviewed.
+- Never infer missing dates, accounts, destinations, historical flags or principal/interest splits.
+
+## 7. Command and atomic mutation lifecycle
+
+All balance-affecting operations should pass through one application command boundary:
+
+1. Read the last committed workspace snapshot.
+2. Validate the requested action against canonical domain rules and all linked records.
+3. Build a candidate next snapshot without mutating the committed one.
+4. Derive affected postings and before/after projections.
+5. Validate global invariants, references, totals and duplicate posting keys.
+6. Create the user-facing audit event(s) with record context and changed fields.
+7. Persist the complete versioned workspace and its audit events in one storage write.
+8. Publish the new snapshot to subscribers only after persistence succeeds.
+9. On any failure, keep the old committed snapshot and show an actionable error.
+
+For a linked multi-record operation (for example, editing a loan and its derived pool/interest state), the complete change must be atomic. Do not save the primary record first and repair linked records later.
+
+Audit events, reconciliation snapshots and read-model caches are not financial postings. Audit CSV should retain the established user-friendly grouping and avoid raw IDs/JSON/unchanged fields/duplicate linked rows.
+
+## 8. Validation, history and safe correction
+
+- Keep validation pure and testable; UI field validation should mirror, not replace, domain validation.
+- Preserve record IDs during edits. A correction must update the canonical source record and recompute projections; it must not create a compensating transaction unless that is the documented legacy accounting model.
+- No-op saves produce no audit event or balance movement.
+- Generic edit/delete must reject system-managed or linked records where the owning module controls them.
+- Account deletion checks all references across all record families, not only ordinary transactions.
+- Historical records retain their explicit include/exclude treatment. Ambiguous or malformed legacy records are surfaced for review; they are never silently assigned a default.
+- Data Health must be able to report missing references, invalid dates/amounts, duplicate linked records and mismatched derived effects without auto-deleting or silently correcting data.
+- Any safe correction preview shows the old/new value, derived balance impact, linked records affected and the exact confirmation required.
+
+## 9. Persistence and compatibility
+
+The current FM-01E browser-local store is synthetic-only and schema version 1. This design does not authorise real-data migration or a production storage change.
+
+For subsequent synthetic staging iterations:
+- retain a single versioned workspace envelope for related source records and audit events;
+- use explicit schema migrations only when a field mapping, unknown-field policy, rollback path and tests are documented;
+- preserve unknown/unrecognised records for recovery rather than silently dropping them;
+- do not replace malformed data with fixtures or clear browser storage;
+- do not split a linked financial mutation across independent localStorage keys;
+- keep domain calculations independent of the storage adapter.
+
+Any future production migration requires separate design, approval and isolation verification. No production API, Worker, D1, OAuth, Drive backup or Cloudflare configuration is in scope.
+
+## 10. Staged implementation sequence within the approved roadmap
+
+This is a proposed dependency sequence **inside FM-01E**; it does not reorder canonical roadmap feature IDs.
+
+| Stage | Scope | Exit evidence |
+|---|---|---|
+| D1 | Resolve source-to-domain mapping for every FM-01E record/field, legacy balance branches, historical Cash flags and open behaviour decisions | Reviewed mapping, unresolved questions and test vectors |
+| D2 | Add central money/date utilities and pure typed domain functions without changing UI behaviour | Unit tests for precision, date boundaries and legacy-compatible calculations |
+| D3 | Derive account postings for opening balances, Income, Expense, Investment, Transfer and Cash adjustments | Deterministic posting tests and balance parity against legacy vectors |
+| D4 | Integrate projections into Account list/detail, Activity, reconciliation and audit | All screens show the same balance; edit/delete and failure rollback tests pass |
+| D5 | Add compatibility contracts/fixtures for Lending, Lending Pool, Recurring and historical Cash links without prematurely implementing those modules | Cross-module fixture tests prove no double counting and account-reference guards |
+| D6 | Restore full FM-01E linked activity, deletion protection, Data Health and remaining export parity as scoped and dependency-approved | Full FM-01E parity matrix, regression and user staging acceptance |
+
+Later modules must reuse the same domain contracts. Do not implement the Personal Lending principal-edit enhancement (EN-P4-01) as a form-only feature; it depends on an approved Lending domain adapter and balance projection.
+
+## 11. Decisions requiring review before implementation
+
+The following are intentionally **proposals/open questions**, not approved product changes:
+
+1. **Derived postings vs persisted ledger:** review whether deterministic derived postings are sufficient for current scale and audit requirements. Preferred proposal: derive from canonical source records and persist only source records/audit.
+2. **Money representation:** decide whether new domain calculations use integer minor units internally, with compatibility adapters for existing rupee-number records. No storage migration is approved.
+3. **Insufficient balance:** the current Next rejection differs from legacy behaviour. User decision required after the legacy save path is rechecked; do not silently keep or remove the restriction.
+4. **Future transaction dates:** recheck legacy validation and replace the current fixed cutoff only after the intended rule is established and covered by tests.
+5. **Historical Cash treatment:** map every legacy flag and branch exactly; preserve unresolved/ambiguous records for review.
+6. **Lending Pool and interest linkage:** identify the precise receipt destination and linked Income balance effect before writing the adapter.
+7. **Account deletion:** define a complete reference registry across all future record families; deletion must remain blocked if any reference exists.
+8. **Schema evolution:** design additive, non-destructive version changes only; real-data migration remains out of scope.
+
+## 12. Required acceptance scenarios
+
+At minimum, the domain test suite must cover:
+- opening balance effective date and transactions before/after opening date;
+- income, expense and investment contribution;
+- same-day and cross-month transfers, distinct source/destination and combined-cash invariant;
+- Cash Wallet vs bank Account payment mode;
+- dated Cash adjustment and reconciliation non-mutation;
+- historical Cash included, excluded and unresolved/review-required states;
+- lending principal from bank, Cash and Pool; partial principal repayment; interest-only receipt; partial interest, pending interest and advance credit;
+- repayments to bank, Cash and Pool without double counting linked Income;
+- historical lending records excluded from current balance;
+- pool funding, lending, collection, adjustment and dated reconciliation;
+- recurring full/partial payment linked to Activity, edit/delete rollback and next-due pointer behaviour;
+- investment contribution and valuation without double-counting in Wealth;
+- account deletion blocked by each source-reference family;
+- invalid/missing dates, accounts, destinations, IDs, amounts and malformed legacy fields;
+- no-op edit, failed persistence, audit atomicity and deterministic rebuild;
+- same balance result in account list, account detail, Activity, Dashboard and reports for the same as-of date.
+
+The first FM-01E implementation slice should only claim the scenarios within its approved scope. Future-module scenarios remain contract/fixture tests until their module is implemented.
+
+## 13. Review checklist
+
+Before implementation is authorised:
+- [ ] Confirm this remains subordinate to the canonical roadmap and FM-01E scope.
+- [ ] Review the proposed source-record ownership and derived-posting approach.
+- [ ] Resolve money precision and date-only handling without changing stored data.
+- [ ] Re-trace legacy insufficient-balance and future-date validation.
+- [ ] Map historical Cash and Lending Pool/interest linkage from source.
+- [ ] Confirm account-reference/deletion strategy for future linked modules.
+- [ ] Review field-by-field compatibility and rollback requirements.
+- [ ] Convert the accepted design into small implementation PRs with exact tests.
+- [ ] Obtain separate user approval for implementation; staging acceptance and merge approval remain separate gates.
+
+## 14. Change log
+
+- 24 December 2026 — Initial proposed design prepared after PR #154. Documentation only; no product behaviour, schema or implementation decision is approved by this draft.
