@@ -74,3 +74,10 @@ These items are intentionally not guessed or silently resolved:
 The identified stale PR statuses, obsolete pre-merge statements and outdated frontend README description have been corrected in this documentation change. The documents now distinguish historical snapshots from current delivery evidence and retain unresolved risks instead of claiming full completion.
 
 This is **not** a certification that every historical project document or every legacy My Money feature is complete, nor a live re-certification of Cloudflare configuration. The FM-02 authorisation/provisioning ambiguity in Section 5 remains open for a separate read-only review. No new implementation or infrastructure action is authorised by this audit.
+
+
+## 7. Follow-up after PR #154 — 24 December 2026
+
+PR #154 merged as `d998724768afeb5d88e8732cb5c123c89e48df1c`. It added the complete source-level legacy feature inventory and documented EN-P4-01 / DEC-046 as a design-only Personal Lending improvement. It did not change application code, live Cloudflare resources, production data or production `main`.
+
+The parity inventory remains a source-level discovery result, not runtime parity proof. The next planning document, [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md), is proposed separately and does not close the open parity or staging-isolation findings in this audit.
