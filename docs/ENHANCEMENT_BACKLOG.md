@@ -314,3 +314,8 @@ PR #193's synthetic validation workspace and PR #194's unified account-balance i
 ## Consolidated PR #195 verification — 24 December 2026
 
 Exact source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102`: TypeScript, ESLint, all unit tests and production build. Isolated `mymoney-next-staging` preview and user iPhone review remain pending. The open FM-01E parity items above are unchanged and are not closed by this verification.
+
+
+## Active core-parity clarification — FM-01E-05 — 24 December 2026
+
+Lending principal events in Activity/account history are an existing-product parity requirement, not an optional backlog enhancement. They are being implemented in draft PR #198 from the canonical Lending/Pool projection. Do not move this item to the enhancement backlog or treat a visual-only Activity implementation as complete. Recurring-linked lifecycle remains coordinated with FM-01F; reports and full backup/import remain FM-01I/FM-01J.
