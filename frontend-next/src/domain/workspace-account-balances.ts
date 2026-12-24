@@ -25,31 +25,29 @@ export type AccountBalanceReadModel = Readonly<{
  * are changed. Reconciliation records are not inputs.
  */
 export function deriveWorkspaceAccountBalances(args: {
-  accounts: readonly Record<string, unknown>[];
-  transactions: readonly Record<string, unknown>[];
-  cashAdjustments: readonly Record<string, unknown>[];
-  lendingLoans: readonly Record<string, unknown>[];
-  lendingPoolFunds: readonly Record<string, unknown>[];
-  lendingPoolAdjustments: readonly Record<string, unknown>[];
+  accounts: readonly object[];
+  transactions: readonly object[];
+  cashAdjustments: readonly object[];
+  lendingLoans: readonly object[];
+  lendingPoolFunds: readonly object[];
+  lendingPoolAdjustments: readonly object[];
   lendingPoolOpeningBalance?: Record<string, unknown> | null;
   asOfDate: string;
 }): AccountBalanceReadModel {
   if (!isDateOnly(args.asOfDate)) throw new TypeError("A valid YYYY-MM-DD balance date is required.");
   const asOfDate = args.asOfDate as DateOnly;
   const issues: AccountBalanceReadIssue[] = [];
-  const adapt = <T extends { id: string }>(items: readonly Record<string, unknown>[], source: AccountBalanceReadIssue["source"], fn: (item: unknown) => { value: T; issues: readonly { message: string }[] }) =>
+  const adapt = <T extends { id: string }>(items: readonly object[], source: AccountBalanceReadIssue["source"], fn: (item: unknown) => { value: T; issues: readonly { message: string }[] }) =>
     items.map((item) => {
       const result = fn(item);
       result.issues.forEach((issue) => issues.push({ source, recordId: result.value.id, message: issue.message }));
       return result.value;
     });
 
-  const accounts = adapt(args.accounts.map((item) => ({
-    ...item,
-    bank: item.bank ?? item.institution,
-    opening: item.opening ?? item.openingBalance,
-    type: item.type ?? item.accountType,
-  })), "account", adaptLegacyAccount);
+  const accounts = adapt(args.accounts.map((item) => {
+    const raw = item as Record<string, unknown>;
+    return { ...raw, bank: raw.bank ?? raw.institution, opening: raw.opening ?? raw.openingBalance, type: raw.type ?? raw.accountType };
+  }), "account", adaptLegacyAccount);
   const transactions = adapt(args.transactions, "transaction", adaptLegacyTransaction);
   const cashAdjustments = adapt(args.cashAdjustments, "cash-adjustment", adaptLegacyCashAdjustment);
   const loans = adapt(args.lendingLoans, "lending", adaptLegacyLendingLoan);
