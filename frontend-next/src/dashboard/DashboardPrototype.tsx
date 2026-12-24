@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Badge, Button } from "../design-system/components";
+import { Button } from "../design-system/components";
 import "./DashboardPrototype.css";
 
 const money = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
