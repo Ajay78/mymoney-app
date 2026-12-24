@@ -19,7 +19,7 @@ No form field, validation, date rule, calculation, save command, record shape or
 - Navigation from More and Dashboard module shortcuts updates the URL's `section` query parameter with `history.pushState`.
 - Browser Back/Forward restores the section from `popstate`.
 - The breadcrumb identifies the selected module.
-- The fourth navigation slot is contextual: it displays the currently open More module in place of More. Opening another More module replaces that slot rather than adding another tab. Selecting the contextual slot returns to More; every More module page also exposes a visible Back to More action.
+- Home, Activity, Accounts and More remain permanent navigation items. When a More module is open, one contextual fifth item displays that module. Opening another More module replaces that fifth item rather than adding another tab. More remains directly accessible, and every More module page also exposes a visible Back to More action.
 - Direct links with a valid `?section=` value continue to open the requested module.
 - The four primary tabs remain Home, Activity, Accounts and More.
 
@@ -90,6 +90,6 @@ Existing PR #175 parity gaps remain open; this PR does not mark FM-01G complete.
 The first implementation misunderstood two requests and is superseded by the corrections in the latest PR commits:
 
 - On iPhone, editable controls must use a minimum 16px font size to prevent Safari's automatic focus zoom. Do not disable user zoom globally. More-module pages expose a clear Back to More action.
-- The fourth navigation slot is replaced by the currently selected More module; opening a different More module replaces that same slot. It does not keep More selected as the slot label, nor create additional tabs.
+- More remains a permanent navigation item. A single fifth contextual item displays the currently selected More module; opening a different More module replaces that item. It does not replace or hide More, nor create an accumulating set of tabs.
 - Dark-mode contrast corrections include secondary/helper copy and Dashboard history/category cards. Manual visual contrast review remains required.
 - Dashboard Customise contains Dashboard widgets only. More modules remain reachable from More and are not presented as customisable Dashboard widgets.
