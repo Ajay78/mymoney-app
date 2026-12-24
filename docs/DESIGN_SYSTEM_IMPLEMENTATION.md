@@ -21,7 +21,7 @@ This slice evolves the existing `frontend-next/src/design-system/` starter. It d
 New presentational components:
 - `FinancialMetric`: clear label/value/context/status hierarchy; values use tabular numerals and wrap safely.
 - `InlineAlert`: semantic status/alert roles; warning and danger are assertive, information/success are polite.
-- `ProgressBar`: bounded numeric range and accessible progressbar name/value.
+- `ProgressBar`: bounded numeric range, accessible formatted value text, and semantic primary/positive/warning/danger tones so over-budget states can be communicated without changing financial calculations.
 - `CollapsibleSection`: button-based disclosure with `aria-expanded` and `aria-controls`.
 - `TransactionRow`: responsive label/detail/date/amount layout with explicit amount tone.
 
