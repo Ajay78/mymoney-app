@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TransactionsWorkspace from "./TransactionsWorkspace";
 import { getSharedTransactions, resetTransactionWorkspaceStore, setSharedTransactions, setSharedLendingRecords } from "./store";
@@ -20,6 +20,17 @@ describe("FM-01E accounts and activity workspace", () => {
     });
     render(<TransactionsWorkspace mode="accounts" />);
     const overview = screen.getByRole("region", { name: "Account balance overview" });
+    expect(within(overview).getByText("₹2,31,500")).toBeInTheDocument();
+  });
+
+  it("refreshes the account balance when Lending or Pool records change in the shared workspace", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const overview = screen.getByRole("region", { name: "Account balance overview" });
+    expect(within(overview).getByText("₹2,34,500")).toBeInTheDocument();
+    act(() => setSharedLendingRecords({
+      lendingLoans: [{ id: "loan-live", borrower: "Sample borrower", principal: 2000, date: "2026-12-02", accountId: "acc-bank-1", paymentMode: "Account", balanceAffecting: true, repayments: [] }],
+      lendingPoolFunds: [{ id: "pool-live", amount: 1000, date: "2026-12-03", sourceMode: "Account", accountId: "acc-bank-1", balanceAffecting: true }],
+    }));
     expect(within(overview).getByText("₹2,31,500")).toBeInTheDocument();
   });
 
