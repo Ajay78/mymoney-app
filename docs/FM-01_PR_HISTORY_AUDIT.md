@@ -448,3 +448,7 @@ PR #188 (`feat: restore canonical Dashboard cash-flow and category views`) is op
 ### Stacked-PR verification workflow support — 24 December 2026
 
 To avoid delaying validation until PR #187 merges, the Frontend Next verification workflow on the #187 base branch now also permits pull requests targeting `feat/dashboard-default-staging-home`. This is a repository CI workflow trigger adjustment only; it does not alter app runtime, production, staging data or Cloudflare resources. PR #188's head was advanced after this base-branch workflow update so its exact-head TypeScript, ESLint, unit and build checks can run before the PR is retargeted to `staging-next`.
+
+### PR #188 automated verification — 24 December 2026
+
+PR #188 final verification head `a3cd482c9fb8340926fddf8a7c8d5bfa1ec09371` passed GitHub Actions run `51560753454`: TypeScript typecheck, ESLint, unit tests and production build. Two initial test assertion failures were corrected (reconciliation text-node matching and repeated ₹15,500 rendering); the final full run passed. The app-code head `6e33b0c899d387e0168093b368030218af92cc4a` deployed to https://4569ac3a.mymoney-next-staging.pages.dev/ and passed browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0`. A separate Cloudflare Workers build check for `docs-fm03-isolation-audit-2026-12-23` failed; this app PR changes no Worker code/configuration, and the Frontend Next verification workflow is green. User staging acceptance and PR #187-before-#188 merge sequence remain required.
