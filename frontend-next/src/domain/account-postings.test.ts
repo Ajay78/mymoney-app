@@ -20,7 +20,7 @@ const adjustment = (id: string, accountId: string, amount: number, date: string,
 const asOf = (value: string) => assertDateOnly(value);
 
 describe("FM-01E D3 deterministic account-posting projection", () => {
-  it("matches the D1 legacy account-balance vector for opening, income, outflows, transfers and Cash adjustments", () => {
+  it("covers D1-mapped opening, income, outflow, transfer and Cash adjustment rules", () => {
     const result = deriveAccountPostings(
       [account("a", "Savings", 10000), account("b", "Savings", 5000), account("cash", "Cash", 10000, "2026-11-01")],
       [
