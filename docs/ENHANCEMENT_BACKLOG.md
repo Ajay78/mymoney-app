@@ -169,8 +169,8 @@ The older Dashboard preview is a useful capability reference, but its displayed 
 
 | ID | Related feature | Enhancement idea | Rationale / safe implementation | Priority | Status |
 |---|---|---|---|---|---|
-| EN-DASH-01 | FM-01 Dashboard | Add a six-month income/expense trend visualisation from dated canonical transactions. | Restores historical context without using illustrative fixtures; include empty/partial-month handling and test period boundaries. | P2 | Proposed |
-| EN-DASH-02 | FM-01 Dashboard | Add a category-level spending breakdown for the selected period. | Derive from actual expense categories, show uncategorised amounts explicitly, and reconcile totals to the expense total. | P2 | Proposed |
+| EN-DASH-01 | FM-01 Dashboard | Add a six-month income/expense trend visualisation from dated canonical transactions. | Canonical data; zero months retained; current month marked partial. | P2 | Implemented on PR #188 — user review pending |
+| EN-DASH-02 | FM-01 Dashboard | Add a category-level spending breakdown for the selected period. | Canonical expenses; Uncategorised retained; mismatches disclosed. | P2 | Implemented on PR #188 — user review pending |
 | EN-DASH-03 | FM-01 Dashboard | Integrate upcoming commitments and a Financial Health summary. | Wait for canonical Payments & Recurring and Budgets/Goals data; do not fabricate reminders, due dates, budget states or savings rates. | P2 | Deferred — module dependencies |
 | EN-DASH-04 | FM-01 Dashboard | Reconcile the asset strip with Investments, Lending and Wealth projections. | Show investment holdings, lending receivables and liabilities only when source projections are available; keep Lending Pool separate and prevent double counting. | P1 | Deferred — projection/parity audit |
 | EN-DASH-05 | FM-01 Navigation | Ensure persistent Home, Activity, Accounts and More navigation is discoverable on desktop and mobile. | Compare the default Home shell with submodule navigation and retain the agreed four-item primary navigation without duplicate controls. | P2 | Proposed |
@@ -182,3 +182,8 @@ The older Dashboard preview is a useful capability reference, but its displayed 
 Current branch head `a30fc73f0dfd997aa7e0279d5161ab4e02b2ffe5) passed GitHub Actions run `51555383553`: TypeScript typecheck, ESLint, all unit tests and production build. A preceding intermediate run failed because the App-level accessibility test still expected the old "Hide balances" label; the assertion was corrected to "Hide amounts"/"Show amounts", and the final run passed.
 
 Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` deployed successfully (deployment `f53c1ee3-3e23-4770-a843-5eab25c52843`). Browser smoke run `eefe3bc3-7511-4644-bb9d-c9182d66e3d9` passed all four exact-head checks: Customize close button, Escape dismissal, dynamic privacy action label, and Overall-specific heading. A prior preview browser run `72dbac7f-fd5c-42b7-8aab-4a9a67e275ae` additionally verified Customize reopen/section toggles and no data mutation. Exact viewport dimensions could not be obtained; real iPhone Safari/Home Screen and safe-area review remain outstanding. PR #187 remains open and unmerged pending user acceptance.
+
+
+### EN-DASH-01 / EN-DASH-02 implementation status — 24 December 2026
+
+Both enhancements are implemented on PR #188 and passed automated verification (Actions run `51560753454`: TypeScript, ESLint, 160 tests, production build). The app-code preview https://4569ac3a.mymoney-next-staging.pages.dev/ passed browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0`. Keep both in **In implementation — staging review passed; PR #188 exact-head verification and merge approval pending**. PR #187 was merged to `staging-next` on 24 December 2026; PR #188 has been retargeted and reconciled to that base.

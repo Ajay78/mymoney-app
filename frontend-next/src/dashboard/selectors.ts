@@ -168,3 +168,70 @@ export function selectDashboardModel(
     hasActivity: recentActivity.length > 0,
   };
 }
+
+
+export type DashboardMonthFlow = Readonly<{
+  month: string;
+  incomeMinor: MinorUnits;
+  expensesMinor: MinorUnits;
+  isPartial: boolean;
+}>;
+
+export type DashboardExpenseCategory = Readonly<{
+  category: string;
+  amountMinor: MinorUnits;
+}>;
+
+function monthStartOffset(asOfDate: DateOnly, offset: number): string {
+  const [year, month] = asOfDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1 + offset, 1)).toISOString().slice(0, 7);
+}
+
+/** Six calendar months ending in the current month, built from dated canonical transactions only. */
+export function selectDashboardSixMonthFlow(
+  workspace: WorkspaceSnapshot,
+  asOfDate: DateOnly,
+): readonly DashboardMonthFlow[] {
+  const date = assertDateOnly(asOfDate);
+  const months = Array.from({ length: 6 }, (_, index) => monthStartOffset(date, index - 5));
+  const totals = new Map(months.map((month) => [month, { incomeMinor: zero(), expensesMinor: zero() }]));
+  for (const transaction of workspace.transactions) {
+    const effectiveDate = dateText(transaction.date);
+    if (!effectiveDate || effectiveDate > date) continue;
+    const bucket = totals.get(monthKey(effectiveDate));
+    if (!bucket) continue;
+    const amount = safeMoney(transaction.amount);
+    if (amount === null || amount <= 0) continue;
+    if (transaction.kind === "Income") bucket.incomeMinor = addMinorUnits(bucket.incomeMinor, amount);
+    else if (transaction.kind === "Expense") bucket.expensesMinor = addMinorUnits(bucket.expensesMinor, amount);
+  }
+  const currentMonth = monthKey(date);
+  return months.map((month) => ({
+    month,
+    incomeMinor: totals.get(month)!.incomeMinor,
+    expensesMinor: totals.get(month)!.expensesMinor,
+    isPartial: month === currentMonth,
+  }));
+}
+
+/** Expense categories for the selected Dashboard period; blank categories are retained as Uncategorised. */
+export function selectDashboardExpenseCategories(
+  workspace: WorkspaceSnapshot,
+  period: DashboardPeriod,
+  asOfDate: DateOnly,
+): readonly DashboardExpenseCategory[] {
+  const date = assertDateOnly(asOfDate);
+  const totals = new Map<string, MinorUnits>();
+  for (const transaction of workspace.transactions) {
+    const effectiveDate = dateText(transaction.date);
+    if (transaction.kind !== "Expense" || !effectiveDate || !inPeriod(effectiveDate, period, date)) continue;
+    const amount = safeMoney(transaction.amount);
+    if (amount === null || amount <= 0) continue;
+    const category = typeof transaction.category === "string" && transaction.category.trim()
+      ? transaction.category.trim() : "Uncategorised";
+    totals.set(category, addMinorUnits(totals.get(category) ?? zero(), amount));
+  }
+  return [...totals.entries()]
+    .map(([category, amountMinor]) => ({ category, amountMinor }))
+    .sort((left, right) => right.amountMinor - left.amountMinor || left.category.localeCompare(right.category));
+}

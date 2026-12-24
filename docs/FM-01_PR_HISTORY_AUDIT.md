@@ -440,3 +440,19 @@ The user reviewed the current staging Dashboard on iPhone and reported that the 
 ### Stacked Dashboard PR verification workflow — 24 December 2026
 
 The Frontend Next verification workflow was extended to include pull requests targeting `feat/dashboard-default-staging-home`, in addition to `staging-next`. This enables stacked follow-up PRs such as #188 to run TypeScript, ESLint, unit tests and production build before #187 merges. This is a CI trigger-only change; it does not alter app runtime, source records, Worker/D1/OAuth/Drive, Cloudflare infrastructure or production. The updated workflow passed PR #187 Actions run `51560525904`; PR #188's final code/test head passed run `51560753454`.
+
+### PR #188 — canonical Dashboard cash-flow and category parity — 24 December 2026
+
+PR #188 (`feat: restore canonical Dashboard cash-flow and category views`) is stacked on PR #187 because the target Home Dashboard component is introduced there. It adds EN-DASH-01 (six-month canonical income/expense trend) and EN-DASH-02 (selected-period canonical expense-category breakdown), with tests and responsive styles. The exact app-code head `6e33b0c899d387e0168093b368030218af92cc4a` deployed to https://4569ac3a.mymoney-next-staging.pages.dev/ and passed browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0`: six months, partial current month, both series, Household category, reconciliation and no visible runtime errors; no records were mutated. Final verification head `a3cd482c9fb8340926fddf8a7c8d5bfa1ec09371` passed Actions run `51560753454`: TypeScript, ESLint, 160/160 tests across 16 files and production build. The CI workflow was extended on the PR #187 branch to allow stacked PR validation before #187 merges. PR #188 remains open/unmerged; after #187 is accepted and merged, retarget #188 to `staging-next`, reconcile, rerun exact-head checks and obtain user acceptance before merge.
+
+### PR #188 base reconciliation and final check — 24 December 2026
+
+After PR #187's CI workflow and documentation updates, PR #188 was synchronized with the latest base branch. Merge commit `48a07ec2536d98b201682999ef7131fecd5f1bbe` now contains both PR #187's latest base and the PR #188 implementation; compare reports the follow-up branch ahead by 28 commits and behind by zero. Final exact merge-commit verification run `51561305970` passed TypeScript, ESLint, all 160 tests and production build. PR #188 remains open/unmerged pending user staging review and the #187-before-#188 approval sequence.
+
+### PR #187 — merged after user staging acceptance — 24 December 2026
+
+PR #187 (`feat: make workspace-backed Dashboard the staging Home`) was merged to `staging-next` after the user confirmed the iPhone staging review passed. GitHub reports successful merge commit `374ce46e9d5abda616e38421de479f091fcc87a5`. Exact PR-head Frontend Next verification run `51562290435` passed. This is a staging-branch merge only; it does not change production `main`.
+
+### PR #188 — retargeted and reconciled after PR #187 merge — 24 December 2026
+
+After PR #187 merged, PR #188 was retargeted from `feat/dashboard-default-staging-home` to `staging-next`. Its branch was reconciled with merge commit `813864e7df561ed65be75e2bd91689f6f4db4cbb`, whose parents are the prior PR #188 head `3583737253613d17502b1e0c1812d39d2883df30` and PR #187 merge commit `374ce46e9d5abda616e38421de479f091fcc87a5`. The comparison now reports 30 commits ahead and zero behind; GitHub reports the PR mergeable. User staging review of the Dashboard parity preview passed. Exact-head verification run `51562290435` was queued at the time of this documentation update. PR #188 remains open/unmerged pending exact-head CI/preview confirmation and separate explicit merge approval. No production `main` changes.

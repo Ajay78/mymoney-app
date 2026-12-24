@@ -1,6 +1,6 @@
 # Dashboard Visual Revision 2
 
-**Status:** Revised prototype on open PR #180; not merged or accepted  
+**Status:** Historical synthetic prototype; PR #180 merged to `staging-next`. This is not the workspace-backed default Dashboard.  
 **Decision context:** DEC-058 and Dashboard UX Blueprint  
 **Route:** ?showcase=dashboard  
 **Data:** Synthetic illustrative fixtures only
@@ -191,3 +191,10 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 ### iPhone privacy-button fit refinement — 24 December 2026
 
 During the user's iPhone review of the staging Home Dashboard, the Hide amounts / Show amounts label was observed extending beyond its button. The mobile three-action grid has been rebalanced to give the privacy action adequate width, with tighter icon/text spacing and box-sizing constraints at narrow widths. The control order remains Add a record → Hide/Show → Customize; accessible action labels and privacy behaviour are unchanged. This is a presentation-only correction with no data or financial-rule impact. Verify on the updated exact-head staging preview, including narrow iPhone widths.
+
+
+### Canonical-data cash-flow and category parity — 24 December 2026
+
+PR #188 adds EN-DASH-01 and EN-DASH-02 using canonical workspace transactions only. The six-calendar-month trend includes zero-activity months and marks the current month partial through the Dashboard as-of date. It counts valid dated Income and Expense records only; transfers and investment contributions are excluded. The selected-period category breakdown trims labels, groups blank labels as **Uncategorised**, sorts by amount and compares its total with the Dashboard expense projection, disclosing any mismatch. Both views are read-only and inherit Dashboard-wide amount masking. No source records, financial rules, persistence, schema or backend are changed.
+
+Exact app-code preview https://4569ac3a.mymoney-next-staging.pages.dev/ (app-code head `6e33b0c899d387e0168093b368030218af92cc4a`) passed browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0`: six months Jul–Dec 2026, partial December through 2026-12-24, both series, Household category and category reconciliation; no visible runtime errors or record mutation. Final pre-reconciliation verification head `a3cd482c9fb8340926fddf8a7c8d5bfa1ec09371` passed Actions run `51560753454`: TypeScript, ESLint, 160/160 tests across 16 files and production build. User staging review passed on 24 December 2026; PR #187 is merged to `staging-next`, and PR #188 has been retargeted/reconciled. Exact-head verification for the reconciled PR #188 branch remains pending.

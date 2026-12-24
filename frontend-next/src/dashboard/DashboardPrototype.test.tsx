@@ -11,7 +11,7 @@ describe("DashboardPrototype", () => {
     render(<DashboardPrototype />);
     expect(screen.getAllByText("₹2,43,150").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("₹50,000")).toBeInTheDocument();
-    expect(screen.getByText("₹15,500")).toBeInTheDocument();
+    expect(screen.getAllByText("₹15,500").length).toBeGreaterThan(1);
     expect(screen.getAllByText("₹34,500").length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText("₹5,83,550")).not.toBeInTheDocument();
     expect(screen.queryByText("Vehicle finance · Due in 3 days")).not.toBeInTheDocument();
@@ -24,6 +24,22 @@ describe("DashboardPrototype", () => {
     fireEvent.change(screen.getByLabelText("Period"), { target: { value: "Previous month" } });
     expect(screen.getAllByText("₹0").length).toBeGreaterThan(0);
     expect(screen.getByText(/Actual recorded movements through/)).toBeInTheDocument();
+  });
+
+  it("renders six calendar months from canonical dated income and expenses", () => {
+    render(<DashboardPrototype />);
+    expect(screen.getByRole("heading", { name: "Six months at a glance." })).toBeInTheDocument();
+    expect(screen.getByText("Dec 26")).toBeInTheDocument();
+    expect(screen.getByText(/current month is partial/i)).toBeInTheDocument();
+    expect(screen.getByText(/Only valid, dated Income and Expense transactions are included/)).toBeInTheDocument();
+  });
+
+  it("shows expense categories and reconciles them to the selected-period expense total", () => {
+    render(<DashboardPrototype />);
+    expect(screen.getByRole("heading", { name: "Where it goes." })).toBeInTheDocument();
+    expect(screen.getByText("Household")).toBeInTheDocument();
+    expect(screen.getByText(/Category totals reconcile with the Dashboard expense total/)).toBeInTheDocument();
+    expect(screen.getByText("Total recorded expenses")).toBeInTheDocument();
   });
 
   it("masks and restores displayed currency values", () => {
