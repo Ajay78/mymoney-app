@@ -444,3 +444,7 @@ Feature branch `feat/dashboard-cashflow-category-parity` is stacked on the open 
 ### PR #188 preview deployment and browser verification — 24 December 2026
 
 PR #188 (`feat: restore canonical Dashboard cash-flow and category views`) is open and targets PR #187's feature branch by design. Exact head `6e33b0c899d387e0168093b368030218af92cc4a` deployed to https://4569ac3a.mymoney-next-staging.pages.dev/ (Cloudflare Pages deployment `4569ac3a`). Browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0` passed six-month July–December 2026 trend, partial December marker, both series, Household category, total reconciliation and no visible runtime errors; it made no record mutations. The existing Frontend Next verification workflow only listens for PRs targeting `staging-next`, so no TypeScript/lint/unit/build run has been triggered for this stacked PR. After #187 is merged, retarget #188 to `staging-next`, reconcile and verify exact-head CI before user acceptance or merge.
+
+### Stacked-PR verification workflow support — 24 December 2026
+
+To avoid delaying validation until PR #187 merges, the Frontend Next verification workflow on the #187 base branch now also permits pull requests targeting `feat/dashboard-default-staging-home`. This is a repository CI workflow trigger adjustment only; it does not alter app runtime, production, staging data or Cloudflare resources. PR #188's head was advanced after this base-branch workflow update so its exact-head TypeScript, ESLint, unit and build checks can run before the PR is retargeted to `staging-next`.
