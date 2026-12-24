@@ -19,7 +19,7 @@ const signedActivityAmount = (value: number, tone: string) => {
   return tone === "transfer" ? `↔ ${amount}` : value >= 0 ? `+${amount}` : `−${amount}`;
 };
 
-export default function DashboardPrototype() {
+export default function DashboardPrototype({ onNavigate }: { onNavigate: (section: "dashboard" | "activity" | "accounts" | "more") => void }) {
   const workspace = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
   const storageError = getStorageError();
   const [period, setPeriod] = useState<DashboardPeriod>("This month");
@@ -53,7 +53,7 @@ export default function DashboardPrototype() {
     <main className="dashboard-prototype" data-theme={theme}>
       <header className="dp-header">
         <a className="dp-brand" href="#dp-home" aria-label="My Money dashboard"><span className="dp-brand-mark">m</span><span>my money<span className="dp-brand-dot">.</span></span></a>
-        <nav className="dp-nav" aria-label="Dashboard navigation"><a href="/?section=activity">Activity</a><a href="/?section=accounts">Accounts</a></nav>
+        <nav className="dp-nav" aria-label="Dashboard navigation"><button type="button" onClick={() => onNavigate("activity")}>Activity</button><button type="button" onClick={() => onNavigate("accounts")}>Accounts</button></nav>
         <div className="dp-header-right"><span className="dp-preview-tag"><i /> STAGING DATA</span><Button size="sm" variant="secondary" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")} aria-pressed={theme === "dark"} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>{theme === "dark" ? "☀ Light" : "☾ Dark"}</Button><Button size="sm" variant="secondary" onClick={() => setHideBalances((v) => !v)} aria-pressed={hideBalances}>{hideBalances ? "Show balances" : "Hide balances"}</Button><Button size="sm" variant="secondary" onClick={() => setShowCustomize((v) => !v)} aria-expanded={showCustomize} aria-label="Customise view">Layout</Button></div>
       </header>
 
@@ -106,7 +106,7 @@ export default function DashboardPrototype() {
           {visibleSections.attention && <section className="dp-attention" aria-labelledby="dp-attention-title">
             <div className="dp-attention-heading"><div><p className="dp-eyebrow">ON YOUR RADAR</p><h2 id="dp-attention-title">Worth a look.</h2></div><span className="dp-attention-count">—</span></div>
             <article className="dp-empty-state"><strong>Commitments & alerts aren’t connected yet</strong><p>Upcoming payments and reminders will appear here when the Payments & Recurring module is integrated. No sample alerts are shown.</p></article>
-            <a className="dp-text-link" href="/?section=activity">Review your money activity <span>↗</span></a>
+            <button className="dp-text-link" type="button" onClick={() => onNavigate("activity")}>Review your money activity <span>↗</span></button>
           </section>}
         </div>
 
@@ -116,19 +116,19 @@ export default function DashboardPrototype() {
         </section>}
 
         {visibleSections.activity && <section className="dp-activity" id="dp-activity" aria-labelledby="dp-activity-title">
-          <div className="dp-section-top"><div><p className="dp-eyebrow">THE PAPER TRAIL</p><h2 id="dp-activity-title">Recently moved.</h2><p>Transactions and principal movements, in date order.</p></div><div className="dp-activity-actions"><Button variant="ghost" size="sm" onClick={() => setShowAllActivity((v) => !v)}>{showAllActivity ? "Show less" : "Show more"} ↗</Button><a className="dp-text-link" href="/?section=activity">All activity</a></div></div>
+          <div className="dp-section-top"><div><p className="dp-eyebrow">THE PAPER TRAIL</p><h2 id="dp-activity-title">Recently moved.</h2><p>Transactions and principal movements, in date order.</p></div><div className="dp-activity-actions"><Button variant="ghost" size="sm" onClick={() => setShowAllActivity((v) => !v)}>{showAllActivity ? "Show less" : "Show more"} ↗</Button><button className="dp-text-link" type="button" onClick={() => onNavigate("activity")}>All activity</button></div></div>
           <div className="dp-activity-list">{activity.length ? activity.map((item, index) => <article className="dp-activity-row" key={item.id}><span className={"dp-activity-index " + item.tone}>{String(index + 1).padStart(2, "0")}</span><div className="dp-activity-description"><strong>{item.title}</strong><small>{item.detail}</small></div><time dateTime={item.date}>{dateLabel(item.date)}</time><b className={item.tone}>{mask(signedActivityAmount(item.amountMinor, item.tone))}</b></article>) : <p className="dp-empty-state">No recent activity recorded yet.</p>}</div>
         </section>}
 
         <footer className="dp-footer"><span>MY MONEY <i>·</i> READ-ONLY DASHBOARD</span><span>Staging workspace · Values derived from source records</span></footer>
       </div>
 
-      {quickAddOpen && <div className="dp-sheet-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuickAddOpen(false); }}><section className="dp-sheet" role="dialog" aria-modal="true" aria-labelledby="dp-sheet-title"><div className="dp-sheet-handle" /><div className="dp-section-top"><div><p className="dp-eyebrow">QUICK CAPTURE</p><h2 id="dp-sheet-title">What are we recording?</h2></div><Button variant="ghost" size="sm" onClick={() => { setQuickAddOpen(false); setSelectedQuickType(null); }}>Close</Button></div><div className="dp-quick-grid">{["Expense", "Income", "Investment", "Transfer", "Lending repayment"].map((item, index) => <button type="button" key={item} aria-pressed={selectedQuickType === item} onClick={() => setSelectedQuickType(item)}><span>{["−", "+", "↗", "⇄", "↩"][index]}</span>{item}</button>)}</div>{selectedQuickType ? <div className="dp-quick-preview"><strong>{selectedQuickType} selected</strong><p>Continue in the existing Activity workflow. The Dashboard does not create a parallel save path.</p><a className="dp-continue-link" href="/?section=activity">Continue to Activity <span>↗</span></a></div> : <p className="dp-flow-note">Choose an action to continue to the existing Activity workflow. Nothing is saved from this sheet.</p>}</section></div>}
+      {quickAddOpen && <div className="dp-sheet-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuickAddOpen(false); }}><section className="dp-sheet" role="dialog" aria-modal="true" aria-labelledby="dp-sheet-title"><div className="dp-sheet-handle" /><div className="dp-section-top"><div><p className="dp-eyebrow">QUICK CAPTURE</p><h2 id="dp-sheet-title">What are we recording?</h2></div><Button variant="ghost" size="sm" onClick={() => { setQuickAddOpen(false); setSelectedQuickType(null); }}>Close</Button></div><div className="dp-quick-grid">{["Expense", "Income", "Investment", "Transfer", "Lending repayment"].map((item, index) => <button type="button" key={item} aria-pressed={selectedQuickType === item} onClick={() => setSelectedQuickType(item)}><span>{["−", "+", "↗", "⇄", "↩"][index]}</span>{item}</button>)}</div>{selectedQuickType ? <div className="dp-quick-preview"><strong>{selectedQuickType} selected</strong><p>Continue in the existing Activity workflow. The Dashboard does not create a parallel save path.</p><button className="dp-continue-link" type="button" onClick={() => onNavigate("activity")}>Continue to Activity <span>↗</span></button></div> : <p className="dp-flow-note">Choose an action to continue to the existing Activity workflow. Nothing is saved from this sheet.</p>}</section></div>}
       <nav className="dp-mobile-tabs" aria-label="Main navigation">
-        <a className="active" href="/"><span aria-hidden="true">⌂</span><b>Home</b></a>
-        <a href="/?section=activity"><span aria-hidden="true">↕</span><b>Activity</b></a>
-        <a href="/?section=accounts"><span aria-hidden="true">▤</span><b>Accounts</b></a>
-        <a href="/?section=more"><span aria-hidden="true">•••</span><b>More</b></a>
+        <button type="button" className="active" aria-current="page" onClick={() => onNavigate("dashboard")}><span aria-hidden="true">⌂</span><b>Home</b></button>
+        <button type="button" onClick={() => onNavigate("activity")}><span aria-hidden="true">↕</span><b>Activity</b></button>
+        <button type="button" onClick={() => onNavigate("accounts")}><span aria-hidden="true">▤</span><b>Accounts</b></button>
+        <button type="button" onClick={() => onNavigate("more")}><span aria-hidden="true">•••</span><b>More</b></button>
       </nav>
     </main>
   );
