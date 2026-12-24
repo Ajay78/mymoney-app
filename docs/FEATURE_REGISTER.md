@@ -287,3 +287,10 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 ### EN-DASH-01 / EN-DASH-02 final delivery — 24 December 2026
 
 PR #188 is merged to `staging-next` after user staging acceptance. Exact reconciled-head Actions run `51562486118` passed TypeScript, ESLint, unit tests and production build. Exact-head modern staging Pages deployment succeeded at https://6317adcf.mymoney-next-staging.pages.dev. The features remain read-only, canonical-data-backed and subject to Dashboard-wide amount masking. Upcoming commitments, Financial Health, full asset context and further parity remain tracked separately; Dashboard is not declared wholly complete. No production `main` changes.
+
+
+### FM-01E prototype reconciliation — 24 December 2026
+
+PR #186 was audited against the accepted Dashboard baseline before any merge. Its branch was based on `ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e`; comparison with current `staging-next` (`db250631673ee3fd3081cfa214ae6f90e5b6cef4`) showed 33 commits ahead / 117 behind and a diverged history. The old PR's `App.tsx` and `App.test.tsx` retain the legacy sample Dashboard and must not be merged because they would regress the workspace-backed Home delivered by #187/#188.
+
+A clean replacement branch, `feat/fm01e-prototype-staging-reconciled`, was created directly from current `staging-next`; PR #189 carries only the isolated `?showcase=transactions-accounts` component, styles, focused component tests and the showcase route in `main.tsx`. The current app shell and canonical Dashboard remain unchanged. The prototype is synthetic and preview-only, not an implementation or parity-completion claim. User design review and explicit acceptance are still required. PR #186 remains open/unmerged pending replacement verification; do not merge it. No production `main` changes.
