@@ -466,4 +466,4 @@ The additional source audit is in [FM-01E D1 Schema, References, Import/Export a
 
 Do not treat the current Next TypeScript interfaces as a complete legacy schema. In particular, historical Cash treatment and Recurring/Lending transaction links are absent from the Next Transaction type, and a typed edit that reconstructs a record can drop fields it does not model. Preserve unknown/optional fields through explicit adapters and round-trip fixtures. The legacy account-deletion guard is partial; Next's guard is narrower still. Neither is a complete safe-deletion registry.
 
-D1 remains In progress pending the final cross-family precision review and executable fixture evidence. No implementation or migration is authorised by this audit.
+D1 remains In progress pending fixture-matrix review and executable fixture evidence. The source-level Lending/Pool precision rules are documented in the compatibility audit. No implementation or migration is authorised by this audit.
