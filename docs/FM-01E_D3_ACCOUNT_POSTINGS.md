@@ -82,7 +82,7 @@ This is not the DEC-050 user-facing implementation. PR #170 merged the pure asse
 
 ## 8. Transaction command integration follow-up — PR #171
 
-After PR #170 merged the pure DEC-050 assessment, DEC-056 authorises wiring it into the staging Transactions/Activity save command. PR #171 proposes to:
+After PR #170 merged the pure DEC-050 assessment, DEC-056 authorises wiring it into the staging Transactions/Activity save command. PR #171 implemented and merged this command/UI integration as `7f673e87bd97aead7a70c5338bc31e50776792e3`:
 - adapt existing legacy workspace records through the loss-preserving D2 adapters and assess Expense, Investment and Transfer candidates against the D3 projection;
 - show an explicit warning with date-effective source balance before/after, transaction amount, effective date and transfer destination projection;
 - save a negative projected result only after a distinct user confirmation;
@@ -91,4 +91,4 @@ After PR #170 merged the pure DEC-050 assessment, DEC-056 authorises wiring it i
 - allow future-dated transaction entry so recorded future income/outflows can be considered in date order;
 - preserve edit exclusion, Cash treatment, linked-record protections and existing audit-store writes.
 
-This is command/UI integration, not persisted posting storage. The existing account summary selector remains unchanged and must continue to represent today's actual balance, not a future projection. No schema/data migration, Lending/Pool/Recurring integration, Worker, D1, OAuth, Drive backup, Cloudflare configuration or production main changes are included. PR #171 is not complete until exact-head CI, staging preview, regression and documentation checks pass.
+This is command/UI integration, not persisted posting storage. The existing account summary selector remains unchanged and must continue to represent today's actual balance, not a future projection. No schema/data migration, Lending/Pool/Recurring integration, Worker, D1, OAuth, Drive backup, Cloudflare configuration or production main changes are included. PR #171 is merged after exact-head CI passed and the user confirmed the staging warning behaviour works. Remaining D3/FM-01E work is tracked separately; this merge does not establish full module parity.
