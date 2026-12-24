@@ -359,3 +359,15 @@ PR #181 was closed unmerged because PR #180 already implements the showcase rout
 - Documentation-only commits after this code head preserve the tested application code; record their final CI/Pages result separately when complete.
 - State: PR #184 open/unmerged; user iPhone/Home Screen review, explicit staging acceptance and separate merge approval remain pending. Default-route promotion is not approved.
 - PR #181 and PR #183 are closed unmerged. PR #180 remains the merged showcase-route implementation.
+
+
+
+## Dashboard default Home promotion candidate — 24 December 2026
+
+- **Base:** `staging-next` at PR #184 merge commit `72f1043732d67707a38334427b1c30fe7a236471`.
+- **Branch:** `feat/dashboard-default-staging-home`.
+- **Purpose:** Make the PR #184 read-only WorkspaceSnapshot-backed Dashboard the normal Home route on staging, instead of leaving it behind `?showcase=dashboard`; add safe-area-aware iPhone bottom navigation for Home, Activity, Accounts and More.
+- **Implementation:** App's default `dashboard` section renders the existing Dashboard component. Dashboard data selector, date-effective projections, Pool separation and source-record read-only boundary are unchanged. Activity/Accounts/More links hand off through existing `?section=` routes. The old sample-data Home is no longer the default route in this candidate.
+- **Safety:** No financial rules, source records, persistence, schema, Worker/D1/OAuth/Drive, Cloudflare infrastructure or production `main` changes.
+- **Status:** Candidate branch only; PR creation, exact-head CI, normal-root Pages deployment, browser/mobile/accessibility regression and user acceptance are pending. Do not merge or call Dashboard complete before the gates pass.
+- **Next:** After Dashboard acceptance, reconcile the existing FM-01E PR #186 onto the latest `staging-next` base and continue Transactions & Accounts.
