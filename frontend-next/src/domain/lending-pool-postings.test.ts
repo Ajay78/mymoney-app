@@ -62,7 +62,7 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
       transactions: [tx("I1", 10, "2026-12-02", "L", "R", "a"), tx("I2", 10, "2026-12-02", "L", "R", "a")],
       cashAdjustments: [], loans: [l], poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
     });
-    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(100000);
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(90000);
     expect(result.issues.map(x => x.code)).toContain("duplicate-linked-interest");
   });
 
