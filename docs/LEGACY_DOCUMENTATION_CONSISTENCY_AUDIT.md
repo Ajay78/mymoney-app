@@ -91,3 +91,6 @@ The remaining money/date/validation/historical Cash/Lending Pool/reference-regis
 ## 9. Follow-up after PR #158 — DEC-049
 
 The user approved integer minor units (paise for INR) as the internal financial-domain money representation, with explicit decimal-safe compatibility adapters for existing rupee-number records. Existing persisted values and legacy calculation semantics must be preserved. This decision does not authorise a data/schema migration, implementation, production integration or new rounding rules. The detailed constraints are recorded in the FM-01E financial-domain design and DEC-049 in the Decision Log.
+## 10. Follow-up after PR #158 — DEC-050
+
+The user approved preserving the legacy ordinary outgoing transaction save behaviour: a valid Expense, Investment contribution or Transfer is not rejected solely because the source account lacks sufficient date-effective balance; the derived balance may become negative. Other validations and distinct Lending Pool over-lending/over-withdrawal safeguards remain. The current Next guard is an approved parity gap, not a target rule. No implementation is authorised by this documentation decision.
