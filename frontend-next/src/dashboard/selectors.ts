@@ -114,6 +114,9 @@ export function selectDashboardModel(
     return totals;
   }, { incomeMinor: zero(), expensesMinor: zero(), investmentsMinor: zero() });
   const surplusMinor = assertMinorUnits(periodAmounts.incomeMinor - periodAmounts.expensesMinor - periodAmounts.investmentsMinor);
+  const hasPoolData = workspace.lendingPoolFunds.length > 0 || workspace.lendingPoolAdjustments.length > 0
+    || workspace.lendingPoolOpeningBalance !== null
+    || workspace.lendingLoans.some((loan) => loan.paymentMode === "Lending Pool" || (Array.isArray(loan.repayments) && loan.repayments.some((item) => typeof item === "object" && item !== null && (item as Record<string, unknown>).paymentMode === "Lending Pool")));
 
   const accountNames = new Map(workspace.accounts.map((account) => [account.id, account.name]));
   const recentActivity: DashboardActivity[] = [];
@@ -158,7 +161,7 @@ export function selectDashboardModel(
     asOfDate: date, period,
     totals: { ...periodAmounts, surplusMinor },
     accounts, bankBalanceMinor, cashBalanceMinor, investmentAccountBalanceMinor,
-    trackedAccountTotalMinor, poolBalanceMinor: projection.poolBalanceMinor,
+    trackedAccountTotalMinor, poolBalanceMinor: hasPoolData ? projection.poolBalanceMinor : null,
     recentActivity: recentActivity.slice(0, 10),
     projectionIssueCount: projection.accountProjection.issues.length + projection.issues.length,
     hasAccounts: accounts.length > 0,
