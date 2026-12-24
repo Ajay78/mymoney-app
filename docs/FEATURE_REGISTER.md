@@ -129,3 +129,6 @@ PR #163 merged to `staging-next` (merge commit `62069a8842fecc77cfd83305d16513b6
 ## FM-01E D2 validation checkpoint — 24 December 2026
 
 PR #164 merged to `staging-next` as `e888dbab9808fa216267bbe73fd36417890e5d74`, completing the standalone typed-record/legacy-adapter slice for Accounts, Transactions, Cash Adjustments and Reconciliation snapshots. The next D2 slice is pure structural validation of those typed records under DEC-053. It distinguishes errors from warnings, preserves unknown transaction kinds and historical unlinked transactions for review, and does not mutate or auto-repair records. Balance projections/postings remain D3 and are not included. No UI, store, schema, persisted data or production resource changes are authorised.
+
+
+**FM-01E D2 pure-domain foundation closeout (24 December 2026):** D2 is complete for its approved pure-domain scope, pending closeout review. PRs #163–#165 implement money/date primitives, typed source-record contracts and pure structural validators; PR #166 reconciles the verified merge record. This does **not** complete FM-01E or implement account postings, balances, DEC-050 runtime confirmation, store/UI integration or cross-module parity. See [D2 closeout](FM-01E_D2_CLOSEOUT.md). D3 is a separate stage and requires explicit user approval.
