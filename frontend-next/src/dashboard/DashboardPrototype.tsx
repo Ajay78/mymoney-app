@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "../design-system/components";
 import { dateOnlyFromInstant } from "../domain/dates";
 import { assertMinorUnits, minorUnitsToRupeeNumber } from "../domain/money";
@@ -30,6 +30,12 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   const [showCustomize, setShowCustomize] = useState(false);
   const [selectedQuickType, setSelectedQuickType] = useState<string | null>(null);
   const [visibleSections, setVisibleSections] = useState<Record<SectionKey, boolean>>({ assets: true, flow: true, attention: true, goals: true, activity: true });
+  useEffect(() => {
+    if (!showCustomize) return;
+    const dismissOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setShowCustomize(false); };
+    window.addEventListener("keydown", dismissOnEscape);
+    return () => window.removeEventListener("keydown", dismissOnEscape);
+  }, [showCustomize]);
   const toggleSection = (key: SectionKey) => setVisibleSections((current) => ({ ...current, [key]: !current[key] }));
   const model = selectDashboardModel(workspace, period, today);
   const income = minorUnitsToRupeeNumber(model.totals.incomeMinor);
@@ -56,16 +62,16 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
         <div className="dp-header-right"><span className="dp-preview-tag"><i /> STAGING</span></div>
       </header>
 
-      {showCustomize && <section className="dp-customise" id="dp-customise-panel" aria-label="Customise dashboard sections"><div><strong>Make this space yours</strong><p>Choose what stays on your dashboard. This preview does not save preferences.</p></div><div className="dp-appearance-row"><span><strong>Appearance</strong><small>Preview theme · global preference will live in Settings</small></span><Button size="sm" variant="secondary" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}>{theme === "dark" ? "Switch to light" : "Switch to dark"}</Button></div><div className="dp-customise-options">{(Object.keys(sectionLabels) as SectionKey[]).map((key) => <label key={key}><input type="checkbox" checked={visibleSections[key]} onChange={() => toggleSection(key)} />{sectionLabels[key]}</label>)}</div><Button size="sm" variant="ghost" onClick={() => setVisibleSections({ assets: true, flow: true, attention: true, goals: true, activity: true })}>Reset layout</Button></section>}
+      {showCustomize && <section className="dp-customise" id="dp-customise-panel" aria-label="Customise dashboard sections"><div className="dp-customise-heading"><div><strong>Make this space yours</strong><p>Choose what stays on your dashboard. This preview does not save preferences.</p></div><button type="button" className="dp-customise-close" aria-label="Close customise panel" onClick={() => setShowCustomize(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div><div className="dp-appearance-row"><span><strong>Appearance</strong><small>Preview theme · global preference will live in Settings</small></span><Button size="sm" variant="secondary" onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}>{theme === "dark" ? "Switch to light" : "Switch to dark"}</Button></div><div className="dp-customise-options">{(Object.keys(sectionLabels) as SectionKey[]).map((key) => <label key={key}><input type="checkbox" checked={visibleSections[key]} onChange={() => toggleSection(key)} />{sectionLabels[key]}</label>)}</div><Button size="sm" variant="ghost" onClick={() => setVisibleSections({ assets: true, flow: true, attention: true, goals: true, activity: true })}>Reset layout</Button></section>}
 
       <div className="dp-content" id="dp-home">
         <section className="dp-intro">
           <div><p className="dp-eyebrow">{todayLabel} <span>·</span> YOUR FINANCIAL SPACE</p><h1>See the whole picture.</h1><p>Know where you stand. Understand what changed. Decide what’s next.</p></div>
           <div className="dp-intro-actions">
             <Button onClick={() => { setSelectedQuickType(null); setQuickAddOpen(true); }}>＋ Add a record</Button>
-            <button type="button" className="dp-privacy-toggle" onClick={() => setHideBalances((v) => !v)} aria-label={hideBalances ? "Show balances" : "Hide balances"} aria-pressed={hideBalances} title={hideBalances ? "Show dashboard amounts" : "Hide dashboard amounts"}>
+            <button type="button" className="dp-privacy-toggle" onClick={() => setHideBalances((v) => !v)} aria-label={hideBalances ? "Show amounts" : "Hide amounts"} aria-pressed={hideBalances} title={hideBalances ? "Show amounts" : "Hide amounts"}>
               <svg viewBox="0 0 24 24" aria-hidden="true">{hideBalances ? <><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5.2 0 9 5.5 9 7s-1.1 2.8-2.7 4.1M6.2 6.2C3.8 7.7 3 10.5 3 12c0 .8 1 2.3 2.7 3.8"/></> : <><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></>}</svg>
-              <span>Hide/Show</span>
+              <span>{hideBalances ? "Show amounts" : "Hide amounts"}</span>
             </button>
             <Button variant="secondary" onClick={() => setShowCustomize((v) => !v)} aria-expanded={showCustomize} aria-controls="dp-customise-panel"><span aria-hidden="true">☷</span> Customize</Button>
           </div>
@@ -96,7 +102,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
 
         <div className="dp-main-grid">
           {visibleSections.flow && <section className="dp-flow" aria-labelledby="dp-flow-title">
-            <div className="dp-section-top"><div><p className="dp-eyebrow">MONEY IN MOTION</p><h2 id="dp-flow-title">Your month, decoded.</h2><p>Actual recorded movements through {model.asOfDate}.</p></div><label className="dp-select-label"><span className="dp-sr-only">Period</span><select value={period} onChange={(e) => setPeriod(e.target.value as DashboardPeriod)} aria-label="Period">{periods.map((p) => <option key={p}>{p}</option>)}</select></label></div>
+            <div className="dp-section-top"><div><p className="dp-eyebrow">MONEY IN MOTION</p><h2 id="dp-flow-title">{period === "Overall" ? "Your money, decoded." : "Your month, decoded."}</h2><p>Actual recorded movements through {model.asOfDate}.</p></div><label className="dp-select-label"><span className="dp-sr-only">Period</span><select value={period} onChange={(e) => setPeriod(e.target.value as DashboardPeriod)} aria-label="Period">{periods.map((p) => <option key={p}>{p}</option>)}</select></label></div>
             <div className="dp-flow-total"><div><span>Income received</span><strong>{mask(money(income))}</strong></div><div className="dp-surplus-pill"><span>{surplus >= 0 ? "Left after outflow" : "Over income"}</span><strong>{mask(money(surplus))}</strong></div></div>
             <div className="dp-flow-track" role="img" aria-label="Recorded income allocation between expenses, investment contributions and remaining surplus"><span className="expense" style={{ width: flowWidths[0] + "%" }} /><span className="investment" style={{ width: flowWidths[1] + "%" }} /><span className="surplus" style={{ width: flowWidths[2] + "%" }} /></div>
             <div className="dp-flow-breakdown">
