@@ -679,3 +679,11 @@ PR #194 implements a read-only integration of already-approved D2/D3 domain proj
 ## DEC-062 — Preserve legacy treatment of unknown historical transaction kinds — 24 December 2026
 
 **Status: Engineering compatibility clarification; no new financial rule.** The exact legacy `main:index.html` `accountBalance` and `accountBalanceBreakdown` functions treat every transaction kind other than `Income` and `Transfer` as an outflow. Preserve that behaviour in the new projection. Unknown kinds remain losslessly stored and visible, are never rewritten or reclassified, and produce an `unknown-transaction-kind` review issue; unsupported kinds remain unavailable for new transaction creation. This corrects the overbroad non-posting statement in PR #192. Regression tests must verify both the legacy outflow and review issue. No formula, source record, schema or production data change is authorised by this clarification.
+
+
+### DEC-063 — Isolated synthetic FM-01E test workspace — 24 December 2026
+
+- **Status:** Approved implementation support on staging; no financial-rule change.
+- **Decision:** Provide an explicit `?testData=1` synthetic workspace on allowlisted local/staging hosts, stored under a dedicated localStorage namespace distinct from ordinary staging data. Load/reset actions require confirmation. The fixture must remain synthetic and deterministic; it is not a migration, backup, or evidence that parity gaps are closed.
+- **Integration:** PR #193's fixture, storage isolation, load/reset controls and tests were consolidated into PR #194's account-balance branch using merge commit `0eb7a6ec2a28d57429ce5121aabf1bb82c724fbf`. PR #194's stronger Activity/Accounts subscription implementation is retained instead of the overlapping earlier PR #193 implementation.
+- **Acceptance:** Exact-head CI, staging deployment, iPhone review and confirmation that normal staging storage remains isolated. Production `main`, real data and financial calculations are outside scope.
