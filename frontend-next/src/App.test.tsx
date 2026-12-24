@@ -65,7 +65,7 @@ describe("My Money Next staging Home", () => {
 
   it("keeps More selected and records a browser-history route when opening a specialist module", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /More/ }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /More/ }));
     fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
     expect(screen.getByRole("heading", { name: "Personal Lending" })).toBeInTheDocument();
     expect(window.location.search).toContain("section=lending");
@@ -76,7 +76,7 @@ describe("My Money Next staging Home", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
-    fireEvent.click(screen.getByRole("button", { name: /More/ }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /More/ }));
     fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
     expect(document.querySelector('.app-shell[data-theme="dark"]')).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
