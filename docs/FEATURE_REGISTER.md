@@ -261,3 +261,13 @@ The privacy toggle is a Dashboard-level control, not part of Financial Position.
 ### Hide/Show refinement verification — 24 December 2026
 
 The implementation commit `413b9794e2ca00b38964f0b17393efbdeed2f960` passed GitHub Actions run `51553474815`: TypeScript typecheck, ESLint, unit tests and production build all succeeded. The subsequent branch-head commits are documentation-only. The matching code was deployed successfully in Pages preview `https://c2314a9b.mymoney-next-staging.pages.dev/` (deployment `c2314a9b-3630-4bf9-ae96-39ffd9bb60e0`, commit `22e9aad4a5f8e1fc436a8dc4fa58659350047b41`). Browser verification run `eda99bd7-4ccf-4fea-8eba-5ae5a4b0d933` confirmed action order, masking of all visible monetary values, Hide/Show availability and operation with Financial Position hidden, independent section visibility/reset, and Quick Capture no-save handoff. No financial records were changed. The browser could not explicitly set a mobile viewport; actual iPhone Safari/Home Screen review remains pending. PR #187 remains open/unmerged pending user staging acceptance and explicit merge approval.
+
+
+### Dashboard legacy-capability comparison — 24 December 2026
+
+The earlier staging Dashboard preview exposed a six-month cash-flow chart, category spending breakdown, upcoming commitments, Financial Health panel, and a richer asset strip. These are tracked as parity follow-ups in EN-DASH-01 through EN-DASH-05. Their earlier displayed values were hard-coded illustrative fixtures, not canonical records; do not copy them into the workspace-backed Dashboard. The Dashboard milestone remains In Progress until capability parity is either implemented from canonical data or explicitly documented as deferred with its module dependency and revisit milestone.
+
+
+### Dashboard UX follow-up — 24 December 2026
+
+The Customize panel now has an explicit accessible close control and Escape-key dismissal. The privacy action label reflects the next action: **Hide amounts** while values are visible and **Show amounts** while values are masked. The Overall period heading reads "Your money, decoded" rather than the month-specific heading. These are display-only refinements and do not change data or financial rules.
