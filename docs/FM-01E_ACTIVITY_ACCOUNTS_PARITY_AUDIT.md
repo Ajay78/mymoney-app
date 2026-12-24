@@ -150,3 +150,6 @@ Implementation has started on `feat/fm01e-01-lossless-contracts-reference-regist
 The registry's future collection adapters (Recurring, payment commitments and historical Cash reviews) are tested as pure inputs but are not yet live workspace collections. They must be wired when their canonical modules are integrated. Account deletion remains a blocking workflow; this slice does not introduce reassignment, archival or cascade deletion.
 
 Added tests cover nullable/absent fields, unknown record properties/types, preservation during edit, unknown-kind non-posting, registry discovery and deletion's current supported references. Exact-head CI and staging preview are still pending PR validation. No real data, production, schema migration or financial rule change.
+
+ 
+**Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
