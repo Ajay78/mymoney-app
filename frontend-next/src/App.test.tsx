@@ -5,6 +5,14 @@ import App from "./App";
 describe("My Money Next dashboard", () => {
   afterEach(() => cleanup());
 
+  it("renders the redesigned prototype only for the explicit showcase route", () => {
+    window.history.pushState({}, "", "/?showcase=dashboard");
+    render(<App />);
+    expect(screen.getByText("CONCEPT PREVIEW")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /dark mode/i })).toBeInTheDocument();
+    window.history.pushState({}, "", "/");
+  });
+
   it("shows the monthly dashboard with sample-only status and separated balances", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Your money, in focus." })).toBeInTheDocument();
