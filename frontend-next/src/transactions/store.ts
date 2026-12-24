@@ -143,8 +143,8 @@ function commit(patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: st
     ...(patch.cashAdjustments ? auditDiff(snapshot.cashAdjustments, patch.cashAdjustments, "cash-adjustment", (item) => item.reason, reason) : []),
     ...(patch.reconciliations ? auditDiff(snapshot.reconciliations, patch.reconciliations, "reconciliation", (item) => `Reconciliation ${item.date}`, reason) : []),
     ...(patch.lendingLoans ? auditDiff(snapshot.lendingLoans, patch.lendingLoans, "lending-loan", (item) => String(item.borrower ?? "Borrower"), reason) : []),
-    ...(patch.lendingPoolFunds ? auditDiff(snapshot.lendingPoolFunds, patch.lendingPoolFunds, "lending-pool-fund", (item) => "Lending Pool funding", reason) : []),
-    ...(patch.lendingPoolAdjustments ? auditDiff(snapshot.lendingPoolAdjustments, patch.lendingPoolAdjustments, "lending-pool-adjustment", (item) => "Lending Pool adjustment", reason) : []),
+    ...(patch.lendingPoolFunds ? auditDiff(snapshot.lendingPoolFunds, patch.lendingPoolFunds, "lending-pool-fund", () => "Lending Pool funding", reason) : []),
+    ...(patch.lendingPoolAdjustments ? auditDiff(snapshot.lendingPoolAdjustments, patch.lendingPoolAdjustments, "lending-pool-adjustment", () => "Lending Pool adjustment", reason) : []),
     ...(patch.lendingPoolOpeningBalance ? auditDiff(snapshot.lendingPoolOpeningBalance ? [snapshot.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}] : [], [patch.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}], "lending-pool-opening", () => "Lending Pool opening balance", reason) : []),
     ...(patch.lendingPoolReconciliations ? auditDiff(snapshot.lendingPoolReconciliations, patch.lendingPoolReconciliations, "lending-pool-reconciliation", (item) => `Pool reconciliation ${String(item.date ?? "")}`, reason) : []),
   ];
