@@ -205,7 +205,7 @@ export function deriveLendingPoolProjection(args: {
       continue;
     }
     const { loan, repayment } = match, tx = txs[0];
-    const repaymentMode = repayment.paymentMode ?? loan.paymentMode;
+    const repaymentMode = repayment.paymentMode;
     const poolReceipt = repaymentMode === "Lending Pool";
     const linkedShapeMatches = tx.kind === "Income" && repayment.interestMinor !== null
       && repayment.effectiveDate !== null && tx.amountMinor === repayment.interestMinor
@@ -224,7 +224,7 @@ export function deriveLendingPoolProjection(args: {
   }
   for (const loan of args.loans) for (const repayment of loan.repayments) {
     if (duplicateLoanIds.has(loan.id) || duplicateRepaymentIds.has(repayment.id)) continue;
-    const mode = repayment.paymentMode ?? loan.paymentMode;
+    const mode = repayment.paymentMode;
     if (repayment.balanceAffecting !== false
       && (repayment.raw.balanceAffecting === undefined || typeof repayment.raw.balanceAffecting === "boolean")
       && mode !== "Lending Pool" && repayment.interestMinor !== null && repayment.interestMinor > 0
@@ -327,8 +327,9 @@ export function deriveLendingPoolProjection(args: {
       if (compareDateOnly(args.asOfDate, account.openingDate) < 0) continue;
       if (compareDateOnly(repayment.effectiveDate!, account.openingDate) < 0 && repayment.cashBalanceTreatment !== "include") continue;
     }
-    if (repayment.principalMinor === null || repayment.principalMinor < 0
-      || (repayment.principalMinor === 0 && (repayment.interestMinor ?? 0) === 0)) {
+    if (repayment.principalMinor === null || repayment.interestMinor === null
+      || repayment.principalMinor < 0 || repayment.interestMinor < 0
+      || (repayment.principalMinor === 0 && repayment.interestMinor === 0)) {
       issues.push({ code: "invalid-source-amount", sourceRecordType: "repayment", sourceRecordId: repayment.id, accountId: repayment.accountId, message: "Repayment principal is invalid or the combined receipt is zero; no principal posting was created." });
       continue;
     }
