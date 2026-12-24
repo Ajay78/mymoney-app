@@ -11,6 +11,7 @@ describe("TransactionsAccountsPrototype", () => {
     expect(screen.getByText("₹50,350")).toBeInTheDocument();
     expect(screen.getByText("₹18,250")).toBeInTheDocument();
     expect(screen.getByText("₹12,000")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Show all activity/ }));
     expect(screen.getByText("Lent to Ravi")).toBeInTheDocument();
     expect(screen.getByText("Principal received from Ravi")).toBeInTheDocument();
   });
@@ -81,7 +82,7 @@ describe("TransactionsAccountsPrototype", () => {
     expect(screen.getByText("Principal lent")).toBeInTheDocument();
     expect(screen.getByText("Principal repaid")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "View activity" }));
-    expect(screen.getByRole("heading", { name: "Activity." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Activity/ })).toBeInTheDocument();
   });
 
 
