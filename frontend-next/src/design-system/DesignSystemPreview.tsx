@@ -71,7 +71,8 @@ export default function DesignSystemPreview() {
           </Card>
           <Card title="Budget progress" description="Progress has a text equivalent and a bounded value.">
             <ProgressBar label="Monthly household budget" value={18400} max={25000} valueLabel="₹18,400 of ₹25,000" />
-            <div className="ds-preview__spacer"><ProgressBar label="Savings goal" value={72000} max={100000} valueLabel="72% complete" /></div>
+            <div className="ds-preview__spacer"><ProgressBar label="Savings goal" value={72000} max={100000} valueLabel="72% complete" tone="positive" /></div>
+            <div className="ds-preview__spacer"><ProgressBar label="Household budget exceeded" value={27400} max={25000} valueLabel="₹27,400 of ₹25,000 · ₹2,400 over" tone="danger" /></div>
           </Card>
           <Card title="Recent activity" description="Compact rows preserve the amount and useful context.">
             <TransactionRow title="Monthly salary" detail="Primary account · Income" date="23 Dec" amount="+₹1,00,000" amountTone="positive" />
