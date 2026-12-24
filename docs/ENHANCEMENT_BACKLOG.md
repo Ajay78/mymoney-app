@@ -100,3 +100,7 @@ The shared-system implementation has started on `feat/shared-design-system-found
 ## EN-FM-UX-02 — Dashboard visual concept revision 2 — 24 December 2026
 
 Status: In progress; PR #180 open and unmerged. Revision 1 was rejected as insufficiently differentiated from the existing dashboard. Revision 2 changes composition and visual hierarchy: dark financial-position hero and illustrative asset mix, money-flow allocation narrative, priority rail, compact goal progress and editorial activity feed. Synthetic fixtures only. Runtime data binding, real calculations, navigation, persistence and financial-rule changes remain deferred and separately gated. Acceptance still requires exact-head CI, Pages preview, iPhone Safari/Home Screen shortcut review and explicit user acceptance. See DASHBOARD_PROTOTYPE.md and DASHBOARD_VISUAL_REVISION_2.md.
+
+### EN-FM-UX-02 validation checkpoint — 24 December 2026
+
+Revision 2 exact head d54c914d86826560b5bb1875431358e0eb697f67 passed typecheck, ESLint, unit tests and production build in GitHub Actions run ID 51527669881. Exact-head Pages deployment succeeded at https://2daa6e86.mymoney-staging.pages.dev. Await user visual acceptance and iPhone Safari/Home Screen shortcut review. PR #180 remains open and unmerged.
