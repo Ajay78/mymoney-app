@@ -4,7 +4,10 @@ import { deriveLendingActivityEvents } from "./lending-activity";
 
 describe("Lending Activity events", () => {
   it("shows only account/Cash principal movements and excludes Lending Pool and linked interest", () => {
-    const events = deriveLendingActivityEvents(createFullTestSnapshot(), "2026-12-31");
+    const snapshot = createFullTestSnapshot();
+    snapshot.lendingLoans = snapshot.lendingLoans.map(loan => loan.id === "test-loan-active"
+      ? { ...loan, repayments: (loan.repayments as Array<Record<string, unknown>>).map(repayment => repayment.id === "test-repay-2" ? { ...repayment, accountId: "test-acc-cash", cashBalanceTreatment: "include" } : repayment) } : loan);
+    const events = deriveLendingActivityEvents(snapshot, "2026-12-31");
     expect(events.map(event => [event.sourceRecordId, event.accountId, event.direction, event.amount])).toEqual([
       ["test-repay-2", "test-acc-cash", "inflow", 2000],
       ["test-repay-1", "test-acc-axis", "inflow", 3000],
