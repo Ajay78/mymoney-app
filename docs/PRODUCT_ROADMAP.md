@@ -612,3 +612,8 @@ The user clarified that the FM-01E showcase prototype is not a valid final iPhon
 ### PR #190 integrated Activity / Accounts exact-head checkpoint — 24 December 2026
 
 The actual Activity and Accounts workspace hierarchy is implemented on PR #190. Final head `be8915fff07e6fffecd01ff5e3c488fd6437cc96` passed exact-head Actions run `51568810595` (TypeScript, ESLint, unit tests, production build) and deployed successfully as Pages deployment `a5813313-d51c-4c55-befb-1dd1e66d3d80`. Normal-route content/DOM checks confirmed Activity summary placement and Accounts total-balance → Add account → list order. Rendered visual and iPhone Safari/Home Screen review remains outstanding; PR #190 is open/unmerged pending explicit user acceptance. PR #189 remains prototype-only. Production `main` remains untouched.
+
+
+### Cross-module visual consistency — ongoing quality gate — 24 December 2026
+
+User iPhone review identified that Activity/Accounts did not visually match Home. PR #190 applies the Home Dashboard's warm canvas, navy/lime palette, compact surfaces, typography and SVG navigation icon language to Activity/Accounts. This is a first consistency pass only. The same design-system review is now an explicit acceptance requirement for all subsequent module work. Updated iPhone visual review remains required after the final exact-head staging deployment.
