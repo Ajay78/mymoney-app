@@ -3,7 +3,7 @@
 **Audit date:** 23 December 2026  
 **Repository:** `Ajay78/mymoney-app`  
 **Integration branch:** `staging-next`  
-**Audited PR range:** #132–#151 (all PRs returned for the `staging-next` base branch)  
+**Audit coverage:** Original application PR ledger #132–#151, plus subsequent PRs #152–#170 recorded in the appended sections below.  
 **Application PR audit baseline:** `staging-next` at `f43688e871a260ecfc77b5c6e7da30dae0d20f4e` (after PR #151). **Documentation follow-up:** PR #152 merged as `8d59dd7cb914ed200746953b727b36107949db57`.
 
 ## 1. Purpose and rules
@@ -52,10 +52,10 @@ No code from either closed-unmerged PR is counted in the current staging baselin
 ## 4. Current verified project state
 
 - Latest audited integration branch: `staging-next`.
-- Latest merge: PR #151, `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`.
-- Latest stable staging alias: `https://staging-next.mymoney-next-staging.pages.dev`.
-- User preview acceptance: user reported “Preview passed” for the PR #151 audit history/CSV slice.
-- Deployment: matching merged staging deployment succeeded.
+- Latest merge: PR #170, merge commit `bb580c4ef2f7d7064095b06262d57b6485a59cbc`.
+- Current open implementation PR: #171, DEC-050 transaction command/confirmation UI, against `staging-next`.
+- Latest stable staging alias: `https://staging-next.mymoney-next-staging.pages.dev`; verify the exact PR commit preview before user testing.
+- Last explicit user preview acceptance recorded: PR #151 audit history/CSV slice; do not infer acceptance of later PR previews.
 - Production: `main` remains unchanged; no production cutover.
 - Data boundary: My Money Next remains synthetic-only. Browser-local storage is origin-scoped, unencrypted and unsynchronised; it is not a production backup.
 - FM-01E status: In progress. Merged slices do not equal full legacy parity.
