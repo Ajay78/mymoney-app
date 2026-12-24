@@ -132,3 +132,6 @@ PR #164 merged to `staging-next` as `e888dbab9808fa216267bbe73fd36417890e5d74`, 
 
 
 **FM-01E D2 pure-domain foundation closeout (24 December 2026):** D2 is complete for its approved pure-domain scope, pending closeout review. PRs #163–#165 implement money/date primitives, typed source-record contracts and pure structural validators; PR #166 reconciles the verified merge record. This does **not** complete FM-01E or implement account postings, balances, DEC-050 runtime confirmation, store/UI integration or cross-module parity. See [D2 closeout](FM-01E_D2_CLOSEOUT.md). D3 is a separate stage and requires explicit user approval.
+
+
+**FM-01E D3 update — 24 December 2026:** D2 is closed for its approved pure-domain scope (PR #167). D3 has started with a pure account-posting projection for opening balances, ordinary Income/Expense/Investment/Transfer and Cash adjustments. The implementation is submitted for review; it does not integrate the workspace/store/UI, persist postings, implement Lending/Pool/Recurring, or enforce DEC-050 at runtime. See [D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md). FM-01E remains In progress and all parity/acceptance gates remain open.
