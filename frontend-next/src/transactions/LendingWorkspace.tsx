@@ -21,7 +21,7 @@ const csvCell = (v:unknown) => '"'+String(v??"").replace(/^[\s]*([=+@-])/,"'$1")
 export default function LendingWorkspace({onBack}:{onBack:()=>void}) {
  const data=useSyncExternalStore(subscribeWorkspace,getWorkspaceSnapshot,getWorkspaceSnapshot);
  const loans=data.lendingLoans as Loan[];
- const [search,setSearch]=useState(""); const [filter,setFilter]=useState("active"); const [tab,setTab]=useState<"borrowers"|"pool">("borrowers");
+ const [search,setSearch]=useState(""); const [filter,setFilter]=useState("all"); const [tab,setTab]=useState<"borrowers"|"pool">("borrowers");
  const [dialog,setDialog]=useState<Dialog>(null); const [loanId,setLoanId]=useState(""); const [repaymentId,setRepaymentId]=useState(""); const [error,setError]=useState("");
  const [borrower,setBorrower]=useState(""); const [phone,setPhone]=useState(""); const [purpose,setPurpose]=useState(""); const [principal,setPrincipal]=useState(""); const [loanDate,setLoanDate]=useState(today()); const [rate,setRate]=useState("0");
  const [mode,setMode]=useState<Mode>("Account"); const [accountId,setAccountId]=useState(data.accounts.find(a=>a.type!=="Cash")?.id??"");

@@ -3,6 +3,7 @@ import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
 import LendingWorkspace from "./transactions/LendingWorkspace";
 import DashboardPrototype from "./dashboard/DashboardPrototype";
+import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot } from "./transactions/store";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
 const primaryNav: { id: SectionId; label: string; icon: string }[] = [
@@ -26,10 +27,40 @@ const sectionDescriptions: Record<string, string> = {
   datahealth: "Review data-quality checks and possible record inconsistencies.",
   settings: "Manage exports, backups and app preferences.",
 };
+
+function StagingTestDataTools() {
+  const [notice, setNotice] = useState("");
+  if (!isTestWorkspaceEnabled()) return null;
+  function run(action: "load" | "reset") {
+    const message = action === "load"
+      ? "Load the synthetic test dataset into this isolated test workspace? Your normal staging workspace is stored separately and will not be changed."
+      : "Reset this isolated test workspace to the original synthetic test dataset? Changes made in test mode will be replaced.";
+    if (!window.confirm(message)) return;
+    try {
+      if (action === "load") loadTestWorkspaceSnapshot();
+      else resetTestWorkspaceSnapshot();
+      setNotice(action === "load" ? "Synthetic test data loaded." : "Test workspace restored to its baseline dataset.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Could not update the test workspace.");
+    }
+  }
+  return <section className="panel" style={{ marginBottom: 24, padding: 18, border: "1px solid #d8e3c7", background: "#fbfdf6", borderRadius: 16 }}>
+    <p className="eyebrow" style={{ margin: "0 0 6px", color: "#536b32" }}>STAGING ONLY · SYNTHETIC DATA</p>
+    <h2 style={{ margin: "0 0 8px", fontSize: 19 }}>Test workspace</h2>
+    <p style={{ margin: "0 0 14px", lineHeight: 1.5 }}>This workspace uses a separate browser-storage key from the normal preview. Load a realistic dataset for Accounts, Activity, Cash, Lending and the Lending Pool. No production records or normal staging data are changed.</p>
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+      <button type="button" onClick={() => run("load")} style={{ padding: "11px 16px", border: 0, borderRadius: 10, background: "#C7F36B", color: "#172B36", fontWeight: 700 }}>Load sample data</button>
+      <button type="button" onClick={() => run("reset")} style={{ padding: "11px 16px", border: "1px solid #cbd5c0", borderRadius: 10, background: "#fff", color: "#172B36", fontWeight: 700 }}>Reset sample data</button>
+    </div>
+    {notice && <p role="status" style={{ margin: "12px 0 0", fontWeight: 600 }}>{notice}</p>}
+  </section>;
+}
+
 function SectionWorkspace({ section, onNavigate }: { section: SectionId; onNavigate: (section: SectionId) => void }) {
   const selected = moreNav.find((item) => item.id === section);
   if (section === "more") return <section className="section-workspace">
     <div className="section-heading"><p className="eyebrow">YOUR FINANCIAL TOOLKIT</p><h1>More</h1><p className="welcome-copy">Planning, reports and specialist tools, all easy to reach.</p></div>
+    <StagingTestDataTools />
     <div className="more-menu-grid">{moreNav.map((item) => <button type="button" className="more-menu-card" key={item.id} onClick={() => onNavigate(item.id as SectionId)}><span className="more-menu-icon" aria-hidden="true">{item.icon}</span><span className="more-menu-copy"><strong>{item.label}</strong><small>{item.description}</small></span><span className="more-menu-arrow" aria-hidden="true">›</span></button>)}</div>
   </section>;
   if (section === "activity") return <TransactionsWorkspace mode="activity" />;
