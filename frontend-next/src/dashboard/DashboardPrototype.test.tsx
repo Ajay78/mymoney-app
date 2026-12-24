@@ -28,9 +28,9 @@ describe("DashboardPrototype", () => {
 
   it("masks and restores displayed currency values", () => {
     render(<DashboardPrototype />);
-    fireEvent.click(screen.getByRole("button", { name: "Hide balances" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hide amounts" }));
     expect(screen.getAllByText("••••••").length).toBeGreaterThan(1);
-    fireEvent.click(screen.getByRole("button", { name: "Show balances" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
     expect(screen.getAllByText("₹2,43,150").length).toBeGreaterThanOrEqual(2);
   });
 
@@ -50,13 +50,38 @@ describe("DashboardPrototype", () => {
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     fireEvent.click(screen.getByLabelText("Financial position"));
     expect(screen.queryByText("Tracked account balances")).not.toBeInTheDocument();
-    const hideButton = screen.getByRole("button", { name: "Hide balances" });
+    const hideButton = screen.getByRole("button", { name: "Hide amounts" });
     fireEvent.click(hideButton);
     expect(screen.getAllByText("••••••").length).toBeGreaterThan(0);
     expect(screen.queryByText("₹50,000")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Show balances" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
     expect(screen.getByText("₹50,000")).toBeInTheDocument();
     expect(screen.queryByText("Tracked account balances")).not.toBeInTheDocument();
+  });
+
+
+  it("closes Customize from its close button and Escape key", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.getByRole("region", { name: "Customise dashboard sections" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close customise panel" }));
+    expect(screen.queryByRole("region", { name: "Customise dashboard sections" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("region", { name: "Customise dashboard sections" })).not.toBeInTheDocument();
+  });
+
+  it("uses a clear action label for the privacy control in both states", () => {
+    render(<DashboardPrototype />);
+    expect(screen.getByRole("button", { name: "Hide amounts" })).toHaveTextContent("Hide amounts");
+    fireEvent.click(screen.getByRole("button", { name: "Hide amounts" }));
+    expect(screen.getByRole("button", { name: "Show amounts" })).toHaveTextContent("Show amounts");
+  });
+
+  it("uses a period-neutral heading for the Overall view", () => {
+    render(<DashboardPrototype />);
+    fireEvent.change(screen.getByLabelText("Period"), { target: { value: "Overall" } });
+    expect(screen.getByText("Your money, decoded.")).toBeInTheDocument();
   });
 
   it("hands Quick Capture to the existing Activity workflow without saving", () => {
