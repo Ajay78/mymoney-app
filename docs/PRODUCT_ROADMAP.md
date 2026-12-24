@@ -602,3 +602,10 @@ EN-DASH-01 (six-month cash-flow trend) and EN-DASH-02 (selected-period category 
 ### Dashboard parity merge checkpoint — 24 December 2026
 
 The workspace-backed Dashboard default Home (PR #187) and canonical six-month cash-flow/category parity (PR #188) are now merged to `staging-next`. PR #187 merge: `374ce46e9d5abda6168093b368030218af92cc4a`. PR #188 merge: `4e0aeee8ec6d1ded572f03fe2f16785df920987d`. Dashboard milestone continues as In Progress because EN-DASH-03 through EN-DASH-06 and other module-dependent parity work remain; do not mark the whole Dashboard or product modernisation complete. Production `main` remains unchanged.
+
+
+### FM-01E prototype reconciliation — 24 December 2026
+
+PR #186 was audited against the accepted Dashboard baseline before any merge. Its branch was based on `ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e`; comparison with current `staging-next` (`db250631673ee3fd3081cfa214ae6f90e5b6cef4`) showed 33 commits ahead / 117 behind and a diverged history. The old PR's `App.tsx` and `App.test.tsx` retain the legacy sample Dashboard and must not be merged because they would regress the workspace-backed Home delivered by #187/#188.
+
+A clean replacement branch, `feat/fm01e-prototype-staging-reconciled`, was created directly from current `staging-next`; PR #189 carries only the isolated `?showcase=transactions-accounts` component, styles, focused component tests and the showcase route in `main.tsx`. The current app shell and canonical Dashboard remain unchanged. The prototype is synthetic and preview-only, not an implementation or parity-completion claim. User design review and explicit acceptance are still required. PR #186 remains open/unmerged pending replacement verification; do not merge it. No production `main` changes.
