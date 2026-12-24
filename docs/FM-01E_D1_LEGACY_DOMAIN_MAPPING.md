@@ -124,7 +124,9 @@ Interest income must be traced against the linked repayment destination before i
 
 ## 7. Known unknowns and explicit follow-up gates
 
-The following details must be re-traced against exact legacy handlers and representative fixtures before implementing their adapters:
+**Status reconciliation after the D1 follow-up:** items 2, 3, 4, 6 and 8 below have now been source-traced in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). Their source-level behaviour is documented there; this does not mean the fixtures have run or that runtime parity is certified. The unresolved D1 gates are the complete optional-field/schema inventory, account deletion reference registry, import/export and timezone/date-only compatibility, account-type opening-date differences, and malformed legacy numeric/rounding behaviour. The follow-up also records where no dedicated edit/delete handler was found rather than inventing one.
+
+The original mapping-time list is retained below as historical context; use the status reconciliation above and the linked follow-up as the current source of truth before implementation:
 
 1. Complete schema inventory for all account and transaction optional fields, including historical unlinked Cash records and payment-mode edge cases.
 2. Exact historical Cash link-only vs link-and-include creation/edit/delete lifecycle and how it interacts with account opening dates.
