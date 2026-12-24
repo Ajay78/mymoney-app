@@ -119,3 +119,8 @@ PR #180 was open at this historical checkpoint and subsequently merged to `stagi
 ## Product-wide modernisation scope — 24 December 2026
 
 The user's confirmed scope is all My Money modules, not Dashboard alone. The Dashboard prototype is the first visual milestone; the complete product-area inventory and staged delivery/acceptance process are in [PRODUCT_WIDE_MODERNISATION_PROGRAM.md](PRODUCT_WIDE_MODERNISATION_PROGRAM.md). This is programme scope, not a new optional enhancement and not permission to change financial behaviour. Keep the canonical FM-01E–FM-01K sequence and DEC-036 parity gates. The global Light / Dark / System preference remains a separately tracked enhancement (EN-FM-UX-05), to be designed as a shared app-shell capability rather than implemented only inside Dashboard. PR #180 is merged to `staging-next`; PR #181 is the separate open route-fix PR at the documented head in the PR history audit.
+
+
+## FM-01E module modernisation — 24 December 2026
+
+FM-01E is the next canonical module. Discovery/design brief added at [FM-01E_MODULE_MODERNISATION_BRIEF.md](FM-01E_MODULE_MODERNISATION_BRIEF.md). Priority findings: unify account balance projection across views, extend DEC-050 assessment to approved Lending/Pool effects without changing policy, merge read-only Lending events into Activity, centralise account deletion dependency checks, add workspace subscriptions and implement explicit historical Cash linking choices. Next step is Activity + Accounts prototype review; no implementation/financial rule change is implied by the audit.
