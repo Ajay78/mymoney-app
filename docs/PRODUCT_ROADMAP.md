@@ -566,3 +566,8 @@ PR #187 (`feat: make workspace-backed Dashboard the staging Home`) is open and u
 ### Dashboard UX review refinement — 24 December 2026
 
 The staging Dashboard control layout is being refined based on user feedback: quiet brand-only header, contextual eye control on Financial Position, and a visible Customize action beside the Dashboard introduction. The appearance switch remains preview-local for now; global persistent theme preferences are deferred to FM-01J Settings & Platform. This refinement does not change the data model or financial calculations.
+
+
+### Dashboard-wide Hide/Show control — 24 December 2026
+
+The privacy toggle is a Dashboard-level control, not part of Financial Position. Its placement is beside the introduction actions, in the order **Add a record → Hide/Show → Customize**. It remains available even when Financial Position is unchecked in Customize. When enabled, it masks every rendered monetary amount across visible Dashboard sections (account balances, money-flow totals/breakdown/insight and recent-activity amounts) while retaining dates, labels, descriptions, counts and percentage context. It is display-only: calculations, projections, source records and other modules are unchanged. Customize controls section visibility independently and must not reset the privacy state. The global preference is currently component-local preview state and is not represented as persisted or app-wide.
