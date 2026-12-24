@@ -67,7 +67,6 @@ function App() {
     else url.searchParams.set("section", section);
     window.history.pushState({ section }, "", url);
     setActiveSection(section);
-    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   return (
