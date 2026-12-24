@@ -100,7 +100,11 @@ const upcoming = [
 
 function App() {
   const [period, setPeriod] = useState<Period>("monthly");
-  const [activeSection, setActiveSection] = useState<SectionId>("dashboard");
+  const [activeSection, setActiveSection] = useState<SectionId>(() => {
+    const requested = new URLSearchParams(window.location.search).get("section");
+    const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
+    return requested && allowed.includes(requested as SectionId) ? requested as SectionId : "dashboard";
+  });
   const [lastMoreSection, setLastMoreSection] = useState<SectionId | null>(null);
   const moreSectionActive = moreNav.some((item) => item.id === activeSection);
   function navigateTo(section: SectionId) {

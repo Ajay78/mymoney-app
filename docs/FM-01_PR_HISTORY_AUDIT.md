@@ -318,3 +318,44 @@ The latest exact-head checks for `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` have
 - The separate legacy Pages project `mymoney-staging` also reported a successful deployment, but it is not the modern Next staging project and must not be used for prototype review.
 - Two Cloudflare Workers build checks (`docs-fm03-isolation-audit-2026-12-23` and `mymoney-app`) reported failures. These are Worker build checks, not the successful `mymoney-next-staging` Pages deployment; they must be triaged separately and do not establish a Worker deployment or a Pages failure.
 - PR #181 remains open and unmerged. The exact modern preview deployment is verified by the Pages check, but browser/device verification and explicit merge approval remain separate gates.
+
+
+## PR #183 — Dashboard route verification and DEC-059 documentation reconciliation — 24 December 2026
+
+- Title: docs: reconcile Dashboard route and runtime integration scope (documentation-only after cleanup).
+- Base: staging-next at ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e (after PR #182).
+- The showcase route was already implemented by merged PR #180 in frontend-next/src/main.tsx; this PR does not add a new route.
+- The redundant App.tsx wrapper and corresponding App.test.tsx route test were removed after confirming the existing entrypoint route. The normal root route remains unchanged.
+- Exact-head code verification before docs-only reconciliation: Actions run 51539451301 passed TypeScript, ESLint, unit tests and production build; Pages deployment d7e4828f-f5d0-41ed-a30e-d85b8ef87e68 deployed code/test head 525657d5a67505299c98e4e1e0242938d4bb9ddc; browser checks passed concept route, Light/Dark, layout panel, Quick Capture selection/close and normal-root-route isolation.
+- Current PR #183 branch is documentation-only and adds DEC-059 plus status reconciliation; exact latest-head CI/Pages checks are pending.
+- PR #181 is stale/diverged from current staging and its proposed App.tsx wrapper is redundant; do not merge it.
+- Safety: no production main, real financial data, backend, Worker/D1/OAuth/Drive or Cloudflare infrastructure change. Dashboard remains synthetic-only; DEC-059 authorises a separate read-only staging-workspace integration.
+
+
+## PR #184 — Dashboard read-only workspace integration — 24 December 2026
+
+- Title: feat: integrate Dashboard with staging workspace projections.
+- Base: staging-next at ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e (after PR #182).
+- Head at initial review: a3550da04c58b033c92bc66545d5dcd6ba3d0a98 on feat/dashboard-readonly-workspace-integration.
+- Scope: DEC-059 read-only WorkspaceSnapshot subscription; pure Dashboard selector; reuse D3 account/Lending/Pool projection; actual period flow and recent activity; Pool separation; explicit unavailable states for unimplemented sources; Activity/Accounts navigation handoff; focused tests.
+- CI: Actions run 51540750890 was in progress at this checkpoint. Update with final exact-head run result after all documentation/code commits.
+- Pages: exact latest-head deployment and browser verification pending.
+- State: Open/unmerged; explicit user merge approval required.
+- Relationship: PR #183 was closed unmerged as superseded by PR #184. PR #180 already introduced the showcase route in main.tsx. PR #181 remains stale/open and must not be merged.
+- Safety: synthetic/browser-local staging workspace only; no source-record writes, new financial rules, schema migration, backend, Worker/D1/OAuth/Drive, Cloudflare infrastructure or production main.
+
+
+## PR #181 and PR #183 closure correction — 24 December 2026
+
+PR #181 was closed unmerged because PR #180 already implements the showcase route in main.tsx; the additional App.tsx wrapper was redundant. PR #183 was closed unmerged as a superseded documentation-only branch. No code from either was merged. PR #184 carries the relevant DEC-059 documentation and the active read-only Dashboard workspace integration. Keep this closure status authoritative in future audits.
+
+
+### PR #184 final exact-code-head verification — 24 December 2026
+
+- Verified code head: 1fa8c70769d1fd68e2406806ecc4189b97fec115.
+- GitHub Actions run 51541341260: passed TypeScript typecheck, ESLint, unit tests and production build.
+- Cloudflare Pages deployment ef349bc6-580a-40dd-817f-063fe96affda: success; exact preview https://ef349bc6.mymoney-next-staging.pages.dev/?showcase=dashboard.
+- Browser run 0fc30947-e2ea-461b-80f9-1facfc47ac37: completed successfully. Verified expected workspace values (₹2,43,150 tracked accounts; ₹2,34,500 bank; ₹8,650 Cash Wallet; ₹50,000 income; ₹15,500 expenses; ₹34,500 surplus), absence of legacy sample figures/alerts/goals, not-net-worth labelling, separate Pool, unavailable states, hide/show, Light/Dark, layout, Quick Capture handoff without save, and Activity/Accounts routes. No records changed.
+- Documentation-only commits after this code head preserve the tested application code; record their final CI/Pages result separately when complete.
+- State: PR #184 open/unmerged; user iPhone/Home Screen review, explicit staging acceptance and separate merge approval remain pending. Default-route promotion is not approved.
+- PR #181 and PR #183 are closed unmerged. PR #180 remains the merged showcase-route implementation.

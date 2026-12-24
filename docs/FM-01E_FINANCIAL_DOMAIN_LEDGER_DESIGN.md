@@ -448,3 +448,8 @@ PR #170 merged the pure, non-mutating date-effective assessment. DEC-056 authori
 DEC-057 authorises the pure Lending/Pool projection slice now under open PR #174. The implementation is documented in [D3 Lending and Pool projection](FM-01E_D3_LENDING_POOL_POSTINGS.md). It extends D3 with loss-preserving loan/repayment and Pool source adapters, account-side principal/funding effects, Pool-side funds/lending/repayment/adjustment effects, and exactly-once linked interest matching. It does not persist postings or integrate the workspace/store/UI. Recurring, account deletion/reference guards, schema/data migration and production integration remain outside this slice.
 
 The open PR is ready for review; exact-head CI is pending (the current head/run are tracked on PR #174) and staging acceptance has not started. Do not treat this checkpoint as completed parity or merge approval.
+
+
+## Dashboard consumer contract — 24 December 2026
+
+PR #184 consumes the existing WorkspaceSnapshot through a pure Dashboard selector and the approved D3 account/Lending/Pool projection. This is a read-model consumer only: no duplicate arithmetic, second source of truth, saved posting cache, command path or source mutation is introduced. The Dashboard deliberately labels tracked account balances rather than net worth; investment holdings and liabilities are not available from this workspace snapshot. Missing Budgets/Goals/Recurring/portfolio/liability sources are represented as unavailable, not simulated. Changes to this contract require the same DEC-036 parity and explicit financial-rule approval gates as the underlying module.

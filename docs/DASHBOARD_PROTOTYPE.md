@@ -106,3 +106,31 @@ The user has now confirmed that the preview is working on their iPhone, includin
 ## Status reconciliation — 24 December 2026
 
 The historical status statements above describing PR #180 as open/unmerged are superseded. PR #180 was merged to `staging-next` as commit `e9588a989e008080606f2a739179850e6162d1d8`. The Dashboard remains an **isolated synthetic-data prototype**, not the default live Dashboard and not a real-data-connected implementation. PR #181 (`fix/dashboard-prototype-route`) is the separate open route-integration fix, targeting `staging-next` from head `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9`; it has not been merged as of this documentation baseline. The prototype's iPhone visual/theme review does not establish full responsive/accessibility coverage, functional parity or acceptance of all future Dashboard integration work. See [Product-wide Modernisation Programme](PRODUCT_WIDE_MODERNISATION_PROGRAM.md): Dashboard is the first visual milestone within a programme covering every My Money module.
+
+
+## PR #183 — route verification and scope reconciliation — 24 December 2026
+
+PR #180 already introduced the showcase route in frontend-next/src/main.tsx: the entrypoint selects DashboardPrototype only when ?showcase=dashboard is present, while the normal root route continues to render App. This was verified in the merged PR #180 baseline e9588a989e008080606f2a739179850e6162d1d8 and again on the PR #183 staging preview. The additional App.tsx wrapper proposed in PR #181/#183 was redundant and has been removed from the PR #183 branch.
+
+The preview at https://d7e4828f.mymoney-next-staging.pages.dev/?showcase=dashboard passed browser checks for concept content, Light/Dark switching, layout customisation, Quick Capture selection/close without submission, and normal-root-route isolation. Exact-head CI run 51539451301 and Pages deployment for head 525657d5a67505299c98e4e1e0242938d4bb9ddc passed before documentation reconciliation. PR #183 is now documentation-only; it records DEC-059 and the verified existing route, not a new routing implementation. PR #181 remains stale/open and should not be merged.
+
+Scope distinction: The route is integrated; the Dashboard is still a synthetic-data concept, not the default live-data Dashboard. Runtime read-only binding to the staging workspace/projections, real navigation/Quick Add handoff, and source availability states remain outstanding. Dashboard module completion is not claimed.
+
+
+## PR #184 — read-only staging workspace integration — 24 December 2026
+
+PR #184 (feat: integrate Dashboard with staging workspace projections) implements DEC-059 on the current staging base. The Dashboard now subscribes to the browser-local WorkspaceSnapshot and uses a pure selector backed by the approved D3 Lending/Pool projection. It derives date-effective tracked account balances, period income/expenses/investment contributions/surplus and recent transaction/lending-principal activity. Future-dated records are excluded from actual period totals and recent activity. The Lending Pool is displayed separately from account totals. Goals, commitments/alerts, portfolio valuations and liabilities are explicitly marked not connected rather than fabricated. Quick Capture and header navigation hand off to existing Activity/Accounts routes; the Dashboard itself has no parallel write/save path.
+
+Focused tests cover sample workspace values, period boundaries/future dates, exactly-once matched Lending interest, separate Pool balances, empty states, masking, theme, layout, workspace subscription updates and Activity/Accounts handoff URLs. Exact-head Actions run 51540750890 is in progress at the checkpoint; no exact-head CI pass, Pages deployment or user acceptance is claimed yet. PR #184 remains open/unmerged. Staging synthetic data only; no financial rule, source-record, persistence-command, schema, Worker/D1/OAuth/Drive, Cloudflare infrastructure or production change.
+
+PR #183 was closed unmerged as superseded by PR #184. PR #180 remains the original route implementation in main.tsx; PR #181 is stale/open and must not be merged.
+
+
+### PR #181 / #183 closure reconciliation — 24 December 2026
+
+PR #181 was closed unmerged after confirming the showcase route already exists in the merged PR #180 entrypoint (main.tsx); its extra App.tsx wrapper was redundant. PR #183 was also closed unmerged as a documentation-only superseded branch. No changes from either PR were merged. PR #184 carries the documentation reconciliation and DEC-059 runtime implementation.
+
+
+### PR #184 exact-code-head verification — 24 December 2026
+
+Code head 1fa8c70769d1fd68e2406806ecc4189b97fec115 passed GitHub Actions run 51541341260: TypeScript typecheck, ESLint, unit tests and production build. Cloudflare Pages project mymoney-next-staging deployed that exact code head successfully at https://ef349bc6.mymoney-next-staging.pages.dev/?showcase=dashboard (deployment ef349bc6-580a-40dd-817f-063fe96affda). Browser verification on that exact deployment confirmed all seeded staging values (tracked accounts ₹2,43,150; bank ₹2,34,500; Cash Wallet ₹8,650; current-month income ₹50,000; expenses ₹15,500; surplus ₹34,500), no legacy illustrative ₹5,83,550 or sample reminders/goals, correct not-net-worth and Pool separation labels, unavailable states, balance masking, Light/Dark, layout customisation, Quick Capture handoff without saving, and Activity/Accounts navigation. No financial record was created, edited, deleted or submitted. User's iPhone/Home Screen review and explicit staging acceptance remain pending. PR #184 remains open/unmerged pending user review and separate merge approval.

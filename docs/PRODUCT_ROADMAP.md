@@ -531,3 +531,21 @@ Before another implementation PR, reconcile the complete current FM-01E parity i
 ## Product-wide modernisation programme — 24 December 2026
 
 The user has confirmed that modernisation applies to **all My Money modules**, not only Dashboard. The governing programme, complete product-area scope map, canonical FM-01E–FM-01K sequence, module workflow, quality bar, protected boundaries and exit criteria are now documented in [Product-wide Modernisation Programme](PRODUCT_WIDE_MODERNISATION_PROGRAM.md). Dashboard remains the first major visual milestone, not the whole programme and not a replacement for the canonical module sequence. The next delivery priorities are: resolve the separate Dashboard showcase route PR #181; complete FM-01E parity/domain foundations; then deliver each canonical module with its own legacy inventory, competitive research, design review, implementation, cross-module regression and documentation gates. The staging baseline for this planning update is `e9588a989e008080606f2a739179850e6162d1d8`; PR #181 remains open and unmerged. Keep `main`, real financial data, production services and Cloudflare infrastructure untouched.
+
+
+## Dashboard delivery update — 24 December 2026
+
+The synthetic Dashboard concept has user-reviewed visual direction and iPhone confirmation for the prototype theme interaction. PR #180 already connects the explicit showcase route through main.tsx; the route and prototype interactions were re-verified on the PR #183 preview. The additional App.tsx wrapper was redundant and has been removed; PR #183 is now documentation-only. PR #181 remains stale/diverged and must not be merged. Next Dashboard work is governed by DEC-059: staging-only read-only binding to available workspace records and approved projections, explicit unavailable states for modules not yet implemented, and handoff to existing Activity/Accounts workflows. Dashboard remains In Progress; do not mark complete based on route verification alone. After Dashboard integration is accepted, continue the canonical sequence with FM-01E Transactions & Accounts.
+
+
+## Dashboard runtime integration — 24 December 2026
+
+PR #184 is implementing DEC-059: replace concept fixtures with read-only staging workspace data and approved projections; keep actuals date-effective; show the Lending Pool separately; exclude future-dated entries from actual period totals; provide honest not-connected states for modules whose canonical sources are not implemented; and route Quick Capture to the existing Activity workflow. Exact-head CI and Pages verification are pending. Dashboard remains In Progress until the final preview, mobile/accessibility/cross-module regression and user acceptance pass. After that, proceed to FM-01E Transactions & Accounts. PR #183 was closed unmerged as superseded; PR #180 already implements the showcase route.
+
+
+PR status correction — 24 December 2026: PR #181 (stale route wrapper) and PR #183 (superseded documentation-only branch) are closed unmerged. PR #180 remains the original showcase route. PR #184 is the active Dashboard runtime integration workstream.
+
+
+### Dashboard verification checkpoint — 24 December 2026
+
+PR #184's code head passed exact-head CI (typecheck, lint, unit tests and build), deployed successfully to the modern staging Pages project, and passed browser verification of live staging workspace-derived balances/flows, Pool separation, unavailable states, masking/theme/layout, Quick Capture handoff and Activity/Accounts navigation. No financial records were modified. Await the user's iPhone/Home Screen review and explicit staging acceptance before merge or default-route promotion. Dashboard remains In Progress until those gates pass; FM-01E follows Dashboard acceptance.

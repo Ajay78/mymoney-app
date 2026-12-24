@@ -152,3 +152,21 @@ Production release remains a separate decision after the whole programme passes 
 ## 10. PR #181 route-fix validation update — 24 December 2026
 
 The separate Dashboard showcase route fix remains open and unmerged at head `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9`. Exact-head GitHub Actions run `51537123282` passed typecheck, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` successfully deployed that exact head at [the modern Dashboard preview](https://8c0d9e14.mymoney-next-staging.pages.dev/?showcase=dashboard). The separate legacy Pages project also deployed but is not the correct review target. Two Worker build checks reported failures on the same commit; these are distinct from the successful modern Pages deployment and require separate infrastructure/build triage. Do not conflate the Worker checks with the Pages result. PR #181 has not been merged and no production change has occurred.
+
+
+## Dashboard route and runtime-integration checkpoint — 24 December 2026
+
+PR #180 already connected the explicit synthetic Dashboard showcase route in main.tsx; browser verification on the PR #183 preview reconfirmed the route and its interactions. The extra App.tsx routing wrapper was redundant and has been removed; PR #183 is now documentation-only. The normal app route remains unchanged. This confirms route availability only; it does not establish live workspace data binding, complete Dashboard functionality, module parity or production readiness. DEC-059 authorises the next staging-only read-only integration with existing workspace source records and approved pure projections, with honest unavailable states for modules whose canonical data sources are not yet implemented. Keep Dashboard In Progress until that work, responsive/accessibility/cross-module regression, exact preview review and user acceptance are complete. The canonical next module remains FM-01E Transactions & Accounts.
+
+
+## Dashboard runtime integration checkpoint — 24 December 2026
+
+PR #184 is the staging-only implementation of DEC-059. The Dashboard consumes canonical browser-local workspace records through a read-only selector and approved D3 account/Lending/Pool projection; it does not introduce a parallel ledger or write path. Available balances/flows/activity are derived from source records, while unimplemented Budgets/Goals/Recurring/portfolio/liability data is clearly unavailable rather than simulated. Exact-head checks, Pages deployment, mobile/accessibility and cross-module regression, and user acceptance remain required. Dashboard stays In Progress until these gates pass; FM-01E remains the next module after Dashboard acceptance. PR #183 was closed unmerged as superseded; PR #180 already owns the showcase route.
+
+
+PR status correction — 24 December 2026: PR #181 and PR #183 are closed unmerged; neither contributed merged code. PR #180 already provides the showcase route in main.tsx. PR #184 is the active DEC-059 Dashboard runtime integration PR.
+
+
+### Dashboard acceptance gate — 24 December 2026
+
+The DEC-059 read-only runtime integration has passed exact-code-head CI, exact-head modern Pages deployment and browser interaction checks. It derives available values from the staging WorkspaceSnapshot and approved D3 projections; unimplemented source domains remain explicitly unavailable. The remaining gate is user iPhone/Safari/Home Screen review and explicit staging acceptance. Do not merge or promote the prototype to the default Dashboard until approval. Once accepted, complete the final documentation/merge checks and proceed to FM-01E Transactions & Accounts.

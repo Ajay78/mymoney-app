@@ -216,3 +216,21 @@ User confirmed the deployed preview and Light/Dark switching work on their iPhon
 ## Product-wide scope clarification — 24 December 2026
 
 FM-01 is explicitly a **whole-product modernisation programme**. Dashboard is the first visual milestone, not the only redesign target. All product areas in [Product-wide Modernisation Programme](PRODUCT_WIDE_MODERNISATION_PROGRAM.md) must receive a modern experience and full legacy-capability accounting: Dashboard; Transactions/Activity; Accounts/Cash; Budgets/Goals; Payments/Calendar/Recurring; Personal Lending/Lending Pool; Wealth/Investments; Loans/Liabilities; Analytics/Reports; Data Health/Audit/Corrections; Settings/Backup/Platform; and cross-cutting navigation/design system. Preserve canonical workstream IDs FM-01E–FM-01K; this clarification does not reorder or redefine them. Current implementation status remains as recorded in the dated Legacy Feature Parity Audit: many destinations are still placeholders and Dashboard is synthetic-only. Do not mark a module complete based on visual design, route presence or a prototype. Apply DEC-036 module gates and explicit user acceptance to every module.
+
+
+## Dashboard route integration checkpoint — 24 December 2026
+
+PR #180 already integrated the explicit showcase route in frontend-next/src/main.tsx. The route was re-verified at https://d7e4828f.mymoney-next-staging.pages.dev/?showcase=dashboard: concept route, Light/Dark, layout panel, Quick Capture selection/close and normal-root-route isolation passed. The extra App.tsx wrapper proposed in PR #181/#183 was redundant and has been removed. PR #183 is documentation-only and records DEC-059; PR #181 remains stale/open and must not be merged. Dashboard remains In Progress because live staging-workspace binding, data-source coverage, functional navigation handoff, responsive/accessibility regression and complete module acceptance remain open.
+
+
+## Dashboard runtime integration checkpoint — PR #184 — 24 December 2026
+
+PR #184 replaces synthetic Dashboard fixture values with a read-only model derived from the staging WorkspaceSnapshot and approved D3 account/Lending/Pool projection. It adds date-effective account balances, actual period flows, recent transaction/principal activity, Pool separation, honest unavailable states for unimplemented module sources, and Activity/Accounts handoff. Focused projection/UI tests are added. Exact-head Actions run 51540750890 is in progress; no latest-head deployment or acceptance is claimed. Dashboard remains In Progress. PR #183 is closed unmerged as superseded; PR #180 already provides the showcase route.
+
+
+PR closure correction — 24 December 2026: PR #181 (stale route wrapper) and PR #183 (superseded documentation-only branch) are both closed unmerged. PR #180 remains the merged showcase-route implementation. PR #184 is the active Dashboard runtime integration PR.
+
+
+### Dashboard exact-head verification — 24 December 2026
+
+PR #184 code head 1fa8c70769d1fd68e2406806ecc4189b97fec115 passed Actions 51541341260 (typecheck, ESLint, tests, production build), Pages deployment ef349bc6-580a-40dd-817f-063fe96affda, and browser verification of seeded workspace values, missing-source states, Pool separation, no fixture leakage, hide/show, theme, layout, Quick Capture handoff and Activity/Accounts navigation. No records were written. User iPhone/Home Screen review and staging acceptance remain pending. PR #184 is open/unmerged; Dashboard is not yet promoted to the default route.
