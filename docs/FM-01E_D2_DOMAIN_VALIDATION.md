@@ -1,6 +1,6 @@
 # FM-01E D2 — Pure domain record validation
 
-**Status:** Merged to `staging-next` via PR #165; exact-head CI and Pages preview evidence are recorded in the PR History Audit.  
+**Status:** Merged to `staging-next` via PR #165; included in D2 closeout review. Exact-head CI and Pages preview evidence are recorded in the PR History Audit and [D2 closeout](FM-01E_D2_CLOSEOUT.md).  
 **Decision:** DEC-053  
 **Depends on:** PR #163 money/date primitives and PR #164 typed record contracts.  
 **Scope:** Pure structural validation for typed Account, Transaction, Cash Adjustment and Reconciliation records.
