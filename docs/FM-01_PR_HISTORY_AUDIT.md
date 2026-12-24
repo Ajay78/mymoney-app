@@ -318,3 +318,17 @@ The latest exact-head checks for `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` have
 - The separate legacy Pages project `mymoney-staging` also reported a successful deployment, but it is not the modern Next staging project and must not be used for prototype review.
 - Two Cloudflare Workers build checks (`docs-fm03-isolation-audit-2026-12-23` and `mymoney-app`) reported failures. These are Worker build checks, not the successful `mymoney-next-staging` Pages deployment; they must be triaged separately and do not establish a Worker deployment or a Pages failure.
 - PR #181 remains open and unmerged. The exact modern preview deployment is verified by the Pages check, but browser/device verification and explicit merge approval remain separate gates.
+
+
+## PR #183 — current-base Dashboard showcase route integration — 24 December 2026
+
+- Title: fix: integrate dashboard showcase route on current staging.
+- Base: staging-next at ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e (after PR #182).
+- Head: 525657d5a67505299c98e4e1e0242938d4bb9ddc on feat/dashboard-showcase-integration-refresh.
+- Scope: Reintroduces the opt-in ?showcase=dashboard route through a hook-free wrapper and a route regression test. Ordinary root route remains the existing app.
+- CI: Actions run 51539451301 passed TypeScript typecheck, ESLint, unit tests and production build.
+- Pages: mymoney-next-staging deployed exact head successfully at https://d7e4828f.mymoney-next-staging.pages.dev/?showcase=dashboard (deployment d7e4828f-f5d0-41ed-a30e-d85b8ef87e68).
+- Browser verification: Concept content, Light/Dark both directions, layout customisation, Quick Capture selection/close, and ordinary root route isolation all passed. No record was submitted or modified.
+- State: Open/unmerged pending user review and explicit merge approval.
+- Relationship to PR #181: PR #181 was based on the pre-PR #182 staging head and diverged from current staging. PR #183 is the replacement on the current base; do not merge PR #181.
+- Safety / limits: No production main, real financial data, backend, persistence change, Worker/D1/OAuth/Drive or Cloudflare infrastructure change. This is route integration only; Dashboard still uses synthetic data and is not module-complete. DEC-059 separately authorises staging-only read-only workspace/projection integration.
