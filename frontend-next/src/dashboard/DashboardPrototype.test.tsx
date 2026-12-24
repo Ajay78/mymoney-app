@@ -5,11 +5,11 @@ import DashboardPrototype from "./DashboardPrototype";
 describe("DashboardPrototype", () => {
   it("renders the five dashboard layers with illustrative-data labelling", () => {
     render(<DashboardPrototype />);
-    expect(screen.getByText("YOUR FINANCIAL POSITION")).toBeInTheDocument();
-    expect(screen.getByText("MONTHLY MONEY FLOW")).toBeInTheDocument();
-    expect(screen.getByText("ATTENTION CENTRE")).toBeInTheDocument();
-    expect(screen.getByText("GOALS & PROGRESS")).toBeInTheDocument();
-    expect(screen.getByText("RECENT ACTIVITY")).toBeInTheDocument();
+    expect(screen.getByText("FINANCIAL POSITION")).toBeInTheDocument();
+    expect(screen.getByText("MONEY IN MOTION")).toBeInTheDocument();
+    expect(screen.getByText("ON YOUR RADAR")).toBeInTheDocument();
+    expect(screen.getByText("INTENTIONAL MONEY")).toBeInTheDocument();
+    expect(screen.getByText("THE PAPER TRAIL")).toBeInTheDocument();
     expect(screen.getByText(/Illustrative data only/)).toBeInTheDocument();
   });
 
@@ -32,9 +32,9 @@ describe("DashboardPrototype", () => {
 
   it("opens and closes the non-functional Quick Add concept sheet", () => {
     render(<DashboardPrototype />);
-    fireEvent.click(screen.getByRole("button", { name: /Quick add/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Add a record/i }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText(/These actions do not open forms/)).toBeInTheDocument();
+    expect(screen.getByText(/do not open forms or create records/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
