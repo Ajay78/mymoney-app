@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assertDateOnly } from "./dates";
-import { adaptLegacyAccount, adaptLegacyTransaction, adaptLegacyCashAdjustment } from "./records";
+import { adaptLegacyAccount, adaptLegacyTransaction } from "./records";
 import {
   adaptLegacyLendingLoan, adaptLegacyLendingPoolFund, adaptLegacyLendingPoolAdjustment,
   adaptLegacyLendingPoolOpening, deriveLendingPoolProjection,
