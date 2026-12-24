@@ -1,5 +1,5 @@
 import { assertDateOnly, isDateOnly, type DateOnly } from "./dates";
-import { rupeesToMinorUnits, type MinorUnits } from "./money";
+import { minorUnitsToRupeeNumber, rupeesToMinorUnits, type MinorUnits } from "./money";
 
 /**
  * Typed, read-only domain views over legacy FM-01E records.
@@ -63,7 +63,7 @@ export function restoreLegacyAccount(record: AccountRecord): RawRecord {
   raw.id = record.id; raw.name = record.name; raw.bank = record.institution;
   raw.type = record.accountType; raw.purpose = record.purpose;
   // Do not overwrite malformed legacy amounts/dates when no valid domain value exists.
-  if (record.openingBalanceMinor !== null) raw.opening = Number((Number(record.openingBalanceMinor) / 100).toFixed(2));
+  if (record.openingBalanceMinor !== null) raw.opening = minorUnitsToRupeeNumber(record.openingBalanceMinor);
   if (record.openingDate !== null) raw.openingDate = record.openingDate;
   if (record.notes !== undefined) raw.notes = record.notes;
   return raw;
@@ -111,7 +111,7 @@ export function adaptLegacyTransaction(input: unknown): Adapted<TransactionRecor
 export function restoreLegacyTransaction(record: TransactionRecord): RawRecord {
   const raw = cloneRaw(record.raw);
   raw.id = record.id; raw.kind = record.kind; raw.title = record.title; raw.category = record.category;
-  if (record.amountMinor !== null) raw.amount = Number((Number(record.amountMinor) / 100).toFixed(2));
+  if (record.amountMinor !== null) raw.amount = minorUnitsToRupeeNumber(record.amountMinor);
   if (record.effectiveDate !== null) raw.date = record.effectiveDate;
   for (const field of ["accountId", "toAccountId", "paymentMode", "notes", "cashBalanceTreatment", "recurringTemplateId", "recurringDueDate", "lendingLoanId", "lendingRepaymentId"] as const) {
     const value = record[field];
@@ -168,7 +168,7 @@ export function restoreLegacyReconciliation(record: ReconciliationRecord): RawRe
     else raw.date = record.statementDate;
   }
   const pairs = [["actualBalance", record.actualBalanceMinor], ["appBalance", record.appBalanceMinor], ["difference", record.differenceMinor]] as const;
-  for (const [field, value] of pairs) if (value !== null) raw[field] = Number((Number(value) / 100).toFixed(2));
+  for (const [field, value] of pairs) if (value !== null) raw[field] = minorUnitsToRupeeNumber(value);
   if (record.createdAt !== undefined) raw.createdAt = record.createdAt;
   return raw;
 }
