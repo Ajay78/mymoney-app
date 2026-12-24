@@ -67,3 +67,12 @@ Device acceptance remains a separate user review: iPhone Safari and Home Screen 
 ## 5. Next milestone
 
 After exact-head checks and the staging preview are reviewed, the next deliverable is a Dashboard low-fidelity wireframe followed by a high-fidelity responsive prototype using these patterns. The Dashboard must continue to use synthetic values, clearly label illustrative data, and trace every financial metric to an approved source/formula. Dashboard runtime integration remains a separate scope and approval gate.
+
+
+### Cross-module visual coherence pass — 24 December 2026
+
+The user reviewed the actual iPhone Accounts route and identified that Activity/Accounts did not feel visually consistent with Home. The current Home visual reference is the workspace-backed Dashboard in `frontend-next/src/dashboard/DashboardPrototype.tsx` and `DashboardPrototype.css`: warm off-white canvas, deep navy ink/surfaces, restrained lime accent, compact white panels, understated borders, Manrope/DM Sans typography, and SVG line icons in bottom navigation.
+
+PR #190 now applies that visual language to the Activity/Accounts workspace: navy account-balance hero with lime emphasis, white compact cards, consistent radii/borders/shadows, aligned page heading scale and button/input treatments. The shared app shell's mobile navigation now uses the same SVG line-icon treatment as Home; header branding and mobile active-state styling are aligned to the Dashboard palette. The original account hierarchy and Activity summary placement remain unchanged. This is a presentation-only pass; financial calculations, source records, persistence and safeguards are untouched.
+
+This is an initial consistency slice, not completion of product-wide design-system adoption. Every subsequent module must use the same shared semantic tokens and reusable patterns rather than inventing a local palette. Review actual iPhone Safari/Home Screen rendering after deployment; automated checks alone do not prove visual acceptance.
