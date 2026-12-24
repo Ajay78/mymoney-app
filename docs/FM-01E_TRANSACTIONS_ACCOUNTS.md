@@ -413,7 +413,7 @@ The source-level legacy inventory is consolidated in [Legacy Feature Parity Audi
 3. Activity must eventually present Lending principal events and linked recurring events without double-counting linked interest income or duplicating recurring transactions.
 4. Editing/deleting a linked recurring transaction must recalculate its occurrence and template pointer atomically, with rollback on save failure.
 5. Data Health must restore legacy account/transaction/lending/recurring integrity checks, duplicate review and historical Cash review; the current AuditHistory slice is not a substitute.
-6. The current Next insufficient-balance restriction differs from the legacy transaction-save behaviour inspected and remains an unapproved Change pending explicit user decision.
+6. Revised DEC-050 requires date-effective insufficient-balance warnings and explicit confirmation, with future transactions evaluated against projected balances including previously recorded future activity. Implementation and parity tests remain outstanding.
 
 FM-01E is not complete until the ledger/domain model, linked effects, full parity matrix, safe correction workflows, regression suite and user staging acceptance satisfy DEC-036. No implementation or data migration is authorised by this audit.
 
@@ -438,3 +438,8 @@ The approved target for the FM-01E financial-domain layer is integer minor units
 DEC-050 approves **Preserve** for the legacy ordinary-transaction save workflow. Valid Expenses, Investment contributions and Transfers must not be rejected solely because the source account's date-effective balance is insufficient; the resulting derived account balance may be negative. All other legacy validation remains in force, including valid amounts/dates/accounts and distinct valid transfer source/destination.
 
 This does not remove Personal Lending Pool over-lending/over-withdrawal safeguards or other separate domain-specific limits. The existing Next insufficient-balance guard is therefore an approved parity gap to remove during the FM-01E implementation, not a desired product rule. This is a design decision only; implementation remains gated.
+
+
+## Revised insufficient-balance rule — DEC-050 (24 December 2026)
+
+The user revised DEC-050 after discussing real-world account availability. Ordinary outgoing transactions must be evaluated against the account balance on the transaction's effective date. If an Expense, Investment contribution or Transfer would make that date-effective balance negative, show a clear warning and require explicit confirmation before saving. Future-dated transactions use the projected balance on that date, including already-recorded future income, expenses and transfer legs; a future expense is acceptable without warning when sufficient funds are projected by then. Past-dated corrections/imports remain recordable through an explicit warning/confirmation path. Keep Lending Pool over-lending/over-withdrawal protection strict. See the detailed acceptance evidence in [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md), Section 14. This is an approved product rule, not implementation evidence.
