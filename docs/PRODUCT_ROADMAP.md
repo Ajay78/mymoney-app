@@ -549,3 +549,9 @@ PR status correction — 24 December 2026: PR #181 (stale route wrapper) and PR 
 ### Dashboard verification checkpoint — 24 December 2026
 
 PR #184's code head passed exact-head CI (typecheck, lint, unit tests and build), deployed successfully to the modern staging Pages project, and passed browser verification of live staging workspace-derived balances/flows, Pool separation, unavailable states, masking/theme/layout, Quick Capture handoff and Activity/Accounts navigation. No financial records were modified. Await the user's iPhone/Home Screen review and explicit staging acceptance before merge or default-route promotion. Dashboard remains In Progress until those gates pass; FM-01E follows Dashboard acceptance.
+
+
+
+## Dashboard default Home integration — 24 December 2026
+
+PR #184 merged to `staging-next` at `72f1043732d67707a38334427b1c30fe7a236471`. Its read-only workspace-backed Dashboard is still an explicit showcase route; the normal root route still rendered the legacy sample-data Home. The user has now authorised proceeding with a staging-only promotion candidate. Branch `feat/dashboard-default-staging-home` changes the normal App Home route to render the workspace-backed Dashboard and adds a safe-area-aware iPhone bottom navigation (Home, Activity, Accounts, More). The Dashboard remains read-only and uses the existing DEC-059 selector/projections; links hand off to existing app routes. No financial rules, source records, persistence, schema, Worker/D1/OAuth/Drive, Cloudflare infrastructure or production main are changed. This candidate is not merged or accepted: exact-head CI, Pages deployment, browser/mobile/accessibility regression and user review remain required. Dashboard stays In Progress until those gates pass. FM-01E remains the next module-wide modernisation milestone; PR #186 must be reconciled onto the latest staging base before review.
