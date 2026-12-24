@@ -1,6 +1,6 @@
 # FM-01E D2 — Typed domain record contracts and legacy adapters
 
-**Status:** Implemented on a focused feature branch; awaiting PR review and staging acceptance.  
+**Status:** Merged to `staging-next` via PR #164; see the PR History Audit for the verified merge commit and validation evidence.  
 **Depends on:** D1 closure (PR #162), money/date primitives (PR #163), DEC-036, DEC-048, DEC-049 and revised DEC-050.  
 **Scope:** Read-only typed contracts and lossless legacy adapters for Accounts, Transactions, Cash Adjustments and Reconciliation snapshots.
 
@@ -24,4 +24,9 @@ No storage integration, schema migration, workspace mutation, UI changes, balanc
 
 ## Review evidence
 
-CI and Pages preview evidence must be recorded against the exact PR head before acceptance. The adapters are intentionally standalone until the next separately reviewed integration step.
+PR #164 passed exact-head TypeScript typecheck, ESLint, unit tests and production build; its exact-head Pages preview deployed successfully. The user approved the preview and PR #164 was squash-merged. The adapters remain standalone; no workspace/store integration or data migration was included.
+
+
+## Follow-on validation slice
+
+Pure structural validators are documented separately in [FM-01E D2 Domain Validation](FM-01E_D2_DOMAIN_VALIDATION.md). They consume these typed records without changing the raw source or performing workspace-aware balance/reference checks.

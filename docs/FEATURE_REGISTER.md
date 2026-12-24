@@ -123,4 +123,9 @@ D1 is closed following PR #162. The user has authorised the initial D2 slice: pu
 
 ## FM-01E D2 domain-record contracts checkpoint — 24 December 2026
 
-PR #163 has merged to `staging-next` (merge commit `62069a8842fecc77cfd83305d16513b67515608c`), delivering standalone integer-paise money and date-only utilities. PR #164 adds typed, read-only domain views and round-trip compatibility adapters for legacy Accounts, Transactions, Cash Adjustments and Reconciliation snapshots. It preserves historical Cash/Recurring/Lending metadata, optional-field presence, unknown fields and malformed original values for review. PR #164 is open and awaits exact-head CI/preview and user review. No UI, store, schema, posting/balance logic or production resource changes are included. FM-01E remains In progress; D2 is not complete.
+PR #163 merged to `staging-next` (merge commit `62069a8842fecc77cfd83305d16513b67515608c`) with standalone integer-paise money and date-only utilities. PR #164 subsequently merged as `e888dbab9808fa216267bbe73fd36417890e5d74`, adding typed, read-only domain views and round-trip compatibility adapters for legacy Accounts, Transactions, Cash Adjustments and Reconciliation snapshots. PR #165 is the current pure-validation slice; see the D2 validation checkpoint below and the PR History Audit for exact-head evidence. No UI, store, schema, posting/balance logic or production resource changes are included. FM-01E remains In progress; D2 is not complete.
+
+
+## FM-01E D2 validation checkpoint — 24 December 2026
+
+PR #164 merged to `staging-next` as `e888dbab9808fa216267bbe73fd36417890e5d74`, completing the standalone typed-record/legacy-adapter slice for Accounts, Transactions, Cash Adjustments and Reconciliation snapshots. The next D2 slice is pure structural validation of those typed records under DEC-053. It distinguishes errors from warnings, preserves unknown transaction kinds and historical unlinked transactions for review, and does not mutate or auto-repair records. Balance projections/postings remain D3 and are not included. No UI, store, schema, persisted data or production resource changes are authorised.

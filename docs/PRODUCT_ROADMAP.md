@@ -429,4 +429,9 @@ PR #162 merged to staging-next (49839e7f9a58627fc91c9125429f294e58818571), closi
 
 ## FM-01E D2 domain-record contracts — 24 December 2026
 
-PR #163 merged to `staging-next` as `62069a8842fecc77cfd83305d16513b67515608c`, delivering pure money/date primitives. PR #164 is the next D2 slice: typed Account, Transaction, Cash Adjustment and Reconciliation views with loss-preserving legacy adapters and focused round-trip tests. It retains unknown fields, absent-vs-empty optionals, historical Cash/Recurring/Lending metadata, unlinked historical Cash records and malformed raw values for review. PR #164 is open; no CI/preview evidence or merge is claimed yet. This remains FM-01E foundation work, not module completion. No UI, persistence, schema, balance/posting logic or production infrastructure is changed.
+PR #163 merged to `staging-next` as `62069a8842fecc77cfd83305d16513b67515608c`, delivering pure money/date primitives. PR #164 subsequently merged as `e888dbab9808fa216267bbe73fd36417890e5d74`, delivering typed Account, Transaction, Cash Adjustment and Reconciliation views with loss-preserving legacy adapters and focused round-trip tests. PR #165 adds pure structural validation under DEC-053; exact-head CI and the Pages preview passed, and merge approval is recorded separately. This remains FM-01E foundation work, not module completion. No UI, persistence, schema, balance/posting logic or production infrastructure is changed.
+
+
+## FM-01E D2 pure record validation — 24 December 2026
+
+PR #164 is merged to `staging-next` as `e888dbab9808fa216267bbe73fd36417890e5d74`. The next D2 implementation slice adds pure structural validators over the typed records. Validation reports hard errors separately from review warnings and preserves historical unlinked records/unknown kinds without assigning or reclassifying them. It does not perform workspace-aware reference checks, account balance calculations, posting derivation, mutation or UI integration. The architecture sequence keeps account-posting projections in D3; no D3 work is authorised by this checkpoint. FM-01E remains In progress.
