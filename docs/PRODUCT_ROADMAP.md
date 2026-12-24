@@ -617,3 +617,8 @@ The actual Activity and Accounts workspace hierarchy is implemented on PR #190. 
 ### Cross-module visual consistency — ongoing quality gate — 24 December 2026
 
 User iPhone review identified that Activity/Accounts did not visually match Home. PR #190 applies the Home Dashboard's warm canvas, navy/lime palette, compact surfaces, typography and SVG navigation icon language to Activity/Accounts. This is a first consistency pass only. The same design-system review is now an explicit acceptance requirement for all subsequent module work. Updated iPhone visual review remains required after the final exact-head staging deployment.
+
+
+### Single shared app shell — PR #190 implementation — 24 December 2026
+
+A root-cause audit found Dashboard used a separate local header and bottom navigation while other modules used App.tsx. PR #190 moves Dashboard content into the same App shell and standardises four primary mobile tabs (Home, Activity, Accounts, More). The shared shell is now an architectural acceptance requirement for all module routes. Final iPhone review remains pending.
