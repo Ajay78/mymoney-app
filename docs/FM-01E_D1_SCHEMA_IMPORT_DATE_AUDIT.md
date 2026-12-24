@@ -2,7 +2,7 @@
 
 **Date:** 24 December 2026  
 **Status:** Read-only source audit; D1 remains open pending the final fixture and numeric-boundary review.  
-**Legacy source:** `main/index.html`, inspected snapshot SHA `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f`.  
+**Legacy source:** `main/index.html`, inspected file blob SHA `c63bcd0cebf38544ae50e2ac38f7edeae6a7240f`.  
 **Next source:** `staging-next` after PR #161 merge `646e9860f4453deab449d32d680dd35797cd1c85`.  
 **Related decisions:** DEC-036, DEC-048, DEC-049, revised DEC-050.  
 **Parent documents:** [D1 legacy-to-domain mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md), [D1 Cash/Lending/Reconciliation mapping](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md).
@@ -257,15 +257,24 @@ This does not claim that the legacy JSON has a closed schema: the backup importe
 The source-level field/reference inventory, account-deletion guard audit, import/export trace, date/time trace and Lending/Pool numeric-rule trace are now documented. The remaining D1 gate is fixture-matrix review and executable evidence. The fixture matrix is prepared but has not been run against a completed domain implementation. Do not call D1 closed or start D2 solely because the documentation inventory is complete.
 
 
+
 ## 12. Executable D1 reference-oracle test evidence — 24 December 2026
 
-A test-only legacy calculation oracle was added at `frontend-next/src/transactions/legacyDomainOracle.test.ts`. It is not imported by application runtime code. Its five focused tests cover:
-1. Account projection across income, expense, investment, both transfer legs, lending principal/repayment, Pool funding, Cash adjustments, historical exclusion and a future-dated event.
+A test-only legacy calculation oracle lives at `frontend-next/src/transactions/legacyDomainOracle.test.ts`. It is not imported by application runtime code. Its nine focused tests cover:
+1. Account projection across income, expense, investment, both transfer legs, Lending principal/repayment, Pool funding, Cash adjustments, historical exclusion and date-effective filtering.
 2. Cash Wallet opening-date activation and explicit pre-opening inclusion/exclusion.
-3. Invalid-date account references being surfaced as undated and excluded from the account as-of amount.
-4. Dedicated Lending Pool opening balance, legacy opening-fund exclusion, Account/Cash funding, Pool-funded lending/repayment and adjustments.
+3. Invalid-date account references being surfaced as undated and excluded from the account as-of amount, while explicitly excluded records are skipped.
+4. Dedicated Lending Pool opening balance, legacy opening-fund exclusion, Account/Cash funding, Pool-funded lending/repayment and adjustments; legacy-only opening-fund fallback.
 5. Lending interest cent-rounding, 0.5-month input, stored due, actual interest received and pending amount.
+6. Same-day event-bucket evaluation excluding the old candidate version during an edit.
+7. Future-dated income and outflows affecting the projected balance on their effective date without changing today's balance.
+8. The legacy Lending quirk that undated repayments are included in the interest-position aggregate; this is recorded as a compatibility anomaly, not an endorsement of undated records.
+9. Recurring partial-payment two-decimal accumulation and the existing 0.005 completion tolerance.
 
-**Observed CI result:** PR #162 head commit `6eb93ddb0642d689cf82dc73386ce516d588c526`, Frontend Next verification run #136, completed successfully. TypeScript typecheck, ESLint, unit tests and production build all passed. The full suite reported **7 test files and 72 tests passed**, including all five new D1 reference-oracle tests.
+**Observed CI result:** PR #162 head commit `ca3cb8b747b89db1d8491c05bd3d65cc3439fbd6`, Frontend Next verification run #142, completed successfully. TypeScript typecheck, ESLint, unit tests and production build all passed. The full suite reported **7 test files and 76 tests passed**, including all nine D1 reference-oracle tests.
 
-This is executable evidence that the source-derived reference fixtures and the existing Next test suite run cleanly. It is **not** evidence that the not-yet-implemented Next financial-domain projection matches the legacy oracle. Differential parity tests must be added when the relevant D2 functions exist. The broader import/export, account-deletion, timezone and malformed-import fixture scenarios remain specifications until there are corresponding application adapters/commands to exercise.
+**Preview checks:** Cloudflare Pages preview builds for `mymoney-staging` and `mymoney-next-staging` both completed successfully for commit `ca3cb8b`. These are PR previews; no production Pages deployment was requested or performed.
+
+**Worker preview check:** the automatic Workers Builds check attempted `npx wrangler preview` and failed before deployment because the existing Worker configuration has no `previews.d1_databases` block for the DB binding. No Worker source, Worker configuration, bindings, D1 database or Cloudflare setting was changed. The failed check does not represent a successful Worker deployment.
+
+This is executable evidence that the source-derived reference fixtures and the existing Next test suite run cleanly. It is **not** evidence that the not-yet-implemented Next financial-domain projection matches the legacy oracle. Differential parity tests must be added when the relevant D2 functions exist. Backup import/export, account-deletion UI and timezone-adapter scenarios remain specifications until there are corresponding application adapters/commands to exercise.
