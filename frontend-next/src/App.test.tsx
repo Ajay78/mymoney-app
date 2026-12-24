@@ -5,6 +5,21 @@ import App from "./App";
 describe("My Money Next dashboard", () => {
   afterEach(() => cleanup());
 
+
+  it("opens the existing Activity workflow from a direct section URL", () => {
+    window.history.pushState({}, "", "/?section=activity");
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
+    window.history.pushState({}, "", "/");
+  });
+
+  it("opens the existing Accounts workflow from a direct section URL", () => {
+    window.history.pushState({}, "", "/?section=accounts");
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Accounts" })).toBeInTheDocument();
+    window.history.pushState({}, "", "/");
+  });
+
   it("shows the monthly dashboard with sample-only status and separated balances", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "Your money, in focus." })).toBeInTheDocument();
