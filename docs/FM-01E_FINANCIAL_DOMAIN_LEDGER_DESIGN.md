@@ -1,6 +1,6 @@
 # FM-01E — Financial Domain & Ledger Foundation
 
-**Status:** Proposed architecture for review; documentation only. No implementation is authorised by this document.
+**Status:** Approved architecture baseline; D1 closed; initial D2 money/date utility implementation authorised and in progress. See FM-01E_D2_MONEY_DATE_UTILITIES.md.
 **Date:** 24 December 2026
 **Target branch:** `staging-next`
 **Design branch:** `docs/fm01e-financial-domain-ledger-design`
@@ -26,7 +26,7 @@ This proposal is deliberately limited to domain boundaries, source records, deri
 
 ### 2.1 Repository state
 
-- `staging-next` is at `d998724768afeb5d88e8732cb5c123c89e48df1c` after documentation-only PR #154.
+- `staging-next` is at `49839e7f9a58627fc91c9125429f294e58818571` after documentation-only PR #162.
 - PRs #153 and #154 are merged; there are no open PRs at the time this design was prepared.
 - Production `main` remains separate and is not a development target.
 - Latest verified legacy source reference for the FM-01E account/transaction scope is `main` commit `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`.
@@ -209,7 +209,7 @@ Every UI surface consumes these selectors. Do not separately calculate balances 
 - Use local calendar dates for financial effective dates; do not parse a date-only value as a UTC instant and accidentally move it to the previous/next day.
 - Use explicit timestamps for audit ordering only.
 - Centralise currency parsing, validation, rounding and formatting. Preserve the legacy rule for each calculation; Lending interest is specifically rounded to paise.
-- This design proposes evaluating integer minor-unit arithmetic for stored/calculated money to avoid floating-point drift. It is **not yet a selected migration**: first map current rupee-number fields, legacy rounding points, CSV/PDF values and all existing sample records. Do not change stored representation until a field-by-field compatibility plan and tests are reviewed.
+- DEC-049 selects integer minor units (paise for INR) for new domain calculations, with explicit decimal-safe adapters around existing rupee-number records. This does not authorise changing persisted representation. Adapters must reject sub-paise precision, malformed/non-finite values and unsafe amounts rather than silently round, truncate or coerce. Preserve family-specific legacy rounding; there is no universal rounding policy.
 - Never infer missing dates, accounts, destinations, historical flags or principal/interest splits.
 
 ## 7. Command and atomic mutation lifecycle
@@ -261,8 +261,8 @@ This is a proposed dependency sequence **inside FM-01E**; it does not reorder ca
 
 | Stage | Scope | Exit evidence |
 |---|---|---|
-| D1 | Resolve source-to-domain mapping for every FM-01E record/field, legacy balance branches, historical Cash flags and open behaviour decisions | Reviewed mapping, unresolved questions and test vectors |
-| D2 | Add central money/date utilities and pure typed domain functions without changing UI behaviour | Unit tests for precision, date boundaries and legacy-compatible calculations |
+| D1 | Resolve source-to-domain mapping for every FM-01E record/field, legacy balance branches, historical Cash flags and open behaviour decisions | **Closed:** PR #162 merged; 17-case matrix classified; nine-test reference oracle passed CI |
+| D2 | Add central money/date utilities and pure typed domain functions without changing UI behaviour | **In progress:** exact integer-paise adapters, date-only primitives, precision/timezone tests; no UI or persistence integration |
 | D3 | Derive account postings for opening balances, Income, Expense, Investment, Transfer and Cash adjustments | Deterministic posting tests and balance parity against legacy vectors |
 | D4 | Integrate projections into Account list/detail, Activity, reconciliation and audit | All screens show the same balance; edit/delete and failure rollback tests pass |
 | D5 | Add compatibility contracts/fixtures for Lending, Lending Pool, Recurring and historical Cash links without prematurely implementing those modules | Cross-module fixture tests prove no double counting and account-reference guards |
@@ -275,7 +275,7 @@ Later modules must reuse the same domain contracts. Do not implement the Persona
 The following are intentionally **proposals/open questions**, not approved product changes:
 
 1. **Derived postings vs persisted ledger:** review whether deterministic derived postings are sufficient for current scale and audit requirements. Preferred proposal: derive from canonical source records and persist only source records/audit.
-2. **Money representation:** decide whether new domain calculations use integer minor units internally, with compatibility adapters for existing rupee-number records. No storage migration is approved.
+2. **Money representation — resolved by DEC-049:** new domain calculations use integer minor units (paise for INR), with explicit decimal-safe adapters around existing rupee-number records. No storage migration is approved.
 3. **Insufficient balance:** resolved by revised DEC-050. Check the date-effective balance and require explicit confirmation if the transaction would make it negative; future transactions use the projected balance on their effective date, including previously recorded future activity. Historical corrections remain possible with confirmation.
 4. **Future transaction dates:** recheck legacy validation and replace the current fixed cutoff only after the intended rule is established and covered by tests.
 5. **Historical Cash treatment:** map every legacy flag and branch exactly; preserve unresolved/ambiguous records for review.
@@ -307,10 +307,14 @@ The first FM-01E implementation slice should only claim the scenarios within its
 
 ## 13. Review checklist
 
-Before implementation is authorised:
-- [ ] Confirm this remains subordinate to the canonical roadmap and FM-01E scope.
-- [ ] Review the proposed source-record ownership and derived-posting approach.
-- [ ] Resolve money precision and date-only handling without changing stored data.
+Implementation and phase gates:
+- [x] Confirm this remains subordinate to the canonical roadmap and FM-01E scope.
+- [x] Approve canonical source-record ownership and deterministic derived projections (DEC-048).
+- [x] Resolve internal money representation and date-only compatibility constraints (DEC-049 and D1 audit).
+- [x] Close D1 source mapping through merged PR #162.
+- [x] User authorised the initial D2 money/date utility slice after PR #162 merged.
+- [ ] Complete D2 utility CI and PR review before merge.
+- [ ] Obtain separate approval before D3 account-posting projection work.
 - [ ] Implement and test revised DEC-050 date-effective warning/confirmation and separately re-trace legacy future-date validation.
 - [ ] Map historical Cash and Lending Pool/interest linkage from source.
 - [ ] Confirm account-reference/deletion strategy for future linked modules.
@@ -392,7 +396,7 @@ DEC-050 defines the product rule only. It does not authorise implementation, pro
 
 ## D1 source-mapping result — 24 December 2026
 
-The read-only account/transaction source mapping is recorded in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). It confirms that legacy account balances derive from more than ordinary transactions: opening positions, Income/Expense/Investment, both transfer legs, historical Cash treatment, Lending principal/repayments, Lending Pool funding and Cash adjustments. The legacy ordinary save path accepts valid future dates and has no general insufficient-balance rejection; revised DEC-050 adds date-effective warning/confirmation. Current Next has a fixed future-date cutoff, an insufficient-balance rejection, a basic non-date-parameterised balance selector and UI-side Cash adjustment arithmetic. D1 is source-review evidence only; unresolved historical Cash, reconciliation, linked Lending/Pool and date-order details remain explicit implementation gates. No code, schema, data or deployment changed.
+The read-only account/transaction source mapping is recorded in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). It confirms that legacy account balances derive from more than ordinary transactions: opening positions, Income/Expense/Investment, both transfer legs, historical Cash treatment, Lending principal/repayments, Lending Pool funding and Cash adjustments. The legacy ordinary save path accepts valid future dates and has no general insufficient-balance rejection; revised DEC-050 adds date-effective warning/confirmation. Current Next has a fixed future-date cutoff, an insufficient-balance rejection, a basic non-date-parameterised balance selector and UI-side Cash adjustment arithmetic. D1 source mapping is closed by PR #162 and its nine-test reference oracle. Remaining import/export, account-deletion and date-adapter scenarios are future acceptance tests; they do not block the initial D2 money/date utility slice. No production data or backend integration is authorised.
 
 
 ## D1 follow-up source trace — 24 December 2026
@@ -411,8 +415,8 @@ D1 source tracing for these named paths is complete at the inspected source snap
 
 ## D1 schema, references and compatibility audit — 24 December 2026
 
-The read-only follow-up is recorded in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). It confirms the Account/Transaction field map and missing typed metadata in Next, the incomplete account-deletion guards, the legacy full-object JSON backup/import contract, the distinct transaction/Lending/Pool/audit CSV outputs, and the separation between date-only effective dates and UTC audit instants.
+The D1 follow-up is recorded in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md) and was closed by PR #162. It confirms the Account/Transaction field map and missing typed metadata in Next, incomplete account-deletion guards, legacy JSON backup/import contract, distinct transaction/Lending/Pool/audit CSV outputs, and separation between date-only effective dates and UTC audit instants.
 
-The design must preserve unknown/optional source fields and linked IDs through adapters and typed updates. It must not interpret a report CSV as a restorable backup or convert date-only financial dates through UTC. DEC-049's integer-paise target does not authorise a global rounding rule; the legacy balance formula has no explicit per-event rounding and family-specific tolerances remain to be traced and tested.
+The design must preserve unknown/optional source fields and linked IDs through adapters and typed updates. It must not interpret a report CSV as a restorable backup or convert date-only financial dates through UTC. DEC-049's integer-paise representation does not authorise a global rounding rule; the legacy balance formula has no explicit per-event rounding and family-specific tolerances remain to be preserved and tested.
 
 D1 is ready for closure review: source mapping is complete, the fixture matrix is classified, and the nine-test reference oracle passes CI. Closure awaits PR #162 merge and user sign-off. D2 implementation remains a separate explicit approval gate.
