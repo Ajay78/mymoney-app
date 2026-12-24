@@ -292,3 +292,8 @@ PR #188 is merged to `staging-next` after user staging acceptance. Exact reconci
 ## FM-01E integrated Activity / Accounts layout checkpoint — 24 December 2026
 
 The approved Activity/Accounts hierarchy is being implemented in the real `TransactionsWorkspace` rather than the isolated showcase: Activity shows canonical Income, Expenses and Invested summaries above the existing activity controls; Accounts shows total account balance first, then Add account, then the existing account list, with Cash Wallet distinct and included only in the supporting balance breakdown. PR #189 remains a synthetic prototype only. The separate integration PR must pass exact-head automated checks, normal-route staging verification and user iPhone visual acceptance. This is a presentation/derived-read-model slice only; it does not complete FM-01E parity or authorise financial-rule changes, production deployment or cutover.
+
+
+### FM-01E integrated Activity / Accounts implementation verification — 24 December 2026
+
+PR #190's final code head `be8915fff07e6fffecd01ff5e3c488fd6437cc96` passed exact-head Actions run `51568810595` (typecheck, ESLint, unit tests and production build) and deployed successfully to the authoritative `mymoney-next-staging` Pages project as deployment `a5813313-d51c-4c55-befb-1dd1e66d3d80`. Normal Activity and Accounts route content/DOM checks passed. Rendered visual inspection and user iPhone Safari/Home Screen acceptance remain pending; PR #190 is open/unmerged. Do not treat this slice as full FM-01E completion or as production acceptance.
