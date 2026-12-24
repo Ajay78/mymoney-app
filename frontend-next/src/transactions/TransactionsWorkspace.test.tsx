@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TransactionsWorkspace from "./TransactionsWorkspace";
-import { getSharedTransactions, resetTransactionWorkspaceStore, setSharedTransactions } from "./store";
+import { getSharedTransactions, resetTransactionWorkspaceStore, setSharedTransactions, setSharedLendingRecords } from "./store";
 
 describe("FM-01E accounts and activity workspace", () => {
   afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
@@ -11,6 +11,16 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getAllByText("₹2,34,500")).toHaveLength(2);
     expect(screen.getAllByText("₹8,650")).toHaveLength(2);
     expect(screen.getAllByText("Cash Wallet").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("includes Lending principal and account-funded Pool movements in the account balance read model", () => {
+    setSharedLendingRecords({
+      lendingLoans: [{ id: "loan-balance", borrower: "Sample borrower", principal: 2000, date: "2026-12-02", accountId: "acc-bank-1", paymentMode: "Account", balanceAffecting: true, repayments: [] }],
+      lendingPoolFunds: [{ id: "pool-fund-balance", amount: 1000, date: "2026-12-03", sourceMode: "Account", accountId: "acc-bank-1", balanceAffecting: true }],
+    });
+    render(<TransactionsWorkspace mode="accounts" />);
+    const overview = screen.getByRole("region", { name: "Account balance overview" });
+    expect(within(overview).getByText("₹2,31,500")).toBeInTheDocument();
   });
 
   it("keeps account balance summary cards off the Activity page", () => {
