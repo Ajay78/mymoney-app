@@ -62,13 +62,16 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     try { setSharedCashAdjustments(next, reason); setCashAdjustmentsState(next); setFormError(""); }
     catch (error) { setFormError(error instanceof Error ? error.message : "Could not save cash adjustment."); }
   }
-  useEffect(() => subscribeWorkspace(() => {
-    const workspace = getWorkspaceSnapshot();
-    setAccountsState(workspace.accounts);
-    setTransactionsState(workspace.transactions);
-    setCashAdjustmentsState(workspace.cashAdjustments);
-    setReconciliationsState(workspace.reconciliations);
-  }), []);
+  useEffect(() => {
+    const unsubscribe = subscribeWorkspace(() => {
+      const workspace = getWorkspaceSnapshot();
+      setAccountsState(workspace.accounts);
+      setTransactionsState(workspace.transactions);
+      setCashAdjustmentsState(workspace.cashAdjustments);
+      setReconciliationsState(workspace.reconciliations);
+    });
+    return () => { unsubscribe(); };
+  }, []);
 
   const [reconciliations, setReconciliationsState] = useState<Reconciliation[]>(getSharedReconciliations);
   function setReconciliations(update: Reconciliation[] | ((current: Reconciliation[]) => Reconciliation[])) {
