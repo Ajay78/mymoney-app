@@ -320,15 +320,13 @@ The latest exact-head checks for `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` have
 - PR #181 remains open and unmerged. The exact modern preview deployment is verified by the Pages check, but browser/device verification and explicit merge approval remain separate gates.
 
 
-## PR #183 — current-base Dashboard showcase route integration — 24 December 2026
+## PR #183 — Dashboard route verification and DEC-059 documentation reconciliation — 24 December 2026
 
-- Title: fix: integrate dashboard showcase route on current staging.
+- Title: docs: reconcile Dashboard route and runtime integration scope (documentation-only after cleanup).
 - Base: staging-next at ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e (after PR #182).
-- Head: 525657d5a67505299c98e4e1e0242938d4bb9ddc on feat/dashboard-showcase-integration-refresh.
-- Scope: Reintroduces the opt-in ?showcase=dashboard route through a hook-free wrapper and a route regression test. Ordinary root route remains the existing app.
-- CI: Actions run 51539451301 passed TypeScript typecheck, ESLint, unit tests and production build.
-- Pages: mymoney-next-staging deployed exact head successfully at https://d7e4828f.mymoney-next-staging.pages.dev/?showcase=dashboard (deployment d7e4828f-f5d0-41ed-a30e-d85b8ef87e68).
-- Browser verification: Concept content, Light/Dark both directions, layout customisation, Quick Capture selection/close, and ordinary root route isolation all passed. No record was submitted or modified.
-- State: Open/unmerged pending user review and explicit merge approval.
-- Relationship to PR #181: PR #181 was based on the pre-PR #182 staging head and diverged from current staging. PR #183 is the replacement on the current base; do not merge PR #181.
-- Safety / limits: No production main, real financial data, backend, persistence change, Worker/D1/OAuth/Drive or Cloudflare infrastructure change. This is route integration only; Dashboard still uses synthetic data and is not module-complete. DEC-059 separately authorises staging-only read-only workspace/projection integration.
+- The showcase route was already implemented by merged PR #180 in frontend-next/src/main.tsx; this PR does not add a new route.
+- The redundant App.tsx wrapper and corresponding App.test.tsx route test were removed after confirming the existing entrypoint route. The normal root route remains unchanged.
+- Exact-head code verification before docs-only reconciliation: Actions run 51539451301 passed TypeScript, ESLint, unit tests and production build; Pages deployment d7e4828f-f5d0-41ed-a30e-d85b8ef87e68 deployed code/test head 525657d5a67505299c98e4e1e0242938d4bb9ddc; browser checks passed concept route, Light/Dark, layout panel, Quick Capture selection/close and normal-root-route isolation.
+- Current PR #183 branch is documentation-only and adds DEC-059 plus status reconciliation; exact latest-head CI/Pages checks are pending.
+- PR #181 is stale/diverged from current staging and its proposed App.tsx wrapper is redundant; do not merge it.
+- Safety: no production main, real financial data, backend, Worker/D1/OAuth/Drive or Cloudflare infrastructure change. Dashboard remains synthetic-only; DEC-059 authorises a separate read-only staging-workspace integration.
