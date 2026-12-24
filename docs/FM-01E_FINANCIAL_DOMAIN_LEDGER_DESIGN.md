@@ -360,3 +360,24 @@ Before this decision can be considered implemented, provide:
 5. A separately reviewed migration/compatibility plan before any persisted schema or data format changes.
 
 DEC-049 is a representation decision only. It does not authorise financial behaviour changes, schema migration, production data access, backend integration or implementation in a particular PR.
+## 14. Approved ordinary-transaction balance behaviour — DEC-050
+
+The user approved preserving the legacy ordinary-transaction save behaviour.
+
+- Do not reject an otherwise valid ordinary Expense, Investment contribution or Transfer solely because the source account's date-effective balance is insufficient.
+- The canonical transaction is saved and its deterministic derived balance effect may produce a negative account balance.
+- Preserve all other validation: amount and date validity, account existence/eligibility, required fields, transfer destination validity and distinct source/destination, and any other legacy rule.
+- This is not a blanket removal of business-specific limits. Personal Lending Pool over-lending/over-withdrawal prevention remains a separate invariant and must be retained. Other explicitly defined domain limits also remain in force.
+- Keep the source record canonical under DEC-048; do not create compensating transactions or silently alter amounts to avoid a negative balance.
+
+### Required implementation evidence
+
+Before this behaviour is considered implemented, add parity fixtures for:
+1. An Expense greater than the source account's date-effective balance.
+2. An Investment contribution greater than the source account's date-effective balance.
+3. A Transfer whose source balance becomes negative, while the destination receives the exact matching amount.
+4. Editing and deleting such transactions, including correct restoration/recalculation of derived balances.
+5. Historical/date-effective balance queries and Cash/account projections.
+6. Continued rejection of invalid amounts, invalid/missing accounts, same-account transfers and Lending Pool over-lending/over-withdrawal.
+
+DEC-050 resolves the ordinary insufficient-balance decision only. It does not authorise implementation, production integration, schema/data migration or changes to unrelated validation and domain rules.
