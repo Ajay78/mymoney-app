@@ -90,3 +90,7 @@
   .dp-brand{gap:6px}
   .dp-brand>span:last-child{display:none}
 }
+
+.dashboard-prototype[data-theme="dark"] .dp-header .ds-button--secondary{background:#1d2d32;border-color:#405056;color:#e7eeea}
+.dashboard-prototype[data-theme="dark"] .dp-header .ds-button--secondary:hover:not(:disabled){background:#2a3b40}
+.dashboard-prototype[data-theme="dark"] .dp-customise .ds-button--ghost{color:#b9c8bf}
