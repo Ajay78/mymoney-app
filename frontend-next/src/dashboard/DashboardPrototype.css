@@ -82,3 +82,11 @@
 .dashboard-prototype[data-theme="dark"] .dp-activity-description strong{color:#e7eeea}
 .dashboard-prototype :focus-visible{outline:2px solid #8dbb57;outline-offset:3px}
 @media(max-width:760px){.dashboard-prototype[data-theme="dark"] .dp-asset-visual{border-color:#ffffff24}}
+
+@media(max-width:760px){.dp-header-right{gap:7px}}
+@media(max-width:370px){
+  .dp-header-right{gap:5px}
+  .dp-header-right button{padding-inline:7px;font-size:9px}
+  .dp-brand{gap:6px}
+  .dp-brand>span:last-child{display:none}
+}
