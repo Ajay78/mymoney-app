@@ -1,6 +1,6 @@
 # FM-01E D2 — Pure financial-domain foundation closeout
 
-**Status:** D2 complete for its approved pure-domain scope; closeout submitted for review.  
+**Status:** D2 complete for its approved pure-domain scope; closeout PR #167 merged to `staging-next`.  
 **Date:** 24 December 2026  
 **Integration branch:** `staging-next`  
 **Related decisions:** DEC-036, DEC-048, DEC-049, DEC-050, DEC-053  
@@ -52,7 +52,7 @@ The following remain later-stage work and must not be described as implemented:
 
 ## 5. Next stage gate — D3
 
-D3 is the next proposed implementation stage: deterministic account postings for opening balances, Income, Expense, Investment, Transfer and Cash adjustments, with parity tests against the D1 legacy oracle. It is a separate stage and is **not authorised by this D2 closeout**.
+D3 began after separate user approval. Its first pure account-posting slice is documented in [FM-01E D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md). This does not authorise UI/store integration or cross-module posting work.
 
 Before D3 implementation, obtain explicit user approval for that stage, then:
 - use the D1 source map and fixture matrix as the compatibility oracle;
