@@ -77,7 +77,7 @@ DEC-050 remains approved product behaviour but is not runtime-enforced by this p
 
 PR #170 adds the next pure D3 slice in [FM-01E D3 DEC-050 Assessment](FM-01E_D3_DEC050_ASSESSMENT.md). The assessment uses the shared account projection at the candidate effective date, includes previously recorded future events through that date, excludes the old candidate ID during edits, and treats same-day events as one date bucket. Transfers are assessed as equal-and-opposite atomic legs. It returns a confirmation-required result when the source would become negative, without saving or mutating anything.
 
-This is not the DEC-050 user-facing implementation. Transaction command enforcement, confirmation UI, workspace/store integration and recalculation after create/edit/delete remain later gates. PR #170 is under review; do not mark DEC-050 runtime enforcement or FM-01E complete.
+This is not the DEC-050 user-facing implementation. PR #170 merged the pure assessment as bb580c4ef2f7d7064095b06262d57b6485a59cbc. Transaction command enforcement and confirmation UI are proposed separately in PR #171; do not mark DEC-050 runtime enforcement or FM-01E complete until that integration and the remaining historical correction/import scenarios are validated.
 
 
 ## 8. Transaction command integration follow-up — PR #171
