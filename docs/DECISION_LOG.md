@@ -661,3 +661,10 @@ DEC-049 and DEC-053 implementation evidence is now recorded in [FM-01E D2 closeo
 - Context / approval: User instruction on 24 December 2026: “Complete and verify the Dashboard integration. Finish the remaining Dashboard functionality and regression checks. Move to Transactions & Accounts (FM-01E) — our next module-wide modernisation milestone.”
 - Scope boundary: Synthetic/browser-local staging data only. No production main, real personal financial data, data migration, backend/API, Worker, D1, OAuth, Google Drive, Cloudflare infrastructure, global/persisted theme preference, new financial rules, schema migration, or production release/cutover. Existing DEC-050 safeguards and all DEC-036 parity principles remain unchanged.
 - Acceptance: Exact-head typecheck, lint, full tests and build; deterministic projection/period/balance/empty-state tests; no double counting; keyboard/accessibility/theme/responsive checks; exact-head Pages preview; normal-route regression; iPhone Safari/Home Screen review; full documentation reconciliation; explicit user staging acceptance and separate merge approval.
+
+
+## FM-01E-02 implementation boundary — 24 December 2026
+
+PR #194 implements a read-only integration of already-approved D2/D3 domain projections into the synthetic workspace. This is not a new financial-rule decision. Canonical source records remain the only persisted records; derived postings are recomputed and are not stored. Reconciliation snapshots and audit events are not posting inputs. No interest formula, month-boundary, Cash treatment, Lending/Pool safeguard, transaction classification or date-effective rule is changed or newly approved by this implementation.
+
+**Unresolved decision/spec conflict:** unknown historical transaction kinds are described in PR #192 as non-posting, while the existing D3 account projection treats unknown non-Income/non-Transfer kinds as legacy outflows. Resolve using the exact legacy implementation and an explicit documented decision before accepting the integration. Until resolved, no new behaviour should be inferred from this conflict.
