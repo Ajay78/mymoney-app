@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - staging-next
+      - feat/dashboard-default-staging-home
     paths:
       - "frontend-next/**"
       - ".github/workflows/frontend-next-verify.yml"
