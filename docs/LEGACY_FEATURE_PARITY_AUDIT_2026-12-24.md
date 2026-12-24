@@ -343,4 +343,4 @@ The selected design allows principal correction while preserving repayment recor
 
 The detailed source findings are recorded in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). For Accounts/Transactions parity, preserve legacy Account and Transaction fields plus Cash historical-treatment, Recurring and Lending link metadata. Current Next interfaces do not yet model all of these fields. The legacy and Next account-deletion guards are both incomplete against the observed account-reference registry. Legacy JSON backup/import and CSV export behaviours are distinct contracts; date-only effective dates must not be conflated with UTC timestamps.
 
-These are **Preserve** requirements and compatibility blockers, not permission to change financial behaviour. D1 remains open pending the remaining precision trace and executable fixtures.
+These are **Preserve** requirements and compatibility blockers, not permission to change financial behaviour. D1 remains open pending fixture-matrix review and executable fixtures; source-level Lending/Pool precision rules are now documented.
