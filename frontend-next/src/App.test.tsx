@@ -84,4 +84,14 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("form")).toHaveClass("lend-form");
     expect(screen.getByRole("button", { name: "Save loan" })).toHaveClass("ds-button");
   });
+
+  it("restores the selected workspace when browser history changes", () => {
+    render(<App />);
+    window.history.pushState({ section: "lending" }, "", "/?section=lending");
+    fireEvent.popState(window);
+    expect(screen.getByRole("heading", { name: "Personal Lending" })).toBeInTheDocument();
+    window.history.pushState({ section: "more" }, "", "/?section=more");
+    fireEvent.popState(window);
+    expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
+  });
 });
