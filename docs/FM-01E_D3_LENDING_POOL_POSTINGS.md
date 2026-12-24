@@ -1,6 +1,6 @@
 # FM-01E D3 — Lending and Lending Pool pure projection
 
-**Status:** Open for review; PR #174 is not merged. Exact-head CI run #226 is pending on head `d58d2790dea288229058640001120270289fe64b`.  
+**Status:** Open for review; PR #174 is not merged. Exact-head CI is pending; the latest commit and run are tracked on PR #174.  
 **Date:** 24 December 2026  
 **Target branch:** `staging-next`  
 **Implementation branch:** `work/fm01e-lending-pool-projection`  
@@ -112,10 +112,10 @@ Before merge, reconcile the Feature Register, Product Roadmap, Decision Log, Enh
 
 - Base: `staging-next` at `17f8995de67ee0c84b3613d8c92727ff516ba9de`.
 - Work branch: `work/fm01e-lending-pool-projection`.
-- PR: [#174](https://github.com/Ajay78/mymoney-app/pull/174), open/ready for review, not merged; current head `d58d2790dea288229058640001120270289fe64b`.
+- PR: [#174](https://github.com/Ajay78/mymoney-app/pull/174), open/ready for review, not merged; see PR #174 for the current head.
 - Scope proposal: [#173](https://github.com/Ajay78/mymoney-app/pull/173), open, documentation-only, not merged.
 - User approved implementation scope with “Proceed”; this is not merge approval.
 - Files changed so far: new Lending/Pool domain adapter/projection and focused tests; docs are being reconciled.
-- Tests/deployment: current-head GitHub Actions run #226 is pending; no staging URL claimed.
+- Tests/deployment: current-head GitHub Actions verification is pending; no staging URL claimed.
 - Data/infrastructure: no personal financial data or Cloudflare/backend resources touched.
 - Next permitted action: complete documentation, run exact-head CI, inspect results, then verify exact-head staging deployment and request user testing. Merge only after explicit approval.
