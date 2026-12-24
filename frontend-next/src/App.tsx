@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
 import LendingWorkspace from "./transactions/LendingWorkspace";
@@ -44,23 +44,39 @@ function SectionWorkspace({ section, onNavigate }: { section: SectionId; onNavig
 }
 
 function App() {
+  const [theme, setTheme] = useState<"light" | "dark">(() => { try { return localStorage.getItem("mymoney-appearance") === "dark" ? "dark" : "light"; } catch { return "light"; } });
   const [activeSection, setActiveSection] = useState<SectionId>(() => {
     const requested = new URLSearchParams(window.location.search).get("section");
     const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
     return requested && allowed.includes(requested as SectionId) ? requested as SectionId : "dashboard";
   });
   const moreSectionActive = moreNav.some((item) => item.id === activeSection);
+  useEffect(() => { try { localStorage.setItem("mymoney-appearance", theme); } catch { /* Preference storage is optional. */ } }, [theme]);
+  useEffect(() => {
+    const syncRoute = () => {
+      const requested = new URLSearchParams(window.location.search).get("section") as SectionId | null;
+      const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
+      setActiveSection(requested && allowed.includes(requested) ? requested : "dashboard");
+    };
+    window.addEventListener("popstate", syncRoute);
+    return () => window.removeEventListener("popstate", syncRoute);
+  }, []);
   function navigateTo(section: SectionId) {
+    const url = new URL(window.location.href);
+    if (section === "dashboard") url.searchParams.delete("section");
+    else url.searchParams.set("section", section);
+    window.history.pushState({ section }, "", url);
     setActiveSection(section);
+    window.scrollTo({ top: 0, behavior: "auto" });
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" data-theme={theme}>
       <aside className="sidebar">
         <a className="brand" href="#dashboard" aria-label="My Money dashboard"><span className="brand-symbol">m</span><span>my money<span className="brand-light">.</span></span></a>
         <div className="workspace-label">WORKSPACE</div>
         <nav className="side-nav" aria-label="Workspace navigation">
-          {primaryNav.map((item) => <button type="button" key={item.id} className={"nav-link" + (activeSection === item.id || (item.id === "more" && moreSectionActive) ? " active" : "")} onClick={() => setActiveSection(item.id)} aria-current={activeSection === item.id ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}</button>)}
+          {primaryNav.map((item) => <button type="button" key={item.id} className={"nav-link" + (activeSection === item.id || (item.id === "more" && moreSectionActive) ? " active" : "")} onClick={() => navigateTo(item.id as SectionId)} aria-current={activeSection === item.id ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}</button>)}
         </nav>
         <div className="sidebar-bottom">
           <div className="demo-note"><span className="demo-dot" />Mock environment</div>
@@ -78,14 +94,14 @@ function App() {
         </header>
 
         <div className="content">
-          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} />}
+          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} theme={theme} onThemeChange={setTheme} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} />}
         </div>
       </section>
       <nav className="mobile-tabs" aria-label="Main navigation">
-        <button type="button" className={activeSection === "dashboard" ? "active" : ""} onClick={() => setActiveSection("dashboard")} aria-current={activeSection === "dashboard" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v10h-6v-6h-5v6h-6z" /></svg><b>Home</b></button>
-        <button type="button" className={activeSection === "activity" ? "active" : ""} onClick={() => setActiveSection("activity")} aria-current={activeSection === "activity" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg><b>Activity</b></button>
-        <button type="button" className={activeSection === "accounts" ? "active" : ""} onClick={() => setActiveSection("accounts")} aria-current={activeSection === "accounts" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M3.5 9h17M7 15h4" /></svg><b>Accounts</b></button>
-        <button type="button" className={activeSection === "more" ? "active" : ""} onClick={() => setActiveSection("more")} aria-current={activeSection === "more" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg><b>More</b></button>
+        <button type="button" className={activeSection === "dashboard" ? "active" : ""} onClick={() => navigateTo("dashboard")} aria-current={activeSection === "dashboard" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v10h-6v-6h-5v6h-6z" /></svg><b>Home</b></button>
+        <button type="button" className={activeSection === "activity" ? "active" : ""} onClick={() => navigateTo("activity")} aria-current={activeSection === "activity" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg><b>Activity</b></button>
+        <button type="button" className={activeSection === "accounts" ? "active" : ""} onClick={() => navigateTo("accounts")} aria-current={activeSection === "accounts" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M3.5 9h17M7 15h4" /></svg><b>Accounts</b></button>
+        <button type="button" className={activeSection === "more" || moreSectionActive ? "active" : ""} onClick={() => navigateTo("more")} aria-current={activeSection === "more" || moreSectionActive ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg><b>More</b></button>
       </nav>
     </main>
   );
