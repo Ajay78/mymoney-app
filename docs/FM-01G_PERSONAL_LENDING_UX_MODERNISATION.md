@@ -104,4 +104,6 @@ These remain open obligations or separately sequenced work; this UI-only slice m
   - `8c951a3f88ceb881861d1b270d81dbf4c1f2d372` — Lending overview hierarchy and summary figures.
   - `440d818d4d1737493d7e147db9d3418ee5e98404` — use shared App navigation rather than a Lending-local Back-to-More control.
   - `fdecd94e447913d9c4fb0c39a550aee764b74894` — align Lending surfaces and responsive styling with the shared design language.
-- Automated checks, deployment and user review: pending.
+- Added Pool activity and reconciliation empty states after the first read-only browser smoke test identified blank sections.
+- Added component tests for the new overview hierarchy, source-data immutability and both Pool empty states.
+- Exact-head checks, updated deployment and final browser review: pending.
