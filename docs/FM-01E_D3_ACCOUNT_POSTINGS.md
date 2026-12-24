@@ -71,3 +71,10 @@ DEC-050 remains approved product behaviour but is not runtime-enforced by this p
 - Reconcile Feature Register, Roadmap, Decision Log, FM-01E design, D2 closeout and PR history before merge.
 - No merge without explicit user approval for this PR.
 
+
+
+## 7. D3 follow-up — DEC-050 date-effective assessment
+
+PR #170 adds the next pure D3 slice in [FM-01E D3 DEC-050 Assessment](FM-01E_D3_DEC050_ASSESSMENT.md). The assessment uses the shared account projection at the candidate effective date, includes previously recorded future events through that date, excludes the old candidate ID during edits, and treats same-day events as one date bucket. Transfers are assessed as equal-and-opposite atomic legs. It returns a confirmation-required result when the source would become negative, without saving or mutating anything.
+
+This is not the DEC-050 user-facing implementation. Transaction command enforcement, confirmation UI, workspace/store integration and recalculation after create/edit/delete remain later gates. PR #170 is under review; do not mark DEC-050 runtime enforcement or FM-01E complete.
