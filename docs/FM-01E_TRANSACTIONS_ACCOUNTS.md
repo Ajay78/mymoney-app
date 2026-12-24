@@ -590,3 +590,8 @@ PR #194 does not complete FM-01E-02. Remaining work includes reviewable projecti
 Correction to PR #192 wording: “unknown kinds are not interpreted as income or expense postings” was too broad and contradicted the legacy oracle. The accurate contract is: unknown kinds are preserved losslessly; they are not treated as Income or Transfer; for account-balance compatibility they follow the legacy non-Income/non-Transfer outflow treatment and are flagged for review. New transaction creation continues to reject unsupported kinds. Do not relabel the historical source record or silently map it to a supported kind.
 
 Regression coverage must assert the outflow amount and review issue together. This resolves the acceptance blocker for this classification question only; it does not close the remaining FM-01E parity work or imply PR merge/user acceptance.
+
+
+## Isolated synthetic test workspace
+
+The FM-01E synthetic fixture is documented in [FM-01E Test Workspace](FM-01E_TEST_WORKSPACE.md). It is enabled only with `?testData=1` on allowlisted local/staging hosts and uses `mymoney-next:fm01e:test-workspace:v1`, separate from the normal workspace key. Load/reset are confirmation-gated. It is a testing aid only; never use it as a substitute for backup/import, real-data migration or parity acceptance.
