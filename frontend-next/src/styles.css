@@ -465,3 +465,20 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
   .mobile-tabs button.active { color: #172b36; background: #eef2e9; }
   .mobile-tabs button.active svg { color: #6c963d; }
 }
+
+
+/* Every route now lives inside the same App shell. Let Home's own content grid
+   size itself without inheriting the generic module page padding. */
+.content:has(.dashboard-prototype) {
+  width: 100%;
+  padding: 0;
+}
+.dashboard-prototype {
+  min-height: calc(100vh - 72px);
+}
+@media (max-width: 760px) {
+  .dashboard-prototype {
+    min-height: calc(100vh - 72px);
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
