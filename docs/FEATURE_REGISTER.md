@@ -83,3 +83,6 @@ The first source-level comparison of legacy `main` against current Next staging 
 - **Cross-module blockers:** full account balance effects, lending references in account deletion, historical Cash treatment, linked Lending/Recurring events, full Data Health/correction, backup/recovery parity and cross-module regression remain open.
 
 FM-01E remains **In progress**. This audit does not mark a module complete, approve a deferral, authorise backend integration or permit production cutover.
+
+
+**Personal Lending improvement intake (24 December 2026):** EN-P4-01 — editable original loan principal — is prioritised for design under DEC-046. This is a new improvement, not a legacy-parity requirement. Its detailed validation, balance/pool effects, interest treatment, atomicity and acceptance scenarios are in [FM-01 Personal Lending Design Notes](FM-01_PERSONAL_LENDING_DESIGN.md). Implementation is not yet authorised; P4's historical legacy delivery status is unchanged.
