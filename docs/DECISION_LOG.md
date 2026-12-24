@@ -576,7 +576,7 @@ Each entry should include:
 
 ## D2 implementation status note — 24 December 2026
 
-DEC-049 and DEC-053 implementation evidence is now recorded in [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). The decisions themselves remain append-only and unchanged: their approval is distinct from implementation evidence. DEC-050 remains approved product behaviour but is not yet enforced by a runtime transaction command. D2 completion does not authorise D3, UI/store integration, schema migration or production changes.
+DEC-049 and DEC-053 implementation evidence is now recorded in [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). The decisions themselves remain append-only and unchanged: their approval is distinct from implementation evidence. DEC-050 remains approved product behaviour but is not yet enforced by a runtime transaction command. At the time of this note, D2 completion did not authorise D3. D3 was subsequently authorised only for the narrow first pure account-posting slice under DEC-054; UI/store integration, schema migration and production changes remain separately gated.
 
 
 ### DEC-054 — Authorise first D3 pure account-posting projection slice
