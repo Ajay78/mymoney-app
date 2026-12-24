@@ -129,18 +129,19 @@ describe("DashboardPrototype", () => {
     expect(screen.getByText("Live update")).toBeInTheDocument();
   });
 
-  it("includes every More module in Dashboard customisation and the module launcher", () => {
-    const navigate = vi.fn();
-    render(<DashboardPrototype onNavigate={navigate} />);
-    expect(screen.getByRole("heading", { name: "Your modules." })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Personal Lending/ })).toBeInTheDocument();
+  it("customises Dashboard widgets independently, including six-month history and categories", () => {
+    render(<DashboardPrototype />);
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
-    expect(screen.getByLabelText("Personal Lending")).toBeChecked();
-    fireEvent.click(screen.getByLabelText("Personal Lending"));
-    expect(screen.queryByRole("button", { name: /Personal Lending/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByLabelText("Personal Lending"));
-    fireEvent.click(screen.getByRole("button", { name: "Close customise panel" }));
-    fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
-    expect(navigate).toHaveBeenCalledWith("lending");
+    expect(screen.getByLabelText("Past six months")).toBeChecked();
+    expect(screen.getByLabelText("Spending categories")).toBeChecked();
+    fireEvent.click(screen.getByLabelText("Past six months"));
+    expect(screen.queryByRole("heading", { name: "Six months at a glance." })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Where it goes." })).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Spending categories"));
+    expect(screen.queryByRole("heading", { name: "Where it goes." })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reset layout" }));
+    expect(screen.getByRole("heading", { name: "Six months at a glance." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Where it goes." })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Your modules." })).not.toBeInTheDocument();
   });
 });
