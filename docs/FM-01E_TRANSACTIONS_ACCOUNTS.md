@@ -562,3 +562,6 @@ The initial lossless contract/reference-registry implementation is on `feat/fm01
 A pure reference registry covers transaction source/destination, Cash adjustments, reconciliation snapshots, Lending loan/repayment, Account-funded Lending Pool, Recurring templates, payment commitments and historical Cash review wallet references. The current account deletion UI uses all corresponding collections presently held in the workspace; future Recurring/commitment/Cash-review collections are registered but not yet integrated.
 
 This is a compatibility foundation only, not legacy backup import or real-data migration. Existing schema version remains 1 and no local data is rewritten by validation. See the parity audit for full scope and remaining limitations.
+
+ 
+**Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
