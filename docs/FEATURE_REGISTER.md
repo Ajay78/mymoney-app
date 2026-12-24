@@ -287,3 +287,7 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 ### EN-DASH-01 / EN-DASH-02 preview evidence — 24 December 2026
 
 Exact branch head `6e33b0c899d387e0168093b368030218af92cc4a` deployed successfully to https://4569ac3a.mymoney-next-staging.pages.dev/. Browser run `18c46838-5a90-41b5-be21-3a36bf0ab8b0` passed the six-month, partial-current-month, income/expense series, category visibility, category reconciliation and no-visible-runtime-error checks. Preview figures were from the staging sample workspace only. Automated TypeScript/lint/unit/build CI is still pending because PR #188 is stacked on PR #187 and the existing workflow only triggers for PRs targeting `staging-next`. Keep both feature IDs in implementation until CI and user review pass.
+
+### EN-DASH-01 / EN-DASH-02 final automated verification — 24 December 2026
+
+Final verification head `a3cd482c9fb8340926fddf8a7c8d5bfa1ec09371` passed Actions run `51560753454` (TypeScript, ESLint, all unit tests, production build). Two initial test-only assertion issues were corrected; the final run is green. The app-code preview was independently browser-verified at https://4569ac3a.mymoney-next-staging.pages.dev/ (app-code head `6e33b0c899d387e0168093b368030218af92cc4a`). Keep feature IDs in implementation pending user staging review and the merge sequence with PR #187.
