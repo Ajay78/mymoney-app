@@ -565,3 +565,13 @@ This is a compatibility foundation only, not legacy backup import or real-data m
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## FM-01E-02 — unified workspace balance integration checkpoint — 24 December 2026
+
+PR #194 (`feat/fm01e-02-unified-account-balance`) is a draft stacked on the current PR #192 lossless-contract branch. It adds `deriveWorkspaceAccountBalances`, a read-only workspace selector that adapts the current rupee-denominated synthetic records through D2 and composes the D3 account-posting and Lending/Pool projections. Account overview totals and the existing date-specific reconciliation calculation now call this shared selector. Reconciliation snapshots remain observations, never posting inputs.
+
+Focused tests cover ordinary transactions plus Lending principal, exactly-once linked interest, Account-funded Pool movement, future-dated exclusion, source immutability and invalid dates; a workspace-level account overview regression covers Lending/Pool effects. Exact-head CI and the correct `mymoney-next-staging` deployment are not yet verified. No merge or user acceptance is claimed.
+
+**Open review blocker:** PR #192 describes unknown historical transaction kinds as retained but non-posting; the existing D3 account-postings code applies a legacy non-Income/non-Transfer outflow treatment. This is a documented code/spec conflict. Do not treat unknown-kind balance behaviour as accepted until the source mapping, decision log and tests are reconciled. No silent financial classification change is authorised.
+
+PR #194 does not complete FM-01E-02. Remaining work includes reviewable projection issues, parity/differential tests for the full legacy balance breakdown, performance/memoisation and reactive updates across Lending/Pool mutations, full iPhone/desktop acceptance, and confirmation that every account/reconciliation surface uses the same read model. No source record, schema, backend, Worker, D1, OAuth, Drive, Cloudflare configuration or production resource is changed.
