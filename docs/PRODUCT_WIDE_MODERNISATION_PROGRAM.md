@@ -162,3 +162,6 @@ PR #180 already connected the explicit synthetic Dashboard showcase route in mai
 ## Dashboard runtime integration checkpoint — 24 December 2026
 
 PR #184 is the staging-only implementation of DEC-059. The Dashboard consumes canonical browser-local workspace records through a read-only selector and approved D3 account/Lending/Pool projection; it does not introduce a parallel ledger or write path. Available balances/flows/activity are derived from source records, while unimplemented Budgets/Goals/Recurring/portfolio/liability data is clearly unavailable rather than simulated. Exact-head checks, Pages deployment, mobile/accessibility and cross-module regression, and user acceptance remain required. Dashboard stays In Progress until these gates pass; FM-01E remains the next module after Dashboard acceptance. PR #183 was closed unmerged as superseded; PR #180 already owns the showcase route.
+
+
+PR status correction — 24 December 2026: PR #181 and PR #183 are closed unmerged; neither contributed merged code. PR #180 already provides the showcase route in main.tsx. PR #184 is the active DEC-059 Dashboard runtime integration PR.
