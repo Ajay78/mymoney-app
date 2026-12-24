@@ -11,22 +11,8 @@ const moneyMinor = (value: number | null) => value === null ? "Not available" : 
 const today = dateOnlyFromInstant(Date.now(), "Asia/Kolkata");
 const todayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date()).toLocaleUpperCase("en-IN");
 const periods: DashboardPeriod[] = ["This month", "Previous month", "Overall"];
-type SectionKey = "assets" | "flow" | "attention" | "goals" | "activity";
-const moduleShortcuts = [
-  { id: "investments", label: "Investments", description: "Portfolio value and returns", icon: "₹" },
-  { id: "lending", label: "Personal Lending", description: "Loans, repayments and Pool", icon: "↔" },
-  { id: "recurring", label: "Payments & Recurring", description: "Upcoming commitments", icon: "↻" },
-  { id: "reports", label: "Reports", description: "Cash flow and spending trends", icon: "▥" },
-  { id: "budgets", label: "Budgets", description: "Monthly limits and alerts", icon: "◷" },
-  { id: "goals", label: "Savings Goals", description: "Targets and progress", icon: "◎" },
-  { id: "calendar", label: "Calendar", description: "Daily money timeline", icon: "▦" },
-  { id: "wealth", label: "Wealth", description: "Assets and liabilities", icon: "◈" },
-  { id: "datahealth", label: "Data Health", description: "Record consistency checks", icon: "✓" },
-  { id: "settings", label: "Settings & Backups", description: "Preferences and backups", icon: "⚙" },
-] as const;
-type ModuleKey = typeof moduleShortcuts[number]["id"];
-const defaultModuleVisibility = Object.fromEntries(moduleShortcuts.map((item) => [item.id, true])) as Record<ModuleKey, boolean>;
-const sectionLabels: Record<SectionKey, string> = { assets: "Financial position", flow: "Monthly money flow", attention: "On your radar", goals: "Goals & progress", activity: "Recent activity" };
+type SectionKey = "assets" | "flow" | "attention" | "goals" | "activity" | "history" | "categories";
+const sectionLabels: Record<SectionKey, string> = { assets: "Financial position", flow: "Monthly money flow", attention: "On your radar", goals: "Goals & progress", activity: "Recent activity", history: "Past six months", categories: "Spending categories" };
 const dateLabel = (value: string) => new Date(`${value}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 const signedActivityAmount = (value: number, tone: string) => {
   const amount = money(Math.abs(minorUnitsToRupeeNumber(assertMinorUnits(value))));
@@ -42,9 +28,8 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   const [showAllActivity, setShowAllActivity] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
   const [selectedQuickType, setSelectedQuickType] = useState<string | null>(null);
-  const [visibleSections, setVisibleSections] = useState<Record<SectionKey, boolean>>(() => { try { const saved = JSON.parse(localStorage.getItem("mymoney-dashboard-layout-v1") ?? "{}"); return { assets: true, flow: true, attention: true, goals: true, activity: true, ...(saved.sections ?? {}) }; } catch { return { assets: true, flow: true, attention: true, goals: true, activity: true }; } });
-  const [visibleModules, setVisibleModules] = useState<Record<ModuleKey, boolean>>(() => { try { const saved = JSON.parse(localStorage.getItem("mymoney-dashboard-layout-v1") ?? "{}"); return { ...defaultModuleVisibility, ...(saved.modules ?? {}) }; } catch { return defaultModuleVisibility; } });
-  useEffect(() => { try { localStorage.setItem("mymoney-dashboard-layout-v1", JSON.stringify({ sections: visibleSections, modules: visibleModules })); } catch { /* Preferences remain usable for this session if storage is unavailable. */ } }, [visibleSections, visibleModules]);
+  const [visibleSections, setVisibleSections] = useState<Record<SectionKey, boolean>>(() => { try { const saved = JSON.parse(localStorage.getItem("mymoney-dashboard-layout-v1") ?? "{}"); return { assets: true, flow: true, attention: true, goals: true, activity: true, history: true, categories: true, ...(saved.sections ?? {}) }; } catch { return { assets: true, flow: true, attention: true, goals: true, activity: true, history: true, categories: true }; } });
+  useEffect(() => { try { localStorage.setItem("mymoney-dashboard-layout-v1", JSON.stringify({ sections: visibleSections })); } catch { /* Preferences remain usable for this session if storage is unavailable. */ } }, [visibleSections]);
   useEffect(() => {
     if (!showCustomize) return;
     const dismissOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setShowCustomize(false); };
@@ -73,7 +58,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   return (
     <div className="dashboard-prototype" data-theme={theme}>
 
-      {showCustomize && <section className="dp-customise" id="dp-customise-panel" aria-label="Customise dashboard sections"><div className="dp-customise-heading"><div><strong>Make this space yours</strong><p>Choose which dashboard sections and module shortcuts appear here. Your choices are saved on this device.</p></div><button type="button" className="dp-customise-close" aria-label="Close customise panel" onClick={() => setShowCustomize(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div><div className="dp-appearance-row"><span><strong>Appearance</strong><small>Applies across every module in this workspace</small></span><Button size="sm" variant="secondary" onClick={() => onThemeChange(theme === "light" ? "dark" : "light")}>{theme === "dark" ? "Switch to light" : "Switch to dark"}</Button></div><div className="dp-customise-subheading">Dashboard sections</div><div className="dp-customise-options">{(Object.keys(sectionLabels) as SectionKey[]).map((key) => <label key={key}><input type="checkbox" checked={visibleSections[key]} onChange={() => toggleSection(key)} />{sectionLabels[key]}</label>)}</div><div className="dp-customise-subheading">All workspace modules</div><div className="dp-customise-options dp-customise-modules">{moduleShortcuts.map((item) => <label key={item.id}><input type="checkbox" checked={visibleModules[item.id]} onChange={() => setVisibleModules((current) => ({ ...current, [item.id]: !current[item.id] }))} />{item.label}</label>)}</div><Button size="sm" variant="ghost" onClick={() => { setVisibleSections({ assets: true, flow: true, attention: true, goals: true, activity: true }); setVisibleModules(defaultModuleVisibility); }}>Reset layout</Button></section>}
+      {showCustomize && <section className="dp-customise" id="dp-customise-panel" aria-label="Customise dashboard sections"><div className="dp-customise-heading"><div><strong>Make this space yours</strong><p>Choose which Dashboard cards and insights appear here. Your choices are saved on this device.</p></div><button type="button" className="dp-customise-close" aria-label="Close customise panel" onClick={() => setShowCustomize(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div><div className="dp-appearance-row"><span><strong>Appearance</strong><small>Applies across every module in this workspace</small></span><Button size="sm" variant="secondary" onClick={() => onThemeChange(theme === "light" ? "dark" : "light")}>{theme === "dark" ? "Switch to light" : "Switch to dark"}</Button></div><div className="dp-customise-subheading">Dashboard sections</div><div className="dp-customise-options">{(Object.keys(sectionLabels) as SectionKey[]).map((key) => <label key={key}><input type="checkbox" checked={visibleSections[key]} onChange={() => toggleSection(key)} />{sectionLabels[key]}</label>)}</div><Button size="sm" variant="ghost" onClick={() => { setVisibleSections({ assets: true, flow: true, attention: true, goals: true, activity: true, history: true, categories: true }); }}>Reset layout</Button></section>}
 
       <div className="dp-content" id="dp-home">
         <section className="dp-intro">
@@ -133,7 +118,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
           </section>}
         </div>
 
-        {visibleSections.flow && <section className="dp-history" aria-labelledby="dp-history-title">
+        {visibleSections.history && <section className="dp-history" aria-labelledby="dp-history-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">THE BIGGER PICTURE</p><h2 id="dp-history-title">Six months at a glance.</h2><p>Recorded income and expenses by calendar month. The current month is partial through {model.asOfDate}.</p></div><span className="dp-muted-tag">LAST 6 MONTHS</span></div>
           {(() => {
             const months = selectDashboardSixMonthFlow(workspace, today);
@@ -157,7 +142,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
           <p className="dp-flow-note">Only valid, dated Income and Expense transactions are included. Transfers and investment contributions are excluded; empty months remain visible as zero.</p>
         </section>}
 
-        {visibleSections.flow && <section className="dp-categories" aria-labelledby="dp-categories-title">
+        {visibleSections.categories && <section className="dp-categories" aria-labelledby="dp-categories-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">SPENDING BREAKDOWN</p><h2 id="dp-categories-title">Where it goes.</h2><p>Expense categories for {period.toLowerCase()}, using recorded transactions.</p></div></div>
           {(() => {
             const categories = selectDashboardExpenseCategories(workspace, period, today);
@@ -190,7 +175,6 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
           <div className="dp-activity-list">{activity.length ? activity.map((item, index) => <article className="dp-activity-row" key={item.id}><span className={"dp-activity-index " + item.tone}>{String(index + 1).padStart(2, "0")}</span><div className="dp-activity-description"><strong>{item.title}</strong><small>{item.detail}</small></div><time dateTime={item.date}>{dateLabel(item.date)}</time><b className={item.tone}>{mask(signedActivityAmount(item.amountMinor, item.tone))}</b></article>) : <p className="dp-empty-state">No recent activity recorded yet.</p>}</div>
         </section>}
 
-        {moduleShortcuts.some((item) => visibleModules[item.id]) && <section className="dp-module-launcher" aria-labelledby="dp-module-launcher-title"><div className="dp-section-top"><div><p className="dp-eyebrow">YOUR FINANCIAL TOOLKIT</p><h2 id="dp-module-launcher-title">Your modules.</h2><p>Jump straight into any workspace.</p></div><button className="dp-text-link" type="button" onClick={() => onNavigate("more")}>All modules ↗</button></div><div className="dp-module-grid">{moduleShortcuts.filter((item) => visibleModules[item.id]).map((item) => <button type="button" className="dp-module-card" key={item.id} onClick={() => onNavigate(item.id)}><span>{item.icon}</span><strong>{item.label}</strong><small>{item.description}</small><i aria-hidden="true">↗</i></button>)}</div></section>}
 
         <footer className="dp-footer"><span>MY MONEY <i>·</i> READ-ONLY DASHBOARD</span><span>Staging workspace · Values derived from source records</span></footer>
       </div>
