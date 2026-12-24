@@ -121,3 +121,8 @@ After the first Lending preview, the user identified:
 4. Dashboard Customise did not include all modules.
 
 These are treated as cross-cutting architecture corrections rather than Personal Lending-only polish. PR #196 (feat/shared-shell-theme-customise-consistency), stacked on PR #195, adopts shared Dialog/Button/field components for Lending forms, section URL/history and active More navigation, App-owned global appearance, and customisable Dashboard shortcuts for all More modules. The full scope and acceptance gates are in [APP_SHELL_THEME_CUSTOMISATION_UX.md](APP_SHELL_THEME_CUSTOMISATION_UX.md). This does not change Lending financial behaviour or close existing PR #175 parity gaps. Exact-head verification and user acceptance remain pending.
+
+
+## Consolidated Lending review follow-through — 24 December 2026
+
+The Borrowers list now defaults to **All** so settled loans remain visible alongside active loans; the Active and Settled filters remain available. A component regression test verifies that a fully repaid loan appears in the default view with its Settled status. This is a presentation/default-filter choice only; repayment, outstanding-principal and interest calculations are unchanged. The code is included in consolidated PR #195; exact-head verification remains pending.
