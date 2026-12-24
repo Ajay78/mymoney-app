@@ -712,3 +712,8 @@ PR #196 (shared shell, More-last contextual navigation, global appearance and Da
 ## Consolidated staging delivery path — 24 December 2026
 
 The FM-01E foundation remains in PR #192. The synthetic test workspace, unified account-balance integration and Personal Lending/shared-shell work are consolidated into the existing PR #195 branch, now stacked on PR #192. PR #193 and PR #194 are closed as superseded with their useful changes preserved. This reduces the open chain to #192 → #195 without creating another PR. Do not merge until the consolidated exact-head checks, isolated `mymoney-next-staging` review and user acceptance are complete. Remaining FM-01E parity requirements are unchanged.
+
+
+## Consolidated PR #195 automated verification — 24 December 2026
+
+The consolidated source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102`: TypeScript, ESLint, all unit tests and production build. The open delivery path remains PR #192 → PR #195. Current-head `mymoney-next-staging` deployment and iPhone review are still required before staging integration; production `main` remains untouched.
