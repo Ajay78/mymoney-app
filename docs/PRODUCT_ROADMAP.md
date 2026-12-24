@@ -490,3 +490,8 @@ The source audit and reusable system specification are recorded in [Shared Desig
 ## Shared design-system implementation — 24 December 2026
 
 Following the merged foundation specification (PR #178) and the user's explicit approval, the next staging-only implementation slice is underway on `feat/shared-design-system-foundation`. It evolves the existing design-system starter with semantic typography/chart/layout/safe-area tokens, 44px medium controls, reusable financial metric/alert/progress/disclosure/transaction-row patterns, an expanded mock-only showcase and focused tests. It deliberately does not integrate the patterns into app workflows or change financial behaviour, navigation, data/schema, persistence, backend or production. Delivery evidence and boundaries are in `DESIGN_SYSTEM_IMPLEMENTATION.md`. After exact-head CI and staging preview review, proceed to the Dashboard wireframe and high-fidelity prototype; Dashboard runtime integration remains separately gated.
+
+
+## 24 December 2026 — Dashboard prototype milestone
+
+PR #179 has established the shared design-system implementation on `staging-next` (merge commit `aca425637d6c5d5ed8dfc57c81b778db8f135681`). The next design deliverable is a separate high-fidelity, responsive Dashboard prototype using synthetic data and the five approved blueprint layers. Prototype review and iPhone validation precede any runtime integration. The prototype does not authorise changes to financial rules, data contracts, navigation, persistence, infrastructure or production `main`.
