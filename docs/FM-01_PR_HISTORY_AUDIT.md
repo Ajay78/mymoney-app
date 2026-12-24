@@ -547,3 +547,8 @@ Current UI commits:
 - `fdecd94e447913d9c4fb0c39a550aee764b74894` — align Lending component styling and responsive surfaces with the shared Dashboard design language.
 
 Design/implementation scope and preserved behaviours are in [FM-01G Personal Lending UX Modernisation](FM-01G_PERSONAL_LENDING_UX_MODERNISATION.md). This UI-only slice does not close PR #175's remaining interest-position, PDF statement, Pool edit/delete, audit lifecycle, historical Cash or account-reference gaps. Exact-head CI, Pages preview, browser regression, mobile/accessibility checks and user acceptance are pending. No PR merge or production action is approved.
+
+
+### Lending Pool empty-state follow-up — 24 December 2026
+
+The first read-only browser pass on PR #195 confirmed the shared shell, overview hierarchy, summary cards, Borrowers / Lending Pool tabs, search, filters and Pool controls. It identified that the Pool activity and reconciliation history headings rendered without guidance when there were no records. PR #195 now adds explicit empty-state copy for both sections and a component test covering those states plus overview/source-data immutability. This is a presentation-only correction. Updated exact-head Pages deployment and automated verification are pending.
