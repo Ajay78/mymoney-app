@@ -400,3 +400,6 @@ The proposal recommends a framework-independent domain layer and deterministic b
 ## FM-01E architecture decision update — 24 December 2026
 
 DEC-048 resolves the source-of-truth architecture: persist canonical business/source records; derive account, Cash Wallet and Lending Pool postings/balances deterministically. Any cache must be rebuildable and non-authoritative. This does not reorder the roadmap, complete FM-01E, resolve the remaining financial behaviour decisions or authorise implementation/migration. Continue FM-01E in its existing canonical sequence; keep production `main`, production data and Cloudflare infrastructure untouched.
+## FM-01E architecture decision update — DEC-049
+
+The approved internal money representation is integer minor units (paise for INR), with explicit compatibility adapters around existing rupee-denominated records. This decision informs the FM-01E domain foundation but does not change roadmap order, authorise implementation or migration, or close any legacy parity requirement. Preserve existing business rounding and financial behaviour.
