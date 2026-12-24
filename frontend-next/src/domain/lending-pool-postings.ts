@@ -224,7 +224,8 @@ export function deriveLendingPoolProjection(args: {
   for (const loan of args.loans) for (const repayment of loan.repayments) {
     if (duplicateLoanIds.has(loan.id) || duplicateRepaymentIds.has(repayment.id)) continue;
     const mode = repayment.paymentMode ?? loan.paymentMode;
-    if (repayment.balanceAffecting !== false && repayment.raw.balanceAffecting === undefined
+    if (repayment.balanceAffecting !== false
+      && (repayment.raw.balanceAffecting === undefined || typeof repayment.raw.balanceAffecting === "boolean")
       && mode !== "Lending Pool" && repayment.interestMinor !== null && repayment.interestMinor > 0
       && !linkedTransactions.has(`${loan.id}:${repayment.id}`)) {
       issues.push({ code: "missing-linked-interest", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "A balance-affecting account repayment has interest received but no linked Income record; no interest posting was guessed." });
