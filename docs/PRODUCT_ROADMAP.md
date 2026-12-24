@@ -727,3 +727,8 @@ The consolidated PR #195 branch has a successful isolated Pages preview at `http
 ## Latest FM-01E delivery checkpoint — 24 December 2026
 
 PR #192 and #195 are merged to staging-next (see exact merge SHAs above). The user confirmed the resulting app is working. The unified account balance selector is now the account overview/reconciliation read model; account-detail history and Activity Lending event parity remain open. PR #197 is a separate draft adding historical Cash review; it has not been merged or user-accepted. The correct branch preview is https://feat-fm01e-04-historical-cas.mymoney-next-staging.pages.dev (verify latest commit after each push). The automation's static fetch confirms the Data Health section is present, but interactive browser/iPhone QA is still pending. A Worker build check failed on this frontend-only branch; no Worker deployment or code change is included. No production action is authorised.
+
+
+## Current FM-01E checkpoint — PR #197 merged; PR #198 in progress — 24 December 2026
+
+PR #197 is merged to `staging-next` at `8b6628d985e4a86b58a7ef536c26d7fb147632c9`; the user confirmed staging works. FM-01E-04 historical Cash review is integrated. The next active slice is FM-01E-05 in draft PR #198: include Account/Cash Lending principal disbursements and repayments in Activity and account detail history using the existing canonical projection. Principal remains separate from Income/Expense, linked interest remains a single Income record, and Lending Pool movements remain in the Pool module. The PR is not merged; exact-head checks, isolated Pages preview and user iPhone review remain acceptance gates. FM-01E remains In Progress. No production `main` change is authorised.
