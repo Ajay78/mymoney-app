@@ -197,3 +197,53 @@
   .dp-quick-grid{grid-template-columns:1fr}
 }
 .dp-mobile-tabs button span{font-family:Arial,sans-serif;font-variant-emoji:text}
+
+
+/* Landing-page header and mobile navigation — second iPhone design pass. */
+.dp-header{position:relative;z-index:40;min-height:66px}
+.dp-header-right{gap:12px}
+.dp-view-menu{position:relative}
+.dp-view-menu-trigger{width:36px;height:36px;border:1px solid var(--dp-line);border-radius:50%;background:transparent;color:var(--dp-muted);font-size:16px;letter-spacing:1px;cursor:pointer}
+.dp-view-menu-panel{position:absolute;right:0;top:calc(100% + 9px);z-index:60;width:205px;padding:6px;background:#fff;border:1px solid var(--dp-line);border-radius:10px;box-shadow:0 12px 32px #172b361a;display:grid;gap:2px}
+.dp-view-menu-panel button{border:0;background:transparent;text-align:left;padding:11px 10px;border-radius:6px;color:#263a40;font:600 12px system-ui;cursor:pointer}
+.dp-view-menu-panel button:hover{background:#f2f5ef}
+.dashboard-prototype[data-theme="dark"] .dp-view-menu-panel{background:#203239;border-color:#405056}
+.dashboard-prototype[data-theme="dark"] .dp-view-menu-panel button{color:#e7eeea}
+.dashboard-prototype[data-theme="dark"] .dp-view-menu-panel button:hover{background:#2a4147}
+@media(max-width:760px){
+  .dp-header{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:0 16px}
+  .dp-brand{font-size:18px;gap:9px}
+  .dp-brand-mark{width:34px;height:34px;flex:0 0 34px}
+  .dp-header-right{width:auto;display:flex;align-items:center;gap:8px}
+  .dp-preview-tag{display:inline-flex;align-items:center;font-size:8px;letter-spacing:.8px}
+  .dp-view-menu-trigger{width:34px;height:34px}
+  .dp-mobile-tabs{
+    min-height:62px;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:0;
+    padding:5px 12px calc(5px + env(safe-area-inset-bottom));
+    background:rgba(250,250,247,.97);
+    border-top:1px solid #e4e9e2;
+    box-shadow:0 -5px 20px #172b3608;
+  }
+  .dp-mobile-tabs button{
+    min-height:50px;
+    gap:3px;
+    justify-content:center;
+    border-radius:9px;
+    color:#7b8782;
+    font-size:10px;
+    font-weight:600;
+  }
+  .dp-mobile-tabs button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .dp-mobile-tabs button b{font-size:10px;line-height:1.1}
+  .dp-mobile-tabs button.active{background:#edf3e9;color:#355f4d}
+  .dp-mobile-tabs button.active svg{stroke:#355f4d}
+  .dashboard-prototype[data-theme="dark"] .dp-mobile-tabs{background:rgba(20,32,36,.97);border-color:#405056}
+  .dashboard-prototype[data-theme="dark"] .dp-mobile-tabs button{color:#a8b7b0}
+  .dashboard-prototype[data-theme="dark"] .dp-mobile-tabs button.active{background:#293f3a;color:#d8e9c7}
+  .dashboard-prototype[data-theme="dark"] .dp-mobile-tabs button.active svg{stroke:#d8e9c7}
+}
+@media(max-width:380px){
+  .dp-preview-tag{font-size:7px;letter-spacing:.5px}
+}
