@@ -435,3 +435,8 @@ Exact-head Pages preview `https://f53c1ee3.mymoney-next-staging.pages.dev/` depl
 ### PR #187 — iPhone privacy action button fit follow-up — 24 December 2026
 
 The user reviewed the current staging Dashboard on iPhone and reported that the Hide amounts / Show amounts text extended outside its button. A CSS-only mobile layout refinement rebalances the three action columns and constrains the privacy button's sizing, icon spacing and box model, including a narrow-width rule. The action order, accessible labels, display-only masking and financial behaviour are unchanged. Exact-head CI and a refreshed staging preview must be verified before asking the user to recheck. PR #187 remains open/unmerged; no production changes.
+
+
+### Dashboard parity follow-up branch — 24 December 2026
+
+Feature branch `feat/dashboard-cashflow-category-parity` is stacked on the open Dashboard Home branch `feat/dashboard-default-staging-home` (PR #187). It contains EN-DASH-01 (six-month canonical income/expense trend) and EN-DASH-02 (selected-period canonical expense-category breakdown), with component, selector, styling and test changes plus documentation updates. This is not yet part of `staging-next`; PR #187 must be accepted and merged before this follow-up is retargeted to `staging-next`. Record exact-head CI, deployment, browser/iPhone review, user acceptance and merge SHA after validation.
