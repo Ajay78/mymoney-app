@@ -94,3 +94,6 @@ FM-01E remains **In progress**. This audit does not mark a module complete, appr
 ## Architecture decision update — 24 December 2026
 
 DEC-048 is approved: canonical source records remain the sole persisted source of truth; ledger postings and balances are deterministic derived projections, not a second independently authoritative ledger. This is an architecture decision within FM-01E, not a delivered feature or implementation approval. FM-01E remains **In progress** and all parity, validation and user-staging gates remain open. See the Decision Log and FM-01E Financial Domain & Ledger Foundation design.
+## Architecture decision update — DEC-049
+
+**FM-01E financial-domain foundation:** The approved internal money representation is integer minor units (paise for INR), with explicit decimal-safe compatibility adapters for existing rupee-number records. This is an architecture constraint, not delivered functionality. Mark no feature complete on this basis. Implementation remains gated on adapter tests, legacy calculation parity, and a separately approved schema/data migration plan if one is ever needed.
