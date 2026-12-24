@@ -5,3 +5,4 @@
 .ta-link-button{display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;box-sizing:border-box}
 .ta-prototype button:focus-visible,.ta-prototype a:focus-visible,.ta-prototype input:focus-visible,.ta-prototype select:focus-visible{outline:3px solid #9ab96b;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.ta-sheet,.ta-account-card{animation:none;transition:none}}
+.ta-history>p{margin:8px 0 0;color:var(--ta-muted);font-size:9px;line-height:1.5}.ta-history>div{gap:8px}.ta-history>div span{max-width:68%}.ta-history>div b{white-space:nowrap}
