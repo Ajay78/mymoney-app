@@ -266,7 +266,7 @@ export function deriveLendingPoolProjection(args: {
     const repaymentMode = repayment.paymentMode ?? loan.paymentMode;
     const poolReceipt = repaymentMode === "Lending Pool";
     if (poolReceipt) {
-      if (!inRange(repayment.effectiveDate, args.asOfDate)) { if (repayment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Pool repayment has no valid date; no Pool posting was created." }); continue; }
+      if (!inRange(repayment.effectiveDate, args.asOfDate, args.poolOpening?.effectiveDate)) { if (repayment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Pool repayment has no valid date; no Pool posting was created." }); continue; }
       if (repayment.principalMinor === null || repayment.interestMinor === null || repayment.principalMinor < 0 || repayment.interestMinor < 0) { issues.push({ code: "invalid-source-amount", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Pool repayment principal or interest is invalid; no Pool posting was created." }); continue; }
       if (repayment.principalMinor > 0) poolPostings.push({ sourceRecordType: "repayment", sourceRecordId: repayment.id, component: "principal-repaid", effectiveDate: repayment.effectiveDate!, amountMinor: repayment.principalMinor });
       if (repayment.interestMinor > 0) poolPostings.push({ sourceRecordType: "repayment", sourceRecordId: repayment.id, component: "interest-received", effectiveDate: repayment.effectiveDate!, amountMinor: repayment.interestMinor });
