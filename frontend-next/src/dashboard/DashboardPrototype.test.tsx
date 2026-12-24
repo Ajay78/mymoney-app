@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import DashboardPrototype from "./DashboardPrototype";
@@ -110,7 +111,11 @@ describe("DashboardPrototype", () => {
   });
 
   it("switches between intentionally styled light and dark themes", () => {
-    render(<DashboardPrototype />);
+    function DashboardThemeHarness() {
+      const [theme, setTheme] = useState<"light" | "dark">("light");
+      return <DashboardPrototype theme={theme} onThemeChange={setTheme} />;
+    }
+    render(<DashboardThemeHarness />);
     const dashboard = document.querySelector(".dashboard-prototype");
     expect(dashboard).not.toBeNull();
     expect(dashboard).toHaveAttribute("data-theme", "light");
