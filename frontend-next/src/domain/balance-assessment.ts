@@ -1,4 +1,4 @@
-import { addMinorUnits, assertMinorUnits, subtractMinorUnits, type MinorUnits } from "./money";
+import { addMinorUnits, subtractMinorUnits, type MinorUnits } from "./money";
 import { assertDateOnly } from "./dates";
 import type { AccountRecord, CashAdjustmentRecord, TransactionRecord } from "./records";
 import { deriveAccountPostings, type AccountProjectionIssue } from "./account-postings";
@@ -17,8 +17,6 @@ export type BalanceAssessment = Readonly<{
   destinationBalanceAfterMinor: MinorUnits | null;
   issues: readonly (AccountProjectionIssue | Readonly<{ code: "invalid-candidate" | "unsupported-kind" | "missing-source" | "missing-destination" | "same-account-transfer"; message: string }>)[];
 }>;
-
-const zero = () => assertMinorUnits(0);
 
 /**
  * Assess an outgoing ordinary transaction against the date-effective account
@@ -84,9 +82,16 @@ export function assessOutgoingTransactionBalance(
   }
 
   const relevantIds = new Set([sourceId, ...(destination ? [destination.id] : [])]);
-  const relevantIssues = projection.issues.filter((issue) => issue.accountId
-    ? relevantIds.has(issue.accountId)
-    : issue.sourceRecordType === "transaction" && issue.sourceRecordId === candidate.id);
+  const existingById = new Map(existingWithoutCandidate.map((transaction) => [transaction.id, transaction]));
+  const relevantIssues = projection.issues.filter((issue) => {
+    if (issue.accountId) return relevantIds.has(issue.accountId);
+    if (issue.sourceRecordType !== "transaction") return false;
+    const affected = existingById.get(issue.sourceRecordId);
+    return Boolean(affected && (
+      (affected.accountId && relevantIds.has(affected.accountId))
+      || (affected.toAccountId && relevantIds.has(affected.toAccountId))
+    ));
+  });
   if (relevantIssues.length) {
     return {
       ...base, status: "review-required",
