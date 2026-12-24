@@ -105,3 +105,8 @@ DEC-050 now classifies insufficient-balance handling as **Approved behaviour, im
 ## FM-01E D1 discovery status — 24 December 2026
 
 Accounts/Transactions source-level D1 mapping is documented in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). This is a discovery milestone only: FM-01E remains In progress and no application capability is marked complete from this work. The mapping records legacy date-effective balance inputs and current Next gaps, while preserving unresolved historical Cash, reconciliation and linked Lending/Pool items as open gates. No implementation or data migration is authorised by this documentation update.
+
+
+## FM-01E D1 follow-up discovery — 24 December 2026
+
+The second source-level mapping is documented in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). Historical Cash link treatments, Cash adjustments, account/Pool reconciliation snapshots, Lending principal/repayment/linked-interest atomicity, Pool destination effects and date-only DEC-050 same-day checks are now mapped from legacy source. This is discovery evidence only; the fixture inventory has not been executed, and complete field/reference compatibility remains open. Do not mark any feature complete. FM-01E remains In progress and D2 implementation is not authorised by this documentation checkpoint.
