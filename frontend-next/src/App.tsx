@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
 import LendingWorkspace from "./transactions/LendingWorkspace";
+import DashboardPrototype from "./dashboard/DashboardPrototype";
 
 type Period = "overall" | "monthly";
 type Category = { name: string; amount: number; tone: "home" | "life" | "travel" | "other" };
@@ -99,6 +100,10 @@ const upcoming = [
 ];
 
 function App() {
+  // Keep the concept isolated behind an explicit showcase query parameter.
+  if (new URLSearchParams(window.location.search).get("showcase") === "dashboard") {
+    return <DashboardPrototype />;
+  }
   const [period, setPeriod] = useState<Period>("monthly");
   const [activeSection, setActiveSection] = useState<SectionId>("dashboard");
   const [lastMoreSection, setLastMoreSection] = useState<SectionId | null>(null);
