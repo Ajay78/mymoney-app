@@ -268,7 +268,12 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   }
 
   function assessDraftBalance(input: Omit<Transaction, "id">, candidateId: string) {
-    const candidate = adaptLegacyTransaction({ ...input, id: candidateId });
+    const priorVersion = transactions.find((item) => item.id === candidateId);
+    const candidate = adaptLegacyTransaction({
+      ...input,
+      ...(priorVersion?.cashBalanceTreatment !== undefined ? { cashBalanceTreatment: priorVersion.cashBalanceTreatment } : {}),
+      id: candidateId,
+    });
     const relevantIds = new Set([input.accountId, ...(input.kind === "Transfer" && input.toAccountId ? [input.toAccountId] : [])]);
     const accountAdapters = accounts.map((account) => adaptLegacyAccount({
       id: account.id, name: account.name, bank: account.institution, type: account.type,
