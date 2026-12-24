@@ -146,3 +146,8 @@ The user authorised promotion of the already merged PR #184 workspace-backed rea
 ### EN-FM-UX-02 — default Home staging verification — 24 December 2026
 
 PR #187 exact head `a7824e3e0f2c724e5f7e8dc31bda54b8026fbe86` passed Actions run `51547119904` and deployed successfully at https://32d93121.mymoney-next-staging.pages.dev/ (deployment `32d93121-a3a5-46bf-ae85-53432196c20b`). Browser verification `3e488c8e-aa96-4bdf-b598-5581d30f1b0a` confirmed the normal root route now serves the workspace-backed Dashboard and validated data labels, real staging figures, no legacy fixtures, controls, Quick Capture handoff and primary navigation. No financial records changed. Actual iPhone viewport/safe-area visual validation and user acceptance remain open; PR #187 is not merged. Keep EN-FM-UX-02 and Dashboard In Progress until acceptance.
+
+
+### Dashboard control hierarchy refinement — 24 December 2026
+
+User-approved direction: contextualise controls instead of grouping unrelated actions in an overflow menu. Hide/show balances belongs on Financial Position; Customize belongs beside the Dashboard introduction; app-wide theme belongs in Settings. Current Dashboard preview exposes appearance inside Customize as a temporary local-only control; persistent Light/Dark/System preference and cross-module application remain a Settings & Platform backlog item. No financial-rule or data changes.
