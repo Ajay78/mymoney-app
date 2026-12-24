@@ -90,7 +90,7 @@ Existing PR #175 parity gaps remain open; this PR does not mark FM-01G complete.
 The first implementation misunderstood two requests and is superseded by the corrections in the latest PR commits:
 
 - On iPhone, editable controls must use a minimum 16px font size to prevent Safari's automatic focus zoom. Do not disable user zoom globally. More-module pages expose a clear Back to More action.
-- More remains a permanent navigation item. A single fifth contextual item displays the currently selected More module; opening a different More module replaces that item. It does not replace or hide More, nor create an accumulating set of tabs.
+- More remains a permanent navigation item. A single contextual item is retained immediately before the final More tab after a More module has been opened. Visiting More or another permanent tab does not close it; opening a different More module replaces it, and the icon/label match the selected module. It does not replace or hide More, nor create an accumulating set of tabs.
 - Dark-mode contrast corrections include secondary/helper copy and Dashboard history/category cards. Manual visual contrast review remains required.
 - Dashboard Customise contains Dashboard widgets only. More modules remain reachable from More and are not presented as customisable Dashboard widgets.
 
