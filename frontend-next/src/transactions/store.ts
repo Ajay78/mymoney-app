@@ -1,4 +1,5 @@
 import { sampleAccounts, sampleTransactions, type Account, type Transaction } from "./ledger";
+import { createFullTestSnapshot } from "./test-fixtures";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
@@ -17,7 +18,19 @@ export type WorkspaceSnapshot = {
 };
 type WorkspaceEnvelope = { schemaVersion: 1; createdAt: string; updatedAt: string; data: WorkspaceSnapshot };
 
-export const WORKSPACE_STORAGE_KEY = "mymoney-next:fm01e:workspace:v1";
+const STANDARD_WORKSPACE_STORAGE_KEY = "mymoney-next:fm01e:workspace:v1";
+const TEST_WORKSPACE_STORAGE_KEY = "mymoney-next:fm01e:test-workspace:v1";
+function stagingTestModeAllowed(): boolean {
+  if (typeof window === "undefined") return false;
+  const host = window.location.hostname;
+  const stagingHost = host === "localhost" || host === "127.0.0.1"
+    || host === "mymoney-staging.pages.dev" || host.endsWith(".mymoney-staging.pages.dev")
+    || host === "mymoney-next-staging.pages.dev" || host.endsWith(".mymoney-next-staging.pages.dev");
+  return stagingHost && new URLSearchParams(window.location.search).get("testData") === "1";
+}
+const TEST_WORKSPACE_ACTIVE = typeof window !== "undefined" && stagingTestModeAllowed();
+export const WORKSPACE_STORAGE_KEY = TEST_WORKSPACE_ACTIVE ? TEST_WORKSPACE_STORAGE_KEY : STANDARD_WORKSPACE_STORAGE_KEY;
+export const isTestWorkspaceEnabled = () => TEST_WORKSPACE_ACTIVE;
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
@@ -180,3 +193,24 @@ export function resetTransactionWorkspaceStore() {
   }
   publish(initial);
 }
+
+
+function replaceTestWorkspaceWithFixture(): void {
+  if (!TEST_WORKSPACE_ACTIVE) throw new Error("Synthetic test data is available only in the explicitly enabled staging test workspace.");
+  const next = createFullTestSnapshot();
+  const now = new Date().toISOString();
+  const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt: now, updatedAt: now, data: next };
+  try {
+    if (typeof window === "undefined") throw new Error("Browser storage is unavailable.");
+    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(envelope));
+  } catch (error) {
+    throw new Error(error instanceof Error ? `Could not save the isolated test workspace: ${error.message}` : "Could not save the isolated test workspace.");
+  }
+  createdAt = now;
+  storageError = "";
+  publish(clone(next));
+}
+
+/** Load or restore the deterministic synthetic dataset in its separate staging-only storage namespace. */
+export function loadTestWorkspaceSnapshot(): void { replaceTestWorkspaceWithFixture(); }
+export function resetTestWorkspaceSnapshot(): void { replaceTestWorkspaceWithFixture(); }
