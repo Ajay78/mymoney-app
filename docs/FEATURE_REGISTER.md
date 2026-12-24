@@ -176,3 +176,11 @@ The current staging design-system starter was audited in `frontend-next/src/desi
 ### FM-01 shared design-system implementation checkpoint — 24 December 2026
 
 The shared design-system foundation implementation is underway on the isolated branch `feat/shared-design-system-foundation`, following user approval. It extends the existing tokens and primitives, adds reusable presentational financial patterns, expands the mock-only showcase and adds focused component tests. It does not integrate patterns into Dashboard or financial workflows and does not change calculations, validation, navigation, persistence, schema or production infrastructure. See `DESIGN_SYSTEM_IMPLEMENTATION.md`. FM-01 and FM-01E remain In progress; design-system completion and Dashboard acceptance are not yet claimed. Exact-head CI, staging preview and iPhone review remain pending.
+
+
+## Dashboard prototype checkpoint — 24 December 2026
+
+- Shared design-system implementation PR #179 is merged to `staging-next` (merge commit `aca425637d6c5d5ed8dfc57c81b778db8f135681`).
+- Dashboard high-fidelity prototype is being delivered separately on `feat/dashboard-high-fidelity-prototype`; it is synthetic-only and not yet merged or accepted.
+- Five blueprint layers are represented: financial position, monthly money flow, attention centre, goals/progress and recent activity.
+- Runtime integration, financial calculations, navigation and persistence remain out of scope. FM-01 and Dashboard work remain In progress.
