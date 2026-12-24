@@ -207,3 +207,8 @@ PR #180 now includes a preview-only Light/Dark theme switch following user feedb
 ### Dashboard theme switch validation — 24 December 2026
 
 The preview-only Light/Dark switch has passed automated tests and browser interaction checks in both directions. Exact code/test head `741ac747a790cf619f94f0a171a620fc1847b2f7` passed Actions run `51533653722` and was deployed successfully to `mymoney-next-staging` preview `eac147db`. Browser automation could not emulate the 375px iPhone viewport; device validation remains open. This does not complete the separate product-wide appearance preference.
+
+
+### Dashboard theme device check — 24 December 2026
+
+User confirmed the deployed preview and Light/Dark switching work on their iPhone. The preview theme interaction is accepted for this prototype checkpoint. This does not imply acceptance of full Dashboard feature parity, global theme persistence, or production integration. PR #180 remains open and unmerged pending explicit merge approval.
