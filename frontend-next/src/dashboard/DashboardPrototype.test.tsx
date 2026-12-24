@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import DashboardPrototype from "./DashboardPrototype";
 
-describe("DashboardPrototype", () => {\n  afterEach(() => cleanup());
+describe("DashboardPrototype", () => {
+  afterEach(() => cleanup());
   it("renders the five dashboard layers with illustrative-data labelling", () => {
     render(<DashboardPrototype />);
     expect(screen.getByText("FINANCIAL POSITION")).toBeInTheDocument();
