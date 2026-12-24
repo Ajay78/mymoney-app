@@ -322,3 +322,11 @@ The feature branch `feat/fm01e-01-lossless-contracts-reference-registry` contain
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## FM-01E-02 — unified account balance read model — 24 December 2026
+
+**Status: Partial implementation in draft PR #194; not merged or user-accepted.** A workspace-facing pure selector adapts synthetic workspace Account, Transaction, Cash adjustment, Lending and Pool records and composes the existing D3 projections. Accounts overview totals and the date-specific balance used by reconciliation preview now use this selector. Tests cover ordinary flows, Lending principal, linked interest exactly once, Account-funded Pool movement, as-of dates and immutability.
+
+**Not complete:** full differential legacy-oracle coverage, projection issue presentation, reactive updates after Lending/Pool mutations, performance review, all account-detail/reconciliation surfaces, correct `mymoney-next-staging` deployment and iPhone/desktop acceptance. FM-01E remains In Progress.
+
+**Dependency/status correction:** PR #174 and #175 are merged to `staging-next`; PR #192, #193 and #194 remain open/unmerged. PR #194 is stacked on PR #192. The unknown historical transaction-kind posting conflict between PR #192 documentation and D3 code remains an acceptance blocker.
