@@ -153,3 +153,7 @@ Added tests cover nullable/absent fields, unknown record properties/types, prese
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## Testability prerequisite — synthetic staging workspace
+
+The full parity checklist cannot reasonably be manually exercised against the small starter workspace. A deterministic synthetic fixture is being added on `feat/fm01e-test-workspace-fixtures`, stacked on PR #192. It covers ordinary account and transaction records, transfers, Cash adjustments, reconciliations, Lending loans/repayments and linked interest, Pool movements, legacy nullable/unknown fields, and a no-reference account for the allowed deletion path. Test mode is explicitly enabled by `?testData=1` only on allowlisted staging/local hosts and uses a separate browser-storage key. This improves reviewability only; all parity gaps in this audit remain open until their workflows are implemented and accepted.
