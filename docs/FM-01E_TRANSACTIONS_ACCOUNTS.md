@@ -528,3 +528,12 @@ A clean replacement branch, `feat/fm01e-prototype-staging-reconciled`, was creat
 ### PR #189 exact-head verification — 24 December 2026
 
 Clean replacement PR #189 head `6e1da7aaa91db008d6f845bb3671d14f53476171` passed GitHub Actions run `51563466021`: TypeScript typecheck, ESLint, unit tests and production build all succeeded. The authoritative modern Cloudflare Pages project `mymoney-next-staging` deployed that exact commit successfully as deployment `c6aca9fa-debb-44b9-85e2-3eef2835db8a`; preview URL: https://feat-fm01e-prototype-staging.mymoney-next-staging.pages.dev/?showcase=transactions-accounts. The route was fetched after deployment and rendered the Activity prototype with its period controls, search, filters, summary and sample timeline. This is synthetic concept content only; full iPhone visual/design acceptance remains with the user. The legacy `mymoney-staging` preview also built, but is not the authoritative Next preview. PR #186 was closed unmerged as superseded; PR #189 remains open for review. No production `main` changes.
+
+
+### Activity / Accounts hierarchy refinement — 24 December 2026
+
+User-approved screen responsibility and action placement:
+- Activity owns its period-aware Income, Expenses and Invested summary cards, followed by search, filters and the transaction timeline. These summaries must not appear on the Accounts screen.
+- Accounts begins with the tracked account-balance overview tile. The primary **Add account** action appears immediately below that balance tile and before account filters/search and the account list. Do not place Add account above the balance tile in the page heading.
+- Preserve the distinction between tracked account balances, Cash Wallet, investment holdings and net worth. This is a presentation/hierarchy change only; no balance formula, account model, source record, persistence, financial rule or production behaviour changes.
+- Automated component coverage asserts the balance overview is immediately followed by the Add account action row.
