@@ -75,6 +75,17 @@ describe("TransactionsAccountsPrototype", () => {
     expect(screen.getByRole("heading", { name: "Activity." })).toBeInTheDocument();
   });
 
+
+  it("opens a read-only edit-account preview from account details", () => {
+    render(<TransactionsAccountsPrototype />);
+    fireEvent.click(screen.getByRole("tab", { name: /Accounts/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Salary & Bills/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit details" }));
+    expect(screen.getByRole("heading", { name: "Edit account details." })).toBeInTheDocument();
+    expect(screen.getByLabelText("Account name")).toHaveValue("Salary & Bills");
+    expect(screen.getByText(/This prototype does not save/)).toBeInTheDocument();
+  });
+
   it("opens the Cash Wallet adjustment preview without saving", () => {
     render(<TransactionsAccountsPrototype />);
     fireEvent.click(screen.getByRole("tab", { name: /Accounts/ }));
