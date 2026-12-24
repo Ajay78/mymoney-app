@@ -1,5 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { deriveWorkspaceAccountBalances } from "../domain/workspace-account-balances";
+import { isDateOnly } from "../domain/dates";
 import { getWorkspaceSnapshot, reviewHistoricalCashEntry, subscribeWorkspace } from "./store";
 import "./cash-legacy-review.css";
 
@@ -24,7 +25,7 @@ export default function CashLegacyReview(){
  const projection=useMemo(()=>deriveWorkspaceAccountBalances({accounts:workspace.accounts,transactions:workspace.transactions,cashAdjustments:workspace.cashAdjustments,lendingLoans:workspace.lendingLoans,lendingPoolFunds:workspace.lendingPoolFunds,lendingPoolAdjustments:workspace.lendingPoolAdjustments,lendingPoolOpeningBalance:workspace.lendingPoolOpeningBalance,asOfDate:today()}),[workspace]);
  const currentBalance=walletId?projection.balances.get(walletId)??0:0;
  const wallet=workspace.accounts.find(a=>a.id===walletId);
- const dateEffective=!!active&&!!active.date&&active.date<=today();
+ const dateEffective=!!active&&isDateOnly(active.date)&&active.date<=today();
  const beforeOpening=!!active&&!!wallet?.openingDate&&active.date<wallet.openingDate;
  const effectiveDelta=dateEffective&&(!beforeOpening||treatment==="include")?delta:0;
  const projected=treatment==="include"?currentBalance+effectiveDelta:currentBalance;
