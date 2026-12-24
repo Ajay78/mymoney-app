@@ -97,3 +97,8 @@ Exact code/test head: `741ac747a790cf619f94f0a171a620fc1847b2f7`.
 - Browser verification confirmed the Dashboard concept loaded; Light → Dark and Dark → Light both worked; labels and accessible names updated correctly; dark backgrounds/light text were observed across the page. No data was submitted or changed.
 - Browser automation could not emulate a 375px viewport. iPhone Safari/Home Screen shortcut review remains required, especially header fit and contrast at narrow widths.
 - The exact code/test head is validated; PR #180 remains open and unmerged. The preview is synthetic-only and no production or app-wide theme setting was changed.
+
+
+## User iPhone validation — 24 December 2026
+
+The user has now confirmed that the preview is working on their iPhone, including the Light/Dark switching interaction. This closes the previously outstanding basic device check for the theme control. It is user-reported validation, not a substitute for a full responsive/accessibility regression across every Dashboard state. No defect was reported. The prototype remains synthetic-data-only and preview-state-only; the theme selection still resets on reload.
