@@ -165,3 +165,8 @@ PR #184 is the staging-only implementation of DEC-059. The Dashboard consumes ca
 
 
 PR status correction — 24 December 2026: PR #181 and PR #183 are closed unmerged; neither contributed merged code. PR #180 already provides the showcase route in main.tsx. PR #184 is the active DEC-059 Dashboard runtime integration PR.
+
+
+### Dashboard acceptance gate — 24 December 2026
+
+The DEC-059 read-only runtime integration has passed exact-code-head CI, exact-head modern Pages deployment and browser interaction checks. It derives available values from the staging WorkspaceSnapshot and approved D3 projections; unimplemented source domains remain explicitly unavailable. The remaining gate is user iPhone/Safari/Home Screen review and explicit staging acceptance. Do not merge or promote the prototype to the default Dashboard until approval. Once accepted, complete the final documentation/merge checks and proceed to FM-01E Transactions & Accounts.
