@@ -212,3 +212,7 @@ The preview-only Light/Dark switch has passed automated tests and browser intera
 ### Dashboard theme device check — 24 December 2026
 
 User confirmed the deployed preview and Light/Dark switching work on their iPhone. The preview theme interaction is accepted for this prototype checkpoint. This does not imply acceptance of full Dashboard feature parity, global theme persistence, or production integration. PR #180 remains open and unmerged pending explicit merge approval.
+
+## Product-wide scope clarification — 24 December 2026
+
+FM-01 is explicitly a **whole-product modernisation programme**. Dashboard is the first visual milestone, not the only redesign target. All product areas in [Product-wide Modernisation Programme](PRODUCT_WIDE_MODERNISATION_PROGRAM.md) must receive a modern experience and full legacy-capability accounting: Dashboard; Transactions/Activity; Accounts/Cash; Budgets/Goals; Payments/Calendar/Recurring; Personal Lending/Lending Pool; Wealth/Investments; Loans/Liabilities; Analytics/Reports; Data Health/Audit/Corrections; Settings/Backup/Platform; and cross-cutting navigation/design system. Preserve canonical workstream IDs FM-01E–FM-01K; this clarification does not reorder or redefine them. Current implementation status remains as recorded in the dated Legacy Feature Parity Audit: many destinations are still placeholders and Dashboard is synthetic-only. Do not mark a module complete based on visual design, route presence or a prototype. Apply DEC-036 module gates and explicit user acceptance to every module.
