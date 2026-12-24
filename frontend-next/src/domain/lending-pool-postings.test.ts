@@ -52,6 +52,7 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
     expect(result.poolBalanceMinor).toBe(-7500);
     expect(result.accountPostings).toEqual([]);
     expect(result.poolPostings.map(x => x.component)).toEqual(["principal-lent", "principal-repaid", "interest-received"]);
+    expect(result.issues.map(x => x.code)).toContain("pool-negative-balance");
   });
 
   it("suppresses duplicate linked interest transactions rather than double counting", () => {
@@ -109,4 +110,30 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
     expect(result.accountPostings).toEqual([]);
     expect(result.issues.map(x => x.code)).toContain("invalid-source");
   });
+
+  it("does not create a one-sided Pool credit when its account source is missing", () => {
+    const result = deriveLendingPoolProjection({
+      accounts: [account("a", "Savings", 500)], transactions: [], cashAdjustments: [], loans: [],
+      poolFunds: [fund({ id: "F", amount: 100, date: "2026-12-01", sourceMode: "Account", accountId: "missing" })],
+      poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(50000);
+    expect(result.accountPostings).toEqual([]);
+    expect(result.poolPostings).toEqual([]);
+    expect(result.issues.map(x => x.code)).toContain("missing-account");
+  });
+
+  it("uses the dedicated Pool opening date as the lower boundary for all Pool movements", () => {
+    const l = loan({ id: "L", principal: 100, date: "2026-12-05", paymentMode: "Lending Pool", repayments: [] }).value;
+    const result = deriveLendingPoolProjection({
+      accounts: [], transactions: [], cashAdjustments: [], loans: [l],
+      poolFunds: [fund({ id: "F", amount: 50, date: "2026-12-06", sourceMode: "Cash" })],
+      poolAdjustments: [adjustment({ id: "A", amount: 10, date: "2026-12-07", direction: "increase" })],
+      poolOpening: adaptLegacyLendingPoolOpening({ amount: 500, date: "2026-12-10" }).value,
+      asOfDate: day("2026-12-31"),
+    });
+    expect(result.poolBalanceMinor).toBe(50000);
+    expect(result.poolPostings).toEqual([]);
+  });
+
 });
