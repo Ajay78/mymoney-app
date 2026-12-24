@@ -30,3 +30,6 @@ PR #164 passed exact-head TypeScript typecheck, ESLint, unit tests and productio
 ## Follow-on validation slice
 
 Pure structural validators are documented separately in [FM-01E D2 Domain Validation](FM-01E_D2_DOMAIN_VALIDATION.md). They consume these typed records without changing the raw source or performing workspace-aware balance/reference checks.
+
+
+**Closeout status:** This contract slice is merged via PR #164 and included in [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md).
