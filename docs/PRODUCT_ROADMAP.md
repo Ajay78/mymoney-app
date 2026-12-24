@@ -403,3 +403,6 @@ DEC-048 resolves the source-of-truth architecture: persist canonical business/so
 ## FM-01E architecture decision update — DEC-049
 
 The approved internal money representation is integer minor units (paise for INR), with explicit compatibility adapters around existing rupee-denominated records. This decision informs the FM-01E domain foundation but does not change roadmap order, authorise implementation or migration, or close any legacy parity requirement. Preserve existing business rounding and financial behaviour.
+## FM-01E behaviour decision — DEC-050
+
+DEC-050 approves preserving the legacy ordinary outgoing transaction behaviour: valid Expenses, Investment contributions and Transfers are not blocked solely for insufficient source balance, and the derived balance may become negative. This does not relax separate Lending Pool limits or other legacy validation. Treat removal of the current Next guard as a parity implementation task within FM-01E; do not reorder the roadmap or mark the feature complete.
