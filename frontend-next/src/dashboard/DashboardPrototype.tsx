@@ -43,14 +43,14 @@ export default function DashboardPrototype() {
     <main className="dashboard-prototype">
       <header className="dp-header">
         <a className="dp-brand" href="#dp-home" aria-label="My Money concept home"><span className="dp-brand-mark">m</span><span>my money<span className="dp-brand-dot">.</span></span></a>
-        <div className="dp-header-right"><span className="dp-preview-tag"><i /> CONCEPT PREVIEW</span><Button size="sm" variant="secondary" onClick={() => setHideBalances((v) => !v)} aria-pressed={hideBalances}>{hideBalances ? "Show balances" : "Hide balances"}</Button><Button size="sm" variant="secondary" onClick={() => setShowCustomize((v) => !v)} aria-expanded={showCustomize}>Customise view</Button></div>
+        <div className="dp-header-right"><span className="dp-preview-tag"><i /> CONCEPT PREVIEW</span><Button size="sm" variant="secondary" onClick={() => setHideBalances((v) => !v)} aria-pressed={hideBalances}>{hideBalances ? "Show balances" : "Hide balances"}</Button><Button size="sm" variant="secondary" onClick={() => setShowCustomize((v) => !v)} aria-expanded={showCustomize} aria-label="Customise view">Layout</Button></div>
       </header>
 
       {showCustomize && <section className="dp-customise" aria-label="Customise dashboard sections"><div><strong>Make this space yours</strong><p>Choose what stays on your dashboard. This preview does not save preferences.</p></div><div className="dp-customise-options">{(Object.keys(sectionLabels) as SectionKey[]).map((key) => <label key={key}><input type="checkbox" checked={visibleSections[key]} onChange={() => toggleSection(key)} />{sectionLabels[key]}</label>)}</div><Button size="sm" variant="ghost" onClick={() => setVisibleSections({ assets: true, flow: true, attention: true, goals: true, activity: true })}>Reset layout</Button></section>}
       <div className="dp-content" id="dp-home">
         <section className="dp-intro">
           <div><p className="dp-eyebrow">{todayLabel} <span>·</span> YOUR FINANCIAL SPACE</p><h1>See the whole picture.</h1><p>Know where you stand. Understand what changed. Decide what’s next.</p></div>
-          <Button onClick={() => setQuickAddOpen(true)}>＋ Add a record</Button>
+          <Button onClick={() => { setSelectedQuickType(null); setQuickAddOpen(true); }}>＋ Add a record</Button>
         </section>
 
         {visibleSections.assets && <><section className="dp-hero" aria-labelledby="dp-position-title">
@@ -109,7 +109,7 @@ export default function DashboardPrototype() {
         <footer className="dp-footer"><span>MY MONEY <i>·</i> A MORE HUMAN WAY TO SEE YOUR FINANCES</span><span>Illustrative data only · No account connected</span></footer>
       </div>
 
-      {quickAddOpen && <div className="dp-sheet-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuickAddOpen(false); }}><section className="dp-sheet" role="dialog" aria-modal="true" aria-labelledby="dp-sheet-title"><div className="dp-sheet-handle" /><div className="dp-section-top"><div><p className="dp-eyebrow">QUICK CAPTURE</p><h2 id="dp-sheet-title">What are we recording?</h2></div><Button variant="ghost" size="sm" onClick={() => setQuickAddOpen(false)}>Close</Button></div><div className="dp-quick-grid">{["Expense", "Income", "Investment", "Transfer", "Lending repayment"].map((item, index) => <button type="button" key={item} aria-pressed={selectedQuickType === item} onClick={() => setSelectedQuickType(item)}><span>{["−", "+", "↗", "⇄", "↩"][index]}</span>{item}</button>)}</div>{selectedQuickType ? <div className="dp-quick-preview"><strong>{selectedQuickType} selected</strong><p>A real {selectedQuickType.toLowerCase()} form would open here. This is a visual prototype only; no data is entered or saved.</p></div> : <p className="dp-flow-note">Choose an action to preview its next step. No transaction will be created or saved.</p>}</section></div>}
+      {quickAddOpen && <div className="dp-sheet-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuickAddOpen(false); }}><section className="dp-sheet" role="dialog" aria-modal="true" aria-labelledby="dp-sheet-title"><div className="dp-sheet-handle" /><div className="dp-section-top"><div><p className="dp-eyebrow">QUICK CAPTURE</p><h2 id="dp-sheet-title">What are we recording?</h2></div><Button variant="ghost" size="sm" onClick={() => { setQuickAddOpen(false); setSelectedQuickType(null); }}>Close</Button></div><div className="dp-quick-grid">{["Expense", "Income", "Investment", "Transfer", "Lending repayment"].map((item, index) => <button type="button" key={item} aria-pressed={selectedQuickType === item} onClick={() => setSelectedQuickType(item)}><span>{["−", "+", "↗", "⇄", "↩"][index]}</span>{item}</button>)}</div>{selectedQuickType ? <div className="dp-quick-preview"><strong>{selectedQuickType} selected</strong><p>A real {selectedQuickType.toLowerCase()} form would open here. This is a visual prototype only; no data is entered or saved.</p></div> : <p className="dp-flow-note">Choose an action to preview its next step. No transaction will be created or saved.</p>}</section></div>}
     </main>
   );
 }
