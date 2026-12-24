@@ -416,3 +416,10 @@ The source-level legacy inventory is consolidated in [Legacy Feature Parity Audi
 6. The current Next insufficient-balance restriction differs from the legacy transaction-save behaviour inspected and remains an unapproved Change pending explicit user decision.
 
 FM-01E is not complete until the ledger/domain model, linked effects, full parity matrix, safe correction workflows, regression suite and user staging acceptance satisfy DEC-036. No implementation or data migration is authorised by this audit.
+
+
+## 10. Financial Domain & Ledger Foundation proposal — 24 December 2026
+
+A documentation-only architecture proposal is available in [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md). It defines proposed source-record ownership, deterministic derived balance effects, account/pool projections, atomic commands, date/money handling, compatibility boundaries and a staged implementation sequence.
+
+**Status:** Proposed for review only. It does not authorise implementation, schema changes, a new stored ledger, product behaviour changes or roadmap reordering. FM-01E remains In progress. Resolve the proposal's open decisions and source mappings before implementation.
