@@ -390,3 +390,8 @@ PR #181 was closed unmerged because PR #180 already implements the showcase rout
 ### PR #187 follow-up UX refinement — 24 December 2026
 
 After the user's review of the three-dot control concept, PR #187 was refined on the same feature branch: the overflow menu is removed; the header is reduced to brand and staging marker; balance masking is placed on the Financial Position card; and a visible Customize action is placed beside the Dashboard introduction. A temporary local appearance toggle is available within Customize, with global persistent theme preferences explicitly deferred to FM-01J. Code and docs changes remain staging-only and unmerged pending exact-head CI, preview verification and user acceptance.
+
+
+### Dashboard-wide Hide/Show control — 24 December 2026
+
+The privacy toggle is a Dashboard-level control, not part of Financial Position. Its placement is beside the introduction actions, in the order **Add a record → Hide/Show → Customize**. It remains available even when Financial Position is unchecked in Customize. When enabled, it masks every rendered monetary amount across visible Dashboard sections (account balances, money-flow totals/breakdown/insight and recent-activity amounts) while retaining dates, labels, descriptions, counts and percentage context. It is display-only: calculations, projections, source records and other modules are unchanged. Customize controls section visibility independently and must not reset the privacy state. The global preference is currently component-local preview state and is not represented as persisted or app-wide.
