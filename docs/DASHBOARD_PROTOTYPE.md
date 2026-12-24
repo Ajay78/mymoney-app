@@ -124,3 +124,8 @@ PR #184 (feat: integrate Dashboard with staging workspace projections) implement
 Focused tests cover sample workspace values, period boundaries/future dates, exactly-once matched Lending interest, separate Pool balances, empty states, masking, theme, layout, workspace subscription updates and Activity/Accounts handoff URLs. Exact-head Actions run 51540750890 is in progress at the checkpoint; no exact-head CI pass, Pages deployment or user acceptance is claimed yet. PR #184 remains open/unmerged. Staging synthetic data only; no financial rule, source-record, persistence-command, schema, Worker/D1/OAuth/Drive, Cloudflare infrastructure or production change.
 
 PR #183 was closed unmerged as superseded by PR #184. PR #180 remains the original route implementation in main.tsx; PR #181 is stale/open and must not be merged.
+
+
+### PR #181 / #183 closure reconciliation — 24 December 2026
+
+PR #181 was closed unmerged after confirming the showcase route already exists in the merged PR #180 entrypoint (main.tsx); its extra App.tsx wrapper was redundant. PR #183 was also closed unmerged as a documentation-only superseded branch. No changes from either PR were merged. PR #184 carries the documentation reconciliation and DEC-059 runtime implementation.
