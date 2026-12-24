@@ -578,3 +578,5 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
   .lend-loan-values strong { font-size: 12px; }
   .lend-overview-hero { padding: 19px 16px; }
 }
+
+.lend-pool-empty { margin: 0; padding: 15px 16px; border: 1px dashed var(--lend-line); border-radius: 5px; background: #fafbf8; color: #87938a; font-size: 11px; line-height: 1.6; }
