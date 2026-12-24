@@ -185,3 +185,8 @@ Regression coverage must assert the outflow amount and review issue together. Th
 ## Synthetic parity-validation workspace — 24 December 2026
 
 PR #193's deterministic synthetic fixture and isolated `?testData=1` workspace have been consolidated into the PR #194 account-balance branch. The test namespace is separate from normal staging storage, and confirmation-gated load/reset is available only on allowlisted local/staging hosts. PR #194's reactive Activity/Accounts subscription and balance projection remain authoritative; the overlapping earlier PR #193 subscription patch was not copied over them. The fixture supports manual and automated parity checks but does not implement or close any listed parity gap. Exact-head verification and iPhone review remain pending.
+
+
+## Consolidated branch verification update — 24 December 2026
+
+The current consolidated source/test head `bf577bd5bff4aa18942e347c42b771abaeb34dd7` passed GitHub Actions run `51600517102` (TypeScript, ESLint, all unit tests and production build). This includes the unified account-balance projection, legacy unknown-kind outflow/review regression and synthetic test-workspace isolation. The result does not close the listed FM-01E parity gaps. Current-head isolated Pages preview and user iPhone review remain pending.
