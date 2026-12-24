@@ -247,3 +247,33 @@
 @media(max-width:380px){
   .dp-preview-tag{font-size:7px;letter-spacing:.5px}
 }
+
+
+/* Contextual Dashboard controls: keep the brand header quiet and put actions beside their content. */
+.dp-header{min-height:64px;height:64px}
+.dp-header .dp-nav{display:none}
+.dp-header-right{margin-left:auto}
+.dp-intro-actions{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.dp-intro-actions button{white-space:nowrap}
+.dp-balance-toggle{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:auto;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(255,255,255,.08);color:#f4f5ef;cursor:pointer}
+.dp-balance-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dp-hero-kicker{display:flex;align-items:center;gap:7px}
+.dp-hero-period{margin-left:8px}
+.dp-customise{display:grid;gap:14px}
+.dp-appearance-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--dp-line);border-radius:9px;background:rgba(255,255,255,.52)}
+.dp-appearance-row>span{display:grid;gap:3px}
+.dp-appearance-row small{color:var(--dp-muted);font-size:11px}
+@media(max-width:760px){
+  .dp-header{height:58px;min-height:58px;padding:0 16px}
+  .dp-intro{align-items:flex-start;flex-direction:column;gap:14px}
+  .dp-intro-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .dp-intro-actions button{width:100%;justify-content:center}
+  .dp-hero-kicker{flex-wrap:wrap;row-gap:8px}
+  .dp-hero-period{margin-left:0}
+  .dp-balance-toggle{margin-left:auto}
+  .dp-appearance-row{align-items:flex-start}
+}
+@media(max-width:380px){
+  .dp-intro-actions{gap:7px}
+  .dp-intro-actions button{font-size:11px;padding-inline:8px}
+}
