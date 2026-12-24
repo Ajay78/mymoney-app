@@ -296,7 +296,12 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       transactionAdapters.map((item) => item.value),
       adjustmentAdapters.map((item) => item.value),
     );
-    return { status: assessment.status, assessment };
+    if (assessment.status === "review-required") {
+      return { status: "review-required" as const, message: assessment.issues.map((issue) => issue.message).join(" ") || "Review the affected account history before saving." };
+    }
+    if (assessment.status === "invalid") return { status: "invalid" as const, assessment };
+    if (assessment.status === "confirmation-required") return { status: "confirmation-required" as const, assessment };
+    return { status: "ready" as const, assessment };
   }
 
   function persistTransactionDraft(input: Omit<Transaction, "id">, editingId: string | null, allowNegativeBalance: boolean) {
