@@ -135,3 +135,18 @@ Each implementation slice requires a separate staging PR, exact-head checks, syn
 ## 8. Audit conclusion
 
 PR #190 successfully delivered the approved Activity summary and Accounts hierarchy integration, but it did not complete FM-01E parity. The most consequential blockers are the weaker account deletion guard, missing historical Cash review workflow, incomplete canonical balance integration, lossless optional/null field mismatch, and missing linked Lending/Recurring Activity effects. The audit is a planning and documentation artefact only; no application code or production resource was changed.
+
+
+## 9. FM-01E-01 implementation checkpoint — 24 December 2026
+
+Implementation has started on `feat/fm01e-01-lossless-contracts-reference-registry`, based on the merged PR #191 staging baseline. The current slice:
+- Extends the Next workspace Account/Transaction shapes to retain nullable/missing legacy opening dates and account references, unknown account types/kinds and unknown source properties.
+- Relaxes the version-1 staging envelope validator only for these documented legacy-compatible cases; it does not migrate or rewrite existing local data.
+- Keeps unknown historical transaction kinds visible but excludes them from balance postings; ordinary transaction creation rejects unsupported kinds and accounts with unknown type or missing/invalid opening date.
+- Preserves unknown existing transaction properties when an ordinary transaction is edited.
+- Adds a pure account-reference registry covering transactions (both transfer legs), Cash adjustments, reconciliation snapshots, Lending loan and nested repayment references, Account-sourced Pool funds, recurring templates, payment commitments and historical Cash review wallet links.
+- Integrates deletion protection for the currently available workspace collections (transactions, Cash adjustments, reconciliations, Lending loans/repayments and Account-sourced Pool funds).
+
+The registry's future collection adapters (Recurring, payment commitments and historical Cash reviews) are tested as pure inputs but are not yet live workspace collections. They must be wired when their canonical modules are integrated. Account deletion remains a blocking workflow; this slice does not introduce reassignment, archival or cascade deletion.
+
+Added tests cover nullable/absent fields, unknown record properties/types, preservation during edit, unknown-kind non-posting, registry discovery and deletion's current supported references. Exact-head CI and staging preview are still pending PR validation. No real data, production, schema migration or financial rule change.
