@@ -307,3 +307,10 @@ Activity/Accounts now adopt the Home Dashboard's visual direction for palette, t
 ### Shared app shell and global navigation — PR #190 — 24 December 2026
 
 Home, Activity and Accounts now render within one App shell rather than separate route-level headers/navigation. The mobile primary navigation is fixed to Home / Activity / Accounts / More on every route. Other modules must use this same shell; module-local navigation may not duplicate or replace global navigation. Final responsive visual validation remains pending.
+
+
+## FM-01E Activity & Accounts — source parity status — 24 December 2026
+
+PR #190 is **Merged to staging-next** at `b3086f67f6d7f8ce6d28219a94032f445beffbfa`. It implements the integrated Activity period summaries and Accounts total-balance → Add account → account-list hierarchy. This is an implemented slice, not FM-01E completion.
+
+The source-level audit in [FM-01E Activity & Accounts Parity Audit](FM-01E_ACTIVITY_ACCOUNTS_PARITY_AUDIT.md) records the remaining Preserve/Improve gaps: Lending-aware account deletion protection; complete date-effective account/reconciliation projections; historical unlinked Cash review and treatment choice; null/optional legacy field compatibility; Lending Activity/account-detail events; recurring-linked transaction lifecycle; complete audit/Data Health and export contracts. Full JSON backup/import is assigned to FM-01J and reports to FM-01I. Keep these statuses open; do not mark FM-01E complete or advance the canonical module sequence based on PR #190 alone.
