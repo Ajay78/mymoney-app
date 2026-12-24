@@ -1,7 +1,8 @@
+import { isDateOnly } from "../domain/dates";
+
 export type AccountType = "Savings" | "Current" | "Cash" | "Investment";
 export type TransactionKind = "Income" | "Expense" | "Investment" | "Transfer";
 export type PaymentMode = "Account" | "Cash";
-import { isDateOnly } from "../domain/dates";
 export interface Account {
   id: string;
   name: string;
