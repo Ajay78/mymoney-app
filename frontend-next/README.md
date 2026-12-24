@@ -66,3 +66,6 @@ DEC-048 approves canonical business/source records as the sole persisted source 
 ## Money representation constraint
 
 DEC-049 approves integer minor units (paise for INR) inside the financial-domain layer, with explicit decimal-safe adapters for existing rupee-number records and interfaces. Existing persisted data is not to be rewritten by this decision. Preserve legacy calculation and rounding behaviour; implementation and any schema/data migration remain separately gated. See docs/DECISION_LOG.md and docs/FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md.
+## Ordinary transaction balance behaviour
+
+DEC-050 approves preserving the legacy save workflow: valid ordinary Expenses, Investment contributions and Transfers are not rejected solely for insufficient source balance, and the derived account balance may become negative. This does not relax Lending Pool limits or other validation. The current Next guard remains a parity gap until separately implemented and tested.
