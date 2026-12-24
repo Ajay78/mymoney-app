@@ -1,4 +1,7 @@
-export type AccountReferenceRecord = Readonly<Record<string, unknown>>;
+export type AccountReferenceRecord = Readonly<{
+  id?: unknown; accountId?: unknown; toAccountId?: unknown; sourceMode?: unknown;
+  repayments?: unknown; walletId?: unknown;
+}>;
 export type AccountReferenceCollections = Readonly<{
   transactions?: readonly AccountReferenceRecord[];
   cashAdjustments?: readonly AccountReferenceRecord[];
