@@ -446,3 +446,15 @@ The user revised DEC-050 after discussing real-world account availability. Ordin
 ## D1 legacy-to-domain mapping checkpoint — 24 December 2026
 
 See [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md) for the source-level mapping of account balances, ordinary transaction validation, transfers, Cash historical treatment, Lending/Pool balance effects and current Next parity gaps. The legacy balance is an as-of-date projection over multiple record families, not a transaction-only sum. Ordinary legacy transaction save accepts valid future dates; the current Next fixed cutoff and hard insufficient-balance rejection conflict with the approved DEC-050 behaviour. Cash adjustment arithmetic must move into the shared projection. D1 does not certify full parity or authorise implementation; its listed follow-up gates must be resolved and represented as fixtures first.
+
+
+## D1 follow-up mapping — 24 December 2026
+
+The second read-only source trace is recorded in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). It confirms:
+- Historical Cash entries have explicit Link only (`exclude`) and Link and include (`include`) treatments; a linked Lending repayment and its linked interest Income transaction must retain the same treatment.
+- Cash adjustments are separate Cash-only balance records; account and Lending Pool reconciliations are comparison snapshots and never change balances.
+- Lending repayment principal and linked interest are separate cash effects and must be updated/deleted atomically. Account/Cash receipts credit their actual destination; Pool receipts affect only Pool.
+- Pool funding, Pool-funded principal, Pool repayments and Pool adjustments belong to a separate Pool projection.
+- Date-only same-day events are treated as one effective-date bucket for DEC-050; the candidate check includes all other already-recorded events on/before that date and excludes the prior candidate when editing.
+
+This completes source-level tracing for the named Cash, reconciliation and Lending/Pool paths, not full FM-01E parity. Complete account deletion references, optional-field/schema inventory, import/export, timezone and malformed legacy value handling remain final D1 gates. The fixture inventory is documented but not executed. FM-01E remains In progress; no implementation or migration is authorised.
