@@ -176,3 +176,9 @@ The DEC-059 read-only runtime integration has passed exact-code-head CI, exact-h
 ## Dashboard default Home candidate — 24 December 2026
 
 PR #184 merged to `staging-next` at `72f1043732d67707a38334427b1c30fe7a236471`, providing the read-only WorkspaceSnapshot-backed Dashboard behind `?showcase=dashboard`. The user authorised a separate staging-only candidate to make that integrated Dashboard the normal Home screen. Branch `feat/dashboard-default-staging-home` routes the normal App Home to the integrated Dashboard and adds iPhone safe-area-aware primary navigation. This is not a completion of the product-wide programme or a change to the FM-01E–FM-01K sequence. Require exact-head checks, normal-root Pages deployment, cross-module navigation and mobile/accessibility review, plus explicit acceptance. FM-01E remains next after Dashboard acceptance. Production `main`, real records, financial rules and infrastructure remain outside scope.
+
+
+
+### Dashboard default Home candidate verification — 24 December 2026
+
+PR #187 exact head `a7824e3e0f2c724e5f7e8dc31bda54b8026fbe86` passed Actions run `51547119904` and deployed successfully to https://32d93121.mymoney-next-staging.pages.dev/ (Pages deployment `32d93121-a3a5-46bf-ae85-53432196c20b`). Browser run `3e488c8e-aa96-4bdf-b598-5581d30f1b0a` verified the default root route, live staging-derived figures, honest unavailable states, core Dashboard controls and Home/Activity/Accounts/More handoffs without record mutation. iPhone-sized viewport and safe-area visual checks remain pending; user must review the actual staging page. PR #187 is open/unmerged. The product-wide programme and canonical FM-01E–FM-01K sequence remain active; FM-01E follows Dashboard acceptance.
