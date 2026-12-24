@@ -55,3 +55,8 @@ When a new improvement is suggested or discovered:
 6. Review the backlog at each phase exit and when the user asks for roadmap planning. Reassess priority and stale dependencies, but do not automatically promote items or expand active scope.
 
 The [Decision Log](DECISION_LOG.md) records material decisions to accept, defer, reject or reprioritise proposals. The Feature Register records whether agreed core scope is complete; this backlog records optional work that remains.
+
+
+## Architecture decision reference — 24 December 2026
+
+DEC-048 approves the canonical-source-record and deterministic-derived-projection architecture for FM-01E. It is not an enhancement/backlog item and does not change the status or priority of any EN-* entry. The remaining design decisions and implementation gates are recorded in the FM-01E Financial Domain & Ledger Foundation document.

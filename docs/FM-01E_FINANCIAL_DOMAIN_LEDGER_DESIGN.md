@@ -321,3 +321,20 @@ Before implementation is authorised:
 ## 14. Change log
 
 - 24 December 2026 — Initial proposed design prepared after PR #154. Documentation only; no product behaviour, schema or implementation decision is approved by this draft.
+
+
+## 15. Approved architecture decision — 24 December 2026
+
+**DEC-048 — Approved:** Canonical business/source records are the sole persisted source of truth. Account, Cash Wallet and Lending Pool postings and balances are deterministic projections derived from those records. My Money Next must not maintain a second independently authoritative or user-editable persisted ledger.
+
+This resolves only the architecture choice described in Section 3. A derived projection may be computed on demand or cached only when the cache is disposable, rebuildable and never treated as authoritative. Mutations must still go through validated domain commands against canonical records, with linked effects and audit capture handled atomically.
+
+The following remain unresolved and require separate decisions or source mapping: internal money representation; date-only and future-date rules; insufficient-balance behaviour; exact historical Cash inclusion/link mapping; Lending Pool and linked interest-income effects; complete account-reference/deletion registry; schema evolution and migration. No application implementation, data migration, backend/Cloudflare change or production integration is authorised by DEC-048.
+
+### Supersession of earlier proposal wording
+
+The Section 11 item “persisted ledger vs derived postings” and the Section 13 checklist item asking the user to review the derived-posting architecture are resolved by DEC-048. Other open decisions and all implementation gates remain in force. Earlier descriptions of the whole document as “proposed for review only” are historical as to the architecture choice; the remaining design is still a proposal pending the open decisions.
+
+### Change log
+
+- 24 December 2026 — DEC-048 approved source records as canonical truth with deterministic derived ledger projections. No code or schema changed.

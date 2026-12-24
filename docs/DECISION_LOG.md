@@ -508,3 +508,14 @@ Each entry should include:
 - **Affected documents:** docs/MY_MONEY_AI_ASSISTANT_ROADMAP.md, docs/PRODUCT_ROADMAP.md, docs/ENHANCEMENT_BACKLOG.md, AGENTS.md, README.md, .github/PULL_REQUEST_TEMPLATE.md.
 - **Approval reference:** User agreed to a zero-cost-first roadmap and asked on 24 December 2026 to document the initiative for pickup once the My Money Next migration has a technically founded basis.
 - **Consequences / follow-up:** Track as EN-FM-AI-01 (P3, Deferred). It does not interrupt or reorder the active My Money Next migration, staging isolation, feature-parity or Dashboard priorities. No implementation, paid API, production integration, real-data access, migration or cutover is authorised by this decision.
+
+
+### DEC-048 — Use canonical source records with deterministic derived ledger projections
+- **Date:** 24 December 2026
+- **Status:** Approved architecture decision; implementation not yet authorised.
+- **Decision:** Canonical business/source records remain the sole persisted source of truth. Account, Cash Wallet and Lending Pool postings and balances are deterministic projections derived from those source records. Do not maintain a second independently authoritative or user-editable persisted ledger.
+- **Context and rationale:** This follows the proposed FM-01E financial-domain design. Deriving effects from canonical records avoids duplicated accounting state, makes balances reproducible, and keeps linked business workflows authoritative. The projection may be computed or safely cached only if it is disposable, rebuildable and never treated as an independent source of truth.
+- **Scope boundary:** This approves the source-record/derived-projection architecture only. It does not select money representation, date rules, insufficient-balance behaviour, historical Cash mapping, Lending Pool/interest linkage, schema migration, persistence strategy or implementation scope. It does not authorise application code, data migration, backend/Cloudflare changes, production access or release.
+- **Affected documents:** `docs/FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md`, `docs/FM-01E_TRANSACTIONS_ACCOUNTS.md`, `docs/FEATURE_REGISTER.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/FM-01_PR_HISTORY_AUDIT.md`, `docs/LEGACY_DOCUMENTATION_CONSISTENCY_AUDIT.md`, `docs/ENHANCEMENT_BACKLOG.md`, and `frontend-next/README.md`.
+- **Approval reference:** User explicitly approved the architecture in chat on 24 December 2026: “Yes”, following the separate review question after PR #156 had been merged.
+- **Consequences / follow-up:** The architecture choice in Section 3 of the FM-01E design is now approved. All other open decisions remain open. Complete the read-only source mapping and decision review before proposing implementation. Any derived cache must be safely rebuildable from canonical records and must not be edited independently.

@@ -81,3 +81,10 @@ This is **not** a certification that every historical project document or every 
 PR #154 merged as `d998724768afeb5d88e8732cb5c123c89e48df1c`. It added the complete source-level legacy feature inventory and documented EN-P4-01 / DEC-046 as a design-only Personal Lending improvement. It did not change application code, live Cloudflare resources, production data or production `main`.
 
 The parity inventory remains a source-level discovery result, not runtime parity proof. The next planning document, [FM-01E Financial Domain & Ledger Foundation](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md), is proposed separately and does not close the open parity or staging-isolation findings in this audit.
+
+
+## 8. Follow-up after PR #156 — 24 December 2026
+
+PR #156 merged to `staging-next` as `ca07b924b98d0e0c70f6bb720d9ba254ffa078f2` and added the FM-01E financial-domain/ledger architecture proposal. After that merge, the user approved DEC-048: canonical source records remain the sole persisted source of truth, with deterministic derived ledger projections. This resolves the proposal's architecture choice only.
+
+The remaining money/date/validation/historical Cash/Lending Pool/reference-registry/schema decisions remain open. No implementation, schema migration, production data access, backend/Cloudflare change or production deployment is authorised. This is a documentation follow-up; source-level parity and staging-isolation findings remain open.
