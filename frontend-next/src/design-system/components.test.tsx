@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Badge, Button, Card, Dialog, EmptyState, ErrorState, LoadingState, NavItem, TextField } from "./components";
+import { CollapsibleSection, FinancialMetric, InlineAlert, ProgressBar, TransactionRow } from "./financial-patterns";
 
 describe("My Money design system primitives", () => {
   afterEach(() => {
@@ -58,5 +59,39 @@ describe("My Money design system primitives", () => {
     expect(screen.getByRole("dialog", { name: "Confirm action" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it("renders financial metrics with an explicit status", () => {
+    render(<FinancialMetric label="Available balance" value="₹1,24,500" context="As of today" status="Actual" statusTone="positive" />);
+    expect(screen.getByRole("region", { name: "Available balance" })).toBeInTheDocument();
+    expect(screen.getByText("₹1,24,500")).toBeInTheDocument();
+    expect(screen.getByText("Actual")).toHaveClass("ds-badge--positive");
+  });
+
+  it("uses alert semantics for warning and danger feedback", () => {
+    render(<><InlineAlert tone="warning" title="Review">Projected balance is negative.</InlineAlert><InlineAlert tone="info" title="Information">Sample only.</InlineAlert></>);
+    expect(screen.getByRole("alert")).toHaveTextContent("Projected balance is negative.");
+    expect(screen.getByRole("status")).toHaveTextContent("Sample only.");
+  });
+
+  it("bounds progress values and exposes an accessible progressbar", () => {
+    render(<ProgressBar label="Monthly budget" value={125} max={100} />);
+    expect(screen.getByRole("progressbar", { name: "Monthly budget" })).toHaveAttribute("aria-valuenow", "100");
+  });
+
+  it("supports keyboard-operable progressive disclosure", () => {
+    render(<CollapsibleSection title="Breakdown">Opening balance and included entries.</CollapsibleSection>);
+    const trigger = screen.getByRole("button", { name: /Breakdown/ });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Opening balance and included entries.")).toBeInTheDocument();
+  });
+
+  it("keeps transaction labels and amounts in separate readable fields", () => {
+    render(<TransactionRow title="Groceries" detail="Household · UPI" date="22 Dec" amount="−₹2,840" amountTone="negative" />);
+    expect(screen.getByText("Groceries")).toBeInTheDocument();
+    expect(screen.getByText("22 Dec").tagName).toBe("TIME");
+    expect(screen.getByText("−₹2,840")).toHaveClass("ds-transaction-row__amount--negative");
   });
 });
