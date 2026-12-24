@@ -71,3 +71,15 @@ PRs #141–#151 have advanced the mock-only Transactions & Accounts workspace; P
 The stable staging alias is `https://staging-next.mymoney-next-staging.pages.dev`. PR #152 merged the programme documentation audit; it did not change application code. Production `main` remains untouched. Earlier paragraphs in this register that describe PR #147, #148, #150 or #151 validation as pending are historical pre-merge snapshots and are superseded by this checkpoint and the PR history ledger.
 
 **Still open:** complete legacy parity inventory and accepted deferrals; actual Personal Lending/Recurring linked-record models and event views; lending-reference account deletion protection; historical unlinked Cash compatibility; full Data Health checks and safe review/correction workflows; audit rollback/restore; exports and cross-module regression not yet implemented in Next; Dashboard-ledger integration; and remaining device/viewport checks. Do not mark FM-01E complete or start FM-01F solely because these slices are merged.
+
+## Legacy parity inventory checkpoint — 24 December 2026
+
+The first source-level comparison of legacy `main` against current Next staging is recorded in [Legacy Feature Parity Audit](LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md).
+
+- **Inventory:** completed for all existing product areas, including ledger/balance behaviour, Data Health, lending/pool, recurring/payment workflows, investments, wealth/liabilities, budgets/goals, Dashboard, Calendar, reports/exports and backup/recovery.
+- **Parity:** not established. Dashboard is synthetic and not ledger-integrated; Accounts/Activity are partial; Data Health is only an audit-history slice; Personal Lending, Payments & Recurring, Investments, Wealth/Liabilities, Budgets, Goals, Calendar, Reports and Settings/Backups remain navigation placeholders.
+- **Required preservation:** no legacy capability is approved for removal or simplification. DEC-036 classifications and module exit criteria remain mandatory.
+- **Open behavioural decision:** Next's outgoing insufficient-balance restriction differs from the legacy transaction-save behaviour inspected. It is a Change requiring explicit user approval.
+- **Cross-module blockers:** full account balance effects, lending references in account deletion, historical Cash treatment, linked Lending/Recurring events, full Data Health/correction, backup/recovery parity and cross-module regression remain open.
+
+FM-01E remains **In progress**. This audit does not mark a module complete, approve a deferral, authorise backend integration or permit production cutover.
