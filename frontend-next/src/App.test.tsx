@@ -93,6 +93,10 @@ describe("My Money Next staging Home", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /Activity/ }));
+    expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
+    expect(document.querySelector('.app-shell[data-theme="dark"]')).toBeTruthy();
+    expect(document.querySelectorAll(".tw-activity-summary-card > strong").length).toBeGreaterThanOrEqual(2);
     fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /More/ }));
     fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
     expect(screen.getByRole("button", { name: /Back to More/ })).toBeInTheDocument();
