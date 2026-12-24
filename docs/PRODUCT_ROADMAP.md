@@ -480,3 +480,8 @@ Implemented: borrower search and status filters; loan create and borrower-detail
 Held for later scoped work: full legacy interest position/carry-forward and ±5-day/month-end behaviour; borrower PDF and full chronological statements; Pool movement edit/delete and full audit lifecycle; date-specific reconciliation; complete Lending/Pool account-reference deletion safeguards; historical Cash include/exclude linked effects; full cross-module and device regression. Original-principal editing remains design-only under EN-P4-01. The user’s unspecified issues must be captured as reproducible cases before fixing. FM-01 and FM-01E remain In progress; no completion claim is made.
 
 Staging-only boundary retained: no production `main`, real financial data, Worker, D1, OAuth, Google Drive backup, Cloudflare configuration, production deployment, schema migration or financial-rule change.
+
+
+## DEC-058 shared design-system foundation — 24 December 2026
+
+The source audit and reusable system specification are recorded in [Shared Design-System Foundation](DESIGN_SYSTEM_FOUNDATION.md). The current Next source already has semantic light/dark tokens and starter Button/Card/Badge/NavItem/TextField/Empty/Loading/Error/Dialog components plus a preview gallery and tests. The gap is the documented product-wide contract and domain patterns needed by Dashboard and later modules. This milestone is documentation/design only. The next stage is review/approval of the token/component direction, followed by a separate staging-only implementation proposal; Dashboard wireframe/high-fidelity prototype follows the shared-system foundation. No runtime UI, financial behaviour, navigation, schema, production or infrastructure change is authorised by this document.

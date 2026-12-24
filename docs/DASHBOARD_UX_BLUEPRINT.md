@@ -249,3 +249,8 @@ This section records the concrete My Money Next progress already achieved by 24 
 - Preserve DEC-036 feature-parity discipline: classify capabilities as Preserve, Improve, New, Change (explicit approval required) or Deferred (with reason).
 - Reconcile the feature register, roadmap, backlog, decision log, implementation documentation and PR history for each implementation PR.
 - Do not mark Lending/Pool or the overall migration complete while the listed parity and acceptance work remains open.
+
+
+## Shared design-system foundation — 24 December 2026
+
+The current starter system has been inspected and its reusable contract is documented in [DESIGN_SYSTEM_FOUNDATION.md](DESIGN_SYSTEM_FOUNDATION.md). This specification extends, rather than replaces, the existing semantic tokens and components. It remains design-only; no runtime system refinements have been implemented or authorised. The next design stage is the Dashboard mobile-first wireframe and responsive high-fidelity prototype mapped to the shared system. PR #175 has since merged as `c296bf345045bcfc4cd03354f6fe559dc382614c`; the user reports it works with issues, which remain unresolved and held for later triage.
