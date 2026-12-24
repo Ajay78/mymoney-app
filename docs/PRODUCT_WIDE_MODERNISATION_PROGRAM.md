@@ -157,3 +157,8 @@ The separate Dashboard showcase route fix remains open and unmerged at head `ab4
 ## FM-01E module kickoff — 24 December 2026
 
 FM-01E Transactions & Accounts discovery/design has begun with [FM-01E_MODULE_MODERNISATION_BRIEF.md](FM-01E_MODULE_MODERNISATION_BRIEF.md). It establishes the exact legacy source map, current Next feature/test inventory, financial parity risks, competitive UX research, design direction, work packages and acceptance matrix. The next deliverable is a reviewable Activity + Accounts prototype. Implementation remains staging-only and module-by-module; preserve DEC-036 and DEC-050, and keep Dashboard user acceptance/merge as a separate gate.
+
+
+## FM-01E prototype review gate — 24 December 2026
+
+The first Activity + Accounts concept prototype is available in PR #186 at `https://45e65fb8.mymoney-next-staging.pages.dev/?showcase=transactions-accounts`. Exact-head CI, Pages deployment and browser checks passed; it remains synthetic/read-only and does not close parity. Await user design review before implementing the module. Keep PR #184 Dashboard acceptance/merge separate; rebase FM-01E branches after the Dashboard integration is accepted and merged. Preserve the programme's module-by-module parity and documentation gates.
