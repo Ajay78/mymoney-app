@@ -142,7 +142,7 @@ export type LendingPoolPosting = Readonly<{
 export type LendingProjectionIssue = Readonly<{
   code: "invalid-source" | "missing-account" | "unlinked-repayment" | "unknown-payment-mode" | "unknown-pool-source"
     | "unknown-adjustment-direction" | "duplicate-loan-id" | "duplicate-repayment-id" | "duplicate-linked-interest"
-    | "missing-linked-interest" | "invalid-linked-interest" | "undated-source" | "invalid-source-amount";
+    | "missing-linked-interest" | "invalid-linked-interest" | "undated-source" | "invalid-source-amount" | "pool-negative-balance" | "repayment-before-loan";
   sourceRecordType: string; sourceRecordId: string; accountId?: string; message: string;
 }>;
 export type LendingPoolProjection = Readonly<{
@@ -328,3 +328,23 @@ export function deriveLendingPoolProjection(args: {
   };
   return { asOfDate: args.asOfDate, accountProjection, accountPostings, poolPostings, poolBalanceMinor, issues };
 }
+
+/** Return the retained original source object; no schema rewrite is performed. */
+export function restoreLegacyLendingLoan(record: LendingLoanRecord): Raw { return rawCopy(record.raw); }
+export function restoreLegacyLendingPoolFund(record: LendingPoolFundRecord): Raw { return rawCopy(record.raw); }
+export function restoreLegacyLendingPoolAdjustment(record: LendingPoolAdjustmentRecord): Raw { return rawCopy(record.raw); }
+export function restoreLegacyLendingPoolOpening(record: LendingPoolOpeningRecord): Raw { return rawCopy(record.raw); }
+
+/** Reconciliation is typed for display/audit only and is never accepted as a posting input. */
+export function adaptLegacyLendingPoolReconciliation(input: unknown): AdaptedLending<LendingPoolReconciliationRecord> {
+  if (!isObject(input)) throw new TypeError("Lending Pool reconciliation must be an object.");
+  const raw = rawCopy(input), id = str(raw.id) ?? "", issues: LendingAdapterIssue[] = [];
+  if (!str(raw.id)) issues.push({ recordType: "pool-reconciliation", recordId: id, field: "id", code: "missing", message: "Reconciliation id must be a string." });
+  return { value: {
+    id, effectiveDate: day(raw.date, "date", "pool-reconciliation", id, issues),
+    countedMinor: money(raw.countedBalance, "countedBalance", "pool-reconciliation", id, issues),
+    calculatedMinor: money(raw.calculatedBalance, "calculatedBalance", "pool-reconciliation", id, issues),
+    differenceMinor: money(raw.difference, "difference", "pool-reconciliation", id, issues), raw,
+  }, issues };
+}
+export function restoreLegacyLendingPoolReconciliation(record: LendingPoolReconciliationRecord): Raw { return rawCopy(record.raw); }
