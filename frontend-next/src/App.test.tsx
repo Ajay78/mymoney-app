@@ -11,7 +11,8 @@ describe("My Money Next staging Home", () => {
   it("renders the workspace-backed Dashboard as the default Home instead of legacy sample figures", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "See the whole picture." })).toBeInTheDocument();
-    expect(document.querySelector(".dp-preview-tag")).toHaveTextContent("STAGING");
+    expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
+    expect(document.querySelector(".dp-preview-tag")).toBeNull();
     expect(screen.getByText("Tracked account balances")).toBeInTheDocument();
     expect(screen.queryByText("Your money, in focus.")).not.toBeInTheDocument();
     expect(screen.queryByText("Sample data only · No account connected")).not.toBeInTheDocument();
