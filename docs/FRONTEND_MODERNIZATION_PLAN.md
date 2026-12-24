@@ -439,3 +439,6 @@ The proposal is based on the live `staging-next` baseline after PR #154 (`d99872
 ## 17. Approved financial-domain architecture decision — 24 December 2026
 
 DEC-048 now approves canonical source records as the only persisted source of truth, with deterministic derived ledger projections. A projection cache, if later justified, must be disposable and rebuildable and must never be independently edited or authoritative. This resolves the architecture choice in the FM-01E design; it does not approve a framework/data migration, financial behaviour change, implementation, real-data access or production cutover. The remaining open decisions and DEC-036 parity workflow continue to govern the work.
+## Approved financial-domain representation — DEC-049
+
+The financial-domain target uses integer minor units (paise for INR) internally, with decimal-safe adapters preserving existing rupee-number persistence and interfaces. This is an approved design constraint only. It does not authorise schema/data migration, implementation, production integration or changes to existing financial rules.
