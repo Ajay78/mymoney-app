@@ -393,3 +393,17 @@ DEC-050 defines the product rule only. It does not authorise implementation, pro
 ## D1 source-mapping result — 24 December 2026
 
 The read-only account/transaction source mapping is recorded in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). It confirms that legacy account balances derive from more than ordinary transactions: opening positions, Income/Expense/Investment, both transfer legs, historical Cash treatment, Lending principal/repayments, Lending Pool funding and Cash adjustments. The legacy ordinary save path accepts valid future dates and has no general insufficient-balance rejection; revised DEC-050 adds date-effective warning/confirmation. Current Next has a fixed future-date cutoff, an insufficient-balance rejection, a basic non-date-parameterised balance selector and UI-side Cash adjustment arithmetic. D1 is source-review evidence only; unresolved historical Cash, reconciliation, linked Lending/Pool and date-order details remain explicit implementation gates. No code, schema, data or deployment changed.
+
+
+## D1 follow-up source trace — 24 December 2026
+
+The read-only follow-up mapping is recorded in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). It traces explicit historical Cash link-only/link-and-include metadata, Cash adjustment lifecycle, account and Pool reconciliation snapshots, Lending principal/repayment/linked-interest atomicity, Pool movement destinations and date-only same-day ordering for DEC-050.
+
+Architecture constraints confirmed by that trace:
+- Keep historical Cash treatment on the canonical transaction/repayment record; linked repayment interest Income must carry matching treatment.
+- Cash adjustments are canonical source records consumed by the shared account projection. Reconciliations are snapshots only and never create postings.
+- Lending repayment principal and linked interest Income are distinct effects, but one atomic command and audit group.
+- Account/Cash receipts affect the actual receiving account; Pool receipts affect only Pool by principal plus interest.
+- The legacy model has date-only effective dates, not durable intra-day ordering. DEC-050 checks use all other already-recorded events on/before the candidate date and exclude the old candidate during edits.
+
+D1 source tracing for these named paths is complete at the inspected source snapshot. The remaining gate is the complete field/reference inventory and executable fixture plan, including account deletion dependencies, import/export, timezone and malformed legacy values. This is not runtime parity evidence and does not authorise D2/D3 code, schema/data migration or production integration.
