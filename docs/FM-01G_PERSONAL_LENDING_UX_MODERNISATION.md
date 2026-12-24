@@ -110,3 +110,14 @@ These remain open obligations or separately sequenced work; this UI-only slice m
 - The Pages build runs `npm run build` (TypeScript project build plus Vite production build) and passed on that exact head. GitHub Actions workflow/status checks are not present for this stacked PR head; the new Vitest component tests have been added but are not yet verified as executed.
 - The read-only browser smoke test passed the main hierarchy/navigation/search/filter checks on the preceding implementation head and found the two empty-state issues; those are fixed in the final deployed head but have not yet been browser rechecked.
 - User iPhone Safari/Home Screen, desktop and accessibility review: pending.
+
+
+## User review follow-up — four shared-shell gaps — 24 December 2026
+
+After the first Lending preview, the user identified:
+1. New loan and Add funds forms did not match the standard design system.
+2. Pages opened from More were not being represented correctly in shared navigation.
+3. Dark mode was not applied outside Dashboard.
+4. Dashboard Customise did not include all modules.
+
+These are treated as cross-cutting architecture corrections rather than Personal Lending-only polish. PR #196 (feat/shared-shell-theme-customise-consistency), stacked on PR #195, adopts shared Dialog/Button/field components for Lending forms, section URL/history and active More navigation, App-owned global appearance, and customisable Dashboard shortcuts for all More modules. The full scope and acceptance gates are in [APP_SHELL_THEME_CUSTOMISATION_UX.md](APP_SHELL_THEME_CUSTOMISATION_UX.md). This does not change Lending financial behaviour or close existing PR #175 parity gaps. Exact-head verification and user acceptance remain pending.

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
 import LendingWorkspace from "./transactions/LendingWorkspace";
@@ -34,33 +34,56 @@ function SectionWorkspace({ section, onNavigate }: { section: SectionId; onNavig
   </section>;
   if (section === "activity") return <TransactionsWorkspace mode="activity" />;
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
-  if (section === "datahealth") return <AuditHistory onBack={() => onNavigate("more")} />;
-  if (section === "lending") return <LendingWorkspace />;
+  if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><AuditHistory onBack={() => onNavigate("more")} /></>;
+  if (section === "lending") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><LendingWorkspace /></>;
   return <section className="section-workspace">
+    <button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button>
     <div className="section-heading"><p className="eyebrow">MY MONEY · WORKSPACE</p><h1>{selected?.label ?? "Section"}</h1><p className="welcome-copy">{sectionDescriptions[section] ?? selected?.description}</p></div>
     <div className="panel workspace-panel"><div className="workspace-empty-icon" aria-hidden="true">{selected?.icon ?? "•"}</div><h2>{selected?.label ?? "Section"} workspace</h2><p>This section is now part of the navigation. Its full functionality will be implemented and tested as a separate milestone.</p><span className="panel-context">Navigation ready · Module not implemented</span></div>
-    <button type="button" className="workspace-back-link" onClick={() => onNavigate("more")}>← Back to More</button>
   </section>;
 }
 
 function App() {
+  const [theme, setTheme] = useState<"light" | "dark">(() => { try { return localStorage.getItem("mymoney-appearance") === "dark" ? "dark" : "light"; } catch { return "light"; } });
   const [activeSection, setActiveSection] = useState<SectionId>(() => {
     const requested = new URLSearchParams(window.location.search).get("section");
     const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
     return requested && allowed.includes(requested as SectionId) ? requested as SectionId : "dashboard";
   });
-  const moreSectionActive = moreNav.some((item) => item.id === activeSection);
+  const [contextualSection, setContextualSection] = useState<SectionId | null>(() => {
+    const requested = new URLSearchParams(window.location.search).get("section") as SectionId | null;
+    return requested && moreNav.some((item) => item.id === requested) ? requested : null;
+  });
+  useEffect(() => { try { localStorage.setItem("mymoney-appearance", theme); } catch { /* Preference storage is optional. */ } }, [theme]);
+  useEffect(() => {
+    const syncRoute = () => {
+      const requested = new URLSearchParams(window.location.search).get("section") as SectionId | null;
+      const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
+      const nextSection = requested && allowed.includes(requested) ? requested : "dashboard";
+      setActiveSection(nextSection);
+      if (moreNav.some((item) => item.id === nextSection)) setContextualSection(nextSection);
+    };
+    window.addEventListener("popstate", syncRoute);
+    return () => window.removeEventListener("popstate", syncRoute);
+  }, []);
   function navigateTo(section: SectionId) {
+    const url = new URL(window.location.href);
+    if (section === "dashboard") url.searchParams.delete("section");
+    else url.searchParams.set("section", section);
+    window.history.pushState({ section }, "", url);
+    if (moreNav.some((item) => item.id === section)) setContextualSection(section);
     setActiveSection(section);
   }
 
   return (
-    <main className="app-shell">
+    <main className="app-shell" data-theme={theme}>
       <aside className="sidebar">
         <a className="brand" href="#dashboard" aria-label="My Money dashboard"><span className="brand-symbol">m</span><span>my money<span className="brand-light">.</span></span></a>
         <div className="workspace-label">WORKSPACE</div>
         <nav className="side-nav" aria-label="Workspace navigation">
-          {primaryNav.map((item) => <button type="button" key={item.id} className={"nav-link" + (activeSection === item.id || (item.id === "more" && moreSectionActive) ? " active" : "")} onClick={() => setActiveSection(item.id)} aria-current={activeSection === item.id ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}</button>)}
+          {primaryNav.filter((item) => item.id !== "more").map((item) => <button type="button" key={item.id} className={"nav-link" + (activeSection === item.id ? " active" : "")} onClick={() => navigateTo(item.id)} aria-current={activeSection === item.id ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{item.icon}</span>{item.label}</button>)}
+          {contextualSection && <button type="button" className={"nav-link contextual-module-link" + (activeSection === contextualSection ? " active" : "")} onClick={() => navigateTo(contextualSection)} aria-current={activeSection === contextualSection ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{moreNav.find((item) => item.id === contextualSection)?.icon}</span>{moreNav.find((item) => item.id === contextualSection)?.label}</button>}
+          <button type="button" key="more" className={"nav-link" + (activeSection === "more" ? " active" : "")} onClick={() => navigateTo("more")} aria-current={activeSection === "more" ? "page" : undefined}><span className="nav-icon" aria-hidden="true">•••</span>More</button>
         </nav>
         <div className="sidebar-bottom">
           <div className="demo-note"><span className="demo-dot" />Mock environment</div>
@@ -78,14 +101,15 @@ function App() {
         </header>
 
         <div className="content">
-          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} />}
+          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} theme={theme} onThemeChange={setTheme} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} />}
         </div>
       </section>
       <nav className="mobile-tabs" aria-label="Main navigation">
-        <button type="button" className={activeSection === "dashboard" ? "active" : ""} onClick={() => setActiveSection("dashboard")} aria-current={activeSection === "dashboard" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v10h-6v-6h-5v6h-6z" /></svg><b>Home</b></button>
-        <button type="button" className={activeSection === "activity" ? "active" : ""} onClick={() => setActiveSection("activity")} aria-current={activeSection === "activity" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg><b>Activity</b></button>
-        <button type="button" className={activeSection === "accounts" ? "active" : ""} onClick={() => setActiveSection("accounts")} aria-current={activeSection === "accounts" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M3.5 9h17M7 15h4" /></svg><b>Accounts</b></button>
-        <button type="button" className={activeSection === "more" ? "active" : ""} onClick={() => setActiveSection("more")} aria-current={activeSection === "more" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg><b>More</b></button>
+        <button type="button" className={activeSection === "dashboard" ? "active" : ""} onClick={() => navigateTo("dashboard")} aria-current={activeSection === "dashboard" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7v10h-6v-6h-5v6h-6z" /></svg><b>Home</b></button>
+        <button type="button" className={activeSection === "activity" ? "active" : ""} onClick={() => navigateTo("activity")} aria-current={activeSection === "activity" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" /></svg><b>Activity</b></button>
+        <button type="button" className={activeSection === "accounts" ? "active" : ""} onClick={() => navigateTo("accounts")} aria-current={activeSection === "accounts" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="M3.5 9h17M7 15h4" /></svg><b>Accounts</b></button>
+        {contextualSection && <button type="button" className={"contextual-tab" + (activeSection === contextualSection ? " active" : "")} onClick={() => navigateTo(contextualSection)} aria-current={activeSection === contextualSection ? "page" : undefined}><span aria-hidden="true">{moreNav.find((item) => item.id === contextualSection)?.icon}</span><b>{moreNav.find((item) => item.id === contextualSection)?.label}</b></button>}
+        <button type="button" className={activeSection === "more" ? "active" : ""} onClick={() => navigateTo("more")} aria-current={activeSection === "more" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg><b>More</b></button>
       </nav>
     </main>
   );

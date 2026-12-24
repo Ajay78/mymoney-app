@@ -255,3 +255,33 @@ Do not mark these Deferred or reduce their scope without user acceptance. The re
 ## Personal Lending design-system alignment — 24 December 2026
 
 Required product-wide UX modernisation follow-through: align the existing Personal Lending and Lending Pool workspace with the accepted Home / Activity / Accounts design language. This is a UI-only delivery slice, not a new financial feature or a change to the canonical module sequence. Track implementation and acceptance in [FM-01G Personal Lending UX Modernisation](FM-01G_PERSONAL_LENDING_UX_MODERNISATION.md). Do not mark the wider Lending module complete; existing parity gaps from PR #175 remain open.
+
+
+## Shared shell / design-system consistency corrections — 24 December 2026
+
+User-reported gaps are active correctness/usability work, not optional backlog: standardise Personal Lending dialogs/forms, preserve route/navigation state when opening More modules, propagate global dark mode to every module, and include all More modules in Dashboard Customise. Implementation tracked in APP_SHELL_THEME_CUSTOMISATION_UX.md and PR #196. Do not defer or mark complete before exact-head verification and user review.
+
+
+**Verification checkpoint — PR #196:** Exact-head Pages build and deployment succeeded for code head 3042f79f020cd6a839eaada2822b7a2ebf1f8de5 (deployment 4670814d-515e-4cfc-a37e-457335a3ce11). Browser smoke test confirmed all ten module shortcuts/customisation, More route state, theme toggle state and standard Lending dialogs. Dark palette screenshots, browser Back/Forward, Vitest/ESLint, iPhone and accessibility checks remain open. Do not close this work until those gates and user acceptance are satisfied.
+
+
+### PR #196 user-review correction — 24 December 2026
+
+The initial shared-shell implementation did not fully match the intended UX. Follow-up corrections are being made on the same staging PR: (1) use a 16px minimum for mobile editable controls to prevent iOS Safari focus zoom without disabling user zoom; (2) keep More as the final permanent tab, retain one contextual module tab immediately before it even while visiting More or another permanent tab, and replace that contextual tab only when a different More module is opened; module pages also provide a clear Back to More route; (3) improve dark-mode text contrast across secondary/helper content and Dashboard widgets; and (4) limit Dashboard Customise to independently configurable Dashboard widgets, including Past six months and Spending categories, not all More modules. See `APP_SHELL_THEME_CUSTOMISATION_UX.md` and DEC-061. These changes remain unmerged and staging-only; manual iPhone contrast/interaction review and automated tests are still required.
+
+
+### Latest navigation and dark-mode review correction — 24 December 2026
+
+- The four permanent destinations are ordered Home, Activity, Accounts, More, with **More always the final tab**.
+- One contextual tab is retained immediately before More once a More module has been opened. Visiting More or another permanent tab does not remove it. Selecting it returns to that module.
+- Opening a different module from More replaces the retained contextual tab; no additional tabs accumulate. The contextual tab uses that module's own assigned icon and label in both desktop and mobile navigation.
+- Dark-mode Activity summary figures (Income, Expense and related values) must use the primary readable text token at full opacity; supporting labels use the readable muted-text token. The explicit summary-card contrast override is part of PR #196.
+- These corrections supersede earlier PR #196 wording that described replacing the fourth navigation slot or rendering the contextual tab only while its module was active. They remain staging-only until exact-head build, automated tests, browser checks and user review are complete. No production or financial behaviour changes are included.
+
+
+### Exact-head verification update — 24 December 2026
+
+- PR #196 code head `ef4cad9fe11129f9f53b7b3adcfb9845808991e2` completed the Cloudflare Pages `npm run build` successfully (TypeScript project build + Vite production build) and deployed successfully to the isolated `mymoney-next-staging` preview: `https://90cb0ee3.mymoney-next-staging.pages.dev`, deployment `90cb0ee3-a721-448f-b5e9-57d916327cca`.
+- Read-only browser regression on the earlier source-equivalent navigation build verified Home / Activity / Accounts / contextual module / More ordering, More-last placement, contextual tab persistence when visiting More, replacement by a second module, correct module-specific icon/label and no visible runtime errors. The automation rendered desktop only; iPhone bottom-tab behaviour remains for user review.
+- The first dark-mode browser assessment reported Activity as light despite the theme switch state changing. The latest code now explicitly applies the design-system dark tokens at the shared App shell and gives Activity summary figures explicit high-contrast text. The latest visual contrast still requires confirmation on the preview and on the user's iPhone.
+- Vitest and ESLint have not been executed; do not treat the successful production build as a substitute. PR #196 remains draft/open/unmerged. No production or financial data changes occurred.

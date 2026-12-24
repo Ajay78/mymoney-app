@@ -552,3 +552,33 @@ Design/implementation scope and preserved behaviours are in [FM-01G Personal Len
 ### Lending Pool empty-state follow-up — 24 December 2026
 
 The first read-only browser pass on PR #195 confirmed the shared shell, overview hierarchy, summary cards, Borrowers / Lending Pool tabs, search, filters and Pool controls. It identified that the Pool activity and reconciliation history headings rendered without guidance when there were no records. PR #195 now adds explicit empty-state copy for both sections and a component test covering those states plus overview/source-data immutability. This is a presentation-only correction. Updated exact-head Pages deployment and automated verification are pending.
+
+
+### PR #196 — shared shell, appearance, navigation and module customisation — 24 December 2026
+
+User review of PR #195 identified four cross-cutting UX gaps. PR #196 (feat/shared-shell-theme-customise-consistency) is stacked on PR #195 and inherits the PR #194 dependency chain. It centralises Lending forms on the shared design-system Dialog/Button/input patterns; adds section URL/history handling and active More navigation; lifts light/dark appearance to App and applies it across routes; and adds all ten More modules to Dashboard Customise plus a module launcher. UI-only local preference keys are separate from finance records. No financial behaviour is intentionally changed. Earlier PRs #174, #175, #187, #188, #190, #191, #192, #193, #194 and #195 were reviewed. Exact-head CI, Pages deployment, browser/mobile/accessibility verification and user acceptance pending. PR remains open/unmerged.
+
+
+**PR #196 verification checkpoint — 24 December 2026:** Code head 3042f79f020cd6a839eaada2822b7a2ebf1f8de5 passed the exact-head Cloudflare Pages build (tsc -b && vite build) and deployment to mymoney-next-staging, deployment ID 4670814d-515e-4cfc-a37e-457335a3ce11, preview https://feat-shared-shell-theme-cust.mymoney-next-staging.pages.dev. Read-only browser regression confirmed all ten Customise modules, shortcut hide/show isolation, theme state toggle, More active route and shared Lending dialogs, with no visible runtime errors or financial record mutations. Screenshot-based dark styling could not be fully assessed due to screenshot rate limiting; Back/Forward testing was limited. GitHub Actions runs/status checks are absent for this stacked head, so ESLint and Vitest execution are not verified. A popstate unit test was added. iPhone, desktop, accessibility and user acceptance remain pending; PR #196 is open/unmerged.
+
+
+### PR #196 user-review correction — 24 December 2026
+
+The initial shared-shell implementation did not fully match the intended UX. Follow-up corrections are being made on the same staging PR: (1) use a 16px minimum for mobile editable controls to prevent iOS Safari focus zoom without disabling user zoom; (2) keep More as the final permanent tab, retain one contextual module tab immediately before it even while visiting More or another permanent tab, and replace that contextual tab only when a different More module is opened; module pages also provide a clear Back to More route; (3) improve dark-mode text contrast across secondary/helper content and Dashboard widgets; and (4) limit Dashboard Customise to independently configurable Dashboard widgets, including Past six months and Spending categories, not all More modules. See `APP_SHELL_THEME_CUSTOMISATION_UX.md` and DEC-061. These changes remain unmerged and staging-only; manual iPhone contrast/interaction review and automated tests are still required.
+
+
+### Latest navigation and dark-mode review correction — 24 December 2026
+
+- The four permanent destinations are ordered Home, Activity, Accounts, More, with **More always the final tab**.
+- One contextual tab is retained immediately before More once a More module has been opened. Visiting More or another permanent tab does not remove it. Selecting it returns to that module.
+- Opening a different module from More replaces the retained contextual tab; no additional tabs accumulate. The contextual tab uses that module's own assigned icon and label in both desktop and mobile navigation.
+- Dark-mode Activity summary figures (Income, Expense and related values) must use the primary readable text token at full opacity; supporting labels use the readable muted-text token. The explicit summary-card contrast override is part of PR #196.
+- These corrections supersede earlier PR #196 wording that described replacing the fourth navigation slot or rendering the contextual tab only while its module was active. They remain staging-only until exact-head build, automated tests, browser checks and user review are complete. No production or financial behaviour changes are included.
+
+
+### Exact-head verification update — 24 December 2026
+
+- PR #196 code head `ef4cad9fe11129f9f53b7b3adcfb9845808991e2` completed the Cloudflare Pages `npm run build` successfully (TypeScript project build + Vite production build) and deployed successfully to the isolated `mymoney-next-staging` preview: `https://90cb0ee3.mymoney-next-staging.pages.dev`, deployment `90cb0ee3-a721-448f-b5e9-57d916327cca`.
+- Read-only browser regression on the earlier source-equivalent navigation build verified Home / Activity / Accounts / contextual module / More ordering, More-last placement, contextual tab persistence when visiting More, replacement by a second module, correct module-specific icon/label and no visible runtime errors. The automation rendered desktop only; iPhone bottom-tab behaviour remains for user review.
+- The first dark-mode browser assessment reported Activity as light despite the theme switch state changing. The latest code now explicitly applies the design-system dark tokens at the shared App shell and gives Activity summary figures explicit high-contrast text. The latest visual contrast still requires confirmation on the preview and on the user's iPhone.
+- Vitest and ESLint have not been executed; do not treat the successful production build as a substitute. PR #196 remains draft/open/unmerged. No production or financial data changes occurred.

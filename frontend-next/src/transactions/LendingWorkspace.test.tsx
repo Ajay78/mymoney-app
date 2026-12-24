@@ -1,9 +1,13 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import LendingWorkspace from "./LendingWorkspace";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore } from "./store";
 
 describe("Personal Lending workspace presentation", () => {
+  beforeEach(() => {
+    if (!HTMLDialogElement.prototype.showModal) HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+    if (!HTMLDialogElement.prototype.close) HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); };
+  });
   afterEach(() => {
     cleanup();
     resetTransactionWorkspaceStore();
@@ -27,5 +31,19 @@ describe("Personal Lending workspace presentation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Lending Pool" }));
     expect(screen.getByText(/No Pool activity yet/)).toBeInTheDocument();
     expect(screen.getByText(/No reconciliation snapshots yet/)).toBeInTheDocument();
+  });
+
+  it("uses the shared design-system dialog and form controls for New loan and Add funds", () => {
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
+    expect(screen.getByRole("dialog")).toHaveClass("ds-dialog");
+    expect(screen.getByRole("form")).toHaveClass("lend-form");
+    expect(screen.getByLabelText("Borrower name")).toHaveClass("ds-input");
+    expect(screen.getByRole("button", { name: "Save loan" })).toHaveClass("ds-button");
+    fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
+    fireEvent.click(screen.getByRole("button", { name: /Add funds/ }));
+    expect(screen.getByRole("heading", { name: "Add funds to Lending Pool" })).toBeInTheDocument();
+    expect(screen.getByRole("form")).toHaveClass("lend-form");
+    expect(screen.getByLabelText("Amount (₹)")).toHaveClass("ds-input");
   });
 });

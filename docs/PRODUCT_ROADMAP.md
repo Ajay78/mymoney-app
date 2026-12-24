@@ -658,3 +658,33 @@ An unresolved code/documentation conflict exists for unknown historical transact
 ## Personal Lending visual consistency checkpoint — 24 December 2026
 
 Following the user's review that Accounts balances work correctly, the next requested UX refinement is to bring the existing Personal Lending / Lending Pool workspace into the same design language as Home, Activity and Accounts. The UI-only slice is on `feat/fm01g-lending-ux-modernisation`, stacked on draft PR #194 so it inherits the unified account-balance integration. It updates the Lending overview hierarchy, summary metrics, shared-shell navigation and responsive surfaces while preserving the existing loan, repayment, linked-interest, account/Cash/Pool and strict Pool behaviours. Full FM-01G feature parity is not claimed and the canonical FM-01E–FM-01K sequence is unchanged. See [Personal Lending UX Modernisation](FM-01G_PERSONAL_LENDING_UX_MODERNISATION.md). Automated checks, exact Pages deployment and user acceptance remain pending; no merge or production change is authorised.
+
+
+## Shared shell consistency correction — 24 December 2026
+
+User review of Personal Lending identified four cross-cutting issues: module forms did not follow the standard design system; routes opened from More did not remain represented in shared navigation/history; dark appearance was Dashboard-only; and Dashboard Customise omitted specialist modules. These are now being addressed centrally in PR #196, branch feat/shared-shell-theme-customise-consistency, stacked on PR #195 and therefore the open PR #194 dependency. Scope includes shared Dialog/Button/field patterns for Lending forms, URL/history-backed section navigation with More active state, App-owned persisted light/dark preference across routes, and customisable shortcuts for every More module. Theme and layout preferences are UI-only local keys, separate from financial records. No financial rules or data are changed. See APP_SHELL_THEME_CUSTOMISATION_UX.md. Exact-head tests, deployment, browser and mobile acceptance are pending; no merge or production change is authorised.
+
+
+**Verification checkpoint — 24 December 2026:** PR #196 code head 3042f79f020cd6a839eaada2822b7a2ebf1f8de5 passed the exact-head Cloudflare Pages npm run build and deployment to mymoney-next-staging (deployment 4670814d-515e-4cfc-a37e-457335a3ce11). Read-only browser regression confirmed module customisation, shortcut isolation, theme state switching, More active state/route URL and shared Lending dialogs. Dark palette screenshot verification and browser Back/Forward remain limited; Vitest and ESLint execution, iPhone acceptance and accessibility review remain pending. No merge or production action is authorised.
+
+
+### PR #196 user-review correction — 24 December 2026
+
+The initial shared-shell implementation did not fully match the intended UX. Follow-up corrections are being made on the same staging PR: (1) use a 16px minimum for mobile editable controls to prevent iOS Safari focus zoom without disabling user zoom; (2) keep More as the final permanent tab, retain one contextual module tab immediately before it even while visiting More or another permanent tab, and replace that contextual tab only when a different More module is opened; module pages also provide a clear Back to More route; (3) improve dark-mode text contrast across secondary/helper content and Dashboard widgets; and (4) limit Dashboard Customise to independently configurable Dashboard widgets, including Past six months and Spending categories, not all More modules. See `APP_SHELL_THEME_CUSTOMISATION_UX.md` and DEC-061. These changes remain unmerged and staging-only; manual iPhone contrast/interaction review and automated tests are still required.
+
+
+### Latest navigation and dark-mode review correction — 24 December 2026
+
+- The four permanent destinations are ordered Home, Activity, Accounts, More, with **More always the final tab**.
+- One contextual tab is retained immediately before More once a More module has been opened. Visiting More or another permanent tab does not remove it. Selecting it returns to that module.
+- Opening a different module from More replaces the retained contextual tab; no additional tabs accumulate. The contextual tab uses that module's own assigned icon and label in both desktop and mobile navigation.
+- Dark-mode Activity summary figures (Income, Expense and related values) must use the primary readable text token at full opacity; supporting labels use the readable muted-text token. The explicit summary-card contrast override is part of PR #196.
+- These corrections supersede earlier PR #196 wording that described replacing the fourth navigation slot or rendering the contextual tab only while its module was active. They remain staging-only until exact-head build, automated tests, browser checks and user review are complete. No production or financial behaviour changes are included.
+
+
+### Exact-head verification update — 24 December 2026
+
+- PR #196 code head `ef4cad9fe11129f9f53b7b3adcfb9845808991e2` completed the Cloudflare Pages `npm run build` successfully (TypeScript project build + Vite production build) and deployed successfully to the isolated `mymoney-next-staging` preview: `https://90cb0ee3.mymoney-next-staging.pages.dev`, deployment `90cb0ee3-a721-448f-b5e9-57d916327cca`.
+- Read-only browser regression on the earlier source-equivalent navigation build verified Home / Activity / Accounts / contextual module / More ordering, More-last placement, contextual tab persistence when visiting More, replacement by a second module, correct module-specific icon/label and no visible runtime errors. The automation rendered desktop only; iPhone bottom-tab behaviour remains for user review.
+- The first dark-mode browser assessment reported Activity as light despite the theme switch state changing. The latest code now explicitly applies the design-system dark tokens at the shared App shell and gives Activity summary figures explicit high-contrast text. The latest visual contrast still requires confirmation on the preview and on the user's iPhone.
+- Vitest and ESLint have not been executed; do not treat the successful production build as a substitute. PR #196 remains draft/open/unmerged. No production or financial data changes occurred.

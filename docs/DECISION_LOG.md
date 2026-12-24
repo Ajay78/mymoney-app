@@ -674,3 +674,44 @@ PR #194 implements a read-only integration of already-approved D2/D3 domain proj
 
 
 **Final source-head verification update — 24 December 2026:** The latest source/test head is `ab94987b872589672bca7e08729bcd040a602473`. GitHub Actions run `51583496268` passed TypeScript, ESLint, unit tests and production build. Cloudflare Pages project `mymoney-next-staging` deployed that exact head successfully as deployment `7367c59e-9a11-4f2a-b4d1-9ae82e5743f1`, preview `https://7367c59e.mymoney-next-staging.pages.dev`; the deployment's build and deploy stages both report success. A read-only page fetch confirmed the app shell loads. Manual iPhone review and user acceptance remain pending; PR #194 remains draft/open/unmerged.
+
+
+### DEC-060 — Shared shell, global appearance and complete module customisation — 24 December 2026
+
+- **Status:** User-directed staging implementation; merge and production release remain separate approval gates.
+- **Decision:** Treat form consistency, route/history navigation, light/dark appearance and Dashboard module customisation as shared product architecture, not one-off Lending patches. Use the common design-system Dialog/Button/field patterns; maintain section routes in browser history and visibly mark More active while a More module is open; own appearance in the App shell and apply it to all modules; expose every More module in Dashboard Customise and provide configurable Dashboard shortcuts.
+- **Preference isolation:** Theme and Dashboard layout preferences may be stored in namespaced local UI keys. They must remain separate from canonical finance records, financial calculations, exports and backup payloads unless separately approved.
+- **Preservation:** Existing form fields, validation, loan/repayment/interest formulas, Pool strict safeguards, account balance projections and canonical record semantics remain unchanged. Hiding a Dashboard shortcut never removes or disables its module in More navigation.
+- **Context / approval:** User reported on 24 December 2026 that Lending forms were not standard, pages opened from More were not reflected in navigation, dark mode did not cover non-Dashboard pages, and Dashboard Customise omitted modules; this instruction authorises correcting those reported gaps on staging.
+- **Scope boundary:** No financial-rule changes, data migration, production main branch, Worker, D1, OAuth, Google Drive, Cloudflare configuration or production deployment.
+- **Acceptance:** Exact-head typecheck, lint, all unit/component tests and build; route/back-forward tests; all-route light/dark and dialog visual checks; module customisation persistence/reset; responsive and accessibility review; exact-head isolated Pages deployment; user staging acceptance; explicit separate merge approval.
+
+
+**DEC-060 implementation verification checkpoint — 24 December 2026:** PR #196 code head 3042f79f020cd6a839eaada2822b7a2ebf1f8de5 passed the isolated Pages TypeScript + Vite production build and deployment 4670814d-515e-4cfc-a37e-457335a3ce11. Browser smoke test confirmed the requested module shortcut/customisation behaviour, More route state, theme state toggle and standard Lending dialogs. Screenshot-based dark palette review, browser Back/Forward, Vitest/ESLint execution and user iPhone/accessibility acceptance remain pending. No merge or production action is authorised.
+
+
+### DEC-061 — Contextual More navigation and Dashboard-only customisation
+- **Date:** 24 December 2026
+- **Status:** Approved
+- **Decision:** Keep Home, Activity, Accounts and More as permanent navigation items. After a More module has been opened, retain one contextual fifth navigation item immediately before More, even when the user visits More or another permanent tab. Opening another More module replaces that contextual item rather than adding another. More remains the final permanent tab, and each module page also has a visible Back to More action. Dashboard Customise manages Dashboard widgets only, not the app's More modules. Each Dashboard widget, including Past six months and Spending categories, is independently configurable.
+- **Context and rationale:** The initial PR #196 implementation incorrectly kept More as the active slot and treated module shortcuts as Dashboard customisation options. The user's review clarified the intended navigation and customisation model.
+- **Affected documents:** `APP_SHELL_THEME_CUSTOMISATION_UX.md`, `PRODUCT_ROADMAP.md`, `FEATURE_REGISTER.md`, `ENHANCEMENT_BACKLOG.md`, `FM-01_PR_HISTORY_AUDIT.md`.
+- **Approval reference:** User's explicit correction in chat on 24 December 2026.
+- **Consequences:** Implement on the existing staging-only PR #196 branch. iOS form-control zoom prevention must retain user pinch-zoom accessibility. Dark-mode text contrast and responsive navigation require renewed manual review. No financial behaviour or production data is changed.
+
+
+### Latest navigation and dark-mode review correction — 24 December 2026
+
+- The four permanent destinations are ordered Home, Activity, Accounts, More, with **More always the final tab**.
+- One contextual tab is retained immediately before More once a More module has been opened. Visiting More or another permanent tab does not remove it. Selecting it returns to that module.
+- Opening a different module from More replaces the retained contextual tab; no additional tabs accumulate. The contextual tab uses that module's own assigned icon and label in both desktop and mobile navigation.
+- Dark-mode Activity summary figures (Income, Expense and related values) must use the primary readable text token at full opacity; supporting labels use the readable muted-text token. The explicit summary-card contrast override is part of PR #196.
+- These corrections supersede earlier PR #196 wording that described replacing the fourth navigation slot or rendering the contextual tab only while its module was active. They remain staging-only until exact-head build, automated tests, browser checks and user review are complete. No production or financial behaviour changes are included.
+
+
+### Exact-head verification update — 24 December 2026
+
+- PR #196 code head `ef4cad9fe11129f9f53b7b3adcfb9845808991e2` completed the Cloudflare Pages `npm run build` successfully (TypeScript project build + Vite production build) and deployed successfully to the isolated `mymoney-next-staging` preview: `https://90cb0ee3.mymoney-next-staging.pages.dev`, deployment `90cb0ee3-a721-448f-b5e9-57d916327cca`.
+- Read-only browser regression on the earlier source-equivalent navigation build verified Home / Activity / Accounts / contextual module / More ordering, More-last placement, contextual tab persistence when visiting More, replacement by a second module, correct module-specific icon/label and no visible runtime errors. The automation rendered desktop only; iPhone bottom-tab behaviour remains for user review.
+- The first dark-mode browser assessment reported Activity as light despite the theme switch state changing. The latest code now explicitly applies the design-system dark tokens at the shared App shell and gives Activity summary figures explicit high-contrast text. The latest visual contrast still requires confirmation on the preview and on the user's iPhone.
+- Vitest and ESLint have not been executed; do not treat the successful production build as a substitute. PR #196 remains draft/open/unmerged. No production or financial data changes occurred.

@@ -486,11 +486,11 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 
 /* Personal Lending — shared My Money design-system alignment */
 .lending-workspace {
-  --lend-ink: #172b36;
-  --lend-muted: #78858b;
-  --lend-line: #e5e9e8;
-  --lend-canvas: #f4f3ee;
-  --lend-accent: #c7f36b;
+  --lend-ink: var(--color-text);
+  --lend-muted: var(--color-text-muted);
+  --lend-line: var(--color-border);
+  --lend-canvas: var(--color-canvas);
+  --lend-accent: var(--color-primary);
   width: min(100%, 1060px);
   max-width: 1060px;
   margin: 0 auto;
@@ -513,37 +513,37 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .lend-overview-pool > strong { margin: 9px 0 6px; color: var(--lend-accent); font-size: clamp(22px,3vw,29px); letter-spacing: -.8px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .lend-overview-pool button { margin-top: 14px; border: 1px solid #ffffff45; border-radius: 4px; background: #ffffff0d; color: #f4f5ef; padding: 9px 12px; font-size: 10px; font-weight: 750; }
 .lend-metrics { gap: 10px; }
-.lend-metrics article,.lend-pool-breakdown>div { padding: 15px 16px; border: 1px solid var(--lend-line); border-radius: 6px; background: #fff; }
-.lend-metrics small,.lend-pool-breakdown small { color: #87938a; font-size: 8px; letter-spacing: .75px; }
+.lend-metrics article,.lend-pool-breakdown>div { padding: 15px 16px; border: 1px solid var(--lend-line); border-radius: 6px; background: var(--color-surface); }
+.lend-metrics small,.lend-pool-breakdown small { color: var(--color-text-subtle); font-size: 8px; letter-spacing: .75px; }
 .lend-metrics strong,.lend-pool-breakdown strong { color: var(--lend-ink); font-size: clamp(15px,2vw,19px); letter-spacing: -.35px; font-variant-numeric: tabular-nums; }
 .lend-tabs { gap: 18px; border-bottom: 1px solid var(--lend-line); padding: 0 2px 10px; }
-.lend-tabs button { border: 0; border-radius: 0; border-bottom: 2px solid transparent; background: transparent; color: #87938a; padding: 8px 2px 10px; font-size: 11px; font-weight: 750; }
+.lend-tabs button { border: 0; border-radius: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--color-text-subtle); padding: 8px 2px 10px; font-size: 11px; font-weight: 750; }
 .lend-tabs button.active { border-bottom-color: #8bb54c; background: transparent; color: var(--lend-ink); }
 .lend-warning { border-radius: 6px; background: #f6f0df; border-color: #e8ddbd; color: #765c2b; }
 .lend-toolbar { align-items: end; }
 .lend-toolbar h2,.lend-pool-panel h2 { color: var(--lend-ink); font-size: 19px; letter-spacing: -.55px; }
-.lend-toolbar small { color: #89958e; font-size: 10px; }
-.lend-toolbar input,.lend-field input,.lend-field select { border-color: var(--lend-line); border-radius: 5px; background: #fff; color: var(--lend-ink); min-height: 40px; }
+.lend-toolbar small { color: var(--color-text-subtle); font-size: 10px; }
+.lend-toolbar input,.lend-field input,.lend-field select { border-color: var(--lend-line); border-radius: 5px; background: var(--color-surface); color: var(--lend-ink); min-height: 40px; }
 .lend-toolbar input:focus,.lend-field input:focus,.lend-field select:focus { outline: 2px solid #c7f36b88; outline-offset: 1px; border-color: #9dbb6b; }
 .lend-filters { gap: 7px; border: 0; padding: 0; }
-.lend-filters button,.lend-pool-actions button,.lend-export-row button { border-color: var(--lend-line); border-radius: 4px; background: #fff; color: #687780; padding: 8px 12px; font-size: 10px; }
+.lend-filters button,.lend-pool-actions button,.lend-export-row button { border-color: var(--lend-line); border-radius: 4px; background: var(--color-surface); color: var(--color-text-muted); padding: 8px 12px; font-size: 10px; }
 .lend-filters button.active { border-color: #dce8c7; background: #eff5e5; color: #496b2d; }
 .lend-loan-card { margin-top: 0; padding: 18px; border-color: var(--lend-line); border-radius: 6px; box-shadow: 0 2px 8px #172b3608; }
 .lend-loan-top h3 { color: var(--lend-ink); font-size: 16px; letter-spacing: -.35px; }
-.lend-loan-top small,.lend-loan-meta { color: #84918a; font-size: 10px; }
+.lend-loan-top small,.lend-loan-meta { color: var(--color-text-muted); font-size: 10px; }
 .lend-status-active,.lend-status-settled { border-radius: 3px; background: #eff5e5; color: #527438; padding: 5px 8px; font-size: 8px; letter-spacing: .35px; text-transform: uppercase; }
 .lend-status-settled { background: #f0f1ef; color: #7d8983; }
 .lend-loan-values { margin: 17px 0 12px; gap: 10px; }
-.lend-loan-values small { color: #89958e; font-size: 8px; letter-spacing: .55px; }
+.lend-loan-values small { color: var(--color-text-subtle); font-size: 8px; letter-spacing: .55px; }
 .lend-loan-values strong { color: var(--lend-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
-.lend-loan-meta { border-top-color: #edf0eb; }
-.lend-actions button { border-color: var(--lend-line); border-radius: 4px; color: #536b5d; padding: 7px 10px; font-size: 10px; }
+.lend-loan-meta { border-top-color: var(--color-border); }
+.lend-actions button { border-color: var(--lend-line); border-radius: 4px; color: var(--color-text-muted); padding: 7px 10px; font-size: 10px; }
 .lend-actions button:hover,.lend-pool-actions button:hover,.lend-export-row button:hover { border-color: #b6ca96; background: #f4f7ef; }
 .lend-repayments { border-top-color: var(--lend-line); }
 .lend-repayments summary { color: var(--lend-ink); }
-.lend-repayment-row,.lend-pool-event { border-bottom-color: #edf0eb; }
-.lend-empty { border-color: #dfe6dc; border-radius: 6px; background: #fff; }
-.lend-pool-panel { padding: 20px; border-color: var(--lend-line); border-radius: 6px; background: #fff; }
+.lend-repayment-row,.lend-pool-event { border-bottom-color: var(--color-border); }
+.lend-empty { border-color: #dfe6dc; border-radius: 6px; background: var(--color-surface); }
+.lend-pool-panel { padding: 20px; border-color: var(--lend-line); border-radius: 6px; background: var(--color-surface); }
 .lend-pool-actions { gap: 8px; margin-bottom: 18px; }
 .lend-pool-breakdown { gap: 10px; margin-bottom: 22px; }
 .lend-pool-panel h2 { margin-top: 22px; }
@@ -552,7 +552,7 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .lend-modal { border-radius: 8px; box-shadow: 0 20px 60px #172b3633; }
 .lend-modal h2 { color: var(--lend-ink); letter-spacing: -.5px; }
 .lend-modal>header button { border-radius: 5px; background: #f0f2ed; color: var(--lend-ink); }
-.lend-field span { color: #78858b; letter-spacing: .65px; }
+.lend-field span { color: var(--color-text-muted); letter-spacing: .65px; }
 .lend-modal-note { border-radius: 5px; background: #f3f5ef; color: #718078; line-height: 1.6; }
 .lend-error { border-radius: 5px; }
 @media (max-width: 760px) {
@@ -579,4 +579,269 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
   .lend-overview-hero { padding: 19px 16px; }
 }
 
-.lend-pool-empty { margin: 0; padding: 15px 16px; border: 1px dashed var(--lend-line); border-radius: 5px; background: #fafbf8; color: #87938a; font-size: 11px; line-height: 1.6; }
+.lend-pool-empty { margin: 0; padding: 15px 16px; border: 1px dashed var(--lend-line); border-radius: 5px; background: #fafbf8; color: var(--color-text-subtle); font-size: 11px; line-height: 1.6; }
+
+
+/* Shared design-system forms and global appearance propagation */
+.lend-form { display: grid; gap: 14px; }
+.lend-field { min-width: 0; margin: 0; }
+.lend-field .ds-input { width: 100%; min-width: 0; }
+.lend-field .ds-field__label { color: var(--color-text); font-size: 12px; letter-spacing: 0; }
+.lend-check { color: var(--color-text-muted); }
+.lend-modal-note { padding: 11px 13px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface-subtle); color: var(--color-text-muted); font-size: 11px; line-height: 1.55; }
+.lend-error { padding: 11px 13px; border: 1px solid var(--color-danger); border-radius: var(--radius-md); background: var(--color-danger-subtle); color: var(--color-danger); font-size: 11px; }
+.lend-pool-empty { background: var(--color-surface-subtle); color: var(--color-text-muted); }
+.lend-overview-pool .ds-button { margin-top: 14px; border-color: #ffffff55; background: #ffffff12; color: #f4f5ef; }
+.lend-overview-pool .ds-button:hover { background: #ffffff22; }
+.lending-heading > .ds-button { flex: 0 0 auto; }
+.lend-loan-card,.lend-pool-panel,.lend-metrics article,.lend-pool-breakdown>div { background: var(--color-surface); }
+.lend-tabs button,.lend-filters button,.lend-pool-actions button,.lend-export-row button,.lend-actions button { background: var(--color-surface); color: var(--color-text-muted); }
+.lend-tabs button.active,.lend-filters button.active { background: var(--color-primary-subtle); color: var(--color-text); border-color: var(--color-border-strong); }
+.lend-status-active { background: var(--color-positive-subtle); color: var(--color-positive); }
+.lend-status-settled { background: var(--color-surface-subtle); color: var(--color-text-muted); }
+.lend-warning { border-color: var(--color-warning); background: var(--color-warning-subtle); color: var(--color-warning); }
+.lend-empty { background: var(--color-surface); color: var(--color-text-muted); border-color: var(--color-border-strong); }
+.lend-overview-hero { background: #172b36; }
+.lend-overview-primary > span,.lend-overview-pool > span,.lend-overview-primary > small,.lend-overview-pool > small { color: #b5c4bd; }
+
+.app-shell[data-theme="dark"] { background: var(--color-canvas); color: var(--color-text); }
+.app-shell[data-theme="dark"] .sidebar,
+.app-shell[data-theme="dark"] .topbar,
+.app-shell[data-theme="dark"] .panel,
+.app-shell[data-theme="dark"] .summary-card,
+.app-shell[data-theme="dark"] .more-menu-card,
+.app-shell[data-theme="dark"] .workspace-panel,
+.app-shell[data-theme="dark"] .tw-account-card,
+.app-shell[data-theme="dark"] .tw-activity-filters,
+.app-shell[data-theme="dark"] .tw-form,
+.app-shell[data-theme="dark"] .tw-balance-card,
+.app-shell[data-theme="dark"] .tw-activity-summary-card { background: var(--color-surface); border-color: var(--color-border); color: var(--color-text); }
+.app-shell[data-theme="dark"] .topbar { background: var(--color-surface); }
+.app-shell[data-theme="dark"] .brand,
+.app-shell[data-theme="dark"] .breadcrumb strong,
+.app-shell[data-theme="dark"] .profile-row strong,
+.app-shell[data-theme="dark"] .more-menu-copy strong,
+.app-shell[data-theme="dark"] .workspace-panel h2 { color: var(--color-text); }
+.app-shell[data-theme="dark"] .breadcrumb,
+.app-shell[data-theme="dark"] .profile-row small,
+.app-shell[data-theme="dark"] .welcome-copy,
+.app-shell[data-theme="dark"] .more-menu-copy small { color: var(--color-text-muted); }
+.app-shell[data-theme="dark"] .nav-link { color: var(--color-text-muted); }
+.app-shell[data-theme="dark"] .nav-link.active,
+.app-shell[data-theme="dark"] .mobile-tabs button.active { color: var(--color-text); background: var(--color-primary-subtle); }
+.app-shell[data-theme="dark"] .mobile-tabs { background: var(--color-surface); border-color: var(--color-border); }
+.app-shell[data-theme="dark"] .mobile-tabs button { color: var(--color-text-muted); }
+.app-shell[data-theme="dark"] .more-menu-icon,
+.app-shell[data-theme="dark"] .workspace-empty-icon { background: var(--color-surface-subtle); color: var(--color-primary); }
+.app-shell[data-theme="dark"] .tw-form-grid label,
+.app-shell[data-theme="dark"] .tw-filters label,
+.app-shell[data-theme="dark"] .tw-filter-grid label,
+.app-shell[data-theme="dark"] .tw-date-range label { color: var(--color-text); }
+.app-shell[data-theme="dark"] .tw-account-detail,
+.app-shell[data-theme="dark"] .tw-transaction-detail,
+.app-shell[data-theme="dark"] .tw-transaction-copy small,
+.app-shell[data-theme="dark"] .tw-balance-card span { color: var(--color-text-muted); }
+.app-shell[data-theme="dark"] .tw-account-detail-panel,
+.app-shell[data-theme="dark"] .tw-transaction-row,
+.app-shell[data-theme="dark"] .tw-detail-history > div { border-color: var(--color-border); }
+.app-shell[data-theme="dark"] .lend-loan-card,
+.app-shell[data-theme="dark"] .lend-pool-panel,
+.app-shell[data-theme="dark"] .lend-metrics article,
+.app-shell[data-theme="dark"] .lend-pool-breakdown>div { background: var(--color-surface); }
+.app-shell[data-theme="dark"] .lend-toolbar h2,
+.app-shell[data-theme="dark"] .lend-pool-panel h2,
+.app-shell[data-theme="dark"] .lend-loan-top h3,
+.app-shell[data-theme="dark"] .lend-metrics strong,
+.app-shell[data-theme="dark"] .lend-pool-breakdown strong,
+.app-shell[data-theme="dark"] .lend-loan-values strong { color: var(--color-text); }
+.app-shell[data-theme="dark"] .lend-tabs button,
+.app-shell[data-theme="dark"] .lend-filters button,
+.app-shell[data-theme="dark"] .lend-pool-actions button,
+.app-shell[data-theme="dark"] .lend-export-row button,
+.app-shell[data-theme="dark"] .lend-actions button { background: var(--color-surface); color: var(--color-text-muted); border-color: var(--color-border); }
+.app-shell[data-theme="dark"] .lend-pool-empty { background: var(--color-surface-subtle); color: var(--color-text-muted); border-color: var(--color-border); }
+
+
+/* Shared-shell theme coverage for secondary workspaces and navigation. */
+.app-shell[data-theme="dark"] .section-heading h1,
+.app-shell[data-theme="dark"] .section-heading h2,
+.app-shell[data-theme="dark"] .section-heading .eyebrow,
+.app-shell[data-theme="dark"] .workspace-panel h2 { color: var(--color-text); }
+.app-shell[data-theme="dark"] .section-heading p,
+.app-shell[data-theme="dark"] .workspace-panel p,
+.app-shell[data-theme="dark"] .workspace-back-link { color: var(--color-text-muted); }
+.app-shell[data-theme="dark"] .more-menu-card:hover { border-color: var(--color-border-strong); background: var(--color-surface-subtle); }
+.app-shell[data-theme="dark"] .panel-context { color: var(--color-text-subtle); }
+.app-shell[data-theme="dark"] .tw-subform,
+.app-shell[data-theme="dark"] .tw-reconcile-preview,
+.app-shell[data-theme="dark"] .tw-balance-confirmation { background: var(--color-surface-subtle); border-color: var(--color-border); }
+.app-shell[data-theme="dark"] .tw-transaction-copy strong,
+.app-shell[data-theme="dark"] .tw-account-name strong,
+.app-shell[data-theme="dark"] .tw-account-value strong,
+.app-shell[data-theme="dark"] .tw-transaction-row > strong { color: var(--color-text); }
+.app-shell[data-theme="dark"] .ds-dialog { background: var(--color-surface-raised); color: var(--color-text); border-color: var(--color-border); }
+.app-shell[data-theme="dark"] .ds-dialog__header h2 { color: var(--color-text); }
+.app-shell[data-theme="dark"] .ds-dialog__header p { color: var(--color-text-muted); }
+.app-shell[data-theme="dark"] .ds-dialog__header .ds-button--ghost { color: var(--color-text-muted); }
+
+
+/* iOS Safari keeps the viewport steady when editable controls use a 16px minimum. */
+@media (max-width: 760px) {
+  .app-shell input,
+  .app-shell select,
+  .app-shell textarea,
+  .app-shell .ds-input,
+  .app-shell .lend-toolbar input,
+  .app-shell .lend-field input,
+  .app-shell .lend-field select,
+  .app-shell .tw-form input,
+  .app-shell .tw-form select,
+  .app-shell .tw-form textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Dark-mode contrast pass: keep secondary copy, form labels and helper text legible. */
+.app-shell[data-theme="dark"] .section-workspace,
+.app-shell[data-theme="dark"] .section-workspace h1,
+.app-shell[data-theme="dark"] .section-workspace h2,
+.app-shell[data-theme="dark"] .section-workspace h3,
+.app-shell[data-theme="dark"] .section-workspace label,
+.app-shell[data-theme="dark"] .section-workspace p,
+.app-shell[data-theme="dark"] .section-workspace small {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .section-workspace p,
+.app-shell[data-theme="dark"] .section-workspace small,
+.app-shell[data-theme="dark"] .section-workspace .welcome-copy {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .lend-toolbar p,
+.app-shell[data-theme="dark"] .lend-toolbar small,
+.app-shell[data-theme="dark"] .lend-field label,
+.app-shell[data-theme="dark"] .lend-field small,
+.app-shell[data-theme="dark"] .lend-loan-card p,
+.app-shell[data-theme="dark"] .lend-loan-card small,
+.app-shell[data-theme="dark"] .lend-metrics span,
+.app-shell[data-theme="dark"] .lend-pool-breakdown span,
+.app-shell[data-theme="dark"] .lend-empty-state,
+.app-shell[data-theme="dark"] .lend-summary,
+.app-shell[data-theme="dark"] .lend-helper,
+.app-shell[data-theme="dark"] .lend-toolbar label {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .tw-activity-row,
+.app-shell[data-theme="dark"] .tw-activity-row p,
+.app-shell[data-theme="dark"] .tw-activity-row small,
+.app-shell[data-theme="dark"] .tw-account-card p,
+.app-shell[data-theme="dark"] .tw-account-card small,
+.app-shell[data-theme="dark"] .tw-account-detail,
+.app-shell[data-theme="dark"] .tw-transaction-detail,
+.app-shell[data-theme="dark"] .tw-empty-state,
+.app-shell[data-theme="dark"] .tw-form label,
+.app-shell[data-theme="dark"] .tw-form small,
+.app-shell[data-theme="dark"] .tw-filters label,
+.app-shell[data-theme="dark"] .tw-filter-grid label,
+.app-shell[data-theme="dark"] .tw-date-range label {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .lend-toolbar input::placeholder,
+.app-shell[data-theme="dark"] .lend-field input::placeholder,
+.app-shell[data-theme="dark"] .tw-form input::placeholder,
+.app-shell[data-theme="dark"] .tw-form textarea::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+.app-shell[data-theme="dark"] .workspace-back-link {
+  color: var(--color-primary);
+}
+
+
+/* Complete Lending dark-mode coverage for overview, histories, warnings and helper surfaces. */
+.app-shell[data-theme="dark"] .lend-overview-hero { background:#172b36; color:#f4f5ef; }
+.app-shell[data-theme="dark"] .lend-overview-primary > span,
+.app-shell[data-theme="dark"] .lend-overview-primary > small,
+.app-shell[data-theme="dark"] .lend-overview-pool > span,
+.app-shell[data-theme="dark"] .lend-overview-pool > small { color:#c1d0c8; }
+.app-shell[data-theme="dark"] .lend-empty,
+.app-shell[data-theme="dark"] .lend-pool-empty { background:var(--color-surface-subtle); color:var(--color-text-muted); border-color:var(--color-border); }
+.app-shell[data-theme="dark"] .lend-repayments summary,
+.app-shell[data-theme="dark"] .lend-repayment-row,
+.app-shell[data-theme="dark"] .lend-repayment-row b,
+.app-shell[data-theme="dark"] .lend-pool-event,
+.app-shell[data-theme="dark"] .lend-pool-event b { color:var(--color-text); }
+.app-shell[data-theme="dark"] .lend-repayment-row small,
+.app-shell[data-theme="dark"] .lend-pool-event small,
+.app-shell[data-theme="dark"] .lend-loan-meta,
+.app-shell[data-theme="dark"] .lend-loan-top small,
+.app-shell[data-theme="dark"] .lend-loan-values small,
+.app-shell[data-theme="dark"] .lend-field span,
+.app-shell[data-theme="dark"] .lend-check,
+.app-shell[data-theme="dark"] .lend-modal-note { color:var(--color-text-muted); }
+.app-shell[data-theme="dark"] .lend-modal-note { background:var(--color-surface-subtle); border-color:var(--color-border); }
+.app-shell[data-theme="dark"] .lend-warning { background:#3a3020; border-color:#806a3d; color:#f2d89b; }
+.app-shell[data-theme="dark"] .lend-warning p,
+.app-shell[data-theme="dark"] .lend-warning li { color:#f2d89b; }
+
+
+/* Navigation refinement: the replaceable module shortcut sits immediately
+   before More, which remains the final permanent destination. */
+.contextual-module-link .nav-icon { color: var(--color-primary, #6c963d); }
+@media (max-width: 760px) {
+  .mobile-tabs .contextual-tab { flex: 1.2 1 0; }
+  .mobile-tabs .contextual-tab > span { font-size: 19px; line-height: 1; }
+  .mobile-tabs .contextual-tab b { font-size: 8px; }
+}
+
+/* Activity summary figures must remain high-contrast in dark appearance. */
+.app-shell[data-theme="dark"] .tw-activity-summary-card > strong {
+  color: var(--color-text) !important;
+  opacity: 1;
+}
+.app-shell[data-theme="dark"] .tw-activity-summary-card > span,
+.app-shell[data-theme="dark"] .tw-activity-summary-card > small {
+  color: var(--color-text-muted) !important;
+  opacity: 1;
+}
+
+
+/* Bind the design-system dark palette at the shared shell boundary, not only
+   inside Dashboard. This keeps all routed workspaces on the same dark tokens. */
+.app-shell[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #111a17;
+  --color-surface: #18231f;
+  --color-surface-subtle: #202e28;
+  --color-surface-raised: #24332d;
+  --color-text: #edf4ef;
+  --color-text-muted: #b0c0b7;
+  --color-text-subtle: #8fa197;
+  --color-border: #304239;
+  --color-border-strong: #52685b;
+  --color-positive: #7ed0a7;
+  --color-positive-subtle: #203b2d;
+  --color-warning: #e5c17b;
+  --color-warning-subtle: #403722;
+  --color-danger: #f09a9a;
+  --color-danger-subtle: #432929;
+  --color-info: #a8b5e5;
+  --color-info-subtle: #2b324b;
+  background: #111a17;
+  color: #edf4ef;
+}
+.app-shell[data-theme="dark"] .main-area,
+.app-shell[data-theme="dark"] .content {
+  background: #111a17;
+  color: #edf4ef;
+}
+.app-shell[data-theme="dark"] .transactions-workspace {
+  color: #edf4ef;
+}
+.app-shell[data-theme="dark"] .tw-activity-summary-card {
+  background: #18231f;
+  border-color: #304239;
+  color: #edf4ef;
+}
+.app-shell[data-theme="dark"] .tw-activity-summary-card > strong {
+  color: #edf4ef !important;
+}
