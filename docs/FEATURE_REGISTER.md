@@ -246,3 +246,8 @@ PR #184 is merged to `staging-next` at `72f1043732d67707a38334427b1c30fe7a236471
 ### Dashboard default Home candidate — PR #187 verification — 24 December 2026
 
 PR #187 exact head `a7824e3e0f2c724e5f7e8dc31bda54b8026fbe86` passed Actions run `51547119904` (typecheck, ESLint, unit tests, production build) and deployed successfully to the modern staging Pages project at https://32d93121.mymoney-next-staging.pages.dev/ (deployment `32d93121-a3a5-46bf-ae85-53432196c20b`). Browser verification `3e488c8e-aa96-4bdf-b598-5581d30f1b0a` verified the normal root route, workspace-backed figures/disclaimers, absence of old sample figures, period/masking/theme/layout controls, Quick Capture no-save handoff, and navigation among Home/Activity/Accounts/More. No records were changed. Actual iPhone 375px viewport/safe-area visual validation remains pending because the browser tool could not emulate that viewport. PR #187 remains open/unmerged; user iPhone review and explicit staging acceptance are required. Dashboard remains In Progress.
+
+
+### Dashboard UX refinement — 24 December 2026
+
+The Dashboard control hierarchy has been revised after user feedback: remove the three-dot overflow menu; keep the header to brand/staging context; place balance masking directly on the Financial Position card; expose layout controls through a labelled Customize action beside the Dashboard introduction. Appearance remains a preview-local toggle in the Customize panel until global Settings preferences are implemented. This is a UI-only change; data projections and financial semantics are unchanged.
