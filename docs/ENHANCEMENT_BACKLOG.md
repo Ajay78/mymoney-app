@@ -77,3 +77,10 @@ The Lending and Lending Pool account/Pool projection work authorised under DEC-0
 PR #175 is the initial staging-only Personal Lending / Lending Pool workspace slice. The user reports that the preview is working but has some issues; the individual symptoms were not itemised in this checkpoint and must not be represented as resolved. This checkpoint records the observed partial acceptance only. Further defect triage and full parity work are deliberately held for a later scoped follow-up. Do not treat this slice as complete module acceptance.
 
 Remaining parity is held: full legacy interest-position/carry-forward and ±5-day month-boundary behaviour; borrower PDF and complete chronological statements; Pool funding/adjustment edit-delete and complete audit lifecycle; date-specific reconciliation; all Lending/Pool account-reference deletion guards; historical Cash include/exclude and linked effects; and full browser/iPhone/Home Screen/desktop regression. Original principal editing remains separately approval-gated under EN-P4-01. No financial rule is changed by this checkpoint.
+
+
+## EN-FM-UX-04 — Shared design-system foundation
+
+| ID | Area | Improvement | Value / scope | Priority | Status |
+|---|---|---|---|---|---|
+| EN-FM-UX-04 | Product-wide design system | Audit and evolve existing semantic tokens, reusable primitives, financial patterns, responsive page shell, accessibility and preview/test gallery. | Build one coherent, premium and accessible visual language before Dashboard and module redesigns. Existing starter primitives must be extended, not replaced with an unrelated system. Specification: `docs/DESIGN_SYSTEM_FOUNDATION.md`. | P1 | In progress (design specification complete; implementation separately gated) |
