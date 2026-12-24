@@ -1,11 +1,11 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardPrototype from "./DashboardPrototype";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedTransactions } from "../transactions/store";
 
 describe("DashboardPrototype", () => {
   beforeEach(() => resetTransactionWorkspaceStore());
-  afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
+  afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); localStorage.removeItem("mymoney-dashboard-layout-v1"); });
 
   it("renders workspace-derived balances and flow instead of illustrative fixtures", () => {
     render(<DashboardPrototype />);
@@ -127,5 +127,20 @@ describe("DashboardPrototype", () => {
     act(() => setSharedTransactions([...workspace.transactions, { id: "tx-live", kind: "Income", amount: 1200, date: "2026-12-20", title: "Live update", category: "Other Income", accountId: "acc-bank-1" }]));
     expect(screen.getByText("₹51,200")).toBeInTheDocument();
     expect(screen.getByText("Live update")).toBeInTheDocument();
+  });
+
+  it("includes every More module in Dashboard customisation and the module launcher", () => {
+    const navigate = vi.fn();
+    render(<DashboardPrototype onNavigate={navigate} />);
+    expect(screen.getByRole("heading", { name: "Your modules." })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Personal Lending/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.getByLabelText("Personal Lending")).toBeChecked();
+    fireEvent.click(screen.getByLabelText("Personal Lending"));
+    expect(screen.queryByRole("button", { name: /Personal Lending/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Personal Lending"));
+    fireEvent.click(screen.getByRole("button", { name: "Close customise panel" }));
+    fireEvent.click(screen.getByRole("button", { name: /Personal Lending/ }));
+    expect(navigate).toHaveBeenCalledWith("lending");
   });
 });
