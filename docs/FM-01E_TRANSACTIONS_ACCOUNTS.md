@@ -487,4 +487,9 @@ PR #164 merged to `staging-next` as `e888dbab9808fa216267bbe73fd36417890e5d74`; 
 
 ## D3 domain implementation status — 24 December 2026
 
-The first pure D3 account-posting projection is under review. It derives opening, ordinary transaction, transfer and Cash adjustment effects from typed D2 records, with as-of filtering, historical Cash treatment and review issues for malformed/undated records. It does not replace the existing workspace balance selector, alter store persistence or UI, or implement Lending/Pool/Recurring. See [FM-01E D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md). DEC-050 remains approved but not runtime-enforced.
+The first pure D3 account-posting projection merged via PR #168. It derives opening, ordinary transaction, transfer and Cash adjustment effects from typed D2 records, with as-of filtering, historical Cash treatment and review issues for malformed/undated records. It does not replace the existing workspace balance selector, alter store persistence or UI, or implement Lending/Pool/Recurring. See [FM-01E D3 account-posting projection](FM-01E_D3_ACCOUNT_POSTINGS.md). DEC-050 remains approved but not runtime-enforced.
+
+
+## D3 DEC-050 pure assessment checkpoint — 24 December 2026
+
+PR #170 adds a pure date-effective balance assessment over the D3 account-posting projection. It evaluates Expense, Investment and Transfer candidates as of their effective date; includes already-recorded future activity through that date; excludes the prior candidate ID during edits; uses the D1 date-bucket rule for same-day events; and assesses transfer legs atomically. The assessment returns ready, confirmation-required, review-required or invalid without saving or mutating records. This is not yet wired into the transaction command, confirmation UI, workspace store or current account balance selector. PR #170 remains open for exact-head CI, staging preview and review; DEC-050 runtime behaviour and full FM-01E parity remain incomplete.
