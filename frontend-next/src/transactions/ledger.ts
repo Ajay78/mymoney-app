@@ -6,12 +6,10 @@ export type PaymentMode = "Account" | "Cash";
 
 /** Legacy-compatible workspace shapes. Unknown source fields survive typed edits. */
 export interface Account {
-  [key: string]: unknown;
   id: string; name: string; institution: string; type: string;
   openingBalance: number; openingDate: string | null; purpose: string; notes?: string;
 }
 export interface Transaction {
-  [key: string]: unknown;
   id: string; kind: string; amount: number; date: string; title: string; category: string;
   accountId?: string | null; toAccountId?: string | null; paymentMode?: PaymentMode | string;
   notes?: string; systemManaged?: boolean; linkedRecordType?: "lending" | "recurring" | "liability";
