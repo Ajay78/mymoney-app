@@ -190,8 +190,6 @@
 .transactions-workspace .tw-account-value button,
 .transactions-workspace .tw-account-actions button,
 .transactions-workspace .tw-transaction-actions button { color: #536b43; }
-.transactions-workspace .ds-button--primary { color: var(--tw-ink); background: var(--tw-accent); border-color: var(--tw-accent); }
-.transactions-workspace .ds-button--primary:hover:not(:disabled) { background: #b8e75a; }
 .transactions-workspace .ds-button--secondary { border-color: var(--tw-line); border-radius: 7px; }
 .transactions-workspace .ds-input { border-color: var(--tw-line); border-radius: 7px; }
 .transactions-workspace .tw-disclaimer { color: #87918c; }
