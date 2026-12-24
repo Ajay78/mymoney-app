@@ -698,3 +698,12 @@ PR #194 implements a read-only integration of already-approved D2/D3 domain proj
 - **Affected documents:** `APP_SHELL_THEME_CUSTOMISATION_UX.md`, `PRODUCT_ROADMAP.md`, `FEATURE_REGISTER.md`, `ENHANCEMENT_BACKLOG.md`, `FM-01_PR_HISTORY_AUDIT.md`.
 - **Approval reference:** User's explicit correction in chat on 24 December 2026.
 - **Consequences:** Implement on the existing staging-only PR #196 branch. iOS form-control zoom prevention must retain user pinch-zoom accessibility. Dark-mode text contrast and responsive navigation require renewed manual review. No financial behaviour or production data is changed.
+
+
+### Latest navigation and dark-mode review correction — 24 December 2026
+
+- The four permanent destinations are ordered Home, Activity, Accounts, More, with **More always the final tab**.
+- One contextual tab is retained immediately before More once a More module has been opened. Visiting More or another permanent tab does not remove it. Selecting it returns to that module.
+- Opening a different module from More replaces the retained contextual tab; no additional tabs accumulate. The contextual tab uses that module's own assigned icon and label in both desktop and mobile navigation.
+- Dark-mode Activity summary figures (Income, Expense and related values) must use the primary readable text token at full opacity; supporting labels use the readable muted-text token. The explicit summary-card contrast override is part of PR #196.
+- These corrections supersede earlier PR #196 wording that described replacing the fourth navigation slot or rendering the contextual tab only while its module was active. They remain staging-only until exact-head build, automated tests, browser checks and user review are complete. No production or financial behaviour changes are included.
