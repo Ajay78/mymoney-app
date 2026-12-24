@@ -237,3 +237,7 @@ Do not mark these Deferred or reduce their scope without user acceptance. The re
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## FM-01E test workspace fixture — 24 December 2026
+
+A staging-only synthetic test workspace is being added on `feat/fm01e-test-workspace-fixtures`, stacked on PR #192 so the user can exercise the lossless-contract/reference-registry implementation with realistic records. It uses an explicit `?testData=1` flag on allowlisted staging/local hosts and a distinct localStorage key; normal staging data and production are not overwritten. The deterministic fixture covers six accounts, transaction kinds and transfer legs, Cash adjustments, reconciliation, active/pool-funded/settled Lending loans, nested repayments, linked interest, Pool funding/opening/adjustment/reconciliation, nullable historical fields, unknown transaction kinds and an unreferenced deletion-allowed account. CI and current-head Pages preview are pending. This is test infrastructure only, not completion of FM-01E parity.
