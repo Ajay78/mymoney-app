@@ -60,3 +60,8 @@ The [Decision Log](DECISION_LOG.md) records material decisions to accept, defer,
 ## Architecture decision reference — 24 December 2026
 
 DEC-048 approves the canonical-source-record and deterministic-derived-projection architecture for FM-01E. It is not an enhancement/backlog item and does not change the status or priority of any EN-* entry. The remaining design decisions and implementation gates are recorded in the FM-01E Financial Domain & Ledger Foundation document.
+
+
+## Core-parity implementation note — 24 December 2026
+
+The Lending and Lending Pool account/Pool projection work authorised under DEC-057 is a required FM-01E core-parity dependency, not an optional EN-* enhancement. It is tracked in the Feature Register, Product Roadmap and [D3 Lending/Pool implementation note](FM-01E_D3_LENDING_POOL_POSTINGS.md); no optional backlog item was promoted or reprioritised by this scope approval.
