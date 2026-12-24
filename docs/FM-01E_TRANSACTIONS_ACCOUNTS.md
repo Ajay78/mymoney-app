@@ -505,3 +505,8 @@ PR #171 also removes the future-date restriction for valid transaction entries s
 ## FM-01E module-wide modernisation kickoff — 24 December 2026
 
 The source audit and design direction are recorded in [FM-01E Module Modernisation Brief](FM-01E_MODULE_MODERNISATION_BRIEF.md). It documents the exact legacy source map, current Next code/test inventory, critical projection/subscription/deletion/linked-event gaps, competitive UX research, proposed Activity and Accounts experience, work packages and acceptance matrix. Next step is a reviewable Activity + Accounts design prototype, not an immediate financial-rule change. Preserve DEC-050 and all DEC-036 parity gates. The Dashboard runtime PR #184 is still open/unmerged; the FM-01E audit can proceed as planning, but implementation and merge remain separately gated.
+
+
+## Activity + Accounts design prototype — PR #186 — 24 December 2026
+
+A reviewable synthetic prototype is available at `https://45e65fb8.mymoney-next-staging.pages.dev/?showcase=transactions-accounts`. It covers Activity search and filters, linked Lending event detail, transaction Quick Capture handoff, Accounts list/detail, Cash Wallet distinction, balance breakdown, reconciliation history and edit/adjust/reconcile preview surfaces. Browser checks passed on exact code head `67eb167c9bf53360b85f8b4d616b623a535d9522`; Actions run `51543701386` and Pages deployment `45e65fb8-5b68-4b42-8602-9dda23a5a6c2` passed. All figures are synthetic, all forms are read-only and no record was changed. PR #186 is open/unmerged; user design review is pending. This is not yet the implemented Activity/Accounts module.
