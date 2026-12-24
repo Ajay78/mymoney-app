@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyTransaction } from "../domain/records";
 import { findAccountReferences } from "../domain/account-references";
+import { deriveWorkspaceAccountBalances } from "../domain/workspace-account-balances";
 import { assessOutgoingTransactionBalance, type BalanceAssessment } from "../domain/balance-assessment";
 import { Badge } from "../design-system/components";
-import { accountBalance, createTransaction, deleteTransaction, updateTransaction, sampleAccounts, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
+import { createTransaction, deleteTransaction, updateTransaction, sampleAccounts, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
 import { getSharedAccounts, getSharedTransactions, getSharedCashAdjustments, getSharedReconciliations, getWorkspaceSnapshot, getStorageError, setSharedAccounts, setSharedTransactions, setSharedCashAdjustments, setSharedReconciliations, type CashAdjustment, type Reconciliation } from "./store";
 import "./transactions.css";
 
@@ -432,9 +433,18 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     return cashAdjustments.filter((item) => item.accountId === accountId && item.date <= asOf);
   }
   function balanceOn(account: Account, asOf = today) {
-    const ledger = accountBalance(account, transactions.filter((item) => item.date <= asOf));
-    const adjustments = adjustmentsFor(account.id, asOf).reduce((sum, item) => sum + (item.direction === "increase" ? item.amount : -item.amount), 0);
-    return ledger + adjustments;
+    const workspace = getWorkspaceSnapshot();
+    const projection = deriveWorkspaceAccountBalances({
+      accounts: workspace.accounts,
+      transactions: workspace.transactions,
+      cashAdjustments: workspace.cashAdjustments,
+      lendingLoans: workspace.lendingLoans,
+      lendingPoolFunds: workspace.lendingPoolFunds,
+      lendingPoolAdjustments: workspace.lendingPoolAdjustments,
+      lendingPoolOpeningBalance: workspace.lendingPoolOpeningBalance,
+      asOfDate: asOf,
+    });
+    return projection.balances.get(account.id) ?? 0;
   }
   const bankTotal = accounts.filter((account) => account.type !== "Cash").reduce((sum, account) => sum + balanceOn(account), 0);
   const cashTotal = accounts.filter((account) => account.type === "Cash").reduce((sum, account) => sum + balanceOn(account), 0);
