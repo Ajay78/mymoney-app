@@ -328,3 +328,12 @@ Before a module can be accepted:
 - The exact merge, deployment and post-merge verification evidence is recorded.
 
 Production `main` remains the functional reference and must remain untouched unless the user separately authorises a production action.
+
+
+### 6.6 New improvement: edit original loan principal (EN-P4-01)
+
+The user identified that the legacy loan-details editor cannot change the original principal lent. Source inspection confirms that legacy `openEditLendingDetails` / `saveLendingDetails` edits borrower name, phone, purpose, monthly rate and notes, but not principal. Record this as a **New** My Money Next improvement, not as a missing legacy parity item.
+
+The selected design allows principal correction while preserving repayment records and actual interest receipts. It requires cumulative-principal-repaid validation, a before/after outstanding-principal and balance/pool preview, correct handling of the loan's existing historical treatment, controlled recalculation of derived interest due, and atomic audit/ledger updates. The first slice keeps lending date, funding mode and source account unchanged. Full rules and acceptance scenarios are in [Personal Lending Design Notes](FM-01_PERSONAL_LENDING_DESIGN.md).
+
+**Status:** Prioritised for design/documentation only under DEC-046. No application implementation is authorised yet.
