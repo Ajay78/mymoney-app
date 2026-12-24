@@ -229,3 +229,8 @@ PR #184 replaces synthetic Dashboard fixture values with a read-only model deriv
 
 
 PR closure correction — 24 December 2026: PR #181 (stale route wrapper) and PR #183 (superseded documentation-only branch) are both closed unmerged. PR #180 remains the merged showcase-route implementation. PR #184 is the active Dashboard runtime integration PR.
+
+
+### Dashboard exact-head verification — 24 December 2026
+
+PR #184 code head 1fa8c70769d1fd68e2406806ecc4189b97fec115 passed Actions 51541341260 (typecheck, ESLint, tests, production build), Pages deployment ef349bc6-580a-40dd-817f-063fe96affda, and browser verification of seeded workspace values, missing-source states, Pool separation, no fixture leakage, hide/show, theme, layout, Quick Capture handoff and Activity/Accounts navigation. No records were written. User iPhone/Home Screen review and staging acceptance remain pending. PR #184 is open/unmerged; Dashboard is not yet promoted to the default route.
