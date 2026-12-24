@@ -52,6 +52,7 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
     expect(result.poolBalanceMinor).toBe(-7500);
     expect(result.accountPostings).toEqual([]);
     expect(result.poolPostings.map(x => x.component)).toEqual(["principal-lent", "principal-repaid", "interest-received"]);
+    expect(result.accountProjection.issues.map(x => x.code)).not.toContain("unlinked-transaction");
     expect(result.issues.map(x => x.code)).toContain("pool-negative-balance");
   });
 
