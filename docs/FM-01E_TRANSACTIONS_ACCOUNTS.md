@@ -429,15 +429,13 @@ A documentation-only architecture proposal is available in [FM-01E Financial Dom
 
 DEC-048 approves canonical business/source records as the sole persisted source of truth, with deterministic derived postings and balances for Accounts, Cash Wallet and Lending Pool. A cached projection is acceptable only if disposable and fully rebuildable; it must never become an independent authority. See [DEC-048 in the Decision Log](DECISION_LOG.md) and Section 15 of the [Financial Domain & Ledger Foundation design](FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md).
 
-This resolves the architecture choice only. Money precision, date rules, insufficient-balance behaviour, historical Cash mapping, Lending Pool/interest linkage, reference registry, schema evolution and migration remain open. FM-01E remains In progress; no implementation or migration is authorised by this decision.
+This resolves the architecture choice only. Money precision is resolved by DEC-049 and insufficient-balance handling by revised DEC-050. Date rules, historical Cash mapping, Lending Pool/interest linkage, reference registry, schema evolution and migration remain open. FM-01E remains In progress; no implementation or migration is authorised by this decision.
 ## Money representation decision — DEC-049 (24 December 2026)
 
 The approved target for the FM-01E financial-domain layer is integer minor units (paise for INR), with explicit decimal-safe adapters at rupee-based UI, export and legacy persistence boundaries. Existing persisted rupee-number records remain unchanged unless a separately reviewed migration is approved. Preserve existing calculation and rounding semantics; do not infer new rounding rules from the integer representation. See the detailed requirements in FM-01E_FINANCIAL_DOMAIN_LEDGER_DESIGN.md and the approval record in DECISION_LOG.md (DEC-049).
-## Ordinary outgoing transaction balance behaviour — DEC-050
+## Initial DEC-050 wording — superseded on 24 December 2026
 
-DEC-050 approves **Preserve** for the legacy ordinary-transaction save workflow. Valid Expenses, Investment contributions and Transfers must not be rejected solely because the source account's date-effective balance is insufficient; the resulting derived account balance may be negative. All other legacy validation remains in force, including valid amounts/dates/accounts and distinct valid transfer source/destination.
-
-This does not remove Personal Lending Pool over-lending/over-withdrawal safeguards or other separate domain-specific limits. The existing Next insufficient-balance guard is therefore an approved parity gap to remove during the FM-01E implementation, not a desired product rule. This is a design decision only; implementation remains gated.
+The initial DEC-050 approval preserved legacy ordinary-transaction save flexibility, including the possibility of negative balances. After further discussion, the user explicitly revised that decision. The current approved rule is the date-effective warning-and-confirmation behaviour below; the initial wording is retained here only as decision history and must not guide implementation.
 
 
 ## Revised insufficient-balance rule — DEC-050 (24 December 2026)
