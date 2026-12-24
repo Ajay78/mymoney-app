@@ -329,7 +329,7 @@ Before implementation is authorised:
 
 This resolves only the architecture choice described in Section 3. A derived projection may be computed on demand or cached only when the cache is disposable, rebuildable and never treated as authoritative. Mutations must still go through validated domain commands against canonical records, with linked effects and audit capture handled atomically.
 
-The following remain unresolved and require separate decisions or source mapping: internal money representation; date-only and future-date rules; insufficient-balance behaviour; exact historical Cash inclusion/link mapping; Lending Pool and linked interest-income effects; complete account-reference/deletion registry; schema evolution and migration. No application implementation, data migration, backend/Cloudflare change or production integration is authorised by DEC-048.
+The following remain unresolved and require separate decisions or source mapping: date-only and future-date validation; exact historical Cash inclusion/link mapping; Lending Pool and linked interest-income effects; complete account-reference/deletion registry; schema evolution and migration. Money representation is resolved by DEC-049 and insufficient-balance handling by revised DEC-050. No application implementation, data migration, backend/Cloudflare change or production integration is authorised by DEC-048.
 
 ### Supersession of earlier proposal wording
 
