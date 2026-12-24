@@ -204,7 +204,7 @@ export function deriveLendingPoolProjection(args: {
       issues.push({ code: txs.length > 1 ? "duplicate-linked-interest" : "invalid-linked-interest", sourceRecordType: "transaction", sourceRecordId: txs.map(x => x.id).join(","), message: match ? "Multiple Income records reference one repayment; all are suppressed rather than double-counted." : "Linked Income has no matching repayment identity and is suppressed pending review." });
       continue;
     }
-    const { loan, repayment } = match, tx = txs[0];
+    const { repayment } = match, tx = txs[0];
     const repaymentMode = repayment.paymentMode;
     const poolReceipt = repaymentMode === "Lending Pool";
     const linkedShapeMatches = tx.kind === "Income" && repayment.interestMinor !== null
