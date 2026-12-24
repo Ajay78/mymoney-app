@@ -474,3 +474,7 @@ D1 is ready for closure review: source mapping is complete, the 17-case fixture 
 PR #162 closed D1 source discovery by merging the complete schema/reference/import-export/date audit and test-only reference oracle into staging-next. The broader FM-01E parity gaps remain open.
 
 The user authorised the initial D2 implementation under DEC-051. D2 starts with pure integer-paise money primitives, explicit adapters for existing rupee-number records, date-only Gregorian utilities and explicit timezone conversion. The first slice does not change the transaction workspace, current balance calculation, UI, storage/schema or existing financial behaviour. D3 account-posting projection work remains separate and is not included in this approval.
+
+## D2 domain contract checkpoint — 24 December 2026
+
+PR #163 merged to `staging-next` and introduced standalone money/date primitives. PR #164 adds the first typed domain compatibility boundary for Accounts, Transactions, Cash Adjustments and Reconciliation snapshots. The adapter contract maps legacy Account `bank`/`opening`, preserves blank optional opening dates, retains transaction Cash/Recurring/Lending metadata and unlinked historical Cash records, and keeps unknown/malformed raw fields recoverable. Reconciliation is still an observation only. PR #164 is pending review and exact-head CI/preview. The existing workspace store, UI, ledger calculations and balance validation are intentionally untouched.
