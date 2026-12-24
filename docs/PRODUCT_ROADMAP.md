@@ -639,3 +639,11 @@ FM-01E-01 (lossless workspace contracts and account-reference registry) is imple
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## FM-01E-02 delivery checkpoint — 24 December 2026
+
+PR #194 is the draft implementation branch for the first unified account-balance integration. It composes the existing D2 adapters and D3 account/Lending/Pool projections in a single read-only selector and routes the Accounts overview plus date-specific reconciliation calculation through it. PR #194 is stacked on open PR #192 and is not merged. Exact-head CI, correct-project staging deployment and user device acceptance remain pending.
+
+Historical status reconciliation: PR #174 (pure Lending/Pool projection) and #175 (Personal Lending/Pool workspace integration) are merged to `staging-next`; PRs #187, #188, #190 and #191 are also merged. PRs #192, #193 and #194 are open/unmerged. FM-01E remains In Progress. Do not advance to FM-01F.
+
+An unresolved code/documentation conflict exists for unknown historical transaction kinds: PR #192 specifies non-posting, while the existing D3 projection treats unknown non-Income/non-Transfer kinds as legacy outflows. Resolve against the exact legacy oracle before accepting FM-01E-02; no financial classification change is authorised by PR #194.
