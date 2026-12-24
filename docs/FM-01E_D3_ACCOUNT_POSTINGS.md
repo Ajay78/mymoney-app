@@ -77,4 +77,18 @@ DEC-050 remains approved product behaviour but is not runtime-enforced by this p
 
 PR #170 adds the next pure D3 slice in [FM-01E D3 DEC-050 Assessment](FM-01E_D3_DEC050_ASSESSMENT.md). The assessment uses the shared account projection at the candidate effective date, includes previously recorded future events through that date, excludes the old candidate ID during edits, and treats same-day events as one date bucket. Transfers are assessed as equal-and-opposite atomic legs. It returns a confirmation-required result when the source would become negative, without saving or mutating anything.
 
-This is not the DEC-050 user-facing implementation. Transaction command enforcement, confirmation UI, workspace/store integration and recalculation after create/edit/delete remain later gates. PR #170 is under review; do not mark DEC-050 runtime enforcement or FM-01E complete.
+This is not the DEC-050 user-facing implementation. PR #170 merged the pure assessment as bb580c4ef2f7d7064095b06262d57b6485a59cbc. Transaction command enforcement and confirmation UI are proposed separately in PR #171; do not mark DEC-050 runtime enforcement or FM-01E complete until that integration and the remaining historical correction/import scenarios are validated.
+
+
+## 8. Transaction command integration follow-up — PR #171
+
+After PR #170 merged the pure DEC-050 assessment, DEC-056 authorises wiring it into the staging Transactions/Activity save command. PR #171 proposes to:
+- adapt existing legacy workspace records through the loss-preserving D2 adapters and assess Expense, Investment and Transfer candidates against the D3 projection;
+- show an explicit warning with date-effective source balance before/after, transaction amount, effective date and transfer destination projection;
+- save a negative projected result only after a distinct user confirmation;
+- re-assess immediately before confirmation is committed;
+- stop for review when relevant source records cannot be interpreted safely;
+- allow future-dated transaction entry so recorded future income/outflows can be considered in date order;
+- preserve edit exclusion, Cash treatment, linked-record protections and existing audit-store writes.
+
+This is command/UI integration, not persisted posting storage. The existing account summary selector remains unchanged and must continue to represent today's actual balance, not a future projection. No schema/data migration, Lending/Pool/Recurring integration, Worker, D1, OAuth, Drive backup, Cloudflare configuration or production main changes are included. PR #171 is not complete until exact-head CI, staging preview, regression and documentation checks pass.

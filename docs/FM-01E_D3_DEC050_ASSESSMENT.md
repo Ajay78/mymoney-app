@@ -1,6 +1,6 @@
 # FM-01E D3 — DEC-050 date-effective balance assessment
 
-**Status:** Implementation slice proposed for review; not merged.  
+**Status:** Pure assessment merged via PR #170; transaction command/UI integration is proposed in PR #171.  
 **Date:** 24 December 2026  
 **Target:** `staging-next`  
 **Decision:** DEC-050  
@@ -28,3 +28,18 @@ Focused tests cover insufficient today balance, future income before/after the c
 ## Remaining DEC-050 integration gates
 
 The later command/UI slice must show available amount, candidate amount and resulting projected balance, require explicit confirmation before saving a negative result, and recompute affected later projections after create/edit/delete. Historical corrections/imports must retain a confirmation path. This pure assessment does not claim the user-facing behaviour is implemented.
+
+
+## Transaction command and UI integration checkpoint — 24 December 2026
+
+DEC-056 authorises wiring the assessment into the staging Transactions/Activity form. PR #171 proposes:
+- date-effective assessment before save for Expense, Investment and Transfer;
+- a visible warning showing available-before, transaction amount, projected source-after, effective date and destination-after for transfers;
+- a separate confirm action before persisting a negative projected source balance;
+- a fresh assessment immediately before confirmed save, with updated figures shown if the projection changed;
+- a review-required path for malformed relevant account/transaction/Cash-adjustment source data;
+- valid future-dated transactions, with previously recorded future activity included only through the candidate date;
+- edit assessment excluding the old transaction version and preserving historical Cash treatment;
+- continued store-level audit events and existing linked-record protections.
+
+The integration does not replace the existing current-balance summary selector, persist a second ledger, or integrate Lending/Pool/Recurring. PR #171 remains under review until exact-head CI, Pages preview, scenario tests and documentation reconciliation pass. DEC-050 must not be marked complete until the entire save/confirmation flow and remaining historical correction/import cases are validated.

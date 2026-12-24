@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyTransaction } from "../domain/records";
+import { assessOutgoingTransactionBalance, type BalanceAssessment } from "../domain/balance-assessment";
 import { Badge } from "../design-system/components";
 import { accountBalance, createTransaction, deleteTransaction, updateTransaction, sampleAccounts, type Account, type AccountType, type Transaction, type TransactionKind } from "./ledger";
 import { getSharedAccounts, getSharedTransactions, getSharedCashAdjustments, getSharedReconciliations, getStorageError, setSharedAccounts, setSharedTransactions, setSharedCashAdjustments, setSharedReconciliations, type CashAdjustment, type Reconciliation } from "./store";
@@ -6,7 +8,7 @@ import "./transactions.css";
 
 type Mode = "accounts" | "activity";
 const formatMoney = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
-const today = "2026-12-23";
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const banks = ["AU", "Axis", "HDFC", "Federal Bank", "SBI", "Bank of Maharashtra", "Kotak", "ICICI", "Other"];
 const accountPurposeSuggestions = ["Salary account", "Emergency fund", "Insurance fund", "Health insurance", "Home-loan prepayment", "Household expenses", "Daily spending", "Investments", "Travel savings", "Personal savings", "General savings"];
 const transactionCategories: Record<Exclude<TransactionKind, "Transfer">, string[]> = {
@@ -36,10 +38,10 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     try { setSharedAccounts(next); setAccountsState(next); setFormError(""); }
     catch (error) { setFormError(error instanceof Error ? error.message : "Could not save account changes."); }
   }
-  function setTransactions(update: Transaction[] | ((current: Transaction[]) => Transaction[])) {
+  function setTransactions(update: Transaction[] | ((current: Transaction[]) => Transaction[])): boolean {
     const next = typeof update === "function" ? update(transactions) : update;
-    try { setSharedTransactions(next); setTransactionsState(next); setFormError(""); }
-    catch (error) { setFormError(error instanceof Error ? error.message : "Could not save transaction changes."); }
+    try { setSharedTransactions(next); setTransactionsState(next); setFormError(""); return true; }
+    catch (error) { setFormError(error instanceof Error ? error.message : "Could not save transaction changes."); return false; }
   }
   const [showAccountForm, setShowAccountForm] = useState(false);
   const [editingAccountId, setEditingAccountId] = useState<string | null>(null);
@@ -101,6 +103,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const [sourceId, setSourceId] = useState(sampleAccounts[0].id);
   const [destinationId, setDestinationId] = useState(sampleAccounts[1].id);
   const [formError, setFormError] = useState("");
+  const [pendingBalanceConfirmation, setPendingBalanceConfirmation] = useState<{ input: Omit<Transaction, "id">; assessment: BalanceAssessment; editingId: string | null } | null>(null);
   const categoryOptions = transactionKind === "Transfer" ? [] : transactionCategories[transactionKind];
   const displayedCategoryOptions = editingTransactionId && category && !categoryOptions.includes(category) ? [...categoryOptions, category] : categoryOptions;
 
@@ -109,6 +112,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setEditingAccountId(null);
     setShowTransactionForm(false);
     setEditingTransactionId(null);
+    setPendingBalanceConfirmation(null);
     setExpandedTransactionId(null);
     setFormError("");
   }, [mode]);
@@ -229,6 +233,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   }
 
   function cancelTransactionForm() {
+    setPendingBalanceConfirmation(null);
     setShowTransactionForm(false);
     setEditingTransactionId(null);
     setTransactionKind("Expense");
@@ -242,6 +247,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   }
 
   function startEditTransaction(transaction: Transaction) {
+    setPendingBalanceConfirmation(null);
     if (transaction.systemManaged || transaction.linkedRecordType) {
       setFormError("This transaction is managed by a linked feature and cannot be edited here.");
       return;
@@ -261,20 +267,133 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setExpandedTransactionId(transaction.id);
   }
 
+  function assessDraftBalance(input: Omit<Transaction, "id">, candidateId: string) {
+    const priorVersion = transactions.find((item) => item.id === candidateId);
+    const candidate = adaptLegacyTransaction({
+      ...input,
+      ...(priorVersion?.cashBalanceTreatment !== undefined ? { cashBalanceTreatment: priorVersion.cashBalanceTreatment } : {}),
+      id: candidateId,
+    });
+    const relevantIds = new Set([input.accountId, ...(input.kind === "Transfer" && input.toAccountId ? [input.toAccountId] : [])]);
+    const accountAdapters = accounts.map((account) => adaptLegacyAccount({
+      id: account.id, name: account.name, bank: account.institution, type: account.type,
+      opening: account.openingBalance, openingDate: account.openingDate, purpose: account.purpose, notes: account.notes,
+    }));
+    const transactionAdapters = transactions.map((transaction) => adaptLegacyTransaction(transaction));
+    const adjustmentAdapters = cashAdjustments.map((adjustment) => adaptLegacyCashAdjustment(adjustment));
+    const relevantAdapterIssues = [
+      ...candidate.issues,
+      ...accountAdapters.filter((item) => relevantIds.has(item.value.id)).flatMap((item) => item.issues),
+      ...transactionAdapters.filter((item) => {
+        const record = item.value;
+        return Boolean(((record.accountId && relevantIds.has(record.accountId)) || (record.toAccountId && relevantIds.has(record.toAccountId)))
+          && (record.effectiveDate === null || record.effectiveDate <= input.date));
+      }).flatMap((item) => item.issues),
+      ...adjustmentAdapters.filter((item) => relevantIds.has(item.value.accountId)
+        && (item.value.effectiveDate === null || item.value.effectiveDate <= input.date)).flatMap((item) => item.issues),
+    ];
+    if (relevantAdapterIssues.length) {
+      return { status: "review-required" as const, message: "The balance cannot be checked safely because an affected account or earlier transaction has incomplete or invalid data. Review the source record before saving." };
+    }
+    const assessment = assessOutgoingTransactionBalance(
+      candidate.value,
+      accountAdapters.map((item) => item.value),
+      transactionAdapters.map((item) => item.value),
+      adjustmentAdapters.map((item) => item.value),
+    );
+    if (assessment.status === "review-required") {
+      return { status: "review-required" as const, message: assessment.issues.map((issue) => issue.message).join(" ") || "Review the affected account history before saving." };
+    }
+    if (assessment.status === "invalid") return { status: "invalid" as const, assessment };
+    if (assessment.status === "confirmation-required") return { status: "confirmation-required" as const, assessment };
+    return { status: "ready" as const, assessment };
+  }
+
+  function persistTransactionDraft(input: Omit<Transaction, "id">, editingId: string | null, allowNegativeBalance: boolean) {
+    try {
+      if (editingId) {
+        const next = updateTransaction(editingId, input, accounts, transactions, allowNegativeBalance);
+        if (!setTransactions(next)) return false;
+      } else {
+        const transaction = createTransaction(input, accounts, transactions, allowNegativeBalance);
+        if (!setTransactions((current) => [...current, transaction])) return false;
+      }
+      setPendingBalanceConfirmation(null);
+      setAmount(""); setTitle(""); setCategory(""); setNotes("");
+      setEditingTransactionId(null); setShowTransactionForm(false); setFormError("");
+      return true;
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Check the transaction details.");
+      return false;
+    }
+  }
+
   function submitTransaction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     try {
-      const input = { kind: transactionKind, amount: Number(amount), date, title, category, accountId: sourceId, notes: notes.trim(), ...(transactionKind === "Transfer" ? { toAccountId: destinationId } : { paymentMode: transactionKind === "Expense" || transactionKind === "Income" ? paymentMode : "Account" as const }) };
-      if (editingTransactionId) {
-        setTransactions((current) => updateTransaction(editingTransactionId, input, accounts, current));
-      } else {
-        const transaction = createTransaction(input, accounts, transactions);
-        setTransactions((current) => [...current, transaction]);
+      const input: Omit<Transaction, "id"> = {
+        kind: transactionKind, amount: Number(amount), date, title, category, accountId: sourceId, notes: notes.trim(),
+        ...(transactionKind === "Transfer" ? { toAccountId: destinationId } : {
+          paymentMode: transactionKind === "Expense" || transactionKind === "Income" ? paymentMode : "Account" as const,
+        }),
+      };
+      // Run existing structural/account/payment validation first; the assessment is the DEC-050 balance decision.
+      const validated = createTransaction(input, accounts, editingTransactionId
+        ? transactions.filter((item) => item.id !== editingTransactionId) : transactions, true);
+      if (transactionKind === "Expense" || transactionKind === "Investment" || transactionKind === "Transfer") {
+        const result = assessDraftBalance(input, editingTransactionId ?? validated.id);
+        if (result.status === "review-required") {
+          setFormError(result.message);
+          return;
+        }
+        if (result.status === "invalid") {
+          setFormError(result.assessment.issues[0]?.message ?? "This transaction cannot be assessed. Review its account details.");
+          return;
+        }
+        if (result.status === "confirmation-required") {
+          setPendingBalanceConfirmation({ input, assessment: result.assessment, editingId: editingTransactionId });
+          setShowTransactionForm(false);
+          setFormError("");
+          return;
+        }
       }
-      setAmount(""); setTitle(""); setCategory(""); setNotes(""); setEditingTransactionId(null); setShowTransactionForm(false); setFormError("");
+      persistTransactionDraft(input, editingTransactionId, true);
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Check the transaction details.");
     }
+  }
+
+  function confirmNegativeBalanceTransaction() {
+    if (!pendingBalanceConfirmation) return;
+    const pending = pendingBalanceConfirmation;
+    const candidateId = pending.editingId ?? pending.assessment.transactionId;
+    const result = assessDraftBalance(pending.input, candidateId);
+    if (result.status === "review-required") {
+      setPendingBalanceConfirmation(null);
+      setFormError(result.message);
+      setShowTransactionForm(true);
+      return;
+    }
+    if (result.status === "invalid") {
+      setPendingBalanceConfirmation(null);
+      setFormError(result.assessment.issues[0]?.message ?? "This transaction can no longer be assessed safely.");
+      setShowTransactionForm(true);
+      return;
+    }
+    if (result.status === "confirmation-required" && (
+      result.assessment.sourceBalanceBeforeMinor !== pending.assessment.sourceBalanceBeforeMinor
+      || result.assessment.sourceBalanceAfterMinor !== pending.assessment.sourceBalanceAfterMinor
+    )) {
+      setPendingBalanceConfirmation({ ...pending, assessment: result.assessment });
+      return;
+    }
+    // The D3 assessment is authoritative here; do not re-run the legacy balance guard.
+    persistTransactionDraft(pending.input, pending.editingId, true);
+  }
+
+  function cancelNegativeBalanceConfirmation() {
+    setPendingBalanceConfirmation(null);
+    setShowTransactionForm(true);
   }
 
   function removeTransaction(transaction: Transaction) {
@@ -335,7 +454,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Synthetic staging workspace · saved in this browser</p></div>
       <div className="tw-actions">
         {mode === "accounts" && <button className="ds-button ds-button--secondary" type="button" onClick={() => { setShowAccountForm((value) => !value); setFormError(""); }}>＋ Add account</button>}
-        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode("Account"); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
+        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { setPendingBalanceConfirmation(null); setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode("Account"); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
       </div>
     </div>
     {storageMessage && <p className="tw-error" role="alert">Staging storage issue: {storageMessage}</p>}{formError && <p className="tw-error" role="alert">{formError}</p>}
@@ -413,7 +532,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
         {(transactionKind === "Income" || transactionKind === "Expense") && <label>Payment mode<select className="ds-input" value={paymentMode} onChange={(event) => setPaymentMode(event.target.value as "Account" | "Cash")}><option value="Account">Account</option><option value="Cash">Cash</option></select></label>}
         <label>Amount (₹)<input className="ds-input" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" required /></label>
         <label>Description<input className="ds-input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What was this for?" required /></label>
-        <label>Date<input className="ds-input" type="date" max={today} value={date} onChange={(event) => setDate(event.target.value)} required /></label>
+        <label>Date<input className="ds-input" type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
         {transactionKind !== "Transfer" && <label>Category<select className="ds-input" value={category} onChange={(event) => setCategory(event.target.value)}>{displayedCategoryOptions.map((option) => <option key={option} value={option}>{option}{editingTransactionId && !categoryOptions.includes(option) ? " (existing)" : ""}</option>)}</select></label>}
         <label>Notes<input className="ds-input" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Optional details" /></label>
         <label><span className="tw-picker-label">{transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} <BankMark institution={sourceAccount?.institution ?? ""} cash={sourceAccount?.type === "Cash"} /></span><select aria-label={transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} className="ds-input" value={sourceId} onChange={(event) => setSourceId(event.target.value)}>{sourceOptions.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select>{sourceOptions.length === 0 && <small className="tw-form-hint">Add a {paymentMode === "Cash" ? "Cash Wallet" : "bank or other"} account first.</small>}</label>
@@ -422,6 +541,19 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       <p className="tw-form-hint">{transactionKind === "Transfer" ? "Transfers move money between accounts. They do not count as income or expense." : paymentMode === "Cash" ? "Cash transactions are recorded against your Cash Wallet balance." : "Account transactions are recorded against a bank or other non-cash account."}</p>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={cancelTransactionForm}>Cancel</button><button className="ds-button ds-button--primary" type="submit">{editingTransactionId ? "Save changes" : "Save transaction"}</button></div>
     </form>}
+    {mode === "activity" && pendingBalanceConfirmation && <section className="tw-balance-confirmation" role="alert" aria-live="assertive" aria-labelledby="tw-balance-warning-title">
+      <div><p className="eyebrow">BALANCE WARNING</p><h3 id="tw-balance-warning-title">This transaction will make the account balance negative</h3>
+        <p>Review the date-effective balance before deciding whether to record this transaction.</p></div>
+      <div className="tw-balance-confirmation-grid">
+        <span>Available before transaction<strong>{formatMoney((pendingBalanceConfirmation.assessment.sourceBalanceBeforeMinor ?? 0) / 100)}</strong></span>
+        <span>Transaction amount<strong>{formatMoney((pendingBalanceConfirmation.assessment.candidateAmountMinor ?? 0) / 100)}</strong></span>
+        <span>Projected source balance<strong className="tw-negative">{formatMoney((pendingBalanceConfirmation.assessment.sourceBalanceAfterMinor ?? 0) / 100)}</strong></span>
+        {pendingBalanceConfirmation.assessment.destinationBalanceAfterMinor !== null && <span>Projected destination balance<strong>{formatMoney(pendingBalanceConfirmation.assessment.destinationBalanceAfterMinor / 100)}</strong></span>}
+        <span>Effective date<strong>{pendingBalanceConfirmation.assessment.effectiveDate}</strong></span>
+      </div>
+      <p className="tw-form-hint">Future-dated activity recorded on or before this date is included. Same-day activity is treated as one date bucket.</p>
+      <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={cancelNegativeBalanceConfirmation}>Go back</button><button className="ds-button ds-button--primary" type="button" onClick={confirmNegativeBalanceTransaction}>Confirm and save anyway</button></div>
+    </section>}
       <div className="tw-activity-list">{filteredTransactions.length ? filteredTransactions.map((transaction) => {
         const source = accounts.find((account) => account.id === transaction.accountId);
         const destination = accounts.find((account) => account.id === transaction.toAccountId);

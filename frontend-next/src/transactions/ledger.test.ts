@@ -69,4 +69,20 @@ describe("FM-01E ledger invariants", () => {
       .toThrow(/Insufficient balance in Primary savings/);
   });
 
+
+  it("allows a negative-balance write only when the caller supplies explicit DEC-050 confirmation", () => {
+    const input = { kind: "Expense" as const, amount: 300000, date: "2026-12-10", title: "Confirmed correction", category: "Other", accountId: "acc-bank-1" };
+    expect(() => createTransaction(input, sampleAccounts, sampleTransactions)).toThrow(/Insufficient balance/);
+    expect(createTransaction(input, sampleAccounts, sampleTransactions, true)).toMatchObject({ title: "Confirmed correction", amount: 300000 });
+  });
+
+  it("accepts valid future-dated records while retaining the account opening-date guard", () => {
+    const futureIncome = createTransaction({ kind: "Income", amount: 100000, date: "2027-01-05", title: "Future salary", category: "Salary", accountId: "acc-bank-1" }, sampleAccounts);
+    const futureExpense = createTransaction({ kind: "Expense", amount: 250000, date: "2027-01-10", title: "Future expense", category: "Home", accountId: "acc-bank-1" }, sampleAccounts, [...sampleTransactions, futureIncome], true);
+    expect(futureIncome.date).toBe("2027-01-05");
+    expect(futureExpense.date).toBe("2027-01-10");
+    expect(() => createTransaction({ kind: "Expense", amount: 100, date: "2025-12-31", title: "Before opening", category: "", accountId: "acc-bank-1" }, sampleAccounts, [], true))
+      .toThrow(/before the source account opening date/);
+  });
+
 });

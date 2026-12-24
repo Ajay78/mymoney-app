@@ -3,7 +3,7 @@
 **Audit date:** 23 December 2026  
 **Repository:** `Ajay78/mymoney-app`  
 **Integration branch:** `staging-next`  
-**Audited PR range:** #132–#151 (all PRs returned for the `staging-next` base branch)  
+**Audit coverage:** Original application PR ledger #132–#151, plus subsequent PRs #152–#171 recorded in the appended sections below.  
 **Application PR audit baseline:** `staging-next` at `f43688e871a260ecfc77b5c6e7da30dae0d20f4e` (after PR #151). **Documentation follow-up:** PR #152 merged as `8d59dd7cb914ed200746953b727b36107949db57`.
 
 ## 1. Purpose and rules
@@ -52,10 +52,10 @@ No code from either closed-unmerged PR is counted in the current staging baselin
 ## 4. Current verified project state
 
 - Latest audited integration branch: `staging-next`.
-- Latest merge: PR #151, `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`.
-- Latest stable staging alias: `https://staging-next.mymoney-next-staging.pages.dev`.
-- User preview acceptance: user reported “Preview passed” for the PR #151 audit history/CSV slice.
-- Deployment: matching merged staging deployment succeeded.
+- Latest merge: PR #170, merge commit `bb580c4ef2f7d7064095b06262d57b6485a59cbc`.
+- Current open implementation PR: #171, DEC-050 transaction command/confirmation UI, against `staging-next`.
+- Latest stable staging alias: `https://staging-next.mymoney-next-staging.pages.dev`; verify the exact PR commit preview before user testing.
+- Last explicit user preview acceptance recorded: PR #151 audit history/CSV slice; do not infer acceptance of later PR previews.
 - Production: `main` remains unchanged; no production cutover.
 - Data boundary: My Money Next remains synthetic-only. Browser-local storage is origin-scoped, unencrypted and unsynchronised; it is not a production backup.
 - FM-01E status: In progress. Merged slices do not equal full legacy parity.
@@ -183,4 +183,8 @@ PR #168 — [Add D3 pure account-posting projection](https://github.com/Ajay78/m
 
 ## 22. PR #170 — D3 pure DEC-050 date-effective balance assessment — 24 December 2026
 
-PR #170 — [Pure DEC-050 date-effective balance assessment](https://github.com/Ajay78/mymoney-app/pull/170) — is open for review. It adds a pure assessment over typed Account, Transaction and Cash Adjustment records using the D3 account-posting projection. It includes already-recorded events on or before the candidate effective date (including future-dated records), excludes the previous candidate ID when editing, uses date-bucket same-day semantics and assesses transfer legs atomically. Outcomes distinguish ready, confirmation-required, review-required and invalid. The implementation does not mutate or save records, change the transaction command/UI, integrate the workspace store, or claim DEC-050 runtime enforcement. Exact-head GitHub Actions run #183 passed on `5d97df5990bed81497cd4b0ab56b1eb42837f907`; Cloudflare Pages deployed that exact commit successfully at https://d9fd750a.mymoney-staging.pages.dev. Documentation reconciliation is being completed before merge. No schema/data migration, Worker, D1, OAuth, Drive backup, Cloudflare configuration or production `main` changes are included.
+PR #170 — [Pure DEC-050 date-effective balance assessment](https://github.com/Ajay78/mymoney-app/pull/170) — was squash-merged into staging-next as bb580c4ef2f7d7064095b06262d57b6485a59cbc. It adds a pure assessment over typed Account, Transaction and Cash Adjustment records using the D3 account-posting projection. It includes previously recorded events on or before the candidate effective date (including future-dated records), excludes the previous candidate ID when editing, uses date-bucket same-day semantics and assesses transfer legs atomically. Outcomes distinguish ready, confirmation-required, review-required and invalid. GitHub Actions run #183 passed on implementation commit 5d97df5990bed81497cd4b0ab56b1eb42837f907, and Cloudflare Pages preview https://d9fd750a.mymoney-staging.pages.dev was recorded for that same implementation commit. Documentation-only commits subsequently advanced the final PR head to 691a179c9a1acbbfda910d6d21b27df7e592d560 before merge; the recorded preview evidence must not be represented as a deployment of that later documentation head. The PR was merged after the user's explicit merge instruction. The implementation does not mutate or save records, change the transaction command/UI, integrate the workspace store, or claim DEC-050 runtime enforcement. No schema/data migration, Worker, D1, OAuth, Drive backup, Cloudflare configuration or production main changes are included.
+
+## 23. PR #171 — DEC-050 transaction command and confirmation UI — 24 December 2026
+
+PR #171 — [Enforce DEC-050 balance warning in transaction entry](https://github.com/Ajay78/mymoney-app/pull/171) — is open against staging-next. It connects the PR #170 pure assessment to the staging Activity transaction form for Expense, Investment and Transfer. It proposes a visible balance warning, separate explicit confirmation, a fresh assessment immediately before saving, future-dated entry with date-effective ordering, edit exclusion, preservation of historical Cash treatment and review-required handling for malformed relevant source records. It retains the existing local store/audit event path and linked-record safeguards. The current account summary remains today's balance rather than a future projection. GitHub Actions run #197 passed typecheck, ESLint, unit tests and production build on exact PR head `440e9325b1eba0a1505b7bed5e824f7e6e8055cd`. The user tested the runtime preview deployed from implementation commit `def2ac660134bdb5e5ff326da081d689059e18e7` at https://ea9230b4.mymoney-staging.pages.dev and confirmed the balance warning behaviour is working. The exact PR head differs only by a subsequent test-only commit; no exact-head Pages deployment is evidenced. Documentation reconciliation and final review remain merge gates. The change is staging-only and does not include schema/data migration, persisted postings, Lending/Pool/Recurring integration, Worker, D1, OAuth, Drive backup, Cloudflare configuration or production main changes.

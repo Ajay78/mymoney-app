@@ -86,7 +86,7 @@ The calculation is date-aware and includes opening-date and historical Cash trea
 
 **Preserve:** the complete balance semantics, statement-date behaviour and linked-record effects.  
 **Improve:** clearer balance breakdowns, readable reconciliation and safer edit/delete experiences.  
-**Change requiring approval:** the current Next transaction flow applies an insufficient-balance restriction to outgoing transactions; the legacy save workflow inspected does not apply the same general restriction. Decide deliberately whether this is a new business rule. Do not silently treat it as parity.
+**Approved Change (DEC-050):** the Next transaction flow adds a date-effective balance safeguard for ordinary outgoing transactions. When the transaction would make the source balance negative, the user receives a clear warning and must explicitly confirm before saving; the system must not silently permit the negative result. This is an intentional, user-approved behavioural change, not legacy parity. Future-dated transactions use the projected balance on their effective date, including previously recorded activity through that date. Historical corrections/imports retain a warning/confirmation path. Preserve all other legacy balance semantics and linked effects.
 
 ### 4.3 Current Next gaps and safeguards
 
@@ -348,4 +348,9 @@ These are **Preserve** requirements and compatibility blockers, not permission t
 
 ## 6.8 DEC-050 implementation checkpoint — 24 December 2026
 
-PR #170 adds a pure date-effective balance assessment for outgoing ordinary transaction candidates. It reuses the D3 posting projection, includes previously recorded events on or before the candidate date, excludes the prior candidate version during edits, follows date-bucket same-day semantics and assesses transfers atomically. The pure result distinguishes ready, confirmation-required, review-required and invalid. This does not yet implement the save command or confirmation UI, and does not establish full DEC-050 runtime behaviour. PR #170 remains under exact-head verification and review; preserve this as an open parity requirement until the complete user-facing flow is integrated and tested.
+PR #170 merged as `bb580c4ef2f7d7064095b06262d57b6485a59cbc`, adding a pure date-effective balance assessment for outgoing ordinary transaction candidates. It reuses the D3 posting projection, includes previously recorded events on or before the candidate date, excludes the prior candidate version during edits, follows date-bucket same-day semantics and assesses transfers atomically. The pure result distinguishes ready, confirmation-required, review-required and invalid. It does not implement the save command or confirmation UI. DEC-056 authorises that separate staging integration in PR #171; preserve DEC-050 as an open parity requirement until the complete user-facing flow and remaining historical correction/import behaviour are integrated and tested.
+
+
+### 6.9 DEC-050 transaction command/UI integration — 24 December 2026
+
+PR #170 merged the pure date-effective assessment as bb580c4ef2f7d7064095b06262d57b6485a59cbc. DEC-056 authorised its integration into the staging Transactions/Activity command and confirmation UI in PR #171. Exact-head CI passed on `440e9325b1eba0a1505b7bed5e824f7e6e8055cd`; the user tested the runtime preview at https://ea9230b4.mymoney-staging.pages.dev (runtime commit `def2ac660134bdb5e5ff326da081d689059e18e7`) and confirmed the warning behaviour works. The exact PR head differs only by a test-only commit; an exact-head Pages deployment is not claimed. Preserve the existing source-record model, edit/delete safeguards, Cash historical treatment and audit events. Future-dated activity is evaluated only through the candidate date; the existing account summary remains today's balance. Keep DEC-050 open until historical correction/import behaviour and cross-module compatibility are validated.

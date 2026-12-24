@@ -599,3 +599,16 @@ DEC-049 and DEC-053 implementation evidence is now recorded in [FM-01E D2 closeo
 - **Scope boundary:** This does not implement the transaction save path, confirmation UI, workspace/store integration, Lending/Pool/Recurring effects, schema/data migration, backend/Worker/D1/OAuth/Drive integration, Cloudflare configuration or production changes. DEC-050 is not runtime-enforced by this assessment alone.
 - **Affected documents:** FM-01E D3 DEC-050 Assessment, FM-01E D3 Account Postings, FM-01E Transactions & Accounts, FM-01E Financial Domain & Ledger Design, Feature Register, Product Roadmap, Legacy Feature Parity Audit and PR History Audit.
 - **Acceptance:** Exact-head typecheck, lint, full unit tests, production build, D1-compatible scenario review, exact-head staging preview and documentation reconciliation; explicit user merge approval remains required.
+
+
+### DEC-056 — Authorise DEC-050 transaction command and confirmation UI integration
+
+- **Date:** 24 December 2026
+- **Status:** Approved for staging implementation; PR review and merge remain separate gates.
+- **Decision:** Wire the merged pure date-effective balance assessment into the staging Transactions/Activity save flow for ordinary Expense, Investment and Transfer records. Show the date-effective available balance, candidate amount and projected resulting balance when the source would become negative. Require a separate explicit user confirmation before saving that negative result.
+- **Date behaviour:** Include previously recorded events effective on or before the candidate date, including future-dated income/outflows; do not count future income that occurs after the candidate. Preserve the D1 same-day date-bucket rule.
+- **Edit and compatibility behaviour:** Exclude the old candidate version during edit assessment; preserve historical Cash include/exclude treatment; malformed relevant source records must produce a review-required path rather than a guessed balance. Keep account-opening-date, account/payment-mode, transfer-link and linked-record safeguards.
+- **Context / approval:** The user instructed “Proceed” after the proposed next slice was explicitly described as transaction-command and confirmation-UI integration on 24 December 2026.
+- **Scope boundary:** Staging mock workspace only. This does not authorise production main, schema/data migration, persisted postings, Lending/Pool/Recurring integration, Worker, D1, OAuth, Drive backup, Cloudflare configuration or infrastructure changes. Existing current-balance summary selectors are not replaced by future projected balances.
+- **Affected documents:** FM-01E D3 DEC-050 Assessment, D3 Account Postings, Transactions & Accounts, Financial Domain & Ledger Design, Feature Register, Product Roadmap, Legacy Feature Parity Audit and PR History Audit.
+- **Acceptance:** Exact-head typecheck, lint, full unit tests, production build, today/future/edit/transfer/confirmation scenarios, exact-head staging preview and historical documentation reconciliation. Explicit merge approval remains required.
