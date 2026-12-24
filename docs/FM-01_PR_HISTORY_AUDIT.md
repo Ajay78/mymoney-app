@@ -348,3 +348,14 @@ The latest exact-head checks for `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` have
 ## PR #181 and PR #183 closure correction — 24 December 2026
 
 PR #181 was closed unmerged because PR #180 already implements the showcase route in main.tsx; the additional App.tsx wrapper was redundant. PR #183 was closed unmerged as a superseded documentation-only branch. No code from either was merged. PR #184 carries the relevant DEC-059 documentation and the active read-only Dashboard workspace integration. Keep this closure status authoritative in future audits.
+
+
+### PR #184 final exact-code-head verification — 24 December 2026
+
+- Verified code head: 1fa8c70769d1fd68e2406806ecc4189b97fec115.
+- GitHub Actions run 51541341260: passed TypeScript typecheck, ESLint, unit tests and production build.
+- Cloudflare Pages deployment ef349bc6-580a-40dd-817f-063fe96affda: success; exact preview https://ef349bc6.mymoney-next-staging.pages.dev/?showcase=dashboard.
+- Browser run 0fc30947-e2ea-461b-80f9-1facfc47ac37: completed successfully. Verified expected workspace values (₹2,43,150 tracked accounts; ₹2,34,500 bank; ₹8,650 Cash Wallet; ₹50,000 income; ₹15,500 expenses; ₹34,500 surplus), absence of legacy sample figures/alerts/goals, not-net-worth labelling, separate Pool, unavailable states, hide/show, Light/Dark, layout, Quick Capture handoff without save, and Activity/Accounts routes. No records changed.
+- Documentation-only commits after this code head preserve the tested application code; record their final CI/Pages result separately when complete.
+- State: PR #184 open/unmerged; user iPhone/Home Screen review, explicit staging acceptance and separate merge approval remain pending. Default-route promotion is not approved.
+- PR #181 and PR #183 are closed unmerged. PR #180 remains the merged showcase-route implementation.
