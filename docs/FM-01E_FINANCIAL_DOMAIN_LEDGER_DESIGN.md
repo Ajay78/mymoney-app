@@ -407,3 +407,12 @@ Architecture constraints confirmed by that trace:
 - The legacy model has date-only effective dates, not durable intra-day ordering. DEC-050 checks use all other already-recorded events on/before the candidate date and exclude the old candidate during edits.
 
 D1 source tracing for these named paths is complete at the inspected source snapshot. The remaining gate is the complete field/reference inventory and executable fixture plan, including account deletion dependencies, import/export, timezone and malformed legacy values. This is not runtime parity evidence and does not authorise D2/D3 code, schema/data migration or production integration.
+
+
+## D1 schema, references and compatibility audit — 24 December 2026
+
+The read-only follow-up is recorded in [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md). It confirms the Account/Transaction field map and missing typed metadata in Next, the incomplete account-deletion guards, the legacy full-object JSON backup/import contract, the distinct transaction/Lending/Pool/audit CSV outputs, and the separation between date-only effective dates and UTC audit instants.
+
+The design must preserve unknown/optional source fields and linked IDs through adapters and typed updates. It must not interpret a report CSV as a restorable backup or convert date-only financial dates through UTC. DEC-049's integer-paise target does not authorise a global rounding rule; the legacy balance formula has no explicit per-event rounding and family-specific tolerances remain to be traced and tested.
+
+D1 remains In progress. Complete the remaining Lending/Pool precision trace and executable fixture coverage before requesting D1 closure or beginning D2.
