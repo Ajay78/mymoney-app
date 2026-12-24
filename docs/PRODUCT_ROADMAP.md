@@ -490,3 +490,40 @@ The source audit and reusable system specification are recorded in [Shared Desig
 ## Shared design-system implementation — 24 December 2026
 
 Following the merged foundation specification (PR #178) and the user's explicit approval, the next staging-only implementation slice is underway on `feat/shared-design-system-foundation`. It evolves the existing design-system starter with semantic typography/chart/layout/safe-area tokens, 44px medium controls, reusable financial metric/alert/progress/disclosure/transaction-row patterns, an expanded mock-only showcase and focused tests. It deliberately does not integrate the patterns into app workflows or change financial behaviour, navigation, data/schema, persistence, backend or production. Delivery evidence and boundaries are in `DESIGN_SYSTEM_IMPLEMENTATION.md`. After exact-head CI and staging preview review, proceed to the Dashboard wireframe and high-fidelity prototype; Dashboard runtime integration remains separately gated.
+
+
+## 24 December 2026 — Dashboard prototype milestone
+
+PR #179 has established the shared design-system implementation on `staging-next` (merge commit `aca425637d6c5d5ed8dfc57c81b778db8f135681`). The next design deliverable is a separate high-fidelity, responsive Dashboard prototype using synthetic data and the five approved blueprint layers. Prototype review and iPhone validation precede any runtime integration. The prototype does not authorise changes to financial rules, data contracts, navigation, persistence, infrastructure or production `main`.
+
+
+## Dashboard visual revision 2 checkpoint — 24 December 2026
+
+PR #180 remains open and unmerged. Following user feedback that revision 1 looked too similar to the existing dashboard, the prototype was reworked to change its visual composition rather than merely restyle the legacy card layout. Revision 2 introduces a dark financial-position stage with an illustrative asset mix, a single money-flow allocation story, a contrasting priority rail, compact goal progress and an editorial activity timeline. It remains synthetic-only and isolated behind the dashboard showcase route. No runtime integration, financial-rule changes, navigation changes, persistence, backend, Cloudflare infrastructure or production main changes are included. See DASHBOARD_PROTOTYPE.md and DASHBOARD_VISUAL_REVISION_2.md. Exact-head CI, updated Pages deployment and iPhone review remain pending; do not merge without explicit user approval.
+
+### Dashboard visual revision 2 — validation evidence — 24 December 2026
+
+Superseded by the Dashboard usability refinement checkpoint below. The earlier preview host was from the legacy Pages project and must not be used to review the Next frontend prototype.
+
+## Dashboard usability refinement — 24 December 2026
+
+The PR #180 Dashboard concept has a verified preview-routing distinction: `mymoney-staging` is the legacy Pages project and must not be used for the Next frontend showcase; `mymoney-next-staging` builds from `frontend-next` and serves `?showcase=dashboard`. PR #180 remains open and unmerged. A follow-up preview-only refinement adds section visibility controls, a transparent arithmetic-based insight example, clearer Quick Capture selection feedback, dynamic date text and complete balance masking. It does not implement AI, live financial data, saved personalisation, transaction forms, navigation or financial rules. Exact code/test head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2` passed Actions run `51531126791`; Cloudflare Pages deployed code/test head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2` successfully at https://f8f720f3.mymoney-next-staging.pages.dev/?showcase=dashboard; the content was checked. Documentation-only commits later advanced the PR head. iPhone device behaviour remains to be reviewed before acceptance. Runtime integration remains a separate gated milestone.
+
+
+### Dashboard theme review refinement — 24 December 2026
+
+The user reviewed PR #180's revised Dashboard and said it feels better than the previous design, requesting a dark-mode switching option. The isolated prototype now includes a Light/Dark header switch and separately authored palettes. This is still a synthetic-data visual prototype; no global app theme, persisted preference, OS theme integration or production change is authorised. iPhone/device review and user acceptance remain open. Consider a separate product-wide Light / Dark / System preference after the shared app shell and theme architecture are designed.
+
+
+### Dashboard theme switch — delivery evidence — 24 December 2026
+
+The PR #180 prototype Light/Dark switch passed exact-head CI at `741ac747a790cf619f94f0a171a620fc1847b2f7` (run `51533653722`) and deployed successfully to https://eac147db.mymoney-next-staging.pages.dev/?showcase=dashboard. Browser interaction verified both theme directions. iPhone viewport validation remains open because the browser tool could not emulate 375px. Product-wide Light / Dark / System preference remains a separate proposed enhancement.
+
+
+### Dashboard prototype device check — 24 December 2026
+
+The user confirmed the latest Dashboard preview and Light/Dark switch work on iPhone. This closes the immediate device-check item for the theme interaction. PR #180 remains an isolated prototype and has not been merged. The product-wide Light / Dark / System preference remains a separate proposed enhancement, and no production integration is authorised by this device check.
+
+### Next FM-01E planning checkpoint — 24 December 2026
+
+Before another implementation PR, reconcile the complete current FM-01E parity inventory against `main` and the latest `staging-next` source. Candidate workstreams, in dependency order, are: (1) a safe account-reference registry and delete/reassignment guards covering Transactions, Lending, Recurring and all other linked records; (2) historical unlinked Cash compatibility and explicit Link only / Link and include treatment across linked Lending repayment and interest events; (3) real Lending/Recurring read-only Activity and audit integration with exactly-once balance effects; (4) remaining audit review/correction/rollback scope and export parity; (5) Dashboard totals sourced from the approved shared projections. This is a planning recommendation, not implementation approval or a change to financial rules. Each workstream needs a complete legacy inventory, scope/decision review, isolated PR, exact-head tests/preview and user acceptance. Keep FM-01E In progress.

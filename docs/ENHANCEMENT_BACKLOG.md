@@ -83,9 +83,35 @@ Remaining parity is held: full legacy interest-position/carry-forward and ±5-da
 
 | ID | Area | Improvement | Value / scope | Priority | Status |
 |---|---|---|---|---|---|
-| EN-FM-UX-04 | Product-wide design system | Audit and evolve existing semantic tokens, reusable primitives, financial patterns, responsive page shell, accessibility and preview/test gallery. | Build one coherent, premium and accessible visual language before Dashboard and module redesigns. Existing starter primitives must be extended, not replaced with an unrelated system. Specification: `docs/DESIGN_SYSTEM_FOUNDATION.md`. | P1 | In progress (specification complete; staging implementation PR #179 open) |
+| EN-FM-UX-04 | Product-wide design system | Audit and evolve existing semantic tokens, reusable primitives, financial patterns, responsive page shell, accessibility and preview/test gallery. | Build one coherent, premium and accessible visual language before Dashboard and module redesigns. Existing starter primitives must be extended, not replaced with an unrelated system. Specification: `docs/DESIGN_SYSTEM_FOUNDATION.md`. | P1 | In progress (specification complete; staging implementation PR #179 merged) |
 
 
 ### EN-FM-UX-04 implementation checkpoint — 24 December 2026
 
-The shared-system implementation has started on `feat/shared-design-system-foundation` after explicit user approval. Scope: evolve existing tokens; add presentational FinancialMetric, InlineAlert, ProgressBar, CollapsibleSection and TransactionRow patterns; expand the synthetic-data showcase; add focused tests. No financial workflow integration or behaviour/navigation/data/schema/production change. Status remains In progress pending exact-head CI, preview and device review. See `DESIGN_SYSTEM_IMPLEMENTATION.md`.
+The shared-system implementation was merged via PR #179 to `staging-next` as `aca425637d6c5d5ed8dfc57c81b778db8f135681`. It adds semantic tokens and reusable presentational financial patterns with tests; it does not integrate them into financial workflows. The design-system implementation slice is delivered; broader product-wide adoption remains ongoing and must be tracked as separate module work.
+
+
+## 24 December 2026 — Dashboard prototype status update
+
+- EN-FM-UX-01: research/blueprint and shared design-system foundation are complete for their approved slices; product-wide modernisation remains In progress.
+- EN-FM-UX-02: high-fidelity synthetic Dashboard prototype is now in implementation on a separate staging feature branch. Review, responsive/device validation and documentation remain open. Runtime integration requires separate approval.
+
+
+## EN-FM-UX-02 — Dashboard visual concept revision 2 — 24 December 2026
+
+Status: In progress; PR #180 open and unmerged. Revision 1 was rejected as insufficiently differentiated from the existing dashboard. Revision 2 changes composition and visual hierarchy: dark financial-position hero and illustrative asset mix, money-flow allocation narrative, priority rail, compact goal progress and editorial activity feed. Synthetic fixtures only. Runtime data binding, real calculations, navigation, persistence and financial-rule changes remain deferred and separately gated. Acceptance still requires exact-head CI, Pages preview, iPhone Safari/Home Screen shortcut review and explicit user acceptance. See DASHBOARD_PROTOTYPE.md and DASHBOARD_VISUAL_REVISION_2.md.
+
+### EN-FM-UX-02 validation checkpoint — 24 December 2026
+
+Superseded by the Dashboard usability refinement checkpoint below. The earlier Pages URL used the legacy project; use `mymoney-next-staging` for the Next frontend prototype.
+
+### EN-FM-UX-02 — Dashboard usability refinement checkpoint — 24 December 2026
+
+PR #180 remains In Progress and unmerged. The concept now includes a preview-only section customiser, transparent formula-based money insight, selectable Quick Capture concept feedback, dynamic date text and complete masking of sample financial amounts. These are design/usability validation interactions, not live personalisation, AI, transaction creation or persisted preferences. The wrong-preview issue was traced to the legacy `mymoney-staging` Pages project; use `mymoney-next-staging` for the Next frontend. Code/test head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2` passed Actions run `51531126791`; the exact code/test head was deployed and content-checked at https://f8f720f3.mymoney-next-staging.pages.dev/?showcase=dashboard. Later PR commits only reconcile documentation. iPhone review remains pending. Runtime data integration, AI, alerts and actual Quick Add remain separate backlog items.
+
+
+## EN-FM-UX-05 — Product-wide theme preference
+
+| ID | Area | Enhancement | Value / expected behaviour | Priority | Status |
+|---|---|---|---|---|---|
+| EN-FM-UX-05 | Product-wide appearance | Provide an application-wide Light / Dark / System appearance setting, with a clear current-mode indicator, accessible contrast and a persisted user preference. | Lets users choose comfortable viewing conditions consistently across Dashboard and every module; System follows the device preference unless the user explicitly selects Light or Dark. Define theme tokens, chart/semantic colour behaviour, dialogs, forms and focus states before rollout. The Dashboard prototype's local Light/Dark switch is only a visual validation step and is not the global implementation. | P2 | Proposed — requires app-shell/theme architecture and separate prioritisation |

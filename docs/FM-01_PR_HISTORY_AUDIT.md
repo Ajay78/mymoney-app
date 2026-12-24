@@ -244,4 +244,52 @@ PR #178 is a documentation-only continuation of DEC-058. It audits the existing 
 
 ## 32. PR #179 — shared design-system implementation — 24 December 2026
 
-PR #179 — [Extend shared design system with financial patterns](https://github.com/Ajay78/mymoney-app/pull/179) — is open against `staging-next` from `feat/shared-design-system-foundation`. It extends the existing design tokens with typography, chart, responsive layout and safe-area roles; adjusts shared control heights; adds display-only FinancialMetric, InlineAlert, ProgressBar, CollapsibleSection and TransactionRow patterns; expands the synthetic-data showcase; and adds focused tests. It also adds `DESIGN_SYSTEM_IMPLEMENTATION.md` and reconciles the Feature Register, Product Roadmap, Enhancement Backlog, Dashboard UX Blueprint and Frontend Modernisation Plan. The PR is staging-only and does not integrate patterns into financial workflows or change financial rules, navigation, data/schema, persistence, backend or production. Exact-head Actions and Pages preview are pending; do not merge until checks, diff, preview and user review are satisfactory and the user explicitly approves. PR #178 remains the merged specification baseline. Dashboard wireframe/high-fidelity prototype follows acceptance of this implementation slice.
+PR #179 — [Extend shared design system with financial patterns](https://github.com/Ajay78/mymoney-app/pull/179) — merged into `staging-next` as `aca425637d6c5d5ed8dfc57c81b778db8f135681` after explicit user approval. It extends semantic design tokens, adds presentational FinancialMetric, InlineAlert, ProgressBar, CollapsibleSection and TransactionRow patterns, expands the synthetic-data showcase and adds focused tests. It does not integrate patterns into live financial workflows or change financial rules, navigation, data/schema, persistence, backend or production. PR #178 remains the merged specification baseline.
+
+
+## 24 December 2026 — PR #179 and Dashboard prototype checkpoint
+
+- PR #179 merged to `staging-next`; merge commit: `aca425637d6c5d5ed8dfc57c81b778db8f135681`; reviewed feature head: `8fd06f0e4e2898e664987d63b8074a9025293756`.
+- PR #179 adds the shared design-system implementation and semantic financial presentation patterns. It does not integrate them into runtime financial workflows.
+- Production `main` remained unchanged at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` at verification.
+- Dashboard prototype work starts separately on `feat/dashboard-high-fidelity-prototype`, based on `staging-next`. Synthetic data only; not merged or user-accepted at this checkpoint.
+- The prototype represents financial position, monthly money flow, attention, goals/progress and recent activity. Runtime integration and all financial-rule/data/infrastructure changes remain deferred and require separate approval.
+
+
+## PR #180 — Dashboard concept prototype and visual revision 2 — 24 December 2026
+
+PR #180 — feat: build high-fidelity Dashboard prototype — remains open and unmerged against staging-next. Initial revision 1 was deployed as an isolated synthetic-data showcase but the user reported that it looked too similar to the existing My Money dashboard. Source review confirmed the cause: it reused the familiar metric-card, balance-strip, chart-panel, reminder-list and activity-card composition. Following user approval to rethink the design, revision 2 changes the visual grammar: deep ink financial-position stage and asset-mix visual; compact asset breakdown; money-flow allocation narrative; contrasting priority rail; compact goal progress; and editorial activity timeline. Quick capture remains non-functional. All values are synthetic; no live app state, personal data, financial rules, navigation, persistence, backend or production infrastructure is touched. Documentation is recorded in DASHBOARD_PROTOTYPE.md and DASHBOARD_VISUAL_REVISION_2.md. PR remains unmerged pending exact-head CI, updated Pages deployment, iPhone review and explicit user acceptance. Do not merge without explicit user instruction.
+
+### PR #180 exact-head validation checkpoint — 24 December 2026
+
+Superseded by the PR #180 preview-routing and usability refinement checkpoint below. The earlier URL belonged to the legacy `mymoney-staging` Pages project, not the Next frontend project.
+
+## PR #180 — Dashboard preview routing and usability refinement — 24 December 2026
+
+PR #180 remains open and unmerged against `staging-next`; its head at this checkpoint is `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2`. The prior shared preview link used the wrong Cloudflare Pages project: `mymoney-staging` is configured for the repository root and serves the legacy app, while `mymoney-next-staging` is configured with root `frontend-next`, build command `npm run build` and output `dist`, and serves the new frontend. The exact Dashboard route is `/?showcase=dashboard` on the latter host. This is a project-selection/configuration diagnosis; no Cloudflare project settings were changed.
+
+The follow-up PR #180 code adds preview-only dashboard layer visibility controls and reset, an explainable calculation-based insight preview (not AI), clearer Quick Capture selection feedback without transaction creation, dynamic date text, and complete masking of sample financial amounts. Tests cover the new interactions. GitHub Actions run `51531126791` passed TypeScript typecheck, ESLint, unit tests and production build for head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2`. Cloudflare Pages deployed the exact code/test head `c98f1b9d93bea2447ce21d2f7ff5da9daff830b2` successfully at https://f8f720f3.mymoney-next-staging.pages.dev/?showcase=dashboard; the deployed page content was checked. Subsequent PR commits reconcile documentation only. User iPhone review remains pending. No runtime integration, financial rule, navigation, persistence, schema, Worker, D1, OAuth, Drive, production main or Cloudflare resource change is included.
+
+
+## PR #180 follow-up — Dashboard theme switch — 24 December 2026
+
+After reviewing the latest prototype, the user said the new Dashboard feels better than the previous design and requested a dark-mode switching option. A Light/Dark switch and separately authored dark palette were added to the existing PR #180 prototype, with a focused test for switching in both directions and accessible pressed state. Scope remains isolated, synthetic-data-only and preview-state-only; no global app theme, persistence, OS preference detection, financial behaviour, backend, infrastructure or production changes. Documentation updated in the Dashboard prototype, revision notes, Feature Register, Roadmap and Enhancement Backlog. PR #180 remains open and unmerged pending validation and explicit merge approval.
+
+
+### PR #180 theme-switch validation evidence — 24 December 2026
+
+- Exact code/test head: `741ac747a790cf619f94f0a171a620fc1847b2f7`.
+- GitHub Actions run `51533653722`: TypeScript typecheck, ESLint, unit tests and production build all passed.
+- Cloudflare Pages project `mymoney-next-staging`, preview deployment `eac147db`, exact commit match, deploy stage success: https://eac147db.mymoney-next-staging.pages.dev/?showcase=dashboard.
+- Browser automation confirmed concept route, Light → Dark and Dark → Light, accessible-name changes and dark overall treatment. No data was submitted or modified.
+- 375px viewport emulation unavailable; iPhone Safari/Home Screen shortcut validation remains open.
+- PR #180 remains open/unmerged. No production, financial rules, runtime integration, global theme preference or persistence changes.
+
+
+### PR #180 — user iPhone theme check — 24 December 2026
+
+The user confirmed that the deployed Dashboard preview and Light/Dark switch are working on their iPhone. This records user-reported device validation for the theme interaction. No defect was reported. The prototype remains isolated and synthetic-data-only; theme preference is not persisted or global. PR #180 remains open and unmerged pending explicit merge approval. This is not full Dashboard parity acceptance or production release approval.
+
+### PR #180 documentation reconciliation — 24 December 2026
+
+The PR documentation now records the user-reported iPhone validation and distinguishes the prototype's temporary Light/Dark switch from a future product-wide appearance preference. The PR branch includes these documentation-only reconciliation commits; consult the live PR for its current head SHA. Runtime/code validation remains tied to code/test head `741ac747a790cf619f94f0a171a620fc1847b2f7`, Actions run `51533653722`, and Pages deployment `eac147db` at `https://eac147db.mymoney-next-staging.pages.dev/?showcase=dashboard`; later changes are documentation-only. PR #180 is open and unmerged. Production `main` remains unchanged.
