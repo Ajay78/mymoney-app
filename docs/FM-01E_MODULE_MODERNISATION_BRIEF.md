@@ -361,3 +361,12 @@ FM-01E is complete only when:
 9. User explicitly approves the staging merge.
 
 Until all nine conditions are satisfied, keep FM-01E **In Progress**.
+
+
+## 12. Activity + Accounts concept prototype checkpoint — 24 December 2026
+
+PR #186 adds the isolated `?showcase=transactions-accounts` design prototype. It contains a unified Activity timeline with search, kind chips, account/category/amount/date filters, transaction detail sheets that distinguish linked interest from Lending principal, and Quick Capture handoff to the existing Activity route. The Accounts concept includes tracked-balance/not-net-worth messaging, bank/savings cards, a distinct Cash Wallet, account detail breakdown, linked recent activity, reconciliation history, account edit form preview, deletion dependency guidance, Cash adjustment/reconciliation previews and responsive Light/Dark presentation.
+
+The prototype uses synthetic fixtures only. No record writes, local persistence, financial rules or backend integrations exist in the concept route. Browser verification on exact preview `https://45e65fb8.mymoney-next-staging.pages.dev/?showcase=transactions-accounts` (code head `67eb167c9bf53360b85f8b4d616b623a535d9522`) confirmed summary values, search, filters, linked-event details, account breakdown, Cash flows, theme and Activity/Accounts handoff. No financial record was created, edited, deleted or reconciled. Exact-head Actions run `51543701386` passed TypeScript, ESLint, all unit tests and production build; Pages deployment `45e65fb8-5b68-4b42-8602-9dda23a5a6c2` succeeded. PR #186 remains open/unmerged pending user design review. This prototype is not implementation or proof of module parity.
+
+PR #185 was closed unmerged as superseded by PR #186; this single PR carries the audit/design brief and prototype. PR #184 Dashboard integration is separate and must be accepted/merged before the FM-01E branch is rebased onto the updated staging baseline.
