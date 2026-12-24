@@ -359,3 +359,12 @@ PR #170 merged the pure date-effective assessment as bb580c4ef2f7d7064095b06262d
 ## Personal Lending and Lending Pool projection status — 24 December 2026
 
 The D1 source inventory remains the legacy behaviour reference. DEC-057 now authorises a pure Lending/Pool projection slice, currently in open PR #174. This is partial domain-foundation progress only: it does not deliver the Lending/Pool UI, save-command lifecycle, atomic persistence of repayment plus linked Income, recurring effects, account deletion/reference guards, exports, reports or full module parity. Do not mark Personal Lending or Lending Pool as complete. Exact-head CI is pending (the current head/run are tracked on PR #174); staging deployment and user acceptance for PR #174 remain pending.
+
+
+## Personal Lending / Lending Pool partial staging checkpoint — 24 December 2026
+
+PR #175 delivers the initial Next staging workspace. The user reports it is working but has some issues; individual issue details were not itemised and remain unresolved pending a reproducible defect-triage pass. This is not full parity acceptance.
+
+Implemented: borrower search/status filters; loan creation and borrower-detail/rate editing; repayment create/edit/delete with linked interest Income updated atomically in the workspace commit; Account/Cash/Pool modes; projection-derived Pool balance; initial Pool funding/opening/adjustment/reconciliation creation; borrower/Pool CSV; audit event labels; backward-compatible optional browser-local Lending/Pool collections. Exact PR-head Actions run #241 passed on `1c61a8cab36d837d73c0b465172246c5d0f4e529`; exact preview deployment succeeded at `https://6b5106e5.mymoney-next-staging.pages.dev`.
+
+Deferred/held: exact legacy interest position and carry-forward (including pending/prepaid/advance credit), ±5-day/month-end matching; borrower PDF and complete statements; Pool movement edit/delete and full audit lifecycle; date-specific reconciliation; all account-reference deletion guards; historical Cash include/exclude linked effects; complete module/cross-module and device acceptance. EN-P4-01 original-principal edit remains design-only. No feature is Completed and no financial behaviour has been redefined. Follow-up requires explicit issue reproduction and a separately scoped staging implementation.

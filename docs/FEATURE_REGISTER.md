@@ -153,3 +153,16 @@ PR #164 merged to `staging-next` as `e888dbab9808fa216267bbe73fd36417890e5d74`, 
 
 
 **DEC-058 research deliverable — Dashboard UX Blueprint (24 December 2026):** Competitive pattern research and the first Dashboard information-architecture proposal are documented in [DASHBOARD_UX_BLUEPRINT.md](DASHBOARD_UX_BLUEPRINT.md). Research covers Monarch Money, Copilot Money, YNAB, Revolut India and Groww. The proposed Dashboard layers financial position, monthly money flow, actionable attention, goals/budget progress and recent activity; iPhone-first and desktop-responsive behaviour are specified. The Lending experience recommendations are also recorded, but redesign is deferred until PR #175 user acceptance and core parity gaps are addressed/classified. This is design planning only; no runtime UI implementation or feature-completion claim is made.
+
+
+## PR #175 staging delivery and user feedback — 24 December 2026
+
+PR #175 (`feat: add Personal Lending and Lending Pool workspace`) is approved for a partial staging delivery, not full feature completion. The user reports that the staging implementation is working but has some issues. The issue details were not supplied as individually reproducible cases; they remain unresolved/unspecified and must be captured in a later defect-triage pass. Do not mark them fixed or infer the scope of the defects.
+
+Delivered: More → Personal Lending navigation; borrower search and Active/All/Settled filters; create loan and edit borrower details/rate (original principal read-only); create/edit/delete repayments with linked interest Income updated in the same workspace commit; account/Cash/Pool modes; projection-derived Pool balance and initial funding/opening/adjustment/reconciliation create flows; borrower and Pool CSV; bounded audit labels; backward-compatible optional Lending/Pool collections in the browser-local v1 workspace envelope. Synthetic/browser-local staging only.
+
+Evidence: exact PR head `1c61a8cab36d837d73c0b465172246c5d0f4e529`; GitHub Actions run #241 passed (typecheck, lint, tests and build). Exact-head Pages preview: `https://6b5106e5.mymoney-next-staging.pages.dev` (deployment `6b5106e5-b77f-43ea-83e9-fb7c01efe0bf`). User says it works with issues; this is not a claim that every scenario or device was tested. No individual defect details were provided.
+
+Held for later: full interest-position/carry-forward and exact ±5-day/month-end parity; borrower PDF/full statements; Pool movement edit/delete and full audit rollback; date-specific reconciliation; all Lending/Pool account-reference deletion safeguards; historical Cash include/exclude workflows; full module/cross-module regression and responsive iPhone Safari/Home Screen/desktop acceptance. EN-P4-01 original-principal editing remains design-only and unauthorised. Keep FM-01/Personal Lending/Pool In progress; do not mark Completed. Follow-up must first capture reproducible issue details, then address defects and remaining parity in a separately scoped staging slice.
+
+Merge boundary: merge this partial implementation to `staging-next` only. Production `main`, real financial data, Worker, D1, OAuth, Google Drive backup, Cloudflare configuration and production deployment remain untouched. No financial-rule change, schema migration or real-data migration is included.

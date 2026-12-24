@@ -4,12 +4,16 @@ export type CashAdjustment = { id: string; accountId: string; date: string; dire
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 export type AuditEvent = {
   id: string; timestamp: string; action: "create" | "update" | "delete";
-  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation";
+  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
+export type LendingSourceRecord = Record<string, unknown> & { id: string };
 export type WorkspaceSnapshot = {
   accounts: Account[]; transactions: Transaction[]; cashAdjustments: CashAdjustment[];
   reconciliations: Reconciliation[]; auditLog: AuditEvent[];
+  lendingLoans: LendingSourceRecord[]; lendingPoolFunds: LendingSourceRecord[];
+  lendingPoolAdjustments: LendingSourceRecord[]; lendingPoolOpeningBalance: LendingSourceRecord | null;
+  lendingPoolReconciliations: LendingSourceRecord[];
 };
 type WorkspaceEnvelope = { schemaVersion: 1; createdAt: string; updatedAt: string; data: WorkspaceSnapshot };
 
@@ -17,7 +21,7 @@ export const WORKSPACE_STORAGE_KEY = "mymoney-next:fm01e:workspace:v1";
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
-  cashAdjustments: [], reconciliations: [], auditLog: [],
+  cashAdjustments: [], reconciliations: [], auditLog: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [],
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
@@ -55,14 +59,25 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   const validAudit = Array.isArray(data.auditLog) && data.auditLog.every((item) => isRecord(item)
     && typeof item.id === "string" && typeof item.timestamp === "string"
     && ["create", "update", "delete"].includes(String(item.action))
-    && ["account", "transaction", "cash-adjustment", "reconciliation"].includes(String(item.entityType))
+    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation"].includes(String(item.entityType))
     && typeof item.entityId === "string" && typeof item.label === "string"
     && ("before" in item) && ("after" in item));
   if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
     throw new Error("Saved staging data is incomplete or invalid. The original data has been preserved; do not clear site data.");
   }
   if ((data.auditLog as unknown[]).length > 250) throw new Error("Saved audit history exceeds the supported retention limit. The original data has been preserved.");
-  return value as unknown as WorkspaceEnvelope;
+  const normalized = { ...data,
+    lendingLoans: Array.isArray(data.lendingLoans) ? data.lendingLoans : [],
+    lendingPoolFunds: Array.isArray(data.lendingPoolFunds) ? data.lendingPoolFunds : [],
+    lendingPoolAdjustments: Array.isArray(data.lendingPoolAdjustments) ? data.lendingPoolAdjustments : [],
+    lendingPoolOpeningBalance: isRecord(data.lendingPoolOpeningBalance) ? data.lendingPoolOpeningBalance : null,
+    lendingPoolReconciliations: Array.isArray(data.lendingPoolReconciliations) ? data.lendingPoolReconciliations : [],
+  };
+  for (const key of ["lendingLoans", "lendingPoolFunds", "lendingPoolAdjustments", "lendingPoolReconciliations"] as const) {
+    if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
+  }
+  if (normalized.lendingPoolOpeningBalance !== null && typeof normalized.lendingPoolOpeningBalance.id !== "string") throw new Error("Saved Lending Pool opening balance is invalid. The original data has been preserved.");
+  return { ...(value as unknown as WorkspaceEnvelope), data: normalized as unknown as WorkspaceSnapshot };
 }
 function publish(next: WorkspaceSnapshot) {
   snapshot = next;
@@ -127,6 +142,11 @@ function commit(patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: st
     ...(patch.transactions ? auditDiff(snapshot.transactions, patch.transactions, "transaction", (item) => item.title, reason) : []),
     ...(patch.cashAdjustments ? auditDiff(snapshot.cashAdjustments, patch.cashAdjustments, "cash-adjustment", (item) => item.reason, reason) : []),
     ...(patch.reconciliations ? auditDiff(snapshot.reconciliations, patch.reconciliations, "reconciliation", (item) => `Reconciliation ${item.date}`, reason) : []),
+    ...(patch.lendingLoans ? auditDiff(snapshot.lendingLoans, patch.lendingLoans, "lending-loan", (item) => String(item.borrower ?? "Borrower"), reason) : []),
+    ...(patch.lendingPoolFunds ? auditDiff(snapshot.lendingPoolFunds, patch.lendingPoolFunds, "lending-pool-fund", () => "Lending Pool funding", reason) : []),
+    ...(patch.lendingPoolAdjustments ? auditDiff(snapshot.lendingPoolAdjustments, patch.lendingPoolAdjustments, "lending-pool-adjustment", () => "Lending Pool adjustment", reason) : []),
+    ...(patch.lendingPoolOpeningBalance ? auditDiff(snapshot.lendingPoolOpeningBalance ? [snapshot.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}] : [], [patch.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}], "lending-pool-opening", () => "Lending Pool opening balance", reason) : []),
+    ...(patch.lendingPoolReconciliations ? auditDiff(snapshot.lendingPoolReconciliations, patch.lendingPoolReconciliations, "lending-pool-reconciliation", (item) => `Pool reconciliation ${String(item.date ?? "")}`, reason) : []),
   ];
   if (!events.length) return;
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
@@ -145,6 +165,7 @@ export function setSharedAccounts(value: Account[], reason?: string) { commit({ 
 export function setSharedTransactions(value: Transaction[], reason?: string) { commit({ transactions: value }, reason); }
 export function setSharedCashAdjustments(value: CashAdjustment[], reason?: string) { commit({ cashAdjustments: value }, reason); }
 export function setSharedReconciliations(value: Reconciliation[], reason?: string) { commit({ reconciliations: value }, reason); }
+export function setSharedLendingRecords(patch: Partial<Pick<WorkspaceSnapshot, "lendingLoans" | "lendingPoolFunds" | "lendingPoolAdjustments" | "lendingPoolOpeningBalance" | "lendingPoolReconciliations" | "transactions">>, reason?: string) { commit(patch, reason); }
 export function resetTransactionWorkspaceStore() {
   const initial = sampleSnapshot();
   if (typeof window !== "undefined") {

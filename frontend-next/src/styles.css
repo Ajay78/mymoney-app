@@ -369,3 +369,66 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
   .more-menu-card { gap: 10px; }
   .more-menu-copy strong { font-size: 12px; }
 }
+
+
+/* Personal Lending workspace */
+.lending-workspace{display:grid;gap:17px;max-width:1080px;margin:0 auto}
+.lending-heading{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.lending-heading h1{margin:0 0 5px}
+.lending-heading p:last-child{margin:0;color:var(--muted);font-size:12px}
+.lend-primary{border:0;border-radius:10px;background:#176e56;color:#fff;padding:11px 15px;font-size:12px;font-weight:750}
+.lend-pool-hero{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px 22px;border-radius:15px;background:#173d33;color:white}
+.lend-pool-hero span,.lend-pool-hero small{display:block;color:#c3d8cf;font-size:10px}
+.lend-pool-hero strong{display:block;margin:6px 0;font-size:clamp(25px,5vw,32px);letter-spacing:-.7px}
+.lend-pool-hero button{flex:0 0 auto;border:1px solid #ffffff55;border-radius:9px;background:#ffffff12;color:white;padding:10px 13px;font-size:11px;font-weight:700}
+.lend-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lend-metrics article,.lend-pool-breakdown>div{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;min-width:0}
+.lend-metrics small,.lend-pool-breakdown small{display:block;color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.5px}
+.lend-metrics strong,.lend-pool-breakdown strong{display:block;margin-top:7px;font-size:clamp(15px,2vw,20px);overflow-wrap:anywhere}
+.lend-tabs,.lend-filters{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.lend-tabs button,.lend-filters button,.lend-pool-actions button,.lend-export-row button{border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--muted);padding:8px 12px;font-size:11px;font-weight:700}
+.lend-tabs button.active,.lend-filters button.active{background:#eaf3ed;color:#176e56;border-color:#cfe3d6}
+.lend-warning{padding:13px 15px;border:1px solid #ead6a7;border-radius:11px;background:#fff8e8;color:#76551d;font-size:12px}
+.lend-warning p{margin:5px 0}
+.lend-warning ul{margin:8px 0 0;padding-left:18px}
+.lend-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lend-toolbar h2,.lend-pool-panel h2{font-size:16px;margin:0 0 3px}
+.lend-toolbar small{font-size:10px;color:var(--muted)}
+.lend-toolbar input,.lend-field input,.lend-field select{min-width:0;width:100%;border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px 11px;color:var(--ink);font:inherit;font-size:12px}
+.lend-toolbar input{max-width:280px}
+.lend-loan-card{padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff;margin-top:10px}
+.lend-loan-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.lend-loan-top h3{font-size:15px;margin:0 0 4px}
+.lend-loan-top small,.lend-loan-meta{color:var(--muted);font-size:10px}
+.lend-status-active,.lend-status-settled{border-radius:20px;padding:5px 9px;background:#edf5ef;color:#39765b;font-size:9px;font-weight:750}
+.lend-status-settled{background:#f0f1f3;color:#6e7882}
+.lend-loan-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0 10px}
+.lend-loan-values small{display:block;color:var(--muted);font-size:9px;font-weight:700}
+.lend-loan-values strong{display:block;margin-top:4px;font-size:14px}
+.lend-loan-meta{padding-top:10px;border-top:1px solid #f0f2f0}
+.lend-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.lend-actions button{border:1px solid var(--line);border-radius:7px;background:#fff;padding:6px 9px;color:#4c695e;font-size:10px;font-weight:700}
+.lend-repayments{margin-top:13px;border-top:1px solid var(--line);padding-top:10px}
+.lend-repayments summary{font-size:11px;font-weight:700;cursor:pointer}
+.lend-repayment-row,.lend-pool-event{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f2f0}
+.lend-repayment-row small,.lend-pool-event small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.lend-empty{padding:35px 15px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:12px}
+.lend-pool-panel{padding:17px;border:1px solid var(--line);border-radius:13px;background:#fff}
+.lend-pool-actions{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.lend-pool-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:20px}
+.lend-pool-panel h2{margin:18px 0 5px}
+.lend-pool-event strong{font-size:12px;white-space:nowrap}
+.lend-export-row{display:flex;justify-content:flex-end}
+.lend-modal-backdrop{position:fixed;z-index:30;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:#0b1a16a8}
+.lend-modal{width:min(100%,520px);max-height:min(90vh,760px);overflow:auto;border-radius:16px;background:#fff;padding:20px;box-shadow:0 20px 60px #071b1533}
+.lend-modal>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.lend-modal h2{font-size:18px;margin:0}
+.lend-modal>header button{width:32px;height:32px;border:0;border-radius:50%;background:#eef2ef;font-size:20px}
+.lend-field{display:flex;flex-direction:column;gap:6px;margin-bottom:11px}
+.lend-field span{color:var(--muted);font-size:10px;font-weight:750;letter-spacing:.4px}
+.lend-check{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:11px;color:var(--muted)}
+.lend-modal-note{padding:10px 12px;border-radius:9px;background:#f2f6f3;color:#63766c;font-size:11px;line-height:1.5}
+.lend-error{padding:10px 12px;border-radius:8px;background:#fff0ef;color:#a43b37;font-size:11px}
+@media(max-width:760px){.lending-heading{align-items:flex-start;flex-direction:column}.lending-heading>.lend-primary{width:100%}.lend-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.lend-pool-breakdown{grid-template-columns:1fr}.lend-toolbar{align-items:stretch;flex-direction:column}.lend-toolbar input{max-width:none}.lend-loan-values strong{font-size:12px}.lend-modal-backdrop{align-items:flex-end;padding:0}.lend-modal{width:100%;max-height:90dvh;border-radius:18px 18px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom))}}
+
+.lend-back{justify-self:start;width:max-content;border:0;background:transparent;color:var(--muted);padding:0;font-size:11px;font-weight:700}

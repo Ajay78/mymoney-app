@@ -119,3 +119,14 @@ Before merge, reconcile the Feature Register, Product Roadmap, Decision Log, Enh
 - Tests/deployment: current-head GitHub Actions verification is pending; no staging URL claimed.
 - Data/infrastructure: no personal financial data or Cloudflare/backend resources touched.
 - Next permitted action: complete documentation, run exact-head CI, inspect results, then verify exact-head staging deployment and request user testing. Merge only after explicit approval.
+
+
+## PR #175 UI/store integration checkpoint — 24 December 2026
+
+PR #175 adds the first staging-only Personal Lending/Pool workspace on top of the pure DEC-057 projection in PR #174. It is a partial integration checkpoint, not full feature parity. The user reports the staging workspace is working but has some issues; individual symptoms were not itemised and remain unresolved/unspecified. Do not infer that these issues are fixed or that all runtime scenarios passed.
+
+Exact PR head `1c61a8cab36d837d73c0b465172246c5d0f4e529`; Actions run #241 passed typecheck, ESLint, unit tests and production build. Exact-head Pages preview `https://6b5106e5.mymoney-next-staging.pages.dev` deployed successfully (deployment `6b5106e5-b77f-43ea-83e9-fb7c01efe0bf`). The user confirms it works with issues; detailed defect reproduction and device-specific acceptance remain outstanding.
+
+Delivered workflows are listed in the PR #175 body and Feature Register. Explicitly held: full interest-position calculation/carry-forward and ±5-day month matching; borrower PDF and full statement parity; Pool movement edit/delete/full audit lifecycle; date-specific reconciliation; full account-reference deletion guards; historical Cash include/exclude linked effects; complete cross-module and device regression. Original principal edit remains EN-P4-01 design-only. Do not mark FM-01E or Lending/Pool complete. Follow-up should capture each reported defect, reproduce it with synthetic data, and implement the remaining parity only under a separate approved scope.
+
+This partial staging merge changes no production main, real financial data, backend, schema, backup or Cloudflare infrastructure and makes no new financial-rule decision.
