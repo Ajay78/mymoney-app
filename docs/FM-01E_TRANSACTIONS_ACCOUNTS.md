@@ -511,3 +511,8 @@ The Dashboard is a read-only consumer of the FM-01E workspace and approved pure 
 ## Dashboard dependency and current handoff — 24 December 2026
 
 PR #184's workspace-backed Dashboard integration is merged to `staging-next` at `72f1043732d67707a38334427b1c30fe7a236471`; PR #187 promotes it to the normal staging Home route and remains open pending actual iPhone review and user acceptance. This does not change the canonical sequence: FM-01E Transactions & Accounts remains the next module-wide modernisation milestone. Existing PR #186 is still an unmerged prototype and its base predates PR #184; reconcile/rebase it onto the latest accepted `staging-next` after Dashboard acceptance, then refresh its documentation and exact-head checks. Do not merge PR #186 or treat its synthetic prototype as implementation/parity proof.
+
+
+### Dashboard control refinement dependency — 24 December 2026
+
+The Dashboard now exposes balance masking contextually on its Financial Position card and layout customisation beside its introduction. Theme persistence is not part of FM-01E; it is an app-wide preference reserved for FM-01J Settings & Platform. Activity and Accounts should consume the eventual shared appearance preference rather than create module-local theme state.
