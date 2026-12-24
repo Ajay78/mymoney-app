@@ -1,6 +1,6 @@
 # FM-01E D2 — Money and date-only utilities
 
-**Status:** Initial D2 implementation slice; code and tests are on feature/fm01e-d2-money-date-foundation.
+**Status:** Merged to `staging-next` via PR #163; included in D2 closeout review. See [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md).
 **Approved phase:** D2, user instruction “Proceed” after PR #162 merged.
 **Base:** staging-next at 49839e7f9a58627fc91c9125429f294e58818571.
 **Related decisions:** DEC-036, DEC-048, DEC-049, revised DEC-050.
