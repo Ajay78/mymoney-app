@@ -129,3 +129,8 @@ EN-FM-UX-02's high-fidelity synthetic concept and theme interaction have been re
 ## Dashboard runtime integration — PR #184 — 24 December 2026
 
 DEC-059 implementation is underway in PR #184. The concept fixture values are being replaced by a read-only WorkspaceSnapshot selector backed by approved account/Lending/Pool projections; period flow and recent activity derive from dated source records; future records are excluded from actuals; Pool remains separate; and missing Budgets/Goals/Recurring/portfolio/liability sources show honest not-connected states. Quick Capture hands off to Activity rather than creating a parallel save path. Keep Dashboard and EN-FM-UX-02 In Progress until exact-head CI, deployed preview, mobile/accessibility/cross-module regression and user acceptance pass. PR #183 was closed unmerged as superseded; PR #180 already contains the showcase route.
+
+
+### Dashboard integration verification — 24 December 2026
+
+PR #184 code head 1fa8c70769d1fd68e2406806ecc4189b97fec115 passed exact-head typecheck, lint, unit tests and build (Actions 51541341260), deployed successfully to the exact-head Pages preview https://ef349bc6.mymoney-next-staging.pages.dev/?showcase=dashboard, and passed browser checks for actual staging workspace values, no old fixtures, date-effective balances, Pool separation, unavailable states, masking, theme, layout, Quick Capture handoff and Activity/Accounts navigation. No records were modified. Keep Dashboard In Progress until user iPhone/Home Screen review and explicit staging acceptance; default-route cutover and merge are not yet approved.
