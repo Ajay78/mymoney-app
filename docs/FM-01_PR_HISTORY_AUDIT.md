@@ -114,3 +114,10 @@ A D1 read-only source mapping was prepared in [FM-01E D1 Legacy-to-Domain Source
 PR #160 — [Map legacy account and transaction domain for FM-01E D1](https://github.com/Ajay78/mymoney-app/pull/160) — was squash-merged into `staging-next` with merge commit `b1022ef288914d515b3e9fa62a1a51c6a17e50ec`. It added the initial source-level account/ordinary-transaction mapping and cross-document references; it did not change application code, schema, data, tests or deployment.
 
 The next read-only source trace is documented in [FM-01E D1 Follow-up — Historical Cash, Adjustments, Reconciliation and Lending Links](FM-01E_D1_CASH_LENDING_RECONCILIATION_MAPPING.md). It maps historical Cash treatment, Cash adjustment and reconciliation lifecycle, Lending repayment/interest links, Pool movements and date-only same-day DEC-050 behaviour. This follow-up is a separate documentation PR and is not yet merged. No application implementation, schema/data migration, production main, Worker, D1, OAuth, Drive backup or Cloudflare setting was changed.
+
+
+## 13. PR #161 and D1 compatibility audit — 24 December 2026
+
+PR #161 — [Complete FM-01 D1 Cash and Lending source mapping](https://github.com/Ajay78/mymoney-app/pull/161) — was squash-merged into `staging-next` with merge commit `646e9860f4453deab449d32d680dd35797cd1c85`. It added the Cash/Lending/Reconciliation source mapping and cross-document references; it changed documentation only, not application code, schema, data, tests, deployment or production infrastructure.
+
+This entry supersedes the earlier statement in Section 12 that the PR #161 follow-up was not yet merged. The next read-only audit, [FM-01E D1 Schema, References, Import/Export and Date Audit](FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md), extends the D1 evidence. It does not close D1: remaining precision-boundary and executable-fixture gates are still open.
