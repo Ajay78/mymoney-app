@@ -9,7 +9,7 @@ export type AuditEvent = {
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
-export type CashLegacyReview = { key: string; status: "linked" | "left_unlinked"; walletId?: string; balanceTreatment?: "include" | "exclude"; reviewedAt: string };
+export type CashLegacyReview = { id: string; key: string; status: "linked" | "left_unlinked"; walletId?: string; balanceTreatment?: "include" | "exclude"; reviewedAt: string };
 export type WorkspaceSnapshot = {
   accounts: Account[]; transactions: Transaction[]; cashAdjustments: CashAdjustment[];
   reconciliations: Reconciliation[]; auditLog: AuditEvent[]; cashLegacyReviews: CashLegacyReview[];
@@ -82,7 +82,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     throw new Error("Saved staging data is incomplete or invalid. The original data has been preserved; do not clear site data.");
   }
   if ((data.auditLog as unknown[]).length > 250) throw new Error("Saved audit history exceeds the supported retention limit. The original data has been preserved.");
-  const validCashReviews = data.cashLegacyReviews === undefined || (Array.isArray(data.cashLegacyReviews) && data.cashLegacyReviews.every((item) => isRecord(item) && typeof item.key === "string" && ["linked", "left_unlinked"].includes(String(item.status)) && typeof item.reviewedAt === "string" && (item.walletId === undefined || typeof item.walletId === "string") && (item.balanceTreatment === undefined || ["include", "exclude"].includes(String(item.balanceTreatment)))));
+  const validCashReviews = data.cashLegacyReviews === undefined || (Array.isArray(data.cashLegacyReviews) && data.cashLegacyReviews.every((item) => isRecord(item) && typeof item.id === "string" && typeof item.key === "string" && ["linked", "left_unlinked"].includes(String(item.status)) && typeof item.reviewedAt === "string" && (item.walletId === undefined || typeof item.walletId === "string") && (item.balanceTreatment === undefined || ["include", "exclude"].includes(String(item.balanceTreatment)))));
   if (!validCashReviews) throw new Error("Saved historical Cash review decisions are invalid. The original data has been preserved.");
   const normalized = { ...data, cashLegacyReviews: Array.isArray(data.cashLegacyReviews) ? data.cashLegacyReviews : [],
     lendingLoans: Array.isArray(data.lendingLoans) ? data.lendingLoans : [],
@@ -197,8 +197,8 @@ export function reviewHistoricalCashEntry(request: HistoricalCashReviewRequest):
   }
   const reviewedAt = new Date().toISOString();
   const review: CashLegacyReview = request.decision === "left_unlinked"
-    ? { key: request.key, status: "left_unlinked", reviewedAt }
-    : { key: request.key, status: "linked", walletId: request.walletId, balanceTreatment: request.balanceTreatment, reviewedAt };
+    ? { id: request.key, key: request.key, status: "left_unlinked", reviewedAt }
+    : { id: request.key, key: request.key, status: "linked", walletId: request.walletId, balanceTreatment: request.balanceTreatment, reviewedAt };
   if (request.decision === "left_unlinked") {
     commit({ cashLegacyReviews: [...snapshot.cashLegacyReviews, review] }, "Historical Cash entry intentionally left unlinked.");
     return;
