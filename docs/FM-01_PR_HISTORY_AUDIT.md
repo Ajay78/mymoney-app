@@ -330,3 +330,16 @@ The latest exact-head checks for `ab4e17c96ed11c875ca1e2a6281f35c4ddf60ac9` have
 - Current PR #183 branch is documentation-only and adds DEC-059 plus status reconciliation; exact latest-head CI/Pages checks are pending.
 - PR #181 is stale/diverged from current staging and its proposed App.tsx wrapper is redundant; do not merge it.
 - Safety: no production main, real financial data, backend, Worker/D1/OAuth/Drive or Cloudflare infrastructure change. Dashboard remains synthetic-only; DEC-059 authorises a separate read-only staging-workspace integration.
+
+
+## PR #184 — Dashboard read-only workspace integration — 24 December 2026
+
+- Title: feat: integrate Dashboard with staging workspace projections.
+- Base: staging-next at ba73b1085c1a4dbb2cab9f6e2c44e4e94571b24e (after PR #182).
+- Head at initial review: a3550da04c58b033c92bc66545d5dcd6ba3d0a98 on feat/dashboard-readonly-workspace-integration.
+- Scope: DEC-059 read-only WorkspaceSnapshot subscription; pure Dashboard selector; reuse D3 account/Lending/Pool projection; actual period flow and recent activity; Pool separation; explicit unavailable states for unimplemented sources; Activity/Accounts navigation handoff; focused tests.
+- CI: Actions run 51540750890 was in progress at this checkpoint. Update with final exact-head run result after all documentation/code commits.
+- Pages: exact latest-head deployment and browser verification pending.
+- State: Open/unmerged; explicit user merge approval required.
+- Relationship: PR #183 was closed unmerged as superseded by PR #184. PR #180 already introduced the showcase route in main.tsx. PR #181 remains stale/open and must not be merged.
+- Safety: synthetic/browser-local staging workspace only; no source-record writes, new financial rules, schema migration, backend, Worker/D1/OAuth/Drive, Cloudflare infrastructure or production main.
