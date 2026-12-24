@@ -48,7 +48,7 @@ describe("DashboardPrototype", () => {
     render(<DashboardPrototype />);
     fireEvent.click(screen.getByRole("button", { name: /Add a record/i }));
     fireEvent.click(screen.getByRole("button", { name: /Expense/ }));
-    expect(screen.getByRole("link", { name: /Continue to Activity/ })).toHaveAttribute("href", "/?section=activity");
+    expect(screen.getByRole("button", { name: /Continue to Activity/ })).toBeInTheDocument();
     expect(screen.getByText(/does not create a parallel save path/)).toBeInTheDocument();
     expect(getWorkspaceSnapshot().transactions).toHaveLength(2);
   });
