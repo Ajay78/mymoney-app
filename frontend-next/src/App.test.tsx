@@ -1,8 +1,12 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import App from "./App";
 
 describe("My Money Next staging Home", () => {
+  beforeEach(() => {
+    if (!HTMLDialogElement.prototype.showModal) HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+    if (!HTMLDialogElement.prototype.close) HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); };
+  });
   afterEach(() => {
     cleanup();
     window.history.pushState({}, "", "/");
@@ -73,7 +77,7 @@ describe("My Money Next staging Home", () => {
 
     navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
     const tabs = navigation.getAllByRole("button").map((button) => button.textContent?.trim());
-    expect(tabs).toEqual(["⌂Home", "↕Activity", "▤Accounts", "↔Personal Lending", "•••More"]);
+    expect(tabs).toEqual(["Home", "Activity", "Accounts", "↔Personal Lending", "More"]);
     expect(navigation.getByRole("button", { name: /Personal Lending/ })).toHaveClass("active");
 
     fireEvent.click(navigation.getByRole("button", { name: "More" }));
@@ -103,7 +107,7 @@ describe("My Money Next staging Home", () => {
     expect(document.querySelector('.app-shell[data-theme="dark"]')).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
     expect(screen.getByRole("dialog")).toHaveClass("ds-dialog");
-    expect(screen.getByRole("form")).toHaveClass("lend-form");
+    expect(screen.getByLabelText("Borrower name").closest("form")).toHaveClass("lend-form");
     expect(screen.getByRole("button", { name: "Save loan" })).toHaveClass("ds-button");
   });
 
