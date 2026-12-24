@@ -388,3 +388,8 @@ The user approved a revised rule on 24 December 2026. This supersedes the earlie
 10. Today's actual balance is never replaced by a future projected balance in account summaries.
 
 DEC-050 defines the product rule only. It does not authorise implementation, production integration, schema/data migration or changes to unrelated validation and domain rules.
+
+
+## D1 source-mapping result — 24 December 2026
+
+The read-only account/transaction source mapping is recorded in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). It confirms that legacy account balances derive from more than ordinary transactions: opening positions, Income/Expense/Investment, both transfer legs, historical Cash treatment, Lending principal/repayments, Lending Pool funding and Cash adjustments. The legacy ordinary save path accepts valid future dates and has no general insufficient-balance rejection; revised DEC-050 adds date-effective warning/confirmation. Current Next has a fixed future-date cutoff, an insufficient-balance rejection, a basic non-date-parameterised balance selector and UI-side Cash adjustment arithmetic. D1 is source-review evidence only; unresolved historical Cash, reconciliation, linked Lending/Pool and date-order details remain explicit implementation gates. No code, schema, data or deployment changed.

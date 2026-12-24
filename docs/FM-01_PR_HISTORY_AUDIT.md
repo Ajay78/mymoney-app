@@ -101,3 +101,8 @@ After PR #158 recorded DEC-048, the user approved DEC-049: use integer minor uni
 ## 11. Documentation-only follow-up after PR #158 — DEC-050
 
 Alongside DEC-049, the user initially approved DEC-050 to preserve legacy ordinary-transaction save flexibility. The user then clarified and approved a revised rule on 24 December 2026: check date-effective balance and show a warning requiring explicit confirmation before an ordinary transaction makes it negative; future-dated transactions use projected balances including previously recorded future activity; historical corrections remain possible with confirmation. Lending Pool limits remain strict. This is a product decision, not application delivery or implementation authorisation.
+
+
+## Documentation-only D1 discovery follow-up — 24 December 2026
+
+A D1 read-only source mapping was prepared in [FM-01E D1 Legacy-to-Domain Source Mapping](FM-01E_D1_LEGACY_DOMAIN_MAPPING.md). It maps the legacy account/transaction balance components and save-path behaviour to current Next records, identifies the date-effective DEC-050 requirement and records unresolved historical Cash, reconciliation and Lending/Pool gates. This is documentation/discovery only: no application code, schema, synthetic data, deployment, production main or Cloudflare resource changed. Record the PR number and merge SHA here after the documentation PR is reviewed and merged.
