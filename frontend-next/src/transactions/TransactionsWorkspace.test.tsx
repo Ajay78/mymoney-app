@@ -776,7 +776,7 @@ describe("FM-01E accounts and activity workspace", () => {
       ...getSharedTransactions(),
       { id: "account-search-older-1", kind: "Expense", amount: 100, date: "2026-01-01", title: "Grocery purchase", category: "Groceries", accountId: "acc-bank-1" },
       { id: "account-search-older-2", kind: "Income", amount: 200, date: "2026-01-02", title: "Freelance payment", category: "Freelance", accountId: "acc-bank-1" },
-      { id: "account-search-older-3", kind: "Expense", amount: 300, date: "2026-01-03", title: "Electricity bill", category: "Utilities", accountId: "acc-bank-1" },
+      { id: "account-search-older-3", kind: "Expense", amount: 300, date: "2026-01-03", title: "Electricity bill", category: "Utilities", paymentMode: "Account", notes: "Monthly electricity payment", accountId: "acc-bank-1" },
       { id: "account-search-older-4", kind: "Expense", amount: 400, date: "2026-01-04", title: "Fuel payment", category: "Transport", accountId: "acc-bank-1" },
     ]);
     render(<TransactionsWorkspace mode="accounts" />);
@@ -793,6 +793,9 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(activity).getByText("6 linked money movements · latest 5 shown")).toBeInTheDocument();
     fireEvent.change(within(activity).getByRole("searchbox", { name: "Search account activity" }), { target: { value: "2026-01-02" } });
     expect(within(activity).getByText(/Freelance payment/)).toBeInTheDocument();
+    fireEvent.click(within(activity).getByRole("button", { name: "Details for Electricity bill 2026-01-03" }));
+    expect(within(activity).getByText(/Utilities · Payment mode: Account · Notes: Monthly electricity payment/)).toBeInTheDocument();
+    expect(within(activity).getByRole("button", { name: "Details for Electricity bill 2026-01-03" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("requires explicit confirmation before saving an expense that makes today's balance negative", () => {
