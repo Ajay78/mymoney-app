@@ -412,7 +412,8 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(within(cashCard).getByLabelText("Amount (₹)"), { target: { value: "1000" } });
     fireEvent.change(within(cashCard).getByLabelText("Reason (required)"), { target: { value: "Physical cash count found extra notes" } });
     fireEvent.click(within(cashCard).getByRole("button", { name: "Save adjustment" }));
-    expect(within(cashCard).getAllByText("₹9,650")).toHaveLength(2);
+    expect(within(cashCard).getAllByText("₹9,650")).toHaveLength(3);
+    expect(within(cashCard).getByText("Balance breakdown")).toBeInTheDocument();
     expect(within(cashCard).getByText(/Physical cash count found extra notes/)).toBeInTheDocument();
   });
 
@@ -424,7 +425,8 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(within(bankCard).getByLabelText("Actual closing balance (₹)"), { target: { value: "235000" } });
     expect(within(bankCard).getByText(/Difference:/)).toBeInTheDocument();
     fireEvent.click(within(bankCard).getByRole("button", { name: "Save reconciliation" }));
-    expect(within(bankCard).getAllByText("₹2,34,500")).toHaveLength(2);
+    expect(within(bankCard).getAllByText("₹2,34,500")).toHaveLength(3);
+    expect(within(bankCard).getByText("View calculation breakdown for 2026-12-25")).toBeInTheDocument();
     expect(within(bankCard).getByText(/Actual ₹2,35,000 · App ₹2,34,500/)).toBeInTheDocument();
     expect(within(bankCard).getByText("+₹500")).toBeInTheDocument();
   });
