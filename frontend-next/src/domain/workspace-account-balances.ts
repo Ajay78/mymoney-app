@@ -12,9 +12,24 @@ export type AccountBalanceReadIssue = Readonly<{
   message: string;
 }>;
 
+export type AccountBalanceReadBreakdown = Readonly<{
+  opening: number;
+  income: number;
+  outflows: number;
+  transferIn: number;
+  transferOut: number;
+  lentPrincipal: number;
+  repaidPrincipal: number;
+  poolFunding: number;
+  cashAdjustments: number;
+  undated: number;
+  calculated: number;
+}>;
+
 export type AccountBalanceReadModel = Readonly<{
   asOfDate: DateOnly;
   balances: ReadonlyMap<string, number>;
+  breakdowns: ReadonlyMap<string, AccountBalanceReadBreakdown>;
   poolBalance: number | null;
   issues: readonly AccountBalanceReadIssue[];
 }>;
@@ -83,11 +98,39 @@ export function deriveWorkspaceAccountBalances(args: {
   }));
 
   const balances = new Map<string, number>();
+  const breakdowns = new Map<string, AccountBalanceReadBreakdown>();
   for (const account of projection.accountProjection.accounts) {
-    balances.set(account.accountId, minorUnitsToRupeeNumber(account.breakdown.calculatedMinor));
+    const extra = projection.accountPostings.filter((posting) => posting.accountId === account.accountId);
+    const lentPrincipalMinor = extra.filter((posting) => posting.component === "loan-principal")
+      .reduce((total, posting) => total + posting.amountMinor, 0);
+    const repaidPrincipalMinor = extra.filter((posting) => posting.component === "repayment-principal")
+      .reduce((total, posting) => total + posting.amountMinor, 0);
+    const poolFundingMinor = extra.filter((posting) => posting.component === "pool-funding")
+      .reduce((total, posting) => total + Math.abs(posting.amountMinor), 0);
+    const undatedLending = projection.issues.filter((issue) => issue.code === "undated-source"
+      && (issue.accountId === account.accountId
+        || (issue.sourceRecordType === "pool-fund" && args.lendingPoolFunds.some((fund) =>
+          (fund as Record<string, unknown>).id === issue.sourceRecordId
+          && (fund as Record<string, unknown>).accountId === account.accountId)))).length;
+    const b = account.breakdown;
+    const calculated = minorUnitsToRupeeNumber(b.calculatedMinor);
+    balances.set(account.accountId, calculated);
+    breakdowns.set(account.accountId, {
+      opening: minorUnitsToRupeeNumber(b.openingMinor),
+      income: minorUnitsToRupeeNumber(b.incomeMinor),
+      outflows: minorUnitsToRupeeNumber(b.outflowsMinor),
+      transferIn: minorUnitsToRupeeNumber(b.transferInMinor),
+      transferOut: minorUnitsToRupeeNumber(b.transferOutMinor),
+      lentPrincipal: minorUnitsToRupeeNumber(Math.abs(lentPrincipalMinor)),
+      repaidPrincipal: minorUnitsToRupeeNumber(repaidPrincipalMinor),
+      poolFunding: minorUnitsToRupeeNumber(poolFundingMinor),
+      cashAdjustments: minorUnitsToRupeeNumber(b.cashAdjustmentsMinor),
+      undated: b.undatedCount + undatedLending,
+      calculated,
+    });
   }
   return {
-    asOfDate, balances,
+    asOfDate, balances, breakdowns,
     poolBalance: projection.poolBalanceMinor === null ? null : minorUnitsToRupeeNumber(projection.poolBalanceMinor),
     issues,
   };
