@@ -854,3 +854,8 @@ The Purpose field is a controlled dropdown using the existing standard purpose c
 ## Purpose dropdown with custom option — 25 December 2026
 
 The New Account form uses a standard Purpose dropdown, including General and an Other option. Selecting Other reveals a required Custom purpose field, preserving support for user-defined purpose text; the stored account purpose remains a string. Existing account editing remains free text for compatibility. No financial calculations or account data contracts changed.
+
+
+## Unified account activity — current PR
+
+Account Details now presents ordinary transactions and Lending principal movements in one newest-first Recent account activity list, showing the latest five and a combined movement count. Incoming/outgoing direction is visible, and linked interest remains represented only by its existing transaction record; Lending principal events remain distinct. This consolidates the detail view without changing balance calculations, source records, or financial rules.
