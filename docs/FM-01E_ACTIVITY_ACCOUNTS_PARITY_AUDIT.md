@@ -251,3 +251,10 @@ PR #198 is approved for merge into `staging-next` only. This does not authorize 
 - Remaining FM-01E work includes full differential legacy-oracle coverage and transparent balance/reconciliation breakdown parity; complete cross-surface/device regression; Recurring-linked lifecycle integration when FM-01F canonical records exist; broader duplicate/reference/date/amount Data Health; and report/export parity governed by FM-01I. Full backup/import remains FM-01J.
 - Keep FM-01E In Progress. Do not begin FM-01F solely because PR #198 merged. Do not change production `main`, Worker, D1, OAuth, Drive, production Pages or real financial data.
 
+
+## PR #199 exact-head verification checkpoint — 25 December 2026
+
+PR #199 code/documentation head `739828d6b1d29cc12508051bad307f00f48aa116` passed GitHub Actions run `51758767754`: TypeScript typecheck, ESLint, all unit tests and production build succeeded. The exact head deployed successfully to the isolated `mymoney-next-staging` Pages project as deployment `d8c909a8-f001-4a44-8231-f440828344d9`, preview `https://d8c909a8.mymoney-next-staging.pages.dev`. A read-only fetch of the synthetic Accounts route confirmed the app and Accounts page render. This did not expand an account's detail panel or exercise a projection warning with malformed fixture data; no sample data was loaded and no records were changed by the check. User iPhone/device acceptance remains pending.
+
+PR #199 remains open and unmerged to `staging-next`. Its scope is diagnostic/presentation-only: issue code, field and account context are retained and account-associated projection warnings are displayed in Account Details. No balance formula, date treatment, source record, financial rule, production service or real financial data is changed. Keep FM-01E In Progress; full differential legacy balance/reconciliation breakdown coverage and the other recorded parity gates remain open.
+
