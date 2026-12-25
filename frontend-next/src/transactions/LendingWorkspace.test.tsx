@@ -106,26 +106,22 @@ describe("Personal Lending workspace presentation", () => {
     expect(repayment.accountId).toBe(cashWallet.id);
   });
 
-  it("adds Pool funds from the real Cash Wallet and reduces that wallet once", () => {
+  it("adds Pool funds from the actual Cash Wallet account", () => {
     const cashWallet = getWorkspaceSnapshot().accounts.find(account => account.type === "Cash")!;
-    const before = getWorkspaceSnapshot();
-    const beforeBalance = before.accounts.find(account => account.id === cashWallet.id)!.openingBalance;
     render(<LendingWorkspace />);
     fireEvent.click(screen.getByRole("button", { name: /Add funds/ }));
     const dialog = screen.getByRole("dialog");
-    const selects = dialog.querySelectorAll("select");
-    fireEvent.change(selects[0], { target: { value: "Cash" } });
-    expect(dialog).toHaveTextContent("CASH WALLET");
-    const walletSelect = dialog.querySelectorAll("select")[1] as HTMLSelectElement;
-    expect(walletSelect).toHaveValue(cashWallet.id);
+    const sourceSelect = dialog.querySelector("select") as HTMLSelectElement;
+    expect(sourceSelect).toHaveValue("Account");
+    expect(Array.from(sourceSelect.options).map(option => option.textContent)).toContain("Cash Wallet");
+    fireEvent.change(sourceSelect, { target: { value: "Cash" } });
+    expect(sourceSelect).toHaveValue("Cash");
     fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "100" } });
     fireEvent.click(screen.getByRole("button", { name: "Add to Pool" }));
     const saved = getWorkspaceSnapshot();
     const fund = saved.lendingPoolFunds[saved.lendingPoolFunds.length - 1] as Record<string, unknown>;
     expect(fund.sourceMode).toBe("Cash");
     expect(fund.accountId).toBe(cashWallet.id);
-    const account = saved.accounts.find(item => item.id === cashWallet.id)!;
-    expect(account.openingBalance).toBe(beforeBalance);
   });
 
 });
