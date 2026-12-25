@@ -12,6 +12,30 @@ import "./transactions.css";
 type Mode = "accounts" | "activity";
 const formatMoney = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+type DateRange = { from: string; to: string };
+function shiftIsoDate(date: string, days: number) { const value = new Date(`${date}T00:00:00Z`); value.setUTCDate(value.getUTCDate() + days); return value.toISOString().slice(0, 10); }
+function monthBounds(month: string): DateRange { const from = `${month}-01`; const next = new Date(`${from}T00:00:00Z`); next.setUTCMonth(next.getUTCMonth() + 1); return { from, to: shiftIsoDate(next.toISOString().slice(0, 10), -1) }; }
+function getActivityDateRange(period: string, currentDate: string, customFrom: string, customTo: string): DateRange | null {
+  if (period === "All") return null;
+  if (period === "Today") return { from: currentDate, to: currentDate };
+  if (period === "This week") { const weekday = new Date(`${currentDate}T00:00:00Z`).getUTCDay(); return { from: shiftIsoDate(currentDate, -((weekday + 6) % 7)), to: currentDate }; }
+  if (period === "This month") return { from: `${currentDate.slice(0, 7)}-01`, to: currentDate };
+  if (period === "Last month") return monthBounds(shiftIsoDate(`${currentDate.slice(0, 7)}-01`, -1).slice(0, 7));
+  if (period === "Custom") return customFrom && customTo ? { from: customFrom, to: customTo } : null;
+  if (/^\\d{4}-\\d{2}$/.test(period)) return monthBounds(period);
+  return null;
+}
+function getPreviousActivityDateRange(period: string, current: DateRange | null): DateRange | null {
+  if (!current || period === "All") return null;
+  if (period === "This month" || period === "Last month" || /^\\d{4}-\\d{2}$/.test(period)) {
+    const previousMonth = shiftIsoDate(current.from, -1).slice(0, 7); const bounds = monthBounds(previousMonth);
+    if (period === "This month") { const day = Number(current.to.slice(8, 10)); const lastDay = Number(bounds.to.slice(8, 10)); return { from: bounds.from, to: `${previousMonth}-${String(Math.min(day, lastDay)).padStart(2, "0")}` }; }
+    return bounds;
+  }
+  const count = Math.round((Date.parse(`${current.to}T00:00:00Z`) - Date.parse(`${current.from}T00:00:00Z`)) / 86400000) + 1;
+  const to = shiftIsoDate(current.from, -1); return { from: shiftIsoDate(to, -(count - 1)), to };
+}
+function formatPeriodChange(current: number, previous: number) { if (previous === 0) return current === 0 ? "No change" : "New"; const change = Math.round(((current - previous) / previous) * 100); return `${change > 0 ? "+" : ""}${change}%`; }
 const banks = ["AU", "Axis", "HDFC", "Federal Bank", "SBI", "Bank of Maharashtra", "Kotak", "ICICI", "Other"];
 const accountPurposeSuggestions = ["General", "Salary account", "Emergency fund", "Insurance fund", "Health insurance", "Home-loan prepayment", "Household expenses", "Daily spending", "Investments", "Travel savings", "Personal savings", "General savings"];
 const transactionCategories: Record<Exclude<TransactionKind, "Transfer">, string[]> = {
@@ -90,7 +114,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState("All");
   const [accountFilter, setAccountFilter] = useState("All");
-  const [categoryFilter, setCategoryFilter] = useState("All");
+  const [categoryFilters, setCategoryFilters] = useState<string[]>([]);\n  const [paymentSourceFilter, setPaymentSourceFilter] = useState<"All" | "Account" | "Cash">("All");
   const [minimumAmount, setMinimumAmount] = useState("");
   const [maximumAmount, setMaximumAmount] = useState("");
   const [periodFilter, setPeriodFilter] = useState("All");
@@ -156,15 +180,15 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     const account = accounts.find((item) => item.id === transaction.accountId);
     const destination = accounts.find((item) => item.id === transaction.toAccountId);
     const matchesQuery = [transaction.title, transaction.notes, transaction.category, transaction.kind, account?.name, destination?.name].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
-    const matchesPeriod = periodFilter === "All"
-      || (periodFilter === "Custom"
-        ? Boolean(appliedDateFrom && appliedDateTo && transaction.date >= appliedDateFrom && transaction.date <= appliedDateTo)
-        : transaction.date.slice(0, 7) === periodFilter);
+    const range = getActivityDateRange(periodFilter, today, appliedDateFrom, appliedDateTo);
+    const matchesPeriod = !range || (transaction.date >= range.from && transaction.date <= range.to);
     const matchesAccount = accountFilter === "All" || transaction.accountId === accountFilter || transaction.toAccountId === accountFilter;
-    const matchesCategory = categoryFilter === "All" || transaction.category === categoryFilter;
+    const matchesCategory = categoryFilters.length === 0 || categoryFilters.includes(transaction.category);
+    const source = transaction.paymentMode === "Cash" || account?.type === "Cash" ? "Cash" : "Account";
+    const matchesPaymentSource = paymentSourceFilter === "All" || source === paymentSourceFilter;
     const matchesMinimum = minimumAmount === "" || transaction.amount >= Number(minimumAmount);
     const matchesMaximum = maximumAmount === "" || transaction.amount <= Number(maximumAmount);
-    return matchesQuery && matchesPeriod && matchesAccount && matchesCategory
+    return matchesQuery && matchesPeriod && matchesAccount && matchesCategory && matchesPaymentSource
       && matchesMinimum && matchesMaximum && (kindFilter === "All" || transaction.kind === kindFilter);
   }).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)), [
     transactions, accounts, query, kindFilter, accountFilter, categoryFilter,
@@ -174,15 +198,15 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const filteredLendingActivity = useMemo(() => lendingActivity.filter((event) => {
     const account = accounts.find((item) => item.id === event.accountId);
     const matchesQuery = [event.title, event.category, "Lending", account?.name].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
-    const matchesPeriod = periodFilter === "All"
-      || (periodFilter === "Custom"
-        ? Boolean(appliedDateFrom && appliedDateTo && event.date >= appliedDateFrom && event.date <= appliedDateTo)
-        : event.date.slice(0, 7) === periodFilter);
+    const range = getActivityDateRange(periodFilter, today, appliedDateFrom, appliedDateTo);
+    const matchesPeriod = !range || (event.date >= range.from && event.date <= range.to);
     const matchesAccount = accountFilter === "All" || event.accountId === accountFilter;
-    const matchesCategory = categoryFilter === "All" || event.category === categoryFilter;
+    const matchesCategory = categoryFilters.length === 0 || categoryFilters.includes(event.category);
+    const source = account?.type === "Cash" ? "Cash" : "Account";
+    const matchesPaymentSource = paymentSourceFilter === "All" || source === paymentSourceFilter;
     const matchesMinimum = minimumAmount === "" || event.amount >= Number(minimumAmount);
     const matchesMaximum = maximumAmount === "" || event.amount <= Number(maximumAmount);
-    return matchesQuery && matchesPeriod && matchesAccount && matchesCategory
+    return matchesQuery && matchesPeriod && matchesAccount && matchesCategory && matchesPaymentSource
       && matchesMinimum && matchesMaximum && (kindFilter === "All" || kindFilter === "Lending");
   }).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)), [
     lendingActivity, accounts, query, kindFilter, accountFilter, categoryFilter,
@@ -203,7 +227,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   }, [activityItems]);
   const activeFilterCount = [
     query.trim() !== "", kindFilter !== "All", accountFilter !== "All",
-    categoryFilter !== "All", minimumAmount !== "", maximumAmount !== "", periodFilter !== "All",
+    categoryFilters.length > 0, paymentSourceFilter !== "All",
+    minimumAmount !== "", maximumAmount !== "", periodFilter !== "All",
   ].filter(Boolean).length;
 
   function applyActivityDateRange() {
@@ -220,7 +245,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setQuery("");
     setKindFilter("All");
     setAccountFilter("All");
-    setCategoryFilter("All");
+    setCategoryFilters([]);\n    setPaymentSourceFilter("All");
     setMinimumAmount("");
     setMaximumAmount("");
     setPeriodFilter("All");
@@ -546,20 +571,20 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       .map(({ account }) => account);
   }, [accounts, accountQuery, accountSort, workspaceRevision]);
 
-  // Activity summaries use canonical transaction records, independent of text/type/account filters.
-  // Future-dated entries are excluded from actual-period totals.
-  const activitySummary = useMemo(() => transactions.reduce((totals, transaction) => {
-    if (transaction.date > today) return totals;
-    const inSelectedPeriod = periodFilter === "All"
-      || (periodFilter === "Custom"
-        ? Boolean(appliedDateFrom && appliedDateTo && transaction.date >= appliedDateFrom && transaction.date <= appliedDateTo)
-        : transaction.date.slice(0, 7) === periodFilter);
-    if (!inSelectedPeriod) return totals;
+  // Summaries ignore list filters and use canonical records; future entries and transfers are excluded.
+  const activitySummaryRange = getActivityDateRange(periodFilter, today, appliedDateFrom, appliedDateTo);
+  const previousActivitySummaryRange = getPreviousActivityDateRange(periodFilter, activitySummaryRange);
+  const summarizeRange = (range: DateRange | null) => transactions.reduce((totals, transaction) => {
+    if (transaction.date > today || (range && (transaction.date < range.from || transaction.date > range.to))) return totals;
     if (transaction.kind === "Income") totals.income += transaction.amount;
     if (transaction.kind === "Expense") totals.expenses += transaction.amount;
     if (transaction.kind === "Investment") totals.invested += transaction.amount;
     return totals;
-  }, { income: 0, expenses: 0, invested: 0 }), [transactions, periodFilter, appliedDateFrom, appliedDateTo]);
+  }, { income: 0, expenses: 0, invested: 0 });
+  const activitySummary = useMemo(() => summarizeRange(activitySummaryRange), [transactions, activitySummaryRange?.from, activitySummaryRange?.to]);
+  const previousActivitySummary = useMemo(() => previousActivitySummaryRange ? summarizeRange(previousActivitySummaryRange) : null, [transactions, previousActivitySummaryRange?.from, previousActivitySummaryRange?.to]);
+  const comparisonLabel = periodFilter === "Today" ? "vs yesterday" : periodFilter === "This week" ? "vs previous week" : periodFilter === "This month" ? "vs same days last month" : periodFilter === "All" ? "" : periodFilter === "Custom" ? "vs previous period" : "vs previous month";
+  function toggleSummaryFilter(kind: "Income" | "Expense") { setKindFilter((current) => current === kind ? "All" : kind); setShowActivityFilters(true); }
   function saveCashAdjustment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const account = accounts.find((item) => item.id === selectedAccount);
@@ -585,9 +610,17 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   return <section className="section-workspace transactions-workspace">
     <div className="section-heading"><p className="eyebrow">{mode === "accounts" ? "WHERE YOUR MONEY LIVES" : "YOUR MONEY MOVEMENT"}</p><h1>{mode === "accounts" ? "Accounts" : "Activity"}</h1><p className="welcome-copy">{mode === "accounts" ? "Manage accounts and keep your Cash Wallet separate." : "Search and review income, expenses, investments and transfers."}</p></div>
     {mode === "activity" && <section className="tw-activity-summary" aria-label="Activity summary">
-      <article className="tw-activity-summary-card"><span>INCOME</span><strong className="tw-positive">{formatMoney(activitySummary.income)}</strong><small>Recorded inflows</small></article>
-      <article className="tw-activity-summary-card"><span>EXPENSES</span><strong>{formatMoney(activitySummary.expenses)}</strong><small>Recorded outflows</small></article>
-      <article className="tw-activity-summary-card"><span>INVESTED</span><strong>{formatMoney(activitySummary.invested)}</strong><small>Investment contributions</small></article>
+      <button className={`tw-activity-summary-card ${kindFilter === "Income" ? "is-selected" : ""}`} type="button" aria-label="Filter activity by income" aria-pressed={kindFilter === "Income"} onClick={() => toggleSummaryFilter("Income")}>
+        <span>INCOME</span><strong className="tw-positive">{formatMoney(activitySummary.income)}</strong><small>Recorded inflows</small>
+        {previousActivitySummary && <small className="tw-summary-comparison">{formatMoney(previousActivitySummary.income)} {comparisonLabel} · {formatPeriodChange(activitySummary.income, previousActivitySummary.income)}</small>}
+      </button>
+      <button className={`tw-activity-summary-card ${kindFilter === "Expense" ? "is-selected" : ""}`} type="button" aria-label="Filter activity by expenses" aria-pressed={kindFilter === "Expense"} onClick={() => toggleSummaryFilter("Expense")}>
+        <span>EXPENSES</span><strong>{formatMoney(activitySummary.expenses)}</strong><small>Recorded outflows</small>
+        {previousActivitySummary && <small className="tw-summary-comparison">{formatMoney(previousActivitySummary.expenses)} {comparisonLabel} · {formatPeriodChange(activitySummary.expenses, previousActivitySummary.expenses)}</small>}
+      </button>
+      <article className="tw-activity-summary-card"><span>INVESTED</span><strong>{formatMoney(activitySummary.invested)}</strong><small>Investment contributions</small>
+        {previousActivitySummary && <small className="tw-summary-comparison">{formatMoney(previousActivitySummary.invested)} {comparisonLabel} · {formatPeriodChange(activitySummary.invested, previousActivitySummary.invested)}</small>}
+      </article>
     </section>}
     {mode === "accounts" && <section className="tw-account-overview" aria-label="Account balance overview">
       <article className="tw-balance-card tw-balance-total"><span>Total account balance</span><strong>{formatMoney(bankTotal + cashTotal)}</strong>
@@ -732,13 +765,19 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
             <button className="tw-filter-toggle" type="button" aria-label={showActivityFilters ? "Collapse activity filters" : "Expand activity filters"} aria-expanded={showActivityFilters} onClick={() => setShowActivityFilters((current) => !current)}><span aria-hidden="true">☷</span><span className="tw-filter-chevron" aria-hidden="true">{showActivityFilters ? "⌃" : "⌄"}</span></button>
           </div>
         </div>
+        <div className="tw-quick-periods" aria-label="Quick activity periods">
+          {["Today", "This week", "This month", "Last month"].map((period) => <button key={period} type="button" className={periodFilter === period ? "is-active" : ""} aria-pressed={periodFilter === period} onClick={() => { setPeriodFilter(period); setFilterError(""); }}>{period}</button>)}
+        </div>
         {showActivityFilters && <>
         <div className="tw-filter-grid">
-          <label>Period<select className="ds-input" aria-label="Activity period" value={periodFilter} onChange={(event) => { setPeriodFilter(event.target.value); setFilterError(""); }}><option value="All">All time</option>{activityMonths.map((month) => <option key={month} value={month}>{new Date(month + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</option>)}<option value="Custom">Custom date range</option></select></label>
-          <label>Search<input className="ds-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Title, notes, category, type or account" /></label>
+          <label>Period<select className="ds-input" aria-label="Activity period" value={periodFilter} onChange={(event) => { setPeriodFilter(event.target.value); setFilterError(""); }}><option value="All">All time</option><option value="Today">Today</option><option value="This week">This week</option><option value="This month">This month</option><option value="Last month">Last month</option>{activityMonths.map((month) => <option key={month} value={month}>{new Date(month + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</option>)}<option value="Custom">Custom date range</option></select></label>
+          <label>Search<input className="ds-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Description, notes, category, type, account or amount" /></label>
           <label>Type<select className="ds-input" aria-label="Type filter" value={kindFilter} onChange={(event) => setKindFilter(event.target.value)}><option>All</option><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option><option>Lending</option></select></label>
           <label>Account<select className="ds-input" aria-label="Account filter" value={accountFilter} onChange={(event) => setAccountFilter(event.target.value)}><option value="All">All accounts</option>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
-          <label>Category<select className="ds-input" aria-label="Category filter" value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)}><option value="All">All categories</option>{activityCategories.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+          <label>Payment source<select className="ds-input" aria-label="Payment source filter" value={paymentSourceFilter} onChange={(event) => setPaymentSourceFilter(event.target.value as "All" | "Account" | "Cash")}><option value="All">All sources</option><option value="Account">Bank & other accounts</option><option value="Cash">Cash Wallet</option></select></label>
+          <fieldset className="tw-category-filter" aria-label="Category filter"><legend>Categories</legend><div className="tw-category-options">
+            {activityCategories.map((item) => <label key={item}><input type="checkbox" checked={categoryFilters.includes(item)} onChange={(event) => setCategoryFilters((current) => event.target.checked ? [...current, item] : current.filter((value) => value !== item))} />{item}</label>)}
+          </div>{categoryFilters.length > 0 && <button className="tw-category-clear" type="button" onClick={() => setCategoryFilters([])}>Clear categories ({categoryFilters.length})</button>}</fieldset>
           <label>Minimum amount (₹)<input className="ds-input" aria-label="Minimum amount" type="number" min="0" step="0.01" inputMode="decimal" value={minimumAmount} onChange={(event) => setMinimumAmount(event.target.value)} placeholder="No minimum" /></label>
           <label>Maximum amount (₹)<input className="ds-input" aria-label="Maximum amount" type="number" min="0" step="0.01" inputMode="decimal" value={maximumAmount} onChange={(event) => setMaximumAmount(event.target.value)} placeholder="No maximum" /></label>
         </div>
