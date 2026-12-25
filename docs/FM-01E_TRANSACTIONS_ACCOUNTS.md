@@ -824,3 +824,14 @@ The current feature branch `feat/transaction-form-hierarchy` reorganises Add/Edi
 ## Activity filter visibility improvement — 25 December 2026
 
 The Activity filter toolbar now keeps the active-filter count visible while its filter panel is collapsed and offers a compact Clear action without requiring the panel to be reopened. This is a presentation and usability improvement only: existing search, period, type, account, category and amount filter predicates, Activity summaries, event ordering and financial calculations remain unchanged. Rendered-workspace coverage verifies the active count and reset behaviour.
+
+
+## PR #216 and #218 merge reconciliation — 25 December 2026
+
+PR #216's Add/Edit Transaction hierarchy improvement was accepted on staging and merged into `staging-next`; the earlier note above describing it as pending is superseded. Its Essentials, Category & account details, and Optional notes sections retain the existing fields, Cash/account distinctions, validation, balance confirmation and save behaviour.
+
+PR #218 was accepted on staging and merged into `staging-next` at `8a584ae6b1471c0858d0b03fc7e014d78d2263c0`. The collapsed Activity toolbar retains the active-filter count and offers a quick Clear action. Search/filter predicates and financial calculations are unchanged. Production remains untouched.
+
+## Accounts list search and sorting — current PR
+
+The current feature branch `feat/accounts-search-and-sort` adds account search across account name, institution, type and purpose, plus sorting by current balance (highest/lowest) or account name. It includes a visible result count and a clear-search empty state. Sorting is derived from the existing date-effective account balance projection and refreshes when shared workspace records change. No account records, balances, financial rules or persistence contracts are modified. Exact-head automated checks and staging acceptance are pending.
