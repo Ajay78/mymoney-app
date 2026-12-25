@@ -568,3 +568,10 @@ PR #214 adds one synthetic rendered-workspace regression test for Lending princi
 | ID | Related feature | Enhancement | Scope / safeguards | Priority | Status |
 |---|---|---|---|---|---|
 | EN-FM01E-ACT-01 | FM-01E Activity & Transactions | Smart Activity filters and period insights | Quick date ranges; multiple categories; Cash Wallet vs bank/other-account source filter; amount-aware search; tappable Income/Expenses summary cards; prior-period comparisons. Existing financial calculations, transaction contracts, future-date exclusions and transfer treatment remain unchanged. UPI/card-specific filters are not offered until the data model can distinguish them. | P2 | CI passed on feature head `5b6cbad` (258 tests); exact-head staging preview deployed; user acceptance pending |
+
+
+## Transaction entry convenience — 25 December 2026
+
+| ID | Enhancement | Scope / safeguards | Status |
+|---|---|---|---|
+| EN-FM01E-TXN-02 | Remember last-used transaction entry preferences | Reuse the last successfully saved payment mode and a compatible source account for the next Add transaction form during the current workspace session. Cash remains Cash Wallet-only; Account mode excludes Cash Wallet; invalid/stale remembered accounts fall back to a valid source. No schema or financial-rule changes. | In PR #228; automated validation and user staging acceptance pending |

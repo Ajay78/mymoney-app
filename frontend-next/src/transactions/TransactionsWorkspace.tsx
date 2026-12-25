@@ -134,6 +134,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [openingDate, setOpeningDate] = useState(today);
   const [transactionKind, setTransactionKind] = useState<TransactionKind>("Expense");
   const [paymentMode, setPaymentMode] = useState<"Account" | "Cash">("Account");
+  const [lastUsedPaymentMode, setLastUsedPaymentMode] = useState<"Account" | "Cash">("Account");
+  const [lastUsedSourceId, setLastUsedSourceId] = useState<string | null>(null);
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(today);
   const [title, setTitle] = useState("");
@@ -436,6 +438,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
         const transaction = createTransaction(input, accounts, transactions, allowNegativeBalance);
         if (!setTransactions((current) => [...current, transaction])) return false;
       }
+      setLastUsedPaymentMode(input.paymentMode === "Cash" ? "Cash" : "Account");
+      setLastUsedSourceId(input.accountId ?? null);
       setPendingBalanceConfirmation(null);
       setAmount(""); setTitle(""); setCategory(""); setNotes("");
       setEditingTransactionId(null); setShowTransactionForm(false); setFormError("");
@@ -634,7 +638,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     <div className="tw-toolbar">
       <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Synthetic staging workspace · saved in this browser</p></div>
       <div className="tw-actions">
-        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { setPendingBalanceConfirmation(null); setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode("Account"); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
+        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { const preferredSources = accounts.filter((account) => lastUsedPaymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash"); const preferredSource = preferredSources.find((account) => account.id === lastUsedSourceId) ?? preferredSources[0]; setPendingBalanceConfirmation(null); setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode(lastUsedPaymentMode); setSourceId(preferredSource?.id ?? ""); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
       </div>
     </div>
     {storageMessage && <p className="tw-error" role="alert">Staging storage issue: {storageMessage}</p>}{formError && <p className="tw-error" role="alert">{formError}</p>}
