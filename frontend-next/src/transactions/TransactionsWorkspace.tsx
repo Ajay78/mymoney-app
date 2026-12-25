@@ -22,12 +22,13 @@ function getActivityDateRange(period: string, currentDate: string, customFrom: s
   if (period === "This month") return { from: `${currentDate.slice(0, 7)}-01`, to: currentDate };
   if (period === "Last month") return monthBounds(shiftIsoDate(`${currentDate.slice(0, 7)}-01`, -1).slice(0, 7));
   if (period === "Custom") return customFrom && customTo ? { from: customFrom, to: customTo } : null;
-  if (/^\\d{4}-\\d{2}$/.test(period)) return monthBounds(period);
+  if (/^\d{4}-\d{2}$/.test(period)) return monthBounds(period);
   return null;
 }
 function getPreviousActivityDateRange(period: string, current: DateRange | null): DateRange | null {
   if (!current || period === "All") return null;
-  if (period === "This week") return { from: shiftIsoDate(current.from, -7), to: shiftIsoDate(current.to, -7) };\n  if (period === "This month" || period === "Last month" || /^\\d{4}-\\d{2}$/.test(period)) {
+  if (period === "This week") return { from: shiftIsoDate(current.from, -7), to: shiftIsoDate(current.to, -7) };
+  if (period === "This month" || period === "Last month" || /^\d{4}-\d{2}$/.test(period)) {
     const previousMonth = shiftIsoDate(current.from, -1).slice(0, 7); const bounds = monthBounds(previousMonth);
     if (period === "This month") { const day = Number(current.to.slice(8, 10)); const lastDay = Number(bounds.to.slice(8, 10)); return { from: bounds.from, to: `${previousMonth}-${String(Math.min(day, lastDay)).padStart(2, "0")}` }; }
     return bounds;
@@ -114,7 +115,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [query, setQuery] = useState("");
   const [kindFilter, setKindFilter] = useState("All");
   const [accountFilter, setAccountFilter] = useState("All");
-  const [categoryFilters, setCategoryFilters] = useState<string[]>([]);\n  const [paymentSourceFilter, setPaymentSourceFilter] = useState<"All" | "Account" | "Cash">("All");
+  const [categoryFilters, setCategoryFilters] = useState<string[]>([]);
+  const [paymentSourceFilter, setPaymentSourceFilter] = useState<"All" | "Account" | "Cash">("All");
   const [minimumAmount, setMinimumAmount] = useState("");
   const [maximumAmount, setMaximumAmount] = useState("");
   const [periodFilter, setPeriodFilter] = useState("All");
@@ -245,7 +247,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setQuery("");
     setKindFilter("All");
     setAccountFilter("All");
-    setCategoryFilters([]);\n    setPaymentSourceFilter("All");
+    setCategoryFilters([]);
+    setPaymentSourceFilter("All");
     setMinimumAmount("");
     setMaximumAmount("");
     setPeriodFilter("All");
