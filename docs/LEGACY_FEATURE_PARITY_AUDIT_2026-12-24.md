@@ -587,3 +587,12 @@ The merged documentation establishes **“Preserve the intelligence. Reinvent th
 
 PR #207 was documentation-only. No runtime code, financial rules, schema, persisted data, Worker, D1, OAuth, Drive, production configuration or production `main` changes were made. The two Pages preview deployments were still queued at the last direct deployment check; user acceptance was explicitly provided. The unrelated Cloudflare Worker build check for `docs-fm03-isolation-audit-2026-12-23` failed and is not a frontend test result. Do not describe it as a Pages or application failure. FM-01E remains In Progress and FM-01F implementation remains gated on FM-01E closeout.
 
+
+
+## PR #208 / #209 merge reconciliation — 25 December 2026
+
+PR #208's six-document product-direction reconciliation is merged to `staging-next` (head `ad7b3c5efaff89fd5f21be4748f3bcf98c2e5e01`; merge `aab3963687bc313be5d7848f03acc7818bbb1839`).
+
+PR #209's FM-01E-10 integration test is merged to `staging-next` (head `db34c998bf3e69cbc5f6fc5be22d0d432a9dc7a6`; merge `50ab6c27f2ddfb8720b281d83443c74a9e3dc448`). It verifies the Activity surface includes Lending principal events, preserves linked interest as one ordinary Income event, exposes source details, and applies Lending type/account/minimum-amount filters. This closes a focused test gap, not full legacy parity or complete device regression.
+
+Exact-head frontend CI and both exact-head Pages deployments succeeded. Separate Worker build notifications failed for unrelated Worker services and are not frontend/Pages failures. The user instructed both PRs to merge; no separate PR #209 staging “Passed” statement is claimed. No financial rule or runtime code changed. FM-01E remains In Progress; FM-01F remains gated. Production remains untouched.
