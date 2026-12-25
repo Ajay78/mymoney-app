@@ -139,4 +139,30 @@ describe("FM-01E-02 unified workspace account balance read model", () => {
     });
   });
 
+  it("matches legacy undated counting before exclusion filters and respects inactive Cash opening dates", () => {
+    const result = deriveWorkspaceAccountBalances({
+      accounts: [account],
+      transactions: [
+        { id: "undated-excluded", kind: "Expense", amount: 20, date: "not-a-date", title: "Legacy", category: "Test", accountId: "bank-1", cashBalanceTreatment: "exclude" },
+      ],
+      cashAdjustments: [{ id: "undated-adjustment", accountId: "bank-1", amount: 5, date: "bad-date", direction: "increase" }],
+      lendingLoans: [{
+        id: "undated-loan", borrower: "Borrower", principal: 100, date: "bad-date",
+        accountId: "bank-1", paymentMode: "Account", balanceAffecting: true,
+        repayments: [{ id: "undated-repayment", principal: 10, interest: 0, date: "bad-date", accountId: "bank-1", paymentMode: "Account", balanceAffecting: true, cashBalanceTreatment: "exclude" }],
+      }],
+      lendingPoolFunds: [{ id: "undated-fund", amount: 10, date: "bad-date", sourceMode: "Account", accountId: "bank-1", balanceAffecting: true }],
+      lendingPoolAdjustments: [], asOfDate: "2026-01-31",
+    });
+    expect(result.breakdowns.get("bank-1")?.undated).toBe(4);
+
+    const cashResult = deriveWorkspaceAccountBalances({
+      accounts: [{ id: "cash-1", name: "Cash", bank: "Cash", type: "Cash", openingBalance: 100, openingDate: "2026-02-01" }],
+      transactions: [{ id: "before-open", kind: "Income", amount: 20, date: "bad-date", title: "Old", category: "Test", accountId: "cash-1" }],
+      cashAdjustments: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [],
+      asOfDate: "2026-01-31",
+    });
+    expect(cashResult.breakdowns.get("cash-1")?.undated).toBe(0);
+  });
+
 });
