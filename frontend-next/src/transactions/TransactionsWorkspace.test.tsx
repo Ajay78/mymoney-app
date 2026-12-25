@@ -501,6 +501,26 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Principal repaid by Filter integration borrower")).toBeInTheDocument();
   });
 
+  it("organises transaction entry into essentials and account details without dropping conditional fields", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    expect(screen.getByRole("region", { name: "Transaction essentials" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Category and account details" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Amount (₹)")).toBeInTheDocument();
+    expect(screen.getByLabelText("Description")).toBeInTheDocument();
+    expect(screen.getByLabelText("Date")).toBeInTheDocument();
+    expect(screen.getByLabelText("Payment mode")).toBeInTheDocument();
+    expect(screen.getByLabelText("Category")).toBeInTheDocument();
+    expect(screen.getByLabelText("Account")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Notes/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Transfer" } });
+    expect(screen.queryByLabelText("Payment mode")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Category")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("From account")).toBeInTheDocument();
+    expect(screen.getByLabelText("To account")).toBeInTheDocument();
+  });
+
   it("shows transaction details and edits an ordinary transaction", () => {
     render(<TransactionsWorkspace mode="activity" />);
     const salaryRow = screen.getByText("Sample salary credit").closest("article");
