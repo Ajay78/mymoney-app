@@ -226,6 +226,19 @@ describe("FM-01E accounts and activity workspace", () => {
       }] }),
     },
     {
+      label: "a retained historical Cash review wallet reference",
+      accountName: "Cash Wallet",
+      seed: () => {
+        const transactionId = "delete-guard-reviewed-cash-entry";
+        setSharedTransactions([...getSharedTransactions(), {
+          id: transactionId, kind: "Expense", amount: 25, date: "2026-12-18",
+          title: "Reviewed historical Cash", category: "Other", accountId: null, paymentMode: "Cash",
+        }]);
+        reviewHistoricalCashEntry({ key: `transaction:${transactionId}`, decision: "link", walletId: "acc-cash-1", balanceTreatment: "exclude" });
+        setSharedTransactions(getSharedTransactions().filter((item) => item.id !== transactionId));
+      },
+    },
+    {
       label: "an Account-funded Lending Pool contribution",
       accountName: "Primary savings",
       seed: () => setSharedLendingRecords({ lendingPoolFunds: [{
