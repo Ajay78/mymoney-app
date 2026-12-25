@@ -327,6 +327,9 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     if (mode !== "activity" || !focusTransactionId) return;
     const transaction = getSharedTransactions().find(item => item.id === focusTransactionId);
     if (transaction) {
+      setQuery(""); setKindFilter("All"); setAccountFilter("All"); setCategoryFilter("All");
+      setMinimumAmount(""); setMaximumAmount(""); setPeriodFilter("All");
+      setDateFrom(""); setDateTo(""); setAppliedDateFrom(""); setAppliedDateTo(""); setFilterError("");
       setExpandedTransactionId(transaction.id);
       startEditTransaction(transaction);
     } else setFormError("This transaction is no longer available. Refresh Data Health and review again.");
