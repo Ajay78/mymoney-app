@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { adaptLegacyAccount, adaptLegacyTransaction, adaptLegacyCashAdjustment } from "../domain/records";
 import { adaptLegacyLendingLoan, adaptLegacyLendingPoolFund, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolOpening, deriveLendingPoolProjection } from "../domain/lending-pool-postings";
 import { getWorkspaceSnapshot, subscribeWorkspace, setSharedLendingRecords } from "./store";
@@ -19,7 +19,7 @@ const outstanding = (l:Loan) => Math.max(0,n(l.principal)-l.repayments.reduce((s
 const csvCell = (v:unknown) => '"'+String(v??"").replace(/^[\s]*([=+@-])/,"'$1").replace(/"/g,'""')+'"';
 
 // Staging-only Personal Lending UI; all balances remain derived from the canonical source records.
-export default function LendingWorkspace() {
+export default function LendingWorkspace({ focusLoanId = null, focusRepaymentId = null, onFocusHandled }: { focusLoanId?: string | null; focusRepaymentId?: string | null; onFocusHandled?: () => void }) {
  const data=useSyncExternalStore(subscribeWorkspace,getWorkspaceSnapshot,getWorkspaceSnapshot);
  const loans=data.lendingLoans as Loan[];
  const [search,setSearch]=useState(""); const [filter,setFilter]=useState("all"); const [tab,setTab]=useState<"borrowers"|"pool">("borrowers");
@@ -45,7 +45,21 @@ export default function LendingWorkspace() {
  const filtered=loans.filter(l=>(filter==="all"||(filter==="active"&&outstanding(l)>0)||(filter==="settled"&&outstanding(l)===0))&&[l.borrower,l.borrowerPhone,l.phone,l.purpose,l.notes].join(" ").toLowerCase().includes(search.toLowerCase())).sort((a,b)=>b.date.localeCompare(a.date));
  function changeMode(next:Mode){setMode(next);setAccountId(next==="Lending Pool"?"":data.accounts.find(a=>next==="Cash"?a.type==="Cash":a.type!=="Cash")?.id??"");}
  function reset(){setError("");setLoanId("");setRepaymentId("");setBorrower("");setPhone("");setPurpose("");setPrincipal("");setLoanDate(today());setRate("0");setMode("Account");setAccountId(data.accounts.find(a=>a.type!=="Cash")?.id??"");setRepayPrincipal("");setInterest("");setRepayDate(today());setMonths("");setHistorical(false);setAmount("");setPoolDate(today());setSource("Account");setNote("");setOpeningDate(String(data.lendingPoolOpeningBalance?.date??today()));setCounted("");}
- function open(kind:Dialog,loan?:Loan,repayment?:Repayment){reset();setLoanId(loan?.id??"");setRepaymentId(repayment?.id??"");if(loan){setBorrower(loan.borrower);setPhone(String(loan.borrowerPhone??""));setPurpose(String(loan.purpose??""));setPrincipal(String(loan.principal));setLoanDate(loan.date);setRate(String(loan.monthlyInterestRate??0));const loanMode=(loan.paymentMode as Mode)??"Account";setMode(loanMode);setAccountId(String(loan.accountId??data.accounts.find(a=>loanMode==="Cash"?a.type==="Cash":a.type!=="Cash")?.id??""));}if(repayment){setRepayPrincipal(String(repayment.principal));setInterest(String(repayment.interest));setRepayDate(repayment.date);setMonths(String(repayment.interestMonths??""));const repaymentMode=(repayment.paymentMode as Mode)??"Account";setMode(repaymentMode);setAccountId(String(repayment.accountId??data.accounts.find(a=>repaymentMode==="Cash"?a.type==="Cash":a.type!=="Cash")?.id??""));setHistorical(repayment.balanceAffecting===false);}setDialog(kind);}
+ function open(kind:Dialog,loan?:Loan,repayment?:Repayment){reset();setLoanId(loan?.id??"");setRepaymentId(repayment?.id??"");if(loan){setBorrower(loan.borrower);setPhone(String(loan.borrowerPhone??""));setPurpose(String(loan.purpose??""));setPrincipal(String(loan.principal));setLoanDate(loan.date);setRate(String(loan.monthlyInterestRate??0));const loanMode=(loan.paymentMode as Mode)??"Account";setMode(loanMode);setAccountId(String(loan.accountId??""));}if(repayment){setRepayPrincipal(String(repayment.principal));setInterest(String(repayment.interest));setRepayDate(repayment.date);setMonths(String(repayment.interestMonths??""));const repaymentMode=(repayment.paymentMode as Mode)??"Account";setMode(repaymentMode);setAccountId(String(repayment.accountId??""));setHistorical(repayment.balanceAffecting===false);}setDialog(kind);}
+ const openRef = useRef(open);
+ useEffect(() => { openRef.current = open; });
+ useEffect(() => {
+  if (!focusLoanId) return;
+  const currentLoans = getWorkspaceSnapshot().lendingLoans as Loan[];
+  const loan = currentLoans.find(item => item.id === focusLoanId);
+  if (!loan) setError("This lending record is no longer available. Refresh Data Health and review again.");
+  else if (focusRepaymentId) {
+   const repayment = loan.repayments.find(item => item.id === focusRepaymentId);
+   if (repayment) openRef.current("repayment", loan, repayment);
+   else setError("This repayment is no longer available. Refresh Data Health and review again.");
+  } else openRef.current("loan", loan);
+  onFocusHandled?.();
+ }, [focusLoanId, focusRepaymentId, onFocusHandled]);
  function saveLoan(e:FormEvent){e.preventDefault();const p=Number(principal),r=Number(rate);if(!borrower.trim()||!Number.isFinite(p)||p<=0||!validDate(loanDate)||loanDate>today()||!Number.isFinite(r)||r<0){setError("Enter a borrower, valid principal, date and monthly rate.");return;}if(mode==="Lending Pool"&&(pool===null||p>pool)){setError("The Lending Pool balance is unavailable or insufficient. Pool lending is blocked.");return;}if(mode!=="Lending Pool"&&!data.accounts.some(a=>a.id===accountId&&(mode==="Cash"?a.type==="Cash":a.type!=="Cash"))){setError("Choose a valid account or Cash Wallet.");return;}const loan:Loan={id:loanId||uid(),borrower:borrower.trim(),borrowerPhone:phone.trim(),purpose:purpose.trim(),principal:p,date:loanDate,monthlyInterestRate:r,paymentMode:mode,accountId:mode==="Lending Pool"?null:accountId,balanceAffecting:true,repayments:currentLoan?.repayments??[]};try{setSharedLendingRecords({lendingLoans:loanId?loans.map(l=>l.id===loanId?loan:l):[...loans,loan]},"Personal Lending · Save loan");setDialog(null);}catch(e){setError(e instanceof Error?e.message:"Could not save loan.");}}
  function saveRepayment(e:FormEvent){e.preventDefault();if(!currentLoan)return;const p=Number(repayPrincipal),i=Number(interest),m=months===""?monthMatch(currentLoan.date,repayDate):Number(months),old=currentRepayment,max=outstanding(currentLoan)+(old?n(old.principal):0);if(!Number.isFinite(p)||!Number.isFinite(i)||p<0||i<0||p>max||p+i<=0||!validDate(repayDate)||repayDate<currentLoan.date||repayDate>today()){setError("Check the repayment amounts and date. Principal cannot exceed outstanding principal.");return;}if(n(currentLoan.monthlyInterestRate)>0&&(p>0||i>0)&&(!Number.isFinite(m)||m===null||m<0||Math.round(m*2)!==m*2)){setError("Enter total months since lending in 0.5-month increments.");return;}if(mode!=="Lending Pool"&&!data.accounts.some(a=>a.id===accountId&&(mode==="Cash"?a.type==="Cash":a.type!=="Cash"))){setError("Choose a valid receiving account or Cash Wallet.");return;}
   const rep:Repayment={id:old?.id??uid(),principal:p,interest:i,interestDue:n(currentLoan.monthlyInterestRate)>0?p*n(currentLoan.monthlyInterestRate)*n(m)/100:n(old?.interestDue),...(m!==null?{interestMonths:m}:{}),date:repayDate,paymentMode:mode,accountId:mode==="Lending Pool"?null:accountId,balanceAffecting:!historical,...(old?.cashBalanceTreatment?{cashBalanceTreatment:old.cashBalanceTreatment}:{})};

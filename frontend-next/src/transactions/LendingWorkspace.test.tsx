@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LendingWorkspace from "./LendingWorkspace";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedLendingRecords } from "./store";
 
@@ -122,6 +122,24 @@ describe("Personal Lending workspace presentation", () => {
     const fund = saved.lendingPoolFunds[saved.lendingPoolFunds.length - 1] as Record<string, unknown>;
     expect(fund.sourceMode).toBe("Cash");
     expect(fund.accountId).toBe(cashWallet.id);
+  });
+
+  it("opens the exact nested repayment editor from a Data Health finding", () => {
+    const loan = { id: "focus-loan", borrower: "Focus borrower", principal: 1000, date: "2026-12-01", monthlyInterestRate: 2, paymentMode: "Account", accountId: "acc-bank-1", repayments: [{ id: "focus-repayment", principal: 100, interest: 20, date: "2026-12-10", paymentMode: "Account", accountId: "acc-bank-1", interestMonths: 1 }] };
+    setSharedLendingRecords({ lendingLoans: [loan] });
+    const handled = vi.fn();
+    render(<LendingWorkspace focusLoanId={loan.id} focusRepaymentId="focus-repayment" onFocusHandled={handled} />);
+    expect(screen.getByRole("heading", { name: "Edit repayment" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save repayment" })).toBeInTheDocument();
+    expect(handled).toHaveBeenCalled();
+  });
+
+  it("does not preselect an account when opening a repayment with a broken account reference", () => {
+    const loan = { id: "missing-account-loan", borrower: "Unlinked borrower", principal: 1000, date: "2026-12-01", monthlyInterestRate: 0, paymentMode: "Account", accountId: null, repayments: [{ id: "missing-account-repayment", principal: 100, interest: 0, date: "2026-12-10", paymentMode: "Account", accountId: null }] };
+    setSharedLendingRecords({ lendingLoans: [loan] });
+    render(<LendingWorkspace focusLoanId={loan.id} focusRepaymentId="missing-account-repayment" onFocusHandled={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Edit repayment" })).toBeInTheDocument();
+    expect(screen.getByLabelText("RECEIVED INTO")).toHaveValue("");
   });
 
 });

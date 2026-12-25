@@ -1,0 +1,27 @@
+.data-health-workspace{display:grid;gap:16px}
+.data-health-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.data-health-stats>div{display:grid;gap:5px;padding:13px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface)}
+.data-health-stats small{color:var(--color-text-muted);font-size:10px;font-weight:750;letter-spacing:.06em}
+.data-health-stats strong{font-size:23px;font-variant-numeric:tabular-nums}
+.data-health-note,.data-health-footnote{margin:0;color:var(--color-text-muted);font-size:12px;line-height:1.55}
+.data-health-status{margin:0;padding:10px 12px;border-radius:10px;background:var(--color-surface);color:var(--color-text);font-size:12px}
+.data-health-group{display:grid;gap:9px}
+.data-health-group h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;font-size:15px}
+.data-health-count{color:var(--color-text-muted);font-size:11px;font-weight:600}
+.data-health-empty{margin:0;padding:14px;border:1px dashed var(--color-border);border-radius:12px;color:var(--color-text-muted);font-size:12px}
+.data-health-finding{display:grid;gap:12px;padding:13px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface)}
+.data-health-finding-copy{display:grid;gap:5px;min-width:0}
+.data-health-finding-copy strong{font-size:13px}
+.data-health-finding-copy span{font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.data-health-finding-copy small{color:var(--color-text-muted);font-size:10px;line-height:1.4}
+.data-health-actions{display:flex;flex-wrap:wrap;gap:7px}
+.data-health-actions .ds-button{min-height:36px;font-size:11px}
+.data-health-duplicate{border-style:dashed}
+.data-health-reviewed{display:grid;gap:10px;padding:13px;border:1px solid var(--color-border);border-radius:14px}
+.data-health-reviewed>summary{cursor:pointer;font-size:13px;font-weight:750}
+.data-health-reviewed-item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--color-border)}
+.data-health-reviewed-item>div{display:grid;gap:4px;min-width:0}
+.data-health-reviewed-item strong{font-size:12px}
+.data-health-reviewed-item span,.data-health-reviewed-item small{font-size:11px;color:var(--color-text-muted);line-height:1.4}
+.data-health-reviewed-item .ds-button{flex:0 0 auto;min-height:34px;font-size:11px}
+@media(max-width:380px){.data-health-stats{gap:6px}.data-health-stats>div{padding:10px}.data-health-stats strong{font-size:20px}.data-health-reviewed-item{flex-direction:column}.data-health-actions .ds-button{flex:1 1 auto}}

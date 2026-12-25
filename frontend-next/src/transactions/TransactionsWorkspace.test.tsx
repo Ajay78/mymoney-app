@@ -562,4 +562,16 @@ describe("FM-01E accounts and activity workspace", () => {
     confirm.mockRestore();
   });
 
+  it("opens a missing-account finding without silently assigning an account", () => {
+    const broken = { id: "health-missing-account", kind: "Expense", amount: 250, date: "2026-11-15", title: "Legacy expense", category: "Other Expenses", accountId: null, paymentMode: "Account" };
+    setSharedTransactions([...getSharedTransactions(), broken]);
+    render(<TransactionsWorkspace mode="activity" focusTransactionId={broken.id} onFocusHandled={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Edit transaction" })).toBeInTheDocument();
+    expect(screen.getByText(/No account has been assigned automatically/)).toBeInTheDocument();
+    const account = screen.getByLabelText("Account");
+    expect(account).toHaveValue("");
+    fireEvent.change(account, { target: { value: "acc-bank-1" } });
+    expect(account).toHaveValue("acc-bank-1");
+  });
+
 });

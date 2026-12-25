@@ -32,7 +32,7 @@ function BankMark({ institution, cash = false }: { institution: string; cash?: b
     : <span className="tw-bank-fallback" aria-label={institution || "Other bank"}>BK</span>;
 }
 
-export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
+export default function TransactionsWorkspace({ mode, focusTransactionId = null, onFocusHandled }: { mode: Mode; focusTransactionId?: string | null; onFocusHandled?: () => void }) {
   const [accounts, setAccountsState] = useState<Account[]>(getSharedAccounts);
   const [workspaceRevision, setWorkspaceRevision] = useState(0);
   const [transactions, setTransactionsState] = useState<Transaction[]>(getSharedTransactions);
@@ -137,7 +137,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
   const destinationOptions = accounts;
 
   useEffect(() => {
-    if (!sourceOptions.some((account) => account.id === sourceId)) setSourceId(sourceOptions[0]?.id ?? "");
+    if (!sourceOptions.some((account) => account.id === sourceId)) { if (editingTransactionId) setSourceId(""); else setSourceId(sourceOptions[0]?.id ?? ""); }
     if (!destinationOptions.some((account) => account.id === destinationId)) setDestinationId(destinationOptions.find((account) => account.id !== sourceId)?.id ?? "");
   }, [accounts, sourceOptions, destinationOptions, sourceId, destinationId]);
 
@@ -305,8 +305,8 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
       setFormError("This historical transaction type is preserved for review and cannot be edited in the ordinary Activity form.");
       return;
     }
-    if (!transaction.accountId) {
-      setFormError("This historical transaction has no linked account. Review its Cash-link treatment before editing it.");
+    if (!transaction.accountId && transaction.paymentMode === "Cash") {
+      setFormError("This historical Cash transaction needs an explicit Link only / Link and include decision in Data Health before editing.");
       return;
     }
     setTransactionKind(transaction.kind as TransactionKind);
@@ -315,13 +315,26 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setDate(transaction.date);
     setTitle(transaction.title);
     setCategory(transaction.category || transactionCategories[transaction.kind as Exclude<TransactionKind, "Transfer">]?.[0] || "");
-    setSourceId(transaction.accountId);
+    setSourceId(transaction.accountId ?? "");
     setDestinationId(transaction.toAccountId ?? "");
     setNotes(transaction.notes ?? "");
     setShowTransactionForm(true);
-    setFormError("");
+    setFormError(transaction.accountId ? "" : "Choose the correct account before saving this historical record. No account has been assigned automatically.");
     setExpandedTransactionId(transaction.id);
   }
+
+  useEffect(() => {
+    if (mode !== "activity" || !focusTransactionId) return;
+    const transaction = getSharedTransactions().find(item => item.id === focusTransactionId);
+    if (transaction) {
+      setQuery(""); setKindFilter("All"); setAccountFilter("All"); setCategoryFilter("All");
+      setMinimumAmount(""); setMaximumAmount(""); setPeriodFilter("All");
+      setDateFrom(""); setDateTo(""); setAppliedDateFrom(""); setAppliedDateTo(""); setFilterError("");
+      setExpandedTransactionId(transaction.id);
+      startEditTransaction(transaction);
+    } else setFormError("This transaction is no longer available. Refresh Data Health and review again.");
+    onFocusHandled?.();
+  }, [focusTransactionId, mode, onFocusHandled]);
 
   function assessDraftBalance(input: Omit<Transaction, "id">, candidateId: string) {
     const priorVersion = transactions.find((item) => item.id === candidateId);
@@ -675,7 +688,7 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
         <label>Date<input className="ds-input" type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
         {transactionKind !== "Transfer" && <label>Category<select className="ds-input" value={category} onChange={(event) => setCategory(event.target.value)}>{displayedCategoryOptions.map((option) => <option key={option} value={option}>{option}{editingTransactionId && !categoryOptions.includes(option) ? " (existing)" : ""}</option>)}</select></label>}
         <label>Notes<input className="ds-input" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Optional details" /></label>
-        <label><span className="tw-picker-label">{transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} <BankMark institution={sourceAccount?.institution ?? ""} cash={sourceAccount?.type === "Cash"} /></span><select aria-label={transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} className="ds-input" value={sourceId} onChange={(event) => setSourceId(event.target.value)}>{sourceOptions.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select>{sourceOptions.length === 0 && <small className="tw-form-hint">Add a {paymentMode === "Cash" ? "Cash Wallet" : "bank or other"} account first.</small>}</label>
+        <label><span className="tw-picker-label">{transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} <BankMark institution={sourceAccount?.institution ?? ""} cash={sourceAccount?.type === "Cash"} /></span><select aria-label={transactionKind === "Transfer" ? "From account" : paymentMode === "Cash" ? "Cash Wallet" : "Account"} className="ds-input" value={sourceId} onChange={(event) => setSourceId(event.target.value)}><option value="">Select account</option>{sourceOptions.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select>{sourceOptions.length === 0 && <small className="tw-form-hint">Add a {paymentMode === "Cash" ? "Cash Wallet" : "bank or other"} account first.</small>}</label>
         {transactionKind === "Transfer" && <label><span className="tw-picker-label">To account <BankMark institution={destinationAccount?.institution ?? ""} cash={destinationAccount?.type === "Cash"} /></span><select aria-label="To account" className="ds-input" value={destinationId} onChange={(event) => setDestinationId(event.target.value)}>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name} · {account.institution} · {account.type}</option>)}</select></label>}
       </div>
       <p className="tw-form-hint">{transactionKind === "Transfer" ? "Transfers move money between accounts. They do not count as income or expense." : paymentMode === "Cash" ? "Cash transactions are recorded against your Cash Wallet balance." : "Account transactions are recorded against a bank or other non-cash account."}</p>

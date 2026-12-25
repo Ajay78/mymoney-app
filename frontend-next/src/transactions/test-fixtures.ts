@@ -56,6 +56,8 @@ export function createFullTestSnapshot(): WorkspaceSnapshot {
       { id: "test-tx-cash-feb", kind: "Expense", amount: 500, date: "2026-02-18", title: "Local market purchase", category: "Groceries", accountId: "test-acc-cash", paymentMode: "Cash" },
       { id: "test-tx-cash-oct", kind: "Expense", amount: 300, date: "2026-10-11", title: "Auto fare", category: "Transport & Fuel", accountId: "test-acc-cash", paymentMode: "Cash" },
     ] as WorkspaceSnapshot["transactions"],
+    dataHealthReviews: [],
+    duplicateReviews: [],
     cashAdjustments: [
       { id: "test-cash-adjust-plus", accountId: "test-acc-cash", date: "2026-12-10", direction: "increase", amount: 300, reason: "Physical cash count correction" },
       { id: "test-cash-adjust-minus", accountId: "test-acc-cash", date: "2026-12-12", direction: "decrease", amount: 100, reason: "Small cash shortfall" },

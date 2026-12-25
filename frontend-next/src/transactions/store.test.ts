@@ -179,4 +179,27 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(store.getWorkspaceSnapshot()).toEqual(before);
   });
 
+  it("persists Data Health and duplicate review decisions while preserving older workspace envelopes", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const finding = { key: "finding-key", status: "expected" as const, group: "Transactions", title: "Invalid transaction amount", detail: "Synthetic finding", target: { type: "transaction", id: "tx-1" }, reviewedAt: "2026-12-25T00:00:00.000Z" };
+    store.setSharedDataHealthReviews([finding]);
+    store.setSharedDuplicateReviews([{ id: "dup-key", pairKey: "dup-key", status: "intentional", reviewedAt: "2026-12-25T00:01:00.000Z" }]);
+    vi.resetModules();
+    const restored = await import("./store");
+    expect(restored.getWorkspaceSnapshot().dataHealthReviews).toEqual([finding]);
+    expect(restored.getWorkspaceSnapshot().duplicateReviews).toHaveLength(1);
+
+    const envelope = JSON.parse(localStorage.getItem(restored.WORKSPACE_STORAGE_KEY) ?? "null");
+    delete envelope.data.dataHealthReviews;
+    delete envelope.data.duplicateReviews;
+    localStorage.setItem(restored.WORKSPACE_STORAGE_KEY, JSON.stringify(envelope));
+    vi.resetModules();
+    const legacy = await import("./store");
+    expect(legacy.getStorageError()).toBe("");
+    expect(legacy.getWorkspaceSnapshot().dataHealthReviews).toEqual([]);
+    expect(legacy.getWorkspaceSnapshot().duplicateReviews).toEqual([]);
+  });
+
 });
