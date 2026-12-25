@@ -396,3 +396,5 @@
 .tw-transaction-select { display:flex; align-items:center; padding:0 3px; }
 .tw-transaction-row.is-selected { background:var(--color-accent-subtle, rgba(80,120,180,.06)); }
 @media(max-width:600px){ .tw-bulk-actions { display:grid; grid-template-columns:1fr 1fr; } .tw-bulk-actions label { grid-column:1/-1; } .tw-bulk-actions button { min-width:0; } }
+
+.tw-bulk-actions .tw-bulk-delete { color: var(--color-danger, #b54747); border-color: var(--color-danger, #b54747); }
