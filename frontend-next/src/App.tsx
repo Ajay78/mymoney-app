@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
 import CashLegacyReview from "./transactions/CashLegacyReview";
+import DataHealth from "./transactions/DataHealth";
 import LendingWorkspace from "./transactions/LendingWorkspace";
 import DashboardPrototype from "./dashboard/DashboardPrototype";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot } from "./transactions/store";
@@ -56,17 +57,22 @@ function StagingTestDataTools() {
   </section>;
 }
 
-function SectionWorkspace({ section, onNavigate }: { section: SectionId; onNavigate: (section: SectionId) => void }) {
+type LoanFocus = { loanId: string; repaymentId?: string } | null;
+function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, onOpenTransaction, onOpenLoan, onTransactionFocusHandled, onLoanFocusHandled }: {
+  section: SectionId; onNavigate: (section: SectionId) => void; focusTransactionId: string | null; focusLoan: LoanFocus;
+  onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void;
+  onTransactionFocusHandled: () => void; onLoanFocusHandled: () => void;
+}) {
   const selected = moreNav.find((item) => item.id === section);
   if (section === "more") return <section className="section-workspace">
     <div className="section-heading"><p className="eyebrow">YOUR FINANCIAL TOOLKIT</p><h1>More</h1><p className="welcome-copy">Planning, reports and specialist tools, all easy to reach.</p></div>
     <StagingTestDataTools />
     <div className="more-menu-grid">{moreNav.map((item) => <button type="button" className="more-menu-card" key={item.id} onClick={() => onNavigate(item.id as SectionId)}><span className="more-menu-icon" aria-hidden="true">{item.icon}</span><span className="more-menu-copy"><strong>{item.label}</strong><small>{item.description}</small></span><span className="more-menu-arrow" aria-hidden="true">›</span></button>)}</div>
   </section>;
-  if (section === "activity") return <TransactionsWorkspace mode="activity" />;
+  if (section === "activity") return <TransactionsWorkspace mode="activity" focusTransactionId={focusTransactionId} onFocusHandled={onTransactionFocusHandled} />;
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
-  if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><CashLegacyReview /><AuditHistory onBack={() => onNavigate("more")} /></>;
-  if (section === "lending") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><LendingWorkspace /></>;
+  if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><DataHealth onOpenTransaction={onOpenTransaction} onOpenLoan={onOpenLoan} /><CashLegacyReview /><AuditHistory onBack={() => onNavigate("more")} /></>;
+  if (section === "lending") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><LendingWorkspace focusLoanId={focusLoan?.loanId ?? null} focusRepaymentId={focusLoan?.repaymentId ?? null} onFocusHandled={onLoanFocusHandled} /></>;
   return <section className="section-workspace">
     <button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button>
     <div className="section-heading"><p className="eyebrow">MY MONEY · WORKSPACE</p><h1>{selected?.label ?? "Section"}</h1><p className="welcome-copy">{sectionDescriptions[section] ?? selected?.description}</p></div>
@@ -81,6 +87,8 @@ function App() {
     const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
     return requested && allowed.includes(requested as SectionId) ? requested as SectionId : "dashboard";
   });
+  const [focusTransactionId, setFocusTransactionId] = useState<string | null>(null);
+  const [focusLoan, setFocusLoan] = useState<LoanFocus>(null);
   const [contextualSection, setContextualSection] = useState<SectionId | null>(() => {
     const requested = new URLSearchParams(window.location.search).get("section") as SectionId | null;
     return requested && moreNav.some((item) => item.id === requested) ? requested : null;
@@ -105,6 +113,9 @@ function App() {
     if (moreNav.some((item) => item.id === section)) setContextualSection(section);
     setActiveSection(section);
   }
+
+  function openTransactionFromHealth(id: string) { setFocusTransactionId(id); setFocusLoan(null); navigateTo("activity"); }
+  function openLoanFromHealth(loanId: string, repaymentId?: string) { setFocusLoan({ loanId, repaymentId }); setFocusTransactionId(null); navigateTo("lending"); }
 
   return (
     <main className="app-shell" data-theme={theme}>
@@ -132,7 +143,7 @@ function App() {
         </header>
 
         <div className="content">
-          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} theme={theme} onThemeChange={setTheme} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} />}
+          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} theme={theme} onThemeChange={setTheme} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
         </div>
       </section>
       <nav className="mobile-tabs" aria-label="Main navigation">
