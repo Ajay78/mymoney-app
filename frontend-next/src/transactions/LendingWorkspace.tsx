@@ -47,7 +47,7 @@ export default function LendingWorkspace({ focusLoanId = null, focusRepaymentId 
  function reset(){setError("");setLoanId("");setRepaymentId("");setBorrower("");setPhone("");setPurpose("");setPrincipal("");setLoanDate(today());setRate("0");setMode("Account");setAccountId(data.accounts.find(a=>a.type!=="Cash")?.id??"");setRepayPrincipal("");setInterest("");setRepayDate(today());setMonths("");setHistorical(false);setAmount("");setPoolDate(today());setSource("Account");setNote("");setOpeningDate(String(data.lendingPoolOpeningBalance?.date??today()));setCounted("");}
  function open(kind:Dialog,loan?:Loan,repayment?:Repayment){reset();setLoanId(loan?.id??"");setRepaymentId(repayment?.id??"");if(loan){setBorrower(loan.borrower);setPhone(String(loan.borrowerPhone??""));setPurpose(String(loan.purpose??""));setPrincipal(String(loan.principal));setLoanDate(loan.date);setRate(String(loan.monthlyInterestRate??0));const loanMode=(loan.paymentMode as Mode)??"Account";setMode(loanMode);setAccountId(String(loan.accountId??""));}if(repayment){setRepayPrincipal(String(repayment.principal));setInterest(String(repayment.interest));setRepayDate(repayment.date);setMonths(String(repayment.interestMonths??""));const repaymentMode=(repayment.paymentMode as Mode)??"Account";setMode(repaymentMode);setAccountId(String(repayment.accountId??""));setHistorical(repayment.balanceAffecting===false);}setDialog(kind);}
  const openRef = useRef(open);
- openRef.current = open;
+ useEffect(() => { openRef.current = open; });
  useEffect(() => {
   if (!focusLoanId) return;
   const currentLoans = getWorkspaceSnapshot().lendingLoans as Loan[];
