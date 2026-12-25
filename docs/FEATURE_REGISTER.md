@@ -695,3 +695,8 @@ Account Details now presents ordinary transactions and Lending principal movemen
 ## Account activity history expansion — current PR
 
 The current feature branch `feat/account-activity-show-all` keeps Account Details compact by default (latest five combined transaction and Lending principal movements) and lets the user expand to the full account activity history, then collapse back to the latest five. This is display-only; event ordering, direction, source records, linked-interest de-duplication, balances and financial rules remain unchanged. Automated checks and exact-head staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
+
+
+## Account activity search — current PR
+
+Account Details adds a compact search field when an account has more than five combined transaction and Lending principal movements. Search matches description, date and movement type, shows the matching count, and supports clearing the query. The existing latest-five / Show all behaviour applies to the matching results. This is presentation-only; event data, ordering, linked-interest de-duplication, balances and financial rules are unchanged. Exact-head CI and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.

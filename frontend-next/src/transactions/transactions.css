@@ -292,3 +292,7 @@
 /* Account activity history stays compact until the user asks for older movements. */
 .tw-account-activity-toggle { justify-self: start; width: fit-content; min-height: 34px; margin-top: 5px; padding: 6px 10px; border: 1px solid var(--tw-line, var(--color-border)); border-radius: 7px; color: var(--tw-ink, var(--color-text)); background: var(--tw-brand-soft, var(--color-surface-subtle)); font-size: 10px; font-weight: 750; cursor: pointer; }
 .tw-account-activity-toggle:focus-visible { outline: 2px solid var(--color-focus, #526b43); outline-offset: 2px; }
+
+
+.tw-account-activity-search { display: grid; gap: 5px; max-width: 360px; margin: 8px 0 10px; color: var(--tw-muted, var(--color-text-secondary)); font-size: 11px; font-weight: 650; }
+.tw-account-activity-search .ds-input { width: 100%; min-width: 0; }
