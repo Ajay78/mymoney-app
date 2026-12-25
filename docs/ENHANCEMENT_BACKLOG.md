@@ -496,3 +496,20 @@ The user reviewed the exact-head isolated staging previews `https://3f1f73aa.mym
 This entry supersedes the earlier PR #205 checkpoints above that describe the PR as draft/open/unmerged, staging acceptance pending, or explicit merge approval pending. The user reviewed the isolated staging previews and explicitly accepted them (**Passed**), then authorized merge. PR #205 was successfully merged into `staging-next` only. Final PR head: `08e76e3206fcf4ac01814fc30b5a1c51df860303`; merge commit: `2c88af501c81743c2b9efdaf1e48de5505cda1af`. GitHub confirms `staging-next` points to that merge commit. The PR adds workspace-level regression coverage for live account-deletion reference families and is test-only; it changes no runtime behaviour, financial rule, schema, persisted data, Worker, D1, OAuth, Drive, production service, or production `main`. The four GitHub Actions checks (TypeScript typecheck, ESLint, unit tests, production build) passed on the exact PR head. The two automatic Cloudflare Workers Builds failures were for separate Worker services and are not frontend Actions or Pages test failures. The accepted previews were `https://3f1f73aa.mymoney-staging.pages.dev` and `https://a06dc675.mymoney-next-staging.pages.dev`. The final documentation-updated head was separately deployed to the two Pages projects; its deployment state is tracked in the PR conversation and must not be conflated with the earlier accepted code preview.
 
 Recurring-template and payment-commitment references remain unresolved until their canonical Next collections and linked workflows are integrated. FM-01E remains **In Progress**; FM-01F remains blocked. No production release is implied.
+
+
+## Product transformation guardrails and deferred Data Health — 25 December 2026
+
+Apply the product classification consistently to all backlog items and module audits:
+
+- **Preserve** valuable legacy capabilities and financial meaning.
+- **Improve** existing workflows and presentation without changing the underlying financial contract.
+- **Enhance** with useful new product value.
+- **Consolidate** overlapping workflows while retaining required outcomes and historical data.
+- **Retire** only after explicit user approval.
+- **Defer** with a named dependency and revisit milestone.
+
+Do not treat a backlog as a dumping ground for reproducing every legacy screen. Evaluate whether the user need is better served by a clearer consolidated experience. Equally, do not drop legacy capabilities or safeguards without an explicit disposition and rationale. Financial formula/date/balance/interest changes remain separately approval-gated.
+
+**Data Health sequencing:** full Data Health, Audit and Corrections is deferred until all applicable canonical modules and record collections are deployed. Keep the current Next slice provisional; do not add piecemeal payment/recurring findings or reference patches before their canonical workflows exist. At the appropriate FM-01J integration point, complete a fresh legacy audit and group the work into one coherent improved experience. Preserve the full set of relevant checks, duplicate-review decisions, historical Cash review, audit context and safe correction behaviour. This is a sequencing decision, not removal from scope.
+
