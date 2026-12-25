@@ -91,7 +91,8 @@ export function buildTransactionDuplicateCandidates(
   return candidates.sort((x, y) => y.score - x.score || String(y.a.date).localeCompare(String(x.a.date))).slice(0, 100);
 }
 
-export function deriveDataHealth(snapshot: Pick<WorkspaceSnapshot, "accounts" | "transactions" | "lendingLoans" | "duplicateReviews">, _today: string): DataHealthResult {
+export function deriveDataHealth(snapshot: Pick<WorkspaceSnapshot, "accounts" | "transactions" | "lendingLoans" | "duplicateReviews">, today: string): DataHealthResult {
+  void today;
   const findings: DataHealthFinding[] = [];
   const accounts: Account[] = snapshot.accounts;
   const transactions: Transaction[] = snapshot.transactions;
