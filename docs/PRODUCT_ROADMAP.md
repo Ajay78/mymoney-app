@@ -911,3 +911,48 @@ The user reviewed the exact-head isolated staging previews `https://3f1f73aa.mym
 This entry supersedes the earlier PR #205 checkpoints above that describe the PR as draft/open/unmerged, staging acceptance pending, or explicit merge approval pending. The user reviewed the isolated staging previews and explicitly accepted them (**Passed**), then authorized merge. PR #205 was successfully merged into `staging-next` only. Final PR head: `08e76e3206fcf4ac01814fc30b5a1c51df860303`; merge commit: `2c88af501c81743c2b9efdaf1e48de5505cda1af`. GitHub confirms `staging-next` points to that merge commit. The PR adds workspace-level regression coverage for live account-deletion reference families and is test-only; it changes no runtime behaviour, financial rule, schema, persisted data, Worker, D1, OAuth, Drive, production service, or production `main`. The four GitHub Actions checks (TypeScript typecheck, ESLint, unit tests, production build) passed on the exact PR head. The two automatic Cloudflare Workers Builds failures were for separate Worker services and are not frontend Actions or Pages test failures. The accepted previews were `https://3f1f73aa.mymoney-staging.pages.dev` and `https://a06dc675.mymoney-next-staging.pages.dev`. The final documentation-updated head was separately deployed to the two Pages projects; its deployment state is tracked in the PR conversation and must not be conflated with the earlier accepted code preview.
 
 Recurring-template and payment-commitment references remain unresolved until their canonical Next collections and linked workflows are integrated. FM-01E remains **In Progress**; FM-01F remains blocked. No production release is implied.
+
+
+## Product direction reset and dependency-aware next steps — 25 December 2026
+
+This update governs the interpretation and execution of the roadmap. My Money Next is **not** a literal port of legacy screens or modules. The goal is to transform My Money into a substantially better personal-finance product.
+
+**Guiding principle: Preserve the intelligence. Reinvent the experience.**
+
+Legacy remains the source reference for financial calculations, useful capabilities, data meaning, historical behaviour, edge cases, safeguards and cross-module effects. It is not a UI blueprint and does not require reproducing confusing navigation, redundant steps, outdated layouts or technical limitations.
+
+Every module and capability must be classified as:
+
+- **Preserve:** retain its financial meaning, useful capability and necessary outcome.
+- **Improve:** keep the purpose while materially improving clarity, workflow, accessibility or implementation.
+- **Enhance:** add useful new value to the product.
+- **Consolidate:** combine overlapping workflows into a clearer experience without losing required outcomes or data.
+- **Retire:** only with explicit user approval and recorded impact.
+- **Defer:** retain in scope with a reason, dependency and revisit milestone.
+
+A change to a financial rule is not a UX improvement by default. It requires separate explicit approval and a documented decision. A capability may be redesigned or consolidated, but must not disappear merely because its legacy screen is inconvenient.
+
+### How the remaining roadmap will be executed
+
+The canonical feature IDs and scope definitions FM-01E through FM-01K remain unchanged. The following clarifies the practical dependency-aware execution order:
+
+1. **FM-01E — Transactions & Accounts:** close the remaining core ledger/account, reference-safety, historical correction and cross-surface/device gates. FM-01E is still In Progress; no FM-01F implementation starts until its remaining gates are closed or explicitly accepted/deferred.
+2. **FM-01F — Budgets, Goals & Recurring:** after FM-01E acceptance, deliver Budgets, Savings Goals, Recurring/Payment Commitments, then Calendar/occurrences. Design can overlap where canonical FM-01E contracts are stable; recurring execution depends more tightly on Activity integration.
+3. **FM-01G — Personal Lending & Lending Pool:** complete the existing partial Next module after verifying its legacy rules and current gaps. It depends primarily on FM-01E account/balance foundations and Activity integration, not on FM-01F; it may be scheduled alongside FM-01F only when dependencies and regression capacity permit.
+4. **FM-01H — Investments & Wealth:** manual investment records and valuation history, Loans & Liabilities, then consolidated Wealth/Net Worth based on trustworthy source domains.
+5. **FM-01I — Analytics & Reports:** complete cross-module analytics and PDF/CSV parity after the source modules are canonical.
+6. **FM-01J — Settings & Platform:** settings and platform behaviour; Backup/Restore after canonical persistence contracts; full Data Health after all relevant modules/record collections are deployed.
+7. **FM-01K — Integration & Release:** cross-module acceptance, data integrity, staging isolation, recovery, compatibility, cutover and rollback. Production remains a separate explicit approval gate.
+
+This is execution guidance within the existing canonical workstreams, not a renumbering or silent change to their approved scope. Independent discovery/design may overlap, but implementation must respect source-data and domain dependencies.
+
+### Data Health — deliberately deferred as a complete module
+
+The current Next Data Health slice remains provisional. Do not pursue piecemeal payment/recurring checks or isolated reference-guard fixes before their canonical Next collections and workflows exist. After all applicable modules and record families are deployed, audit the complete legacy Data Health, Audit and Corrections behaviour and deliver one coherent improved experience. The full audit must include transaction/account checks, lending and linked-interest integrity, payment commitments, recurring templates/occurrences, duplicate review, historical Cash review, audit history, safe correction/navigation and all applicable linked references. Preserve review states and safeguards; never silently repair, delete or mutate records.
+
+### Required module workflow
+
+For each module: (1) audit legacy and current Next behaviour; (2) research relevant modern finance-product patterns; (3) define the target user experience and information architecture; (4) classify all capabilities using the six decisions above; (5) review design before major coding; (6) implement on synthetic isolated staging; (7) test financial invariants, scenarios, device/accessibility and cross-module effects; (8) reconcile all relevant documentation and earlier PR statuses. A successful build or a visually modern screen alone is not module acceptance.
+
+**Immediate next step:** finish FM-01E closeout. FM-01F is the next canonical module after that gate; do not skip the foundation to start it prematurely.
+
