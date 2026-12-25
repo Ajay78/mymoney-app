@@ -140,3 +140,16 @@ Still unconfirmed:
 - Separate Home Screen shortcut acceptance for the current showcase build.
 
 Historical validation for PR #138: application-code head `c942f4fd9d4fdc681e93f8d091e498e90b64cc6e` passed the `Frontend Next verification` GitHub Actions check; PR #138 subsequently merged as `97be3c4c01b9243e556be1d88aa6bb0a1964f8be`. The later documentation-only Preview reference `8e4c268ff860f603711fd78b06b73383bcfe48a3` was queued at the time and is not current deployment evidence. For current work, verify the exact PR head and deployment afresh.
+
+
+## 10. User-facing staging acceptance checks
+
+For every deployed frontend feature preview presented to the user, provide a **short manual test checklist**, normally 3–5 concise bullets. The checklist should:
+
+- Cover only the key visible behaviours changed by that feature, using plain, direct language.
+- Be brief and outcome-focused; do not provide lengthy step-by-step scripts, technical implementation details, or exhaustive regression cases.
+- Include mobile/iPhone layout or interaction checks when the change affects responsive UI.
+- Link the checklist to the exact successful staging Preview for the PR head; never ask the user to test an older or unverified deployment.
+- Ask the user to report **Passed** or describe the issue. Treat acceptance as applying to the reviewed deployed feature only.
+
+Keep comprehensive automated tests and developer-side regression verification in CI/PR work. They are separate from the user's concise manual acceptance checklist. Do not reduce automated coverage merely to keep the user-facing checklist short.
