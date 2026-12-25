@@ -70,4 +70,31 @@ describe("FM-01E Data Health analyzer", () => {
     const result = deriveDataHealth(snapshot({ lendingLoans: loans }), "2026-12-25");
     expect(result.findings.map(x => x.title)).toEqual(expect.arrayContaining(["Missing or duplicate repayment ID", "Invalid repayment amounts"]));
   });
+
+  it("matches the legacy duplicate score boundary and excludes pairs just outside its amount/date limits", () => {
+    const a = tx({ id: "legacy-boundary-a", amount: 100, date: "2026-12-01", title: "", category: "" });
+    const atThreshold = tx({ id: "legacy-boundary-b", amount: 101, date: "2026-12-04", title: "", category: "" });
+    expect(buildTransactionDuplicateCandidates([a, atThreshold])).toMatchObject([{ score: 65 }]);
+    const outsideDate = { ...atThreshold, id: "legacy-outside-date", date: "2026-12-05" };
+    expect(buildTransactionDuplicateCandidates([a, outsideDate])).toHaveLength(0);
+    const outsideAmount = { ...atThreshold, id: "legacy-outside-amount", amount: 101.02, date: "2026-12-01" };
+    expect(buildTransactionDuplicateCandidates([a, outsideAmount])).toHaveLength(0);
+  });
+
+  it("preserves legacy title normalization, token similarity, category scoring and transfer destination matching", () => {
+    const a = tx({ id: "legacy-score-a", amount: 1000, date: "2026-12-01", title: "Grocery Store Purchase", category: "Food & Grocery" });
+    const similar = tx({ id: "legacy-score-b", amount: 1000, date: "2026-12-01", title: "Grocery Store", category: "Food & Grocery" });
+    expect(buildTransactionDuplicateCandidates([a, similar])[0]?.score).toBe(75);
+    const transferA = tx({ id: "transfer-a", kind: "Transfer", amount: 100, date: "2026-12-01", toAccountId: "bank-2", title: "", category: "" });
+    const transferB = tx({ id: "transfer-b", kind: "Transfer", amount: 100, date: "2026-12-01", toAccountId: "bank-3", title: "", category: "" });
+    expect(buildTransactionDuplicateCandidates([transferA, transferB])).toHaveLength(0);
+  });
+
+  it("retains the legacy maximum of 100 duplicate candidates", () => {
+    const rows = Array.from({ length: 15 }, (_, index) => tx({
+      id: "legacy-cap-" + index, amount: 500, date: "2026-12-01", title: "", category: "",
+    }));
+    expect(buildTransactionDuplicateCandidates(rows)).toHaveLength(100);
+  });
+
 });
