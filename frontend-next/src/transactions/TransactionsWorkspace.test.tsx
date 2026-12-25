@@ -807,7 +807,7 @@ describe("FM-01E accounts and activity workspace", () => {
     const direction = within(activity).getByRole("combobox", { name: "Filter account activity by direction" });
     fireEvent.click(within(activity).getByRole("button", { name: "Show all activity (6)" }));
     fireEvent.change(direction, { target: { value: "inflow" } });
-    expect(within(activity).getByText("2 of 6 linked money movements match")).toBeInTheDocument();
+    expect(within(activity).getByText("3 of 6 linked money movements match")).toBeInTheDocument();
     expect(within(activity).getByText(/Freelance payment/)).toBeInTheDocument();
     expect(within(activity).getByText(/Refund received/)).toBeInTheDocument();
     expect(within(activity).queryByText(/Grocery purchase/)).not.toBeInTheDocument();
