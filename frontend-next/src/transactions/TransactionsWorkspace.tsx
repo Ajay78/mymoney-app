@@ -534,9 +534,11 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const cashTotal = accounts.filter((account) => account.type === "Cash").reduce((sum, account) => sum + balanceOn(account), 0);
   const visibleAccounts = useMemo(() => {
     const term = accountQuery.trim().toLocaleLowerCase();
-    return accounts.filter((account) => [account.name, account.institution, account.type, account.purpose].join(" ").toLocaleLowerCase().includes(term))
-      .slice().sort((a, b) => accountSort === "name-asc" ? a.name.localeCompare(b.name) : accountSort === "balance-asc" ? balanceOn(a) - balanceOn(b) || a.name.localeCompare(b.name) : balanceOn(b) - balanceOn(a) || a.name.localeCompare(b.name));
-  }, [accounts, accountQuery, accountSort]);
+    const withBalances = accounts.map((account) => ({ account, balance: balanceOn(account) }))
+      .filter(({ account }) => [account.name, account.institution, account.type, account.purpose].join(" ").toLocaleLowerCase().includes(term));
+    return withBalances.sort((a, b) => accountSort === "name-asc" ? a.account.name.localeCompare(b.account.name) : accountSort === "balance-asc" ? a.balance - b.balance || a.account.name.localeCompare(b.account.name) : b.balance - a.balance || a.account.name.localeCompare(b.account.name))
+      .map(({ account }) => account);
+  }, [accounts, accountQuery, accountSort, workspaceRevision]);
 
   // Activity summaries use canonical transaction records, independent of text/type/account filters.
   // Future-dated entries are excluded from actual-period totals.
