@@ -215,3 +215,18 @@
   .transactions-workspace .section-heading { margin-bottom: 8px; }
   .transactions-workspace .section-heading h1 { font-size: 31px; }
 }
+
+/* Activity timeline: clear day boundaries without changing ledger semantics. */
+.tw-activity-days { display: grid; gap: 17px; }
+.tw-activity-day { display: grid; gap: 5px; min-width: 0; }
+.tw-activity-day-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 2px 3px; }
+.tw-activity-day-heading h3 { margin: 0; color: var(--tw-ink, var(--color-text)); font: 750 12px/1.3 var(--font-display); }
+.tw-activity-day-heading h3 time { font-variant-numeric: tabular-nums; }
+.tw-activity-day-heading > span { color: var(--tw-muted, var(--color-text-muted)); font-size: 10px; white-space: nowrap; }
+.tw-activity-day .tw-activity-list { padding: 0 11px; border: 1px solid var(--tw-line, var(--color-border)); border-radius: 8px; background: var(--color-surface); }
+@media (max-width: 600px) {
+  .tw-activity-days { gap: 15px; }
+  .tw-activity-day-heading { padding-inline: 1px; }
+  .tw-activity-day-heading h3 { font-size: 11px; }
+  .tw-activity-day .tw-activity-list { padding-inline: 9px; }
+}
