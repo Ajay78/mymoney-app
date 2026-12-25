@@ -522,3 +522,11 @@ The merged documentation establishes **“Preserve the intelligence. Reinvent th
 
 PR #207 was documentation-only. No runtime code, financial rules, schema, persisted data, Worker, D1, OAuth, Drive, production configuration or production `main` changes were made. The two Pages preview deployments were still queued at the last direct deployment check; user acceptance was explicitly provided. The unrelated Cloudflare Worker build check for `docs-fm03-isolation-audit-2026-12-23` failed and is not a frontend test result. Do not describe it as a Pages or application failure. FM-01E remains In Progress and FM-01F implementation remains gated on FM-01E closeout.
 
+
+
+## 25 December 2026 — PR #208 / #209 reconciliation
+
+- **Completed:** PR #208 documentation reconciliation merged to `staging-next`; PR #209 FM-01E-10 Activity/Lending integration regression merged to `staging-next`.
+- **Evidence:** PR #209 exact-head TypeScript, ESLint, unit tests and production build passed; both exact-head Pages deployments succeeded. Two separate Worker build failures were unrelated to the frontend and Pages deployments.
+- **Still open:** broader cross-surface/device regression, remaining legacy parity gates and FM-01E closeout. Do not start FM-01F until FM-01E is closed or remaining items are explicitly deferred/accepted.
+- **No scope expansion:** no runtime implementation or financial rules changed in PR #209; full Data Health payment/recurring checks remain deferred until canonical dependent modules exist.
