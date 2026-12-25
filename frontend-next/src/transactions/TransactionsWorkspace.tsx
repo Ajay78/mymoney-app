@@ -136,6 +136,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [paymentMode, setPaymentMode] = useState<"Account" | "Cash">("Account");
   const [lastUsedPaymentMode, setLastUsedPaymentMode] = useState<"Account" | "Cash">("Account");
   const [lastUsedSourceId, setLastUsedSourceId] = useState<string | null>(null);
+  const [isDuplicatingTransaction, setIsDuplicatingTransaction] = useState(false);
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(today);
   const [title, setTitle] = useState("");
@@ -145,7 +146,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [formError, setFormError] = useState("");
   const [pendingBalanceConfirmation, setPendingBalanceConfirmation] = useState<{ input: Omit<Transaction, "id">; assessment: BalanceAssessment; editingId: string | null } | null>(null);
   const categoryOptions = transactionKind === "Transfer" ? [] : transactionCategories[transactionKind];
-  const displayedCategoryOptions = editingTransactionId && category && !categoryOptions.includes(category) ? [...categoryOptions, category] : categoryOptions;
+  const displayedCategoryOptions = (editingTransactionId || isDuplicatingTransaction) && category && !categoryOptions.includes(category) ? [...categoryOptions, category] : categoryOptions;
 
   useEffect(() => {
     const unsubscribe = subscribeWorkspace(() => {
@@ -164,6 +165,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setEditingAccountId(null);
     setShowTransactionForm(false);
     setEditingTransactionId(null);
+    setIsDuplicatingTransaction(false);
     setPendingBalanceConfirmation(null);
     setExpandedTransactionId(null);
     setFormError("");
@@ -335,6 +337,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setPendingBalanceConfirmation(null);
     setShowTransactionForm(false);
     setEditingTransactionId(null);
+    setIsDuplicatingTransaction(false);
     setTransactionKind("Expense");
     setPaymentMode("Account");
     setAmount("");
@@ -352,6 +355,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       return;
     }
     setEditingTransactionId(transaction.id);
+    setIsDuplicatingTransaction(false);
     if (!["Income", "Expense", "Investment", "Transfer"].includes(transaction.kind)) {
       setFormError("This historical transaction type is preserved for review and cannot be edited in the ordinary Activity form.");
       return;
@@ -372,6 +376,33 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setShowTransactionForm(true);
     setFormError(transaction.accountId ? "" : "Choose the correct account before saving this historical record. No account has been assigned automatically.");
     setExpandedTransactionId(transaction.id);
+  }
+
+  function duplicateTransaction(transaction: Transaction) {
+    if (transaction.systemManaged || transaction.linkedRecordType || !["Income", "Expense", "Investment", "Transfer"].includes(transaction.kind) || !transaction.accountId) {
+      setFormError("This transaction cannot be duplicated here because it is managed by another feature or has incomplete source details.");
+      return;
+    }
+    const source = accounts.find((account) => account.id === transaction.accountId);
+    if (!source || (transaction.kind !== "Transfer" && ((transaction.paymentMode ?? "Account") === "Cash" ? source.type !== "Cash" : source.type === "Cash"))) {
+      setFormError("The original source account is no longer valid. Review the transaction in Data Health before duplicating it.");
+      return;
+    }
+    setPendingBalanceConfirmation(null);
+    setEditingTransactionId(null);
+    setIsDuplicatingTransaction(true);
+    setTransactionKind(transaction.kind as TransactionKind);
+    setPaymentMode((transaction.paymentMode ?? "Account") as "Account" | "Cash");
+    setAmount(String(transaction.amount));
+    setDate(today);
+    setTitle(transaction.title);
+    setCategory(transaction.category || transactionCategories[transaction.kind as Exclude<TransactionKind, "Transfer">]?.[0] || "");
+    setSourceId(transaction.accountId);
+    setDestinationId(transaction.toAccountId ?? "");
+    setNotes(transaction.notes ?? "");
+    setShowTransactionForm(true);
+    setFormError("");
+    setExpandedTransactionId(null);
   }
 
   useEffect(() => {
@@ -440,6 +471,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       }
       setLastUsedPaymentMode(input.paymentMode === "Cash" ? "Cash" : "Account");
       setLastUsedSourceId(input.accountId ?? null);
+      setIsDuplicatingTransaction(false);
       setPendingBalanceConfirmation(null);
       setAmount(""); setTitle(""); setCategory(""); setNotes("");
       setEditingTransactionId(null); setShowTransactionForm(false); setFormError("");
@@ -638,7 +670,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     <div className="tw-toolbar">
       <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Synthetic staging workspace · saved in this browser</p></div>
       <div className="tw-actions">
-        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { const preferredSources = accounts.filter((account) => lastUsedPaymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash"); const preferredSource = preferredSources.find((account) => account.id === lastUsedSourceId) ?? preferredSources[0]; setPendingBalanceConfirmation(null); setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode(lastUsedPaymentMode); setSourceId(preferredSource?.id ?? ""); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
+        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { const preferredSources = accounts.filter((account) => lastUsedPaymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash"); const preferredSource = preferredSources.find((account) => account.id === lastUsedSourceId) ?? preferredSources[0]; setPendingBalanceConfirmation(null); setEditingTransactionId(null); setIsDuplicatingTransaction(false); setTransactionKind("Expense"); setPaymentMode(lastUsedPaymentMode); setSourceId(preferredSource?.id ?? ""); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
       </div>
     </div>
     {storageMessage && <p className="tw-error" role="alert">Staging storage issue: {storageMessage}</p>}{formError && <p className="tw-error" role="alert">{formError}</p>}
@@ -842,7 +874,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
         const transaction = item.transaction;
         const source = accounts.find((account) => account.id === transaction.accountId);
         const destination = accounts.find((account) => account.id === transaction.toAccountId);
-        return <article className="tw-transaction-row" key={transaction.id}><span className={`tw-kind-icon tw-kind-${transaction.kind.toLowerCase()}`}>{transaction.kind === "Income" ? "↙" : transaction.kind === "Transfer" ? "⇄" : transaction.kind === "Investment" ? "◇" : "↗"}</span><span className="tw-transaction-copy"><strong>{transaction.title}</strong><small>{transaction.category} · {transaction.date} · {source?.name ?? "Unknown account"}{destination ? ` → ${destination.name}` : ""}</small>{expandedTransactionId === transaction.id && <span className="tw-transaction-detail"><span>Type: {transaction.kind}</span><span>Account: {source?.name ?? "Unknown account"}</span>{destination && <span>To: {destination.name}</span>}<span>Payment mode: {transaction.paymentMode ?? "Account"}</span><span>Notes: {transaction.notes || "—"}</span>{(transaction.systemManaged || transaction.linkedRecordType) && <span className="tw-form-hint">Managed by linked {transaction.linkedRecordType ?? "system"} record. Editing and deletion are disabled.</span>}</span>}<span className="tw-transaction-actions"><button type="button" onClick={() => setExpandedTransactionId(expandedTransactionId === transaction.id ? null : transaction.id)} aria-expanded={expandedTransactionId === transaction.id} aria-label={`Details for ${transaction.title}`}>Details</button><button type="button" aria-label={`Edit ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => startEditTransaction(transaction)}>Edit</button><button type="button" aria-label={`Delete ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => removeTransaction(transaction)}>Delete</button></span></span><strong className={transaction.kind === "Income" ? "tw-positive" : "tw-negative"}>{transaction.kind === "Income" ? "+" : transaction.kind === "Transfer" ? "↔ " : "−"}{formatMoney(transaction.amount)}</strong></article>;
+        return <article className="tw-transaction-row" key={transaction.id}><span className={`tw-kind-icon tw-kind-${transaction.kind.toLowerCase()}`}>{transaction.kind === "Income" ? "↙" : transaction.kind === "Transfer" ? "⇄" : transaction.kind === "Investment" ? "◇" : "↗"}</span><span className="tw-transaction-copy"><strong>{transaction.title}</strong><small>{transaction.category} · {transaction.date} · {source?.name ?? "Unknown account"}{destination ? ` → ${destination.name}` : ""}</small>{expandedTransactionId === transaction.id && <span className="tw-transaction-detail"><span>Type: {transaction.kind}</span><span>Account: {source?.name ?? "Unknown account"}</span>{destination && <span>To: {destination.name}</span>}<span>Payment mode: {transaction.paymentMode ?? "Account"}</span><span>Notes: {transaction.notes || "—"}</span>{(transaction.systemManaged || transaction.linkedRecordType) && <span className="tw-form-hint">Managed by linked {transaction.linkedRecordType ?? "system"} record. Editing and deletion are disabled.</span>}</span>}<span className="tw-transaction-actions"><button type="button" onClick={() => setExpandedTransactionId(expandedTransactionId === transaction.id ? null : transaction.id)} aria-expanded={expandedTransactionId === transaction.id} aria-label={`Details for ${transaction.title}`}>Details</button><button type="button" aria-label={`Edit ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => startEditTransaction(transaction)}>Edit</button><button type="button" aria-label={`Duplicate ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType || !transaction.accountId || !["Income", "Expense", "Investment", "Transfer"].includes(transaction.kind))} onClick={() => duplicateTransaction(transaction)}>Duplicate</button><button type="button" aria-label={`Delete ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => removeTransaction(transaction)}>Delete</button></span></span><strong className={transaction.kind === "Income" ? "tw-positive" : "tw-negative"}>{transaction.kind === "Income" ? "+" : transaction.kind === "Transfer" ? "↔ " : "−"}{formatMoney(transaction.amount)}</strong></article>;
       })}</div>
       </section>) : <div className="tw-empty"><strong>No matching activity</strong><span>Try changing the period, search or filters.</span></div>}</div>
     </>}

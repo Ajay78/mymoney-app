@@ -627,6 +627,24 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("+₹52,000")).toBeInTheDocument();
   });
 
+  it("duplicates an ordinary transaction into a new draft dated today without changing the original", () => {
+    const original = getSharedTransactions().find((transaction) => transaction.title === "Sample salary credit");
+    expect(original).toBeTruthy();
+    const beforeCount = getSharedTransactions().length;
+    render(<TransactionsWorkspace mode="activity" />);
+    const row = screen.getByText("Sample salary credit").closest("article") as HTMLElement;
+    fireEvent.click(within(row).getByRole("button", { name: "Duplicate Sample salary credit" }));
+    expect(screen.getByRole("heading", { name: "New transaction" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Amount (₹)")).toHaveValue(original!.amount);
+    expect(screen.getByLabelText("Description")).toHaveValue("Sample salary credit");
+    expect(screen.getByLabelText("Date")).not.toHaveValue(original!.date);
+    expect(getSharedTransactions()).toHaveLength(beforeCount);
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(getSharedTransactions()).toHaveLength(beforeCount + 1);
+    expect(getSharedTransactions().find((transaction) => transaction.id === original!.id)).toEqual(original);
+    expect(getSharedTransactions().filter((transaction) => transaction.title === "Sample salary credit")).toHaveLength(2);
+  });
+
   it("confirms transaction deletion and updates the account balance", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     const { unmount } = render(<TransactionsWorkspace mode="activity" />);

@@ -453,3 +453,7 @@ The Activity enhancement batch keeps the existing transaction and account contra
 ## PR #228 — Transaction entry convenience — 25 December 2026
 
 The Add transaction form now reuses the last successfully saved payment mode and a valid source account for the next entry during the current workspace session. The source is checked against the selected mode before reuse: Cash mode can select only the Cash Wallet, while Account mode excludes Cash Wallet. If the remembered source is no longer available or is incompatible, the first valid source for the mode is used. This is a non-financial form convenience; edit flows continue to load the original transaction values and all existing transaction validation, DEC-050 balance assessment and account posting logic remain unchanged. Automated validation and user staging acceptance are pending.
+
+## PR #229 — Duplicate transaction entry — 25 December 2026
+
+Ordinary supported Activity transactions can be duplicated into a new draft. The draft copies kind, amount, description, category, account source/destination and notes, but uses today's date and has no existing transaction ID. The original remains unchanged unless the user separately edits it. The Duplicate action is unavailable for linked/system-managed entries, unsupported historical transaction kinds, or entries without a compatible source account. Saving uses the normal transaction pipeline, including date-effective balance assessment and confirmation; this feature does not bypass or change financial rules. Validation and user acceptance pending.
