@@ -419,6 +419,9 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Cash groceries" } });
     fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
     expect(screen.getByText("Cash groceries").closest("article")).toHaveTextContent("Cash Wallet");
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    expect(screen.getByLabelText("Payment mode")).toHaveValue("Cash");
+    expect(screen.getByLabelText("Cash Wallet").selectedOptions[0].textContent).toMatch(/Cash Wallet/);
     unmount();
     render(<TransactionsWorkspace mode="accounts" />);
     expect(screen.getAllByText("₹8,150").length).toBeGreaterThan(0);
