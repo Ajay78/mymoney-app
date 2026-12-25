@@ -706,6 +706,7 @@ describe("FM-01E accounts and activity workspace", () => {
 
   it("remembers recent Activity searches for quick reuse", () => {
     render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
     const search = screen.getByRole("searchbox", { name: "Search" });
     fireEvent.change(search, { target: { value: "Household" } });
     fireEvent.keyDown(search, { key: "Enter" });
