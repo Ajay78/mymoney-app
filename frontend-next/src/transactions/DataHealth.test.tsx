@@ -51,5 +51,5 @@ describe("FM-01E Data Health workspace", () => {
     const row = screen.getByText("Invalid repayment amounts").closest("article") as HTMLElement;
     fireEvent.click(within(row).getByRole("button", { name: "Open record" }));
     expect(onOpenLoan).toHaveBeenCalledWith(loan.id, "health-repayment");
-  });;
+  });
 });
