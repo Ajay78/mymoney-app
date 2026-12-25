@@ -844,3 +844,8 @@ PR #219 was accepted on staging and merged into `staging-next` at `e9332a7c4413c
 ## Account creation form hierarchy — current PR
 
 The current branch `feat/account-form-hierarchy` groups new-account entry into Account essentials, Opening balance, and Purpose & notes. Bank/custom-bank selection and logo preview remain conditional; Cash Wallet still has its own opening-balance date and remains a separate payment wallet. Existing validation, save behaviour and data fields are preserved. Automated checks and staging acceptance are pending.
+
+
+## Account purpose dropdown — 25 December 2026
+
+The Purpose field is a controlled dropdown using the existing standard purpose choices plus `Other`; optional Notes remain free text. The stored purpose remains a string, so this is a form-level usability change and does not alter the account data contract.
