@@ -635,7 +635,7 @@ describe("FM-01E accounts and activity workspace", () => {
     const row = screen.getByText("Sample salary credit").closest("article") as HTMLElement;
     fireEvent.click(within(row).getByRole("button", { name: "Duplicate Sample salary credit" }));
     expect(screen.getByRole("heading", { name: "New transaction" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Amount (₹)")).toHaveValue(String(original!.amount));
+    expect(screen.getByLabelText("Amount (₹)")).toHaveValue(original!.amount);
     expect(screen.getByLabelText("Description")).toHaveValue("Sample salary credit");
     expect(screen.getByLabelText("Date")).not.toHaveValue(original!.date);
     expect(getSharedTransactions()).toHaveLength(beforeCount);
