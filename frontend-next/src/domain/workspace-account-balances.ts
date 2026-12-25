@@ -40,11 +40,11 @@ export function deriveWorkspaceAccountBalances(args: {
   if (!isDateOnly(args.asOfDate)) throw new TypeError("A valid YYYY-MM-DD balance date is required.");
   const asOfDate = args.asOfDate as DateOnly;
   const issues: AccountBalanceReadIssue[] = [];
-  const adapt = <T extends { id: string }>(items: readonly object[], source: AccountBalanceReadIssue["source"], fn: (item: unknown) => { value: T; issues: readonly { message: string; code?: string; field?: string }[] }) =>
+  const adapt = <T extends { id: string }>(items: readonly object[], source: AccountBalanceReadIssue["source"], fn: (item: unknown) => { value: T; issues: readonly { message: string; code?: string; field?: string; recordId?: string }[] }) =>
     items.map((item) => {
       const result = fn(item);
       result.issues.forEach((issue) => issues.push({
-        source, recordId: result.value.id,
+        source, recordId: issue.recordId ?? result.value.id,
         ...(issue.code ? { code: issue.code } : {}),
         ...(issue.field ? { field: issue.field } : {}),
         message: issue.message,
