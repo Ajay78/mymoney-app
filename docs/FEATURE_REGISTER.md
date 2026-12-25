@@ -714,3 +714,7 @@ Account Details adds a compact search field when an account has more than five c
 ### FM-01E Activity & transaction entry update — 25 December 2026
 
 PR #227 (smart Activity filters and period insights) is merged and user-accepted on iPhone; its post-merge staging deployment succeeded at `https://38269565.mymoney-next-staging.pages.dev`. PR #228 is the next small Activity/Transactions enhancement: reuse the last successfully saved payment mode and compatible source account in the next Add transaction form within the current workspace session. It does not alter financial rules or data contracts. PR #228 validation and user staging acceptance remain pending. FM-01E remains In Progress and FM-01F remains gated.
+
+### FM-01E Activity & transaction entry update — 25 December 2026
+
+PR #228 is merged and accepted; its post-merge staging deployment succeeded. PR #229 adds Duplicate for eligible ordinary transactions, opening a new unsaved draft with today's date and copied details; the original remains unchanged and normal balance safeguards apply. PR #229 validation and staging acceptance pending. FM-01E remains In Progress; FM-01F remains gated.
