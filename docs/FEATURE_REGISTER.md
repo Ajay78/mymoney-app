@@ -706,3 +706,6 @@ Account Details adds a compact search field when an account has more than five c
 
 
 - **FM-01E — Account Details date-grouped activity:** Account activity is grouped into newest-first date sections with per-day movement counts. Existing search, latest-five / Show-all and inline details remain available; display-only, no financial behaviour change. Staging validation pending.
+
+
+- **FM-01E — Account activity direction filter:** Account Details can narrow the existing searchable movement history to All movements, Money in, or Money out. The filter composes with search and resets on account change; display-only, no financial behaviour change. Staging validation pending.
