@@ -618,7 +618,8 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
 
     expect(within(bankCard).getByText("3 linked transactions")).toBeInTheDocument();
-    expect(within(bankCard).getByText(/Interest from Account detail borrower/)).toBeInTheDocument();
+    const linkedInterest = within(bankCard).getAllByText((_, element) => element?.tagName === "SPAN" && element.textContent?.includes("Interest from Account detail borrower") === true);
+    expect(linkedInterest).toHaveLength(1);
 
     const lendingHistory = screen.getByRole("heading", { name: "Lending principal activity" }).closest(".tw-detail-history") as HTMLElement;
     expect(within(lendingHistory).getByText("2 linked principal movements")).toBeInTheDocument();
