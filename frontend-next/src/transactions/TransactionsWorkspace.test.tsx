@@ -253,7 +253,7 @@ describe("FM-01E accounts and activity workspace", () => {
     const card = screen.getAllByText(accountName, { exact: true }).map((element) => element.closest("article.tw-account-card")).find((element): element is HTMLElement => element !== null)!;
     fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
     expect(confirm).not.toHaveBeenCalled();
-    expect(screen.getByText(accountName, { exact: true })).toBeInTheDocument();
+    expect(screen.getAllByText(accountName, { exact: true }).length).toBeGreaterThan(0);
     expect(screen.getByRole("alert")).toHaveTextContent("Resolve those records first");
     expect(getWorkspaceSnapshot().accounts.some((account) => account.id === (accountName === "Cash Wallet" ? "acc-cash-1" : "acc-bank-1"))).toBe(true);
     confirm.mockRestore();
