@@ -645,6 +645,44 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(getSharedTransactions().filter((transaction) => transaction.title === "Sample salary credit")).toHaveLength(2);
   });
 
+  it("warns about a matching transaction but allows an intentional duplicate", () => {
+    const existing = getSharedTransactions().find((transaction) => transaction.title === "Household expenses")!;
+    const beforeCount = getSharedTransactions().length;
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: existing.kind } });
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: String(existing.amount) } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: existing.title } });
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: existing.date } });
+    fireEvent.change(screen.getByLabelText("Payment mode"), { target: { value: existing.paymentMode ?? "Account" } });
+    const sourceLabel = (existing.paymentMode ?? "Account") === "Cash" ? "Cash Wallet" : "Account";
+    fireEvent.change(screen.getByLabelText(sourceLabel), { target: { value: existing.accountId } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Possible duplicate found");
+    expect(screen.getByRole("button", { name: "Save anyway" })).toBeInTheDocument();
+    expect(getSharedTransactions()).toHaveLength(beforeCount);
+    fireEvent.click(screen.getByRole("button", { name: "Save anyway" }));
+    expect(getSharedTransactions()).toHaveLength(beforeCount + 1);
+  });
+
+  it("clears a duplicate warning when the draft details change", () => {
+    const existing = getSharedTransactions().find((transaction) => transaction.title === "Household expenses")!;
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: existing.kind } });
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: String(existing.amount) } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: existing.title } });
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: existing.date } });
+    fireEvent.change(screen.getByLabelText("Payment mode"), { target: { value: existing.paymentMode ?? "Account" } });
+    const sourceLabel = (existing.paymentMode ?? "Account") === "Cash" ? "Cash Wallet" : "Account";
+    fireEvent.change(screen.getByLabelText(sourceLabel), { target: { value: existing.accountId } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Possible duplicate found");
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "A genuinely different entry" } });
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save transaction" })).toBeInTheDocument();
+  });
+
   it("confirms transaction deletion and updates the account balance", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     const { unmount } = render(<TransactionsWorkspace mode="activity" />);
