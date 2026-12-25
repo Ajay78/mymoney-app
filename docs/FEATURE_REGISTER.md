@@ -722,3 +722,8 @@ PR #228 is merged and accepted; its post-merge staging deployment succeeded. PR 
 ## Activity duplicate-entry safeguard
 
 The Add/Edit Transaction flow checks for an exact likely duplicate using type, amount, date, source/destination account, payment mode and normalized description. It displays a non-blocking warning and requires a second explicit Save anyway action; legitimate repeated payments remain recordable. The current record is excluded while editing, linked/system-managed entries are excluded from matching, and changing draft details resets the warning. This is an advisory UX safeguard only: no transaction is blocked permanently, modified or deleted, and no financial calculation or data contract changes. PR #230 validation and staging acceptance pending.
+
+
+## Activity productivity batch — PR #231 — 25 December 2026
+
+Planned consolidated scope: richer transaction details; recent Activity search reuse (session-only); multi-select of visible eligible ordinary transactions; bulk category correction restricted to a single transaction kind; confirmed bulk deletion; and selected-record CSV export. Every bulk category/delete operation uses the existing workspace store so per-record audit diffs are retained. Linked/system-managed, Lending, Transfer and unsupported historical entries are not bulk-editable/deletable from this surface. Existing amount-range search remains available. No schema or financial calculation changes are intended. PR #231 CI, exact-head staging deployment and user acceptance pending.
