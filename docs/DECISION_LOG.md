@@ -754,3 +754,8 @@ PR #196 (shared shell, More-last contextual navigation, global appearance and Da
 Draft PR #203 adds test-only differential checks between `deriveWorkspaceAccountBalances` and the D1 legacy `accountBalanceBreakdown` oracle across mixed transaction types, ordinary transfer legs, Lending principal/repayments, Pool funding, Cash opening dates, historical include/exclude, Cash adjustments, future events and undated references. The oracle now counts linked invalid-date transactions before the Cash exclusion filter, matching the exact legacy breakdown.
 
 DEC-054's atomic historical Cash-opening transfer treatment and PR #198's explicit Cash Wallet-funded Pool movement are documented approved contracts/extensions, not claims of legacy parity. Preserve them; no financial rule is silently changed. PR #203 is test-only; exact-head CI, Pages deployment and user acceptance remain pending. FM-01E stays **In Progress** and FM-01F remains blocked pending the remaining FM-01E gates or explicit deferral/acceptance.
+
+
+## PR #203 verification — 25 December 2026
+
+Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8f86c5a4289a96af2edd33bad4` passed Actions run `51767907587` (typecheck, ESLint, unit tests, production build) and exact-head isolated Pages deployment `https://13756230.mymoney-staging.pages.dev` succeeded. The earlier test failures were corrected in the final head; no application code or financial behaviour changed. User device acceptance remains pending and PR #203 remains draft/open/unmerged. Keep FM-01E In Progress; no FM-01F or production changes are authorised.
