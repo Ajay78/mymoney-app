@@ -153,11 +153,12 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByRole("region", { name: "Purpose and notes" })).toBeInTheDocument();
     expect(screen.getByLabelText("Purpose").tagName).toBe("SELECT");
     expect(screen.getByRole("option", { name: "Salary account" })).toBeInTheDocument();
-    expect(screen.getAllByRole("option", { name: "Other" }).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByLabelText("Purpose")).toHaveValue("General");
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Travel account" } });
     fireEvent.change(screen.getByLabelText("Bank"), { target: { value: "Other" } });
     fireEvent.change(screen.getByLabelText("Custom bank name"), { target: { value: "Sample Credit Union" } });
-    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Annual insurance premiums and medical buffer" } });
+    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Other" } });
+    fireEvent.change(screen.getByLabelText("Custom purpose"), { target: { value: "Annual insurance premiums and medical buffer" } });
     fireEvent.change(screen.getByLabelText("Opening balance (₹)"), { target: { value: "12000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save account" }));
     expect(screen.getByText("Travel account")).toBeInTheDocument();
