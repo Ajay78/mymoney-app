@@ -87,6 +87,17 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(summary).getByText("₹0")).toBeInTheDocument();
   });
 
+  it("shows the active Activity filter count and lets users clear filters while collapsed", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Type filter" }), { target: { value: "Expense" } });
+    fireEvent.click(screen.getByRole("button", { name: "Collapse activity filters" }));
+    expect(screen.getByText("1 active filter")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.queryByText(/active filters?/)).not.toBeInTheDocument();
+    expect(screen.getByText("Clear filters")).not.toBeVisible();
+  });
+
   it("updates Activity summaries when the selected period changes", () => {
     setSharedTransactions([
       ...getSharedTransactions(),
