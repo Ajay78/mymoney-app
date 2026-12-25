@@ -259,6 +259,20 @@ describe("FM-01E accounts and activity workspace", () => {
     confirm.mockRestore();
   });
 
+  it("does not treat Cash-sourced Lending Pool funding as a Cash Wallet account reference", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    setSharedLendingRecords({ lendingPoolFunds: [{
+      id: "delete-guard-cash-pool-fund", amount: 100, date: "2026-12-18",
+      sourceMode: "Cash", accountId: "acc-cash-1", balanceAffecting: true,
+    }] });
+    render(<TransactionsWorkspace mode="accounts" />);
+    const card = screen.getAllByText("Cash Wallet", { exact: true }).map((element) => element.closest("article")).find((element): element is HTMLElement => element !== null)!;
+    fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    confirm.mockRestore();
+  });
+
   it("keeps the legacy Physical cash purpose default for newly created Cash accounts", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
