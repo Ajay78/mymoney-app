@@ -80,4 +80,22 @@ describe("FM-01E-02 unified workspace account balance read model", () => {
     expect(result.balances.get("bank-1")).toBe(1000);
   });
 
+  it("retains nested repayment IDs from Lending adapter issues", () => {
+    const result = deriveWorkspaceAccountBalances({
+      accounts: [account],
+      transactions: [],
+      cashAdjustments: [],
+      lendingLoans: [{
+        id: "loan-1", borrower: "Borrower", principal: 200, date: "2026-01-02",
+        accountId: "bank-1", paymentMode: "Account", balanceAffecting: true,
+        repayments: [{ id: "rep-malformed", principal: "bad", interest: 0, date: "2026-01-05", accountId: "bank-1", paymentMode: "Account", balanceAffecting: true }],
+      }],
+      lendingPoolFunds: [], lendingPoolAdjustments: [], asOfDate: "2026-01-31",
+    });
+
+    expect(result.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ source: "lending", recordId: "rep-malformed", field: "principal", code: "invalid" }),
+    ]));
+  });
+
 });
