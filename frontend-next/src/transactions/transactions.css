@@ -296,3 +296,6 @@
 
 .tw-account-activity-search { display: grid; gap: 5px; max-width: 360px; margin: 8px 0 10px; color: var(--tw-muted, var(--color-text-secondary)); font-size: 11px; font-weight: 650; }
 .tw-account-activity-search .ds-input { width: 100%; min-width: 0; }
+
+.tw-account-movement-details { display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 7px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-size: 10px; line-height: 1.4; }
+.tw-account-activity-detail { display: block; margin-top: 5px; color: var(--color-text-muted); font-size: 10px; line-height: 1.5; }
