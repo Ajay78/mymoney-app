@@ -54,7 +54,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(newer).toBeInTheDocument();
     expect(older).toBeInTheDocument();
     expect(newer.compareDocumentPosition(older) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(newer.parentElement).toHaveTextContent(/\\d+ entr(y|ies)/);
+    expect(newer.parentElement).toHaveTextContent(/\d+ entr(y|ies)/);
     expect(screen.getByText("Saturday purchase")).toBeInTheDocument();
     expect(screen.getByText("Wednesday income")).toBeInTheDocument();
   });
