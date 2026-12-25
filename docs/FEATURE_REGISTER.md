@@ -713,15 +713,15 @@ Account Details adds a compact search field when an account has more than five c
 
 ### FM-01E Activity & transaction entry update — 25 December 2026
 
-PR #227 (smart Activity filters and period insights) is merged and user-accepted on iPhone; its post-merge staging deployment succeeded at `https://38269565.mymoney-next-staging.pages.dev`. PR #228 is the next small Activity/Transactions enhancement: reuse the last successfully saved payment mode and compatible source account in the next Add transaction form within the current workspace session. It does not alter financial rules or data contracts. PR #228 validation and user staging acceptance remain pending. FM-01E remains In Progress and FM-01F remains gated.
+PR #227 (smart Activity filters and period insights) is merged and user-accepted on iPhone; its post-merge staging deployment succeeded at `https://38269565.mymoney-next-staging.pages.dev`. PR #228 is merged, user-accepted and its post-merge staging deployment succeeded. It reuses the last successfully saved payment mode and compatible source account in Add transaction without altering financial rules or data contracts. FM-01E remains In Progress and FM-01F remains gated.
 
 ### FM-01E Activity & transaction entry update — 25 December 2026
 
-PR #228 is merged and accepted; its post-merge staging deployment succeeded. PR #229 adds Duplicate for eligible ordinary transactions, opening a new unsaved draft with today's date and copied details; the original remains unchanged and normal balance safeguards apply. PR #229 validation and staging acceptance pending. FM-01E remains In Progress; FM-01F remains gated.
+PR #228 is merged and accepted; its post-merge staging deployment succeeded. PR #229 is merged and user-accepted on iPhone after CI and exact-head staging deployment passed. Duplicate opens a new unsaved draft with today's date and copied details; the original remains unchanged and normal balance safeguards apply. FM-01E remains In Progress; FM-01F remains gated.
 
 ## Activity duplicate-entry safeguard
 
-The Add/Edit Transaction flow checks for an exact likely duplicate using type, amount, date, source/destination account, payment mode and normalized description. It displays a non-blocking warning and requires a second explicit Save anyway action; legitimate repeated payments remain recordable. The current record is excluded while editing, linked/system-managed entries are excluded from matching, and changing draft details resets the warning. This is an advisory UX safeguard only: no transaction is blocked permanently, modified or deleted, and no financial calculation or data contract changes. PR #230 validation and staging acceptance pending.
+The Add/Edit Transaction flow checks for an exact likely duplicate using type, amount, date, source/destination account, payment mode and normalized description. It displays a non-blocking warning and requires a second explicit Save anyway action; legitimate repeated payments remain recordable. The current record is excluded while editing, linked/system-managed entries are excluded from matching, and changing draft details resets the warning. This is an advisory UX safeguard only: no transaction is blocked permanently, modified or deleted, and no financial calculation or data contract changes. PR #230 passed CI and exact-head staging, was user-accepted on iPhone and merged to staging-next.
 
 
 ## Activity productivity batch — PR #231 — 25 December 2026
