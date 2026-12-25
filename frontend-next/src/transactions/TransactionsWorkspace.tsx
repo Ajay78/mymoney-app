@@ -502,13 +502,13 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       // Run existing structural/account/payment validation first; the assessment is the DEC-050 balance decision.
       const validated = createTransaction(input, accounts, editingTransactionId
         ? transactions.filter((item) => item.id !== editingTransactionId) : transactions, true);
-      const normalizedTitle = input.title.trim().toLocaleLowerCase().replace(/\\s+/g, " ");
+      const normalizedTitle = input.title.trim().toLocaleLowerCase().replace(/\s+/g, " ");
       const possibleDuplicate = transactions.find((item) => item.id !== editingTransactionId
         && !item.systemManaged && !item.linkedRecordType
         && item.kind === input.kind && item.amount === input.amount && item.date === input.date
         && item.accountId === input.accountId && (item.toAccountId ?? null) === (input.toAccountId ?? null)
         && (item.paymentMode ?? "Account") === (input.paymentMode ?? "Account")
-        && item.title.trim().toLocaleLowerCase().replace(/\\s+/g, " ") === normalizedTitle);
+        && item.title.trim().toLocaleLowerCase().replace(/\s+/g, " ") === normalizedTitle);
       if (possibleDuplicate && !duplicateWarningShown) {
         setDuplicateMatch(possibleDuplicate);
         setDuplicateWarningShown(true);
