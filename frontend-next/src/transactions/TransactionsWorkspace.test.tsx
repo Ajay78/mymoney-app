@@ -148,6 +148,9 @@ describe("FM-01E accounts and activity workspace", () => {
   it("adds a bank account with an opening balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
+    expect(screen.getByRole("region", { name: "Account essentials" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Opening balance" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Purpose and notes" })).toBeInTheDocument();
     expect(screen.getByLabelText("Purpose")).toHaveAttribute("list", "new-account-purpose-suggestions");
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Travel account" } });
     fireEvent.change(screen.getByLabelText("Bank"), { target: { value: "Other" } });
