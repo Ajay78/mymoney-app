@@ -768,7 +768,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(within(accountActivity).getByRole("button", { name: "Show all activity (6)" }));
     expect(within(accountActivity).getByText(/Oldest account activity/)).toBeInTheDocument();
     fireEvent.click(within(accountActivity).getByRole("button", { name: "Show latest 5" }));
-    expect(within(accountActivity).queryByText("Oldest account activity")).not.toBeInTheDocument();
+    expect(within(accountActivity).queryByText(/Oldest account activity/)).not.toBeInTheDocument();
   });
 
   it("requires explicit confirmation before saving an expense that makes today's balance negative", () => {
