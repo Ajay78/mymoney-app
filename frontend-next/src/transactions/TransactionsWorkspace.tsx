@@ -61,6 +61,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [expandedTransactionId, setExpandedTransactionId] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
+  const [showAllAccountActivity, setShowAllAccountActivity] = useState(false);
   const [accountQuery, setAccountQuery] = useState("");
   const [accountSort, setAccountSort] = useState<"balance-desc" | "balance-asc" | "name-asc">("balance-desc");
   const [cashAdjustments, setCashAdjustmentsState] = useState<CashAdjustment[]>(getSharedCashAdjustments);
@@ -641,7 +642,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     {mode === "accounts" && <div className="tw-account-list">{visibleAccounts.length ? visibleAccounts.map((account) => <article className="tw-account-card" key={account.id}>
       <div className="tw-account-icon">{<BankMark institution={account.institution} cash={account.type === "Cash"} />}</div>
       <div className="tw-account-main"><div className="tw-account-name"><strong>{account.name}</strong><Badge tone={account.type === "Cash" ? "positive" : "neutral"}>{account.type === "Cash" ? "Cash Wallet" : account.type}</Badge></div><small>{account.institution} · Opening {formatMoney(account.openingBalance)}</small></div>
-      <div className="tw-account-value"><strong>{formatMoney(balanceOn(account))}</strong><div className="tw-account-actions"><button type="button" onClick={() => setSelectedAccount(selectedAccount === account.id ? null : account.id)} aria-expanded={selectedAccount === account.id}>Details</button><button type="button" onClick={() => startEditAccount(account)}>Edit</button><button type="button" onClick={() => removeAccount(account)}>Delete</button></div></div>
+      <div className="tw-account-value"><strong>{formatMoney(balanceOn(account))}</strong><div className="tw-account-actions"><button type="button" onClick={() => { setSelectedAccount(selectedAccount === account.id ? null : account.id); setShowAllAccountActivity(false); }} aria-expanded={selectedAccount === account.id}>Details</button><button type="button" onClick={() => startEditAccount(account)}>Edit</button><button type="button" onClick={() => removeAccount(account)}>Delete</button></div></div>
       {selectedAccount === account.id && <div className="tw-account-detail-panel">
         <div className="tw-account-detail-grid"><span>Opening date<strong>{account.openingDate ?? "Needs review"}</strong></span><span>Purpose: {account.purpose}</span><span>Notes: {account.notes || "—"}</span><span>Current balance<strong>{formatMoney(balanceOn(account))}</strong></span></div>
         {(() => { const breakdown = breakdownOn(account); return breakdown && <details className="tw-balance-breakdown-detail">
@@ -698,7 +699,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
             id: item.id, date: item.date, title: item.title, kind: "Lending", amount: item.amount, direction: item.direction,
           }));
           const recentMovements = [...transactionMovements, ...lendingMovements].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
-          return <div className="tw-detail-history"><h4>Recent account activity</h4><p>{recentMovements.length} linked money movements · latest 5 shown</p>{recentMovements.slice(0,5).map((item) => <div key={item.id}><span>{item.date} · {item.title} · {item.kind}</span><strong className={item.direction === "inflow" ? "tw-positive" : "tw-negative"}>{item.direction === "inflow" ? "+" : "−"}{formatMoney(item.amount)}</strong></div>)}{recentMovements.length === 0 && <p>No linked activity yet.</p>}</div>;
+          return <div className="tw-detail-history"><h4>Recent account activity</h4><p>{recentMovements.length} linked money movements · latest 5 shown</p>{recentMovements.slice(0, showAllAccountActivity ? recentMovements.length : 5).map((item) => <div key={item.id}><span>{item.date} · {item.title} · {item.kind}</span><strong className={item.direction === "inflow" ? "tw-positive" : "tw-negative"}>{item.direction === "inflow" ? "+" : "−"}{formatMoney(item.amount)}</strong></div>)}{recentMovements.length === 0 && <p>No linked activity yet.</p>}{recentMovements.length > 5 && <button className="tw-account-activity-toggle" type="button" onClick={() => setShowAllAccountActivity((current) => !current)}>{showAllAccountActivity ? "Show latest 5" : `Show all activity (${recentMovements.length})`}</button>}</div>;
         })()}
       </div>}
     </article>) : <div className="tw-empty"><strong>{accounts.length ? "No matching accounts" : "No accounts yet"}</strong><span>{accounts.length ? "Try another search term." : "Add an account to start tracking balances."}</span>{accountQuery && <button className="ds-button ds-button--ghost" type="button" onClick={() => setAccountQuery("")}>Clear search</button>}</div>}</div>}
