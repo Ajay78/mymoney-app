@@ -32,7 +32,7 @@ function BankMark({ institution, cash = false }: { institution: string; cash?: b
     : <span className="tw-bank-fallback" aria-label={institution || "Other bank"}>BK</span>;
 }
 
-export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
+export default function TransactionsWorkspace({ mode, focusTransactionId = null, onFocusHandled }: { mode: Mode; focusTransactionId?: string | null; onFocusHandled?: () => void }) {
   const [accounts, setAccountsState] = useState<Account[]>(getSharedAccounts);
   const [workspaceRevision, setWorkspaceRevision] = useState(0);
   const [transactions, setTransactionsState] = useState<Transaction[]>(getSharedTransactions);
@@ -322,6 +322,16 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
     setFormError("");
     setExpandedTransactionId(transaction.id);
   }
+
+  useEffect(() => {
+    if (mode !== "activity" || !focusTransactionId) return;
+    const transaction = getSharedTransactions().find(item => item.id === focusTransactionId);
+    if (transaction) {
+      setExpandedTransactionId(transaction.id);
+      startEditTransaction(transaction);
+    } else setFormError("This transaction is no longer available. Refresh Data Health and review again.");
+    onFocusHandled?.();
+  }, [focusTransactionId, mode, onFocusHandled]);
 
   function assessDraftBalance(input: Omit<Transaction, "id">, candidateId: string) {
     const priorVersion = transactions.find((item) => item.id === candidateId);
