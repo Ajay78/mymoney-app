@@ -376,7 +376,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     if (mode !== "activity" || !focusTransactionId) return;
     const transaction = getSharedTransactions().find(item => item.id === focusTransactionId);
     if (transaction) {
-      setQuery(""); setKindFilter("All"); setAccountFilter("All"); setCategoryFilter("All");
+      setQuery(""); setKindFilter("All"); setAccountFilter("All"); setCategoryFilters([]); setPaymentSourceFilter("All");
       setMinimumAmount(""); setMaximumAmount(""); setPeriodFilter("All");
       setDateFrom(""); setDateTo(""); setAppliedDateFrom(""); setAppliedDateTo(""); setFilterError("");
       setExpandedTransactionId(transaction.id);
