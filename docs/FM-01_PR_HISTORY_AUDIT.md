@@ -633,3 +633,44 @@ The current PR #195 branch head `b158cbba46a8aefae91bc3f03c4f84aa5e4935b6` deplo
 - **PR #197** is a separate draft to staging-next, branch feat/fm01e-04-historical-cash-review, implementing FM-01E-04. It adds the historical Cash review queue, atomic transaction/repayment + linked-interest update, explicit decision history, audit readability and deletion-reference integration. It is not merged and does not change main.
 - Exact-head verification and the correct mymoney-next-staging preview for PR #197 are recorded in the PR checks. Worker build checks have failed on this frontend-only branch; no Worker deployment is part of the PR. Static page extraction confirmed the Data Health section renders. Interactive browser/iPhone QA was not completed because the installed browser QA skill parameter is rejected by the connected automation tool; do not describe this as a functional or visual browser pass.
 - Production main, production Pages, Worker/D1, OAuth, Google Drive and real financial data remain untouched. PR #197 remains draft pending user review and explicit merge approval.
+
+
+## Superseding current staging checkpoint — PRs #197 and #198 — 24 December 2026
+
+- **PR #197** merged into `staging-next` as `8b6628d985e4a86b58a7ef536c26d7fb147632c9`. It implements FM-01E-04 historical Cash review, including explicit Link only / Link and include / Leave unlinked decisions, linked-interest atomicity, balance preview, audit history and account-deletion reference integration. The user confirmed the merged staging app works. Both Pages deployments for the merge succeeded; separate Worker build failures did not deploy or change a Worker.
+- **PR #198** is draft/open/unmerged on `feat/fm01e-05-linked-activity-events`, targeting `staging-next`. It adds Activity and account-detail display of Account/Cash Lending principal events sourced from the canonical projection, keeps principal distinct from Income/Expense, excludes Pool movements from account Activity and avoids linked-interest duplication. Exact-head automated checks and isolated Pages preview are pending; manual iPhone acceptance is pending.
+- Earlier statements in this ledger describing PR #197 as draft/unmerged are historical and superseded by this checkpoint. PR #198 does not change production `main`; FM-01E remains In Progress.
+
+
+### FM-01E-05 scope refinement — account-funded Lending Pool contributions
+
+PR #198 also surfaces account-funded Lending Pool contributions as account outflow events because the canonical projection includes these movements in the source account balance. Lending Pool-funded loan disbursements and Pool-directed repayments remain exclusively in the Pool view. Cash-funded Pool contributions without an explicit Cash Wallet reference remain unlinked; no wallet is inferred. This refinement supersedes any earlier sentence in the PR #198 checkpoint that broadly said all Pool movements are excluded from account Activity.
+
+### PR #198 verification update — 24 December 2026
+
+Exact source/test head `b071db67030183a22ec6462a9c600c44068882ab` passed GitHub Actions run `51630018159`: TypeScript, ESLint, unit tests and production build all succeeded. Cloudflare Pages project `mymoney-next-staging` deployed the same exact source/test head successfully as deployment `8d50416b-670c-4a2d-bf01-9d530605f35a`, preview `https://feat-fm01e-05-linked-activit.mymoney-next-staging.pages.dev`. Read-only fetch confirmed the app, isolated More/test-workspace route and Activity route render.
+
+Interactive QA found the Test workspace panel, but the browser automation environment auto-dismisses the native `window.confirm()` dialog used by Load sample data. The synthetic fixture was not loaded, so the live Activity/account-detail fixture assertions and iPhone visual acceptance remain pending; do not claim those passed. The user can load the sample data and accept the native confirmation on the isolated `?testData=1` preview. No normal staging or production storage is touched. PR #198 remains draft/open/unmerged; `staging-next` and production `main` are unchanged.
+
+
+## User staging QA findings — Personal Lending form and Cash Wallet — 24 December 2026
+
+The user reported five acceptance blockers in the Next Personal Lending workspace: optional inputs are incorrectly browser-required; Lending Purpose lost the legacy dropdown values; Cash repayments fail account validation; opening a second loan leaves Principal lent disabled; and Lending's Cash option is not reliably bound to the canonical Cash Wallet account.
+
+The corrective implementation is being carried on draft PR #198 only. It makes optional mobile/note fields optional, restores the legacy Purpose choices (Personal, Emergency, Business, Education, Other), clears stale loan/repayment IDs when resetting a new form, preserves the intended principal lock only while editing an existing loan, and synchronizes the selected account ID whenever Account/Cash/Lending Pool mode changes. Cash mode explicitly selects a workspace account whose type is Cash and labels it Cash Wallet; opening an existing Cash repayment with a missing historical account reference defaults the selector to the existing Cash Wallet without silently changing the saved historical record until the user saves. Regression tests cover optional-field validation, the Purpose options, second-loan principal availability and Cash Wallet selection.
+
+These are form/parity corrections; no interest, principal, repayment, date, balance-affecting or Pool calculation rule is changed. Cash-funded Lending Pool contributions without an explicit Cash Wallet reference remain governed by the existing canonical projection contract and are not inferred as wallet movements. Exact-head CI, isolated Pages preview and interactive staging/iPhone acceptance must be rechecked after these changes. PR #198 remains draft/open/unmerged; staging-next and production main remain unchanged.
+
+
+## Add-funds Cash Wallet correction — 24 December 2026
+
+Follow-up staging QA found that the Lending Pool Add Funds form still exposed “My own cash” rather than the actual Cash Wallet. This was not merely a label issue: the old form saved Cash as an unlinked source and did not debit the user's Cash Wallet. The corrected form labels the source “Cash Wallet”, requires selection of the existing workspace account with type Cash, validates the amount against that wallet's projected balance, and saves its accountId. The canonical projection now posts both sides atomically: debit the selected Cash Wallet and credit the Lending Pool. A Cash source with an invalid/missing wallet reference is not silently linked. Historical legacy Cash Pool-fund records without accountId remain unlinked and retain their prior treatment; no wallet is inferred for old records.
+
+Regression coverage added for UI selection/saving, canonical Cash Wallet debit, Pool credit, and preservation of legacy unlinked Cash records. This is a parity correction to the intended real-wallet linkage; it does not alter loan principal, repayment, interest, month-count, or Lending Pool over-lending rules. Exact-head CI, fresh isolated Pages preview, and interactive/iPhone acceptance remain pending. PR #198 remains draft/open/unmerged; staging-next and production main are unchanged.
+
+
+## PR #198 final verification and staging merge checkpoint — 25 December 2026
+
+PR #198 (FM-01E-05) exact implementation head `3d6fcc44af7380c000123adbad0195c4b808c6f7` passed GitHub Actions run `51717180480`: TypeScript typecheck, ESLint, all unit tests and production build succeeded. The exact head also deployed successfully to the isolated Cloudflare Pages project `mymoney-next-staging` as deployment `82217bb1-69d6-47f4-bbfc-573b27404a30`, preview `https://82217bb1.mymoney-next-staging.pages.dev`. Read-only smoke fetch confirmed the Personal Lending route renders. This smoke fetch did not load synthetic fixture data or prove all Activity/account-history scenarios; do not represent it as fixture-based acceptance. The user requested documentation and merge after reporting the staging check passed; the remaining scenario-level manual QA is not separately itemized as independently verified.
+
+PR #198 is approved for merge into `staging-next` only. This does not authorize production `main`, Worker, D1, Drive, OAuth, API or real-data changes. The separate Cloudflare Worker build failure reported by the integration bot is outside this frontend-only PR (no Worker source is changed) and is not a successful Worker deployment. Keep FM-01E broader parity status open until its remaining explicitly tracked gaps are closed or accepted. Do not start FM-01F solely because this slice merges.

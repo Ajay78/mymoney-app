@@ -38,6 +38,7 @@
 .tw-kind-expense { color: var(--color-warning); background: var(--color-warning-subtle); }
 .tw-kind-investment { color: var(--color-info); background: var(--color-info-subtle); }
 .tw-kind-transfer { color: var(--color-primary); background: var(--color-primary-subtle); }
+.tw-kind-lending { color: var(--color-info); background: var(--color-info-subtle); }
 .tw-transaction-copy { display: grid; min-width: 0; gap: 4px; }
 .tw-transaction-copy strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .tw-transaction-copy small { color: var(--color-text-muted); font-size: 10px; line-height: 1.4; }

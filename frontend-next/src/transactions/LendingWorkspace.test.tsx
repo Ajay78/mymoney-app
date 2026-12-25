@@ -59,4 +59,69 @@ describe("Personal Lending workspace presentation", () => {
     expect(screen.getByLabelText("Amount (₹)").closest("form")).toHaveClass("lend-form");
     expect(screen.getByLabelText("Amount (₹)")).toHaveClass("ds-input");
   });
+  it("keeps optional loan fields optional and restores legacy purpose choices", () => {
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
+    expect(screen.getByLabelText("Mobile number (optional)")).not.toBeRequired();
+    const purpose = screen.getByLabelText("PURPOSE (OPTIONAL)") as HTMLSelectElement;
+    expect(purpose).not.toBeRequired();
+    expect(Array.from(purpose.options).map(option => option.textContent)).toEqual([
+      "Select purpose", "Personal", "Emergency", "Business", "Education", "Other",
+    ]);
+  });
+
+  it("clears the previous loan identity before opening another loan", () => {
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
+    fireEvent.change(screen.getByLabelText("Borrower name"), { target: { value: "First borrower" } });
+    fireEvent.change(screen.getByLabelText("Principal lent (₹)"), { target: { value: "1000" } });
+    fireEvent.submit(screen.getByLabelText("Borrower name").closest("form")!);
+    fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
+    expect(screen.getByLabelText("Principal lent (₹)")).not.toBeDisabled();
+  });
+
+  it("selects the actual Cash Wallet account when repayment mode changes to Cash", () => {
+    const accountId = getWorkspaceSnapshot().accounts.find(account => account.type !== "Cash")!.id;
+    const cashWallet = getWorkspaceSnapshot().accounts.find(account => account.type === "Cash")!;
+    const now = new Date();
+    const date = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+    setSharedLendingRecords({ lendingLoans: [{
+      id: "cash-wallet-repayment-loan", borrower: "Cash repayment borrower", principal: 1000,
+      date, monthlyInterestRate: 0, paymentMode: "Account", accountId, repayments: [],
+    }] });
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: /Repayment/ }));
+    const selects = screen.getByRole("dialog").querySelectorAll("select");
+    expect(selects).toHaveLength(2);
+    fireEvent.change(selects[0], { target: { value: "Cash" } });
+    expect(selects[1]).toHaveValue(cashWallet.id);
+    expect(selects[1].selectedOptions[0].textContent).toContain(cashWallet.name);
+    fireEvent.change(screen.getByLabelText("Principal received (₹)"), { target: { value: "1000" } });
+    fireEvent.change(screen.getByLabelText("Interest actually received (₹)"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("Total months since lending (0.5 steps)"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save repayment" }));
+    const saved = getWorkspaceSnapshot().lendingLoans.find(loan => loan.id === "cash-wallet-repayment-loan")!;
+    const repayment = (saved.repayments as Array<Record<string, unknown>>)[0];
+    expect(repayment.paymentMode).toBe("Cash");
+    expect(repayment.accountId).toBe(cashWallet.id);
+  });
+
+  it("adds Pool funds from the actual Cash Wallet account", () => {
+    const cashWallet = getWorkspaceSnapshot().accounts.find(account => account.type === "Cash")!;
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: /Add funds/ }));
+    const dialog = screen.getByRole("dialog");
+    const sourceSelect = dialog.querySelector("select") as HTMLSelectElement;
+    expect(sourceSelect).toHaveValue("Account");
+    expect(Array.from(sourceSelect.options).map(option => option.textContent)).toContain("Cash Wallet");
+    fireEvent.change(sourceSelect, { target: { value: "Cash" } });
+    expect(sourceSelect).toHaveValue("Cash");
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "100" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add to Pool" }));
+    const saved = getWorkspaceSnapshot();
+    const fund = saved.lendingPoolFunds[saved.lendingPoolFunds.length - 1] as Record<string, unknown>;
+    expect(fund.sourceMode).toBe("Cash");
+    expect(fund.accountId).toBe(cashWallet.id);
+  });
+
 });
