@@ -95,7 +95,8 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("1 active filter")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(screen.queryByText(/active filters?/)).not.toBeInTheDocument();
-    expect(screen.getByText("Clear filters")).not.toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    expect(screen.getByRole("combobox", { name: "Type filter" })).toHaveValue("All");
   });
 
   it("updates Activity summaries when the selected period changes", () => {
