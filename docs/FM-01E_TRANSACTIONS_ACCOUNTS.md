@@ -887,3 +887,8 @@ Account Details now allows an individual transaction or Lending principal moveme
 ## Account activity date grouping — 25 December 2026
 
 Account Details groups the currently displayed matching movements into newest-first date sections, with a per-day movement count. The grouping is applied after the existing search and latest-five / Show-all selection, so search, expansion, ordering, linked-interest de-duplication and history limits remain intact. This is a presentation-only change; no balances, financial calculations, source records or financial rules change.
+
+
+## Account activity direction filter — 25 December 2026
+
+Account Details includes an All movements / Money in / Money out filter alongside the existing activity search. Search and direction filtering compose before the latest-five / Show-all limit and date grouping. The selection resets when switching accounts. This is a presentation-only filter over existing movement direction; it does not alter balances, source records, or financial rules.
