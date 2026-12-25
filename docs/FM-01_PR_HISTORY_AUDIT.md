@@ -962,3 +962,16 @@ PR #229 adds a Duplicate action to ordinary Activity transactions. It opens a ne
 ## PR #230 — FM-01E likely duplicate transaction warning — 25 December 2026
 
 PR #230 adds an advisory duplicate check to ordinary Activity transaction entry. It matches on transaction kind, amount, date, source/destination account, payment mode and normalized description; an exact likely match prompts the user to review the existing entry and explicitly choose Save anyway. Legitimate recurring/repeated transactions remain recordable. The current edited record is excluded, linked/system-managed entries are ignored, and changing draft details clears the warning. No automatic blocking, merging, deletion, schema change, balance calculation change or financial-rule change. Automated validation, exact-head staging deployment and user acceptance are pending. Production main, Worker, D1, OAuth, Drive and real data remain untouched.
+
+
+## PR #229 — Duplicate transaction into a fresh draft — merged 25 December 2026
+
+PR #229 was merged into `staging-next` after exact-head CI and staging deployment passed and the user accepted the iPhone staging test. Merge commit: `e8bb9ba39799304b9aa4e0a8f4221538cf970969` is the integration base referenced by PR #230; the PR's merge result was recorded in GitHub. Production `main`, Worker, D1, OAuth, Drive and real data were not changed.
+
+## PR #230 — Warn before saving likely duplicate transactions — merged 25 December 2026
+
+PR #230 passed GitHub Actions and exact-head Pages staging deployment, was accepted by the user on iPhone, and merged into `staging-next`. Merge commit: `a8fc3a7f234de9044ad3d6bacd48465d273f2111`. The advisory match uses kind, amount, date, source/destination, payment mode and normalized description; it never permanently blocks intentional repeated payments. Production remains untouched.
+
+## PR #231 — consolidated Activity productivity batch — in progress
+
+Branch: `feat/activity-transactions-productivity-batch`. Planned and implemented scope includes recent search reuse, richer transaction details, bulk selection, same-kind bulk category correction, confirmed bulk deletion and selected-record CSV export. Bulk operations use the existing store/audit pipeline and exclude linked/system-managed, Lending, Transfer and unsupported historical records. No financial calculation or transaction schema changes. CI, exact-head staging deployment and user acceptance pending.
