@@ -671,3 +671,10 @@ PR #215 was merged into `staging-next` at `09dac0741ee307e82d20ee98c42165e81c0f1
 ## Transaction entry UX improvement — current PR
 
 The current feature branch `feat/transaction-form-hierarchy` reorganises Add/Edit Transaction into a clear essentials section (type, amount, description, date), a category/account section (conditional payment mode, category and source/destination account fields), and optional notes. All existing inputs, account/Cash distinctions, transfer conditions, validation, balance assessment/confirmation, and save/cancel behaviour are retained. A rendered-workspace regression test verifies the field groups and conditional Transfer fields. Exact-head CI and staging previews are pending; this PR is not yet accepted or merged.
+
+
+## FM-01E — recent Activity and Accounts UX increments — 25 December 2026
+
+PR #216 (Add/Edit Transaction form hierarchy) and PR #218 (collapsed Activity filter count and quick Clear) are accepted and merged to `staging-next`. These are UX improvements only; existing transaction validation, account/Cash distinctions, balance safeguards, filter predicates and financial calculations remain unchanged. PR #218 merge commit: `8a584ae6b1471c0858d0b03fc7e014d78d2263c0`.
+
+The current follow-up branch `feat/accounts-search-and-sort` adds account search across name, institution, type and purpose, with sorting by current projected balance or name, result count and a clear-search empty state. Automated verification and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.

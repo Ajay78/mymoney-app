@@ -59,6 +59,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [expandedTransactionId, setExpandedTransactionId] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
+  const [accountQuery, setAccountQuery] = useState("");
+  const [accountSort, setAccountSort] = useState<"balance-desc" | "balance-asc" | "name-asc">("balance-desc");
   const [cashAdjustments, setCashAdjustmentsState] = useState<CashAdjustment[]>(getSharedCashAdjustments);
   function setCashAdjustments(update: CashAdjustment[] | ((current: CashAdjustment[]) => CashAdjustment[]), reason?: string) {
     const next = typeof update === "function" ? update(cashAdjustments) : update;
@@ -530,6 +532,13 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   }
   const bankTotal = accounts.filter((account) => account.type !== "Cash").reduce((sum, account) => sum + balanceOn(account), 0);
   const cashTotal = accounts.filter((account) => account.type === "Cash").reduce((sum, account) => sum + balanceOn(account), 0);
+  const visibleAccounts = useMemo(() => {
+    const term = accountQuery.trim().toLocaleLowerCase();
+    const withBalances = accounts.map((account) => ({ account, balance: balanceOn(account) }))
+      .filter(({ account }) => [account.name, account.institution, account.type, account.purpose].join(" ").toLocaleLowerCase().includes(term));
+    return withBalances.sort((a, b) => accountSort === "name-asc" ? a.account.name.localeCompare(b.account.name) : accountSort === "balance-asc" ? a.balance - b.balance || a.account.name.localeCompare(b.account.name) : b.balance - a.balance || a.account.name.localeCompare(b.account.name))
+      .map(({ account }) => account);
+  }, [accounts, accountQuery, accountSort, workspaceRevision]);
 
   // Activity summaries use canonical transaction records, independent of text/type/account filters.
   // Future-dated entries are excluded from actual-period totals.
@@ -612,7 +621,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       <p className="tw-form-hint">Bank, account type, opening balance and opening date are kept unchanged to protect existing transaction history and balance calculations.</p>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setEditingAccountId(null)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save details</button></div>
     </form>}
-    {mode === "accounts" && <div className="tw-account-list">{accounts.map((account) => <article className="tw-account-card" key={account.id}>
+    {mode === "accounts" && <section className="tw-account-tools" aria-label="Find accounts"><label>Search accounts<input className="ds-input" type="search" value={accountQuery} onChange={(event) => setAccountQuery(event.target.value)} placeholder="Name, bank, type or purpose" /></label><label>Sort by<select className="ds-input" aria-label="Sort accounts" value={accountSort} onChange={(event) => setAccountSort(event.target.value as "balance-desc" | "balance-asc" | "name-asc")}><option value="balance-desc">Highest balance</option><option value="balance-asc">Lowest balance</option><option value="name-asc">Name A–Z</option></select></label><span className="tw-account-result-count">{visibleAccounts.length} of {accounts.length} accounts</span></section>}
+    {mode === "accounts" && <div className="tw-account-list">{visibleAccounts.length ? visibleAccounts.map((account) => <article className="tw-account-card" key={account.id}>
       <div className="tw-account-icon">{<BankMark institution={account.institution} cash={account.type === "Cash"} />}</div>
       <div className="tw-account-main"><div className="tw-account-name"><strong>{account.name}</strong><Badge tone={account.type === "Cash" ? "positive" : "neutral"}>{account.type === "Cash" ? "Cash Wallet" : account.type}</Badge></div><small>{account.institution} · Opening {formatMoney(account.openingBalance)}</small></div>
       <div className="tw-account-value"><strong>{formatMoney(balanceOn(account))}</strong><div className="tw-account-actions"><button type="button" onClick={() => setSelectedAccount(selectedAccount === account.id ? null : account.id)} aria-expanded={selectedAccount === account.id}>Details</button><button type="button" onClick={() => startEditAccount(account)}>Edit</button><button type="button" onClick={() => removeAccount(account)}>Delete</button></div></div>
@@ -665,7 +675,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
         <div className="tw-detail-history"><h4>Recent account activity</h4><p>{transactions.filter((item) => item.accountId === account.id || item.toAccountId === account.id).length} linked transactions</p>{transactions.filter((item) => item.accountId === account.id || item.toAccountId === account.id).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).map((item) => <div key={item.id}><span>{item.date} · {item.title} · {item.kind}</span><strong>{formatMoney(item.amount)}</strong></div>)}{!transactions.some((item) => item.accountId === account.id || item.toAccountId === account.id) && <p>No linked transactions.</p>}</div>
         <div className="tw-detail-history"><h4>Lending principal activity</h4><p>{lendingActivity.filter((item) => item.accountId === account.id).length} linked principal movements</p>{lendingActivity.filter((item) => item.accountId === account.id).slice(0,5).map((item) => <div key={item.id}><span>{item.date} · {item.title}</span><strong className={item.direction === "inflow" ? "tw-positive" : "tw-negative"}>{item.direction === "inflow" ? "+" : "−"}{formatMoney(item.amount)}</strong></div>)}{!lendingActivity.some((item) => item.accountId === account.id) && <p>No Lending principal movements.</p>}</div>
       </div>}
-    </article>)}</div>}
+    </article>) : <div className="tw-empty"><strong>{accounts.length ? "No matching accounts" : "No accounts yet"}</strong><span>{accounts.length ? "Try another search term." : "Add an account to start tracking balances."}</span>{accountQuery && <button className="ds-button ds-button--ghost" type="button" onClick={() => setAccountQuery("")}>Clear search</button>}</div>}</div>}
     {mode === "activity" && <>
       <section className={`tw-activity-filters${showActivityFilters ? " is-expanded" : " is-collapsed"}`}>
         <div className="tw-filter-toolbar">

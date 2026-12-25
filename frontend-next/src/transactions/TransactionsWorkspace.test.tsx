@@ -13,6 +13,27 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getAllByText("Cash Wallet").length).toBeGreaterThanOrEqual(2);
   });
 
+  it("searches accounts by name, bank or purpose and sorts by current balance or name", () => {
+    setSharedAccounts([...getWorkspaceSnapshot().accounts, {
+      id: "acc-account-tools-travel", name: "Travel savings", institution: "Axis", type: "Savings",
+      openingBalance: 5000, openingDate: "2026-01-01", purpose: "Travel fund",
+    }]);
+    const { container } = render(<TransactionsWorkspace mode="accounts" />);
+    const names = () => Array.from(container.querySelectorAll(".tw-account-card .tw-account-name strong")).map((node) => node.textContent);
+    expect(names()).toEqual(["Primary savings", "Cash Wallet", "Travel savings"]);
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort accounts" }), { target: { value: "balance-asc" } });
+    expect(names()).toEqual(["Travel savings", "Cash Wallet", "Primary savings"]);
+    fireEvent.change(screen.getByRole("combobox", { name: "Sort accounts" }), { target: { value: "name-asc" } });
+    expect(names()).toEqual(["Cash Wallet", "Primary savings", "Travel savings"]);
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search accounts" }), { target: { value: "travel" } });
+    expect(names()).toEqual(["Travel savings"]);
+    expect(screen.getByText("1 of 3 accounts")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("searchbox", { name: "Search accounts" }), { target: { value: "not found" } });
+    expect(screen.getByText("No matching accounts")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear search" }));
+    expect(names()).toHaveLength(3);
+  });
+
   it("includes Lending principal and account-funded Pool movements in the account balance read model", () => {
     setSharedLendingRecords({
       lendingLoans: [{ id: "loan-balance", borrower: "Sample borrower", principal: 2000, date: "2026-12-02", accountId: "acc-bank-1", paymentMode: "Account", balanceAffecting: true, repayments: [] }],
