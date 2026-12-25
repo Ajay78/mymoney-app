@@ -237,7 +237,7 @@ describe("FM-01E accounts and activity workspace", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     seed();
     render(<TransactionsWorkspace mode="accounts" />);
-    const card = screen.getByText(accountName, { exact: true }).closest("article") as HTMLElement;
+    const card = screen.getAllByText(accountName, { exact: true }).map((element) => element.closest("article")).find((element): element is HTMLElement => element !== null)!;
     fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
     expect(confirm).not.toHaveBeenCalled();
     expect(screen.getByText(accountName, { exact: true })).toBeInTheDocument();
