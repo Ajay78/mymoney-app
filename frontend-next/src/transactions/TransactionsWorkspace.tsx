@@ -179,9 +179,9 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const filteredTransactions = useMemo(() => transactions.filter((transaction) => {
     const account = accounts.find((item) => item.id === transaction.accountId);
     const destination = accounts.find((item) => item.id === transaction.toAccountId);
-    const matchesQuery = [transaction.title, transaction.notes, transaction.category, transaction.kind, account?.name, destination?.name].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    const matchesQuery = [transaction.title, transaction.notes, transaction.category, transaction.kind, account?.name, destination?.name, String(transaction.amount)].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
     const range = getActivityDateRange(periodFilter, today, appliedDateFrom, appliedDateTo);
-    const matchesPeriod = !range || (transaction.date >= range.from && transaction.date <= range.to);
+    const matchesPeriod = periodFilter === "Custom" && !range ? false : !range || (transaction.date >= range.from && transaction.date <= range.to);
     const matchesAccount = accountFilter === "All" || transaction.accountId === accountFilter || transaction.toAccountId === accountFilter;
     const matchesCategory = categoryFilters.length === 0 || categoryFilters.includes(transaction.category);
     const source = transaction.paymentMode === "Cash" || account?.type === "Cash" ? "Cash" : "Account";
@@ -197,9 +197,9 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
 
   const filteredLendingActivity = useMemo(() => lendingActivity.filter((event) => {
     const account = accounts.find((item) => item.id === event.accountId);
-    const matchesQuery = [event.title, event.category, "Lending", account?.name].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    const matchesQuery = [event.title, event.category, "Lending", account?.name, String(event.amount)].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
     const range = getActivityDateRange(periodFilter, today, appliedDateFrom, appliedDateTo);
-    const matchesPeriod = !range || (event.date >= range.from && event.date <= range.to);
+    const matchesPeriod = periodFilter === "Custom" && !range ? false : !range || (event.date >= range.from && event.date <= range.to);
     const matchesAccount = accountFilter === "All" || event.accountId === accountFilter;
     const matchesCategory = categoryFilters.length === 0 || categoryFilters.includes(event.category);
     const source = account?.type === "Cash" ? "Cash" : "Account";
@@ -581,8 +581,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     if (transaction.kind === "Investment") totals.invested += transaction.amount;
     return totals;
   }, { income: 0, expenses: 0, invested: 0 });
-  const activitySummary = useMemo(() => summarizeRange(activitySummaryRange), [transactions, activitySummaryRange?.from, activitySummaryRange?.to]);
-  const previousActivitySummary = useMemo(() => previousActivitySummaryRange ? summarizeRange(previousActivitySummaryRange) : null, [transactions, previousActivitySummaryRange?.from, previousActivitySummaryRange?.to]);
+  const activitySummary = periodFilter === "Custom" && !activitySummaryRange ? { income: 0, expenses: 0, invested: 0 } : summarizeRange(activitySummaryRange);
+  const previousActivitySummary = previousActivitySummaryRange ? summarizeRange(previousActivitySummaryRange) : null;
   const comparisonLabel = periodFilter === "Today" ? "vs yesterday" : periodFilter === "This week" ? "vs previous week" : periodFilter === "This month" ? "vs same days last month" : periodFilter === "All" ? "" : periodFilter === "Custom" ? "vs previous period" : "vs previous month";
   function toggleSummaryFilter(kind: "Income" | "Expense") { setKindFilter((current) => current === kind ? "All" : kind); setShowActivityFilters(true); }
   function saveCashAdjustment(event: FormEvent<HTMLFormElement>) {
