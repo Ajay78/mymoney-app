@@ -965,3 +965,10 @@ The merged documentation establishes **“Preserve the intelligence. Reinvent th
 
 PR #207 was documentation-only. No runtime code, financial rules, schema, persisted data, Worker, D1, OAuth, Drive, production configuration or production `main` changes were made. The two Pages preview deployments were still queued at the last direct deployment check; user acceptance was explicitly provided. The unrelated Cloudflare Worker build check for `docs-fm03-isolation-audit-2026-12-23` failed and is not a frontend test result. Do not describe it as a Pages or application failure. FM-01E remains In Progress and FM-01F implementation remains gated on FM-01E closeout.
 
+
+
+## Delivery status — 25 December 2026 (PR #208 / #209)
+
+PR #208's documentation reconciliation is merged to `staging-next` (merge `aab3963687bc313be5d7848f03acc7818bbb1839`). PR #209's FM-01E-10 Activity/Lending integration test is merged to `staging-next` (merge `50ab6c27f2ddfb8720b281d83443c74a9e3dc448`). The test confirms Lending principal appears in Activity without duplicating linked interest Income and that the integrated events expose source details and respond to Lending filters.
+
+This is a scoped regression-test milestone, not FM-01E completion. Continue cross-surface/device regression and close or explicitly defer all remaining FM-01E gates before starting FM-01F. Preserve the dependency-aware roadmap and “Preserve the intelligence. Reinvent the experience.” product direction. Production remains untouched.

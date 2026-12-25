@@ -769,3 +769,14 @@ The user reviewed the exact-head isolated staging previews `https://3f1f73aa.mym
 This entry supersedes the earlier PR #205 checkpoints above that describe the PR as draft/open/unmerged, staging acceptance pending, or explicit merge approval pending. The user reviewed the isolated staging previews and explicitly accepted them (**Passed**), then authorized merge. PR #205 was successfully merged into `staging-next` only. Final PR head: `08e76e3206fcf4ac01814fc30b5a1c51df860303`; merge commit: `2c88af501c81743c2b9efdaf1e48de5505cda1af`. GitHub confirms `staging-next` points to that merge commit. The PR adds workspace-level regression coverage for live account-deletion reference families and is test-only; it changes no runtime behaviour, financial rule, schema, persisted data, Worker, D1, OAuth, Drive, production service, or production `main`. The four GitHub Actions checks (TypeScript typecheck, ESLint, unit tests, production build) passed on the exact PR head. The two automatic Cloudflare Workers Builds failures were for separate Worker services and are not frontend Actions or Pages test failures. The accepted previews were `https://3f1f73aa.mymoney-staging.pages.dev` and `https://a06dc675.mymoney-next-staging.pages.dev`. The final documentation-updated head was separately deployed to the two Pages projects; its deployment state is tracked in the PR conversation and must not be conflated with the earlier accepted code preview.
 
 Recurring-template and payment-commitment references remain unresolved until their canonical Next collections and linked workflows are integrated. FM-01E remains **In Progress**; FM-01F remains blocked. No production release is implied.
+
+
+## PR #208 / #209 merge checkpoint — 25 December 2026
+
+- PR #208 documentation reconciliation merged to `staging-next`: head `ad7b3c5efaff89fd5f21be4748f3bcf98c2e5e01`, merge commit `aab3963687bc313be5d7848f03acc7818bbb1839`.
+- PR #209 FM-01E-10 merged to `staging-next`: head `db34c998bf3e69cbc5f6fc5be22d0d432a9dc7a6`, merge commit `50ab6c27f2ddfb8720b281d83443c74a9e3dc448`.
+- PR #209 adds a synthetic rendered-workspace regression for Lending principal in Activity, linked interest shown once as ordinary Income, source details, and Lending type/account/minimum-amount filters. Test-only; no runtime or financial behaviour changed.
+- Exact-head frontend CI passed TypeScript, ESLint, unit tests and production build. Exact-head Pages previews succeeded: `https://1441dfe5.mymoney-next-staging.pages.dev` and `https://4588da29.mymoney-staging.pages.dev`.
+- Separate Worker build failures are not frontend CI/Pages failures; no Worker code was changed.
+- The user explicitly instructed both PRs to merge. Do not record a separate PR #209 “Passed” acceptance that was not stated.
+- FM-01E remains **In Progress**. Continue full cross-surface/device regression; FM-01F remains gated. Production remains untouched.
