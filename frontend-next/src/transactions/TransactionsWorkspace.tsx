@@ -438,7 +438,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
         const transaction = createTransaction(input, accounts, transactions, allowNegativeBalance);
         if (!setTransactions((current) => [...current, transaction])) return false;
       }
-      setLastUsedPaymentMode(input.paymentMode ?? "Account");
+      setLastUsedPaymentMode(input.paymentMode === "Cash" ? "Cash" : "Account");
       setLastUsedSourceId(input.accountId ?? null);
       setPendingBalanceConfirmation(null);
       setAmount(""); setTitle(""); setCategory(""); setNotes("");
