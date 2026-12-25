@@ -322,3 +322,57 @@
 .tw-account-activity-row > span { flex: 1 1 auto; min-width: 0; color: var(--color-text-muted); overflow-wrap: anywhere; }
 .tw-account-activity-row > strong { flex: 0 0 auto; white-space: nowrap; }
 .tw-account-activity-day-heading { width: 100%; min-width: 0; }
+
+
+/* Activity intelligence: compact quick periods, multi-category selection and tappable summaries. */
+.transactions-workspace .tw-activity-summary-card {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+.transactions-workspace button.tw-activity-summary-card { appearance: none; }
+.transactions-workspace .tw-activity-summary-card.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-subtle);
+}
+.tw-summary-comparison { line-height: 1.35; }
+.tw-quick-periods { display: flex; flex-wrap: wrap; gap: 7px; padding: 2px 0 3px; }
+.tw-quick-periods button {
+  min-height: 32px;
+  padding: 6px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  font: 650 10px/1.2 var(--font-body);
+  cursor: pointer;
+}
+.tw-quick-periods button.is-active {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+  background: var(--color-primary-subtle);
+}
+.tw-category-filter {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+}
+.tw-category-filter legend { padding: 0 4px; color: var(--color-text); font-size: 10px; font-weight: 750; }
+.tw-category-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 10px; max-height: 150px; overflow: auto; }
+.tw-category-options label { display: flex !important; align-items: flex-start; gap: 7px !important; color: var(--color-text-muted) !important; font-size: 10px !important; font-weight: 550 !important; line-height: 1.35; }
+.tw-category-options input { flex: 0 0 auto; width: 15px; height: 15px; margin: 0; accent-color: var(--color-primary); }
+.tw-category-clear { justify-self: start; border: 0; padding: 3px 0; color: var(--color-primary); background: transparent; font-size: 10px; font-weight: 750; }
+@media (max-width: 600px) {
+  .tw-quick-periods { gap: 6px; }
+  .tw-quick-periods button { flex: 1 1 calc(50% - 6px); min-height: 36px; }
+  .tw-category-options { grid-template-columns: 1fr; max-height: 130px; }
+  .tw-summary-comparison { font-size: 8px !important; }
+}
