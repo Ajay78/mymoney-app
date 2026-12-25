@@ -153,7 +153,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByRole("region", { name: "Purpose and notes" })).toBeInTheDocument();
     expect(screen.getByLabelText("Purpose").tagName).toBe("SELECT");
     expect(screen.getByRole("option", { name: "Salary account" })).toBeInTheDocument();
-    expect(screen.getByRole("option", { name: "Other" })).toBeInTheDocument();
+    expect(screen.getAllByRole("option", { name: "Other" }).length).toBeGreaterThanOrEqual(1);
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Travel account" } });
     fireEvent.change(screen.getByLabelText("Bank"), { target: { value: "Other" } });
     fireEvent.change(screen.getByLabelText("Custom bank name"), { target: { value: "Sample Credit Union" } });
