@@ -189,6 +189,63 @@ describe("FM-01E accounts and activity workspace", () => {
     confirm.mockRestore();
   });
 
+  it.each([
+    {
+      label: "a transfer destination",
+      accountName: "Cash Wallet",
+      seed: () => setSharedTransactions([...getSharedTransactions(), {
+        id: "delete-guard-transfer-destination", kind: "Transfer", amount: 100, date: "2026-12-18",
+        title: "Referenced Cash Wallet", category: "", accountId: "acc-bank-1", toAccountId: "acc-cash-1",
+      }]),
+    },
+    {
+      label: "a physical Cash adjustment",
+      accountName: "Cash Wallet",
+      seed: () => setSharedCashAdjustments([{ id: "delete-guard-cash-adjustment", accountId: "acc-cash-1", date: "2026-12-18", direction: "increase", amount: 100, reason: "Synthetic reference test" }]),
+    },
+    {
+      label: "a reconciliation snapshot",
+      accountName: "Primary savings",
+      seed: () => setSharedReconciliations([{ id: "delete-guard-reconciliation", accountId: "acc-bank-1", date: "2026-12-18", actualBalance: 100, appBalance: 100, difference: 0 }]),
+    },
+    {
+      label: "a Lending loan funding account",
+      accountName: "Primary savings",
+      seed: () => setSharedLendingRecords({ lendingLoans: [{
+        id: "delete-guard-loan", borrower: "Synthetic borrower", principal: 100, date: "2026-12-18",
+        accountId: "acc-bank-1", paymentMode: "Account", balanceAffecting: true, repayments: [],
+      }] }),
+    },
+    {
+      label: "a nested Lending repayment destination",
+      accountName: "Cash Wallet",
+      seed: () => setSharedLendingRecords({ lendingLoans: [{
+        id: "delete-guard-repayment-loan", borrower: "Synthetic borrower", principal: 100, date: "2026-12-18",
+        accountId: "acc-bank-1", paymentMode: "Account", balanceAffecting: true,
+        repayments: [{ id: "delete-guard-repayment", principal: 10, interest: 0, date: "2026-12-19", accountId: "acc-cash-1", paymentMode: "Cash" }],
+      }] }),
+    },
+    {
+      label: "an Account-funded Lending Pool contribution",
+      accountName: "Primary savings",
+      seed: () => setSharedLendingRecords({ lendingPoolFunds: [{
+        id: "delete-guard-pool-fund", amount: 100, date: "2026-12-18", sourceMode: "Account",
+        accountId: "acc-bank-1", balanceAffecting: true,
+      }] }),
+    },
+  ])("blocks deletion when the account is referenced by $label without changing records", ({ accountName, seed }) => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    seed();
+    render(<TransactionsWorkspace mode="accounts" />);
+    const card = screen.getByText(accountName, { exact: true }).closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
+    expect(confirm).not.toHaveBeenCalled();
+    expect(screen.getByText(accountName, { exact: true })).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("Resolve those records first");
+    expect(getWorkspaceSnapshot().accounts.some((account) => account.id === (accountName === "Cash Wallet" ? "acc-cash-1" : "acc-bank-1"))).toBe(true);
+    confirm.mockRestore();
+  });
+
   it("keeps the legacy Physical cash purpose default for newly created Cash accounts", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
