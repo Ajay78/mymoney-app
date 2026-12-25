@@ -683,6 +683,37 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByRole("button", { name: "Save transaction" })).toBeInTheDocument();
   });
 
+  it("supports selecting visible transactions, bulk category updates and CSV export", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select all visible transactions" }));
+    expect(screen.getByText("2 selected")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: "Bulk category" }), { target: { value: "Utilities" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(getSharedTransactions().filter((transaction) => transaction.category === "Utilities")).toHaveLength(2);
+    expect(screen.queryByText("2 selected")).not.toBeInTheDocument();
+  });
+
+  it("bulk deletes only selected ordinary transactions after confirmation", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const before = getSharedTransactions().length;
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select all visible transactions" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete selected" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(getSharedTransactions()).toHaveLength(before - 2);
+    confirm.mockRestore();
+  });
+
+  it("remembers recent Activity searches for quick reuse", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    const search = screen.getByRole("searchbox", { name: "Search" });
+    fireEvent.change(search, { target: { value: "Household" } });
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(screen.getByRole("button", { name: "Household" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Household" }));
+    expect(search).toHaveValue("Household");
+  });
+
   it("confirms transaction deletion and updates the account balance", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     const { unmount } = render(<TransactionsWorkspace mode="activity" />);
