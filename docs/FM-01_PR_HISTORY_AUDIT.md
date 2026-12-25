@@ -857,3 +857,17 @@ The merged documentation establishes **“Preserve the intelligence. Reinvent th
 
 PR #207 was documentation-only. No runtime code, financial rules, schema, persisted data, Worker, D1, OAuth, Drive, production configuration or production `main` changes were made. The two Pages preview deployments were still queued at the last direct deployment check; user acceptance was explicitly provided. The unrelated Cloudflare Worker build check for `docs-fm03-isolation-audit-2026-12-23` failed and is not a frontend test result. Do not describe it as a Pages or application failure. FM-01E remains In Progress and FM-01F implementation remains gated on FM-01E closeout.
 
+
+
+## PR #208 and PR #209 — merge history reconciliation (25 December 2026)
+
+| PR | Scope | Final head | Merge commit | Result |
+|---|---|---|---|---|
+| #208 | Reconcile PR #207 product-direction documentation across six files | `ad7b3c5efaff89fd5f21be4748f3bcf98c2e5e01` | `aab3963687bc313be5d7848f03acc7818bbb1839` | Merged to `staging-next` |
+| #209 | FM-01E-10 rendered Activity/Lending integration test; one test file, +55 lines | `db34c998bf3e69cbc5f6fc5be22d0d432a9dc7a6` | `50ab6c27f2ddfb8720b281d83443c74a9e3dc448` | Merged to `staging-next` |
+
+PR #209 exact-head Actions passed TypeScript typecheck, ESLint, unit tests and production build. Exact-head Pages deployments succeeded at `https://1441dfe5.mymoney-next-staging.pages.dev` (Next) and `https://4588da29.mymoney-staging.pages.dev` (legacy). Two unrelated Cloudflare Workers Builds checks failed for separate Worker services; these are not frontend workflow or Pages failures, and no Worker code was changed. The user explicitly instructed both PRs to merge. No separate “Passed” staging-acceptance statement was received for PR #209; do not infer one.
+
+PR #208 is documentation-only. PR #209 is test-only and verifies Lending principal events appear in Activity, linked interest Income is not duplicated, source record details are exposed, and Lending type/account/minimum-amount filters work. Neither changes runtime behaviour, financial rules, schema, persisted data, production services or real financial data.
+
+The resulting `staging-next` head is `50ab6c27f2ddfb8720b281d83443c74a9e3dc448`. FM-01E remains **In Progress**; broader cross-surface/device regression and remaining parity gates are still required. FM-01F remains gated. Production `main` remains untouched.
