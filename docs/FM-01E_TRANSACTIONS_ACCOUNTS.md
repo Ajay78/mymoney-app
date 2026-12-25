@@ -877,3 +877,8 @@ PR #222 (Account activity history expansion) was accepted on staging and merged 
 ## Account activity search — current PR
 
 Account Details adds a compact search field when an account has more than five combined transaction and Lending principal movements. Search matches description, date and movement type, shows the matching count, and supports clearing the query. The existing latest-five / Show all behaviour applies to the matching results. This is presentation-only; event data, ordering, linked-interest de-duplication, balances and financial rules are unchanged. Exact-head CI and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
+
+
+## Account movement details — current PR
+
+Account Details now allows an individual transaction or Lending principal movement to expand inline and inspect its supporting context. Ordinary transactions show category, payment mode and available notes; Lending movements identify the principal event and source record type. Details remain in the account history and do not create duplicate events or alter balances, ordering, source records or financial rules. Exact-head CI and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
