@@ -436,6 +436,54 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Principal lent to Integration borrower")).toBeInTheDocument();
   });
 
+  it("applies search, Lending category, custom date range and maximum amount filters to principal activity", () => {
+    setSharedLendingRecords({
+      lendingLoans: [{
+        id: "filter-integration-loan",
+        borrower: "Filter integration borrower",
+        principal: 2000,
+        date: "2026-12-02",
+        accountId: "acc-bank-1",
+        paymentMode: "Account",
+        balanceAffecting: true,
+        repayments: [{
+          id: "filter-integration-repayment",
+          principal: 500,
+          interest: 0,
+          date: "2026-12-05",
+          accountId: "acc-bank-1",
+          paymentMode: "Account",
+          balanceAffecting: true,
+        }],
+      }],
+    });
+
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "Filter integration borrower" } });
+    expect(screen.getByText("Principal lent to Filter integration borrower")).toBeInTheDocument();
+    expect(screen.getByText("Principal repaid by Filter integration borrower")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Search"), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText("Category filter"), { target: { value: "Lending · Principal" } });
+    expect(screen.getByText("Principal lent to Filter integration borrower")).toBeInTheDocument();
+    expect(screen.getByText("Principal repaid by Filter integration borrower")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Activity period"), { target: { value: "Custom" } });
+    fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-12-04" } });
+    fireEvent.change(screen.getByLabelText("To date"), { target: { value: "2026-12-05" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply range" }));
+    expect(screen.queryByText("Principal lent to Filter integration borrower")).not.toBeInTheDocument();
+    expect(screen.getByText("Principal repaid by Filter integration borrower")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("From date"), { target: { value: "2026-12-01" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply range" }));
+    fireEvent.change(screen.getByLabelText("Maximum amount"), { target: { value: "500" } });
+    expect(screen.queryByText("Principal lent to Filter integration borrower")).not.toBeInTheDocument();
+    expect(screen.getByText("Principal repaid by Filter integration borrower")).toBeInTheDocument();
+  });
+
   it("shows transaction details and edits an ordinary transaction", () => {
     render(<TransactionsWorkspace mode="activity" />);
     const salaryRow = screen.getByText("Sample salary credit").closest("article");
