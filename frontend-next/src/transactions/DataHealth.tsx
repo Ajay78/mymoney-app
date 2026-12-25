@@ -1,5 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
-import { buildTransactionDuplicateCandidates, deriveDataHealth, type DataHealthFinding, type DataHealthTarget } from "./data-health";
+import { deriveDataHealth, type DataHealthFinding, type DataHealthTarget } from "./data-health";
 import { getWorkspaceSnapshot, setSharedDataHealthReviews, setSharedDuplicateReviews, subscribeWorkspace } from "./store";
 import "./data-health.css";
 
