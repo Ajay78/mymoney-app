@@ -787,8 +787,8 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(activity).getByRole("searchbox", { name: "Search account activity" })).toBeInTheDocument();
     fireEvent.change(within(activity).getByRole("searchbox", { name: "Search account activity" }), { target: { value: "Electricity bill" } });
     expect(within(activity).getByText("1 of 6 linked money movements match")).toBeInTheDocument();
-    expect(within(activity).getByText("Electricity bill")).toBeInTheDocument();
-    expect(within(activity).queryByText("Grocery purchase")).not.toBeInTheDocument();
+    expect(within(activity).getByText(/Electricity bill/)).toBeInTheDocument();
+    expect(within(activity).queryByText(/Grocery purchase/)).not.toBeInTheDocument();
     fireEvent.click(within(activity).getByRole("button", { name: "Clear search" }));
     expect(within(activity).getByText("6 linked money movements · latest 5 shown")).toBeInTheDocument();
     fireEvent.change(within(activity).getByRole("searchbox", { name: "Search account activity" }), { target: { value: "2026-01-02" } });
