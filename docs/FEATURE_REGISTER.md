@@ -709,3 +709,8 @@ Account Details adds a compact search field when an account has more than five c
 
 
 - **FM-01E — Account activity direction filter:** Account Details can narrow the existing searchable movement history to All movements, Money in, or Money out. The filter composes with search and resets on account change; display-only, no financial behaviour change. Staging validation pending.
+
+
+### FM-01E Activity & transaction entry update — 25 December 2026
+
+PR #227 (smart Activity filters and period insights) is merged and user-accepted on iPhone; its post-merge staging deployment succeeded at `https://38269565.mymoney-next-staging.pages.dev`. PR #228 is the next small Activity/Transactions enhancement: reuse the last successfully saved payment mode and compatible source account in the next Add transaction form within the current workspace session. It does not alter financial rules or data contracts. PR #228 validation and user staging acceptance remain pending. FM-01E remains In Progress and FM-01F remains gated.
