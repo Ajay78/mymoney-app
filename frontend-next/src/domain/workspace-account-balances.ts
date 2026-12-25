@@ -107,11 +107,41 @@ export function deriveWorkspaceAccountBalances(args: {
       .reduce((total, posting) => total + posting.amountMinor, 0);
     const poolFundingMinor = extra.filter((posting) => posting.component === "pool-funding")
       .reduce((total, posting) => total + Math.abs(posting.amountMinor), 0);
-    const undatedLending = projection.issues.filter((issue) => issue.code === "undated-source"
-      && (issue.accountId === account.accountId
-        || (issue.sourceRecordType === "pool-fund" && args.lendingPoolFunds.some((fund) =>
-          (fund as Record<string, unknown>).id === issue.sourceRecordId
-          && (fund as Record<string, unknown>).accountId === account.accountId)))).length;
+    const rawAccount = args.accounts.find((item) => (item as Record<string, unknown>).id === account.accountId) as Record<string, unknown> | undefined;
+    const rawAccountType = rawAccount?.type ?? rawAccount?.accountType;
+    const openingDate = rawAccount?.openingDate;
+    const cashInactive = rawAccountType === "Cash" && isDateOnly(openingDate)
+      && asOfDate < openingDate;
+    const undated = cashInactive ? 0 : [
+      ...args.transactions.filter((item) => {
+        const raw = item as Record<string, unknown>;
+        return (raw.accountId === account.accountId || raw.toAccountId === account.accountId)
+          && !isDateOnly(raw.date);
+      }),
+      ...args.cashAdjustments.filter((item) => {
+        const raw = item as Record<string, unknown>;
+        return raw.accountId === account.accountId && !isDateOnly(raw.date);
+      }),
+      ...args.lendingLoans.filter((item) => {
+        const raw = item as Record<string, unknown>;
+        return raw.accountId === account.accountId && raw.paymentMode !== "Lending Pool"
+          && raw.balanceAffecting !== false && !isDateOnly(raw.date);
+      }),
+      ...args.lendingLoans.flatMap((item) => {
+        const raw = item as Record<string, unknown>;
+        const repayments = Array.isArray(raw.repayments) ? raw.repayments : [];
+        return repayments.filter((repayment) => {
+          const r = repayment as Record<string, unknown>;
+          return r.accountId === account.accountId && r.paymentMode !== "Lending Pool"
+            && r.balanceAffecting !== false && r.cashBalanceTreatment !== "exclude" && !isDateOnly(r.date);
+        });
+      }),
+      ...args.lendingPoolFunds.filter((item) => {
+        const raw = item as Record<string, unknown>;
+        return (raw.sourceMode === "Account" || raw.sourceMode === "Cash")
+          && raw.accountId === account.accountId && raw.balanceAffecting !== false && !isDateOnly(raw.date);
+      }),
+    ].length;
     const b = account.breakdown;
     const calculated = minorUnitsToRupeeNumber(b.calculatedMinor);
     balances.set(account.accountId, calculated);
@@ -125,7 +155,7 @@ export function deriveWorkspaceAccountBalances(args: {
       repaidPrincipal: minorUnitsToRupeeNumber(repaidPrincipalMinor),
       poolFunding: minorUnitsToRupeeNumber(poolFundingMinor),
       cashAdjustments: minorUnitsToRupeeNumber(b.cashAdjustmentsMinor),
-      undated: b.undatedCount + undatedLending,
+      undated,
       calculated,
     });
   }
