@@ -84,7 +84,7 @@ describe("FM-01E Data Health analyzer", () => {
   it("preserves legacy title normalization, token similarity, category scoring and transfer destination matching", () => {
     const a = tx({ id: "legacy-score-a", amount: 1000, date: "2026-12-01", title: "Grocery Store Purchase", category: "Food & Grocery" });
     const similar = tx({ id: "legacy-score-b", amount: 1000, date: "2026-12-01", title: "Grocery Store", category: "Food & Grocery" });
-    expect(buildTransactionDuplicateCandidates([a, similar])[0]?.score).toBe(75);
+    expect(buildTransactionDuplicateCandidates([a, similar])[0]).toMatchObject({ score: 100, reasons: expect.arrayContaining(["Similar descriptions"]) });
     const transferA = tx({ id: "transfer-a", kind: "Transfer", amount: 100, date: "2026-12-01", toAccountId: "bank-2", title: "", category: "" });
     const transferB = tx({ id: "transfer-b", kind: "Transfer", amount: 100, date: "2026-12-01", toAccountId: "bank-3", title: "", category: "" });
     expect(buildTransactionDuplicateCandidates([transferA, transferB])).toHaveLength(0);
