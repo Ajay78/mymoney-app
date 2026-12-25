@@ -859,3 +859,12 @@ The New Account form uses a standard Purpose dropdown, including General and an 
 ## Unified account activity — current PR
 
 Account Details now presents ordinary transactions and Lending principal movements in one newest-first Recent account activity list, showing the latest five and a combined movement count. Incoming/outgoing direction is visible, and linked interest remains represented only by its existing transaction record; Lending principal events remain distinct. This consolidates the detail view without changing balance calculations, source records, or financial rules.
+
+
+## PR #221 merge reconciliation — 25 December 2026
+
+PR #221 (Unified Recent Account Activity) was accepted on staging and merged into `staging-next` at `15a37678ef3eb9d8086c0a4c481d255f3eb01362`. Account Details now combines ordinary transaction records and Lending principal movements in one newest-first Recent account activity list, with incoming/outgoing direction and linked interest represented only by its existing transaction record. The exact merge-commit Next Pages deployment succeeded at `https://0c4773f5.mymoney-next-staging.pages.dev`. No financial calculations, source records or financial rules changed. Production remains untouched.
+
+## Account activity history expansion — current PR
+
+The current feature branch `feat/account-activity-show-all` keeps the Account Details activity panel compact by default (latest five movements) and provides a Show all activity / Show latest 5 toggle when more than five movements exist. The full list retains the same newest-first ordering, incoming/outgoing direction and one-time linked-interest representation. This is a presentation-only improvement; balances and financial rules are unchanged. Exact-head automated checks and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.

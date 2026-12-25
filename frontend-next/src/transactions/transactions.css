@@ -287,3 +287,8 @@
   .transactions-workspace .tw-form-section { padding: 11px; }
   .transactions-workspace .tw-form-section .tw-form-grid { grid-template-columns: minmax(0,1fr); }
 }
+
+
+/* Account activity history stays compact until the user asks for older movements. */
+.tw-account-activity-toggle { justify-self: start; width: fit-content; min-height: 34px; margin-top: 5px; padding: 6px 10px; border: 1px solid var(--tw-line, var(--color-border)); border-radius: 7px; color: var(--tw-ink, var(--color-text)); background: var(--tw-brand-soft, var(--color-surface-subtle)); font-size: 10px; font-weight: 750; cursor: pointer; }
+.tw-account-activity-toggle:focus-visible { outline: 2px solid var(--color-focus, #526b43); outline-offset: 2px; }

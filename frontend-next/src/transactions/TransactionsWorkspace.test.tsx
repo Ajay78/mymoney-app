@@ -750,6 +750,27 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.queryByRole("heading", { name: "Lending principal activity" })).not.toBeInTheDocument();
   });
 
+  it("lets users expand recent account activity beyond the latest five movements", () => {
+    setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "account-history-older-1", kind: "Expense", amount: 100, date: "2026-01-01", title: "Oldest account activity", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "account-history-older-2", kind: "Expense", amount: 100, date: "2026-01-02", title: "Older account activity two", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "account-history-older-3", kind: "Expense", amount: 100, date: "2026-01-03", title: "Older account activity three", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "account-history-older-4", kind: "Expense", amount: 100, date: "2026-01-04", title: "Older account activity four", category: "Shopping", accountId: "acc-bank-1" },
+    ]);
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    const accountActivity = within(bankCard).getByRole("heading", { name: "Recent account activity" }).closest(".tw-detail-history") as HTMLElement;
+
+    expect(within(accountActivity).getByText("6 linked money movements · latest 5 shown")).toBeInTheDocument();
+    expect(within(accountActivity).queryByText(/Oldest account activity/)).not.toBeInTheDocument();
+    fireEvent.click(within(accountActivity).getByRole("button", { name: "Show all activity (6)" }));
+    expect(within(accountActivity).getByText(/Oldest account activity/)).toBeInTheDocument();
+    fireEvent.click(within(accountActivity).getByRole("button", { name: "Show latest 5" }));
+    expect(within(accountActivity).queryByText(/Oldest account activity/)).not.toBeInTheDocument();
+  });
+
   it("requires explicit confirmation before saving an expense that makes today's balance negative", () => {
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
