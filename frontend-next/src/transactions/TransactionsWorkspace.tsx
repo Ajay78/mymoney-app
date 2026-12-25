@@ -13,7 +13,7 @@ type Mode = "accounts" | "activity";
 const formatMoney = (amount: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const banks = ["AU", "Axis", "HDFC", "Federal Bank", "SBI", "Bank of Maharashtra", "Kotak", "ICICI", "Other"];
-const accountPurposeSuggestions = ["Salary account", "Emergency fund", "Insurance fund", "Health insurance", "Home-loan prepayment", "Household expenses", "Daily spending", "Investments", "Travel savings", "Personal savings", "General savings"];
+const accountPurposeSuggestions = ["General", "Salary account", "Emergency fund", "Insurance fund", "Health insurance", "Home-loan prepayment", "Household expenses", "Daily spending", "Investments", "Travel savings", "Personal savings", "General savings"];
 const transactionCategories: Record<Exclude<TransactionKind, "Transfer">, string[]> = {
   Expense: ["Home & Rent", "Groceries", "Food & Dining", "Transport & Fuel", "Utilities & Bills", "Mobile & Internet", "Shopping", "Healthcare & Medicines", "Insurance", "EMI & Loan Payments", "Education", "Personal Care", "Entertainment", "Travel", "Family & Gifts", "Home Maintenance", "Subscriptions", "Taxes & Fees", "Other Expenses"],
   Income: ["Salary", "Bonus / Incentive", "Business Income", "Freelance / Consulting", "Interest Received", "Dividend", "Rental Income", "Cashback / Rewards", "Refund", "Gift", "Other Income"],
@@ -53,6 +53,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [editAccountPurpose, setEditAccountPurpose] = useState("General");
   const [editAccountNotes, setEditAccountNotes] = useState("");
   const [accountPurpose, setAccountPurpose] = useState("General");
+  const [accountPurposeOther, setAccountPurposeOther] = useState(false);
+  const [accountCustomPurpose, setAccountCustomPurpose] = useState("");
   const [accountNotes, setAccountNotes] = useState("");
   const [showTransactionForm, setShowTransactionForm] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState<string | null>(null);
@@ -231,7 +233,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     const isCash = accountType === "Cash";
     const selectedInstitution = isCash ? "Cash" : institution === "Other" ? customInstitution.trim() : institution;
     const resolvedName = accountName.trim() || (isCash ? "Cash Wallet" : selectedInstitution);
-    if (!selectedInstitution || (!isCash && institution === "Other" && !customInstitution.trim()) || !Number.isFinite(balance) || balance < 0 || (!isCash && openingDate > today) || (isCash && (!openingDate || openingDate > today))) {
+    if (!selectedInstitution || (!isCash && institution === "Other" && !customInstitution.trim()) || (!isCash && accountPurposeOther && !accountCustomPurpose.trim()) || !Number.isFinite(balance) || balance < 0 || (!isCash && openingDate > today) || (isCash && (!openingDate || openingDate > today))) {
       setFormError("Choose a bank or enter a custom bank name, then enter a valid opening balance and date.");
       return;
     }
@@ -239,10 +241,10 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       setFormError("An account with this name already exists.");
       return;
     }
-    const account: Account = { id: `acc-${Date.now()}`, name: resolvedName, institution: selectedInstitution, type: accountType, openingBalance: balance, openingDate: isCash ? openingDate : today, purpose: isCash ? "Physical cash" : accountPurpose, notes: accountNotes.trim() };
+    const account: Account = { id: `acc-${Date.now()}`, name: resolvedName, institution: selectedInstitution, type: accountType, openingBalance: balance, openingDate: isCash ? openingDate : today, purpose: isCash ? "Physical cash" : accountPurposeOther ? accountCustomPurpose.trim() : accountPurpose, notes: accountNotes.trim() };
     setAccounts((current) => [...current, account]);
     setSourceId(account.id);
-    setAccountName(""); setInstitution("AU"); setCustomInstitution(""); setOpeningBalance("0"); setAccountType("Savings"); setOpeningDate(today); setAccountPurpose("General"); setAccountNotes(""); setShowAccountForm(false); setFormError("");
+    setAccountName(""); setInstitution("AU"); setCustomInstitution(""); setOpeningBalance("0"); setAccountType("Savings"); setOpeningDate(today); setAccountPurpose("General"); setAccountPurposeOther(false); setAccountCustomPurpose(""); setAccountNotes(""); setShowAccountForm(false); setFormError("");
   }
 
   function startEditAccount(account: Account) {
@@ -598,17 +600,31 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     {storageMessage && <p className="tw-error" role="alert">Staging storage issue: {storageMessage}</p>}{formError && <p className="tw-error" role="alert">{formError}</p>}
     {mode === "accounts" && showAccountForm && <form className="tw-form" onSubmit={submitAccount}>
       <div className="tw-form-heading"><h3>New account</h3><Badge tone="info">Preview only</Badge></div>
-      <div className="tw-form-grid">
-        <label>Account name<input className="ds-input" value={accountName} onChange={(event) => setAccountName(event.target.value)} placeholder="e.g. Salary account" /></label>
-        <label>Account type<select className="ds-input" value={accountType} onChange={(event) => setAccountType(event.target.value as AccountType)}><option>Savings</option><option>Current</option><option>Cash</option><option>Investment</option></select></label>
-        {accountType !== "Cash" && <label>Bank<select className="ds-input" value={institution} onChange={(event) => setInstitution(event.target.value)}>{banks.map((bank) => <option key={bank}>{bank}</option>)}</select></label>}
-        {accountType !== "Cash" && institution === "Other" && <label>Custom bank name<input className="ds-input" value={customInstitution} onChange={(event) => setCustomInstitution(event.target.value)} placeholder="Enter bank name" required /></label>}
-        {accountType !== "Cash" && <div className="tw-bank-preview"><BankMark institution={institution === "Other" ? "Other" : institution} /><span><strong>{institution === "Other" ? customInstitution || "Custom bank" : institution}</strong><small>Bank logo preview</small></span></div>}
-        <label>Purpose<input className="ds-input" list="new-account-purpose-suggestions" value={accountPurpose} onChange={(event) => setAccountPurpose(event.target.value)} placeholder="e.g. Salary, emergency fund, travel savings" /></label><datalist id="new-account-purpose-suggestions">{accountPurposeSuggestions.map((purpose) => <option key={purpose} value={purpose} />)}</datalist>
-        <label>Notes (optional)<textarea className="ds-input" value={accountNotes} onChange={(event) => setAccountNotes(event.target.value)} rows={3} /></label>
-        <label>Opening balance (₹)<input className="ds-input" type="number" min="0" step="0.01" value={openingBalance} onChange={(event) => setOpeningBalance(event.target.value)} required /></label>
-        {accountType === "Cash" && <label>Opening balance date<input className="ds-input" type="date" max={today} value={openingDate} onChange={(event) => setOpeningDate(event.target.value)} required /></label>}
-      </div>
+      <section className="tw-form-section" aria-label="Account essentials">
+        <h4>Account essentials</h4>
+        <div className="tw-form-grid">
+          <label>Account name<input className="ds-input" value={accountName} onChange={(event) => setAccountName(event.target.value)} placeholder="e.g. Salary account" /></label>
+          <label>Account type<select className="ds-input" value={accountType} onChange={(event) => setAccountType(event.target.value as AccountType)}><option>Savings</option><option>Current</option><option>Cash</option><option>Investment</option></select></label>
+          {accountType !== "Cash" && <label>Bank<select className="ds-input" value={institution} onChange={(event) => setInstitution(event.target.value)}>{banks.map((bank) => <option key={bank}>{bank}</option>)}</select></label>}
+          {accountType !== "Cash" && institution === "Other" && <label>Custom bank name<input className="ds-input" value={customInstitution} onChange={(event) => setCustomInstitution(event.target.value)} placeholder="Enter bank name" required /></label>}
+          {accountType !== "Cash" && <div className="tw-bank-preview"><BankMark institution={institution === "Other" ? "Other" : institution} /><span><strong>{institution === "Other" ? customInstitution || "Custom bank" : institution}</strong><small>Bank logo preview</small></span></div>}
+        </div>
+      </section>
+      <section className="tw-form-section" aria-label="Opening balance">
+        <h4>Opening balance</h4>
+        <div className="tw-form-grid">
+          <label>Opening balance (₹)<input className="ds-input" type="number" min="0" step="0.01" value={openingBalance} onChange={(event) => setOpeningBalance(event.target.value)} required /></label>
+          {accountType === "Cash" && <label>Opening balance date<input className="ds-input" type="date" max={today} value={openingDate} onChange={(event) => setOpeningDate(event.target.value)} required /></label>}
+        </div>
+        <p className="tw-form-hint">This starting amount anchors the account balance history. Cash Wallet remains a separate payment wallet.</p>
+      </section>
+      <section className="tw-form-section" aria-label="Purpose and notes">
+        <h4>Purpose & notes</h4>
+        <div className="tw-form-grid">
+          <label>Purpose<select className="ds-input" value={accountPurposeOther ? "Other" : accountPurpose} onChange={(event) => setAccountPurposeOther(event.target.value === "Other")}><option value="">Select purpose</option>{accountPurposeSuggestions.map((purpose) => <option key={purpose} value={purpose}>{purpose}</option>)}<option value="Other">Other</option></select></label>{accountPurposeOther && <label>Custom purpose<input className="ds-input" value={accountCustomPurpose} onChange={(event) => setAccountCustomPurpose(event.target.value)} placeholder="Enter a purpose" /></label>}
+          <label>Notes (optional)<textarea className="ds-input" value={accountNotes} onChange={(event) => setAccountNotes(event.target.value)} rows={3} /></label>
+        </div>
+      </section>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setShowAccountForm(false)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save account</button></div>
     </form>}
     {mode === "accounts" && editingAccountId && <form className="tw-form" onSubmit={submitAccountEdit}>

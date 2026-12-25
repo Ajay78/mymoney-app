@@ -678,3 +678,10 @@ The current feature branch `feat/transaction-form-hierarchy` reorganises Add/Edi
 PR #216 (Add/Edit Transaction form hierarchy) and PR #218 (collapsed Activity filter count and quick Clear) are accepted and merged to `staging-next`. These are UX improvements only; existing transaction validation, account/Cash distinctions, balance safeguards, filter predicates and financial calculations remain unchanged. PR #218 merge commit: `8a584ae6b1471c0858d0b03fc7e014d78d2263c0`.
 
 The current follow-up branch `feat/accounts-search-and-sort` adds account search across name, institution, type and purpose, with sorting by current projected balance or name, result count and a clear-search empty state. Automated verification and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
+
+
+## FM-01E — Accounts usability follow-up — 25 December 2026
+
+PR #219 (account search/sort) is accepted and merged to `staging-next` at `e9332a7c4413cf5d023ac414d9f21b0991b6c635`. Current projected balances drive sorting; account data and financial calculations are unchanged.
+
+The current feature branch `feat/account-form-hierarchy` improves the new-account form hierarchy, separating account essentials, opening balance, and purpose/notes while preserving conditional bank/Cash fields and existing validation. CI and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
