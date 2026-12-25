@@ -848,3 +848,12 @@ Full Data Health/Audit/Corrections is deliberately deferred until all applicable
 
 Historical PR documentation audit for this refresh: PRs #203, #204, #205 and #206 were checked against the current project record. #203 (legacy account-balance oracle test matrix), #205 (live account-deletion reference-safety tests) and their documentation reconciliations #204/#206 are merged to `staging-next`; none changes production. Their relevant merge/head/check/acceptance evidence and remaining FM-01E gaps remain recorded in this ledger and companion module documents. Older pre-merge paragraphs are historical checkpoints and are superseded by their explicit merge-reconciliation sections. FM-01E remains In Progress; do not begin FM-01F implementation until its remaining gates are closed or explicitly accepted/deferred.
 
+
+## PR #207 merge reconciliation — 25 December 2026
+
+PR #207 (product transformation roadmap refresh) is merged into `staging-next`. Final PR head: `35c664700e8c4ddaae37bcfca8f1d5242dba7fca`. Merge commit: `6000145f5a02eec3dd46ae17e9ca83efd28fefbb`. User reviewed the staging previews and explicitly accepted them (“Passed”), then authorised merge (“Merge”).
+
+The merged documentation establishes **“Preserve the intelligence. Reinvent the experience.”**, the six capability dispositions (Preserve / Improve / Enhance / Consolidate / Retire with explicit approval / Defer with dependency and revisit milestone), the research/design-first module workflow, and dependency-aware sequencing without changing canonical FM-01E–FM-01K definitions. Full Data Health/Audit/Corrections remains deliberately deferred until all applicable canonical Next modules and record collections are deployed; the current Next slice is provisional.
+
+PR #207 was documentation-only. No runtime code, financial rules, schema, persisted data, Worker, D1, OAuth, Drive, production configuration or production `main` changes were made. The two Pages preview deployments were still queued at the last direct deployment check; user acceptance was explicitly provided. The unrelated Cloudflare Worker build check for `docs-fm03-isolation-audit-2026-12-23` failed and is not a frontend test result. Do not describe it as a Pages or application failure. FM-01E remains In Progress and FM-01F implementation remains gated on FM-01E closeout.
+
