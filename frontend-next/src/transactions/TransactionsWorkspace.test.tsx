@@ -154,7 +154,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Filter activity by income" }));
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Activity period"), { target: { value: "2026-12" } });
-    expect(screen.getByText(/vs previous month/)).toBeInTheDocument();
+    expect(screen.getAllByText(/vs previous month/).length).toBe(3);
   });
 
   it("shows the active Activity filter count and lets users clear filters while collapsed", () => {
