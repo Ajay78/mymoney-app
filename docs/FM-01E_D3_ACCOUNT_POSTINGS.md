@@ -104,3 +104,8 @@ DEC-057 authorises the pure Lending/Pool projection slice, implemented in open P
 The new FM-01E-08 differential suite compares the workspace balance read model with the independent D1 oracle across mixed transaction components, both ordinary-account transfer legs, Lending and Pool movements, Cash opening-date/include/exclude behaviour, adjustments, future events and undated references. The D1 oracle's undated transaction count now follows the exact legacy breakdown ordering: count linked invalid-date references before checking the valid-date Cash exclusion flag.
 
 Two approved contracts remain explicit exceptions to strict legacy matching: DEC-054's atomic historical Cash-opening transfer treatment, and PR #198's explicit Cash Wallet-funded Pool contribution debit/credit. Do not change either contract under a test-only parity expansion. PR #203 remains draft pending exact-head CI, preview and user acceptance; it changes tests only.
+
+
+## PR #203 verification — 25 December 2026
+
+Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8f86c5a4289a96af2edd33bad4` passed Actions run `51767907587` (typecheck, ESLint, unit tests, production build) and exact-head isolated Pages deployment `https://13756230.mymoney-staging.pages.dev` succeeded. The earlier test failures were corrected in the final head; no application code or financial behaviour changed. User device acceptance remains pending and PR #203 remains draft/open/unmerged. Keep FM-01E In Progress; no FM-01F or production changes are authorised.
