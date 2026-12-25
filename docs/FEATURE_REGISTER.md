@@ -690,3 +690,8 @@ The current feature branch `feat/account-form-hierarchy` improves the new-accoun
 ## Unified account activity — current PR
 
 Account Details now presents ordinary transactions and Lending principal movements in one newest-first Recent account activity list, showing the latest five and a combined movement count. Incoming/outgoing direction is visible, and linked interest remains represented only by its existing transaction record; Lending principal events remain distinct. This consolidates the detail view without changing balance calculations, source records, or financial rules.
+
+
+## Account activity history expansion — current PR
+
+The current feature branch `feat/account-activity-show-all` keeps Account Details compact by default (latest five combined transaction and Lending principal movements) and lets the user expand to the full account activity history, then collapse back to the latest five. This is display-only; event ordering, direction, source records, linked-interest de-duplication, balances and financial rules remain unchanged. Automated checks and exact-head staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
