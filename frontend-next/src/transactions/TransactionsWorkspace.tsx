@@ -589,8 +589,8 @@ export default function TransactionsWorkspace({ mode }: { mode: Mode }) {
         <div className="tw-account-detail-grid"><span>Opening date<strong>{account.openingDate ?? "Needs review"}</strong></span><span>Purpose: {account.purpose}</span><span>Notes: {account.notes || "—"}</span><span>Current balance<strong>{formatMoney(balanceOn(account))}</strong></span></div>
         {currentBalanceProjection.issues.filter((issue) => issue.accountId === account.id || (issue.source === "account" && issue.recordId === account.id)).length > 0 && <section className="tw-projection-issues" aria-label="Balance items needing review">
           <h4>Balance items needing review</h4>
-          <p>Some linked records could not be fully included in this balance. Review the source records before relying on this figure.</p>
-          <ul>{currentBalanceProjection.issues.filter((issue) => issue.accountId === account.id || (issue.source === "account" && issue.recordId === account.id)).map((issue, index) => <li key={issue.source + ":" + issue.recordId + ":" + (issue.code ?? issue.field ?? index)}><span>{issue.message}</span><small>{issue.source} · {issue.recordId}</small></li>)}</ul>
+          <p>Some linked records need attention. Depending on the issue, a movement may be excluded or retained using legacy-compatible balance treatment. Review the source record before relying on this figure.</p>
+          <ul>{currentBalanceProjection.issues.filter((issue) => issue.accountId === account.id || (issue.source === "account" && issue.recordId === account.id)).map((issue, index) => <li key={issue.source + ":" + issue.recordId + ":" + (issue.code ?? issue.field ?? index)}><span>{issue.message}</span><small>{issue.source} · {issue.recordId}{issue.field ? " · " + issue.field : issue.code ? " · " + issue.code : ""}</small></li>)}</ul>
         </section>}
         <div className="tw-account-detail-actions">
           {account.type === "Cash" && <button className="ds-button ds-button--secondary" type="button" onClick={() => { setCashAdjustmentOpen((open) => !open); setReconciliationOpen(false); setFormError(""); }}>Adjust physical cash</button>}
