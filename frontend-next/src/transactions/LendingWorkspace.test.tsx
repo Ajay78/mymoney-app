@@ -134,4 +134,12 @@ describe("Personal Lending workspace presentation", () => {
     expect(handled).toHaveBeenCalled();
   });
 
+  it("does not preselect an account when opening a repayment with a broken account reference", () => {
+    const loan = { id: "missing-account-loan", borrower: "Unlinked borrower", principal: 1000, date: "2026-12-01", monthlyInterestRate: 0, paymentMode: "Account", accountId: null, repayments: [{ id: "missing-account-repayment", principal: 100, interest: 0, date: "2026-12-10", paymentMode: "Account", accountId: null }] };
+    setSharedLendingRecords({ lendingLoans: [loan] });
+    render(<LendingWorkspace focusLoanId={loan.id} focusRepaymentId="missing-account-repayment" onFocusHandled={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Edit repayment" })).toBeInTheDocument();
+    expect(screen.getByLabelText("RECEIVED INTO")).toHaveValue("");
+  });
+
 });
