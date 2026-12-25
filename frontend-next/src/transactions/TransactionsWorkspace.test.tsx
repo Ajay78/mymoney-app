@@ -792,7 +792,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(within(activity).getByRole("button", { name: "Clear search" }));
     expect(within(activity).getByText("6 linked money movements · latest 5 shown")).toBeInTheDocument();
     fireEvent.change(within(activity).getByRole("searchbox", { name: "Search account activity" }), { target: { value: "2026-01-02" } });
-    expect(within(activity).getByText("Freelance payment")).toBeInTheDocument();
+    expect(within(activity).getByText(/Freelance payment/)).toBeInTheDocument();
   });
 
   it("requires explicit confirmation before saving an expense that makes today's balance negative", () => {
