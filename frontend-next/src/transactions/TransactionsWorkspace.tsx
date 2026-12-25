@@ -27,7 +27,7 @@ function getActivityDateRange(period: string, currentDate: string, customFrom: s
 }
 function getPreviousActivityDateRange(period: string, current: DateRange | null): DateRange | null {
   if (!current || period === "All") return null;
-  if (period === "This month" || period === "Last month" || /^\\d{4}-\\d{2}$/.test(period)) {
+  if (period === "This week") return { from: shiftIsoDate(current.from, -7), to: shiftIsoDate(current.to, -7) };\n  if (period === "This month" || period === "Last month" || /^\\d{4}-\\d{2}$/.test(period)) {
     const previousMonth = shiftIsoDate(current.from, -1).slice(0, 7); const bounds = monthBounds(previousMonth);
     if (period === "This month") { const day = Number(current.to.slice(8, 10)); const lastDay = Number(bounds.to.slice(8, 10)); return { from: bounds.from, to: `${previousMonth}-${String(Math.min(day, lastDay)).padStart(2, "0")}` }; }
     return bounds;
@@ -179,7 +179,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const filteredTransactions = useMemo(() => transactions.filter((transaction) => {
     const account = accounts.find((item) => item.id === transaction.accountId);
     const destination = accounts.find((item) => item.id === transaction.toAccountId);
-    const matchesQuery = [transaction.title, transaction.notes, transaction.category, transaction.kind, account?.name, destination?.name, String(transaction.amount)].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    const matchesQuery = [transaction.title, transaction.notes, transaction.category, transaction.kind, account?.name, destination?.name, String(transaction.amount), formatMoney(transaction.amount)].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
     const range = getActivityDateRange(periodFilter, today, appliedDateFrom, appliedDateTo);
     const matchesPeriod = periodFilter === "Custom" && !range ? false : !range || (transaction.date >= range.from && transaction.date <= range.to);
     const matchesAccount = accountFilter === "All" || transaction.accountId === accountFilter || transaction.toAccountId === accountFilter;
@@ -197,7 +197,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
 
   const filteredLendingActivity = useMemo(() => lendingActivity.filter((event) => {
     const account = accounts.find((item) => item.id === event.accountId);
-    const matchesQuery = [event.title, event.category, "Lending", account?.name, String(event.amount)].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+    const matchesQuery = [event.title, event.category, "Lending", account?.name, String(event.amount), formatMoney(event.amount)].join(" ").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
     const range = getActivityDateRange(periodFilter, today, appliedDateFrom, appliedDateTo);
     const matchesPeriod = periodFilter === "Custom" && !range ? false : !range || (event.date >= range.from && event.date <= range.to);
     const matchesAccount = accountFilter === "All" || event.accountId === accountFilter;
