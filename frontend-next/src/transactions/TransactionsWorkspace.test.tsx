@@ -42,6 +42,23 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByRole("heading", { name: "Transaction activity" })).toBeInTheDocument();
   });
 
+  it("groups Activity entries under chronological date headings", () => {
+    setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "tx-day-group-newer", kind: "Expense", amount: 250, date: "2026-12-05", title: "Saturday purchase", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "tx-day-group-older", kind: "Income", amount: 900, date: "2026-12-02", title: "Wednesday income", category: "Other Income", accountId: "acc-bank-1" },
+    ]);
+    render(<TransactionsWorkspace mode="activity" />);
+    const newer = screen.getByRole("heading", { name: "5 Dec 2026" });
+    const older = screen.getByRole("heading", { name: "2 Dec 2026" });
+    expect(newer).toBeInTheDocument();
+    expect(older).toBeInTheDocument();
+    expect(newer.compareDocumentPosition(older) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(newer.parentElement).toHaveTextContent(/\d+ entr(y|ies)/);
+    expect(screen.getByText("Saturday purchase")).toBeInTheDocument();
+    expect(screen.getByText("Wednesday income")).toBeInTheDocument();
+  });
+
   it("shows canonical Income, Expenses and Invested summaries on Activity", () => {
     render(<TransactionsWorkspace mode="activity" />);
     const summary = screen.getByRole("region", { name: "Activity summary" });
