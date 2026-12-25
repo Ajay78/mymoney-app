@@ -849,3 +849,8 @@ The current branch `feat/account-form-hierarchy` groups new-account entry into A
 ## Account purpose dropdown — 25 December 2026
 
 The Purpose field is a controlled dropdown using the existing standard purpose choices plus `Other`; optional Notes remain free text. The stored purpose remains a string, so this is a form-level usability change and does not alter the account data contract.
+
+
+## Purpose dropdown with custom option — 25 December 2026
+
+The New Account form uses a standard Purpose dropdown, including General and an Other option. Selecting Other reveals a required Custom purpose field, preserving support for user-defined purpose text; the stored account purpose remains a string. Existing account editing remains free text for compatibility. No financial calculations or account data contracts changed.
