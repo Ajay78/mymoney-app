@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DataHealth from "./DataHealth";
-import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedTransactions } from "./store";
+import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedLendingRecords, setSharedTransactions } from "./store";
 
 describe("FM-01E Data Health workspace", () => {
   afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
@@ -45,24 +45,11 @@ describe("FM-01E Data Health workspace", () => {
 
   it("opens a selected Lending repayment directly in its editor", () => {
     const onOpenLoan = vi.fn();
+    const loan = { id: "health-loan", borrower: "Synthetic borrower", principal: 100, date: "2026-12-01", paymentMode: "Account", accountId: "acc-bank-1", repayments: [{ id: "health-repayment", principal: -1, interest: 10, date: "2026-12-02", paymentMode: "Account", accountId: "acc-bank-1" }] };
+    setSharedLendingRecords({ lendingLoans: [loan] });
     render(<DataHealth onOpenTransaction={vi.fn()} onOpenLoan={onOpenLoan} />);
-    // The synthetic workspace includes a linked repayment whose data can be inspected by Data Health.
-    const loan = getWorkspaceSnapshot().lendingLoans[0];
-    expect(loan).toBeDefined();
-    // A malformed linked repayment is surfaced with the nested source identity.
-    const repayment = (loan.repayments as Record<string, unknown>[])[0];
-    expect(repayment).toBeDefined();
-    // The callback is exercised by a finding targeted at the repayment after a synthetic inconsistency is introduced.
-    const badLoan = { ...loan, repayments: [{ ...repayment, principal: -1 }] };
-    const nextLoans = getWorkspaceSnapshot().lendingLoans.map(item => item.id === loan.id ? badLoan : item);
-    // The store's lending setter is intentionally invoked through the exported module API.
-    return import("./store").then(({ setSharedLendingRecords }) => {
-      setSharedLendingRecords({ lendingLoans: nextLoans });
-      cleanup();
-      render(<DataHealth onOpenTransaction={vi.fn()} onOpenLoan={onOpenLoan} />);
-      const row = screen.getByText("Invalid repayment amounts").closest("article") as HTMLElement;
-      fireEvent.click(within(row).getByRole("button", { name: "Open record" }));
-      expect(onOpenLoan).toHaveBeenCalledWith(loan.id, repayment.id);
-    });
-  });
+    const row = screen.getByText("Invalid repayment amounts").closest("article") as HTMLElement;
+    fireEvent.click(within(row).getByRole("button", { name: "Open record" }));
+    expect(onOpenLoan).toHaveBeenCalledWith(loan.id, "health-repayment");
+  });;
 });
