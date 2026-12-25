@@ -124,4 +124,14 @@ describe("Personal Lending workspace presentation", () => {
     expect(fund.accountId).toBe(cashWallet.id);
   });
 
+  it("opens the exact nested repayment editor from a Data Health finding", () => {
+    const loan = { id: "focus-loan", borrower: "Focus borrower", principal: 1000, date: "2026-12-01", monthlyInterestRate: 2, paymentMode: "Account", accountId: "acc-bank-1", repayments: [{ id: "focus-repayment", principal: 100, interest: 20, date: "2026-12-10", paymentMode: "Account", accountId: "acc-bank-1", interestMonths: 1 }] };
+    setSharedLendingRecords({ lendingLoans: [loan] });
+    const handled = vi.fn();
+    render(<LendingWorkspace focusLoanId={loan.id} focusRepaymentId="focus-repayment" onFocusHandled={handled} />);
+    expect(screen.getByRole("heading", { name: "Edit repayment" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save repayment" })).toBeInTheDocument();
+    expect(handled).toHaveBeenCalled();
+  });
+
 });
