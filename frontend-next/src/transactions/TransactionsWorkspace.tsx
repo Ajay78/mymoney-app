@@ -173,6 +173,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setIsDuplicatingTransaction(false);
     setPendingBalanceConfirmation(null);
     setExpandedTransactionId(null);
+    setSelectedTransactionIds([]);
+    setBulkCategory("");
     setFormError("");
   }, [mode]);
 
@@ -207,7 +209,9 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   ]);
 
   const eligibleVisibleTransactions = filteredTransactions.filter((transaction) => !transaction.systemManaged && !transaction.linkedRecordType && ["Income", "Expense", "Investment"].includes(transaction.kind));
-  const selectedEligibleTransactions = transactions.filter((transaction) => selectedTransactionIds.includes(transaction.id) && !transaction.systemManaged && !transaction.linkedRecordType);
+  const selectedEligibleTransactions = transactions.filter((transaction) => selectedTransactionIds.includes(transaction.id) && !transaction.systemManaged && !transaction.linkedRecordType && ["Income", "Expense", "Investment"].includes(transaction.kind));
+  const selectedTransactionKinds = Array.from(new Set(selectedEligibleTransactions.map((transaction) => transaction.kind)));
+  const bulkCategoryOptions = selectedTransactionKinds.length === 1 ? transactionCategories[selectedTransactionKinds[0] as Exclude<TransactionKind, "Transfer">] : [];
 
   const filteredLendingActivity = useMemo(() => lendingActivity.filter((event) => {
     const account = accounts.find((item) => item.id === event.accountId);
@@ -604,7 +608,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   }
 
   function applyBulkCategory() {
-    if (!bulkCategory || selectedEligibleTransactions.length === 0) return;
+    if (!bulkCategory || selectedEligibleTransactions.length === 0 || selectedTransactionKinds.length !== 1 || selectedEligibleTransactions.some((transaction) => !transactionCategories[transaction.kind as Exclude<TransactionKind, "Transfer">]?.includes(bulkCategory))) return;
     const ids = new Set(selectedEligibleTransactions.map((transaction) => transaction.id));
     const changed = setTransactions((current) => current.map((transaction) => ids.has(transaction.id) ? { ...transaction, category: bulkCategory } : transaction), `Bulk category update: ${bulkCategory}`);
     if (changed) { setSelectedTransactionIds([]); setBulkCategory(""); }
@@ -621,10 +625,10 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   function exportSelectedTransactions() {
     const rows = selectedEligibleTransactions;
     if (!rows.length) return;
-    const escapeCsv = (value: unknown) => `"${String(value ?? "").replace(/"/g, """")}"`;
+    const escapeCsv = (value: unknown) => '"' + String(value ?? '').split('"').join('""') + '"';
     const header = ["Date", "Type", "Description", "Category", "Amount (INR)", "Source account", "Destination account", "Payment mode", "Notes"];
     const body = rows.map((transaction) => [transaction.date, transaction.kind, transaction.title, transaction.category, transaction.amount, accounts.find((item) => item.id === transaction.accountId)?.name ?? "", accounts.find((item) => item.id === transaction.toAccountId)?.name ?? "", transaction.paymentMode ?? "Account", transaction.notes ?? ""]);
-    const csv = [header, ...body].map((row) => row.map(escapeCsv).join(",")).join("\\n");
+    const csv = [header, ...body].map((row) => row.map(escapeCsv).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = `my-money-selected-transactions-${today}.csv`; anchor.click(); URL.revokeObjectURL(url);
@@ -936,7 +940,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       <p className="tw-form-hint">Future-dated activity recorded on or before this date is included. Same-day activity is treated as one date bucket.</p>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={cancelNegativeBalanceConfirmation}>Go back</button><button className="ds-button ds-button--primary" type="button" onClick={confirmNegativeBalanceTransaction}>Confirm and save anyway</button></div>
     </section>}
-      {eligibleVisibleTransactions.length > 0 && <section className="tw-bulk-toolbar" aria-label="Bulk transaction actions"><div className="tw-bulk-selection"><label><input type="checkbox" aria-label="Select all visible transactions" checked={eligibleVisibleTransactions.length > 0 && eligibleVisibleTransactions.every((transaction) => selectedTransactionIds.includes(transaction.id))} onChange={toggleAllVisibleTransactions} />Select visible ({eligibleVisibleTransactions.length})</label><strong>{selectedEligibleTransactions.length} selected</strong></div>{selectedEligibleTransactions.length > 0 && <div className="tw-bulk-actions"><label>Change category<select className="ds-input" aria-label="Bulk category" value={bulkCategory} onChange={(event) => setBulkCategory(event.target.value)}><option value="">Choose category</option>{Array.from(new Set(Object.values(transactionCategories).flat())).sort().map((item) => <option key={item}>{item}</option>)}</select></label><button className="ds-button ds-button--secondary" type="button" disabled={!bulkCategory} onClick={applyBulkCategory}>Apply</button><button className="ds-button ds-button--ghost" type="button" onClick={exportSelectedTransactions}>Export CSV</button><button className="ds-button ds-button--danger" type="button" onClick={deleteSelectedTransactions}>Delete selected</button><button className="ds-button ds-button--ghost" type="button" onClick={() => setSelectedTransactionIds([])}>Clear selection</button></div>}</section>}
+      {eligibleVisibleTransactions.length > 0 && <section className="tw-bulk-toolbar" aria-label="Bulk transaction actions"><div className="tw-bulk-selection"><label><input type="checkbox" aria-label="Select all visible transactions" checked={eligibleVisibleTransactions.length > 0 && eligibleVisibleTransactions.every((transaction) => selectedTransactionIds.includes(transaction.id))} onChange={toggleAllVisibleTransactions} />Select visible ({eligibleVisibleTransactions.length})</label><strong>{selectedEligibleTransactions.length} selected</strong></div>{selectedEligibleTransactions.length > 0 && <div className="tw-bulk-actions"><label>Change category<select className="ds-input" aria-label="Bulk category" value={bulkCategory} onChange={(event) => setBulkCategory(event.target.value)}><option value="">Choose category</option>{bulkCategoryOptions.map((item) => <option key={item}>{item}</option>)}</select></label><button className="ds-button ds-button--secondary" type="button" disabled={!bulkCategory || selectedTransactionKinds.length !== 1} onClick={applyBulkCategory}>Apply</button>{selectedTransactionKinds.length > 1 && <small>Select transactions of one type to change their category.</small>}<button className="ds-button ds-button--ghost" type="button" onClick={exportSelectedTransactions}>Export CSV</button><button className="ds-button ds-button--danger" type="button" onClick={deleteSelectedTransactions}>Delete selected</button><button className="ds-button ds-button--ghost" type="button" onClick={() => setSelectedTransactionIds([])}>Clear selection</button></div>}</section>}
       <div className="tw-activity-days">{activityDays.length ? activityDays.map((day) => <section className="tw-activity-day" key={day.date}>
         <header className="tw-activity-day-heading"><h3><time dateTime={day.date}>{new Date(day.date + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time></h3><span>{day.items.length} {day.items.length === 1 ? "entry" : "entries"}</span></header>
         <div className="tw-activity-list">{day.items.map((item) => {
