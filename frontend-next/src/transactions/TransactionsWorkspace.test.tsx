@@ -766,7 +766,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(accountActivity).getByText("6 linked money movements · latest 5 shown")).toBeInTheDocument();
     expect(within(accountActivity).queryByText(/Oldest account activity/)).not.toBeInTheDocument();
     fireEvent.click(within(accountActivity).getByRole("button", { name: "Show all activity (6)" }));
-    expect(within(accountActivity).getByText("Oldest account activity")).toBeInTheDocument();
+    expect(within(accountActivity).getByText(/Oldest account activity/)).toBeInTheDocument();
     fireEvent.click(within(accountActivity).getByRole("button", { name: "Show latest 5" }));
     expect(within(accountActivity).queryByText("Oldest account activity")).not.toBeInTheDocument();
   });
