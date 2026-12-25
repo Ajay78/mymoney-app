@@ -685,3 +685,8 @@ The current follow-up branch `feat/accounts-search-and-sort` adds account search
 PR #219 (account search/sort) is accepted and merged to `staging-next` at `e9332a7c4413cf5d023ac414d9f21b0991b6c635`. Current projected balances drive sorting; account data and financial calculations are unchanged.
 
 The current feature branch `feat/account-form-hierarchy` improves the new-account form hierarchy, separating account essentials, opening balance, and purpose/notes while preserving conditional bank/Cash fields and existing validation. CI and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
+
+
+## Unified account activity — current PR
+
+Account Details now presents ordinary transactions and Lending principal movements in one newest-first Recent account activity list, showing the latest five and a combined movement count. Incoming/outgoing direction is visible, and linked interest remains represented only by its existing transaction record; Lending principal events remain distinct. This consolidates the detail view without changing balance calculations, source records, or financial rules.
