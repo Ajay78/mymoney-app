@@ -718,3 +718,7 @@ PR #227 (smart Activity filters and period insights) is merged and user-accepted
 ### FM-01E Activity & transaction entry update — 25 December 2026
 
 PR #228 is merged and accepted; its post-merge staging deployment succeeded. PR #229 adds Duplicate for eligible ordinary transactions, opening a new unsaved draft with today's date and copied details; the original remains unchanged and normal balance safeguards apply. PR #229 validation and staging acceptance pending. FM-01E remains In Progress; FM-01F remains gated.
+
+## Activity duplicate-entry safeguard
+
+The Add/Edit Transaction flow checks for an exact likely duplicate using type, amount, date, source/destination account, payment mode and normalized description. It displays a non-blocking warning and requires a second explicit Save anyway action; legitimate repeated payments remain recordable. The current record is excluded while editing, linked/system-managed entries are excluded from matching, and changing draft details resets the warning. This is an advisory UX safeguard only: no transaction is blocked permanently, modified or deleted, and no financial calculation or data contract changes. PR #230 validation and staging acceptance pending.
