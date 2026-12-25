@@ -165,6 +165,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setEditingAccountId(null);
     setShowTransactionForm(false);
     setEditingTransactionId(null);
+    setIsDuplicatingTransaction(false);
     setPendingBalanceConfirmation(null);
     setExpandedTransactionId(null);
     setFormError("");
@@ -669,7 +670,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     <div className="tw-toolbar">
       <div><h2>{mode === "accounts" ? "Your accounts" : "Transaction activity"}</h2><p>Synthetic staging workspace · saved in this browser</p></div>
       <div className="tw-actions">
-        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { const preferredSources = accounts.filter((account) => lastUsedPaymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash"); const preferredSource = preferredSources.find((account) => account.id === lastUsedSourceId) ?? preferredSources[0]; setPendingBalanceConfirmation(null); setEditingTransactionId(null); setTransactionKind("Expense"); setPaymentMode(lastUsedPaymentMode); setSourceId(preferredSource?.id ?? ""); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
+        {mode === "activity" && <button className="ds-button ds-button--primary" type="button" onClick={() => { if (showTransactionForm) cancelTransactionForm(); else { const preferredSources = accounts.filter((account) => lastUsedPaymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash"); const preferredSource = preferredSources.find((account) => account.id === lastUsedSourceId) ?? preferredSources[0]; setPendingBalanceConfirmation(null); setEditingTransactionId(null); setIsDuplicatingTransaction(false); setTransactionKind("Expense"); setPaymentMode(lastUsedPaymentMode); setSourceId(preferredSource?.id ?? ""); setAmount(""); setDate(today); setTitle(""); setCategory(transactionCategories.Expense[0]); setNotes(""); setShowTransactionForm(true); setFormError(""); } }}>＋ Add transaction</button>}
       </div>
     </div>
     {storageMessage && <p className="tw-error" role="alert">Staging storage issue: {storageMessage}</p>}{formError && <p className="tw-error" role="alert">{formError}</p>}
