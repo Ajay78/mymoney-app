@@ -694,7 +694,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Search"), { target: { value: "" } });
     fireEvent.change(screen.getByLabelText("Type filter"), { target: { value: "Expense" } });
-    fireEvent.change(screen.getByLabelText("Category filter"), { target: { value: "Household" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Household" }));
     fireEvent.change(screen.getByLabelText("Minimum amount"), { target: { value: "15000" } });
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
