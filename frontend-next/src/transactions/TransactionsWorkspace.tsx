@@ -184,6 +184,15 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     ...filteredTransactions.map((transaction) => ({ type: "transaction" as const, id: transaction.id, date: transaction.date, transaction })),
     ...filteredLendingActivity.map((event) => ({ type: "lending" as const, id: event.id, date: event.date, event })),
   ].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)), [filteredTransactions, filteredLendingActivity]);
+  const activityDays = useMemo(() => {
+    const grouped = new Map<string, typeof activityItems>();
+    activityItems.forEach((item) => {
+      const items = grouped.get(item.date) ?? [];
+      items.push(item);
+      grouped.set(item.date, items);
+    });
+    return Array.from(grouped, ([date, items]) => ({ date, items }));
+  }, [activityItems]);
 
   function applyActivityDateRange() {
     if (!dateFrom || !dateTo || dateFrom > dateTo || dateTo > today) {
@@ -707,7 +716,9 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       <p className="tw-form-hint">Future-dated activity recorded on or before this date is included. Same-day activity is treated as one date bucket.</p>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={cancelNegativeBalanceConfirmation}>Go back</button><button className="ds-button ds-button--primary" type="button" onClick={confirmNegativeBalanceTransaction}>Confirm and save anyway</button></div>
     </section>}
-      <div className="tw-activity-list">{activityItems.length ? activityItems.map((item) => {
+      <div className="tw-activity-days">{activityDays.length ? activityDays.map((day) => <section className="tw-activity-day" key={day.date}>
+        <header className="tw-activity-day-heading"><h3><time dateTime={day.date}>{new Date(day.date + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time></h3><span>{day.items.length} {day.items.length === 1 ? "entry" : "entries"}</span></header>
+        <div className="tw-activity-list">{day.items.map((item) => {
         if (item.type === "lending") {
           const event = item.event;
           const account = accounts.find((candidate) => candidate.id === event.accountId);
@@ -717,7 +728,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
         const source = accounts.find((account) => account.id === transaction.accountId);
         const destination = accounts.find((account) => account.id === transaction.toAccountId);
         return <article className="tw-transaction-row" key={transaction.id}><span className={`tw-kind-icon tw-kind-${transaction.kind.toLowerCase()}`}>{transaction.kind === "Income" ? "↙" : transaction.kind === "Transfer" ? "⇄" : transaction.kind === "Investment" ? "◇" : "↗"}</span><span className="tw-transaction-copy"><strong>{transaction.title}</strong><small>{transaction.category} · {transaction.date} · {source?.name ?? "Unknown account"}{destination ? ` → ${destination.name}` : ""}</small>{expandedTransactionId === transaction.id && <span className="tw-transaction-detail"><span>Type: {transaction.kind}</span><span>Account: {source?.name ?? "Unknown account"}</span>{destination && <span>To: {destination.name}</span>}<span>Payment mode: {transaction.paymentMode ?? "Account"}</span><span>Notes: {transaction.notes || "—"}</span>{(transaction.systemManaged || transaction.linkedRecordType) && <span className="tw-form-hint">Managed by linked {transaction.linkedRecordType ?? "system"} record. Editing and deletion are disabled.</span>}</span>}<span className="tw-transaction-actions"><button type="button" onClick={() => setExpandedTransactionId(expandedTransactionId === transaction.id ? null : transaction.id)} aria-expanded={expandedTransactionId === transaction.id} aria-label={`Details for ${transaction.title}`}>Details</button><button type="button" aria-label={`Edit ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => startEditTransaction(transaction)}>Edit</button><button type="button" aria-label={`Delete ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => removeTransaction(transaction)}>Delete</button></span></span><strong className={transaction.kind === "Income" ? "tw-positive" : "tw-negative"}>{transaction.kind === "Income" ? "+" : transaction.kind === "Transfer" ? "↔ " : "−"}{formatMoney(transaction.amount)}</strong></article>;
-      }) : <div className="tw-empty"><strong>No matching activity</strong><span>Try changing the period, search or filters.</span></div>}</div>
+      })}</div>
+      </section>) : <div className="tw-empty"><strong>No matching activity</strong><span>Try changing the period, search or filters.</span></div>}</div>
     </>}
     <p className="tw-disclaimer">Synthetic sample data only. Saved locally in this browser on this staging origin; not encrypted, backed up or synced. Do not enter private financial information.</p>
   </section>;
