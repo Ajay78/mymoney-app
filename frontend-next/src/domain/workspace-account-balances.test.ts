@@ -53,4 +53,49 @@ describe("FM-01E-02 unified workspace account balance read model", () => {
     })).toThrow("valid YYYY-MM-DD");
     expect(JSON.stringify(accounts)).toBe(before);
   });
+  it("preserves issue codes and account references so account screens can surface projection warnings", () => {
+    const result = deriveWorkspaceAccountBalances({
+      accounts: [account],
+      transactions: [
+        { id: "bad-amount", kind: "Expense", amount: "not-a-number", date: "2026-01-03", title: "Malformed bill", category: "Bills", accountId: "bank-1" },
+      ],
+      cashAdjustments: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [],
+      asOfDate: "2026-01-31",
+    });
+
+    expect(result.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        source: "transaction",
+        recordId: "bad-amount",
+        field: "amount",
+        code: "invalid",
+      }),
+      expect.objectContaining({
+        source: "transaction",
+        recordId: "bad-amount",
+        accountId: "bank-1",
+        code: "invalid-transaction-amount",
+      }),
+    ]));
+    expect(result.balances.get("bank-1")).toBe(1000);
+  });
+
+  it("retains nested repayment IDs from Lending adapter issues", () => {
+    const result = deriveWorkspaceAccountBalances({
+      accounts: [account],
+      transactions: [],
+      cashAdjustments: [],
+      lendingLoans: [{
+        id: "loan-1", borrower: "Borrower", principal: 200, date: "2026-01-02",
+        accountId: "bank-1", paymentMode: "Account", balanceAffecting: true,
+        repayments: [{ id: "rep-malformed", principal: "bad", interest: 0, date: "2026-01-05", accountId: "bank-1", paymentMode: "Account", balanceAffecting: true }],
+      }],
+      lendingPoolFunds: [], lendingPoolAdjustments: [], asOfDate: "2026-01-31",
+    });
+
+    expect(result.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ source: "lending", recordId: "rep-malformed", field: "principal", code: "invalid" }),
+    ]));
+  });
+
 });

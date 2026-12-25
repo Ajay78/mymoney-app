@@ -6,6 +6,9 @@ import { minorUnitsToRupeeNumber } from "./money";
 export type AccountBalanceReadIssue = Readonly<{
   source: "account" | "transaction" | "cash-adjustment" | "lending" | "pool";
   recordId: string;
+  accountId?: string;
+  code?: string;
+  field?: string;
   message: string;
 }>;
 
@@ -37,10 +40,15 @@ export function deriveWorkspaceAccountBalances(args: {
   if (!isDateOnly(args.asOfDate)) throw new TypeError("A valid YYYY-MM-DD balance date is required.");
   const asOfDate = args.asOfDate as DateOnly;
   const issues: AccountBalanceReadIssue[] = [];
-  const adapt = <T extends { id: string }>(items: readonly object[], source: AccountBalanceReadIssue["source"], fn: (item: unknown) => { value: T; issues: readonly { message: string }[] }) =>
+  const adapt = <T extends { id: string }>(items: readonly object[], source: AccountBalanceReadIssue["source"], fn: (item: unknown) => { value: T; issues: readonly { message: string; code?: string; field?: string; recordId?: string }[] }) =>
     items.map((item) => {
       const result = fn(item);
-      result.issues.forEach((issue) => issues.push({ source, recordId: result.value.id, message: issue.message }));
+      result.issues.forEach((issue) => issues.push({
+        source, recordId: issue.recordId ?? result.value.id,
+        ...(issue.code ? { code: issue.code } : {}),
+        ...(issue.field ? { field: issue.field } : {}),
+        message: issue.message,
+      }));
       return result.value;
     });
 
@@ -65,11 +73,13 @@ export function deriveWorkspaceAccountBalances(args: {
 
   projection.accountProjection.issues.forEach((issue) => issues.push({
     source: issue.sourceRecordType === "account" ? "account" : issue.sourceRecordType === "cash-adjustment" ? "cash-adjustment" : "transaction",
-    recordId: issue.sourceRecordId, message: issue.message,
+    recordId: issue.sourceRecordId, ...(issue.accountId ? { accountId: issue.accountId } : {}),
+    code: issue.code, message: issue.message,
   }));
   projection.issues.forEach((issue) => issues.push({
     source: issue.sourceRecordType.includes("pool") || issue.sourceRecordType === "pool" ? "pool" : "lending",
-    recordId: issue.sourceRecordId, message: issue.message,
+    recordId: issue.sourceRecordId, ...(issue.accountId ? { accountId: issue.accountId } : {}),
+    code: issue.code, message: issue.message,
   }));
 
   const balances = new Map<string, number>();

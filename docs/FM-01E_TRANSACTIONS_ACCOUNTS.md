@@ -616,3 +616,22 @@ The user must select a Cash Wallet before linking. The available decisions are:
 For Lending repayments, the same command updates the repayment and its linked interest Income transaction with the same wallet/treatment in one storage write. It never creates a second interest transaction. The transaction/repayment changes, review decision and audit events commit atomically; storage failure leaves the prior workspace snapshot intact. A repayment explicitly marked balanceAffecting=false remains non-balance-affecting even if its Cash treatment is set to include; the UI discloses that distinction rather than silently changing the financial flag.
 
 The additive cashLegacyReviews workspace collection stores stable review keys, decision status, wallet/treatment where linked and review timestamp. Older version-1 workspace envelopes without this collection normalize to an empty array. The collection is included in account-reference checks so a retained linked decision cannot orphan a wallet reference. This is staging-only synthetic functionality; no legacy import, production data migration or backend persistence is included. PR #197 remains draft pending final exact-head verification and user review.
+
+
+## Superseding status checkpoint — 25 December 2026
+
+PR #197 (historical Cash review, FM-01E-04) and PR #198 (Lending principal Activity/account-detail events and Cash Wallet Pool funding correction, FM-01E-05) are merged into `staging-next`. The user confirmed the post-merge staging check passed. Latest merge commit: `0499a759128066e3898c3b29b49dd09356d2d2aa`; isolated Pages preview: `https://0e132c7a.mymoney-next-staging.pages.dev` (build and deploy succeeded). Production `main` and production services remain untouched.
+
+The exact PR #198 implementation head `3d6fcc44af7380c000123adbad0195c4b808c6f7` passed GitHub Actions run `51717180480` (TypeScript, ESLint, unit tests and production build). The post-merge deployment is verified separately. User “Passed” is recorded as post-merge staging confirmation, not as evidence that every fixture, device, accessibility or differential-oracle scenario has been executed.
+
+Current follow-up: FM-01E-02 projection diagnostics on `feat/fm01e-02-projection-issue-visibility`. The read model now retains issue code, field and linked account context; Account Details will show warnings for source records that could not be fully included in the balance. This is a read-only diagnostic/presentation improvement and does not change financial calculations or record handling. Exact-head CI and staging acceptance remain pending.
+
+FM-01E remains In Progress. Remaining requirements include full differential legacy balance/reconciliation breakdown coverage, broader Data Health findings/correction navigation, complete audit/export parity, and Recurring-linked lifecycle only after its canonical FM-01F records are integrated. Full JSON backup/import remains FM-01J and reports remain FM-01I. Do not advance the canonical module sequence or alter production without explicit approval.
+
+
+## PR #199 exact-head verification checkpoint — 25 December 2026
+
+PR #199 code/documentation head `739828d6b1d29cc12508051bad307f00f48aa116` passed GitHub Actions run `51758767754`: TypeScript typecheck, ESLint, all unit tests and production build succeeded. The exact head deployed successfully to the isolated `mymoney-next-staging` Pages project as deployment `d8c909a8-f001-4a44-8231-f440828344d9`, preview `https://d8c909a8.mymoney-next-staging.pages.dev`. A read-only fetch of the synthetic Accounts route confirmed the app and Accounts page render. This did not expand an account's detail panel or exercise a projection warning with malformed fixture data; no sample data was loaded and no records were changed by the check. User iPhone/device acceptance remains pending.
+
+PR #199 remains open and unmerged to `staging-next`. Its scope is diagnostic/presentation-only: issue code, field and account context are retained and account-associated projection warnings are displayed in Account Details. No balance formula, date treatment, source record, financial rule, production service or real financial data is changed. Keep FM-01E In Progress; full differential legacy balance/reconciliation breakdown coverage and the other recorded parity gates remain open.
+

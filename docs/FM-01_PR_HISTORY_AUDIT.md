@@ -674,3 +674,29 @@ Regression coverage added for UI selection/saving, canonical Cash Wallet debit, 
 PR #198 (FM-01E-05) exact implementation head `3d6fcc44af7380c000123adbad0195c4b808c6f7` passed GitHub Actions run `51717180480`: TypeScript typecheck, ESLint, all unit tests and production build succeeded. The exact head also deployed successfully to the isolated Cloudflare Pages project `mymoney-next-staging` as deployment `82217bb1-69d6-47f4-bbfc-573b27404a30`, preview `https://82217bb1.mymoney-next-staging.pages.dev`. Read-only smoke fetch confirmed the Personal Lending route renders. This smoke fetch did not load synthetic fixture data or prove all Activity/account-history scenarios; do not represent it as fixture-based acceptance. The user requested documentation and merge after reporting the staging check passed; the remaining scenario-level manual QA is not separately itemized as independently verified.
 
 PR #198 is approved for merge into `staging-next` only. This does not authorize production `main`, Worker, D1, Drive, OAuth, API or real-data changes. The separate Cloudflare Worker build failure reported by the integration bot is outside this frontend-only PR (no Worker source is changed) and is not a successful Worker deployment. Keep FM-01E broader parity status open until its remaining explicitly tracked gaps are closed or accepted. Do not start FM-01F solely because this slice merges.
+
+
+## PR #198 merge and FM-01E-02 follow-up — 25 December 2026
+
+PR #198 (FM-01E-05) was merged into `staging-next` as commit `0499a759128066e3898c3b29b49dd09356d2d2aa`. The exact implementation head `3d6fcc44af7380c000123adbad0195c4b808c6f7` passed Actions run `51717180480` (TypeScript, ESLint, unit tests and production build). The post-merge isolated Pages deployment `0e132c7a-7eca-43d1-b945-b9b8696fbd7b` built and deployed successfully at `https://0e132c7a.mymoney-next-staging.pages.dev`. The user confirmed the post-merge staging check passed. Production `main` was not changed.
+
+PR #197 (FM-01E-04) was already merged into `staging-next` as `8b6628d985e4a86b58a7ef536c26d7fb147632c9`; user staging confirmation was recorded. Historical notes that either PR remains draft/unmerged are superseded.
+
+The next active slice is FM-01E-02 projection issue visibility on `feat/fm01e-02-projection-issue-visibility`: preserve issue code, field and account context from the canonical projection and show account-associated review warnings in Account Details. This changes diagnostics/presentation only. Exact-head verification and preview remain pending. FM-01E stays In Progress; no production or financial-rule change is authorised.
+
+
+## PR #199 exact-head verification checkpoint — 25 December 2026
+
+PR #199 code/documentation head `739828d6b1d29cc12508051bad307f00f48aa116` passed GitHub Actions run `51758767754`: TypeScript typecheck, ESLint, all unit tests and production build succeeded. The exact head deployed successfully to the isolated `mymoney-next-staging` Pages project as deployment `d8c909a8-f001-4a44-8231-f440828344d9`, preview `https://d8c909a8.mymoney-next-staging.pages.dev`. A read-only fetch of the synthetic Accounts route confirmed the app and Accounts page render. This did not expand an account's detail panel or exercise a projection warning with malformed fixture data; no sample data was loaded and no records were changed by the check. User iPhone/device acceptance remains pending.
+
+PR #199 remains open and unmerged to `staging-next`. Its scope is diagnostic/presentation-only: issue code, field and account context are retained and account-associated projection warnings are displayed in Account Details. No balance formula, date treatment, source record, financial rule, production service or real financial data is changed. Keep FM-01E In Progress; full differential legacy balance/reconciliation breakdown coverage and the other recorded parity gates remain open.
+
+
+## PR #199 staging acceptance — 25 December 2026
+
+The user reported “Passed” for the PR #199 staging review. Record this as user staging acceptance for the FM-01E-02 projection issue visibility slice. Latest code head: `db24c1320a70f2f2c45a9f059eae98d4c44f07b7`. GitHub Actions run `51759138520` completed successfully (TypeScript, ESLint, unit tests and production build). Exact-head Cloudflare Pages deployment `bc5920d2-760b-4e25-816e-ac2ce6af44d5` succeeded at `https://bc5920d2.mymoney-next-staging.pages.dev`; branch alias: `https://feat-fm01e-02-projection-iss.mymoney-next-staging.pages.dev`.
+
+PR #199 remains open and unmerged; user acceptance is not an instruction to merge. Production `main` is untouched. Cloudflare's separate Worker integration check reported a failed build/not deployed for `mymoney-app`; this PR changes frontend files only and does not change Worker source or deploy a Worker. Track that separately rather than treating it as a Pages failure or as a successful Worker deploy.
+
+This acceptance closes only the FM-01E-02 issue-visibility slice. FM-01E remains In Progress pending remaining differential legacy balance/reconciliation coverage and other parity gates.
+
