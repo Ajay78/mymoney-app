@@ -771,6 +771,30 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(accountActivity).queryByText(/Oldest account activity/)).not.toBeInTheDocument();
   });
 
+  it("searches expanded account activity by description, date and movement type", () => {
+    setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "account-search-older-1", kind: "Expense", amount: 100, date: "2026-01-01", title: "Grocery purchase", category: "Groceries", accountId: "acc-bank-1" },
+      { id: "account-search-older-2", kind: "Income", amount: 200, date: "2026-01-02", title: "Freelance payment", category: "Freelance", accountId: "acc-bank-1" },
+      { id: "account-search-older-3", kind: "Expense", amount: 300, date: "2026-01-03", title: "Electricity bill", category: "Utilities", accountId: "acc-bank-1" },
+      { id: "account-search-older-4", kind: "Expense", amount: 400, date: "2026-01-04", title: "Fuel payment", category: "Transport", accountId: "acc-bank-1" },
+    ]);
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    const activity = within(bankCard).getByRole("heading", { name: "Recent account activity" }).closest(".tw-detail-history") as HTMLElement;
+
+    expect(within(activity).getByRole("searchbox", { name: "Search account activity" })).toBeInTheDocument();
+    fireEvent.change(within(activity).getByRole("searchbox", { name: "Search account activity" }), { target: { value: "Electricity bill" } });
+    expect(within(activity).getByText("1 of 6 linked money movements match")).toBeInTheDocument();
+    expect(within(activity).getByText("Electricity bill")).toBeInTheDocument();
+    expect(within(activity).queryByText("Grocery purchase")).not.toBeInTheDocument();
+    fireEvent.click(within(activity).getByRole("button", { name: "Clear search" }));
+    expect(within(activity).getByText("6 linked money movements · latest 5 shown")).toBeInTheDocument();
+    fireEvent.change(within(activity).getByRole("searchbox", { name: "Search account activity" }), { target: { value: "2026-01-02" } });
+    expect(within(activity).getByText("Freelance payment")).toBeInTheDocument();
+  });
+
   it("requires explicit confirmation before saving an expense that makes today's balance negative", () => {
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
