@@ -792,6 +792,34 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(accountActivity).queryByText(/Oldest account activity/)).not.toBeInTheDocument();
   });
 
+  it("filters account activity by money-in and money-out while preserving search", () => {
+    setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "account-direction-out-1", kind: "Expense", amount: 100, date: "2026-01-01", title: "Grocery purchase", category: "Groceries", accountId: "acc-bank-1" },
+      { id: "account-direction-in-1", kind: "Income", amount: 200, date: "2026-01-02", title: "Freelance payment", category: "Freelance", accountId: "acc-bank-1" },
+      { id: "account-direction-out-2", kind: "Expense", amount: 300, date: "2026-01-03", title: "Electricity bill", category: "Utilities", accountId: "acc-bank-1" },
+      { id: "account-direction-in-2", kind: "Income", amount: 400, date: "2026-01-04", title: "Refund received", category: "Other Income", accountId: "acc-bank-1" },
+    ]);
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    const activity = within(bankCard).getByRole("heading", { name: "Recent account activity" }).closest(".tw-detail-history") as HTMLElement;
+    const direction = within(activity).getByRole("combobox", { name: "Filter account activity by direction" });
+    fireEvent.click(within(activity).getByRole("button", { name: "Show all activity (6)" }));
+    fireEvent.change(direction, { target: { value: "inflow" } });
+    expect(within(activity).getByText("2 of 6 linked money movements match")).toBeInTheDocument();
+    expect(within(activity).getByText(/Freelance payment/)).toBeInTheDocument();
+    expect(within(activity).getByText(/Refund received/)).toBeInTheDocument();
+    expect(within(activity).queryByText(/Grocery purchase/)).not.toBeInTheDocument();
+    fireEvent.change(within(activity).getByRole("searchbox", { name: "Search account activity" }), { target: { value: "refund" } });
+    expect(within(activity).getByText("1 of 6 linked money movements match")).toBeInTheDocument();
+    expect(within(activity).getByText(/Refund received/)).toBeInTheDocument();
+    fireEvent.change(direction, { target: { value: "outflow" } });
+    expect(within(activity).getByText("No matching account activity.")).toBeInTheDocument();
+    fireEvent.change(direction, { target: { value: "all" } });
+    expect(within(activity).getByText(/Refund received/)).toBeInTheDocument();
+  });
+
   it("searches expanded account activity by description, date and movement type", () => {
     setSharedTransactions([
       ...getSharedTransactions(),
