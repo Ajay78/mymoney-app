@@ -741,15 +741,13 @@ describe("FM-01E accounts and activity workspace", () => {
     const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
     fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
 
-    expect(within(bankCard).getByText("3 linked transactions")).toBeInTheDocument();
-    const linkedInterest = within(bankCard).getAllByText((_, element) => element?.tagName === "SPAN" && element.textContent?.includes("Interest from Account detail borrower") === true);
+    const accountActivity = within(bankCard).getByRole("heading", { name: "Recent account activity" }).closest(".tw-detail-history") as HTMLElement;
+    expect(within(accountActivity).getByText("5 linked money movements · latest 5 shown")).toBeInTheDocument();
+    expect(within(accountActivity).getByText(/Principal lent to Account detail borrower/)).toBeInTheDocument();
+    expect(within(accountActivity).getByText(/Principal repaid by Account detail borrower/)).toBeInTheDocument();
+    const linkedInterest = within(accountActivity).getAllByText((_, element) => element?.tagName === "SPAN" && element.textContent?.includes("Interest from Account detail borrower") === true);
     expect(linkedInterest).toHaveLength(1);
-
-    const lendingHistory = screen.getByRole("heading", { name: "Lending principal activity" }).closest(".tw-detail-history") as HTMLElement;
-    expect(within(lendingHistory).getByText("2 linked principal movements")).toBeInTheDocument();
-    expect(within(lendingHistory).getByText(/Principal lent to Account detail borrower/)).toBeInTheDocument();
-    expect(within(lendingHistory).getByText(/Principal repaid by Account detail borrower/)).toBeInTheDocument();
-    expect(within(lendingHistory).queryByText(/Interest from Account detail borrower/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Lending principal activity" })).not.toBeInTheDocument();
   });
 
   it("requires explicit confirmation before saving an expense that makes today's balance negative", () => {
