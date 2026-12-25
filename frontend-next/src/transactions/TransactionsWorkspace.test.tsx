@@ -424,9 +424,9 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(within(bankCard).getByRole("button", { name: "Reconcile balance" }));
     fireEvent.change(within(bankCard).getByLabelText("Actual closing balance (₹)"), { target: { value: "235000" } });
     expect(within(bankCard).getByText(/Difference:/)).toBeInTheDocument();
+    expect(within(bankCard).getByText("View calculation breakdown for 2026-12-25")).toBeInTheDocument();
     fireEvent.click(within(bankCard).getByRole("button", { name: "Save reconciliation" }));
     expect(within(bankCard).getAllByText("₹2,34,500")).toHaveLength(3);
-    expect(within(bankCard).getByText("View calculation breakdown for 2026-12-25")).toBeInTheDocument();
     expect(within(bankCard).getByText(/Actual ₹2,35,000 · App ₹2,34,500/)).toBeInTheDocument();
     expect(within(bankCard).getByText("+₹500")).toBeInTheDocument();
   });
