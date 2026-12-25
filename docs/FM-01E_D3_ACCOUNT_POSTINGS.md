@@ -97,3 +97,10 @@ This is command/UI integration, not persisted posting storage. The existing acco
 ## 9. D3 Lending and Lending Pool follow-up — PR #174
 
 DEC-057 authorises the pure Lending/Pool projection slice, implemented in open PR #174. See [D3 Lending and Pool projection](FM-01E_D3_LENDING_POOL_POSTINGS.md) for the source contracts, account and Pool posting rules, linked-interest guardrails, tests and exclusions. The existing ordinary account projection and DEC-050 command remain unchanged; Lending/Pool effects are composed as a separate read model. Exact-head CI is pending (the current head/run are tracked on PR #174); the change is not yet staged or user-accepted. No UI/store integration, persisted postings, Recurring, schema/data migration, backend or production resource changes are included.
+
+
+## Broader legacy-oracle validation — PR #203 (25 December 2026)
+
+The new FM-01E-08 differential suite compares the workspace balance read model with the independent D1 oracle across mixed transaction components, both ordinary-account transfer legs, Lending and Pool movements, Cash opening-date/include/exclude behaviour, adjustments, future events and undated references. The D1 oracle's undated transaction count now follows the exact legacy breakdown ordering: count linked invalid-date references before checking the valid-date Cash exclusion flag.
+
+Two approved contracts remain explicit exceptions to strict legacy matching: DEC-054's atomic historical Cash-opening transfer treatment, and PR #198's explicit Cash Wallet-funded Pool contribution debit/credit. Do not change either contract under a test-only parity expansion. PR #203 remains draft pending exact-head CI, preview and user acceptance; it changes tests only.
