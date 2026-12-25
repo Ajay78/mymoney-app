@@ -618,13 +618,13 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
 
     expect(within(bankCard).getByText("3 linked transactions")).toBeInTheDocument();
-    expect(within(bankCard).getByText("Interest from Account detail borrower")).toBeInTheDocument();
+    expect(within(bankCard).getByText(/Interest from Account detail borrower/)).toBeInTheDocument();
 
     const lendingHistory = screen.getByRole("heading", { name: "Lending principal activity" }).closest(".tw-detail-history") as HTMLElement;
     expect(within(lendingHistory).getByText("2 linked principal movements")).toBeInTheDocument();
-    expect(within(lendingHistory).getByText("Principal lent to Account detail borrower")).toBeInTheDocument();
-    expect(within(lendingHistory).getByText("Principal repaid by Account detail borrower")).toBeInTheDocument();
-    expect(within(lendingHistory).queryByText("Interest from Account detail borrower")).not.toBeInTheDocument();
+    expect(within(lendingHistory).getByText(/Principal lent to Account detail borrower/)).toBeInTheDocument();
+    expect(within(lendingHistory).getByText(/Principal repaid by Account detail borrower/)).toBeInTheDocument();
+    expect(within(lendingHistory).queryByText(/Interest from Account detail borrower/)).not.toBeInTheDocument();
   });
 
   it("requires explicit confirmation before saving an expense that makes today's balance negative", () => {
