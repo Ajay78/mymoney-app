@@ -580,6 +580,53 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("2 linked transactions")).toBeInTheDocument();
   });
 
+  it("shows Lending principal in account details without duplicating linked interest", () => {
+    setSharedLendingRecords({
+      lendingLoans: [{
+        id: "account-detail-loan",
+        borrower: "Account detail borrower",
+        principal: 2000,
+        date: "2026-12-02",
+        accountId: "acc-bank-1",
+        paymentMode: "Account",
+        balanceAffecting: true,
+        repayments: [{
+          id: "account-detail-repayment",
+          principal: 500,
+          interest: 100,
+          date: "2026-12-05",
+          accountId: "acc-bank-1",
+          paymentMode: "Account",
+          balanceAffecting: true,
+        }],
+      }],
+    });
+    setSharedTransactions([...getSharedTransactions(), {
+      id: "account-detail-interest",
+      kind: "Income",
+      amount: 100,
+      date: "2026-12-05",
+      title: "Interest from Account detail borrower",
+      category: "Interest Received",
+      accountId: "acc-bank-1",
+      lendingLoanId: "account-detail-loan",
+      lendingRepaymentId: "account-detail-repayment",
+    }]);
+
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+
+    expect(within(bankCard).getByText("3 linked transactions")).toBeInTheDocument();
+    expect(within(bankCard).getByText("Interest from Account detail borrower")).toBeInTheDocument();
+
+    const lendingHistory = screen.getByRole("heading", { name: "Lending principal activity" }).closest(".tw-detail-history") as HTMLElement;
+    expect(within(lendingHistory).getByText("2 linked principal movements")).toBeInTheDocument();
+    expect(within(lendingHistory).getByText("Principal lent to Account detail borrower")).toBeInTheDocument();
+    expect(within(lendingHistory).getByText("Principal repaid by Account detail borrower")).toBeInTheDocument();
+    expect(within(lendingHistory).queryByText("Interest from Account detail borrower")).not.toBeInTheDocument();
+  });
+
   it("requires explicit confirmation before saving an expense that makes today's balance negative", () => {
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
