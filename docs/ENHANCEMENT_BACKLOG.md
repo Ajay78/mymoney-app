@@ -574,15 +574,15 @@ PR #214 adds one synthetic rendered-workspace regression test for Lending princi
 
 | ID | Enhancement | Scope / safeguards | Status |
 |---|---|---|---|
-| EN-FM01E-TXN-02 | Remember last-used transaction entry preferences | Reuse the last successfully saved payment mode and a compatible source account for the next Add transaction form during the current workspace session. Cash remains Cash Wallet-only; Account mode excludes Cash Wallet; invalid/stale remembered accounts fall back to a valid source. No schema or financial-rule changes. | In PR #228; automated validation and user staging acceptance pending |
+| EN-FM01E-TXN-02 | Remember last-used transaction entry preferences | Reuse the last successfully saved payment mode and a compatible source account for the next Add transaction form during the current workspace session. Cash remains Cash Wallet-only; Account mode excludes Cash Wallet; invalid/stale remembered accounts fall back to a valid source. No schema or financial-rule changes. | Merged to staging-next; user-accepted; post-merge deployment succeeded |
 
-| EN-FM01E-TXN-03 | Duplicate transaction into a fresh draft | Copy supported transaction details into a new unsaved form, use today's date, validate source compatibility, and save through existing balance safeguards. Never mutate the original; linked/system-managed or incomplete records are not duplicable. | PR #229; validation and staging acceptance pending |
+| EN-FM01E-TXN-03 | Duplicate transaction into a fresh draft | Copy supported transaction details into a new unsaved form, use today's date, validate source compatibility, and save through existing balance safeguards. Never mutate the original; linked/system-managed or incomplete records are not duplicable. | Merged to staging-next; user-accepted; exact-head CI/staging passed |
 
 ## Transaction duplicate warning — 25 December 2026
 
 | ID | Enhancement | Scope / safeguards | Status |
 |---|---|---|---|
-| EN-FM01E-TXN-04 | Warn on likely duplicate transaction entry | Before saving, compare ordinary records by transaction type, amount, date, source/destination accounts, payment mode and normalized description. Show a non-blocking warning with the matching record; allow an explicit Save anyway. Editing excludes the current record, linked/system-managed records are ignored, and changing draft details clears the warning. No automatic deletion, record mutation, schema change or financial-rule change. | In PR #230; CI, exact-head staging and user acceptance pending |
+| EN-FM01E-TXN-04 | Warn on likely duplicate transaction entry | Before saving, compare ordinary records by transaction type, amount, date, source/destination accounts, payment mode and normalized description. Show a non-blocking warning with the matching record; allow an explicit Save anyway. Editing excludes the current record, linked/system-managed records are ignored, and changing draft details clears the warning. No automatic deletion, record mutation, schema change or financial-rule change. | Merged to staging-next; user-accepted; CI and exact-head staging passed |
 
 
 ## Consolidated Activity productivity backlog — 25 December 2026
