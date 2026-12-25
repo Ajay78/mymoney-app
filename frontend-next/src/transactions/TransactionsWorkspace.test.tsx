@@ -701,7 +701,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(bankCard).toBeTruthy();
     fireEvent.click(within(bankCard as HTMLElement).getByRole("button", { name: "Details" }));
     expect(screen.getByText("Purpose: Salary and household")).toBeInTheDocument();
-    expect(screen.getByText("2 linked transactions")).toBeInTheDocument();
+    expect(screen.getByText("2 linked money movements · latest 5 shown")).toBeInTheDocument();
   });
 
   it("shows Lending principal in account details without duplicating linked interest", () => {
