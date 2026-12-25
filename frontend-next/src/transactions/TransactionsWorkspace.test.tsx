@@ -512,7 +512,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByLabelText("Payment mode")).toBeInTheDocument();
     expect(screen.getByLabelText("Category")).toBeInTheDocument();
     expect(screen.getByLabelText("Account")).toBeInTheDocument();
-    expect(screen.getByLabelText("Notes")).toBeInTheDocument();
+    expect(screen.getByLabelText(/Notes/)).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Transfer" } });
     expect(screen.queryByLabelText("Payment mode")).not.toBeInTheDocument();
