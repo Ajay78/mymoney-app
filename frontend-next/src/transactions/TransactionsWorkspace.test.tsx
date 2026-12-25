@@ -108,6 +108,55 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(summary).getByText("₹0")).toBeInTheDocument();
   });
 
+  it("supports quick Activity date ranges", () => {
+    setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "quick-today", kind: "Expense", amount: 321, date: "2026-12-25", title: "Today quick filter", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "quick-yesterday", kind: "Expense", amount: 123, date: "2026-12-24", title: "Yesterday quick filter", category: "Shopping", accountId: "acc-bank-1" },
+    ]);
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "This week" }));
+    expect(screen.getByText("Today quick filter")).toBeInTheDocument();
+    expect(screen.getByText("Yesterday quick filter")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Today" }));
+    expect(screen.getByText("Today quick filter")).toBeInTheDocument();
+    expect(screen.queryByText("Yesterday quick filter")).not.toBeInTheDocument();
+  });
+
+  it("supports selecting multiple categories and filtering by Cash Wallet source", () => {
+    setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "cash-source-filter", kind: "Expense", amount: 250, date: "2026-12-24", title: "Cash source purchase", category: "Food & Dining", accountId: "acc-cash-1", paymentMode: "Cash" },
+    ]);
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Household" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Salary" }));
+    expect(screen.getByText("Household expenses")).toBeInTheDocument();
+    expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Household" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Salary" }));
+    fireEvent.change(screen.getByLabelText("Payment source filter"), { target: { value: "Cash" } });
+    expect(screen.getByText("Cash source purchase")).toBeInTheDocument();
+    expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
+  });
+
+  it("shows prior-period comparisons and lets summary cards filter Activity", () => {
+    setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "comparison-current", kind: "Income", amount: 1000, date: "2026-12-12", title: "Comparison current income", category: "Other Income", accountId: "acc-bank-1" },
+      { id: "comparison-previous", kind: "Income", amount: 500, date: "2026-11-12", title: "Comparison previous income", category: "Other Income", accountId: "acc-bank-1" },
+    ]);
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Filter activity by income" }));
+    expect(screen.getByText("Comparison current income")).toBeInTheDocument();
+    expect(screen.queryByText("Household expenses")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Filter activity by income" }));
+    expect(screen.getByText("Household expenses")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Activity period"), { target: { value: "2026-12" } });
+    expect(screen.getByText(/vs previous month/)).toBeInTheDocument();
+  });
+
   it("shows the active Activity filter count and lets users clear filters while collapsed", () => {
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
@@ -522,7 +571,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Principal repaid by Filter integration borrower")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Search"), { target: { value: "" } });
-    fireEvent.change(screen.getByLabelText("Category filter"), { target: { value: "Lending · Principal" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Lending · Principal" }));
     expect(screen.getByText("Principal lent to Filter integration borrower")).toBeInTheDocument();
     expect(screen.getByText("Principal repaid by Filter integration borrower")).toBeInTheDocument();
 
@@ -594,7 +643,7 @@ describe("FM-01E accounts and activity workspace", () => {
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
     fireEvent.change(screen.getByLabelText("Account filter"), { target: { value: "acc-bank-1" } });
-    fireEvent.change(screen.getByLabelText("Category filter"), { target: { value: "Household" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Household" }));
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
     expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
     expect(document.querySelector(".tw-filter-count")).toHaveTextContent("1 item");
@@ -651,7 +700,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
     expect(screen.getByText("Household expenses")).toBeInTheDocument();
     expect(screen.getByLabelText("Type filter")).toHaveValue("All");
-    expect(screen.getByLabelText("Category filter")).toHaveValue("All");
+    expect(screen.getByRole("checkbox", { name: "Household" })).not.toBeChecked();
     expect(screen.getByLabelText("Minimum amount")).toHaveValue(null);
     expect(screen.getByLabelText("Activity period")).toHaveValue("All");
   });
