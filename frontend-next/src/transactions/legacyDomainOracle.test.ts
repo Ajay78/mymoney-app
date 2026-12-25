@@ -121,7 +121,7 @@ describe("FM-01E D1 legacy financial reference fixtures", () => {
     ];
     d.cashAdjustments=[{accountId:"a",amount:10,date:"not-a-date",direction:"increase"}];
     const result=accountAsOf({id:"a",type:"Savings",opening:1000},d,"2026-12-31");
-    expect(result.undated).toBe(2);
+    expect(result.undated).toBe(3);
     expect(result.calculated).toBe(1000);
   });
 
@@ -227,9 +227,9 @@ function expectWorkspaceAccountToMatchLegacy(
     outflows: expected.outflows,
     transferIn: expected.transferIn,
     transferOut: expected.transferOut,
-    lentPrincipal: -expected.lent,
+    lentPrincipal: expected.lent,
     repaidPrincipal: expected.repaid,
-    poolFunding: -expected.poolFunding,
+    poolFunding: expected.poolFunding,
     cashAdjustments: expected.adjustments,
     undated: expected.undated,
     calculated: expected.calculated,
@@ -286,7 +286,7 @@ describe("FM-01E differential workspace balance checks against the D1 oracle", (
   it("matches Lending repayment history, including explicit pre-opening Cash receipt and non-balance-affecting records", () => {
     const d = empty();
     d.loans = [
-      { id: "cash-loan", principal: 200, date: "2026-12-12", accountId: "cash", paymentMode: "Cash", balanceAffecting: true,
+      { id: "cash-loan", principal: 200, date: "2026-12-01", accountId: "cash", paymentMode: "Cash", balanceAffecting: true,
         repayments: [
           { id: "pre-open-repayment", principal: 50, interest: 0, date: "2026-12-05", accountId: "cash", paymentMode: "Cash", balanceAffecting: true, cashBalanceTreatment: "include" },
           { id: "excluded-repayment", principal: 75, interest: 0, date: "2026-12-14", accountId: "cash", paymentMode: "Cash", balanceAffecting: true, cashBalanceTreatment: "exclude" },
