@@ -819,3 +819,8 @@ PR #215 was merged into `staging-next` at `09dac0741ee307e82d20ee98c42165e81c0f1
 ## Transaction entry UX improvement — current PR
 
 The current feature branch `feat/transaction-form-hierarchy` reorganises Add/Edit Transaction into a clear essentials section (type, amount, description, date), a category/account section (conditional payment mode, category and source/destination account fields), and optional notes. All existing inputs, account/Cash distinctions, transfer conditions, validation, balance assessment/confirmation, and save/cancel behaviour are retained. A rendered-workspace regression test verifies the field groups and conditional Transfer fields. Exact-head CI and staging previews are pending; this PR is not yet accepted or merged.
+
+
+## Activity filter visibility improvement — 25 December 2026
+
+The Activity filter toolbar now keeps the active-filter count visible while its filter panel is collapsed and offers a compact Clear action without requiring the panel to be reopened. This is a presentation and usability improvement only: existing search, period, type, account, category and amount filter predicates, Activity summaries, event ordering and financial calculations remain unchanged. Rendered-workspace coverage verifies the active count and reset behaviour.
