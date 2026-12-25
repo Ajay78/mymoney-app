@@ -747,3 +747,10 @@ PR #196 (shared shell, More-last contextual navigation, global appearance and Da
 
 
 **PR #195 staging preview evidence — 24 December 2026:** Cloudflare Pages project `mymoney-next-staging` deployed current PR head `b158cbba46a8aefae91bc3f03c4f84aa5e4935b6` successfully as preview deployment `aeb214c0-4376-4325-a838-7bc6d700382c` at `https://aeb214c0.mymoney-next-staging.pages.dev`. The project's production deployments are disabled. Read-only fetch confirmed the Dashboard shell and the explicit `?testData=1&section=more` test-workspace entry. No fixture was loaded and no data changed. User iPhone review remains pending; no merge to `staging-next` or `main` has occurred.
+
+
+## FM-01E-08 — broader legacy account-balance oracle matrix (25 December 2026)
+
+Draft PR #203 adds test-only differential checks between `deriveWorkspaceAccountBalances` and the D1 legacy `accountBalanceBreakdown` oracle across mixed transaction types, ordinary transfer legs, Lending principal/repayments, Pool funding, Cash opening dates, historical include/exclude, Cash adjustments, future events and undated references. The oracle now counts linked invalid-date transactions before the Cash exclusion filter, matching the exact legacy breakdown.
+
+DEC-054's atomic historical Cash-opening transfer treatment and PR #198's explicit Cash Wallet-funded Pool movement are documented approved contracts/extensions, not claims of legacy parity. Preserve them; no financial rule is silently changed. PR #203 is test-only; exact-head CI, Pages deployment and user acceptance remain pending. FM-01E stays **In Progress** and FM-01F remains blocked pending the remaining FM-01E gates or explicit deferral/acceptance.
