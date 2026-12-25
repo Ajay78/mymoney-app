@@ -624,7 +624,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
         </div>
       </section>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={() => setShowAccountForm(false)}>Cancel</button><button className="ds-button ds-button--primary" type="submit">Save account</button></div>
-    ccountId && <form className="tw-form" onSubmit={submitAccountEdit}>
+    </form>}
+    {mode === "accounts" && editingAccountId && <form className="tw-form" onSubmit={submitAccountEdit}>
       <div className="tw-form-heading"><h3>Edit account details</h3><Badge tone="info">Preview only</Badge></div>
       <div className="tw-form-grid">
         <label>Account name<input className="ds-input" value={editAccountName} onChange={(event) => setEditAccountName(event.target.value)} maxLength={80} required /></label>
