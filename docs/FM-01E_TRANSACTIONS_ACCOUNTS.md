@@ -727,3 +727,17 @@ FM-01E remains **In Progress**. Do not start FM-01F until the remaining FM-01E g
 - Cloudflare Worker build notifications for unrelated Worker services were failures and are not frontend CI evidence; no Worker deployment was part of this test-only change.
 - Remaining FM-01E gates are unchanged: broader legacy-oracle and cross-surface/device regression; payment commitment and recurring Data Health checks await canonical Next modules; Reports PDF/CSV remains FM-01I; legacy JSON backup/import remains FM-01J.
 - FM-01E remains **In Progress**. FM-01F is not authorized by this checkpoint. Production `main`, production Worker/D1/OAuth/Drive/API, production configuration, and real financial data remain untouched.
+
+
+## FM-01E-08 — broader legacy account-balance oracle matrix (25 December 2026)
+
+Draft PR #203: https://github.com/Ajay78/mymoney-app/pull/203. This test-only slice compares the workspace account-balance read model against the D1 legacy `accountBalanceBreakdown` oracle across mixed Income/Expense/Investment/unknown-kind activity, ordinary-account transfer legs, Lending principal/repayments, non-balance-affecting records, Account-funded Pool contributions, Cash opening dates, historical include/exclude, Cash adjustments, future activity and undated references. The test oracle now counts linked invalid-date transaction references before applying valid-date Cash exclusion, matching the exact legacy breakdown order.
+
+**Approved exceptions are not mislabelled as parity:** DEC-054 explicitly requires atomic historical Cash-opening transfer treatment, which differs from the legacy breakdown's per-account treatment when one endpoint is a not-yet-open Cash Wallet. PR #198 also approved explicit Cash Wallet-funded Pool contributions as a two-sided Cash Wallet/Pool movement, while legacy account breakdown only counted Account-source Pool funds. Preserve both documented contracts; do not silently change financial behaviour.
+
+PR #203 changes tests only; no application source, financial formula, source record, UI, schema, Worker, D1, OAuth, Drive, production configuration or production `main` is changed. Exact-head CI, Pages deployment and device acceptance are pending. FM-01E remains **In Progress**; FM-01F remains blocked pending remaining FM-01E gates or explicit deferral/acceptance.
+
+
+## PR #203 exact-head verification checkpoint — 25 December 2026
+
+The final PR head `08b10fcefff2eb8f86c5a4289a96af2edd33bad4` passed GitHub Actions run `51767907587`: TypeScript typecheck, ESLint, full unit tests and production build all succeeded. The exact same commit deployed successfully to the isolated `mymoney-staging` Pages project at https://13756230.mymoney-staging.pages.dev (deployment `13756230-7723-4375-bca6-7535422e45aa`). The earlier failed run exposed incorrect test expectations/fixture setup; these were corrected in the final head. No application source or financial behaviour changed. User iPhone/device review remains pending; PR #203 remains draft/open/unmerged. Browser automation has not been claimed as passed. Production `main`, Worker, D1, OAuth, Drive, API, production configuration and real financial data remain untouched.

@@ -458,3 +458,15 @@ FM-01E remains **In Progress**. Do not start FM-01F until the remaining FM-01E g
 - Cloudflare Worker build notifications for unrelated Worker services were failures and are not frontend CI evidence; no Worker deployment was part of this test-only change.
 - Remaining FM-01E gates are unchanged: broader legacy-oracle and cross-surface/device regression; payment commitment and recurring Data Health checks await canonical Next modules; Reports PDF/CSV remains FM-01I; legacy JSON backup/import remains FM-01J.
 - FM-01E remains **In Progress**. FM-01F is not authorized by this checkpoint. Production `main`, production Worker/D1/OAuth/Drive/API, production configuration, and real financial data remain untouched.
+
+
+## FM-01E-08 — broader legacy account-balance oracle matrix (25 December 2026)
+
+Draft PR #203 adds test-only differential checks between `deriveWorkspaceAccountBalances` and the D1 legacy `accountBalanceBreakdown` oracle across mixed transaction types, ordinary transfer legs, Lending principal/repayments, Pool funding, Cash opening dates, historical include/exclude, Cash adjustments, future events and undated references. The oracle now counts linked invalid-date transactions before the Cash exclusion filter, matching the exact legacy breakdown.
+
+DEC-054's atomic historical Cash-opening transfer treatment and PR #198's explicit Cash Wallet-funded Pool movement are documented approved contracts/extensions, not claims of legacy parity. Preserve them; no financial rule is silently changed. PR #203 is test-only; exact-head CI, Pages deployment and user acceptance remain pending. FM-01E stays **In Progress** and FM-01F remains blocked pending the remaining FM-01E gates or explicit deferral/acceptance.
+
+
+## PR #203 exact-head verification checkpoint — 25 December 2026
+
+Final head `08b10fcefff2eb8f86c5a4289a96af2edd33bad4` passed Actions run `51767907587` (TypeScript, ESLint, unit tests, production build). Exact-head isolated Pages preview deployed successfully: https://13756230.mymoney-staging.pages.dev (deployment `13756230-7723-4375-bca6-7535422e45aa`). Earlier failing test run was corrected; final head is green. The change remains test-only. User iPhone/device acceptance is pending; PR #203 remains draft/open/unmerged. No production resource or real data was touched; no browser automation success is claimed.

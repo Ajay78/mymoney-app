@@ -4,6 +4,7 @@
  * D2 can compare the new domain projections against these behaviours.
  */
 import { describe, expect, it } from "vitest";
+import { deriveWorkspaceAccountBalances } from "../domain/workspace-account-balances";
 
 type Account = { id: string; type: string; opening: number; openingDate?: string };
 type Tx = { id: string; kind: string; amount: unknown; date: string; accountId?: string | null; toAccountId?: string | null; cashBalanceTreatment?: string };
@@ -28,8 +29,10 @@ function accountAsOf(account: Account, data: Dataset, asOf: string, excludeTxId 
   const p = { opening: active ? n0(account.opening) : 0, income: 0, outflows: 0, transferIn: 0, transferOut: 0, lent: 0, repaid: 0, poolFunding: 0, adjustments: 0, undated: 0 };
   if (!active) return { ...p, calculated: 0 };
   for (const t of data.transactions) {
-    if (t.id === excludeTxId || t.cashBalanceTreatment === "exclude") continue;
+    if (t.id === excludeTxId) continue;
+    // The legacy accountBalanceBreakdown counts linked undated references before applying Cash exclusion.
     if (!validDate(t.date)) { if (t.accountId === account.id || t.toAccountId === account.id) p.undated++; continue; }
+    if (t.cashBalanceTreatment === "exclude") continue;
     if (t.date > asOf || (openingDate && t.date < openingDate && t.cashBalanceTreatment !== "include")) continue;
     const amount = n0(t.amount);
     if (t.kind === "Transfer") { if (t.accountId === account.id) p.transferOut += amount; if (t.toAccountId === account.id) p.transferIn += amount; }
@@ -118,7 +121,7 @@ describe("FM-01E D1 legacy financial reference fixtures", () => {
     ];
     d.cashAdjustments=[{accountId:"a",amount:10,date:"not-a-date",direction:"increase"}];
     const result=accountAsOf({id:"a",type:"Savings",opening:1000},d,"2026-12-31");
-    expect(result.undated).toBe(2);
+    expect(result.undated).toBe(3);
     expect(result.calculated).toBe(1000);
   });
 
@@ -194,5 +197,118 @@ describe("FM-01E D1 legacy financial reference fixtures", () => {
     expect(paidAfterSecond).toBe(0.3);
     expect(remaining).toBe(0);
     expect(remaining<=0.005).toBe(true);
+  });
+});
+
+
+function expectWorkspaceAccountToMatchLegacy(
+  account: Account,
+  accounts: readonly Account[],
+  data: Dataset,
+  asOf: string,
+) {
+  const actual = deriveWorkspaceAccountBalances({
+    accounts: accounts.map(item => ({
+      id: item.id, name: item.id, bank: item.type === "Cash" ? "Cash" : "Bank",
+      type: item.type, openingBalance: item.opening, openingDate: item.openingDate,
+    })),
+    transactions: data.transactions.map(item => ({ ...item, title: item.id, category: "Oracle fixture" })),
+    cashAdjustments: data.cashAdjustments.map((item, index) => ({ ...item, id: "cash-adjustment-" + index, reason: "Oracle fixture" })),
+    lendingLoans: data.loans,
+    lendingPoolFunds: data.poolFunds.map((item, index) => ({ ...item, id: "pool-fund-" + index })),
+    lendingPoolAdjustments: data.poolAdjustments.map((item, index) => ({ ...item, id: "pool-adjustment-" + index })),
+    lendingPoolOpeningBalance: data.poolOpening ? { ...data.poolOpening } : null,
+    asOfDate: asOf,
+  });
+  const expected = accountAsOf(account, data, asOf);
+  expect(actual.breakdowns.get(account.id)).toEqual({
+    opening: expected.opening,
+    income: expected.income,
+    outflows: expected.outflows,
+    transferIn: expected.transferIn,
+    transferOut: expected.transferOut,
+    lentPrincipal: expected.lent,
+    repaidPrincipal: expected.repaid,
+    poolFunding: expected.poolFunding,
+    cashAdjustments: expected.adjustments,
+    undated: expected.undated,
+    calculated: expected.calculated,
+  });
+}
+
+describe("FM-01E differential workspace balance checks against the D1 oracle", () => {
+  it("matches every legacy breakdown component for mixed transactions, both transfer legs, Lending and Pool", () => {
+    const d = empty();
+    d.transactions = [
+      { id: "salary", kind: "Income", amount: 500, date: "2026-12-01", accountId: "a" },
+      { id: "expense", kind: "Expense", amount: 100, date: "2026-12-02", accountId: "a" },
+      { id: "investment", kind: "Investment", amount: 200, date: "2026-12-03", accountId: "a" },
+      { id: "legacy-kind", kind: "LegacySpecial", amount: 25, date: "2026-12-03", accountId: "a" },
+      { id: "transfer-out", kind: "Transfer", amount: 300, date: "2026-12-04", accountId: "a", toAccountId: "b" },
+      { id: "transfer-in", kind: "Transfer", amount: 100, date: "2026-12-05", accountId: "b", toAccountId: "a" },
+      { id: "excluded", kind: "Income", amount: 999, date: "2026-12-05", accountId: "a", cashBalanceTreatment: "exclude" },
+      { id: "future", kind: "Income", amount: 900, date: "2027-01-01", accountId: "a" },
+    ];
+    d.loans = [
+      { id: "account-loan", principal: 1000, date: "2026-12-06", accountId: "a", paymentMode: "Account", balanceAffecting: true,
+        repayments: [{ id: "account-repayment", principal: 400, interest: 0, date: "2026-12-07", accountId: "a", paymentMode: "Account", balanceAffecting: true }] },
+      { id: "pool-loan", principal: 700, date: "2026-12-08", paymentMode: "Lending Pool", balanceAffecting: true, repayments: [] },
+      { id: "non-affecting-loan", principal: 900, date: "2026-12-08", accountId: "a", paymentMode: "Account", balanceAffecting: false, repayments: [] },
+    ];
+    d.poolFunds = [{ amount: 200, date: "2026-12-09", sourceMode: "Account", accountId: "a", balanceAffecting: true }];
+    d.cashAdjustments = [];
+    const accounts: Account[] = [
+      { id: "a", type: "Savings", opening: 10000 },
+      { id: "b", type: "Savings", opening: 5000 },
+    ];
+    expectWorkspaceAccountToMatchLegacy(accounts[0], accounts, d, "2026-12-31");
+    expectWorkspaceAccountToMatchLegacy(accounts[1], accounts, d, "2026-12-31");
+    expectWorkspaceAccountToMatchLegacy(accounts[0], accounts, d, "2026-12-03");
+  });
+
+  it("matches Cash Wallet opening-date, explicit historical inclusion, exclusions and dated adjustments", () => {
+    const d = empty();
+    d.transactions = [
+      { id: "pre-open-included", kind: "Income", amount: 100, date: "2026-12-05", accountId: "cash", cashBalanceTreatment: "include" },
+      { id: "pre-open-excluded", kind: "Expense", amount: 50, date: "2026-12-06", accountId: "cash", cashBalanceTreatment: "exclude" },
+      { id: "post-open-expense", kind: "Expense", amount: 25, date: "2026-12-11", accountId: "cash" },
+    ];
+    d.cashAdjustments = [
+      { accountId: "cash", amount: 75, date: "2026-12-09", direction: "increase" },
+      { accountId: "cash", amount: 40, date: "2026-12-12", direction: "increase" },
+      { accountId: "cash", amount: 10, date: "2026-12-13", direction: "decrease" },
+    ];
+    const cash: Account = { id: "cash", type: "Cash", opening: 1000, openingDate: "2026-12-10" };
+    expectWorkspaceAccountToMatchLegacy(cash, [cash], d, "2026-12-09");
+    expectWorkspaceAccountToMatchLegacy(cash, [cash], d, "2026-12-31");
+  });
+
+  it("matches Lending repayment history, including explicit pre-opening Cash receipt and non-balance-affecting records", () => {
+    const d = empty();
+    d.loans = [
+      { id: "cash-loan", principal: 200, date: "2026-12-01", accountId: "cash", paymentMode: "Cash", balanceAffecting: true,
+        repayments: [
+          { id: "pre-open-repayment", principal: 50, interest: 0, date: "2026-12-05", accountId: "cash", paymentMode: "Cash", balanceAffecting: true, cashBalanceTreatment: "include" },
+          { id: "excluded-repayment", principal: 75, interest: 0, date: "2026-12-14", accountId: "cash", paymentMode: "Cash", balanceAffecting: true, cashBalanceTreatment: "exclude" },
+          { id: "pool-repayment", principal: 90, interest: 0, date: "2026-12-15", paymentMode: "Lending Pool", balanceAffecting: true },
+        ] },
+      { id: "ignored-loan", principal: 500, date: "2026-12-12", accountId: "cash", paymentMode: "Cash", balanceAffecting: false, repayments: [] },
+    ];
+    const cash: Account = { id: "cash", type: "Cash", opening: 1000, openingDate: "2026-12-10" };
+    expectWorkspaceAccountToMatchLegacy(cash, [cash], d, "2026-12-31");
+  });
+
+  it("matches legacy undated-reference counting before Cash exclusion and excludes future values", () => {
+    const d = empty();
+    d.transactions = [
+      { id: "undated-excluded", kind: "Expense", amount: 20, date: "", accountId: "a", cashBalanceTreatment: "exclude" },
+      { id: "future-income", kind: "Income", amount: 500, date: "2027-01-01", accountId: "a" },
+    ];
+    d.cashAdjustments = [{ accountId: "a", amount: 5, date: "not-a-date", direction: "increase" }];
+    d.loans = [{ id: "undated-loan", principal: 100, date: "", accountId: "a", paymentMode: "Account", balanceAffecting: true,
+      repayments: [{ id: "undated-repayment", principal: 10, interest: 0, date: "", accountId: "a", paymentMode: "Account", balanceAffecting: true }] }];
+    d.poolFunds = [{ amount: 10, date: "", sourceMode: "Account", accountId: "a", balanceAffecting: true }];
+    const account: Account = { id: "a", type: "Savings", opening: 1000 };
+    expectWorkspaceAccountToMatchLegacy(account, [account], d, "2026-12-31");
   });
 });
