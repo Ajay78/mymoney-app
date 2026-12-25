@@ -902,3 +902,52 @@ PR #213 (`docs: reconcile PR #212 merge and staging deployments`) was merged int
 ## PR #214 — FM-01E-12 Lending Activity filter regression — 25 December 2026
 
 PR #214 adds one synthetic rendered-workspace regression test for Lending principal Activity search, Lending category filtering, inclusive custom date-range filtering, and maximum-amount filtering. It complements the existing FM-01E-10 coverage for Lending type/account/minimum-amount filters and the FM-01E-11 Account Details integration test. The Activity projection already implemented these filter predicates; this slice adds missing integration coverage only. Exact PR head `714f2b5ceb48e3a03fd7df125147aa1c303b3326` passed GitHub Actions run `51784690403` (TypeScript typecheck, ESLint, unit tests, production build and lockfile review upload). Exact-head Pages deployments succeeded: Next `https://e5493d6d.mymoney-next-staging.pages.dev` (deployment `e5493d6d-cd70-48ae-9e66-2a2bce3051ee`) and legacy `https://f7864eaa.mymoney-staging.pages.dev` (deployment `f7864eaa-a37c-4a97-996b-11d454ad636d`). User staging/device acceptance remains pending; PR #214 is open and unmerged. No runtime code, financial calculation/rule, schema, persisted record, Worker, D1, OAuth, Drive, production configuration or production `main` changed. FM-01E remains **In Progress**; FM-01F remains gated.
+
+
+## PR #215 — Activity timeline date grouping — 25 December 2026
+
+Merged to `staging-next`. Groups the Activity timeline by date while retaining newest-first ordering and existing transaction actions. No financial calculation or record contract changed.
+
+## PR #216 — Add/Edit Transaction form hierarchy — 25 December 2026
+
+Merged to `staging-next`. Improved the transaction form's visual hierarchy and grouping. PR #217's requested documentation updates were folded into the #216 work; no separate PR #217 was created.
+
+## PR #218 — Compact Activity filter status and Clear action — 25 December 2026
+
+Merged to `staging-next`. Added a compact active-filter count and a Clear action that remains available when the filter panel is collapsed. Filter semantics unchanged.
+
+## PR #219 — Account search and sorting — 25 December 2026
+
+Merged to `staging-next`. Added account search and balance/name sorting without changing account balances or account records.
+
+## PR #220 — Account purpose selection — 25 December 2026
+
+Merged to `staging-next`. Added a purpose dropdown with an Other/custom-purpose option to account creation. Existing purpose values remain supported.
+
+## PR #221 — Unified Recent Account Activity — 25 December 2026
+
+Merged to `staging-next`. Combined transaction and Lending principal movements in account history while avoiding duplicate linked-interest entries.
+
+## PR #222 — Account Activity latest-five and Show all — 25 December 2026
+
+Merged to `staging-next` (merge commit `b22745bb0220e532e5451a26509fcff34706db0d`). Account Details initially shows the latest five movements with an explicit Show all action.
+
+## PR #223 — Account Activity search — 25 December 2026
+
+Merged to `staging-next`. Added search within an account's activity history; source records and balances remain unchanged.
+
+## PR #224 — Inline Account Activity movement details — 25 December 2026
+
+Merged to `staging-next` (merge commit prefix `bc7f64d8`). Added inline movement details in Account Details without changing transaction or Lending records.
+
+## PR #225 — Account Activity date grouping — 25 December 2026
+
+Merged to `staging-next` (merge commit `a164f21d8402bc85b8854737404e86c8fe582dee`). Exact-head CI and staging deployment passed; user accepted the mobile-tested layout. Account movement history is grouped by date.
+
+## PR #226 — Account Activity direction filters — 25 December 2026
+
+Merged to `staging-next`. Added All movements, Money in and Money out filters to Account Details, composing with search, date grouping, latest-five/Show all and inline details. Final head `ae383c78cb89684b7887cac924cb2233876004c4`; CI passed (run `51811544322`). User accepted the corrected single-column mobile layout. Display-only; balances and persisted records unchanged.
+
+## PR #227 — Activity smart filters and period insights — 25 December 2026
+
+Open against `staging-next`; not merged. Adds quick date ranges, multi-category selection, Cash Wallet versus bank/other-account source filtering, amount-aware search, tappable Income/Expenses summaries and prior-period comparisons. Existing transaction/account contracts and financial rules are unchanged. Current head `439902100cf6ed6a242fe52ba47f132f396112f2`; exact-head TypeScript build and test validation are still pending. No production changes.
