@@ -868,3 +868,12 @@ PR #221 (Unified Recent Account Activity) was accepted on staging and merged int
 ## Account activity history expansion — current PR
 
 The current feature branch `feat/account-activity-show-all` keeps the Account Details activity panel compact by default (latest five movements) and provides a Show all activity / Show latest 5 toggle when more than five movements exist. The full list retains the same newest-first ordering, incoming/outgoing direction and one-time linked-interest representation. This is a presentation-only improvement; balances and financial rules are unchanged. Exact-head automated checks and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
+
+
+## PR #222 merge reconciliation — 25 December 2026
+
+PR #222 (Account activity history expansion) was accepted on staging and merged into `staging-next` at `b22745bb0220e532e5451a26509fcff34706db0d`. Account Details keeps the latest five combined transaction and Lending principal movements visible by default, with Show all activity / Show latest 5 controls for longer histories. The exact merge-commit Next Pages deployment is being verified. No financial calculations, source records or financial rules changed. Production remains untouched.
+
+## Account activity search — current PR
+
+Account Details adds a compact search field when an account has more than five combined transaction and Lending principal movements. Search matches description, date and movement type, shows the matching count, and supports clearing the query. The existing latest-five / Show all behaviour applies to the matching results. This is presentation-only; event data, ordering, linked-interest de-duplication, balances and financial rules are unchanged. Exact-head CI and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
