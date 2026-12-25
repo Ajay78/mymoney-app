@@ -460,7 +460,7 @@ Ordinary supported Activity transactions can be duplicated into a new draft. The
 
 ## Transaction duplicate-entry warning — implementation note
 
-The ordinary Activity Add/Edit form now checks for an existing record with the same type, amount, date, source/destination accounts, payment mode and normalized description. A match produces a clear, non-blocking warning and changes the submit action to Save anyway. The user can correct the draft or explicitly continue when repeated transactions are intentional. Editing does not match against itself; linked/system-managed records are excluded; changed draft details clear the warning. No record is auto-merged/deleted and no financial rules or transaction schema are changed. PR #230 validation and staging acceptance pending.
+The ordinary Activity Add/Edit form now checks for an existing record with the same type, amount, date, source/destination accounts, payment mode and normalized description. A match produces a clear, non-blocking warning and changes the submit action to Save anyway. The user can correct the draft or explicitly continue when repeated transactions are intentional. Editing does not match against itself; linked/system-managed records are excluded; changed draft details clear the warning. No record is auto-merged/deleted and no financial rules or transaction schema are changed. PR #230 passed CI and exact-head staging, was accepted on iPhone and merged to staging-next.
 
 
 ## PR #231 — consolidated Activity productivity batch — 25 December 2026
