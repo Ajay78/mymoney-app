@@ -619,7 +619,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       <section className="tw-form-section" aria-label="Purpose and notes">
         <h4>Purpose & notes</h4>
         <div className="tw-form-grid">
-          <label>Purpose<input className="ds-input" list="new-account-purpose-suggestions" value={accountPurpose} onChange={(event) => setAccountPurpose(event.target.value)} placeholder="e.g. Salary, emergency fund, travel savings" /></label><datalist id="new-account-purpose-suggestions">{accountPurposeSuggestions.map((purpose) => <option key={purpose} value={purpose} />)}</datalist>
+          <label>Purpose<select className="ds-input" value={accountPurpose} onChange={(event) => setAccountPurpose(event.target.value)}><option value="">Select purpose</option>{accountPurposeSuggestions.map((purpose) => <option key={purpose} value={purpose}>{purpose}</option>)}<option value="Other">Other</option></select></label>
           <label>Notes (optional)<textarea className="ds-input" value={accountNotes} onChange={(event) => setAccountNotes(event.target.value)} rows={3} /></label>
         </div>
       </section>
