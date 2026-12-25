@@ -278,3 +278,12 @@
   }
   .tw-transaction-edit-form { scroll-margin-bottom: calc(112px + env(safe-area-inset-bottom)); }
 }
+
+/* Account creation is grouped by the decisions users make, without changing its data contract. */
+.tw-form-section { display: grid; gap: 10px; padding: 13px; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-surface-subtle); }
+.tw-form-section h4 { margin: 0; color: var(--color-text); font-size: 11px; font-weight: 800; }
+.tw-form-section .tw-form-grid { gap: 11px; }
+@media (max-width: 600px) {
+  .transactions-workspace .tw-form-section { padding: 11px; }
+  .transactions-workspace .tw-form-section .tw-form-grid { grid-template-columns: minmax(0,1fr); }
+}
