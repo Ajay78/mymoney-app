@@ -1,7 +1,7 @@
 import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyTransaction } from "./records";
 import { adaptLegacyLendingLoan, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolFund, adaptLegacyLendingPoolOpening, deriveLendingPoolProjection } from "./lending-pool-postings";
 import { isDateOnly, type DateOnly } from "./dates";
-import { minorUnitsToRupeeNumber } from "./money";
+import { addMinorUnits, assertMinorUnits, minorUnitsToRupeeNumber } from "./money";
 
 export type AccountBalanceReadIssue = Readonly<{
   source: "account" | "transaction" | "cash-adjustment" | "lending" | "pool";
@@ -102,11 +102,11 @@ export function deriveWorkspaceAccountBalances(args: {
   for (const account of projection.accountProjection.accounts) {
     const extra = projection.accountPostings.filter((posting) => posting.accountId === account.accountId);
     const lentPrincipalMinor = extra.filter((posting) => posting.component === "loan-principal")
-      .reduce((total, posting) => total + posting.amountMinor, 0);
+      .reduce((total, posting) => addMinorUnits(total, posting.amountMinor), assertMinorUnits(0));
     const repaidPrincipalMinor = extra.filter((posting) => posting.component === "repayment-principal")
-      .reduce((total, posting) => total + posting.amountMinor, 0);
+      .reduce((total, posting) => addMinorUnits(total, posting.amountMinor), assertMinorUnits(0));
     const poolFundingMinor = extra.filter((posting) => posting.component === "pool-funding")
-      .reduce((total, posting) => total + Math.abs(posting.amountMinor), 0);
+      .reduce((total, posting) => addMinorUnits(total, posting.amountMinor), assertMinorUnits(0));
     const rawAccount = args.accounts.find((item) => (item as Record<string, unknown>).id === account.accountId) as Record<string, unknown> | undefined;
     const rawAccountType = rawAccount?.type ?? rawAccount?.accountType;
     const openingDate = rawAccount?.openingDate;
@@ -151,9 +151,9 @@ export function deriveWorkspaceAccountBalances(args: {
       outflows: minorUnitsToRupeeNumber(b.outflowsMinor),
       transferIn: minorUnitsToRupeeNumber(b.transferInMinor),
       transferOut: minorUnitsToRupeeNumber(b.transferOutMinor),
-      lentPrincipal: minorUnitsToRupeeNumber(Math.abs(lentPrincipalMinor)),
+      lentPrincipal: minorUnitsToRupeeNumber(assertMinorUnits(-lentPrincipalMinor)),
       repaidPrincipal: minorUnitsToRupeeNumber(repaidPrincipalMinor),
-      poolFunding: minorUnitsToRupeeNumber(poolFundingMinor),
+      poolFunding: minorUnitsToRupeeNumber(assertMinorUnits(-poolFundingMinor)),
       cashAdjustments: minorUnitsToRupeeNumber(b.cashAdjustmentsMinor),
       undated,
       calculated,
