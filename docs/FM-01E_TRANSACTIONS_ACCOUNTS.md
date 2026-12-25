@@ -835,3 +835,12 @@ PR #218 was accepted on staging and merged into `staging-next` at `8a584ae6b1471
 ## Accounts list search and sorting — current PR
 
 The current feature branch `feat/accounts-search-and-sort` adds account search across account name, institution, type and purpose, plus sorting by current balance (highest/lowest) or account name. It includes a visible result count and a clear-search empty state. Sorting is derived from the existing date-effective account balance projection and refreshes when shared workspace records change. No account records, balances, financial rules or persistence contracts are modified. Exact-head automated checks and staging acceptance are pending.
+
+
+## PR #219 merge reconciliation — 25 December 2026
+
+PR #219 was accepted on staging and merged into `staging-next` at `e9332a7c4413cf5d023ac414d9f21b0991b6c635`. Accounts now supports search by name, institution, type and purpose, and sorting by current projected balance or name. Filter count and empty-state recovery are included. This is a view-only improvement: account records, balance calculations, financial rules and persistence are unchanged. Production remains untouched.
+
+## Account creation form hierarchy — current PR
+
+The current branch `feat/account-form-hierarchy` groups new-account entry into Account essentials, Opening balance, and Purpose & notes. Bank/custom-bank selection and logo preview remain conditional; Cash Wallet still has its own opening-balance date and remains a separate payment wallet. Existing validation, save behaviour and data fields are preserved. Automated checks and staging acceptance are pending.
