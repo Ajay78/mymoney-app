@@ -700,3 +700,6 @@ The current feature branch `feat/account-activity-show-all` keeps Account Detail
 ## Account activity search — current PR
 
 Account Details adds a compact search field when an account has more than five combined transaction and Lending principal movements. Search matches description, date and movement type, shows the matching count, and supports clearing the query. The existing latest-five / Show all behaviour applies to the matching results. This is presentation-only; event data, ordering, linked-interest de-duplication, balances and financial rules are unchanged. Exact-head CI and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
+
+
+- **Account activity movement details (in progress):** Account Details can expand an individual movement to inspect transaction category, payment mode, notes, or Lending principal source context without leaving the account. Display-only; no financial behaviour changes.
