@@ -250,7 +250,7 @@ describe("FM-01E accounts and activity workspace", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     seed();
     render(<TransactionsWorkspace mode="accounts" />);
-    const card = screen.getAllByText(accountName, { exact: true }).map((element) => element.closest("article")).find((element): element is HTMLElement => element !== null)!;
+    const card = screen.getAllByText(accountName, { exact: true }).map((element) => element.closest("article.tw-account-card")).find((element): element is HTMLElement => element !== null)!;
     fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
     expect(confirm).not.toHaveBeenCalled();
     expect(screen.getByText(accountName, { exact: true })).toBeInTheDocument();
@@ -266,7 +266,7 @@ describe("FM-01E accounts and activity workspace", () => {
       sourceMode: "Cash", accountId: "acc-cash-1", balanceAffecting: true,
     }] });
     render(<TransactionsWorkspace mode="accounts" />);
-    const card = screen.getAllByText("Cash Wallet", { exact: true }).map((element) => element.closest("article")).find((element): element is HTMLElement => element !== null)!;
+    const card = screen.getAllByText("Cash Wallet", { exact: true }).map((element) => element.closest("article.tw-account-card")).find((element): element is HTMLElement => element !== null)!;
     fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
     expect(confirm).toHaveBeenCalled();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
