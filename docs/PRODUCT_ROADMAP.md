@@ -1006,3 +1006,5 @@ PR #214 adds one synthetic rendered-workspace regression test for Lending princi
 
 
 **Live Activity update — 25 December 2026:** PR #227 is merged to `staging-next`, user-accepted on iPhone, and its exact merge-commit Pages deployment succeeded. PR #228 adds session-level reuse of the last successfully saved payment mode and compatible source account in Add transaction; no financial rule or data contract changes. PR #228 remains subject to CI, exact-head staging deployment and user acceptance. FM-01E remains In Progress; FM-01F remains gated.
+
+**Activity & Transactions update — 25 December 2026:** PR #228 is merged and its post-merge staging deployment succeeded. PR #229 adds safe transaction duplication into a fresh draft (today's date, original unchanged, standard balance validation). PR #229 remains subject to CI, exact-head staging deployment and user acceptance. FM-01E remains In Progress; FM-01F remains gated.
