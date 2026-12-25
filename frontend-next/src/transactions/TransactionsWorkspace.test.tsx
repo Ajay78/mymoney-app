@@ -750,6 +750,27 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.queryByRole("heading", { name: "Lending principal activity" })).not.toBeInTheDocument();
   });
 
+  it("groups account activity under newest-first date headings", () => {
+    setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "account-day-group-newer-a", kind: "Expense", amount: 250, date: "2026-12-05", title: "Saturday purchase", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "account-day-group-newer-b", kind: "Income", amount: 900, date: "2026-12-05", title: "Saturday income", category: "Other Income", accountId: "acc-bank-1" },
+      { id: "account-day-group-older", kind: "Expense", amount: 150, date: "2026-12-02", title: "Wednesday bill", category: "Utilities", accountId: "acc-bank-1" },
+    ]);
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    const activity = within(bankCard).getByRole("heading", { name: "Recent account activity" }).closest(".tw-detail-history") as HTMLElement;
+    const newer = within(activity).getByRole("heading", { name: "5 Dec 2026 2 movements" });
+    const older = within(activity).getByRole("heading", { name: "2 Dec 2026 1 movement" });
+    expect(newer).toBeInTheDocument();
+    expect(older).toBeInTheDocument();
+    expect(newer.compareDocumentPosition(older) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(activity).getByText(/Saturday purchase/)).toBeInTheDocument();
+    expect(within(activity).getByText(/Saturday income/)).toBeInTheDocument();
+    expect(within(activity).getByText(/Wednesday bill/)).toBeInTheDocument();
+  });
+
   it("lets users expand recent account activity beyond the latest five movements", () => {
     setSharedTransactions([
       ...getSharedTransactions(),

@@ -882,3 +882,8 @@ Account Details adds a compact search field when an account has more than five c
 ## Account movement details — current PR
 
 Account Details now allows an individual transaction or Lending principal movement to expand inline and inspect its supporting context. Ordinary transactions show category, payment mode and available notes; Lending movements identify the principal event and source record type. Details remain in the account history and do not create duplicate events or alter balances, ordering, source records or financial rules. Exact-head CI and staging acceptance are pending. FM-01E remains **In Progress**; FM-01F remains gated. Production remains untouched.
+
+
+## Account activity date grouping — 25 December 2026
+
+Account Details groups the currently displayed matching movements into newest-first date sections, with a per-day movement count. The grouping is applied after the existing search and latest-five / Show-all selection, so search, expansion, ordering, linked-interest de-duplication and history limits remain intact. This is a presentation-only change; no balances, financial calculations, source records or financial rules change.

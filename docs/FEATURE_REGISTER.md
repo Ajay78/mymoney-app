@@ -703,3 +703,6 @@ Account Details adds a compact search field when an account has more than five c
 
 
 - **Account activity movement details (in progress):** Account Details can expand an individual movement to inspect transaction category, payment mode, notes, or Lending principal source context without leaving the account. Display-only; no financial behaviour changes.
+
+
+- **FM-01E — Account Details date-grouped activity:** Account activity is grouped into newest-first date sections with per-day movement counts. Existing search, latest-five / Show-all and inline details remain available; display-only, no financial behaviour change. Staging validation pending.
