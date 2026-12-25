@@ -10,9 +10,11 @@ export type AuditEvent = {
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
 export type CashLegacyReview = { id: string; key: string; status: "linked" | "left_unlinked"; walletId?: string; balanceTreatment?: "include" | "exclude"; reviewedAt: string };
+export type DataHealthReview = { key: string; status: "expected" | "dismissed"; group: string; title: string; detail: string; target: unknown; reviewedAt: string };
+export type DuplicateReview = { id: string; pairKey: string; status: "intentional"; reviewedAt: string };
 export type WorkspaceSnapshot = {
   accounts: Account[]; transactions: Transaction[]; cashAdjustments: CashAdjustment[];
-  reconciliations: Reconciliation[]; auditLog: AuditEvent[]; cashLegacyReviews: CashLegacyReview[];
+  reconciliations: Reconciliation[]; auditLog: AuditEvent[]; cashLegacyReviews: CashLegacyReview[]; dataHealthReviews: DataHealthReview[]; duplicateReviews: DuplicateReview[];
   lendingLoans: LendingSourceRecord[]; lendingPoolFunds: LendingSourceRecord[];
   lendingPoolAdjustments: LendingSourceRecord[]; lendingPoolOpeningBalance: LendingSourceRecord | null;
   lendingPoolReconciliations: LendingSourceRecord[];
@@ -35,7 +37,7 @@ export const isTestWorkspaceEnabled = () => TEST_WORKSPACE_ACTIVE;
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
-  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [],
+  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [],
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
@@ -84,7 +86,13 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   if ((data.auditLog as unknown[]).length > 250) throw new Error("Saved audit history exceeds the supported retention limit. The original data has been preserved.");
   const validCashReviews = data.cashLegacyReviews === undefined || (Array.isArray(data.cashLegacyReviews) && data.cashLegacyReviews.every((item) => isRecord(item) && typeof item.id === "string" && typeof item.key === "string" && ["linked", "left_unlinked"].includes(String(item.status)) && typeof item.reviewedAt === "string" && (item.walletId === undefined || typeof item.walletId === "string") && (item.balanceTreatment === undefined || ["include", "exclude"].includes(String(item.balanceTreatment)))));
   if (!validCashReviews) throw new Error("Saved historical Cash review decisions are invalid. The original data has been preserved.");
-  const normalized = { ...data, cashLegacyReviews: Array.isArray(data.cashLegacyReviews) ? data.cashLegacyReviews : [],
+  const validDataHealthReviews = data.dataHealthReviews === undefined || (Array.isArray(data.dataHealthReviews) && data.dataHealthReviews.every((item) =>
+    isRecord(item) && typeof item.key === "string" && ["expected", "dismissed"].includes(String(item.status))
+    && typeof item.group === "string" && typeof item.title === "string" && typeof item.detail === "string" && typeof item.reviewedAt === "string"));
+  const validDuplicateReviews = data.duplicateReviews === undefined || (Array.isArray(data.duplicateReviews) && data.duplicateReviews.every((item) =>
+    isRecord(item) && typeof item.id === "string" && typeof item.pairKey === "string" && item.status === "intentional" && typeof item.reviewedAt === "string"));
+  if (!validDataHealthReviews || !validDuplicateReviews) throw new Error("Saved Data Health review decisions are invalid. The original data has been preserved.");
+  const normalized = { ...data, cashLegacyReviews: Array.isArray(data.cashLegacyReviews) ? data.cashLegacyReviews : [], dataHealthReviews: Array.isArray(data.dataHealthReviews) ? data.dataHealthReviews : [], duplicateReviews: Array.isArray(data.duplicateReviews) ? data.duplicateReviews : [],
     lendingLoans: Array.isArray(data.lendingLoans) ? data.lendingLoans : [],
     lendingPoolFunds: Array.isArray(data.lendingPoolFunds) ? data.lendingPoolFunds : [],
     lendingPoolAdjustments: Array.isArray(data.lendingPoolAdjustments) ? data.lendingPoolAdjustments : [],
@@ -167,7 +175,7 @@ function commit(patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: st
     ...(patch.lendingPoolReconciliations ? auditDiff(snapshot.lendingPoolReconciliations, patch.lendingPoolReconciliations, "lending-pool-reconciliation", (item) => `Pool reconciliation ${String(item.date ?? "")}`, reason) : []),
     ...(patch.cashLegacyReviews ? auditDiff(snapshot.cashLegacyReviews, patch.cashLegacyReviews, "cash-legacy-review", (item) => item.key, reason) : []),
   ];
-  if (!events.length) return;
+  if (!events.length && Object.keys(patch).length === 0) return;
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
   const now = new Date().toISOString();
   const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt, updatedAt: now, data: next };
@@ -185,6 +193,8 @@ export function setSharedTransactions(value: Transaction[], reason?: string) { c
 export function setSharedCashAdjustments(value: CashAdjustment[], reason?: string) { commit({ cashAdjustments: value }, reason); }
 export function setSharedReconciliations(value: Reconciliation[], reason?: string) { commit({ reconciliations: value }, reason); }
 export function setSharedLendingRecords(patch: Partial<Pick<WorkspaceSnapshot, "lendingLoans" | "lendingPoolFunds" | "lendingPoolAdjustments" | "lendingPoolOpeningBalance" | "lendingPoolReconciliations" | "transactions">>, reason?: string) { commit(patch, reason); }
+export function setSharedDataHealthReviews(value: DataHealthReview[]) { commit({ dataHealthReviews: value }); }
+export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }
 
 export type HistoricalCashReviewRequest =
   | { key: string; decision: "left_unlinked" }
