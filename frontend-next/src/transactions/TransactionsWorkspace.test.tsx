@@ -270,6 +270,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
     expect(confirm).toHaveBeenCalled();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(getWorkspaceSnapshot().accounts.some((account) => account.id === "acc-cash-1")).toBe(false);
     confirm.mockRestore();
   });
 
