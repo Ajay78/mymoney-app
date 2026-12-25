@@ -230,3 +230,28 @@
   .tw-activity-day-heading h3 { font-size: 11px; }
   .tw-activity-day .tw-activity-list { padding-inline: 9px; }
 }
+
+/* Transaction entry: prioritise essentials, then classification and optional notes. */
+.transactions-workspace .tw-transaction-edit-form { gap: 16px; }
+.tw-transaction-primary-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
+.tw-transaction-primary-fields label,
+.tw-transaction-routing-fields label,
+.tw-transaction-notes-field { display: grid; min-width: 0; gap: 6px; color: var(--tw-ink, var(--color-text)); font-size: 11px; font-weight: 750; }
+.tw-transaction-primary-fields .ds-input,
+.tw-transaction-routing-fields .ds-input,
+.tw-transaction-notes-field .ds-input { width: 100%; min-width: 0; box-sizing: border-box; font-size: 16px; }
+.tw-transaction-primary-fields .tw-transaction-amount-field .ds-input { font-weight: 750; font-variant-numeric: tabular-nums; }
+.tw-transaction-routing-fields { display: grid; gap: 10px; padding: 13px; border: 1px solid var(--tw-line, var(--color-border)); border-radius: 9px; background: var(--tw-brand-soft, var(--color-surface-subtle)); }
+.tw-transaction-section-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 7px; }
+.tw-transaction-section-heading strong { color: var(--tw-ink, var(--color-text)); font-size: 11px; font-weight: 800; }
+.tw-transaction-section-heading span,
+.tw-transaction-notes-field > span { color: var(--tw-muted, var(--color-text-muted)); font-size: 10px; font-weight: 500; }
+.tw-transaction-routing-fields .tw-form-grid { gap: 10px; }
+.tw-transaction-notes-field { grid-template-columns: auto 1fr; align-items: baseline; justify-content: start; }
+.tw-transaction-notes-field .ds-input { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+  .transactions-workspace .tw-transaction-edit-form { padding: 14px; gap: 14px; }
+  .tw-transaction-primary-fields { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+  .tw-transaction-primary-fields label { font-size: 10px; }
+  .tw-transaction-routing-fields { padding: 11px; }
+}
