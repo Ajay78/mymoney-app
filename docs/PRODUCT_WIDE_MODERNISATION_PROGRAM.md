@@ -210,3 +210,59 @@ The lossless workspace/reference-registry slice is in implementation review prep
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+
+## Product transformation mandate and dependency-aware execution update — 25 December 2026
+
+This section is the current governing interpretation of the programme purpose and supersedes any reading of “modernisation” as a screen-by-screen or module-by-module port of the legacy application.
+
+### Product principle: Preserve the intelligence. Reinvent the experience.
+
+My Money Next is intended to become a substantially better personal-finance product—not merely the legacy app rebuilt with a new framework. Legacy is the reference for financial correctness, valuable capabilities, historical meaning, edge cases, safeguards and user jobs. It is not a binding UI, navigation or technical blueprint.
+
+For every capability in every module, record one of these decisions:
+
+- **Preserve** — retain the financial meaning, capability and necessary workflow.
+- **Improve** — keep the purpose and outcome while making the workflow, clarity, accessibility or implementation materially better.
+- **Enhance** — add a genuinely useful capability that makes the product more valuable.
+- **Consolidate** — combine overlapping legacy workflows into one clearer experience without losing required outcomes or data.
+- **Retire** — remove only after an explicit user decision, with impact and migration implications recorded.
+- **Defer** — retain in scope with a reason, dependency and revisit milestone.
+
+These labels replace the older generic “New” classification where the work is an enhancement, and distinguish an intentional consolidation or retirement from an accidental omission. A financial-rule change is a separate decision and always requires explicit user approval and a recorded decision.
+
+### Required product-design sequence for each module
+
+1. Audit legacy behaviour and the current Next implementation, including calculations, source records, historical meaning, safeguards, edge cases and cross-module effects.
+2. Research relevant modern finance products and interaction patterns; extract useful ideas critically, without copying a competitor or reproducing legacy limitations.
+3. Define the target user experience and information architecture: user jobs, key questions, hierarchy, primary actions, progressive disclosure, mobile-first flows and meaningful states.
+4. Map every legacy capability to Preserve / Improve / Enhance / Consolidate / Retire / Defer, with rationale and acceptance evidence.
+5. Review the proposed experience before major implementation.
+6. Implement on isolated staging using synthetic data and canonical domain contracts.
+7. Validate financial invariants and capability outcomes alongside usability, accessibility, responsiveness and cross-module behaviour.
+8. Reconcile the roadmap, feature register, backlog, parity audit, decision records and all relevant PR history.
+
+Do not use “legacy parity” as a reason to recreate a confusing screen or redundant step. Do not use “modern UX” as a reason to drop a useful capability, weaken a safeguard, change a calculation or alter historical meaning.
+
+### Dependency-aware delivery plan
+
+The canonical FM-01E–FM-01K identifiers and their approved meanings remain unchanged. The following is the practical execution order within and between those workstreams; it is not a renumbering or a claim that a blocked module is ready:
+
+1. **Close FM-01E — Transactions & Accounts**: finish its remaining accepted/deferred gates and cross-surface regression before relying on it as the canonical foundation.
+2. **FM-01F — Budgets, Goals & Recurring**: after FM-01E foundation acceptance, design and deliver Budgets, then Savings Goals, then Recurring/Payment Commitments and Calendar/occurrences. Budgets and Goals can be designed independently once the relevant FM-01E contracts are stable; Recurring needs tighter Activity integration.
+3. **FM-01G — Personal Lending & Lending Pool**: audit and complete the existing partial Next implementation; do not discard and rebuild it. It depends primarily on FM-01E account/balance contracts and integrates with Activity, but does not need to wait for FM-01F.
+4. **FM-01H — Investments & Wealth**: investment records and manual valuation/history, followed by Loans & Liabilities and consolidated Wealth/Net Worth when its source domains are trustworthy.
+5. **FM-01I — Analytics & Reports**: establish reporting foundations earlier if useful, but complete cross-domain analytics and PDF/CSV parity only after their source modules are canonical.
+6. **FM-01J — Settings & Platform**: general settings may proceed once the shared foundation is stable. Backup/Restore depends on canonical persistence contracts. Full Data Health/Audit/Corrections depends on all modules and record families it must inspect.
+7. **FM-01K — Integration & Release**: complete cross-module regression, isolation, recovery, compatibility and release/rollback gates; production remains separately approval-gated.
+
+This execution plan is dependency-aware guidance, not a change to the canonical roadmap identifiers or their definitions. Independent design/research may overlap; implementation must not bypass its required source contracts.
+
+### Data Health sequencing decision
+
+The full Data Health experience is intentionally deferred until all dependent canonical Next modules and record collections are deployed. Keep the current Next Data Health implementation provisional. Do not add isolated payment/recurring checks, partial reference guards or one-off UI patches ahead of their canonical data models. Once Transactions/Accounts, Payments/Recurring, Lending, Investments/Wealth, liabilities and other applicable record families are integrated, perform a complete legacy-to-Next audit and design one improved Data Health, Audit and Corrections experience. Preserve all relevant legacy checks and review states, but improve grouping, explanations, navigation and safe actions. No automatic deletion, repair or silent mutation.
+
+### Immediate status
+
+FM-01E remains **In Progress**; its remaining gates must be closed or explicitly accepted/deferred before FM-01F implementation begins. The next planned module after FM-01E is FM-01F. No production changes or financial-rule changes are authorised by this planning update.
+
