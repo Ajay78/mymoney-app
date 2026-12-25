@@ -191,7 +191,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     return matchesQuery && matchesPeriod && matchesAccount && matchesCategory && matchesPaymentSource
       && matchesMinimum && matchesMaximum && (kindFilter === "All" || transaction.kind === kindFilter);
   }).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)), [
-    transactions, accounts, query, kindFilter, accountFilter, categoryFilter,
+    transactions, accounts, query, kindFilter, accountFilter, categoryFilters, paymentSourceFilter,
     minimumAmount, maximumAmount, periodFilter, appliedDateFrom, appliedDateTo,
   ]);
 
@@ -209,7 +209,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     return matchesQuery && matchesPeriod && matchesAccount && matchesCategory && matchesPaymentSource
       && matchesMinimum && matchesMaximum && (kindFilter === "All" || kindFilter === "Lending");
   }).sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)), [
-    lendingActivity, accounts, query, kindFilter, accountFilter, categoryFilter,
+    lendingActivity, accounts, query, kindFilter, accountFilter, categoryFilters, paymentSourceFilter,
     minimumAmount, maximumAmount, periodFilter, appliedDateFrom, appliedDateTo,
   ]);
   const activityItems = useMemo(() => [
