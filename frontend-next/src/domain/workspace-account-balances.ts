@@ -1,7 +1,7 @@
 import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyTransaction } from "./records";
 import { adaptLegacyLendingLoan, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolFund, adaptLegacyLendingPoolOpening, deriveLendingPoolProjection } from "./lending-pool-postings";
 import { isDateOnly, type DateOnly } from "./dates";
-import { minorUnitsToRupeeNumber } from "./money";
+import { addMinorUnits, assertMinorUnits, minorUnitsToRupeeNumber } from "./money";
 
 export type AccountBalanceReadIssue = Readonly<{
   source: "account" | "transaction" | "cash-adjustment" | "lending" | "pool";
@@ -12,9 +12,24 @@ export type AccountBalanceReadIssue = Readonly<{
   message: string;
 }>;
 
+export type AccountBalanceReadBreakdown = Readonly<{
+  opening: number;
+  income: number;
+  outflows: number;
+  transferIn: number;
+  transferOut: number;
+  lentPrincipal: number;
+  repaidPrincipal: number;
+  poolFunding: number;
+  cashAdjustments: number;
+  undated: number;
+  calculated: number;
+}>;
+
 export type AccountBalanceReadModel = Readonly<{
   asOfDate: DateOnly;
   balances: ReadonlyMap<string, number>;
+  breakdowns: ReadonlyMap<string, AccountBalanceReadBreakdown>;
   poolBalance: number | null;
   issues: readonly AccountBalanceReadIssue[];
 }>;
@@ -83,11 +98,69 @@ export function deriveWorkspaceAccountBalances(args: {
   }));
 
   const balances = new Map<string, number>();
+  const breakdowns = new Map<string, AccountBalanceReadBreakdown>();
   for (const account of projection.accountProjection.accounts) {
-    balances.set(account.accountId, minorUnitsToRupeeNumber(account.breakdown.calculatedMinor));
+    const extra = projection.accountPostings.filter((posting) => posting.accountId === account.accountId);
+    const lentPrincipalMinor = extra.filter((posting) => posting.component === "loan-principal")
+      .reduce((total, posting) => addMinorUnits(total, posting.amountMinor), assertMinorUnits(0));
+    const repaidPrincipalMinor = extra.filter((posting) => posting.component === "repayment-principal")
+      .reduce((total, posting) => addMinorUnits(total, posting.amountMinor), assertMinorUnits(0));
+    const poolFundingMinor = extra.filter((posting) => posting.component === "pool-funding")
+      .reduce((total, posting) => addMinorUnits(total, posting.amountMinor), assertMinorUnits(0));
+    const rawAccount = args.accounts.find((item) => (item as Record<string, unknown>).id === account.accountId) as Record<string, unknown> | undefined;
+    const rawAccountType = rawAccount?.type ?? rawAccount?.accountType;
+    const openingDate = rawAccount?.openingDate;
+    const cashInactive = rawAccountType === "Cash" && isDateOnly(openingDate)
+      && asOfDate < openingDate;
+    const undated = cashInactive ? 0 : [
+      ...args.transactions.filter((item) => {
+        const raw = item as Record<string, unknown>;
+        return (raw.accountId === account.accountId || raw.toAccountId === account.accountId)
+          && !isDateOnly(raw.date);
+      }),
+      ...args.cashAdjustments.filter((item) => {
+        const raw = item as Record<string, unknown>;
+        return raw.accountId === account.accountId && !isDateOnly(raw.date);
+      }),
+      ...args.lendingLoans.filter((item) => {
+        const raw = item as Record<string, unknown>;
+        return raw.accountId === account.accountId && raw.paymentMode !== "Lending Pool"
+          && raw.balanceAffecting !== false && !isDateOnly(raw.date);
+      }),
+      ...args.lendingLoans.flatMap((item) => {
+        const raw = item as Record<string, unknown>;
+        const repayments = Array.isArray(raw.repayments) ? raw.repayments : [];
+        return repayments.filter((repayment) => {
+          const r = repayment as Record<string, unknown>;
+          return r.accountId === account.accountId && r.paymentMode !== "Lending Pool"
+            && r.balanceAffecting !== false && r.cashBalanceTreatment !== "exclude" && !isDateOnly(r.date);
+        });
+      }),
+      ...args.lendingPoolFunds.filter((item) => {
+        const raw = item as Record<string, unknown>;
+        return (raw.sourceMode === "Account" || raw.sourceMode === "Cash")
+          && raw.accountId === account.accountId && raw.balanceAffecting !== false && !isDateOnly(raw.date);
+      }),
+    ].length;
+    const b = account.breakdown;
+    const calculated = minorUnitsToRupeeNumber(b.calculatedMinor);
+    balances.set(account.accountId, calculated);
+    breakdowns.set(account.accountId, {
+      opening: minorUnitsToRupeeNumber(b.openingMinor),
+      income: minorUnitsToRupeeNumber(b.incomeMinor),
+      outflows: minorUnitsToRupeeNumber(b.outflowsMinor),
+      transferIn: minorUnitsToRupeeNumber(b.transferInMinor),
+      transferOut: minorUnitsToRupeeNumber(b.transferOutMinor),
+      lentPrincipal: minorUnitsToRupeeNumber(assertMinorUnits(-lentPrincipalMinor)),
+      repaidPrincipal: minorUnitsToRupeeNumber(repaidPrincipalMinor),
+      poolFunding: minorUnitsToRupeeNumber(assertMinorUnits(-poolFundingMinor)),
+      cashAdjustments: minorUnitsToRupeeNumber(b.cashAdjustmentsMinor),
+      undated,
+      calculated,
+    });
   }
   return {
-    asOfDate, balances,
+    asOfDate, balances, breakdowns,
     poolBalance: projection.poolBalanceMinor === null ? null : minorUnitsToRupeeNumber(projection.poolBalanceMinor),
     issues,
   };
