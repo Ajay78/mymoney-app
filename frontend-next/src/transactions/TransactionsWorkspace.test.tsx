@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import TransactionsWorkspace from "./TransactionsWorkspace";
-import { getSharedTransactions, resetTransactionWorkspaceStore, setSharedTransactions, setSharedLendingRecords, reviewHistoricalCashEntry, getWorkspaceSnapshot } from "./store";
+import { getSharedTransactions, resetTransactionWorkspaceStore, setSharedTransactions, setSharedLendingRecords, reviewHistoricalCashEntry, getWorkspaceSnapshot, setSharedAccounts, setSharedCashAdjustments, setSharedReconciliations } from "./store";
 
 describe("FM-01E accounts and activity workspace", () => {
   afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
@@ -572,6 +572,32 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(account).toHaveValue("");
     fireEvent.change(account, { target: { value: "acc-bank-1" } });
     expect(account).toHaveValue("acc-bank-1");
+  });
+
+
+  it("blocks account deletion for every live Lending, Pool, Cash-adjustment and reconciliation reference family", () => {
+    const cases: { label: string; setup: (accountId: string) => void }[] = [
+      { label: "Lending loan funding account", setup: (accountId) => setSharedLendingRecords({ lendingLoans: [{ id: "loan-delete-guard", borrower: "Synthetic", principal: 100, date: "2026-12-01", paymentMode: "Account", accountId, repayments: [] }] }) },
+      { label: "Lending repayment destination account", setup: (accountId) => setSharedLendingRecords({ lendingLoans: [{ id: "loan-repayment-guard", borrower: "Synthetic", principal: 100, date: "2026-12-01", paymentMode: "Lending Pool", repayments: [{ id: "repayment-delete-guard", principal: 10, interest: 0, date: "2026-12-02", paymentMode: "Account", accountId }] }] }) },
+      { label: "Lending Pool account funding source", setup: (accountId) => setSharedLendingRecords({ lendingPoolFunds: [{ id: "pool-delete-guard", amount: 100, date: "2026-12-01", sourceMode: "Account", accountId, balanceAffecting: true }] }) },
+      { label: "Physical Cash adjustment", setup: (accountId) => setSharedCashAdjustments([{ id: "cash-delete-guard", accountId, date: "2026-12-01", direction: "increase", amount: 10, reason: "Synthetic test" }]) },
+      { label: "Account reconciliation snapshot", setup: (accountId) => setSharedReconciliations([{ id: "reconciliation-delete-guard", accountId, date: "2026-12-01", actualBalance: 10, appBalance: 10, difference: 0 }]) },
+    ];
+    for (const item of cases) {
+      cleanup();
+      resetTransactionWorkspaceStore();
+      const target = { id: "guard-account", name: "Guard target", institution: "Other", type: "Savings" as const, openingBalance: 0, openingDate: "2026-01-01", purpose: "General", notes: "" };
+      setSharedAccounts([...getWorkspaceSnapshot().accounts, target]);
+      item.setup(target.id);
+      const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+      render(<TransactionsWorkspace mode="accounts" />);
+      const card = screen.getByText("Guard target").closest("article") as HTMLElement;
+      fireEvent.click(within(card).getByRole("button", { name: "Delete" }));
+      expect(confirm, item.label).not.toHaveBeenCalled();
+      expect(screen.getByRole("alert"), item.label).toHaveTextContent(item.label);
+      expect(screen.getByText("Guard target")).toBeInTheDocument();
+      confirm.mockRestore();
+    }
   });
 
 });
