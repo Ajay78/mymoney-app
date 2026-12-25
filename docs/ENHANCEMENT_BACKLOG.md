@@ -561,3 +561,10 @@ PR #213 (`docs: reconcile PR #212 merge and staging deployments`) was merged int
 ## PR #214 — FM-01E-12 Lending Activity filter regression — 25 December 2026
 
 PR #214 adds one synthetic rendered-workspace regression test for Lending principal Activity search, Lending category filtering, inclusive custom date-range filtering, and maximum-amount filtering. It complements the existing FM-01E-10 coverage for Lending type/account/minimum-amount filters and the FM-01E-11 Account Details integration test. The Activity projection already implemented these filter predicates; this slice adds missing integration coverage only. Exact PR head `714f2b5ceb48e3a03fd7df125147aa1c303b3326` passed GitHub Actions run `51784690403` (TypeScript typecheck, ESLint, unit tests, production build and lockfile review upload). Exact-head Pages deployments succeeded: Next `https://e5493d6d.mymoney-next-staging.pages.dev` (deployment `e5493d6d-cd70-48ae-9e66-2a2bce3051ee`) and legacy `https://f7864eaa.mymoney-staging.pages.dev` (deployment `f7864eaa-a37c-4a97-996b-11d454ad636d`). User staging/device acceptance remains pending; PR #214 is open and unmerged. No runtime code, financial calculation/rule, schema, persisted record, Worker, D1, OAuth, Drive, production configuration or production `main` changed. FM-01E remains **In Progress**; FM-01F remains gated.
+
+
+## Selected Activity enhancement batch — 25 December 2026
+
+| ID | Related feature | Enhancement | Scope / safeguards | Priority | Status |
+|---|---|---|---|---|---|
+| EN-FM01E-ACT-01 | FM-01E Activity & Transactions | Smart Activity filters and period insights | Quick date ranges; multiple categories; Cash Wallet vs bank/other-account source filter; amount-aware search; tappable Income/Expenses summary cards; prior-period comparisons. Existing financial calculations, transaction contracts, future-date exclusions and transfer treatment remain unchanged. UPI/card-specific filters are not offered until the data model can distinguish them. | P2 | In progress — current staging PR; CI and user acceptance pending |
