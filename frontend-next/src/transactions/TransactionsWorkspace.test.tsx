@@ -683,14 +683,14 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByRole("button", { name: "Save transaction" })).toBeInTheDocument();
   });
 
-  it("supports selecting visible transactions, bulk category updates and CSV export", () => {
+  it("supports selecting a transaction and applying a same-type bulk category update", () => {
     render(<TransactionsWorkspace mode="activity" />);
-    fireEvent.click(screen.getByRole("checkbox", { name: "Select all visible transactions" }));
-    expect(screen.getByText("2 selected")).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("combobox", { name: "Bulk category" }), { target: { value: "Utilities" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Household expenses" }));
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: "Bulk category" }), { target: { value: "Utilities & Bills" } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
-    expect(getSharedTransactions().filter((transaction) => transaction.category === "Utilities")).toHaveLength(2);
-    expect(screen.queryByText("2 selected")).not.toBeInTheDocument();
+    expect(getSharedTransactions().find((transaction) => transaction.title === "Household expenses")?.category).toBe("Utilities & Bills");
+    expect(screen.queryByText("1 selected")).not.toBeInTheDocument();
   });
 
   it("bulk deletes only selected ordinary transactions after confirmation", () => {
