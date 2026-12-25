@@ -255,3 +255,19 @@
   .tw-transaction-primary-fields label { font-size: 10px; }
   .tw-transaction-routing-fields { padding: 11px; }
 }
+
+
+/* iOS date controls need their own full-width row to avoid native intrinsic overflow. */
+@media (max-width: 600px) {
+  .tw-transaction-primary-fields .tw-transaction-date-field { grid-column: 1 / -1; }
+  .tw-transaction-primary-fields input[type="date"] {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .tw-transaction-edit-form { scroll-margin-bottom: calc(112px + env(safe-area-inset-bottom)); }
+}
