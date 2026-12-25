@@ -457,3 +457,7 @@ The Add transaction form now reuses the last successfully saved payment mode and
 ## PR #229 — Duplicate transaction entry — 25 December 2026
 
 Ordinary supported Activity transactions can be duplicated into a new draft. The draft copies kind, amount, description, category, account source/destination and notes, but uses today's date and has no existing transaction ID. The original remains unchanged unless the user separately edits it. The Duplicate action is unavailable for linked/system-managed entries, unsupported historical transaction kinds, or entries without a compatible source account. Saving uses the normal transaction pipeline, including date-effective balance assessment and confirmation; this feature does not bypass or change financial rules. Validation and user acceptance pending.
+
+## Transaction duplicate-entry warning — implementation note
+
+The ordinary Activity Add/Edit form now checks for an existing record with the same type, amount, date, source/destination accounts, payment mode and normalized description. A match produces a clear, non-blocking warning and changes the submit action to Save anyway. The user can correct the draft or explicitly continue when repeated transactions are intentional. Editing does not match against itself; linked/system-managed records are excluded; changed draft details clear the warning. No record is auto-merged/deleted and no financial rules or transaction schema are changed. PR #230 validation and staging acceptance pending.

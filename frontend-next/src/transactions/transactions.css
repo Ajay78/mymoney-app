@@ -376,3 +376,9 @@
   .tw-category-options { grid-template-columns: 1fr; max-height: 130px; }
   .tw-summary-comparison { font-size: 8px !important; }
 }
+
+
+/* Non-blocking duplicate transaction warning */
+.tw-duplicate-warning { display: grid; gap: 5px; margin: 0 0 14px; padding: 11px 12px; border: 1px solid var(--color-warning, #c58a2a); border-radius: 10px; background: var(--color-warning-subtle, rgba(197,138,42,.08)); color: var(--color-text); font-size: 11px; line-height: 1.45; }
+.tw-duplicate-warning strong { font-size: 12px; }
+.tw-duplicate-warning span, .tw-duplicate-warning small { color: var(--color-text-muted); }
