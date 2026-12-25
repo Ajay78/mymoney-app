@@ -145,6 +145,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [destinationId, setDestinationId] = useState(sampleAccounts[1].id);
   const [formError, setFormError] = useState("");
   const [pendingBalanceConfirmation, setPendingBalanceConfirmation] = useState<{ input: Omit<Transaction, "id">; assessment: BalanceAssessment; editingId: string | null } | null>(null);
+  const [duplicateMatch, setDuplicateMatch] = useState<Transaction | null>(null);
+  const [duplicateWarningShown, setDuplicateWarningShown] = useState(false);
   const categoryOptions = transactionKind === "Transfer" ? [] : transactionCategories[transactionKind];
   const displayedCategoryOptions = (editingTransactionId || isDuplicatingTransaction) && category && !categoryOptions.includes(category) ? [...categoryOptions, category] : categoryOptions;
 
@@ -406,6 +408,11 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   }
 
   useEffect(() => {
+    setDuplicateMatch(null);
+    setDuplicateWarningShown(false);
+  }, [transactionKind, amount, date, title, sourceId, destinationId]);
+
+  useEffect(() => {
     if (mode !== "activity" || !focusTransactionId) return;
     const transaction = getSharedTransactions().find(item => item.id === focusTransactionId);
     if (transaction) {
@@ -473,6 +480,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       setLastUsedSourceId(input.accountId ?? null);
       setIsDuplicatingTransaction(false);
       setPendingBalanceConfirmation(null);
+      setDuplicateMatch(null); setDuplicateWarningShown(false);
       setAmount(""); setTitle(""); setCategory(""); setNotes("");
       setEditingTransactionId(null); setShowTransactionForm(false); setFormError("");
       return true;
@@ -494,6 +502,20 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       // Run existing structural/account/payment validation first; the assessment is the DEC-050 balance decision.
       const validated = createTransaction(input, accounts, editingTransactionId
         ? transactions.filter((item) => item.id !== editingTransactionId) : transactions, true);
+      const normalizedTitle = input.title.trim().toLocaleLowerCase().replace(/\\s+/g, " ");
+      const possibleDuplicate = transactions.find((item) => item.id !== editingTransactionId
+        && !item.systemManaged && !item.linkedRecordType
+        && item.kind === input.kind && item.amount === input.amount && item.date === input.date
+        && item.accountId === input.accountId && (item.toAccountId ?? null) === (input.toAccountId ?? null)
+        && (item.paymentMode ?? "Account") === (input.paymentMode ?? "Account")
+        && item.title.trim().toLocaleLowerCase().replace(/\\s+/g, " ") === normalizedTitle);
+      if (possibleDuplicate && !duplicateWarningShown) {
+        setDuplicateMatch(possibleDuplicate);
+        setDuplicateWarningShown(true);
+        return;
+      }
+      setDuplicateMatch(null);
+      setDuplicateWarningShown(false);
       if (transactionKind === "Expense" || transactionKind === "Investment" || transactionKind === "Transfer") {
         const result = assessDraftBalance(input, editingTransactionId ?? validated.id);
         if (result.status === "review-required") {
@@ -831,6 +853,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       </section>
     {mode === "activity" && showTransactionForm && <form className="tw-form tw-transaction-edit-form" onSubmit={submitTransaction}>
       <div className="tw-form-heading"><h3>{editingTransactionId ? "Edit transaction" : "New transaction"}</h3><Badge tone="info">Preview only</Badge></div>
+      {duplicateMatch && <div className="tw-duplicate-warning" role="status" aria-live="polite"><strong>Possible duplicate found</strong><span>A matching {duplicateMatch.kind.toLowerCase()} already exists: {duplicateMatch.title} · {formatMoney(duplicateMatch.amount)} · {duplicateMatch.date}.</span><small>Check the existing entry. If this is intentional, choose Save anyway.</small></div>}
       <section className="tw-transaction-primary-fields" aria-label="Transaction essentials">
         <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => { const nextKind = event.target.value as TransactionKind; setTransactionKind(nextKind); setCategory(nextKind === "Transfer" ? "" : transactionCategories[nextKind][0]); if (nextKind !== "Income" && nextKind !== "Expense") setPaymentMode("Account"); }}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
         <label className="tw-transaction-amount-field">Amount (₹)<input className="ds-input" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" required /></label>
@@ -848,7 +871,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       </section>
       <label className="tw-transaction-notes-field">Notes <span>Optional</span><input className="ds-input" value={notes} onChange={(event) => setNotes(event.target.value)} placeholder="Add a note for future reference" /></label>
       <p className="tw-form-hint">{transactionKind === "Transfer" ? "Transfers move money between accounts. They do not count as income or expense." : paymentMode === "Cash" ? "Cash transactions are recorded against your Cash Wallet balance." : "Account transactions are recorded against a bank or other non-cash account."}</p>
-      <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={cancelTransactionForm}>Cancel</button><button className="ds-button ds-button--primary" type="submit">{editingTransactionId ? "Save changes" : "Save transaction"}</button></div>
+      <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={cancelTransactionForm}>Cancel</button><button className="ds-button ds-button--primary" type="submit">{duplicateMatch && duplicateWarningShown ? "Save anyway" : editingTransactionId ? "Save changes" : "Save transaction"}</button></div>
     </form>}
     {mode === "activity" && pendingBalanceConfirmation && <section className="tw-balance-confirmation" role="alert" aria-live="assertive" aria-labelledby="tw-balance-warning-title">
       <div><p className="eyebrow">BALANCE WARNING</p><h3 id="tw-balance-warning-title">This transaction will make the account balance negative</h3>
