@@ -193,6 +193,10 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     });
     return Array.from(grouped, ([date, items]) => ({ date, items }));
   }, [activityItems]);
+  const activeFilterCount = [
+    query.trim() !== "", kindFilter !== "All", accountFilter !== "All",
+    categoryFilter !== "All", minimumAmount !== "", maximumAmount !== "", periodFilter !== "All",
+  ].filter(Boolean).length;
 
   function applyActivityDateRange() {
     if (!dateFrom || !dateTo || dateFrom > dateTo || dateTo > today) {
@@ -665,8 +669,14 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     {mode === "activity" && <>
       <section className={`tw-activity-filters${showActivityFilters ? " is-expanded" : " is-collapsed"}`}>
         <div className="tw-filter-toolbar">
-          <span className="tw-filter-count">{activityItems.length} {activityItems.length === 1 ? "item" : "items"}</span>
-          <button className="tw-filter-toggle" type="button" aria-label={showActivityFilters ? "Collapse activity filters" : "Expand activity filters"} aria-expanded={showActivityFilters} onClick={() => setShowActivityFilters((current) => !current)}><span aria-hidden="true">☷</span><span className="tw-filter-chevron" aria-hidden="true">{showActivityFilters ? "⌃" : "⌄"}</span></button>
+          <div className="tw-filter-status">
+            <span className="tw-filter-count">{activityItems.length} {activityItems.length === 1 ? "item" : "items"}</span>
+            {activeFilterCount > 0 && <span className="tw-active-filter-count">{activeFilterCount} active {activeFilterCount === 1 ? "filter" : "filters"}</span>}
+          </div>
+          <div className="tw-filter-toolbar-actions">
+            {activeFilterCount > 0 && <button className="tw-filter-clear-compact" type="button" onClick={clearActivityFilters}>Clear</button>}
+            <button className="tw-filter-toggle" type="button" aria-label={showActivityFilters ? "Collapse activity filters" : "Expand activity filters"} aria-expanded={showActivityFilters} onClick={() => setShowActivityFilters((current) => !current)}><span aria-hidden="true">☷</span><span className="tw-filter-chevron" aria-hidden="true">{showActivityFilters ? "⌃" : "⌄"}</span></button>
+          </div>
         </div>
         {showActivityFilters && <>
         <div className="tw-filter-grid">
