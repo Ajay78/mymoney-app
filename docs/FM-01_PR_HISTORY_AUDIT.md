@@ -871,3 +871,12 @@ PR #209 exact-head Actions passed TypeScript typecheck, ESLint, unit tests and p
 PR #208 is documentation-only. PR #209 is test-only and verifies Lending principal events appear in Activity, linked interest Income is not duplicated, source record details are exposed, and Lending type/account/minimum-amount filters work. Neither changes runtime behaviour, financial rules, schema, persisted data, production services or real financial data.
 
 The resulting `staging-next` head is `50ab6c27f2ddfb8720b281d83443c74a9e3dc448`. FM-01E remains **In Progress**; broader cross-surface/device regression and remaining parity gates are still required. FM-01F remains gated. Production `main` remains untouched.
+
+## PR #210–#211 merge reconciliation — 25 December 2026
+
+- PR #210 (`docs: reconcile PR #208 and #209 merge status`) merged into `staging-next`; merge commit `197be075924e3ebf49c968b3064c50999054f41b`.
+- PR #211 (`test: cover Lending account detail integration`) merged into `staging-next`; final test head `1a3bb18cb6f7a23e5a40d22acddcd6f75d7f1511`; merge commit `fe92180d20f65f285d99e28402fb12cda5f09a88`.
+- PR #211 adds test-only Account Details coverage: linked interest remains in ordinary linked transactions exactly once; Lending principal lent/repaid appears in the separate principal history. No runtime code, financial calculations/rules, schema, persisted data, Worker, D1, OAuth, Drive, production config or production `main` changes.
+- The initial test failed because the matcher did not account for the date/type text in the same rendered span. The assertion was corrected to identify the span containing the linked-interest description and assert exactly one match. Exact final-head GitHub Actions run `51780914039` passed TypeScript, ESLint, unit tests and production build.
+- Exact final PR-head Pages previews deployed successfully: Next `https://30f9f78f.mymoney-next-staging.pages.dev`; legacy `https://414fad2a.mymoney-staging.pages.dev`. The merge-commit Pages deployments are separately running; do not report them complete until verified.
+- PR #210 and #211 target `staging-next` only. Production remains untouched. FM-01E remains In Progress; full cross-surface/device regression and other previously tracked closeout gates remain open; FM-01F remains gated.
