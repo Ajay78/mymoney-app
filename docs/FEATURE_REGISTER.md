@@ -462,3 +462,12 @@ PR #199 code/documentation head `739828d6b1d29cc12508051bad307f00f48aa116` passe
 
 PR #199 remains open and unmerged to `staging-next`. Its scope is diagnostic/presentation-only: issue code, field and account context are retained and account-associated projection warnings are displayed in Account Details. No balance formula, date treatment, source record, financial rule, production service or real financial data is changed. Keep FM-01E In Progress; full differential legacy balance/reconciliation breakdown coverage and the other recorded parity gates remain open.
 
+
+## PR #199 staging acceptance — 25 December 2026
+
+The user reported “Passed” for the PR #199 staging review. Record this as user staging acceptance for the FM-01E-02 projection issue visibility slice. Latest code head: `db24c1320a70f2f2c45a9f059eae98d4c44f07b7`. GitHub Actions run `51759138520` completed successfully (TypeScript, ESLint, unit tests and production build). Exact-head Cloudflare Pages deployment `bc5920d2-760b-4e25-816e-ac2ce6af44d5` succeeded at `https://bc5920d2.mymoney-next-staging.pages.dev`; branch alias: `https://feat-fm01e-02-projection-iss.mymoney-next-staging.pages.dev`.
+
+PR #199 remains open and unmerged; user acceptance is not an instruction to merge. Production `main` is untouched. Cloudflare's separate Worker integration check reported a failed build/not deployed for `mymoney-app`; this PR changes frontend files only and does not change Worker source or deploy a Worker. Track that separately rather than treating it as a Pages failure or as a successful Worker deploy.
+
+This acceptance closes only the FM-01E-02 issue-visibility slice. FM-01E remains In Progress pending remaining differential legacy balance/reconciliation coverage and other parity gates.
+
