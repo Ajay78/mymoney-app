@@ -306,3 +306,19 @@
 .tw-account-activity-day { display: grid; gap: 4px; }
 .tw-account-activity-day-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 5px 0; color: var(--color-text); font-size: 10px; font-weight: 800; }
 .tw-account-activity-day-heading span { color: var(--color-text-muted); font-size: 9px; font-weight: 650; }
+
+
+/* Account activity direction filter */
+.tw-account-activity-direction { display: grid; gap: 5px; color: var(--color-text-muted); font-size: 10px; font-weight: 700; }
+.tw-account-activity-direction .ds-input { width: 100%; min-width: 0; }
+
+
+/* Keep grouped account activity in a single full-width mobile column.
+   The legacy detail-history direct-child rule otherwise turns this wrapper
+   into a horizontal flex row and squeezes each date group side by side. */
+.tw-detail-history > .tw-account-activity-days { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; min-width: 0; gap: 12px; }
+.tw-account-activity-day { min-width: 0; width: 100%; }
+.tw-account-activity-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; width: 100%; min-width: 0; padding: 7px 0; border-bottom: 1px solid var(--color-border); font-size: 10px; }
+.tw-account-activity-row > span { flex: 1 1 auto; min-width: 0; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.tw-account-activity-row > strong { flex: 0 0 auto; white-space: nowrap; }
+.tw-account-activity-day-heading { width: 100%; min-width: 0; }
