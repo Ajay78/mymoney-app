@@ -381,6 +381,61 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.queryByText("Sample salary credit")).not.toBeInTheDocument();
   });
 
+  it("integrates Lending principal into Activity filters without duplicating linked interest", () => {
+    setSharedLendingRecords({
+      lendingLoans: [{
+        id: "activity-integration-loan",
+        borrower: "Integration borrower",
+        principal: 2000,
+        date: "2026-12-02",
+        accountId: "acc-bank-1",
+        paymentMode: "Account",
+        balanceAffecting: true,
+        repayments: [{
+          id: "activity-integration-repayment",
+          principal: 500,
+          interest: 100,
+          date: "2026-12-05",
+          accountId: "acc-bank-1",
+          paymentMode: "Account",
+          balanceAffecting: true,
+        }],
+      }],
+    });
+    setSharedTransactions([...getSharedTransactions(), {
+      id: "activity-integration-interest",
+      kind: "Income",
+      amount: 100,
+      date: "2026-12-05",
+      title: "Interest from Integration borrower",
+      category: "Interest Received",
+      accountId: "acc-bank-1",
+      lendingLoanId: "activity-integration-loan",
+      lendingRepaymentId: "activity-integration-repayment",
+    }]);
+
+    render(<TransactionsWorkspace mode="activity" />);
+    expect(screen.getByText("Principal lent to Integration borrower")).toBeInTheDocument();
+    expect(screen.getByText("Principal repaid by Integration borrower")).toBeInTheDocument();
+    expect(screen.getAllByText("Interest from Integration borrower")).toHaveLength(1);
+
+    const repayment = screen.getByText("Principal repaid by Integration borrower").closest("article") as HTMLElement;
+    fireEvent.click(within(repayment).getByRole("button", { name: "Details for Principal repaid by Integration borrower" }));
+    expect(within(repayment).getByText("Type: Lending principal")).toBeInTheDocument();
+    expect(within(repayment).getByText("Source record: repayment")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    fireEvent.change(screen.getByRole("combobox", { name: "Type filter" }), { target: { value: "Lending" } });
+    expect(screen.getByText("Principal lent to Integration borrower")).toBeInTheDocument();
+    expect(screen.getByText("Principal repaid by Integration borrower")).toBeInTheDocument();
+    expect(screen.queryByText("Interest from Integration borrower")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByRole("combobox", { name: "Account filter" }), { target: { value: "acc-bank-1" } });
+    fireEvent.change(screen.getByLabelText("Minimum amount (₹)"), { target: { value: "600" } });
+    expect(screen.queryByText("Principal repaid by Integration borrower")).not.toBeInTheDocument();
+    expect(screen.getByText("Principal lent to Integration borrower")).toBeInTheDocument();
+  });
+
   it("shows transaction details and edits an ordinary transaction", () => {
     render(<TransactionsWorkspace mode="activity" />);
     const salaryRow = screen.getByText("Sample salary credit").closest("article");
