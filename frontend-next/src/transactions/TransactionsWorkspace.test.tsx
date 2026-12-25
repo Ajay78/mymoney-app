@@ -793,6 +793,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(activity).getByText("6 linked money movements · latest 5 shown")).toBeInTheDocument();
     fireEvent.change(within(activity).getByRole("searchbox", { name: "Search account activity" }), { target: { value: "2026-01-02" } });
     expect(within(activity).getByText(/Freelance payment/)).toBeInTheDocument();
+    fireEvent.change(within(activity).getByRole("searchbox", { name: "Search account activity" }), { target: { value: "Electricity bill" } });
     fireEvent.click(within(activity).getByRole("button", { name: "Details for Electricity bill 2026-01-03" }));
     expect(within(activity).getByText(/Utilities · Payment mode: Account · Notes: Monthly electricity payment/)).toBeInTheDocument();
     expect(within(activity).getByRole("button", { name: "Details for Electricity bill 2026-01-03" })).toHaveAttribute("aria-expanded", "true");
