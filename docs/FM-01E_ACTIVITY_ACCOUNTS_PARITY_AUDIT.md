@@ -492,3 +492,16 @@ The prior differential suite compared selected end-of-period snapshots. PR #234 
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+ 
+## FM-01E-15 — mixed-ledger cross-surface regression (26 December 2026)
+
+A focused integration regression is added for the same synthetic ledger being represented consistently across Account Overview, Account Details, dated reconciliation and Activity. The scenario combines an ordinary expense, linked Lending principal disbursement and repayment, the linked interest Income record, an account-funded Lending Pool contribution, and a separate physical-Cash adjustment.
+
+The expected Primary savings balance is asserted against the known staging fixture baseline and the independently specified movements; the Cash Wallet adjustment is checked separately. The test also verifies that:
+- Account Details exposes the same canonical balance and the principal/Pool breakdown components.
+- Account movement history contains each Lending principal/Pool event once.
+- Reconciliation preview and its saved immutable snapshot use the same date-effective account balance and do not alter that balance.
+- Activity contains the ordinary expense, linked interest Income exactly once, and the read-only Lending principal/Pool events.
+- Cash adjustment changes only the Cash Wallet, not the bank account.
+
+This is regression coverage only. It does not change runtime behaviour, posting formulas, DEC-050/DEC-054, the Cash Wallet model, Pool rules, source records, persistence, or any production resource. Full Data Health remains deferred until dependent modules are deployed. PR #235 remains parked and is not part of this work.
