@@ -1,0 +1,63 @@
+.planning-workspace { padding-bottom: 28px; }
+.planning-toolbar { display:flex; align-items:end; justify-content:space-between; gap:12px; margin:18px 0 14px; }
+.planning-toolbar label,.planning-form-panel label { display:grid; gap:7px; color:#607168; font-size:11px; font-weight:650; }
+.planning-toolbar input,.planning-form-panel input,.planning-form-panel select { width:100%; min-height:42px; padding:10px 11px; border:1px solid #dfe8e2; border-radius:9px; background:#fff; color:#26372f; font:inherit; font-size:13px; }
+.planning-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+.planning-summary { min-width:0; padding:16px; border:1px solid var(--line); border-radius:13px; background:#fff; }
+.planning-summary span,.planning-summary small { display:block; color:#87958d; font-size:10px; }
+.planning-summary strong { display:block; margin:8px 0 4px; font-family:Manrope,sans-serif; font-size:clamp(18px,2vw,24px); letter-spacing:-.6px; }
+.planning-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr); gap:14px; align-items:start; }
+.planning-list-panel,.planning-form-panel { min-width:0; padding:18px; border:1px solid var(--line); border-radius:13px; background:#fff; }
+.planning-panel-heading,.planning-record-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.planning-panel-heading h2,.planning-form-panel h2 { margin:0 0 5px; font-family:Manrope,sans-serif; font-size:14px; }
+.planning-panel-heading p,.planning-form-panel>div>p { margin:0; color:#94a198; font-size:10px; }
+.planning-panel-heading>span { color:#7c8b82; font-size:10px; white-space:nowrap; }
+.planning-record-list { display:grid; gap:0; margin-top:14px; }
+.planning-record { padding:15px 0; border-top:1px solid #edf1ee; }
+.planning-record-top>div:first-child { min-width:0; }
+.planning-record-top strong,.planning-record-top small { display:block; }
+.planning-record-top strong { font-size:12px; }
+.planning-record-top small { margin-top:4px; color:#89978f; font-size:10px; }
+.planning-record-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.planning-record-actions button { padding:3px 0; border:0; background:transparent; color:#28765d; font-size:10px; font-weight:700; }
+.planning-status { padding:5px 7px; border-radius:6px; background:#eef5f0; color:#39775b; font-size:9px; font-weight:700; white-space:nowrap; }
+.planning-status.near-limit,.planning-status.behind-plan { background:#fbf3e8; color:#9a6b2e; }
+.planning-status.over-budget { background:#faece9; color:#a34e3e; }
+.planning-progress { height:6px; margin:12px 0 6px; overflow:hidden; border-radius:10px; background:#edf1ee; }
+.planning-progress i { display:block; height:100%; border-radius:inherit; background:#4c9676; }
+.planning-remaining { color:#87958d; font-size:10px; }
+.planning-empty { padding:35px 12px; text-align:center; }
+.planning-empty strong { font-size:12px; }
+.planning-empty p { max-width:280px; margin:7px auto 0; color:#94a198; font-size:10px; line-height:1.5; }
+.planning-form-panel { display:grid; gap:14px; }
+.planning-form-panel>div:first-child { margin-bottom:2px; }
+.planning-form-panel input,.planning-form-panel select { margin-top:0; }
+.planning-primary,.planning-secondary { min-height:39px; padding:9px 13px; border-radius:9px; font-size:11px; font-weight:700; }
+.planning-primary { border:0; background:#c7f36b; color:#172b36; }
+.planning-secondary { border:1px solid #dce6df; background:#fff; color:#426456; }
+.planning-form-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.planning-error { margin:0; color:#ad5143; font-size:10px; line-height:1.4; }
+.planning-notice { margin:12px 0 0; color:#367456; font-size:11px; font-weight:650; }
+.planning-footnote,.planning-form-note { margin:12px 0 0; color:#98a49d; font-size:10px; line-height:1.5; }
+.planning-optional { color:#9aa69f; font-size:9px; font-weight:500; }
+.planning-two-fields { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.goal-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:13px 0 8px; }
+.goal-metrics span { min-width:0; }
+.goal-metrics small,.goal-metrics strong { display:block; }
+.goal-metrics small { color:#9aa69f; font-size:9px; }
+.goal-metrics strong { margin-top:4px; font-size:11px; overflow-wrap:anywhere; }
+@media(max-width:760px) {
+ .planning-toolbar { align-items:stretch; flex-direction:column; }
+ .planning-toolbar label { width:100%; }
+ .planning-summary-grid { gap:8px; }
+ .planning-summary { padding:12px 10px; }
+ .planning-summary span,.planning-summary small { font-size:9px; }
+ .planning-summary strong { font-size:16px; }
+ .planning-layout { grid-template-columns:1fr; }
+ .planning-list-panel,.planning-form-panel { padding:15px; }
+ .planning-record-top { flex-direction:column; gap:8px; }
+ .planning-record-actions { justify-content:flex-start; }
+ .goal-metrics { gap:5px; }
+ .goal-metrics strong { font-size:10px; }
+}
+@media(max-width:360px) { .planning-summary strong { font-size:14px; } .planning-two-fields { grid-template-columns:1fr; } }
