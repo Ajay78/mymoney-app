@@ -39,7 +39,7 @@ function getPreviousActivityDateRange(period: string, current: DateRange | null)
 function formatPeriodChange(current: number, previous: number) { if (previous === 0) return current === 0 ? "No change" : "New"; const change = Math.round(((current - previous) / previous) * 100); return `${change > 0 ? "+" : ""}${change}%`; }
 const banks = ["AU", "Axis", "HDFC", "Federal Bank", "SBI", "Bank of Maharashtra", "Kotak", "ICICI", "Other"];
 const accountPurposeSuggestions = ["General", "Salary account", "Emergency fund", "Insurance fund", "Health insurance", "Home-loan prepayment", "Household expenses", "Daily spending", "Investments", "Travel savings", "Personal savings", "General savings"];
-const expenseCategoryGroups = [
+export const expenseCategoryGroups = [
   { label: "Everyday & Shopping", categories: ["Groceries", "Food & Dining", "Shopping", "Household Supplies", "Personal Care"] },
   { label: "Home & Bills", categories: ["Home & Rent", "Utilities & Bills", "Mobile & Internet", "Home Maintenance", "Vehicle Maintenance & Parking"] },
   { label: "Transport & Lifestyle", categories: ["Transport & Fuel", "Travel", "Entertainment", "Education", "Family & Gifts"] },
