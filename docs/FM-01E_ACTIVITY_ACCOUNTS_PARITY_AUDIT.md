@@ -474,3 +474,9 @@ An expense can optionally carry two or more category allocations under one trans
 
 
 PR #232 UX refinement: expense category choices are grouped for faster selection, with two additive categories; legacy labels are retained. Split allocations are unique by normalized category name, start blank, and display exact remaining amount. Activity uses a neutral split-category count and exposes the actual breakdown in details. Mobile Activity row columns now explicitly accommodate selection checkbox, kind icon, description and amount.
+
+## PR #232 delivery and PR #233 cross-surface verification — 26 December 2026
+
+PR #232 is merged into `staging-next` at `14992d67c3fa1b55e24417e33e3bce87645a6076`. It implements optional receipt-oriented category allocations on one Expense parent record, validates exact totals in paise, posts the parent amount once, preserves allocations on edit/duplicate, surfaces them in Activity/Account Details/selected CSV, and protects split records from bulk category flattening. Exact-head Actions run `51890294680` passed, the user accepted the exact PR-head iPhone preview, and the merge-commit Pages deployment `https://8eab1e2c.mymoney-next-staging.pages.dev` succeeded. This does not deliver Budgets/Reports allocation aggregation; those remain FM-01F/FM-01I work.
+
+PR #233 adds cross-surface regression coverage for split edit/duplicate lifecycle, Activity and Account Details disclosure, and one-time parent balance posting. It is test-only unless a regression exposes an implementation defect. FM-01E remains In Progress; full cross-surface/device acceptance and other previously recorded closeout gates remain open.
