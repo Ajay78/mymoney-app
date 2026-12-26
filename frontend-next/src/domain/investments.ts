@@ -1,10 +1,13 @@
 import { addMinorUnits, assertMinorUnits, type MinorUnits } from "./money";
 
 export type HoldingType = "Mutual Fund" | "Stocks" | "EPF/PPF" | "Gold" | "Other";
+export type InvestmentHoldingDetails = Record<string, string>;
 export interface InvestmentHolding {
   id: string;
   name: string;
   type: HoldingType;
+  /** Optional category-specific identifiers and position details; never used in valuation math. */
+  details?: InvestmentHoldingDetails;
   openingInvestedPaise: MinorUnits;
   openingValuePaise: MinorUnits;
   /** Null means the legacy value is intentionally undated. */
