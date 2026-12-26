@@ -419,3 +419,118 @@
 .app-shell[data-theme="dark"] .budgets-workspace .planning-error {
   color: var(--color-danger);
 }
+
+
+/* Goals v2 — dark appearance for the dated ledger and planning workspace. */
+.app-shell[data-theme="dark"] .goals-v2-workspace {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goals-toolbar > div,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-panel-heading h2,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-form-panel h2,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-record-top strong,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-metrics strong,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel strong,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-activity-form h3,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row > span strong,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row > strong {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-summary,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-list-panel,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-form-panel,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-activity-form,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goals-toolbar > div small,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-summary span,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-summary small,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-panel-heading p,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-panel-heading > span,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-form-panel > div > p,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-record-top small,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-metrics small,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-footnote,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-form-note,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-optional,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel span,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel small,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-link-note,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row > span small {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-record,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row {
+  border-color: var(--color-border);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace input,
+.app-shell[data-theme="dark"] .goals-v2-workspace select,
+.app-shell[data-theme="dark"] .goals-v2-workspace textarea {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  color-scheme: dark;
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace input::placeholder,
+.app-shell[data-theme="dark"] .goals-v2-workspace textarea::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace input:focus-visible,
+.app-shell[data-theme="dark"] .goals-v2-workspace select:focus-visible,
+.app-shell[data-theme="dark"] .goals-v2-workspace textarea:focus-visible,
+.app-shell[data-theme="dark"] .goals-v2-workspace button:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-secondary,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-mode-switch button {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-mode-switch button.selected {
+  background: var(--color-positive-subtle);
+  border-color: var(--color-positive);
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-toggle,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-entry-actions button,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-record-actions button {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-progress {
+  background: var(--color-surface-subtle);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-progress i {
+  background: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-status {
+  background: var(--color-positive-subtle);
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-status.behind-plan,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel strong.behind {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel strong.ahead,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row strong.positive,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-plan-variance {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row strong.negative,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-plan-variance.behind,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-date-warning {
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-error {
+  color: var(--color-danger);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-notice {
+  color: var(--color-positive);
+}
