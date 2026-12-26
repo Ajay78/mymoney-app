@@ -111,8 +111,8 @@ describe("FM-01E accounts and activity workspace", () => {
   it("supports quick Activity date ranges", () => {
     setSharedTransactions([
       ...getSharedTransactions(),
-      { id: "quick-today", kind: "Expense", amount: 321, date: "2026-12-25", title: "Today quick filter", category: "Shopping", accountId: "acc-bank-1" },
-      { id: "quick-yesterday", kind: "Expense", amount: 123, date: "2026-12-24", title: "Yesterday quick filter", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "quick-today", kind: "Expense", amount: 321, date: "2026-12-26", title: "Today quick filter", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "quick-yesterday", kind: "Expense", amount: 123, date: "2026-12-25", title: "Yesterday quick filter", category: "Shopping", accountId: "acc-bank-1" },
     ]);
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: "This week" }));
@@ -828,7 +828,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(within(bankCard).getByRole("button", { name: "Reconcile balance" }));
     fireEvent.change(within(bankCard).getByLabelText("Actual closing balance (₹)"), { target: { value: "235000" } });
     expect(within(bankCard).getByText(/Difference:/)).toBeInTheDocument();
-    expect(within(bankCard).getByText("View calculation breakdown for 2026-12-25")).toBeInTheDocument();
+    expect(within(bankCard).getByText("Balance breakdown")).toBeInTheDocument();
     fireEvent.click(within(bankCard).getByRole("button", { name: "Save reconciliation" }));
     expect(within(bankCard).getAllByText("₹2,34,500")).toHaveLength(3);
     expect(within(bankCard).getByText(/Actual ₹2,35,000 · App ₹2,34,500/)).toBeInTheDocument();
@@ -1147,5 +1147,35 @@ describe("FM-01E accounts and activity workspace", () => {
       confirm.mockRestore();
     }
   });
+
+  it("saves a split expense as one transaction with category allocations", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "5000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Split supermarket bill" } });
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-12-26" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Split this expense across categories" }));
+    fireEvent.change(screen.getByLabelText("Split category 1"), { target: { value: "Groceries" } });
+    fireEvent.change(screen.getByLabelText("Split category 2"), { target: { value: "Shopping" } });
+    fireEvent.change(screen.getByLabelText("Split amount 1"), { target: { value: "3000" } });
+    fireEvent.change(screen.getByLabelText("Split amount 2"), { target: { value: "1200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add category" }));
+    fireEvent.change(screen.getByLabelText("Split category 3"), { target: { value: "Food & Dining" } });
+    fireEvent.change(screen.getByLabelText("Split amount 3"), { target: { value: "800" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+
+    const saved = getSharedTransactions().find((transaction) => transaction.title === "Split supermarket bill");
+    expect(saved).toMatchObject({
+      kind: "Expense",
+      amount: 5000,
+      allocations: [
+        { category: "Groceries", amount: 3000 },
+        { category: "Shopping", amount: 1200 },
+        { category: "Food & Dining", amount: 800 },
+      ],
+    });
+    expect(getSharedTransactions().filter((transaction) => transaction.title === "Split supermarket bill")).toHaveLength(1);
+  });
+
 
 });

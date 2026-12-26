@@ -972,6 +972,14 @@ PR #229 was merged into `staging-next` after exact-head CI and staging deploymen
 
 PR #230 passed GitHub Actions and exact-head Pages staging deployment, was accepted by the user on iPhone, and merged into `staging-next`. Merge commit: `a8fc3a7f234de9044ad3d6bacd48465d273f2111`. The advisory match uses kind, amount, date, source/destination, payment mode and normalized description; it never permanently blocks intentional repeated payments. Production remains untouched.
 
-## PR #231 — consolidated Activity productivity batch — in progress
+## PR #231 — consolidated Activity productivity batch — merged to staging-next
 
-Branch: `feat/activity-transactions-productivity-batch`. Planned and implemented scope includes recent search reuse, richer transaction details, bulk selection, same-kind bulk category correction, confirmed bulk deletion and selected-record CSV export. Bulk operations use the existing store/audit pipeline and exclude linked/system-managed, Lending principal and unsupported historical records. Transfers may be exported or deleted after confirmation but are not eligible for category changes. No financial calculation or transaction schema changes. CI, exact-head staging deployment and user acceptance pending.
+Branch: `feat/activity-transactions-productivity-batch`. Planned and implemented scope includes recent search reuse, richer transaction details, bulk selection, same-kind bulk category correction, confirmed bulk deletion and selected-record CSV export. Bulk operations use the existing store/audit pipeline and exclude linked/system-managed, Lending principal and unsupported historical records. Transfers may be exported or deleted after confirmation but are not eligible for category changes. No financial calculation or transaction schema changes. CI and exact-head staging passed; user accepted and the PR was merged to staging-next.
+
+
+## PR #232 — Optional split expense allocations — in progress
+
+Branch: `feat/split-expense-allocations`. Adds an optional category allocation list to one Expense transaction, with positive amount/category validation and exact total matching; edit and duplicate retain allocations. Existing account balance logic continues to post the single parent amount once. Activity search/category filters and details, account movement details and selected CSV export expose allocations. Bulk category correction is withheld for selections containing split expenses. Ordinary expenses remain unchanged. Future budget/report aggregation is deferred to FM-01F/FM-01I. CI, exact-head staging deployment and user acceptance pending; production remains untouched.
+
+
+PR #232 follow-up refinement: grouped expense category choices, added Household Supplies and Vehicle Maintenance & Parking without renaming historical categories, unique allocation validation, blank independent category selection, remaining-amount feedback, neutral split Activity label and mobile row layout correction. Still subject to CI, exact-head staging deployment and user acceptance.
