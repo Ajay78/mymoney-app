@@ -65,11 +65,15 @@ export function validateGoalLedger(goal: Record<string, unknown>, entries: GoalA
   if (!start) throw new Error("Start the goal activity ledger before adding entries.");
   const goalId = String(goal.id ?? "");
   const rows = entries.filter(item => item.goalId === goalId).sort((a,b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-  let balance = openingBalance(goal);
+  const dailyEffects = new Map<string, number>();
   for (const item of rows) {
     if (!isDateOnly(item.date) || item.date < start) throw new Error("Goal activity cannot be dated before its opening balance.");
     if (!Number.isFinite(item.amount) || item.amount <= 0 || minor(item.amount) <= 0) throw new Error("Goal activity amount must be greater than zero.");
-    balance += effect(item.kind, item.amount);
+    dailyEffects.set(item.date, (dailyEffects.get(item.date) ?? 0) + effect(item.kind, item.amount));
+  }
+  let balance = openingBalance(goal);
+  for (const dailyEffect of [...dailyEffects.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, value]) => value)) {
+    balance += dailyEffect;
     if (balance < 0) throw new Error("This withdrawal or adjustment would make the goal balance negative on its activity date.");
     if (!Number.isSafeInteger(balance)) throw new Error("Goal balance exceeds the supported precision range.");
   }
