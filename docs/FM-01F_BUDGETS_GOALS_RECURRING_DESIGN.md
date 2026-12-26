@@ -203,3 +203,11 @@ Group related implementation into cohesive batches where safe. Do not split into
 
 
 - Budget creation action is positioned above the Monthly limits card. The saved budget list remains inside the card, and the create/edit form opens beneath the saved list within that card.
+
+
+## 11. Calendar and form usability corrections (26 December 2026)
+
+- Budget create/edit form is positioned directly below the Add budget action and before the Monthly limits card; it no longer appears inside/below the saved-budget list.
+- Savings goal Close action sits beside Create goal / Save changes in the form action row.
+- A payment commitment with multiple partial payments exposes one **Undo latest payment** action, avoiding a row of identical undo controls while retaining the ability to reverse successive payments.
+- Calendar projects active recurring templates into the visible month without requiring the user to generate/persist occurrences first. Existing saved occurrences take precedence, preserving payment, missed and linked-transaction state. Calendar projection is read-only and does not post transactions or mutate planning records.
