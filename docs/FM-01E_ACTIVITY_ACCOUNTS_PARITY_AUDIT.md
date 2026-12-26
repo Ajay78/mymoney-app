@@ -492,3 +492,10 @@ The prior differential suite compared selected end-of-period snapshots. PR #234 
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+
+
+## PR #234 merge and PR #235 duplicate-review parity — 26 December 2026
+
+PR #234 is merged into `staging-next` at `b89f7ab568bd7beec89fb4e0d1973768be21d903`; its exact merge-commit Next Pages deployment succeeded at https://e35e5952.mymoney-next-staging.pages.dev. This closes the dated balance differential test slice only; FM-01E remains In Progress.
+
+The legacy duplicate-review card provides Edit A/B, Delete A/B and Keep both. PR #235 restores direct Delete A/B in Next Data Health with explicit confirmation and one-record-only deletion through the shared store/audit pipeline. Linked/system-managed transactions are not deletable from these controls. PR #235 is open; CI, exact-head preview and user acceptance pending. Payment/recurring Data Health findings remain deferred until their canonical modules exist. Full Data Health remains provisional.
