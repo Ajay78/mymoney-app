@@ -802,16 +802,3 @@ PR #242 and PR #243 are merged into `staging-next`. PR #243 was reconciled on to
 The original FM-01G P0 parity findings have been delivered on staging-next through PRs #241–#243, following the canonical interest/Pool foundation in PR #239. Borrower grouping and analytics, guided repayments, guarded loan deletion, borrower-specific consolidated statements and the additive Pool movement deletion guard are implemented and user-accepted on staging. Exact-head/reconciled CI and isolated Pages deployment evidence is recorded in `FM-01G_LENDING_LEGACY_AND_MARKET_AUDIT.md` and `FM-01_PR_HISTORY_AUDIT.md`.
 
 Optional market-benchmark ideas remain **Deferred**, not active commitments: expected-return dates/reminders, expanded transaction linking, forgiveness/write-off, receipt attachments, borrower-facing share text, alternative interest conventions and multi-currency. No optional item is needed to close the approved staging-scope P0 audit. Overall FM-01G remains In Progress until a separately authorised production release and post-release verification.
-
-
-## FM-01H discovery backlog — 26 December 2026
-
-The following items are tracked as proposed design work, not implementation authorisation. The full legacy inventory and anti-double-counting constraints are in [FM-01H Investments & Wealth — legacy parity audit and design brief](FM-01H_INVESTMENTS_WEALTH_DESIGN.md).
-
-| ID | Related feature | Enhancement idea | Rationale / expected value | Priority | Status |
-|---|---|---|---|---|---|
-| EN-FM01H-01 | FM-01H Investments | Manual holding records for MF, stocks/ETFs, EPF, PPF and gold; independent invested amount/current valuation; gain/loss and dated manual valuation history. | Restores the core legacy portfolio while avoiding live-market dependency and separating cost from current value. | P1 | Prioritised — domain design only |
-| EN-FM01H-02 | FM-01H Investments / FM-01F | Holding-aware SIP/contribution lifecycle with exactly one linked Investment transaction; safe existing-transaction linking and edit/delete synchronisation. | Prevents duplicate posting and keeps holdings, Activity, account balances and recurring occurrences consistent. | P1 | Prioritised — domain design only |
-| EN-FM01H-03 | FM-01H Loans & Liabilities | Liability records, legacy-matched payoff projection, monthly/annual extra-payment assumptions, dated actual balance history and progress variance. | Restores loan planning while clearly separating actual lender balances from estimates. | P1 | Prioritised — legacy formula audit required |
-| EN-FM01H-04 | FM-01H Wealth | Read-only net-worth projection from liquid accounts, manual assets, investment valuations, lending receivables and liabilities. | Provides a trustworthy financial-position view without double counting source records or inventing missing values. | P1 | Deferred — depends on H1/H2 source projections |
-| EN-FM01H-05 | FM-01H Loans & Liabilities / FM-01F | Safe liability-to-Expense recurring-template link and unlink lifecycle. | Avoids duplicate EMI reminders and orphaned recurring references while keeping actual payments in Activity. | P1 | Prioritised — domain design only |
