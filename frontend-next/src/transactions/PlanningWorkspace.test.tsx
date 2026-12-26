@@ -14,7 +14,10 @@ describe("FM-01F planning workspaces", () => {
     const monthlyLimits = screen.getByRole("heading", { name: "Monthly limits" });
     expect(addBudget.compareDocumentPosition(monthlyLimits) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByLabelText("Monthly limit (₹)")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
+    fireEvent.click(addBudget);
+    const budgetForm = screen.getByLabelText("Monthly limit (₹)").closest("form");
+    expect(addBudget.compareDocumentPosition(budgetForm!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(budgetForm!.compareDocumentPosition(monthlyLimits) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "30000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
     expect(screen.getByText("Overall monthly budget")).toBeInTheDocument();
@@ -51,7 +54,7 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.change(screen.getByLabelText("Target amount (₹)"), { target: { value: "100000" } });
     fireEvent.change(screen.getByLabelText("Already saved (₹)"), { target: { value: "25000" } });
     fireEvent.change(screen.getByPlaceholderText("e.g. 5000"), { target: { value: "5000" } });
-    fireEvent.click(screen.getByRole("button", { name: "Close goal form" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
     expect(screen.queryByLabelText("Goal name")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Create goal/ }));
     fireEvent.change(screen.getByLabelText("Goal name"), { target: { value: "Emergency fund" } });
