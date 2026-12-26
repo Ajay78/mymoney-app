@@ -28,7 +28,7 @@ export type WorkspaceSnapshot = {
 type WorkspaceEnvelope = { schemaVersion: 1; createdAt: string; updatedAt: string; data: WorkspaceSnapshot };
 
 const STANDARD_WORKSPACE_STORAGE_KEY = "mymoney-next:fm01e:workspace:v1";
-const TEST_WORKSPACE_STORAGE_KEY = "mymoney-next:fm01e:test-workspace:v1";
+const TEST_WORKSPACE_STORAGE_KEY = "mymoney-next:fm01e:test-workspace:v2";
 function stagingTestModeAllowed(): boolean {
   if (typeof window === "undefined") return false;
   const host = window.location.hostname;
@@ -159,7 +159,7 @@ function loadWorkspace() {
   try {
     const raw = window.localStorage.getItem(WORKSPACE_STORAGE_KEY);
     if (raw === null) {
-      const initial = sampleSnapshot();
+      const initial = TEST_WORKSPACE_ACTIVE ? createFullTestSnapshot() : sampleSnapshot();
       const now = new Date().toISOString();
       const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt: now, updatedAt: now, data: initial };
       window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(envelope));
@@ -507,7 +507,7 @@ export function reviewHistoricalCashEntry(request: HistoricalCashReviewRequest):
 }
 
 export function resetTransactionWorkspaceStore() {
-  const initial = sampleSnapshot();
+  const initial = TEST_WORKSPACE_ACTIVE ? createFullTestSnapshot() : sampleSnapshot();
   if (typeof window !== "undefined") {
     try {
       const now = new Date().toISOString();
