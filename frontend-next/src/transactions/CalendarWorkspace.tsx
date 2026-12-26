@@ -40,7 +40,7 @@ export default function CalendarWorkspace({ onOpenTransaction, onOpenPlanning }:
           active: template.active !== false,
           endMode: template.endMode as "forever" | "duration" | "date" | undefined,
           durationMonths: Number(template.durationMonths),
-          durationQuarters: Number(template.durationQuarters),
+          durationQuarters: typeof template.durationQuarters === "number" ? template.durationQuarters : undefined,
           endDate: String(template.endDate ?? ""),
         }, bounds.end, existingOccurrenceIds).map(item => ({
           ...item,
