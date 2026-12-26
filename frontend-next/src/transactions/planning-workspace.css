@@ -170,3 +170,10 @@
  .planning-form-actions .planning-primary,
  .planning-form-actions .planning-secondary { flex:1 1 110px; min-height:44px; }
 }
+
+/* Keep the budget list and its create form full-width on narrow devices. */
+.planning-workspace.budgets-workspace,
+.budgets-layout,
+.budgets-layout .planning-list-panel,
+.budgets-form-panel { width:100%; max-width:none; min-width:0; box-sizing:border-box; }
+.budgets-form-panel { align-self:stretch; }
