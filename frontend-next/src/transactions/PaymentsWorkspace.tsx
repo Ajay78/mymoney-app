@@ -68,7 +68,6 @@ export default function PaymentsWorkspace() {
   function savePayment(e: React.FormEvent) {
     e.preventDefault();
     if (!paying) return;
-    const paymentId = `planned-${paying.recordId}-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
     const request = { target: paying.target, recordId: paying.recordId, paymentId, amount: Number(paymentAmount), date: paymentDate, accountId: paymentAccountId, paymentMode: accounts.find(a => a.id === paymentAccountId)?.type === "Cash" ? "Cash" as const : "Account" as const };
     try {
       recordPlannedPayment(request);
@@ -93,8 +92,8 @@ export default function PaymentsWorkspace() {
     e.preventDefault(); const value = Number(amount);
     if (!name.trim() || !Number.isFinite(value) || value <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { setError("Enter a description, valid amount and date."); return; }
     if (tab === "commitments" && editing) { const existing = commitments.find(item => item.id === editing); if (value < Number(existing?.paidAmount ?? 0)) { setError("The commitment amount cannot be lower than payments already recorded."); return; } }\n    const record: PlanningSourceRecord = tab === "commitments"
-      ? { id: editing ?? id(), name: name.trim(), amount: value, dueDate: date, category, accountId: accountId || null, notes, status: "pending" }
-      : { id: editing ?? id(), name: name.trim(), amount: value, kind, nextDueDate: date, frequency, category, accountId: accountId || null, notes, active: true, startDate: date };
+      ? { ...(existingRecord ?? {}), id: editing ?? id(), name: name.trim(), amount: value, dueDate: date, category, accountId: accountId || null, notes, paidAmount: Number(existingRecord?.paidAmount ?? 0), paymentTransactionIds: existingRecord?.paymentTransactionIds ?? [], status: Number(existingRecord?.paidAmount ?? 0) >= value ? "paid" : Number(existingRecord?.paidAmount ?? 0) > 0 ? "partial" : "pending" }
+      : { ...(existingRecord ?? {}), id: editing ?? id(), name: name.trim(), amount: value, kind, nextDueDate: date, frequency, category, accountId: accountId || null, notes, active: existingRecord?.active !== false, startDate: existingRecord?.startDate ?? date };
     try {
       if (tab === "commitments") setSharedPlanningRecords({ paymentCommitments: editing ? commitments.map(x => x.id === editing ? record : x) : [...commitments, record] }, "Payment commitment saved.");
       else setSharedPlanningRecords({ recurringTemplates: editing ? templates.map(x => x.id === editing ? record : x) : [...templates, record] }, "Recurring template saved.");
@@ -102,6 +101,7 @@ export default function PaymentsWorkspace() {
     } catch (err) { setError(err instanceof Error ? err.message : "Could not save this item."); }
   }
   function remove(record: PlanningSourceRecord) {
+    if (tab === "commitments" && (Number(record.paidAmount ?? 0) > 0 || (Array.isArray(record.paymentTransactionIds) && record.paymentTransactionIds.length > 0))) { setError("This commitment has linked payments. Reverse those payments first; its history will not be discarded."); return; }
     if (!window.confirm(`Delete “${String(record.name ?? "this item")}”? Existing transactions will remain unchanged.`)) return;
     try {
       if (tab === "commitments") setSharedPlanningRecords({ paymentCommitments: commitments.filter(x => x.id !== record.id) }, "Payment commitment deleted.");
