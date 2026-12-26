@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildBorrowerStatement, buildBorrowerStatementCsv, buildBorrowerStatementPdf } from "./lending-statements";
+import { createFullTestSnapshot } from "../transactions/test-fixtures";
 
 const accounts = [{ id: "a1", name: "Main account" }];
 const loans = [{
@@ -38,5 +39,21 @@ describe("borrower lending statements", () => {
     const blob = buildBorrowerStatementPdf(statement, "Test borrower", "2026-10-18");
     expect(blob.type).toBe("application/pdf");
     expect(blob.size).toBeGreaterThan(100);
+  });
+});
+
+describe("FM-01G synthetic lending test workspace", () => {
+  it("includes repeat-borrower, partial, interest-only, advance-credit, settled and Pool cases", () => {
+    const snapshot = createFullTestSnapshot();
+    const loans = snapshot.lendingLoans as Array<Record<string, unknown>>;
+    const ajayLoans = loans.filter(loan => loan.borrower === "Ajay Ingole");
+    const repayments = (loan: Record<string, unknown>) => Array.isArray(loan.repayments)
+      ? loan.repayments as Array<Record<string, unknown>> : [];
+    expect(ajayLoans).toHaveLength(2);
+    expect(ajayLoans.some(loan => repayments(loan).some(repayment => Number(repayment.principal) === 0 && Number(repayment.interest) > 0))).toBe(true);
+    expect(ajayLoans.some(loan => repayments(loan).some(repayment => Number(repayment.principal) > 0 && Number(repayment.principal) < Number(loan.principal)))).toBe(true);
+    expect(loans.some(loan => repayments(loan).some(repayment => Number(repayment.interest) > Number(repayment.interestDue)))).toBe(true);
+    expect(loans.some(loan => loan.paymentMode === "Lending Pool")).toBe(true);
+    expect(loans.some(loan => repayments(loan).length > 0 && repayments(loan).reduce((sum, repayment) => sum + Number(repayment.principal), 0) >= Number(loan.principal))).toBe(true);
   });
 });
