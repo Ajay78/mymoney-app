@@ -765,7 +765,7 @@ Opening baseline replacement is now reviewable: the user sees current and propos
 
 
 ### Lending Pool CSV usability correction — PR #241 follow-up
-Corrected signed numeric export handling (negative outflows were being escaped as text), added chronological ordering and canonical end-of-day balances, separated principal/interest repayment amounts, and split reconciliation counted/calculated/variance fields. Await exact-head CI, preview and iPhone acceptance.
+Corrected signed numeric export handling (negative outflows were being escaped as text), added chronological ordering and canonical end-of-day balances, separated principal/interest repayment amounts, and split reconciliation counted/calculated/variance fields. Exact-head CI run `51974342190` passed TypeScript, ESLint, unit tests and production build; isolated preview deployed at `https://bfeaca07.mymoney-next-staging.pages.dev/?testData=1`. Await user iPhone acceptance.
 
 
 ### Lending Pool opening balance cumulative semantics — PR #241 follow-up
