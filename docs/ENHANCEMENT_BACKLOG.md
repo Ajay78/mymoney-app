@@ -770,3 +770,7 @@ Corrected signed numeric export handling (negative outflows were being escaped a
 
 ### Lending Pool opening balance cumulative semantics — PR #241 follow-up
 The opening amount is now an additive seed effective from its selected date. All dated Pool movement records (funding, principal lent/repaid, interest received and adjustments) continue contributing to the cumulative balance, including records dated before the seed date. This fixes the reported ₹20,000 Add funds + ₹15,000 opening amount case (expected ₹35,000). Historical records and reconciliation snapshots are not rewritten. Await exact-head CI, preview and iPhone acceptance.
+
+
+### FM-01G remaining P0 parity — guarded loan deletion
+Borrower grouping, optional elapsed-month guidance, repayment preview, concise borrower analytics and editable repayment shortcuts were implemented in PR #241 and accepted on staging. Guarded loan deletion is the remaining P0 parity item: deletion is restricted to loans without repayments or linked transaction records, with an impact preview and audit-backed mutation. Implementation is in progress on `feat/fm01g-guarded-loan-deletion`; CI, preview and device acceptance are pending. Optional reminders/due dates, transaction linking beyond existing contracts, forgiveness/write-off and receipt attachments remain deferred pending separate design and approval.
