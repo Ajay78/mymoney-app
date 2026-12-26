@@ -1,0 +1,71 @@
+import { useMemo, useState, useSyncExternalStore } from "react";
+import { getWorkspaceSnapshot, subscribeWorkspace } from "./store";
+import "./planning-workspace.css";
+
+type EventFilter = "all" | "actual" | "scheduled";
+type CalendarEvent = {
+  id: string; date: string; title: string; kind: string; amount: number; status: string;
+  category: string; source: "actual" | "commitment" | "occurrence"; transactionId?: string;
+};
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
+const shiftDate = (date: string, days: number) => { const d = new Date(`${date}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
+const monthBounds = (month: string) => { const start = `${month}-01`; const next = new Date(`${start}T00:00:00Z`); next.setUTCMonth(next.getUTCMonth() + 1); return { start, end: shiftDate(next.toISOString().slice(0, 10), -1) }; };
+
+export default function CalendarWorkspace({ onOpenTransaction, onOpenPlanning }: { onOpenTransaction: (id: string) => void; onOpenPlanning: () => void }) {
+  const data = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
+  const [month, setMonth] = useState(today().slice(0, 7));
+  const [filter, setFilter] = useState<EventFilter>("all");
+  const [forecastDays, setForecastDays] = useState<30 | 60 | 90>(30);
+  const bounds = monthBounds(month);
+  const events = useMemo<CalendarEvent[]>(() => {
+    const actual: CalendarEvent[] = data.transactions.map(tx => ({
+      id: tx.id, date: tx.date, title: tx.title, kind: tx.kind, amount: tx.amount,
+      status: "Actual", category: tx.category, source: "actual", transactionId: tx.id,
+    }));
+    const commitments: CalendarEvent[] = data.paymentCommitments.map(item => {
+      const dueDate = String(item.dueDate ?? "");
+      const paid = Number(item.paidAmount ?? 0);
+      const remaining = Math.max(0, Number(item.amount ?? 0) - paid);
+      const status = item.status === "paid" || remaining <= 0 ? "Paid" : dueDate < today() ? "Overdue" : dueDate === today() ? "Due" : "Scheduled";
+      return { id: item.id, date: dueDate, title: String(item.name ?? "Payment commitment"), kind: "Expense", amount: remaining, status, category: String(item.category ?? ""), source: "commitment" };
+    });
+    const occurrences: CalendarEvent[] = data.recurringOccurrences.map(item => {
+      const dueDate = String(item.dueDate ?? "");
+      const remaining = Math.max(0, Number(item.amount ?? 0) - Number(item.paidAmount ?? 0));
+      const status = item.status === "missed" ? "Missed" : item.status === "paid" || remaining <= 0 ? "Paid" : item.status === "partial" ? "Partial" : dueDate < today() ? "Overdue" : dueDate === today() ? "Due" : "Scheduled";
+      return { id: item.id, date: dueDate, title: String(item.name ?? "Recurring occurrence"), kind: String(item.kind ?? "Expense"), amount: remaining, status, category: String(item.category ?? ""), source: "occurrence" };
+    });
+    return [...actual, ...commitments, ...occurrences].filter(item => item.date >= bounds.start && item.date <= bounds.end)
+      .filter(item => filter === "all" || item.source === filter)
+      .sort((a,b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
+  }, [data, bounds.start, bounds.end, filter]);
+  const forecast = useMemo(() => {
+    const end = shiftDate(today(), forecastDays);
+    const planned = [
+      ...data.paymentCommitments.map(item => ({ date: String(item.dueDate ?? ""), kind: "Expense", amount: Math.max(0, Number(item.amount ?? 0) - Number(item.paidAmount ?? 0)), status: String(item.status ?? "pending") })),
+      ...data.recurringOccurrences.map(item => ({ date: String(item.dueDate ?? ""), kind: String(item.kind ?? "Expense"), amount: Math.max(0, Number(item.amount ?? 0) - Number(item.paidAmount ?? 0)), status: String(item.status ?? "upcoming") })),
+    ].filter(item => item.date >= today() && item.date <= end && item.status !== "paid" && item.status !== "missed" && item.amount > 0);
+    return {
+      income: planned.filter(item => item.kind === "Income").reduce((sum,item) => sum + item.amount,0),
+      expenses: planned.filter(item => item.kind === "Expense").reduce((sum,item) => sum + item.amount,0),
+      investments: planned.filter(item => item.kind === "Investment").reduce((sum,item) => sum + item.amount,0),
+      count: planned.length,
+    };
+  }, [data, forecastDays]);
+  function moveMonth(delta: number) {
+    const value = new Date(`${month}-01T00:00:00Z`);
+    value.setUTCMonth(value.getUTCMonth() + delta);
+    setMonth(value.toISOString().slice(0, 7));
+  }
+  return <section className="section-workspace planning-workspace">
+    <div className="section-heading"><p className="eyebrow">YOUR MONEY TIMELINE</p><h1>Calendar &amp; Forecast</h1><p className="welcome-copy">Actual transactions and planned money events, clearly separated. Scheduled items never change account balances.</p></div>
+    <div className="planning-toolbar"><div className="planning-month-control"><span>Calendar month</span><div className="planning-month-picker"><button type="button" aria-label="Previous month" onClick={() => moveMonth(-1)}>‹</button><input aria-label="Calendar month" type="month" value={month} onChange={e => setMonth(e.target.value)} /><button type="button" aria-label="Next month" onClick={() => moveMonth(1)}>›</button><button type="button" className="planning-current-month" onClick={() => setMonth(today().slice(0,7))}>This month</button></div></div><select aria-label="Calendar event filter" value={filter} onChange={e => setFilter(e.target.value as EventFilter)}><option value="all">Actual + scheduled</option><option value="actual">Actual only</option><option value="scheduled">Scheduled only</option></select></div>
+    <div className="planning-list-panel"><div className="planning-panel-heading"><div><h2>Monthly timeline</h2><p>{events.length} event(s) · {month}</p></div></div>
+      {!events.length ? <div className="planning-empty"><strong>No events this month</strong><p>Transactions, payment commitments and generated recurring occurrences will appear here.</p></div> : <div className="planning-record-list">{events.map(item => <article className="planning-record" key={`${item.source}:${item.id}`}><div className="planning-record-top"><div><strong>{item.title}</strong><small>{item.date} · {item.kind}{item.category ? ` · ${item.category}` : ""}</small><small>{item.source === "actual" ? "Recorded transaction" : item.source === "commitment" ? "One-time commitment" : "Recurring occurrence"}</small></div><div className="planning-record-actions"><span className={`planning-status ${item.status === "Overdue" ? "over-budget" : item.status === "Paid" || item.status === "Actual" ? "completed" : "on-track"}`}>{item.status}</span><strong>{money(item.amount)}</strong><button type="button" onClick={() => item.source === "actual" && item.transactionId ? onOpenTransaction(item.transactionId) : onOpenPlanning()}>{item.source === "actual" ? "Open Activity" : "Open planning"}</button></div></div></article>)}</div>}
+    </div>
+    <div className="planning-list-panel"><div className="planning-panel-heading"><div><h2>Upcoming forecast</h2><p>Planning signals only, not a guaranteed balance projection.</p></div><select aria-label="Forecast period" value={forecastDays} onChange={e => setForecastDays(Number(e.target.value) as 30 | 60 | 90)}><option value={30}>Next 30 days</option><option value={60}>Next 60 days</option><option value={90}>Next 90 days</option></select></div>
+      <div className="planning-summary-grid"><article className="planning-summary"><span>Planned income</span><strong>{money(forecast.income)}</strong><small>Unpaid scheduled income</small></article><article className="planning-summary"><span>Planned expenses</span><strong>{money(forecast.expenses)}</strong><small>Remaining commitments and bills</small></article><article className="planning-summary"><span>Planned investments</span><strong>{money(forecast.investments)}</strong><small>Reminders only</small></article></div><p className="planning-remaining">{forecast.count} planned event(s) in the selected horizon.</p>
+    </div>
+  </section>;
+}
