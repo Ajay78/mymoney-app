@@ -219,3 +219,10 @@ Group related implementation into cohesive batches where safe. Do not split into
 - Quarterly recurring schedules ask for an exact number of quarters (1–200). The count includes the first due date, so three quarters produce exactly three payment dates spaced three calendar months apart.
 - The canonical legacy `durationMonths` field remains supported for existing schedules. New quarterly schedules store `durationQuarters`; occurrence generation and Calendar projection use the same exact-count rule. Other frequencies continue to use duration in months.
 - The quarterly count is a schedule boundary only; it does not create transactions or change balances.
+
+
+## 13. Frequency-specific recurring duration counts (26 December 2026)
+
+- When a recurring reminder ends after a set duration, the duration unit follows its frequency: weekly asks for number of weeks (1–520), monthly for months (1–600), quarterly for quarters (1–200), and yearly for years (1–100).
+- Each count includes the first due date. For example, 4 weeks creates four weekly dates; 3 years creates three annual dates.
+- Calendar projection and manual occurrence generation share these exact-count limits. Existing legacy schedules with month-based duration remain supported when no frequency-specific count is present.
