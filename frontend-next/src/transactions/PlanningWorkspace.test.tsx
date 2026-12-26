@@ -24,6 +24,7 @@ describe("FM-01F planning workspaces", () => {
   it("creates and edits a manual goal without creating a transaction", () => {
     const before = JSON.stringify(getWorkspaceSnapshot().transactions);
     render(<PlanningWorkspace mode="goals" />);
+    fireEvent.click(screen.getByRole("button", { name: /Create goal/ }));
     fireEvent.change(screen.getByLabelText("Goal name"), { target: { value: "Emergency fund" } });
     fireEvent.change(screen.getByLabelText("Target amount (₹)"), { target: { value: "100000" } });
     fireEvent.change(screen.getByLabelText("Already saved (₹)"), { target: { value: "25000" } });
