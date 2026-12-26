@@ -1,0 +1,187 @@
+# FM-01F — Budgets, Goals & Recurring: Legacy Audit and Experience Design
+
+**Status:** Discovery and design baseline; implementation not yet started  
+**Target branch:** `staging-next`  
+**Legacy source:** `main:index.html` (audited 26 December 2026)  
+**Next source baseline:** current `staging-next` at audit start  
+**Data mode:** synthetic test workspace only  
+**Product principle:** Preserve the intelligence. Reinvent the experience.
+
+## 1. Purpose and scope
+
+FM-01F brings together three related user jobs without collapsing their financial meanings:
+
+1. **Plan spending:** set monthly overall and category expense limits and understand actual spending against them.
+2. **Save toward outcomes:** define savings targets and track manually reviewed progress and contribution plans.
+3. **Plan future money events:** manage one-time payment commitments, recurring templates, calendar occurrences and actual payment links.
+
+This is a module modernisation, not a visual port of legacy screens. The Next workspace currently has no live canonical Budget, Goal, Recurring Template, Recurring Occurrence or Payment Commitment collections. Existing More-menu destinations are navigation placeholders. Do not treat route presence, backup inspection labels, or legacy adapters as implemented Next functionality.
+
+FM-01F may proceed because the user explicitly accepted the remaining FM-01E dependency deferrals on 26 December 2026. FM-01E remains In Progress; accepted deferrals do not claim its complete release parity.
+
+## 2. Legacy capability inventory and disposition
+
+### 2.1 Budgets
+
+| Capability | Legacy behaviour observed | Disposition / Next requirement |
+|---|---|---|
+| Monthly budget period | Select a month; budgets are keyed by month and category. | Preserve date-only month identity; improve month navigation and clear period context. |
+| Overall limit | Special `__overall__` budget covers all Expense transactions in the selected month. | Preserve. Overall actual must count each parent Expense once. |
+| Category limits | Category budget compares matching transaction category values. | Preserve category identity and legacy/custom labels. |
+| Actual calculation | Only `kind === Expense` transactions in the selected month; Transfers and Investment contributions excluded. | Preserve exclusions and exact month boundaries. |
+| Status and alerts | 80% or more = near limit; 100% or more = over budget. | Preserve thresholds initially; improve concise warning hierarchy. |
+| Copy previous month | Copies only missing categories; never overwrites existing target-month limits; user confirms. | Preserve non-destructive merge semantics; preview copied/skipped counts. |
+| Edit existing budget | Saving same month/category updates its amount. | Preserve unique month/category identity and predictable edit flow. |
+| Delete budget | Explicit confirmation; transaction history is unaffected. | Preserve confirmation and non-destructive semantics. |
+| Split expenses | Legacy budget calculation reads the parent category only. Next Expenses can have optional category allocations on one parent transaction. | Improve: category budgets allocate the parent amount across its saved allocations; overall budgets still count the parent once. Do not create child transactions or double-count. |
+| Budget data in backup | Legacy records are part of app backup. | Preserve payload compatibility later through FM-01J; no backup/restore implementation in this workstream. |
+
+### 2.2 Savings goals
+
+| Capability | Legacy behaviour observed | Disposition / Next requirement |
+|---|---|---|
+| Goal details | Name, target amount, saved amount, optional target date and monthly contribution plan. | Preserve fields and optionality; improve goal creation and detail hierarchy. |
+| Progress | User manually updates the saved amount. | Preserve manual review; do not infer balances or automatically add transactions. |
+| Plan baseline | Plan start date and saved amount are recorded when created or when monthly plan changes. | Preserve baseline reset semantics so ahead/behind is meaningful. |
+| Progress calculations | Percent complete, remaining amount, required monthly amount to target date, projected completion from monthly plan, and ahead/behind plan. | Preserve formulas and clearly label estimates. Handle completed goals and missing/expired dates safely. |
+| Delete | Confirmation; no account balance or transaction effect. | Preserve. |
+| Contributions | No contribution ledger or account movement is created by goal progress updates. | Preserve unless a future, separately approved goal-contribution workflow is designed. |
+
+### 2.3 Recurring templates and occurrences
+
+| Capability | Legacy behaviour observed | Disposition / Next requirement |
+|---|---|---|
+| Template fields | Name, transaction title, amount, kind (Income/Expense/Investment), category, account, frequency, next due date, start date, end mode/duration/date, notes and active state. | Preserve supported fields and historical optional values; design a clearer guided form. |
+| Frequency | Weekly, monthly, quarterly and yearly. Month/year advancement clamps to the last valid day of shorter months. | Preserve exact date-only recurrence rules and test leap years/month-end. |
+| Duration | Ongoing, fixed number of months (1–600), or end date on/after next due date. | Preserve bounds and inclusive end-date behaviour. |
+| Pause/resume | Template active state controls future generated occurrences; existing history remains. | Preserve; pausing must not erase occurrence/payment history. |
+| Due states | Upcoming, overdue, partially paid, paid and missed. | Preserve meanings; distinguish due reminders from actual transactions. |
+| Partial payments | Multiple actual payments can be recorded against one occurrence; each has actual payment date and amount; next due pointer advances only when scheduled amount is fully covered. | Preserve. Use explicit linked transaction IDs and derive paid/remaining totals without duplicate effects. |
+| Payment transaction | Actual payment creates a transaction linked by `recurringTemplateId` and `recurringDueDate`; partial payments remain attached to the same occurrence. | Preserve one source transaction per actual payment; no transaction is created merely because a reminder becomes due. |
+| Missed occurrence | User explicitly marks an eligible due occurrence missed; no transaction or balance change. | Preserve explicit action and non-financial effect. |
+| Investment/SIP reminder | User confirms an Investment contribution was already recorded and links it; no duplicate Investment transaction is created. | Preserve duplicate-avoidance and explicit confirmation. |
+| Transaction edit/delete | Linked transaction changes must recompute occurrence payment state and may rewind/advance the template pointer consistently. | Core FM-01F requirement; atomic, tested lifecycle integration with Activity. |
+| Template deletion | Existing actual transactions remain; linked liability association is detached rather than deleting liability or transactions. | Preserve and strengthen reference-safe deletion/confirmation. |
+| Calendar/history | Upcoming occurrences can be opened in Calendar; yearly history summarises paid, partial, missed and overdue records. | Consolidate into Calendar and a compact recurring detail/history view. |
+
+### 2.4 One-time payment commitments
+
+| Capability | Legacy behaviour observed | Disposition / Next requirement |
+|---|---|---|
+| Fields | Name, amount, due date, category, account, notes, pending/paid status, paid date and linked transaction ID. | Preserve; distinguish planned commitment from actual expense. |
+| Pending list | Due/overdue items are ordered before future upcoming payments. | Improve with grouped attention states and a useful due-date horizon. |
+| Mark paid | Explicit confirmation creates one Expense transaction using the selected account/category and links its ID; commitment becomes paid. | Preserve exactly-one posting, account validation and atomic rollback on save failure. |
+| Edit/delete | Pending commitments can be edited/deleted; deleting a reminder does not delete a transaction. | Preserve; paid commitments must not become a route to deleting their actual transaction. |
+| Wealth/forecast | Commitments may be shown as upcoming obligations separately from assets/liabilities. | Preserve separation; do not count a reminder as a liability or actual cash movement. |
+| Data Health | Legacy checks amount, due date, account, paid transaction linkage/mismatch and overdue reminders. | Deferred to full Data Health delivery after dependent modules, as explicitly agreed. |
+
+### 2.5 Calendar and cash-flow planning
+
+- Calendar shows the daily transaction timeline and supports month navigation, selected-day details and transaction counts.
+- Recurring templates can surface scheduled occurrences in the calendar and link back to the owning template.
+- Forecast ranges of 30/60/90 days use recorded reminders and commitments as planning signals. They are not posted transactions or guaranteed cash balances.
+- Preserve date-only behaviour, local calendar boundaries, historical occurrences and clear distinction between actual transactions and planned events.
+- Improve Calendar as a cross-module timeline rather than a separate source of truth.
+
+## 3. Current Next baseline and integration gaps
+
+- `frontend-next/src/transactions/store.ts` currently persists accounts, transactions, Cash adjustments, reconciliation snapshots, audit events, Cash review decisions, Data Health/duplicate review decisions and Lending collections. It does not yet persist budgets, goals, recurring templates, recurring occurrences or payment commitments.
+- `WorkspaceSnapshot` uses a validated versioned envelope. New collections must be additive and backward-compatible with existing version-1 synthetic workspace data; do not reset browser storage or bump schema without a documented migration and explicit approval.
+- `TransactionRecord` adapters already preserve optional `recurringTemplateId` and `recurringDueDate` metadata in the raw record round trip. Preserve these fields and test them through create/edit/delete.
+- The account-reference registry has adapters for recurring templates and payment commitments, but these are not live Next collections and are not currently passed to the deletion guard. Integrate them when the canonical collections are introduced.
+- Current navigation exposes Budgets, Goals, Recurring and Calendar destinations as placeholders. Retain the lean Home / Activity / Accounts / More shell; use contextual module navigation, not new permanent bottom tabs.
+- Split-expense allocations exist on a single parent Expense. Overall budgets count the parent once; category budgets must sum the appropriate allocation values, falling back to the parent category/amount for ordinary expenses.
+- Lending and liability integrations must remain source-linked and non-destructive. Recurring template removal must not delete linked actual transactions, liabilities or repayment records.
+
+## 4. Proposed experience architecture
+
+### A. Planning home (Budgets)
+
+- Lead with selected month, total actual expenses, total planned limits and remaining/over amount.
+- Show overall budget and category budgets in a compact, scannable hierarchy.
+- Surface near-limit and over-limit warnings with the amount and category; no noisy alerts for every budget.
+- Let users open a category to see contributing Activity records and split allocations.
+- Copy prior-month budgets through a preview that shows new limits to copy and existing limits that will be left untouched.
+
+### B. Goals workspace
+
+- Show goal progress as a compact collection with target, saved, remaining and target date.
+- Goal detail explains monthly plan, amount needed per month, estimated completion and ahead/behind status.
+- Make manual saved-amount updates explicit and state that no money moves and no transaction is created.
+- Avoid implying that goal savings are a separate bank balance or asset.
+
+### C. Payments & Recurring workspace
+
+- Bring one-time commitments and recurring templates into one clear planning surface with separate semantic groups.
+- Give the user an actionable upcoming/due/overdue summary, then the list of commitments and recurring schedules.
+- Recurring template detail exposes next occurrence, frequency, end condition, pause/resume, actual payment history and linked transactions.
+- Record payment flow shows scheduled amount, already paid, remaining amount, actual date and linked account. Multiple partial payments remain supported.
+- Mark-missed and SIP-already-recorded flows are explicit, distinct actions.
+- No scheduled reminder automatically creates a transaction, deducts money or changes balances.
+
+### D. Calendar
+
+- One calendar/timeline combines actual transactions with projected recurring occurrences and one-time commitments.
+- Use unmistakable labels for Actual, Scheduled, Due/Overdue and Missed.
+- Tapping a scheduled item opens its owning commitment/template; tapping an actual item opens the canonical Activity transaction.
+- Calendar is a read model; it does not own duplicate financial records.
+
+## 5. Canonical data and domain contracts to design before runtime implementation
+
+The implementation should add typed, lossless source-record contracts and pure domain functions for:
+
+- Budget: stable ID, month key, category key (including `__overall__`), amount and raw compatibility fields.
+- Savings goal: stable ID, name, target, saved amount, optional target date, monthly plan, plan baseline date/amount, notes and raw compatibility fields.
+- Recurring template: stable ID, name/title, amount, kind, category, account reference, frequency, next due, start date, end mode/duration/date, notes, active state and raw compatibility fields.
+- Recurring occurrence: stable ID, template reference, due date, scheduled amount, status, payment transaction references/amounts, missed/recorded metadata and raw compatibility fields.
+- Payment commitment: stable ID, name, amount, due date, category, account reference, notes, pending/paid status, paid date and linked transaction reference, plus raw compatibility fields.
+
+These are source records. Calendar events, budget actuals, goal progress indicators, forecast summaries and occurrence payment totals are deterministic derived read models, not separately authoritative records.
+
+Before coding, settle and test:
+1. Identity and uniqueness rules (budget month/category; recurring template/due-date occurrence; commitment-to-payment transaction).
+2. Integer-paise money validation and legacy rupee-number round-trip compatibility.
+3. Date-only parsing, timezone independence, month-end/leap-year advancement and end-date inclusivity.
+4. Missing/deleted account references and safe reassignment/deletion guard behaviour.
+5. Exactly-once posting for one-time commitments; recurring transaction link/unlink and partial-payment recalculation.
+6. Atomic update/delete of linked transactions and derived occurrence state.
+7. Legacy optional/malformed fields: preserve unknown raw properties; never silently normalise or discard.
+8. Audit capture for meaningful create/edit/delete/review actions without adding audit noise for derived projections.
+
+Do not introduce automatic rollover, budget carry-forward, goal-account transfers, automatic payment creation, notifications, payment scheduling, or changed financial formulas unless separately approved.
+
+## 6. Delivery sequence
+
+1. **FM-01F-01 — Domain contracts and compatibility:** audit all legacy fields and fixtures; typed adapters, validation and round-trip tests; add the canonical collections compatibly to the synthetic workspace.
+2. **FM-01F-02 — Budgets:** monthly/overall/category budgets, split-expense aggregation, alerts, copy-previous-month and Activity drill-down.
+3. **FM-01F-03 — Savings Goals:** goal lifecycle, manual progress, plan calculations and clear estimate labels.
+4. **FM-01F-04 — Recurring & Payment Commitments:** template and commitment CRUD, occurrence generation/status, partial payment, missed/SIP linking, exact transaction linkage and account-reference protection.
+5. **FM-01F-05 — Calendar & Forecast integration:** combined actual/scheduled timeline, 30/60/90-day planning view, links to owning records, no duplicate source data.
+6. **FM-01F-06 — Cross-module regression and acceptance:** Activity edit/delete lifecycle, Accounts deletion/reference guards, Wealth upcoming commitments, Dashboard read-only summaries, legacy fixtures, mobile/desktop accessibility and synthetic staging acceptance.
+
+Group related implementation into cohesive batches where safe. Do not split into repetitive documentation-only PRs. Documentation must be reconciled with each implementation batch.
+
+## 7. Acceptance invariants
+
+- Budgets include Expense only; Transfers and Investments remain excluded.
+- Overall budget counts every parent Expense once; split category allocations sum to the parent and never create duplicate balance postings.
+- Budget copy never overwrites existing target-month entries.
+- Goal updates never create a transaction or affect account balance/net worth.
+- A due reminder is not an actual payment and never changes a balance.
+- A one-time commitment marked paid creates exactly one linked Expense transaction after explicit confirmation.
+- Recurring partial payments are actual linked transactions; occurrence remains partially paid until fully covered.
+- A recurring next-due pointer does not advance before full payment; missed occurrences and paused templates do not fabricate transactions.
+- SIP linking never creates a duplicate Investment transaction.
+- Editing/deleting linked transactions updates occurrence state without orphaning or deleting unrelated source records.
+- Calendar distinguishes actual from planned events and is derived from canonical source records.
+- Account deletion is blocked or requires safe reassignment when any live commitment/template references the account.
+- All dates and amounts retain existing date-only and integer-paise/legacy compatibility safeguards.
+- All test data remains synthetic and browser-local; production services and real financial data remain untouched.
+
+## 8. Explicitly deferred
+
+- Full Data Health/Audit/Corrections, including payment/recurring findings, duplicate review consolidation and all reference checks: FM-01J, after all applicable canonical modules are deployed.
+- Full backup/restore parity: FM-01J.
+- Full PDF/CSV Reports and cross-module analytics: FM-01I.
+- Budget allocation reporting in Analytics beyond the budget module's own category calculations: FM-01I.
+- Automated notifications, bank integrations, automatic bill payment, automatic goal transfers and paid AI features: not approved.
