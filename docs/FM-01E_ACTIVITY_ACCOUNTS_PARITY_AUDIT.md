@@ -535,3 +535,40 @@ The user explicitly accepted the following remaining FM-01E items as dependency-
 FM-01E remains **In Progress**, not Completed. The accepted deferrals are not a waiver of financial correctness, preservation of historical data, or the existing merged staging acceptance evidence. Do not resume full Data Health early, do not create substitute recurring/payment collections outside FM-01F, and do not change any financial rule without a separate approved decision.
 
 FM-01F begins with the legacy audit and design in [FM-01F Budgets, Goals & Recurring Design](FM-01F_BUDGETS_GOALS_RECURRING_DESIGN.md). The baseline records and behaviours are documented there; implementation and staging acceptance remain separate gates.
+
+
+## FM-01E staging-scope closeout reconciliation — 26 December 2026
+
+**Disposition: staging implementation scope reconciled; programme status remains In Progress pending the separately gated production/release programme.** This entry supersedes older checkpoints that still list already-delivered work as pending or say FM-01F is blocked.
+
+### Delivered and verified on staging-next
+
+- **Lossless contracts, derived account projections and account safeguards:** PRs #192/#195 and follow-up projection slices #199/#200; account deletion uses the shared reference registry.
+- **Historical Cash review:** PR #197, including explicit Link only / Link and include / Leave unlinked choices, linked-interest consistency, preview, audit and atomic persistence.
+- **Lending Activity/account history:** PR #198 and follow-up integration/regression slices #209/#211/#214/#215. Principal movements are read-only events; linked interest remains its one existing Income transaction.
+- **Account diagnostics and breakdown:** projection issue visibility and component-level Account Details/reconciliation breakdown are merged. Reconciliation snapshots remain immutable observations.
+- **Activity and account workflows:** merged usability, filter, search, history, transaction productivity and optional split-expense allocation work through PR #232.
+- **Regression baseline:** legacy-oracle date matrix and cross-surface checks are merged through PRs #233/#234/#236/#237. PR #236 covers a mixed ledger across Account Overview, Account Details, reconciliation and Activity; PR #237 protects saved reconciliation immutability.
+- **Recurring/payment dependency handoff:** FM-01F canonical templates, occurrences and payment commitments now exist on staging. `findAccountReferences` receives all three collections in `TransactionsWorkspace.removeAccount`; `recordPlannedPayment`, `linkExistingRecurringInvestment` and `removePlannedPayment` keep linked transactions and occurrence/payment state together, with explicit no-duplicate-posting behaviour.
+
+### Accepted deferrals and exclusions
+
+- Full Data Health/Audit/Corrections, including payment/recurring findings and the complete linked-reference review experience, remains assigned to **FM-01J** as one coherent delivery. Do not reopen it piecemeal in FM-01E.
+- Full Reports PDF/CSV and cross-module analytics remain assigned to **FM-01I**.
+- Full backup/restore and legacy JSON import parity remain assigned to **FM-01J**.
+- Optional duplicate-candidate direct-delete UX proposed by PR #235 was closed unmerged and is not part of the staging baseline; it is not a blocker under the accepted FM-01J Data Health deferral.
+- No financial rule, posting formula, source-of-truth contract or production boundary is changed by this closeout.
+
+### Evidence and limitations
+
+- Current integration branch at audit: `staging-next`, baseline `bc721eba21ab41d785b382ab6c332b07dd06b339`.
+- PR #236 merge: `706141f4172475264412970a0dc420a35b9c99eb`; user staging acceptance and exact-head checks/deployment are recorded in the PR and module history.
+- PR #237 merge: `ea2f91fc4255b83d8ddce0802403fd928554d474`; reconciliation snapshot immutability regression and documentation reconciliation.
+- PR #246 is the latest docs-only merge at the baseline above; it reconciles FM-01G history and does not change FM-01E runtime code.
+- PR #235 is closed unmerged; it must not be counted as delivered.
+- The staging workspace remains synthetic/browser-local. No real financial data, production `main`, production Pages, Worker, D1, OAuth, Drive or Cloudflare production configuration was changed.
+- This is **not** a production completion declaration. The Feature Register's Completed definition requires merge to `main` and release/acceptance gates; FM-01E therefore remains In Progress at programme level.
+
+### Handoff
+
+FM-01E's staging contracts are stable for dependent modules. The next module-design/audit step is **FM-01H Investments & Wealth**, following the accepted FM-01F and FM-01G staging work. Keep all implementation staging-first and synthetic-only; no production release is implied.
