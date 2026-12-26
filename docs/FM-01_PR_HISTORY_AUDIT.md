@@ -999,3 +999,12 @@ PR #234 adds one synthetic table-driven test to `legacyDomainOracle.test.ts`. It
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+
+
+## PR #234 merge reconciliation — 26 December 2026
+
+PR #234 merged into `staging-next` at `b89f7ab568bd7beec89fb4e0d1973768be21d903`. The exact merge-commit Next Pages deployment succeeded at https://e35e5952.mymoney-next-staging.pages.dev. Earlier statements that PR #234 remained open/unmerged or awaited user acceptance are superseded. Test-only change; production remains untouched.
+
+## PR #235 — Data Health duplicate deletion parity — 26 December 2026
+
+PR #235 (https://github.com/Ajay78/mymoney-app/pull/235) restores direct Delete A / Delete B controls for possible duplicate transactions, with explicit confirmation. It deletes only the selected ordinary transaction via the shared store, preserving audit history and recalculated account projections. Linked/system-managed transactions are protected; no auto-delete or pair merge. Two rendered regression tests cover cancellation/confirmation, one-record deletion, audit event and managed-record protection. PR open/unmerged; exact-head CI, isolated Pages preview and user iPhone acceptance pending. Staging-only; production resources and real data untouched.
