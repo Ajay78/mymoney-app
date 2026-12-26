@@ -125,7 +125,7 @@ export function generateRecurringOccurrences(
   if (template.active === false || throughDate < template.nextDueDate) return [];
   const existing = new Set(existingOccurrenceIds);
   const occurrences: GeneratedRecurringOccurrence[] = [];
-  let dueDate = template.nextDueDate;
+  let dueDate: string = template.nextDueDate;
   let index = 0;
   while (dueDate <= throughDate && index < 600) {
     if (template.endMode === "duration" && index >= (template.durationMonths ?? 0)) break;
