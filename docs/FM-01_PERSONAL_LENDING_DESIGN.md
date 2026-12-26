@@ -129,3 +129,22 @@ The previous Next helper used local JavaScript date construction for a simple mo
 A pure module, frontend-next/src/domain/lending-interest.ts, now centralises valid date handling, UTC anniversary clamping, legacy month matching, simple interest calculation, as-of interest position, pending/advance-credit split and outstanding principal. The workspace uses this module for month matching, principal outstanding and saved interest-due calculation; the overview and borrower cards expose due, pending and advance credit. Unit tests cover the anniversary window (including day 1), month-end/leap-year clamping, paise precision, interest-only receipts, partial principal, carry-forward, advance credit, future repayments and editing-exclusion behaviour.
 
 This is a staging-only implementation checkpoint, not completion or acceptance. Exact-head CI, isolated Pages preview and iPhone review remain required. It does not change DEC-020, Account/Cash/Pool posting semantics, historical Cash treatment, strict Pool safeguards or any backend/production service. Borrower PDF/CSV statement parity and Pool movement edit/delete remain subsequent slices. EN-P4-01 original-principal editing remains out of scope and separately approval-gated.
+
+
+## 10. FM-01G phase 1 device acceptance and borrower statements — 26 December 2026
+
+The user accepted phase 1 on iPhone: canonical interest position and repayment calculations, including anniversary matching/manual month selection, interest-only receipts and partial-principal repayment behaviour. Acceptance is recorded on PR #239; the PR remains unmerged.
+
+### Borrower statement parity audit
+
+Read-only comparison of the legacy statement builders in main/index.html with the Next workspace found:
+
+- Legacy supports borrower-specific CSV and PDF statements. CSV includes a generated/as-of date, principal and interest summary, pending/advance-credit position, chronological movements, running principal balance, account/payment mode and historical-balance treatment, plus loan and repayment detail.
+- Legacy PDF includes a visual summary, chronological principal statement, borrower/loan details, repayment history, interest due versus received, historical-entry notes, and page numbering/private-record footer.
+- Before this slice, Next exposed only a simplified CSV with repeated loan-level values and no borrower PDF. It did not provide the full summary/event/repayment parity.
+
+### PR #239 implementation checkpoint
+
+Added frontend-next/src/domain/lending-statements.ts with a shared borrower statement model, safe CSV serialization (including spreadsheet-formula injection protection), and a paginated PDF builder. The Next borrower card now offers CSV and PDF exports. Statements group all loans for the selected borrower, preserve undated events, order same-day lending before repayments because event times are not stored, and distinguish principal from interest due/received. Interest due is not treated as income; advance credit and pending interest remain separate. This work is staging-only and does not alter source records, balance posting, Cash, Lending Pool, or backend services.
+
+Automated regression, exact-head staging preview and user iPhone acceptance are still required for this statement slice. Pool movement correction/rollback and broader integration checks remain subsequent FM-01G work. EN-P4-01 original-principal editing remains out of scope and separately approval-gated.
