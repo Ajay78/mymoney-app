@@ -164,3 +164,12 @@ The first PDF review found a repayment row orphaned onto page 2 without its tabl
 The isolated `?testData=1` fixture is expanded with a repeat borrower (two loans), interest-only receipt, partial principal repayment, advance-credit case, settled loan, and Lending Pool-funded loan. A regression test checks that these representative cases remain present. The fixture is synthetic and uses the dedicated test-workspace storage key; it does not seed the normal staging workspace or production data.
 
 These are implementation changes awaiting exact-head CI, preview and user iPhone acceptance. PR #239 remains open and unmerged.
+
+
+### Lending Pool lifecycle corrections — PR #239 phase 3 checkpoint
+
+The Lending Pool workspace now supports editing and deleting manually entered Pool funding and manual Pool adjustments. Each change is committed through the existing workspace transaction and audit mechanism, retaining before/after snapshots and the supplied reason. Funding edits continue to validate the source account and projected available balance; manual decreases remain guarded against taking the calculated Pool balance below zero. Deleting a movement is blocked when its reversal would make the current Pool balance negative. Linked loan principal and repayment movements remain controlled by their original loan/repayment records and are not independently editable from Pool history.
+
+Reconciliation now accepts a selected date and calculates the Pool projection as of that date before storing the counted/calculated/difference snapshot. A reconciliation remains informational and never changes the Pool balance. Automated store regression covers create/update/delete audit snapshots for Pool funding and adjustments.
+
+This checkpoint is still awaiting exact-head CI, staging preview and user iPhone acceptance. No DEC-020, balance-engine, Cash, Pool posting, historical-treatment, Worker, D1, OAuth, Drive or production rules are changed. PR #239 remains open and unmerged.
