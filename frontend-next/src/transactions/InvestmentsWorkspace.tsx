@@ -8,6 +8,20 @@ import { getWorkspaceSnapshot, linkInvestmentContribution, setSharedInvestmentRe
 import "./investments-workspace.css";
 
 const types: HoldingType[] = ["Mutual Fund", "Stocks", "EPF/PPF", "Gold", "Other"];
+const holdingNameLabels: Record<HoldingType, string> = {
+  "Mutual Fund": "Fund / scheme name",
+  Stocks: "Company / security name",
+  "EPF/PPF": "Account name",
+  Gold: "Gold holding name",
+  Other: "Asset name",
+};
+const holdingNamePlaceholders: Record<HoldingType, string> = {
+  "Mutual Fund": "e.g. Parag Parikh Flexi Cap Fund",
+  Stocks: "e.g. Reliance Industries",
+  "EPF/PPF": "e.g. Employee Provident Fund",
+  Gold: "e.g. 22K jewellery / Digital Gold",
+  Other: "e.g. Residential plot / RBI Bond",
+};
 const categoryFields: Record<HoldingType, { key: string; label: string; placeholder: string; numeric?: boolean }[]> = {
   "Mutual Fund": [
     { key: "scheme", label: "Scheme / fund name", placeholder: "e.g. Nifty 50 Index Fund" },
@@ -165,15 +179,19 @@ export default function InvestmentsWorkspace() {
     {showHoldingForm && <form className="investment-form-panel" onSubmit={saveHolding}>
       <div className="investment-panel-heading"><div><h3>{editingId ? "Edit holding" : "Add an investment holding"}</h3><p>Enter opening figures from a statement or your own records.</p></div><button type="button" className="investment-text-button" onClick={resetHoldingForm}>Cancel</button></div>
       <div className="investment-form-grid">
-        <label>Holding name<input value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Nifty 50 Index Fund" required /></label>
+        <label>{holdingNameLabels[type]}<input value={name} onChange={e => setName(e.target.value)} placeholder={holdingNamePlaceholders[type]} required /></label>
         <label>Investment type<select value={type} onChange={e => { const next = e.target.value as HoldingType; if (next !== type) setHoldingDetails({}); setType(next); }}>{types.map(item => <option key={item}>{item}</option>)}</select></label>
         <label>Invested amount (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={invested} onChange={e => setInvested(e.target.value)} placeholder="0.00" required /></label>
         <label>Opening current value (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={openingValue} onChange={e => setOpeningValue(e.target.value)} placeholder="0.00" required /></label>
         <label>Opening valuation date <span className="investment-optional">(optional if unknown)</span><input type="date" value={openingDate} onChange={e => setOpeningDate(e.target.value)} /></label>
-        {categoryFields[type].map(field => <label key={field.key}>{field.label}<input type="text" inputMode={field.numeric ? "decimal" : undefined} value={holdingDetails[field.key] ?? ""} onChange={e => setHoldingDetails(current => ({ ...current, [field.key]: e.target.value }))} placeholder={field.placeholder} /></label>)}
+        <details className="investment-category-fields">
+          <summary>More {type} details <span>Optional</span></summary>
+          <div className="investment-form-grid">
+            {categoryFields[type].filter(field => field.key !== "scheme" && field.key !== "company").map(field => <label key={field.key}>{field.label}<input type="text" inputMode={field.numeric ? "decimal" : undefined} value={holdingDetails[field.key] ?? ""} onChange={e => setHoldingDetails(current => ({ ...current, [field.key]: e.target.value }))} placeholder={field.placeholder} /></label>)}
+          </div>
+        </details>
       </div>
-      <p className="investment-form-note">Category details are optional context and do not change portfolio valuation. Use masked references; never enter passwords, PINs or full account credentials.</p>
-      <p className="investment-form-note">A blank opening date preserves the opening value as undated; it will not be assigned an invented date.</p>
+      <p className="investment-form-note">Optional details only. Use masked references; never enter passwords, PINs or full account credentials. An unknown opening date stays undated.</p>
       <button type="submit" className="investment-primary">{editingId ? "Save changes" : "Create holding"}</button>
     </form>}
     {holdings.length === 0 && !showHoldingForm && <div className="investment-empty"><strong>No holdings yet</strong><p>Add a mutual fund, stock, EPF/PPF, gold or another asset to start tracking it.</p><button type="button" className="investment-primary" onClick={startCreate}>Add your first holding</button></div>}
