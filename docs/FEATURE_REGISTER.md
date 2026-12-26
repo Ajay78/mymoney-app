@@ -999,3 +999,11 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 - [x] Exact-head isolated Cloudflare Pages preview deployed: `https://bfeaca07.mymoney-next-staging.pages.dev/?testData=1`.
 - [ ] User iPhone acceptance pending.
 - This replaces the previous lower-bound behaviour, which excluded pre-baseline movements and caused an existing Add funds amount to disappear when a later opening balance was set. No existing records are rewritten; no reconciliation snapshot is recalculated.
+
+
+### FM-01G guarded loan deletion — implementation in progress (26 December 2026)
+- The existing Delete action is limited to loans with no repayments; this follow-up adds a domain guard that also blocks deletion when linked transaction records remain.
+- Before deletion, the user sees borrower, principal, lending date and funding source, plus a clear explanation that lending history, borrower totals, calculated balances and reports will be recomputed from remaining records. Pool-funded loans explicitly disclose the Pool projection recalculation.
+- The mutation continues through the shared lending-record update path so the existing audit mechanism captures it. No separate bank/Cash posting is created.
+- Unit tests cover eligible deletion, repayment-history blocking, orphaned linked-transaction blocking and unrelated transaction isolation.
+- Exact-head CI, isolated Pages preview and iPhone acceptance are pending. FM-01G remains In Progress; production remains untouched.
