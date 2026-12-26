@@ -1086,3 +1086,8 @@ Goal activity remains tracking-only; transaction links never duplicate transacti
 
 ### Current status after Goals v2 acceptance — 26 December 2026
 Goals v2 passed user iPhone staging acceptance. Budgets v2 is now the sole active enhancement milestone. The original Budget module remains accepted and must not be reopened for baseline work. Payments & Recurring and Calendar remain parked. PR #238 is open/draft/unmerged; acceptance does not authorise merge or production changes.
+
+ 
+### Budgets v2 implementation checkpoint — 26 December 2026
+
+The user approved the five-part Budgets v2 scope after the audit. Implementation is underway on the existing PR #238 branch: smarter monthly summary and daily pace, current-month-only labelled month-end estimate, previous-month actual comparison, consolidated threshold attention, category comparison/Activity drill-down, and preview-before-copy of missing limits. All accepted Budget baseline calculations and safeguards remain unchanged, including split allocation and exact 80%/100%/>100% states. Forecasts are estimates only; no automatic transactions, account balance effects, or financial-rule changes. Automated regression and documentation are included. Exact-head CI, isolated staging deployment and user iPhone acceptance are still required. Budgets remains the sole active module; Goals, Payments & Recurring and Calendar receive no new work in this phase. PR #238 remains open/draft/unmerged; production remains untouched.
