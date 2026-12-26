@@ -171,3 +171,21 @@ The repayment form is being reorganised around the actual decision the user make
 Financial invariants preserved: simple monthly interest; existing anniversary matching and explicit 0.5-month overrides for principal repayments; no compound interest or fixed instalments; principal is not income; actual interest received is income; account/Cash/Pool posting semantics, historical handling, and Pool safeguards unchanged. Editing a repayment continues to replace the same record and its system-managed interest transaction.
 
 Verification pending: exact-head CI, fresh isolated staging deployment, then user acceptance on iPhone. This refinement does not authorize production, Worker, D1, OAuth, Drive or real-data changes.
+
+
+## Borrower activity timeline and settlement review — PR #241 follow-up (26 December 2026)
+
+Each loan card now offers a collapsed chronological activity timeline:
+- Initial principal lent is the opening event.
+- Repayments are sorted oldest to newest, showing principal, interest, total received and principal remaining after each event.
+- Existing repayment edit/delete actions remain available in the timeline.
+- Timeline is collapsed by default to avoid making borrower cards excessively long.
+
+Settlement wording:
+- Active: principal remains outstanding.
+- Principal recovered: principal is zero, but interest remains pending.
+- Settled: principal is zero and there is no current interest pending.
+
+This does not create a new closure/forgiveness action or alter any saved record. Any future write-off or forgiveness workflow requires explicit approval of its financial and audit semantics. Existing simple-interest, half-month, historical-record, account/Cash/Pool and balance rules remain unchanged.
+
+Verification pending: exact-head automated CI, Worker build and isolated staging preview, followed by user iPhone acceptance.
