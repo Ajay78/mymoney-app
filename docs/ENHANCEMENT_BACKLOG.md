@@ -751,3 +751,7 @@ PR #239 begins the correction with a pure canonical interest module and regressi
 - [x] Exact-head CI (TypeScript, ESLint, unit tests and production build) passed for `f25a76df`.
 - [x] Isolated Cloudflare Pages preview deployed successfully.
 - [x] User passed iPhone acceptance for timeline ordering, running balances and pending-interest settlement status (26 December 2026).
+
+
+### FM-01G Pool review clarity — PR #241 follow-up
+The Lending Pool workspace now presents the opening baseline in activity, groups movements into dated checkpoints with end-of-day calculated balances, and labels reconciliation variance as matched/surplus/shortfall. This is a read-only presentation improvement; reconciliation remains a snapshot and never posts an adjustment. Exact-head CI, preview and user acceptance are required before merge.
