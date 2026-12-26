@@ -3,7 +3,7 @@ import { assertDateOnly } from "./dates";
 import { adaptLegacyAccount, adaptLegacyTransaction } from "./records";
 import {
   adaptLegacyLendingLoan, adaptLegacyLendingPoolFund, adaptLegacyLendingPoolAdjustment,
-  adaptLegacyLendingPoolOpening, deriveLendingPoolProjection,
+  adaptLegacyLendingPoolOpening, deriveLendingPoolProjection, canRemoveLendingPoolMovement,
 } from "./lending-pool-postings";
 
 const account = (id: string, type = "Savings", opening = 0, openingDate = "") =>
@@ -163,6 +163,18 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
     })]);
     expect(result.poolBalanceMinor).toBe(10000);
     expect(result.issues).toEqual([]);
+  });
+
+  it("guards deletion of pre-opening funding because opening balance is additive", () => {
+    // ₹20,000 funding predates the ₹15,000 opening baseline, but both contribute.
+    expect(canRemoveLendingPoolMovement(35000, 20000)).toBe(true);
+    expect(canRemoveLendingPoolMovement(15000, 20000)).toBe(false);
+  });
+
+  it("blocks a Pool movement deletion when the resulting balance is negative or unavailable", () => {
+    expect(canRemoveLendingPoolMovement(100, 100)).toBe(true);
+    expect(canRemoveLendingPoolMovement(99.99, 100)).toBe(false);
+    expect(canRemoveLendingPoolMovement(null, 1)).toBe(false);
   });
 
   it("keeps legacy unlinked own-cash Pool funds unlinked rather than guessing a Cash Wallet", () => {

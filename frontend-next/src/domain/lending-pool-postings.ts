@@ -435,3 +435,9 @@ export function adaptLegacyLendingPoolReconciliation(input: unknown): AdaptedLen
   }, issues };
 }
 export function restoreLegacyLendingPoolReconciliation(record: LendingPoolReconciliationRecord): Raw { return rawCopy(record.raw); }
+
+/** Guard deletion against a negative projected Pool balance. Amounts are rupees. */
+export function canRemoveLendingPoolMovement(currentBalance: number | null, signedMovement: number): boolean {
+  if (currentBalance === null || !Number.isFinite(currentBalance) || !Number.isFinite(signedMovement)) return false;
+  return Math.round((currentBalance - signedMovement) * 100) >= 0;
+}
