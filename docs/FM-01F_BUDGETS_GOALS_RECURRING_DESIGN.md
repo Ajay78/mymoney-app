@@ -211,3 +211,11 @@ Group related implementation into cohesive batches where safe. Do not split into
 - Savings goal Close action sits beside Create goal / Save changes in the form action row.
 - A payment commitment with multiple partial payments exposes one **Undo latest payment** action, avoiding a row of identical undo controls while retaining the ability to reverse successive payments.
 - Calendar projects active recurring templates into the visible month without requiring the user to generate/persist occurrences first. Existing saved occurrences take precedence, preserving payment, missed and linked-transaction state. Calendar projection is read-only and does not post transactions or mutate planning records.
+
+
+## 12. Budget width and quarterly duration (26 December 2026)
+
+- Budget creation form has its own full-width layout class and is explicitly stretched to the available content width; the Monthly limits card and form no longer inherit a narrower nested layout.
+- Quarterly recurring schedules ask for an exact number of quarters (1–200). The count includes the first due date, so three quarters produce exactly three payment dates spaced three calendar months apart.
+- The canonical legacy `durationMonths` field remains supported for existing schedules. New quarterly schedules store `durationQuarters`; occurrence generation and Calendar projection use the same exact-count rule. Other frequencies continue to use duration in months.
+- The quarterly count is a schedule boundary only; it does not create transactions or change balances.
