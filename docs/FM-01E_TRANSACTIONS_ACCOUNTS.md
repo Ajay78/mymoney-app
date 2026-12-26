@@ -917,3 +917,12 @@ PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-da
 A synthetic integration test now exercises one combined ledger scenario through Account Overview, Account Details, reconciliation preview/history and Activity. It covers an ordinary expense, Lending principal lent and repaid, linked interest Income, account-funded Lending Pool contribution, and a separate Cash Wallet adjustment. The expected bank and Cash balances are checked independently; linked interest must appear once, Lending principal and Pool funding remain read-only Activity events, and reconciliation must remain observational.
 
 This is test coverage only. No financial rule, posting calculation, record contract, runtime UI, DEC-050/DEC-054 behaviour, or production resource is changed. FM-01E remains In Progress pending exact-head CI, staging deployment and user device acceptance, plus the other recorded parity gates. Full Data Health remains deferred until dependent modules are deployed; PR #235 is parked and excluded from this work.
+
+
+## FM-01E status update — PR #236 and reconciliation snapshot integrity — 26 December 2026
+
+PR #236 is merged to `staging-next` at `706141f4172475264412970a0dc420a35b9c99eb` after exact-head CI, isolated staging deployment and user iPhone acceptance. The mixed-ledger regression covers Account Overview, Account Details, dated reconciliation preview/history and Activity across ordinary transactions, Lending principal, linked interest, Lending Pool funding and a separate Cash Wallet adjustment. Exact merge-commit Next Pages deployment succeeded at `https://d4d6f1b0.mymoney-next-staging.pages.dev`.
+
+The next test-only extension protects reconciliation snapshot immutability: after a reconciliation is saved, subsequent ledger activity may change the live balance but must not rewrite the saved actual balance, app balance or difference. Reconciliation remains observational and does not post money. No runtime or financial-rule change is included.
+
+Status corrections: PR #197 historical Cash review was integrated through PR #198 and follow-on staging work; PR #234's dated differential matrix is merged; PR #235 was closed unmerged by agreement; PR #236 is merged. Full Data Health remains deliberately deferred. Recurring-linked lifecycle waits for FM-01F canonical records, allocation aggregation for FM-01F/FM-01I, reports for FM-01I, and full backup/import for FM-01J. FM-01E remains In Progress; FM-01F remains gated. Production remains untouched.

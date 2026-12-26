@@ -505,3 +505,18 @@ The expected Primary savings balance is asserted against the known staging fixtu
 - Cash adjustment changes only the Cash Wallet, not the bank account.
 
 This is regression coverage only. It does not change runtime behaviour, posting formulas, DEC-050/DEC-054, the Cash Wallet model, Pool rules, source records, persistence, or any production resource. Full Data Health remains deferred until dependent modules are deployed. PR #235 remains parked and is not part of this work.
+
+
+## Current FM-01E status reconciliation — 26 December 2026 (supersedes earlier pending checkpoints)
+
+The following delivery statuses supersede older historical notes in this audit:
+- PR #197's historical Cash review work was integrated through PR #198 and its follow-on staging work; it is not a pending draft. The user has explicitly deferred expansion of full Data Health until dependent modules are deployed. Do not reopen or broaden Data Health as part of this closeout.
+- PRs #203–#234 are merged to `staging-next`, including Activity/Account Details improvements, split-expense implementation and lifecycle coverage (#232–#233), and the 15-date × 2-account D1 differential matrix (#234).
+- PR #235 was closed without merge by agreement and is excluded from the active plan.
+- PR #236 was accepted on iPhone and merged to `staging-next` at `706141f4172475264412970a0dc420a35b9c99eb`. Its exact merge-commit Next Pages deployment succeeded at `https://d4d6f1b0.mymoney-next-staging.pages.dev`.
+
+PR #236 verifies one synthetic mixed ledger across Account Overview, Account Details, reconciliation preview/saved history and Activity, including ordinary expense, Lending principal lent/repaid, linked interest once, account-funded Pool contribution and separate Cash adjustment. CI passed on exact PR head `5b052767b4de1a5c96aea4b0bf62a2b07b43adbf`; user device acceptance was given before merge.
+
+A follow-on regression now verifies that a saved reconciliation snapshot remains unchanged when later ledger activity changes the live account balance. Reconciliation remains an observation, never a posting or a retroactively recalculated record. This test-only extension does not change financial rules or runtime behaviour.
+
+Current remaining FM-01E closeout gates are limited to explicit review/acceptance of any still-uncovered legacy edge cases and documentation reconciliation. Recurring-linked lifecycle belongs with FM-01F canonical collections; budget allocation aggregation belongs to FM-01F; reports/analytics to FM-01I; full backup/import to FM-01J. These dependencies are not reasons to invent substitute collections or expand this batch. FM-01E remains In Progress until its remaining gates are closed or explicitly deferred. FM-01F remains gated. Production `main`, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.
