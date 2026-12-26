@@ -45,7 +45,7 @@ export default function PaymentsWorkspace() {
     const generated = templates.flatMap(template => {
       try {
         return generateRecurringOccurrences({
-          id: template.id, amount: Number(template.amount), nextDueDate: String(template.nextDueDate ?? ""),
+          id: template.id, amount: Number(template.amount), nextDueDate: String(template.nextDueDate ?? ""), startDate: String(template.startDate ?? template.nextDueDate ?? ""),
           frequency: String(template.frequency ?? "monthly") as "weekly" | "monthly" | "quarterly" | "yearly",
           active: template.active !== false,
           endMode: template.endMode as "forever" | "duration" | "date" | undefined,
