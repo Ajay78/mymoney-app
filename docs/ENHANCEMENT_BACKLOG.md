@@ -699,3 +699,10 @@ A user staging test found that a monthly recurring template with an end conditio
 - Exact code head `7db46b49cfe1683c42e6e48ea0fb5bc42ccd5955` passed GitHub Actions run `51934249803` (Frontend Next verification).
 - User iPhone staging acceptance: **PASSED**. This closes the recurring projection correction acceptance; it is not merge authorization.
 - PR #238 remains draft/open/unmerged against `staging-next`. Production `main`, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.
+
+
+## FM-01G Next modernisation checkpoint — 26 December 2026
+
+The initial source audit compared the staging Next workspace with the legacy main/index.html lending helpers and the approved DEC-020 contract. It confirmed that the legacy flow already has flexible borrower-initiated repayments, simple monthly interest, a ±5-day anniversary match (including the first-of-month special window), month-end clamping, manual half-month month counts, stored interest-due snapshots, actual receipts, unpaid carry-forward and advance-credit offsets. The Next workspace had only a simplified calendar-month ±5-day matcher and per-repayment interest-due storage; it did not expose the complete interest position or advance credit in its overview.
+
+PR #239 begins the correction with a pure canonical interest module and regression tests, wired into the Next workspace. This does not alter DEC-020 semantics or any Account/Cash/Pool posting. It is an implementation checkpoint only: CI, isolated preview and user acceptance are still required. Borrower statements and Pool movement edit/delete remain subsequent FM-01G slices. Original-principal editing remains separately approval-gated under EN-P4-01.
