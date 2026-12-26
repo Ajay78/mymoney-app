@@ -770,3 +770,9 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Sequence:** Goals v2 is the sole active module. After user staging acceptance, Budgets v2 becomes the next enhancement milestone. Payments & Recurring and Calendar remain parked until separately reprioritised.
 - **Affected documents:** `GOALS_V2_ACTIVITY_LEDGER_DESIGN.md`, `FM-01F_BUDGETS_GOALS_RECURRING_DESIGN.md`, `FEATURE_REGISTER.md`, `ENHANCEMENT_BACKLOG.md`, `PRODUCT_ROADMAP.md`, PR #238.
 - **Approval reference:** User explicitly selected combined manual and transaction-linked goal activity (option C), approved date-accurate plan/progress calculations, and authorised Goals v2 before Budgets v2 on 26 December 2026.
+
+
+### DEC-065 implementation clarification — legacy opening balance and transaction backfill
+- **Date:** 26 December 2026
+- **Clarification:** For a legacy goal that has no ledger yet, its current saved amount becomes the opening balance as of the day tracking starts. New manual entries and transaction links must be dated on/after that ledger-start date. Older Activity transactions are not offered for linking because they may already be included in the carried-forward saved total; this prevents double counting. No historical contribution dates are invented. After ledger start, past-dated entries are allowed only on/after the ledger-start date.
+- **Rationale:** A legacy aggregate saved amount has no reliable contribution-by-contribution provenance. Treating it as an opening balance is the only safe way to add an auditable ledger without fabricating or double-counting prior activity.
