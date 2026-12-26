@@ -722,8 +722,9 @@ PR #239 begins the correction with a pure canonical interest module and regressi
 - [x] Preserve source-account funding validation and prevent manual Pool decreases/reversals from making the Pool negative.
 - [x] Add date-specific reconciliation using the calculated Pool projection as of the selected date; reconciliation remains informational.
 - [x] Add regression for create/update/delete audit snapshots on funding and adjustments.
-- [ ] Verify exact-head CI and isolated staging preview (a test assertion needed correction after the first run).
-- [ ] Obtain user iPhone acceptance.
+- [x] Verify exact-head TypeScript, ESLint, unit tests and production build; all passed on PR #241 head `071cccfdeed65b47f6897a63c59457ee29f4dfd8`.
+- [x] Verify isolated staging preview for implementation/test head `81c76b2af6077e1f74b304c245af46428a3a6e28`: `https://58409d11.mymoney-next-staging.pages.dev/?testData=1`.
+- [x] Obtain user iPhone acceptance on 26 December 2026.
 - [ ] Complete remaining integration/rollback safeguards and verify Pool opening-balance lifecycle.
 \n\n### FM-01G borrower-first workflow — PR #241 (26 December 2026)\n- [x] Group repeat loans under a borrower using normalized name and phone; preserve distinct loan histories.\n- [x] Show borrower-level outstanding and pending interest, borrower count and principal recovery rate.\n- [x] Use borrower identity consistently for individual statement exports.\n- [x] Add optional, explicitly applied elapsed-month suggestion outside the anniversary window.\n- [x] Preview interest due separately from interest actually received.\n- [x] Add editable 25%, 50% and full-principal shortcuts.\n- [x] Add unit tests for identity matching and elapsed-month suggestions.\n- [ ] Exact-head CI, staging preview, iPhone and dark-mode acceptance.\n- [ ] Consider optional due dates/reminders, receipt attachments and deliberate forgiveness only after separate privacy, notification, audit and accounting design.\n
 
