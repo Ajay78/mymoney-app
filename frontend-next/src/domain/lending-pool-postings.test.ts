@@ -124,7 +124,7 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
     expect(result.issues.map(x => x.code)).toContain("missing-account");
   });
 
-  it("uses the dedicated Pool opening date as the lower boundary for all Pool movements", () => {
+  it("adds historical Pool movements on top of the dedicated opening balance", () => {
     const l = loan({ id: "L", principal: 100, date: "2026-12-05", paymentMode: "Lending Pool", repayments: [] }).value;
     const result = deriveLendingPoolProjection({
       accounts: [], transactions: [], cashAdjustments: [], loans: [l],
@@ -133,8 +133,21 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
       poolOpening: adaptLegacyLendingPoolOpening({ amount: 500, date: "2026-12-10" }).value,
       asOfDate: day("2026-12-31"),
     });
-    expect(result.poolBalanceMinor).toBe(50000);
-    expect(result.poolPostings).toEqual([]);
+    // ₹500 opening + ₹50 fund + ₹10 adjustment − ₹100 principal lent.
+    expect(result.poolBalanceMinor).toBe(46000);
+    expect(result.poolPostings.map(x => x.component)).toEqual(["principal-lent", "fund", "adjustment-increase"]);
+  });
+
+  it("adds a pre-existing Add Fund amount to the dedicated opening balance", () => {
+    const result = deriveLendingPoolProjection({
+      accounts: [], transactions: [], cashAdjustments: [], loans: [],
+      poolFunds: [fund({ id: "F", amount: 20000, date: "2026-12-01", sourceMode: "Cash" })],
+      poolAdjustments: [],
+      poolOpening: adaptLegacyLendingPoolOpening({ amount: 15000, date: "2026-12-02" }).value,
+      asOfDate: day("2026-12-31"),
+    });
+    expect(result.poolBalanceMinor).toBe(3500000);
+    expect(result.poolPostings).toEqual([expect.objectContaining({ sourceRecordId: "F", amountMinor: 2000000 })]);
   });
 
   it("debits the linked Cash Wallet when Pool funds are added from Cash", () => {

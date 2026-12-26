@@ -722,6 +722,51 @@ PR #239 begins the correction with a pure canonical interest module and regressi
 - [x] Preserve source-account funding validation and prevent manual Pool decreases/reversals from making the Pool negative.
 - [x] Add date-specific reconciliation using the calculated Pool projection as of the selected date; reconciliation remains informational.
 - [x] Add regression for create/update/delete audit snapshots on funding and adjustments.
-- [ ] Verify exact-head CI and isolated staging preview.
-- [ ] Obtain user iPhone acceptance.
+- [x] Verify exact-head TypeScript, ESLint, unit tests and production build; all passed on PR #241 head `071cccfdeed65b47f6897a63c59457ee29f4dfd8`.
+- [x] Verify isolated staging preview for implementation/test head `81c76b2af6077e1f74b304c245af46428a3a6e28`: `https://58409d11.mymoney-next-staging.pages.dev/?testData=1`.
+- [x] Obtain user iPhone acceptance on 26 December 2026.
 - [ ] Complete remaining integration/rollback safeguards and verify Pool opening-balance lifecycle.
+\n\n### FM-01G borrower-first workflow — PR #241 (26 December 2026)\n- [x] Group repeat loans under a borrower using normalized name and phone; preserve distinct loan histories.\n- [x] Show borrower-level outstanding and pending interest, borrower count and principal recovery rate.\n- [x] Use borrower identity consistently for individual statement exports.\n- [x] Add optional, explicitly applied elapsed-month suggestion outside the anniversary window.\n- [x] Preview interest due separately from interest actually received.\n- [x] Add editable 25%, 50% and full-principal shortcuts.\n- [x] Add unit tests for identity matching and elapsed-month suggestions.\n- [ ] Exact-head CI, staging preview, iPhone and dark-mode acceptance.\n- [ ] Consider optional due dates/reminders, receipt attachments and deliberate forgiveness only after separate privacy, notification, audit and accounting design.\n
+
+### FM-01G repayment experience refinement — PR #241 follow-up (26 December 2026)
+- [x] Add explicit Principal only / Interest only / Both repayment modes without changing posting rules.
+- [x] Add live principal, interest, total-received and remaining-principal review.
+- [x] Remove elapsed-month requirement for interest-only repayments.
+- [x] Replace generic repayment validation with specific, actionable messages.
+- [x] Move historical balance treatment into collapsed Advanced options.
+- [x] Add mobile and dark-mode styling and focused regression tests.
+- [ ] Verify exact-head CI and isolated staging preview.
+- [x] User reported device acceptance for the repayment UX refinement (26 December 2026).
+- [ ] Next borrower workflow batch: activity timeline, safe correction/reversal design, loan closure confirmation and recovery analytics. Any reversal must preserve audit history and never silently rewrite historical interest.
+
+
+### FM-01G borrower activity and settlement clarity — PR #241 follow-up
+- [x] Add collapsed chronological loan activity timeline with running principal balance.
+- [x] Show principal and interest components separately for each repayment event.
+- [x] Distinguish principal recovered from fully settled when interest remains pending.
+- [x] Preserve repayment edit/delete actions from the timeline.
+- [ ] Verify exact-head CI, Worker build and isolated staging preview.
+- [ ] Obtain iPhone acceptance for timeline ordering, running balances and pending-interest settlement status.
+- [ ] Keep forgiveness/write-off/settlement of unpaid interest deferred pending explicit financial-rule approval.
+
+- [x] Exact-head CI (TypeScript, ESLint, unit tests and production build) passed for `f25a76df`.
+- [x] Isolated Cloudflare Pages preview deployed successfully.
+- [x] User passed iPhone acceptance for timeline ordering, running balances and pending-interest settlement status (26 December 2026).
+
+
+### FM-01G Pool review clarity — PR #241 follow-up
+The Lending Pool workspace now presents the opening baseline in activity, groups movements into dated checkpoints with end-of-day calculated balances, and labels reconciliation variance as matched/surplus/shortfall. This is a read-only presentation improvement; reconciliation remains a snapshot and never posts an adjustment. Exact-head CI, preview and user acceptance are required before merge.
+
+- **Acceptance update (26 Dec 2026):** User passed the Lending Pool activity and reconciliation clarity staging test on iPhone. Keep PR #241 unmerged until the user explicitly says “Merge”.
+
+
+### FM-01G Pool opening-baseline correction safety — PR #241 follow-up
+Opening baseline replacement is now reviewable: the user sees current and proposed Pool balances and receives an explicit confirmation before replacing an existing baseline. The confirmation warns that historical reconciliation snapshots retain their originally recorded figures and are not recalculated. Cancel leaves the current baseline unchanged. This remains a single-baseline model, not a new baseline history ledger. Await exact-head CI, preview and device acceptance.
+
+
+### Lending Pool CSV usability correction — PR #241 follow-up
+Corrected signed numeric export handling (negative outflows were being escaped as text), added chronological ordering and canonical end-of-day balances, separated principal/interest repayment amounts, and split reconciliation counted/calculated/variance fields. Exact-head CI run `51974342190` passed TypeScript, ESLint, unit tests and production build; isolated preview deployed at `https://bfeaca07.mymoney-next-staging.pages.dev/?testData=1`. Await user iPhone acceptance.
+
+
+### Lending Pool opening balance cumulative semantics — PR #241 follow-up
+The opening amount is now an additive seed effective from its selected date. All dated Pool movement records (funding, principal lent/repaid, interest received and adjustments) continue contributing to the cumulative balance, including records dated before the seed date. This fixes the reported ₹20,000 Add funds + ₹15,000 opening amount case (expected ₹35,000). Historical records and reconciliation snapshots are not rewritten. Await exact-head CI, preview and iPhone acceptance.

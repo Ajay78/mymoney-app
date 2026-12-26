@@ -154,3 +154,75 @@ Regression coverage added for UI selection/saving, canonical Cash Wallet debit, 
 PR #198 (FM-01E-05) exact implementation head `3d6fcc44af7380c000123adbad0195c4b808c6f7` passed GitHub Actions run `51717180480`: TypeScript typecheck, ESLint, all unit tests and production build succeeded. The exact head also deployed successfully to the isolated Cloudflare Pages project `mymoney-next-staging` as deployment `82217bb1-69d6-47f4-bbfc-573b27404a30`, preview `https://82217bb1.mymoney-next-staging.pages.dev`. Read-only smoke fetch confirmed the Personal Lending route renders. This smoke fetch did not load synthetic fixture data or prove all Activity/account-history scenarios; do not represent it as fixture-based acceptance. The user requested documentation and merge after reporting the staging check passed; the remaining scenario-level manual QA is not separately itemized as independently verified.
 
 PR #198 is approved for merge into `staging-next` only. This does not authorize production `main`, Worker, D1, Drive, OAuth, API or real-data changes. The separate Cloudflare Worker build failure reported by the integration bot is outside this frontend-only PR (no Worker source is changed) and is not a successful Worker deployment. Keep FM-01E broader parity status open until its remaining explicitly tracked gaps are closed or accepted. Do not start FM-01F solely because this slice merges.
+
+
+## Guided repayment refinement — PR #241 follow-up (26 December 2026)
+
+The repayment form is being reorganised around the actual decision the user makes: whether principal, interest, or both were received. This is a presentation/workflow change only.
+
+- Principal only, Interest only and Both are explicit modes. The chosen mode controls input visibility; saved repayment fields remain the existing principal and interest amounts.
+- A live review shows principal received, interest received, total cash received and projected remaining principal. The projection restores the original repayment principal while editing an existing record, avoiding double-counting.
+- Interest due remains a separate informational calculation; only interest actually received is posted as income.
+- Interest-only repayments do not require a month override because no principal is being used for an interest-due calculation.
+- Validation messages identify the failing field/rule instead of using one combined message.
+- Historical balance treatment is tucked under Advanced options but remains the same persisted flag and accounting behaviour.
+- UI uses theme tokens and responsive layout for dark mode and narrow screens.
+
+Financial invariants preserved: simple monthly interest; existing anniversary matching and explicit 0.5-month overrides for principal repayments; no compound interest or fixed instalments; principal is not income; actual interest received is income; account/Cash/Pool posting semantics, historical handling, and Pool safeguards unchanged. Editing a repayment continues to replace the same record and its system-managed interest transaction.
+
+Verification pending: exact-head CI, fresh isolated staging deployment, then user acceptance on iPhone. This refinement does not authorize production, Worker, D1, OAuth, Drive or real-data changes.
+
+
+## Borrower activity timeline and settlement review — PR #241 follow-up (26 December 2026)
+
+Each loan card now offers a collapsed chronological activity timeline:
+- Initial principal lent is the opening event.
+- Repayments are sorted oldest to newest, showing principal, interest, total received and principal remaining after each event.
+- Existing repayment edit/delete actions remain available in the timeline.
+- Timeline is collapsed by default to avoid making borrower cards excessively long.
+
+Settlement wording:
+- Active: principal remains outstanding.
+- Principal recovered: principal is zero, but interest remains pending.
+- Settled: principal is zero and there is no current interest pending.
+
+This does not create a new closure/forgiveness action or alter any saved record. Any future write-off or forgiveness workflow requires explicit approval of its financial and audit semantics. Existing simple-interest, half-month, historical-record, account/Cash/Pool and balance rules remain unchanged.
+
+Verification pending: exact-head automated CI, Worker build and isolated staging preview, followed by user iPhone acceptance.
+
+
+Acceptance: User passed the iPhone staging test on 26 December 2026. Exact-head commit `f25a76df` passed TypeScript, ESLint, unit tests and production build; isolated Cloudflare Pages preview deployed successfully. PR #241 remains open/unmerged to `staging-next`; production remains untouched.
+
+
+## Lending Pool activity and reconciliation review — PR #241 follow-up
+
+- Pool activity includes the opening-balance baseline and groups movements by effective date.
+- Each date group displays the end-of-day balance from the canonical date-specific Pool projection. It is a checkpoint for the whole date, not a per-row running balance; same-day movements are included together.
+- Reconciliation history explicitly distinguishes Matched, Surplus counted and Shortfall counted, and shows counted balance, calculated balance and signed variance.
+- Reconciliation remains informational only. No automatic adjustment or source-record mutation occurs.
+- Funding, adjustment, lending and repayment posting semantics, strict no-negative Pool safeguards, Cash Wallet linkage and audit lifecycle remain unchanged.
+- Regression covers opening-balance visibility and all reconciliation result states. Exact-head CI, isolated preview and user acceptance remain required.
+
+### Device acceptance — 26 Dec 2026
+The user tested the Lending Pool opening baseline, dated activity checkpoints, and reconciliation matched/surplus/shortfall presentation on iPhone and replied “Passed”. This is staging device acceptance only; PR #241 remains unmerged pending explicit merge approval.
+
+
+## Lending Pool opening-baseline correction safety — PR #241 follow-up
+
+The opening-balance form now distinguishes initial setup from correction of an existing baseline. When a baseline exists, the form previews the current calculated Pool balance and the proposed balance using the candidate amount and effective date. Saving requires explicit confirmation showing old/new effective dates and the number of reconciliation snapshots from the affected date range. Cancellation performs no write. Confirmation retains the baseline record identity and uses the existing audited workspace update path.
+
+Reconciliation snapshots are historical records: their originally counted/calculated/difference values are not rewritten or recalculated when the baseline is corrected. The confirmation states this clearly. The model remains one current opening-baseline record; a multi-version baseline ledger and delete/rollback UI are not introduced in this slice. Pool posting semantics, source records, no-negative safeguards and account/Cash linkage are unchanged. Regression covers accepted correction, cancellation and snapshot preservation. Exact-head CI, isolated preview and iPhone acceptance remain pending.
+
+
+## Lending Pool CSV export correction — PR #241 follow-up
+
+The Pool CSV now preserves negative numeric outflows as numbers (formula-injection protection is applied to text cells, not numeric values). Movements are sorted chronologically, with the canonical end-of-day Pool balance shown for each dated event. Repayment cash inflow is shown as total amount with principal and interest split into separate columns. Reconciliation snapshots have blank movement amount and distinct counted, calculated and variance columns. UTF-8 BOM, CRLF line endings, quoted text and formula protection for text are retained. No Pool accounting or balance rules changed. Regression tests cover signed numeric values, formula-like text and reconciliation fields. Await exact-head CI, isolated preview and iPhone acceptance.
+
+
+## Lending Pool opening balance is additive — PR #241 follow-up
+
+The user reported that adding ₹20,000 through Add funds and then setting a ₹15,000 opening balance resulted in ₹15,000 instead of the expected ₹35,000. Root cause: the projection used the opening date as a lower boundary for all Pool movements, silently excluding earlier funding and other Pool activity.
+
+Corrected model: the dedicated opening amount is an additional starting amount that becomes active on its effective date. Every dated Pool movement remains cumulative regardless of whether it occurred before or after that date: funding, principal lent, principal repaid, interest received and adjustments. The projection still respects the as-of date, so future movements are not included early. Replacing an existing opening amount continues to use the guarded correction flow; historical reconciliation snapshots remain immutable. No existing records are rewritten and no bank/Cash account or Pool posting amounts are otherwise changed.
+
+Regression coverage includes the reported ₹20,000 + ₹15,000 = ₹35,000 scenario and pre-opening-date lending/funding/adjustments. Exact-head CI run `51974342190` passed TypeScript, ESLint, unit tests and production build on `9dd53eb13e0fbf2c9a9a588550784d105cfd712`; isolated preview deployed at `https://bfeaca07.mymoney-next-staging.pages.dev/?testData=1`. Await user iPhone acceptance. This is a financial projection semantics correction approved by the user for the staging branch only; production remains untouched.

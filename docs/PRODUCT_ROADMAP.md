@@ -1163,3 +1163,41 @@ The new Next FM-01G workstream is active after the FM-01F merge to staging-next.
 
 
 - Pool lifecycle phase 3 implementation checkpoint: edit/delete manual funding and adjustment movements with before/after audit snapshots; selected-date reconciliation snapshots; source-linked loan/repayment events remain protected. Regression added for audit lifecycle. Await exact-head CI, preview and iPhone acceptance. No merge/production changes.
+\n\n## FM-01G current status correction — 26 December 2026\n\nFM-01G Personal Lending & Lending Pool was merged to `staging-next` via PR #239 (merge commit `16c29471157b35b2e46f8c60df68c7fa79317f8c`). The user accepted the core interest position, repayment lifecycle, Pool layout and statement layout slices on iPhone. Draft PR #241 now implements the next borrower-first workflow improvement: repeat-borrower grouping, borrower-level insight, explicit month suggestions, interest-due preview and quick principal shortcuts. Exact-head CI, isolated preview and user acceptance for PR #241 remain pending. PR #240 is a draft documentation-only market/legacy audit. No production `main`, Worker, D1, OAuth, Drive or real user data has been changed.\n
+
+### FM-01G repayment UX refinement checkpoint — 26 December 2026
+- PR #241 now includes guided repayment modes, live pre-save review, precise validation, collapsed historical-entry options, and mobile/dark-mode styling.
+- Added regression coverage for interest-only repayment without month input and future-date rejection.
+- No financial calculation or posting semantics changed.
+- User reported device acceptance on 26 December 2026. Exact-head CI is being repaired after one regression assertion failed; isolated preview verification remains pending. FM-01G remains In Progress; no production changes.
+
+
+### FM-01G borrower workflow refinement checkpoint — 26 December 2026
+- PR #241 adds borrower-first grouping, guided repayment and now a collapsed per-loan activity timeline with running principal balances.
+- Settlement wording distinguishes principal recovery from interest completion; no automatic write-off or loan closure state is introduced.
+- Automated regression tests cover chronological timeline order and outstanding interest visibility.
+- Exact-head CI, Worker build, isolated preview and user acceptance are pending. FM-01G remains In Progress; production remains untouched.
+
+
+### FM-01G borrower activity and settlement clarity — acceptance checkpoint (26 December 2026)
+- User passed iPhone staging acceptance for chronological timeline, running principal balances and pending-interest settlement distinction.
+- Exact-head commit `f25a76df` passed TypeScript, ESLint, unit tests and production build; isolated Cloudflare Pages preview deployed successfully.
+- PR #241 remains open and unmerged to `staging-next`. FM-01G remains In Progress; production remains untouched.
+
+
+### FM-01G Lending Pool review clarity — PR #241 follow-up
+Implemented on the active PR branch: opening baseline visibility, date-grouped Pool activity with canonical end-of-day balance checkpoints, and explicit reconciliation matched/surplus/shortfall states. Presentation-only; reconciliation does not change Pool balance. Await exact-head CI, isolated preview and user iPhone acceptance. FM-01G remains In Progress; PR #241 remains unmerged and production is untouched.
+
+- **26 Dec 2026 acceptance:** Lending Pool activity/reconciliation clarity passed user iPhone testing on staging. PR #241 remains open and unmerged; production is untouched.
+
+
+### FM-01G opening-baseline correction guard — PR #241 follow-up
+Implemented on the active PR branch: preview current versus proposed calculated Pool balance before replacing an existing opening baseline; explicit confirmation with effective-date and historical-snapshot impact; cancellation leaves data unchanged; historical reconciliation snapshots remain immutable. Single-baseline data model retained. Await exact-head CI, isolated staging preview and user iPhone acceptance. FM-01G remains In Progress; no merge or production changes.
+
+
+### Lending Pool CSV export correction — PR #241 follow-up
+Implemented on active PR branch: preserve signed numeric outflows; chronological movement rows; canonical end-of-day Pool balance; separate principal/interest; separate reconciliation counted/calculated/variance columns; spreadsheet-safe text cells. Await exact-head CI, isolated staging preview and user acceptance. FM-01G remains In Progress.
+
+
+### FM-01G Lending Pool opening-balance cumulative semantics — PR #241 follow-up
+The opening amount is treated as an additive seed from its effective date; dated Pool movements are not discarded merely because they predate that date. The reported example is covered: ₹20,000 added via Add funds + ₹15,000 opening amount = ₹35,000. All dated funding, lending, repayment and adjustment movements remain cumulative; future movements remain excluded by the as-of date. Historical records and reconciliation snapshots remain unchanged. Exact-head CI run `51974342190` passed TypeScript, ESLint, unit tests and production build; isolated preview deployed at `https://bfeaca07.mymoney-next-staging.pages.dev/?testData=1`. Await user iPhone acceptance. FM-01G remains In Progress; PR #241 remains unmerged and production untouched.

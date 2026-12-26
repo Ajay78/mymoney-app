@@ -934,3 +934,68 @@ FM-01G is the active canonical module after FM-01F. Do not confuse the completed
 
 
 FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding and adjustment records can be edited/deleted through the existing audited workspace commit; selected-date reconciliation calculates an as-of Pool projection without changing the Pool balance. Linked loan/repayment movements remain editable only through their source records. Store regression covers funding/adjustment create-update-delete audit snapshots. Exact-head CI and iPhone acceptance are pending; PR remains unmerged.
+\n\n### FM-01G borrower-first workflow — PR #241 (26 December 2026)\n- Draft PR #241 adds repeat-borrower grouping by normalized name/phone, borrower-level outstanding and pending-interest totals, borrower count and principal recovery rate.\n- Individual borrower exports use the same identity key to prevent same-name records being combined.\n- Repayment form adds explicit optional elapsed-month guidance outside anniversary matching, an interest-due preview, and editable 25%/50%/full principal shortcuts.\n- Focused tests cover Indian +91 phone normalization, same-name disambiguation and elapsed-month suggestions.\n- No interest formula, posting semantics, due-date rules or production integration changed. Exact-head CI, isolated preview and user acceptance remain pending.\n
+
+### FM-01G repayment experience refinement — PR #241 follow-up (26 December 2026)
+- Repayment entry now offers explicit Principal only / Interest only / Both modes; the selection only changes which input is shown and does not change accounting treatment.
+- Live review displays principal received, interest actually received, total received and remaining principal before save.
+- Interest-only repayment does not require elapsed-month input because no principal is being used to calculate interest due.
+- Validation now distinguishes invalid amounts, principal above outstanding, zero total, invalid date, pre-loan date, future date, invalid month increments and missing receiving account.
+- Historical balance treatment remains under Advanced options and is unchanged.
+- Mobile and dark-mode styling added. Regression tests cover interest-only entry and future-date rejection.
+- User reported the repayment UX refinement passed device acceptance on 26 December 2026. Automated regression repair and exact-head CI remain pending. No production/backend changes.
+
+
+### FM-01G borrower activity and settlement clarity — PR #241 follow-up (26 December 2026)
+- Added a chronological per-loan activity timeline with initial principal, repayments, principal/interest split, total received and running principal remaining after each event.
+- Timeline retains edit/delete actions for existing repayment records; it is collapsed by default to keep borrower cards compact.
+- Settlement labels now distinguish active principal, principal recovered with interest still pending, and fully settled/no current interest pending.
+- This is a display/review improvement only. No loan closure, forgiveness, write-off, repayment recalculation or balance posting is performed.
+- Focused regression tests added. Exact-head CI and staging preview verification pending.
+
+
+### FM-01G borrower activity and settlement clarity — acceptance (26 December 2026)
+- User passed the iPhone staging test for timeline ordering, running principal balances and the distinction between principal recovered and fully settled.
+- Exact-head commit `f25a76df` passed TypeScript, ESLint, unit tests and production build; Cloudflare isolated preview deployed successfully.
+- PR #241 remains open and unmerged to `staging-next`; no production changes.
+
+
+### FM-01G Lending Pool activity and reconciliation clarity — PR #241 follow-up
+- [x] Show the configured opening balance as a baseline event in Pool activity.
+- [x] Group Pool activity by date and show the calculated end-of-day Pool balance for each date, derived from the canonical date-specific projection.
+- [x] Label reconciliation snapshots as matched, surplus counted or shortfall counted, with counted/calculated values and signed variance.
+- [x] Add regression coverage for opening-balance visibility and all three reconciliation states.
+- [ ] Verify exact-head CI and isolated staging preview; user iPhone acceptance pending.
+- Financial rules unchanged: no automatic adjustment, no mutation of the Pool balance during reconciliation, and no changes to source records or strict Pool safeguards.
+
+- Device acceptance: user tested the Lending Pool activity/reconciliation clarity batch on iPhone and replied “Passed” on 26 Dec 2026. PR #241 remains open; do not merge without explicit approval.
+
+
+### FM-01G opening-balance correction guard — PR #241 follow-up
+- [x] Replacing an existing Pool opening baseline shows current versus proposed calculated balance before save.
+- [x] Confirmation identifies the new effective date, previous effective date and number of reconciliation snapshots from the affected date range.
+- [x] Cancelling confirmation leaves the existing baseline unchanged; confirming retains the same baseline identity and records the correction through the existing audited save path.
+- [x] Historical reconciliation snapshots remain immutable and are explicitly disclosed as original recorded values.
+- [x] Regression covers preview, confirmation, snapshot preservation and cancellation.
+- [ ] Exact-head CI and isolated staging preview; user iPhone acceptance pending.
+- Opening balance remains a single current baseline record; this does not add a baseline history ledger or delete action. No Pool posting formula or strict balance guard changed.
+
+
+### Lending Pool CSV correction — PR #241 follow-up
+- [x] Negative principal outflows remain numeric spreadsheet values; formula protection applies to text fields only.
+- [x] Export is chronological and includes canonical end-of-day Pool balance for each dated movement.
+- [x] Principal and interest portions of Pool repayments are separate columns; total cash movement remains visible.
+- [x] Reconciliation snapshots show counted balance, calculated balance and variance in separate columns.
+- [x] CSV retains UTF-8 BOM, CRLF rows, quoting and spreadsheet-formula protection for text.
+- [ ] Exact-head CI, isolated staging preview and iPhone acceptance pending.
+
+
+### FM-01G Lending Pool opening balance semantics correction — PR #241 follow-up
+- [x] Opening balance is an additive starting amount; its effective date controls when that amount becomes active.
+- [x] Dated Pool funding, lending, repayments and adjustments remain included even when their dates precede the opening-balance effective date.
+- [x] Regression reproduces the reported case: ₹20,000 added through Add funds before the opening date + ₹15,000 opening balance = ₹35,000 calculated Pool balance.
+- [x] Regression confirms earlier Pool lending and adjustments also remain in the cumulative movement ledger.
+- [x] Exact-head CI run `51974342190` passed TypeScript, ESLint, unit tests and production build on `9dd53eb13e0fbf2c9a9a588550784d105cfd712`.
+- [x] Exact-head isolated Cloudflare Pages preview deployed: `https://bfeaca07.mymoney-next-staging.pages.dev/?testData=1`.
+- [ ] User iPhone acceptance pending.
+- This replaces the previous lower-bound behaviour, which excluded pre-baseline movements and caused an existing Add funds amount to disappear when a later opening balance was set. No existing records are rewritten; no reconciliation snapshot is recalculated.

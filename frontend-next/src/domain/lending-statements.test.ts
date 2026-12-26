@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildBorrowerStatement, buildBorrowerStatementCsv, buildBorrowerStatementPdf } from "./lending-statements";
+import { buildBorrowerStatement, buildBorrowerStatementCsv, buildBorrowerStatementPdf, buildLendingPoolCsv } from "./lending-statements";
 import { createFullTestSnapshot } from "../transactions/test-fixtures";
 
 const accounts = [{ id: "a1", name: "Main account" }];
@@ -11,6 +11,31 @@ const loans = [{
     { id: "r2", principal: 4000, interest: 0, interestDue: 120, date: "2026-10-18", paymentMode: "Account", accountId: "a1", interestMonths: 2 },
   ],
 }];
+
+describe("Lending Pool CSV export", () => {
+  it("keeps negative outflows numeric and separates daily balance and reconciliation fields", () => {
+    const csv = buildLendingPoolCsv([
+      { date: "2026-12-01", movement: "Principal lent", amount: -2500, endOfDayBalance: 7500, principal: -2500, interest: null, sourceDetails: "Loan 1", countedBalance: null, calculatedBalance: null, variance: null },
+      { date: "2026-12-02", movement: "Repayment received", amount: 530, endOfDayBalance: 8030, principal: 500, interest: 30, sourceDetails: "Loan 1", countedBalance: null, calculatedBalance: null, variance: null },
+      { date: "2026-12-03", movement: "Reconciliation snapshot", amount: null, endOfDayBalance: 8030, principal: null, interest: null, sourceDetails: "Historical snapshot", countedBalance: 8000, calculatedBalance: 8030, variance: -30 },
+    ]);
+    expect(csv.startsWith("\uFEFF")).toBe(true);
+    expect(csv).toContain("\r\n");
+    expect(csv).toContain("-2500,7500,-2500,\"\"");
+    expect(csv).toContain("500,30");
+    expect(csv).toContain(",8000,8030,-30");
+    expect(csv).not.toContain("'-2500");
+  });
+
+  it("still protects text cells that begin with spreadsheet formulas", () => {
+    const csv = buildLendingPoolCsv([
+      { date: "2026-12-01", movement: "=HYPERLINK(\"bad\")", amount: -10, endOfDayBalance: 90, principal: -10, interest: null, sourceDetails: "@SUM(A1)", countedBalance: null, calculatedBalance: null, variance: null },
+    ]);
+    expect(csv).toContain("'=HYPERLINK");
+    expect(csv).toContain("'@SUM(A1)");
+    expect(csv).toContain(",-10,90,-10,\"\"");
+  });
+});
 
 describe("borrower lending statements", () => {
   it("builds a chronological principal and interest summary without mixing interest into principal", () => {

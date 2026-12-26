@@ -855,3 +855,21 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .app-shell[data-theme="dark"] .lend-loan-interest { border-color:var(--color-border); }
 .app-shell[data-theme="dark"] .lend-loan-interest small { color:var(--color-text-muted); }
 .app-shell[data-theme="dark"] .lend-loan-interest b { color:var(--color-text); }
+
+
+/* Borrower-first lending groups and guided repayment controls. */
+.lend-borrower-group { border:1px solid var(--color-border); border-radius:16px; padding:12px; margin:12px 0; background:var(--color-surface); }
+.lend-borrower-group-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:4px 4px 12px; border-bottom:1px solid var(--color-border); }
+.lend-borrower-group-head h3 { margin:0; font-size:16px; }
+.lend-borrower-group-head small { display:block; margin-top:4px; color:var(--color-text-muted); font-size:11px; }
+.lend-borrower-group-totals { text-align:right; min-width:0; }
+.lend-borrower-group-totals strong { font-size:16px; font-variant-numeric:tabular-nums; }
+.lend-borrower-group .lend-loan-card { margin:10px 0 0; box-shadow:none; border-color:var(--color-border); }
+.lend-quick-amounts { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin:-4px 0 8px; }
+.lend-quick-amounts small { color:var(--color-text-muted); margin-right:3px; }
+.lend-quick-amounts button { border:1px solid var(--color-border); background:var(--color-surface-subtle); color:var(--color-text); border-radius:999px; padding:6px 11px; font-size:12px; }
+.lend-repayment-preview { padding:10px 12px; border-radius:10px; background:var(--color-info-subtle); color:var(--color-text); font-size:13px; }
+.lend-repayment-preview strong { font-variant-numeric:tabular-nums; }
+.app-shell[data-theme="dark"] .lend-borrower-group { background:var(--color-surface); border-color:var(--color-border); }
+.app-shell[data-theme="dark"] .lend-borrower-group-head { border-color:var(--color-border); }
+.app-shell[data-theme="dark"] .lend-borrower-group-head small { color:var(--color-text-muted); }
