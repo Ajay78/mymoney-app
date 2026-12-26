@@ -17,6 +17,7 @@ export interface Transaction {
   notes?: string; systemManaged?: boolean; linkedRecordType?: "lending" | "recurring" | "liability";
   cashBalanceTreatment?: "include" | "exclude" | string; recurringTemplateId?: string;
   recurringDueDate?: string; lendingLoanId?: string; lendingRepaymentId?: string;
+  plannedPaymentId?: string; paymentCommitmentId?: string; recurringOccurrenceId?: string;
 }
 export const sampleAccounts: Account[] = [
   { id: "acc-bank-1", name: "Primary savings", institution: "HDFC", type: "Savings", openingBalance: 200000, openingDate: "2026-01-01", purpose: "Salary and household" },
