@@ -212,7 +212,7 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
       if (seenTransactionIds.has(transactionId)) throw new Error("An Activity transaction can be linked to only one goal activity entry.");
       seenTransactionIds.add(transactionId);
       const source = nextById.get(transactionId);
-      if (!source) throw new Error("Choose an existing Activity transaction for this goal link.");
+      if (!source) throw new Error("This transaction is linked to a goal. Unlink or remove the goal activity before deleting it.");
       if (source.systemManaged || source.linkedRecordType || source.plannedPaymentId || source.recurringTemplateId || source.recurringOccurrenceId || source.lendingLoanId) {
         throw new Error("This Activity transaction is already managed or linked to another feature.");
       }
