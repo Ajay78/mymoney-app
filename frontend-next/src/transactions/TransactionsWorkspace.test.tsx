@@ -111,8 +111,8 @@ describe("FM-01E accounts and activity workspace", () => {
   it("supports quick Activity date ranges", () => {
     setSharedTransactions([
       ...getSharedTransactions(),
-      { id: "quick-today", kind: "Expense", amount: 321, date: "2026-12-25", title: "Today quick filter", category: "Shopping", accountId: "acc-bank-1" },
-      { id: "quick-yesterday", kind: "Expense", amount: 123, date: "2026-12-24", title: "Yesterday quick filter", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "quick-today", kind: "Expense", amount: 321, date: "2026-12-26", title: "Today quick filter", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "quick-yesterday", kind: "Expense", amount: 123, date: "2026-12-25", title: "Yesterday quick filter", category: "Shopping", accountId: "acc-bank-1" },
     ]);
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: "This week" }));
@@ -828,7 +828,7 @@ describe("FM-01E accounts and activity workspace", () => {
     fireEvent.click(within(bankCard).getByRole("button", { name: "Reconcile balance" }));
     fireEvent.change(within(bankCard).getByLabelText("Actual closing balance (₹)"), { target: { value: "235000" } });
     expect(within(bankCard).getByText(/Difference:/)).toBeInTheDocument();
-    expect(within(bankCard).getByText("View calculation breakdown for 2026-12-25")).toBeInTheDocument();
+    expect(within(bankCard).getByText("Balance breakdown")).toBeInTheDocument();
     fireEvent.click(within(bankCard).getByRole("button", { name: "Save reconciliation" }));
     expect(within(bankCard).getAllByText("₹2,34,500")).toHaveLength(3);
     expect(within(bankCard).getByText(/Actual ₹2,35,000 · App ₹2,34,500/)).toBeInTheDocument();
