@@ -46,7 +46,12 @@ const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Numbe
 const safeAmount = (value: number) => assertMinorUnits(value);
 function afterValuation(date: string, createdAt: string, valuationDate: string, valuationCreatedAt: string): boolean {
   if (date !== valuationDate) return date > valuationDate;
-  return Date.parse(createdAt) > Date.parse(valuationCreatedAt);
+  const contributionTime = Date.parse(createdAt);
+  const valuationTime = Date.parse(valuationCreatedAt);
+  if (!Number.isFinite(contributionTime) || !Number.isFinite(valuationTime)) {
+    throw new Error("A same-day contribution cannot be ordered because the opening valuation timestamp is unknown. Review the holding history before continuing.");
+  }
+  return contributionTime > valuationTime;
 }
 export function upsertManualValuation(
   valuations: readonly ManualValuation[],
@@ -65,6 +70,10 @@ export function calculateHoldingPosition(
   contributions: readonly HoldingContribution[],
   adjustments: readonly InvestedBasisAdjustment[],
 ): HoldingPosition {
+  if (!holding.id || !holding.name.trim() || safeAmount(holding.openingInvestedPaise) < 0 || safeAmount(holding.openingValuePaise) < 0) {
+    throw new Error("The holding has invalid identity or opening amounts.");
+  }
+  if (holding.openingValuationDate !== null && !validDate(holding.openingValuationDate)) throw new Error("The opening valuation date is invalid.");
   const ownValuations = valuations.filter(v => v.holdingId === holding.id)
     .sort((a,b) => a.effectiveDate.localeCompare(b.effectiveDate) || a.createdAt.localeCompare(b.createdAt));
   const latest = ownValuations.at(-1);
@@ -73,12 +82,13 @@ export function calculateHoldingPosition(
   let currentValue = safeAmount(latest?.valuePaise ?? holding.openingValuePaise);
   for (const contribution of contributions) {
     if (contribution.holdingId !== holding.id) continue;
-    if (!validDate(contribution.date) || !Number.isFinite(Date.parse(contribution.createdAt))) {
+    if (!contribution.id || !contribution.transactionId || !validDate(contribution.date) || !Number.isFinite(Date.parse(contribution.createdAt))) {
       throw new Error("A linked contribution has an invalid date or timestamp.");
     }
     const shouldAdd = baselineDate === null
       ? true
       : afterValuation(contribution.date, contribution.createdAt, baselineDate, baselineCreatedAt);
+    if (safeAmount(contribution.amountPaise) <= 0) throw new Error("A linked contribution must be greater than zero.");
     if (shouldAdd) currentValue = addMinorUnits(currentValue, safeAmount(contribution.amountPaise));
   }
   let invested = safeAmount(holding.openingInvestedPaise);
@@ -86,7 +96,10 @@ export function calculateHoldingPosition(
     if (contribution.holdingId === holding.id) invested = addMinorUnits(invested, safeAmount(contribution.amountPaise));
   }
   for (const adjustment of adjustments) {
-    if (adjustment.holdingId === holding.id) invested = addMinorUnits(invested, safeAmount(adjustment.deltaPaise));
+    if (adjustment.holdingId === holding.id) {
+      if (!adjustment.id || !validDate(adjustment.date) || !Number.isFinite(Date.parse(adjustment.createdAt)) || !adjustment.reason.trim()) throw new Error("An invested-basis adjustment has invalid details.");
+      invested = addMinorUnits(invested, safeAmount(adjustment.deltaPaise));
+    }
   }
   if (invested < 0) throw new Error("Invested basis cannot be negative.");
   return {
