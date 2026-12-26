@@ -50,8 +50,7 @@ function csvCell(value: unknown): string {
   return '"' + text.replace(/"/g, '""') + '"';
 }
 function csvText(rows: unknown[][]): string {
-  return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r
-");
+  return "\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 }
 function exportAuditCsv(events: AuditEvent[], accountNames: Map<string, string>, format: "summary" | "detailed") {
   const ordered = events.slice().sort((a, b) => b.timestamp.localeCompare(a.timestamp));
