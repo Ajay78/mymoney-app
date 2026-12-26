@@ -350,7 +350,7 @@ export function removePlannedPayment(paymentId: string): void {
       transactions: snapshot.transactions.filter(item => item.id !== transaction.id),
       paymentCommitments: snapshot.paymentCommitments.map(item => {
         if (item.id !== record.id) return item;
-        const updated = { ...item, paymentTransactionIds: nextIds, paidAmount, status };
+        const updated: PlanningSourceRecord = { ...item, paymentTransactionIds: nextIds, paidAmount, status };
         if (status === "paid" && remainingPaymentDates.length) updated.paidDate = remainingPaymentDates[remainingPaymentDates.length - 1];
         else delete updated.paidDate;
         return updated;
