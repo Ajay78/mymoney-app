@@ -3,11 +3,13 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { accountBalance } from "./ledger";
 import {
   getWorkspaceSnapshot,
+  linkExistingRecurringInvestment,
   markRecurringOccurrenceMissed,
   recordPlannedPayment,
   removePlannedPayment,
   resetTransactionWorkspaceStore,
   setSharedPlanningRecords,
+  setSharedTransactions,
 } from "./store";
 
 describe("FM-01F linked planned payments", () => {
@@ -33,6 +35,21 @@ describe("FM-01F linked planned payments", () => {
     expect(snapshot.paymentCommitments[0]).toMatchObject({ paidAmount: 600, status: "partial" });
     expect(snapshot.transactions.filter(item => item.paymentCommitmentId === "bill-1")).toHaveLength(1);
     expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(233900);
+  });
+
+  it("links an existing SIP investment without creating a duplicate or changing its balance", () => {
+    const original = { id: "sip-existing", kind: "Investment", amount: 5000, date: "2026-12-20", title: "Monthly SIP", category: "Mutual Funds / SIP", accountId: "acc-bank-1" };
+    setSharedTransactions([...getWorkspaceSnapshot().transactions, original]);
+    setSharedPlanningRecords({
+      recurringOccurrences: [{ id: "sip::2026-12-20", templateId: "sip", name: "Monthly SIP", kind: "Investment", amount: 5000, dueDate: "2026-12-20", status: "upcoming", payments: [], transactionIds: [] }],
+    });
+    const before = accountBalance(getWorkspaceSnapshot().accounts[0], getWorkspaceSnapshot().transactions);
+    const linked = linkExistingRecurringInvestment("sip::2026-12-20", "sip-existing", "sip-link-1");
+    expect(linked).toMatchObject({ id: "sip-existing", systemManaged: true, linkedRecordType: "planned-payment", recurringOccurrenceId: "sip::2026-12-20" });
+    expect(getWorkspaceSnapshot().transactions.filter(item => item.id === "sip-existing")).toHaveLength(1);
+    expect(getWorkspaceSnapshot().recurringOccurrences[0]).toMatchObject({ paidAmount: 5000, status: "paid", transactionIds: ["sip-existing"] });
+    expect(accountBalance(getWorkspaceSnapshot().accounts[0], getWorkspaceSnapshot().transactions)).toBe(before);
+    expect(linkExistingRecurringInvestment("sip::2026-12-20", "sip-existing", "sip-link-1").id).toBe("sip-existing");
   });
 
   it("marks only due unpaid occurrences missed without posting a transaction", () => {
