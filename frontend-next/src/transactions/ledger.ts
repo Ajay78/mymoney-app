@@ -9,8 +9,10 @@ export interface Account {
   id: string; name: string; institution: string; type: string;
   openingBalance: number; openingDate: string | null; purpose: string; notes?: string;
 }
+export type CategoryAllocation = { category: string; amount: number };
 export interface Transaction {
   id: string; kind: string; amount: number; date: string; title: string; category: string;
+  allocations?: CategoryAllocation[];
   accountId?: string | null; toAccountId?: string | null; paymentMode?: PaymentMode | string;
   notes?: string; systemManaged?: boolean; linkedRecordType?: "lending" | "recurring" | "liability";
   cashBalanceTreatment?: "include" | "exclude" | string; recurringTemplateId?: string;
@@ -58,6 +60,22 @@ export function createTransaction(
 ): Transaction {
   if (!SUPPORTED_KINDS.has(input.kind)) throw new Error("This historical transaction type is read-only until its behaviour is reviewed.");
   if (!Number.isFinite(input.amount) || input.amount <= 0) throw new Error("Enter an amount greater than zero.");
+  if (input.allocations !== undefined) {
+    if (input.kind !== "Expense") throw new Error("Category allocations are available for expenses only.");
+    if (!Array.isArray(input.allocations) || input.allocations.length < 2) throw new Error("A split expense needs at least two category allocations.");
+    let allocatedMinor = 0;
+    for (const allocation of input.allocations) {
+      if (!allocation || typeof allocation.category !== "string" || !allocation.category.trim()
+        || !Number.isFinite(allocation.amount) || allocation.amount <= 0
+        || Math.round(allocation.amount * 100) !== allocation.amount * 100) {
+        throw new Error("Each split allocation needs a category and a positive amount with up to two decimal places.");
+      }
+      allocatedMinor += Math.round(allocation.amount * 100);
+    }
+    if (allocatedMinor !== Math.round(input.amount * 100)) {
+      throw new Error("Category allocations must add up exactly to the expense amount.");
+    }
+  }
   if (!isDateOnly(input.date) || !input.title.trim()) throw new Error("Enter a valid date and description.");
   const source = accounts.find((account) => account.id === input.accountId);
   if (!source) throw new Error("Choose a valid source account.");
@@ -81,7 +99,7 @@ export function createTransaction(
     const available = accountBalanceOnDate(source, existingTransactions, input.date);
     if (input.amount > available) throw new Error(`Insufficient balance in ${source.name}. Available: ₹${available.toLocaleString("en-IN")}; required: ₹${input.amount.toLocaleString("en-IN")}.`);
   }
-  return { ...input, paymentMode, title: input.title.trim(), category: input.category.trim() || "Uncategorised", id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
+  return { ...input, allocations: input.allocations?.map((item) => ({ category: item.category.trim(), amount: item.amount })), paymentMode, title: input.title.trim(), category: input.allocations?.[0]?.category.trim() || input.category.trim() || "Uncategorised", id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
 }
 
 export function updateTransaction(
