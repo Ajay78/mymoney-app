@@ -1241,3 +1241,12 @@ The FM-01E parity audit has been reconciled against the current `staging-next` s
 The user-accepted dependency deferrals remain unchanged: full Data Health/Audit/Corrections and backup/import parity are assigned to FM-01J; full Reports PDF/CSV and cross-module analytics are assigned to FM-01I. PR #235 remains closed unmerged and is not part of the baseline.
 
 **FM-01E staging scope is reconciled for downstream module work.** Its Feature Register status remains In Progress until the production `main` merge and programme release gates are separately authorised and completed. No production services or real financial data were touched. The next design/audit workstream is FM-01H Investments & Wealth; continue staging-first with synthetic data.
+
+
+## FM-01H — Investments & Wealth design kickoff — 26 December 2026
+
+Following the FM-01E staging-scope reconciliation in PR #247, the user directed transition to FM-01H. A read-only source audit has been completed against legacy main SHA `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` and Next staging SHA `3a9d1296dcfc5a619d6e16f1b641ed65f032b107`.
+
+The detailed inventory, source map, Preserve/Improve/Enhance classifications, Next gaps, proposed H1/H2/H3 delivery sequence, financial invariants, scenario matrix and unresolved design decisions are in `FM-01H_INVESTMENTS_WEALTH_AUDIT_DESIGN.md`. The module scope preserves manual MF/stock/EPF/PPF/gold/other holdings, manual valuation and invested-basis edits, SIP contribution/account effects, liabilities and payoff estimates, balance history, recurring EMI association and consolidated Wealth without double counting.
+
+**Current step: discovery/design only.** No runtime implementation, schema, financial rule, migration, backend integration or production change is authorised by this audit. Review the open design decisions before H1 implementation. Keep all future work synthetic-only and staging-first.

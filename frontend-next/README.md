@@ -74,3 +74,8 @@ Revised DEC-050 requires a date-effective insufficient-balance warning and expli
 ## D1 compatibility audit
 
 See [FM-01E D1 Schema, References, Import/Export and Date Audit](../docs/FM-01E_D1_SCHEMA_IMPORT_DATE_AUDIT.md) for the legacy Account/Transaction field map, linked metadata requirements, account-deletion reference registry, backup/import/export contracts, date-only/timezone rules and numeric compatibility findings. The current Next interfaces and workspace envelope are a partial synthetic staging model, not a complete legacy schema or importer. Preserve linked and unknown fields through future adapters and typed edits. D1 source discovery is closed following PR #162 (merge commit 49839e7f9a58627fc91c9125429f294e58818571). The user authorised the initial D2 money/date utility slice under DEC-051. See docs/FM-01E_D2_MONEY_DATE_UTILITIES.md. This does not authorise UI integration, account postings, schema/storage changes, real-data migration or production work.
+
+
+## FM-01H Investments & Wealth — discovery/design
+
+See [FM-01H Investments & Wealth Audit & Design](../docs/FM-01H_INVESTMENTS_WEALTH_AUDIT_DESIGN.md). This is a source-level discovery and design brief only; it does not authorise runtime implementation, backend integration, real financial data or production cutover.

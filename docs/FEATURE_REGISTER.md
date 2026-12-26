@@ -1054,3 +1054,14 @@ The former FM-01F dependency is now integrated on staging: recurring templates, 
 **Accepted deferrals remain explicit:** full Data Health/Audit/Corrections and legacy backup/import to FM-01J; full reports and cross-module analytics to FM-01I. PR #235 was closed unmerged and is not counted as delivered. These accepted deferrals do not authorise silent data repair or financial-rule changes.
 
 **Disposition:** FM-01E staging implementation scope is reconciled and ready for dependent-module work. The Feature Register status remains **In Progress** because its Completed definition requires merge to production `main` and release acceptance. Production `main`, Worker, D1, OAuth, Drive and real financial data remain untouched. The next module-design/audit step is FM-01H Investments & Wealth.
+
+
+## FM-01H — Investments & Wealth discovery checkpoint — 26 December 2026
+
+**Status: In progress (discovery/design only).** The read-only audit of legacy main at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` and Next staging at `3a9d1296dcfc5a619d6e16f1b641ed65f032b107` is recorded in [FM-01H Investments & Wealth Audit & Design](FM-01H_INVESTMENTS_WEALTH_AUDIT_DESIGN.md).
+
+Core scope: manual investment holdings and contributions, manual valuation and invested-basis updates, Loans & Liabilities with dated balance history and clearly labelled payoff estimates, and consolidated Wealth/Net Worth with explicit source ownership and no double counting. Preserve legacy types Mutual Funds, Stocks, EPF / PPF, Gold and Other; no live-market dependency.
+
+The current Next Investments and Wealth routes are placeholders; Investment transactions and recurring SIP linking exist, but holdings/assets/liabilities/valuation collections and their audit/reference contracts do not. The audit identifies open design decisions for contribution linkage, invested-basis corrections, valuation history, Investment-account classification and recurring EMI reciprocal references.
+
+No runtime code, schema, financial rule, migration or production resource changed. Implementation is not authorised by this discovery checkpoint. Resolve the design decisions before the first H1 implementation PR.
