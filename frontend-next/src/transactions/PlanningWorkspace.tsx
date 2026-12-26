@@ -25,6 +25,8 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
   const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [showGoalForm, setShowGoalForm] = useState(false);
   const [showBudgetForm, setShowBudgetForm] = useState(false);
+  const [updatingSavedGoalId, setUpdatingSavedGoalId] = useState<string | null>(null);
+  const [updatedSaved, setUpdatedSaved] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -80,7 +82,7 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
   function saveGoal(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const targetValue = Number(target), savedValue = Number(saved), monthlyValue = monthly === "" ? 0 : Number(monthly);
-    if (!goalName.trim() || !Number.isFinite(targetValue) || targetValue <= 0 || !Number.isFinite(savedValue) || savedValue < 0 || savedValue > targetValue || !Number.isFinite(monthlyValue) || monthlyValue < 0 || (targetDate && targetDate < today())) { setError("Check the goal name, amounts and target date. Saved amount cannot exceed the target."); return; }
+    if (!goalName.trim() || goalName.trim().length > 80 || !Number.isFinite(targetValue) || targetValue <= 0 || !Number.isFinite(savedValue) || savedValue < 0 || !Number.isFinite(monthlyValue) || monthlyValue < 0) { setError("Enter a goal name (up to 80 characters), a positive target, and non-negative saved and monthly amounts."); return; }
     const existing = workspace.goals.find((item) => item.id === editingGoalId);
     const changedPlan = !existing || Number(existing.monthlyContribution ?? 0) !== monthlyValue;
     const record: PlanningSourceRecord = { ...(existing ?? {}), id: editingGoalId ?? makeId("goal"), name: goalName.trim(), target: targetValue, saved: savedValue, monthlyContribution: monthlyValue, ...(changedPlan ? { planStartDate: today(), planStartSaved: savedValue } : {}) }; if (targetDate) record.targetDate = targetDate; else delete record.targetDate;
@@ -90,6 +92,15 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
   }
   function resetGoalForm() { setShowGoalForm(false); setEditingGoalId(null); setGoalName(""); setTarget(""); setSaved(""); setTargetDate(""); setMonthly(""); setError(""); }
   function editGoal(item: PlanningSourceRecord) { setShowGoalForm(true); setEditingGoalId(item.id); setGoalName(String(item.name ?? "")); setTarget(String(item.target ?? "")); setSaved(String(item.saved ?? "")); setTargetDate(String(item.targetDate ?? "")); setMonthly(String(item.monthlyContribution ?? "")); setError(""); setNotice(""); }
+  function beginUpdateSaved(item: PlanningSourceRecord) { setUpdatingSavedGoalId(item.id); setUpdatedSaved(String(item.saved ?? 0)); setError(""); setNotice(""); }
+  function saveUpdatedSaved(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = Number(updatedSaved);
+    if (!Number.isFinite(value) || value < 0 || Math.round(value * 100) !== value * 100) { setError("Enter a non-negative saved amount with up to two decimal places."); return; }
+    if (!workspace.goals.some((item) => item.id === updatingSavedGoalId)) { setError("This goal could not be found. Refresh and try again."); return; }
+    try { setSharedPlanningRecords({ goals: workspace.goals.map((item) => item.id === updatingSavedGoalId ? { ...item, saved: value } : item) }, "Savings goal progress updated manually."); setUpdatingSavedGoalId(null); setUpdatedSaved(""); setError(""); setNotice("Saved progress updated. No transaction or account balance was changed."); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not update saved progress."); }
+  }
   function deleteGoal(item: PlanningSourceRecord) {
     if (!window.confirm(`Delete the “${String(item.name ?? "savings goal")}” goal? This does not move money or delete transactions.`)) return;
     try { setSharedPlanningRecords({ goals: workspace.goals.filter((entry) => entry.id !== item.id) }, "Savings goal deleted."); setNotice("Goal deleted."); }
