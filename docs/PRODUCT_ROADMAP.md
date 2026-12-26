@@ -1193,3 +1193,7 @@ Implemented on the active PR branch: opening baseline visibility, date-grouped P
 
 ### FM-01G opening-baseline correction guard — PR #241 follow-up
 Implemented on the active PR branch: preview current versus proposed calculated Pool balance before replacing an existing opening baseline; explicit confirmation with effective-date and historical-snapshot impact; cancellation leaves data unchanged; historical reconciliation snapshots remain immutable. Single-baseline data model retained. Await exact-head CI, isolated staging preview and user iPhone acceptance. FM-01G remains In Progress; no merge or production changes.
+
+
+### Lending Pool CSV export correction — PR #241 follow-up
+Implemented on active PR branch: preserve signed numeric outflows; chronological movement rows; canonical end-of-day Pool balance; separate principal/interest; separate reconciliation counted/calculated/variance columns; spreadsheet-safe text cells. Await exact-head CI, isolated staging preview and user acceptance. FM-01G remains In Progress.
