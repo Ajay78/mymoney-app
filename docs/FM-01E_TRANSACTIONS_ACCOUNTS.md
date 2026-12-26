@@ -899,3 +899,15 @@ Account Details includes an All movements / Money in / Money out filter alongsid
 PR #232 is merged to `staging-next` as `14992d67c3fa1b55e24417e33e3bce87645a6076`. It adds optional receipt-oriented allocations to a single Expense transaction, with exact paise-level total validation and one parent balance posting. Edit/duplicate, Activity details/search/category filtering, Account Details and selected CSV export preserve or expose the allocation breakdown. Ordinary expenses remain unchanged; budget/report aggregation remains deferred to FM-01F/FM-01I. Exact-head CI and staging passed, the user accepted the iPhone preview, and the exact merge commit Pages deployment succeeded.
 
 PR #233 adds focused cross-surface regression for split expense edit/duplicate lifecycle, Activity and Account Details breakdowns, and parent-only balance posting. This is test-only unless a defect is discovered. FM-01E remains In Progress.
+
+## FM-01E-14 — dated account-balance differential matrix
+
+The synthetic D1 oracle regression now evaluates the complete account breakdown at 15 effective-date boundaries across Bank and Cash Wallet accounts. This supplements the existing mixed-event, Cash-opening, Lending repayment and undated-reference fixtures. It is test-only and does not change the canonical account balance selector, DEC-050, Cash treatment, Lending or Pool rules. PR #234 is pending exact-head CI, staging deployment and user acceptance.
+
+
+**Approved exceptions retained:** this matrix compares the independent D1 oracle only for scenarios where exact legacy equality is the contract. The DEC-054 atomic treatment of pre-opening Cash transfers and PR #198 Cash Wallet-funded Lending Pool contribution debit/credit are intentionally covered by their dedicated tests and are not redefined by this matrix.
+
+
+## PR #234 exact-head verification checkpoint — 26 December 2026
+
+PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.

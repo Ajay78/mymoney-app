@@ -312,3 +312,86 @@ describe("FM-01E differential workspace balance checks against the D1 oracle", (
     expectWorkspaceAccountToMatchLegacy(account, [account], d, "2026-12-31");
   });
 });
+
+
+describe("FM-01E dated balance differential matrix against the D1 oracle", () => {
+  it("matches every account breakdown at each effective-date boundary across Bank, Cash, Lending and Pool events", () => {
+    const d = empty();
+    d.transactions = [
+      { id: "matrix-income", kind: "Income", amount: 1000, date: "2026-12-04", accountId: "bank" },
+      { id: "matrix-expense", kind: "Expense", amount: 120.25, date: "2026-12-05", accountId: "bank" },
+      { id: "matrix-investment", kind: "Investment", amount: 50.5, date: "2026-12-08", accountId: "bank" },
+      { id: "matrix-opening-day-transfer", kind: "Transfer", amount: 300, date: "2026-12-10", accountId: "bank", toAccountId: "cash" },
+      { id: "matrix-cash-include", kind: "Income", amount: 40, date: "2026-12-09", accountId: "cash", cashBalanceTreatment: "include" },
+      { id: "matrix-cash-exclude", kind: "Expense", amount: 10, date: "2026-12-09", accountId: "cash", cashBalanceTreatment: "exclude" },
+      { id: "matrix-cash-expense", kind: "Expense", amount: 25, date: "2026-12-11", accountId: "cash" },
+      { id: "matrix-cash-to-bank", kind: "Transfer", amount: 75, date: "2026-12-12", accountId: "cash", toAccountId: "bank" },
+      { id: "matrix-future-income", kind: "Income", amount: 500, date: "2027-01-02", accountId: "bank" },
+      { id: "matrix-undated-transaction", kind: "Expense", amount: 15, date: "not-a-date", accountId: "bank" },
+    ];
+    d.loans = [
+      {
+        id: "matrix-account-loan", principal: 500, date: "2026-12-06", accountId: "bank",
+        paymentMode: "Account", balanceAffecting: true,
+        repayments: [
+          { id: "matrix-account-repayment", principal: 100, interest: 5, date: "2026-12-07", accountId: "bank", paymentMode: "Account", balanceAffecting: true },
+        ],
+      },
+      {
+        id: "matrix-cash-loan", principal: 100, date: "2026-12-09", accountId: "cash",
+        paymentMode: "Cash", balanceAffecting: true,
+        repayments: [
+          { id: "matrix-preopen-cash-repayment", principal: 20, interest: 0, date: "2026-12-09", accountId: "cash", paymentMode: "Cash", balanceAffecting: true, cashBalanceTreatment: "include" },
+          { id: "matrix-excluded-cash-repayment", principal: 10, interest: 0, date: "2026-12-11", accountId: "cash", paymentMode: "Cash", balanceAffecting: true, cashBalanceTreatment: "exclude" },
+          { id: "matrix-future-cash-repayment", principal: 30, interest: 0, date: "2027-01-03", accountId: "cash", paymentMode: "Cash", balanceAffecting: true },
+          { id: "matrix-undated-cash-repayment", principal: 5, interest: 0, date: "", accountId: "cash", paymentMode: "Cash", balanceAffecting: true },
+        ],
+      },
+      {
+        id: "matrix-non-affecting-loan", principal: 900, date: "2026-12-08", accountId: "bank",
+        paymentMode: "Account", balanceAffecting: false, repayments: [],
+      },
+      {
+        id: "matrix-pool-loan", principal: 700, date: "2026-12-13", accountId: "bank",
+        paymentMode: "Lending Pool", balanceAffecting: true, repayments: [],
+      },
+      {
+        id: "matrix-undated-loan", principal: 50, date: "", accountId: "bank",
+        paymentMode: "Account", balanceAffecting: true, repayments: [],
+      },
+    ];
+    d.poolFunds = [
+      { amount: 40, date: "2026-12-13", sourceMode: "Account", accountId: "bank", balanceAffecting: true },
+      { amount: 60, date: "2027-01-01", sourceMode: "Account", accountId: "bank", balanceAffecting: true },
+      { amount: 10, date: "", sourceMode: "Account", accountId: "bank", balanceAffecting: true },
+    ];
+    d.cashAdjustments = [
+      { accountId: "cash", amount: 30, date: "2026-12-09", direction: "increase" },
+      { accountId: "cash", amount: 10, date: "2026-12-11", direction: "increase" },
+      { accountId: "cash", amount: 5, date: "2026-12-12", direction: "decrease" },
+      { accountId: "cash", amount: 2, date: "", direction: "increase" },
+    ];
+    d.poolAdjustments = [
+      { amount: 15, date: "2026-12-14", direction: "increase" },
+      { amount: 5, date: "2026-12-15", direction: "decrease" },
+    ];
+    d.poolOpening = { amount: 250, date: "2026-12-10" };
+
+    const accounts: Account[] = [
+      { id: "bank", type: "Savings", opening: 2000 },
+      { id: "cash", type: "Cash", opening: 200, openingDate: "2026-12-10" },
+    ];
+    const asOfDates = [
+      "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07",
+      "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11",
+      "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-31",
+      "2027-01-01", "2027-01-02", "2027-01-03",
+    ];
+
+    for (const asOf of asOfDates) {
+      for (const account of accounts) {
+        expectWorkspaceAccountToMatchLegacy(account, accounts, d, asOf);
+      }
+    }
+  });
+});

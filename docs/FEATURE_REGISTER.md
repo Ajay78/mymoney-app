@@ -743,3 +743,15 @@ One real Expense payment remains one parent transaction. Optional category alloc
 ## PR #233 — Split expense lifecycle and cross-surface regression — in progress
 
 Adds automated workspace regression for editing and duplicating split expenses without losing allocation data or transaction identity, displaying the allocation breakdown in Activity and Account Details, and confirming the parent expense affects the account balance once. Test-only; no runtime financial logic or schema change is intended. Exact-head CI, staging preview and user acceptance are pending.
+
+## FM-01E-14 — dated balance differential regression
+
+Added a synthetic 15-date × 2-account differential matrix to the D1 oracle suite. It exercises Bank and Cash effective-date boundaries and the existing transaction, transfer, Lending, Pool, historical Cash and adjustment posting rules. Test-only; no calculation or rule change. PR #234 verification and acceptance are pending.
+
+
+**Approved exceptions retained:** this matrix compares the independent D1 oracle only for scenarios where exact legacy equality is the contract. The DEC-054 atomic treatment of pre-opening Cash transfers and PR #198 Cash Wallet-funded Lending Pool contribution debit/credit are intentionally covered by their dedicated tests and are not redefined by this matrix.
+
+
+## PR #234 exact-head verification checkpoint — 26 December 2026
+
+PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
