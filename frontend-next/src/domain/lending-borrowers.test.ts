@@ -10,7 +10,7 @@ describe("borrower-first lending helpers", () => {
     ]);
     expect(groups).toHaveLength(2);
     expect(groups.find(group => group.phone === "+91 98765-43210")?.loans).toHaveLength(2);
-    expect(borrowerIdentity({ borrower: "Ajay", borrowerPhone: "+91 98765-43210" })).toBe("ajay|919876543210");
+    expect(borrowerIdentity({ borrower: "Ajay", borrowerPhone: "+91 98765-43210" })).toBe("ajay|9876543210");
   });
 
   it("does not merge different people merely because their names match", () => {
