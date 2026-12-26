@@ -67,7 +67,7 @@ describe("FM-01F Calendar and forecast", () => {
     expect(screen.getByRole("gridcell", { name: "2026-12-28, 1 events" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("gridcell", { name: "2026-12-28, 1 events" }));
     expect(screen.getByText("Partial")).toBeInTheDocument();
-    expect(screen.getByText(/₹6,000/)).toBeInTheDocument();
+    expect(screen.getAllByText(/₹6,000/)).toHaveLength(2);
     expect(screen.getByText("1 planned event(s) in the selected horizon.")).toBeInTheDocument();
   });
 
