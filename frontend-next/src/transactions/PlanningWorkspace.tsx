@@ -1,6 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import GoalsWorkspace from "./GoalsWorkspace";
-import { budgetActual, budgetPerformance, savingsGoalProgress } from "../domain/planning";
+import { budgetActual, budgetPerformance } from "../domain/planning";
 import { getWorkspaceSnapshot, setSharedPlanningRecords, subscribeWorkspace } from "./store";
 import type { PlanningSourceRecord } from "./store";
 import "./planning-workspace.css";
