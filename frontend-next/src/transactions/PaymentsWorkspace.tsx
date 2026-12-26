@@ -20,6 +20,7 @@ export default function PaymentsWorkspace() {
   const [frequency, setFrequency] = useState("monthly");
   const [endMode, setEndMode] = useState<"forever" | "duration" | "date">("forever");
   const [durationMonths, setDurationMonths] = useState("12");
+  const [durationQuarters, setDurationQuarters] = useState("4");
   const [endDate, setEndDate] = useState("");
   const [category, setCategory] = useState("");
   const [accountId, setAccountId] = useState("");
@@ -49,7 +50,7 @@ export default function PaymentsWorkspace() {
           frequency: String(template.frequency ?? "monthly") as "weekly" | "monthly" | "quarterly" | "yearly",
           active: template.active !== false,
           endMode: template.endMode as "forever" | "duration" | "date" | undefined,
-          durationMonths: Number(template.durationMonths), endDate: String(template.endDate ?? ""),
+          durationMonths: Number(template.durationMonths), durationQuarters: Number(template.durationQuarters), endDate: String(template.endDate ?? ""),
         }, throughDate, existingIds).map(item => ({
           ...item, name: String(template.name ?? "Recurring item"), kind: String(template.kind ?? "Expense"),
           category: String(template.category ?? ""), accountId: template.accountId ?? null, notes: String(template.notes ?? ""),
@@ -114,11 +115,11 @@ export default function PaymentsWorkspace() {
     }
   }
 
-  function reset() { setShowForm(false); setEditing(null); setName(""); setAmount(""); setDate(today()); setKind("Expense"); setFrequency("monthly"); setEndMode("forever"); setDurationMonths("12"); setEndDate(""); setCategory(""); setAccountId(""); setNotes(""); setError(""); }
+  function reset() { setShowForm(false); setEditing(null); setName(""); setAmount(""); setDate(today()); setKind("Expense"); setFrequency("monthly"); setEndMode("forever"); setDurationMonths("12"); setDurationQuarters("4"); setEndDate(""); setCategory(""); setAccountId(""); setNotes(""); setError(""); }
   function startEdit(record: PlanningSourceRecord) {
     setEditing(record.id); setName(String(record.name ?? "")); setAmount(String(record.amount ?? ""));
     setDate(String(record.nextDueDate ?? record.dueDate ?? today())); setKind(String(record.kind ?? "Expense"));
-    setFrequency(String(record.frequency ?? "monthly")); setEndMode((record.endMode === "duration" || record.endMode === "date" ? record.endMode : "forever")); setDurationMonths(String(record.durationMonths ?? 12)); setEndDate(String(record.endDate ?? "")); setCategory(String(record.category ?? ""));
+    setFrequency(String(record.frequency ?? "monthly")); setEndMode((record.endMode === "duration" || record.endMode === "date" ? record.endMode : "forever")); setDurationMonths(String(record.durationMonths ?? 12)); setDurationQuarters(String(record.durationQuarters ?? (Math.floor((Number(record.durationMonths ?? 12) - 1) / 3) + 1))); setEndDate(String(record.endDate ?? "")); setCategory(String(record.category ?? ""));
     setAccountId(String(record.accountId ?? "")); setNotes(String(record.notes ?? "")); setShowForm(true); setError("");
   }
   function save(e: React.FormEvent) {
@@ -126,11 +127,12 @@ export default function PaymentsWorkspace() {
     if (!name.trim() || !Number.isFinite(value) || value <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { setError("Enter a description, valid amount and date."); return; }
     const existingRecord = editing ? (tab === "commitments" ? commitments.find(item => item.id === editing) : templates.find(item => item.id === editing)) : undefined;
     if (tab === "commitments" && value < Number(existingRecord?.paidAmount ?? 0)) { setError("The commitment amount cannot be lower than payments already recorded."); return; }
-    if (tab === "recurring" && endMode === "duration" && (!Number.isInteger(Number(durationMonths)) || Number(durationMonths) < 1 || Number(durationMonths) > 600)) { setError("Duration must be a whole number from 1 to 600 months."); return; }
+    if (tab === "recurring" && endMode === "duration" && frequency === "quarterly" && (!Number.isInteger(Number(durationQuarters)) || Number(durationQuarters) < 1 || Number(durationQuarters) > 200)) { setError("Enter a whole number from 1 to 200 quarters."); return; }
+    if (tab === "recurring" && endMode === "duration" && frequency !== "quarterly" && (!Number.isInteger(Number(durationMonths)) || Number(durationMonths) < 1 || Number(durationMonths) > 600)) { setError("Duration must be a whole number from 1 to 600 months."); return; }
     if (tab === "recurring" && endMode === "date" && (!endDate || endDate < date)) { setError("Choose an end date on or after the next due date."); return; }
     const record: PlanningSourceRecord = tab === "commitments"
       ? { ...(existingRecord ?? {}), id: editing ?? id(), name: name.trim(), amount: value, dueDate: date, category, accountId: accountId || null, notes, paidAmount: Number(existingRecord?.paidAmount ?? 0), paymentTransactionIds: existingRecord?.paymentTransactionIds ?? [], status: Number(existingRecord?.paidAmount ?? 0) >= value ? "paid" : Number(existingRecord?.paidAmount ?? 0) > 0 ? "partial" : "pending" }
-      : { ...(existingRecord ?? {}), id: editing ?? id(), name: name.trim(), amount: value, kind, nextDueDate: date, frequency, category, accountId: accountId || null, notes, active: existingRecord?.active !== false, startDate: existingRecord?.startDate ?? date, endMode, ...(endMode === "duration" ? { durationMonths: Number(durationMonths) } : {}), ...(endMode === "date" ? { endDate } : {}) };
+      : { ...(existingRecord ?? {}), id: editing ?? id(), name: name.trim(), amount: value, kind, nextDueDate: date, frequency, category, accountId: accountId || null, notes, active: existingRecord?.active !== false, startDate: existingRecord?.startDate ?? date, endMode, ...(endMode === "duration" ? (frequency === "quarterly" ? { durationQuarters: Number(durationQuarters) } : { durationMonths: Number(durationMonths) }) : {}), ...(endMode === "date" ? { endDate } : {}) };
     if (tab === "commitments" && record.status !== "paid") delete record.paidDate;
     try {
       if (tab === "commitments") setSharedPlanningRecords({ paymentCommitments: editing ? commitments.map(x => x.id === editing ? record : x) : [...commitments, record] }, "Payment commitment saved.");
@@ -159,7 +161,7 @@ export default function PaymentsWorkspace() {
       <label>Description<input value={name} onChange={e => setName(e.target.value)} required placeholder="e.g. Electricity bill" /></label>
       <div className="planning-two-fields"><label>Amount (₹)<input type="number" min="0.01" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} required /></label><label>{tab === "commitments" ? "Due date" : "Next due date"}<input type="date" value={date} onChange={e => setDate(e.target.value)} required /></label></div>
       {tab === "recurring" && <div className="planning-two-fields"><label>Type<select value={kind} onChange={e => setKind(e.target.value)}><option>Expense</option><option>Income</option><option>Investment</option></select></label><label>Frequency<select value={frequency} onChange={e => setFrequency(e.target.value)}><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="yearly">Yearly</option></select></label></div>}
-      {tab === "recurring" && <><label>End condition<select value={endMode} onChange={e => setEndMode(e.target.value as "forever" | "duration" | "date")}><option value="forever">Ongoing</option><option value="duration">After a set duration</option><option value="date">On a specific date</option></select></label>{endMode === "duration" && <label>Duration (months, 1–600)<input type="number" min="1" max="600" step="1" value={durationMonths} onChange={e => setDurationMonths(e.target.value)} /></label>}{endMode === "date" && <label>End date<input type="date" min={date} value={endDate} onChange={e => setEndDate(e.target.value)} required /></label>}</>}
+      {tab === "recurring" && <><label>End condition<select value={endMode} onChange={e => setEndMode(e.target.value as "forever" | "duration" | "date")}><option value="forever">Ongoing</option><option value="duration">After a set duration</option><option value="date">On a specific date</option></select></label>{endMode === "duration" && (frequency === "quarterly" ? <label>Number of quarters (1–200)<input type="number" min="1" max="200" step="1" value={durationQuarters} onChange={e => setDurationQuarters(e.target.value)} /></label> : <label>Duration (months, 1–600)<input type="number" min="1" max="600" step="1" value={durationMonths} onChange={e => setDurationMonths(e.target.value)} /></label>)}{endMode === "date" && <label>End date<input type="date" min={date} value={endDate} onChange={e => setEndDate(e.target.value)} required /></label>}</>}
       <label>Category<input value={category} onChange={e => setCategory(e.target.value)} placeholder="Optional" /></label>
       <label>Account<select value={accountId} onChange={e => setAccountId(e.target.value)}><option value="">Choose later</option>{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
       <label>Notes<textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} /></label>
