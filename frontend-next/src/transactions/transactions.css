@@ -398,3 +398,5 @@
 @media(max-width:600px){ .tw-bulk-actions { display:grid; grid-template-columns:1fr 1fr; } .tw-bulk-actions label { grid-column:1/-1; } .tw-bulk-actions button { min-width:0; } }
 
 .tw-bulk-actions .tw-bulk-delete { color: var(--color-danger, #b54747); border-color: var(--color-danger, #b54747); }
+
+.tw-split-expense{display:grid;gap:12px;padding:14px;border:1px solid var(--ds-border, #d8dee8);border-radius:12px;margin-top:12px}.tw-split-toggle{display:flex;align-items:center;gap:9px;font-weight:600}.tw-split-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}.tw-split-row label{display:grid;gap:6px}.tw-split-total{margin:0;font-size:.92rem}.tw-split-total strong{font-variant-numeric:tabular-nums}@media(max-width:560px){.tw-split-row{grid-template-columns:1fr 1fr}.tw-split-row button{grid-column:1/-1;justify-self:start}}
