@@ -115,7 +115,7 @@ export function getLendingInterestPosition(
   const principalReturned = cents(included.reduce((sum, repayment) => sum + amount(repayment.principal), 0));
   const principalOutstanding = Math.max(0, cents(amount(loan.principal) - principalReturned));
   const matched = lendingMonthCountForDate(loan, asOfDate);
-  const months = monthsOverride !== undefined && monthsOverride !== null && monthsOverride !== ""
+  const months = monthsOverride !== undefined && monthsOverride !== null
     ? Number(monthsOverride)
     : matched;
   const accrued = months === null ? 0 : calculateLendingInterest(loan, principalOutstanding, asOfDate, months).amount;
