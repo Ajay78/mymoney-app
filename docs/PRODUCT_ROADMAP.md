@@ -1077,8 +1077,12 @@ Goals has passed staging/device acceptance. User replied **Passed** after testin
 
 This update supersedes the earlier FM-01F note that Payments & Recurring was next after the original Goals acceptance.
 
-1. **Goals v2 — sole active module.** Deliver the approved dated activity ledger (manual contributions/withdrawals/adjustments plus optional existing-transaction links), accurate monthly-plan and between-contribution calculations, history, projections and transaction-link safeguards. Original Goals remains accepted; Goals v2 is a separate enhancement milestone. Exact-head CI passed on code commit `6fc341fee7f65abb292a11fa29f8fb174a114aee` (TypeScript, ESLint, 323 tests, production build), and exact-head isolated Pages preview build/deploy succeeded at https://709ac1b7.mymoney-next-staging.pages.dev. User iPhone acceptance is pending.
-2. **Budgets v2 — next prioritised enhancement.** Begin only after Goals v2 is accepted. The original Budget module remains accepted; do not reopen its baseline. Discover and agree the enhancement scope then.
-3. Payments & Recurring and Calendar remain parked while Goals v2 and then Budgets v2 are delivered sequentially.
+1. **Goals v2 — sole active module.** Deliver the approved dated activity ledger (manual contributions/withdrawals/adjustments plus optional existing-transaction links), accurate monthly-plan and between-contribution calculations, history, projections and transaction-link safeguards. Original Goals remains accepted; Goals v2 is a separate enhancement milestone. Exact-head CI passed on code commit `6fc341fee7f65abb292a11fa29f8fb174a114aee` (TypeScript, ESLint, 323 tests, production build), and exact-head isolated Pages preview build/deploy succeeded at https://709ac1b7.mymoney-next-staging.pages.dev. User passed the Goals v2 iPhone staging checklist on 26 December 2026; Goals v2 is accepted and closed for this milestone.
+2. **Budgets v2 — sole active module.** Goals v2 has now been accepted. The original Budget module remains accepted; do not reopen its baseline. Discover and agree the enhancement scope then.
+3. Payments & Recurring and Calendar remain parked until Budgets v2 is delivered and accepted.
 
 Goal activity remains tracking-only; transaction links never duplicate transactions or alter account balances. Existing saved goal totals become opening balances when ledger tracking begins; older transactions are not backfilled. No production main, production Pages, Worker, D1, OAuth, Drive, configuration or real financial data changes are authorised. PR #238 remains open/draft/unmerged; user acceptance does not authorise merge.
+
+
+### Current status after Goals v2 acceptance — 26 December 2026
+Goals v2 passed user iPhone staging acceptance. Budgets v2 is now the sole active enhancement milestone. The original Budget module remains accepted and must not be reopened for baseline work. Payments & Recurring and Calendar remain parked. PR #238 is open/draft/unmerged; acceptance does not authorise merge or production changes.
