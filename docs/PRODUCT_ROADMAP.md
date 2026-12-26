@@ -1061,3 +1061,8 @@ Budgets is the sole active module. A fresh legacy parity review confirmed the mo
 ### FM-01F next active module — Goals (26 December 2026)
 
 Budgets has passed staging/device acceptance and is documented as accepted. **Goals is now the sole active module.** Its legacy audit identified parity items: allow saved progress above target while capping displayed completion at 100%; preserve past target dates; keep manual-only progress and plan-baseline reset semantics; expose a focused Update saved action and ahead/behind variance; and retain a compact aggregate summary. Implement and validate Goals only. Payments & Recurring and Calendar remain parked until Goals acceptance. PR #238 remains open/draft/unmerged; production remains untouched.
+
+
+### FM-01F — Goals active implementation (26 December 2026)
+
+Budgets is accepted. Goals is the sole active module. A cohesive Goals parity/UX batch is now implemented on PR #238: restored legacy validation for saved amounts above target and past target dates; added focused manual progress updates, aggregate summaries, completed state, ahead/behind plan variance and baseline-preserving edit semantics. Regression tests were added. Pending exact-head CI, isolated staging preview and user iPhone acceptance. Payments & Recurring and Calendar remain parked until Goals is accepted. PR #238 remains open/draft/unmerged; production is untouched.
