@@ -676,3 +676,12 @@ Current code/test head `58a61701fb6719c224b74b4e4c5abba0b8593f03` passed GitHub 
 ## Active corrective scope — recurring schedule projection (26 December 2026)
 
 This is a missing/incomplete agreed workflow, not an optional enhancement. The **Generate next 12 months** batch action is being replaced with read-only, on-demand projection from recurring templates into the selected Calendar month and forecast horizon. Persisted payment/partial/missed occurrence history overrides projected placeholders; the Recurring screen focuses on templates and meaningful history. No transactions or balances are changed by projection. Exact-head regression, staging deployment and user acceptance remain pending.
+
+
+### Verification checkpoint — recurring projection correction (26 December 2026)
+
+- Code/test head: `1e767b3ddc4aed19ca441c4dc063890bfe6cc53a`.
+- GitHub Actions run `51933519179` passed TypeScript, ESLint (0 errors; 5 existing warnings), 332 tests across 34 files, and the production build.
+- Exact-head isolated Next Pages preview deployed successfully: https://a945daa7.mymoney-next-staging.pages.dev. Use `?testData=1` for the isolated synthetic workspace.
+- The separate Cloudflare Worker build check failed and explicitly reports **Not deployed**. No Worker deployment or Worker/D1/configuration change was made; this frontend-only correction does not depend on that build.
+- User iPhone acceptance for the recurring projection correction remains pending. Do not mark Payments & Recurring complete or merge PR #238 until acceptance and explicit merge authorization.
