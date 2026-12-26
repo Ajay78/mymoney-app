@@ -790,6 +790,14 @@ The user accepted the dependency-based FM-01E deferrals and authorised FM-01F to
 - Automated exact-count coverage and documentation are included in PR #238; staging/device acceptance is pending.
 
 
+### FM-01F module sequencing decision — 26 December 2026
+
+- User accepted the weekly and yearly recurrence duration correction on staging.
+- Going forward, implementation is strictly sequential, one user-facing module at a time.
+- **Current active module: Budgets.** Complete the legacy audit, full user journeys, calculations (including split allocations), empty/error/edge states, mobile layout, automated regression, documentation and user staging acceptance before moving on.
+- Goals, Payments & Recurring, and Calendar are parked for new development until Budgets is formally closed. Existing code in PR #238 is not a substitute for completing their own later module gates and is not permission to expand their scope now.
+- Planned order after Budgets: Goals → Payments & Recurring → Calendar and cross-module integration. Keep PR #238 unmerged until the user explicitly says Merge.
+
 ### FM-01F follow-up — weekly and yearly duration units (26 December 2026)
 
 - Recurring duration input is now frequency-specific: weekly = number of weeks, monthly = number of months, quarterly = number of quarters, yearly = number of years.
