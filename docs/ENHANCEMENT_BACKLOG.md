@@ -722,7 +722,7 @@ PR #239 begins the correction with a pure canonical interest module and regressi
 - [x] Preserve source-account funding validation and prevent manual Pool decreases/reversals from making the Pool negative.
 - [x] Add date-specific reconciliation using the calculated Pool projection as of the selected date; reconciliation remains informational.
 - [x] Add regression for create/update/delete audit snapshots on funding and adjustments.
-- [ ] Verify exact-head CI and isolated staging preview.
+- [ ] Verify exact-head CI and isolated staging preview (a test assertion needed correction after the first run).
 - [ ] Obtain user iPhone acceptance.
 - [ ] Complete remaining integration/rollback safeguards and verify Pool opening-balance lifecycle.
 \n\n### FM-01G borrower-first workflow — PR #241 (26 December 2026)\n- [x] Group repeat loans under a borrower using normalized name and phone; preserve distinct loan histories.\n- [x] Show borrower-level outstanding and pending interest, borrower count and principal recovery rate.\n- [x] Use borrower identity consistently for individual statement exports.\n- [x] Add optional, explicitly applied elapsed-month suggestion outside the anniversary window.\n- [x] Preview interest due separately from interest actually received.\n- [x] Add editable 25%, 50% and full-principal shortcuts.\n- [x] Add unit tests for identity matching and elapsed-month suggestions.\n- [ ] Exact-head CI, staging preview, iPhone and dark-mode acceptance.\n- [ ] Consider optional due dates/reminders, receipt attachments and deliberate forgiveness only after separate privacy, notification, audit and accounting design.\n
@@ -735,5 +735,5 @@ PR #239 begins the correction with a pure canonical interest module and regressi
 - [x] Move historical balance treatment into collapsed Advanced options.
 - [x] Add mobile and dark-mode styling and focused regression tests.
 - [ ] Verify exact-head CI and isolated staging preview.
-- [ ] Obtain user iPhone acceptance for principal-only, interest-only, combined and edit flows.
+- [x] User reported device acceptance for the repayment UX refinement (26 December 2026).
 - [ ] Next borrower workflow batch: activity timeline, safe correction/reversal design, loan closure confirmation and recovery analytics. Any reversal must preserve audit history and never silently rewrite historical interest.
