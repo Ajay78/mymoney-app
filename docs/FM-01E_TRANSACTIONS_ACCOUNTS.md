@@ -911,3 +911,9 @@ The synthetic D1 oracle regression now evaluates the complete account breakdown 
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+
+### FM-01E-15 — mixed-ledger cross-surface regression (26 December 2026)
+
+A synthetic integration test now exercises one combined ledger scenario through Account Overview, Account Details, reconciliation preview/history and Activity. It covers an ordinary expense, Lending principal lent and repaid, linked interest Income, account-funded Lending Pool contribution, and a separate Cash Wallet adjustment. The expected bank and Cash balances are checked independently; linked interest must appear once, Lending principal and Pool funding remain read-only Activity events, and reconciliation must remain observational.
+
+This is test coverage only. No financial rule, posting calculation, record contract, runtime UI, DEC-050/DEC-054 behaviour, or production resource is changed. FM-01E remains In Progress pending exact-head CI, staging deployment and user device acceptance, plus the other recorded parity gates. Full Data Health remains deferred until dependent modules are deployed; PR #235 is parked and excluded from this work.
