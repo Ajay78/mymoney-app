@@ -979,3 +979,12 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 - [x] Regression covers preview, confirmation, snapshot preservation and cancellation.
 - [ ] Exact-head CI and isolated staging preview; user iPhone acceptance pending.
 - Opening balance remains a single current baseline record; this does not add a baseline history ledger or delete action. No Pool posting formula or strict balance guard changed.
+
+
+### Lending Pool CSV correction — PR #241 follow-up
+- [x] Negative principal outflows remain numeric spreadsheet values; formula protection applies to text fields only.
+- [x] Export is chronological and includes canonical end-of-day Pool balance for each dated movement.
+- [x] Principal and interest portions of Pool repayments are separate columns; total cash movement remains visible.
+- [x] Reconciliation snapshots show counted balance, calculated balance and variance in separate columns.
+- [x] CSV retains UTF-8 BOM, CRLF rows, quoting and spreadsheet-formula protection for text.
+- [ ] Exact-head CI, isolated staging preview and iPhone acceptance pending.
