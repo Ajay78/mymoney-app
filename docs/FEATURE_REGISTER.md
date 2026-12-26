@@ -988,3 +988,12 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 - [x] Reconciliation snapshots show counted balance, calculated balance and variance in separate columns.
 - [x] CSV retains UTF-8 BOM, CRLF rows, quoting and spreadsheet-formula protection for text.
 - [ ] Exact-head CI, isolated staging preview and iPhone acceptance pending.
+
+
+### FM-01G Lending Pool opening balance semantics correction — PR #241 follow-up
+- [x] Opening balance is an additive starting amount; its effective date controls when that amount becomes active.
+- [x] Dated Pool funding, lending, repayments and adjustments remain included even when their dates precede the opening-balance effective date.
+- [x] Regression reproduces the reported case: ₹20,000 added through Add funds before the opening date + ₹15,000 opening balance = ₹35,000 calculated Pool balance.
+- [x] Regression confirms earlier Pool lending and adjustments also remain in the cumulative movement ledger.
+- [ ] Exact-head CI, isolated preview and iPhone acceptance pending.
+- This replaces the previous lower-bound behaviour, which excluded pre-baseline movements and caused an existing Add funds amount to disappear when a later opening balance was set. No existing records are rewritten; no reconciliation snapshot is recalculated.
