@@ -92,6 +92,8 @@ export type RecurringScheduleInput = {
   active?: boolean;
   endMode?: "forever" | "duration" | "date";
   durationMonths?: number;
+  /** Exact number of quarterly payment dates, including the first due date. */
+  durationQuarters?: number;
   endDate?: string;
 };
 export type GeneratedRecurringOccurrence = {
@@ -124,19 +126,23 @@ export function generateRecurringOccurrences(
     throw new Error("A recurring template needs an ID, positive amount and valid due dates.");
   }
   if (!["weekly", "monthly", "quarterly", "yearly"].includes(template.frequency)) throw new Error("Choose a supported recurring frequency.");
-  if (template.endMode === "duration" && (!Number.isInteger(template.durationMonths) || (template.durationMonths ?? 0) < 1 || (template.durationMonths ?? 0) > 600)) {
+  if (template.endMode === "duration" && template.frequency === "quarterly" && template.durationQuarters !== undefined && (!Number.isInteger(template.durationQuarters) || template.durationQuarters < 1 || template.durationQuarters > 200)) {
+    throw new Error("Quarterly duration must be a whole number from 1 to 200 quarters.");
+  }
+  if (template.endMode === "duration" && !(template.frequency === "quarterly" && template.durationQuarters !== undefined) && (!Number.isInteger(template.durationMonths) || (template.durationMonths ?? 0) < 1 || (template.durationMonths ?? 0) > 600)) {
     throw new Error("Recurring duration must be a whole number from 1 to 600 months.");
   }
   if (template.endMode === "date" && (!template.endDate || !isDateOnly(template.endDate) || template.endDate < template.nextDueDate)) {
     throw new Error("Recurring end date must be valid and on or after the next due date.");
   }
   if (template.active === false || throughDate < template.nextDueDate) return [];
-  const durationEndDate = template.endMode === "duration" ? addCalendarMonthsClamped(template.startDate && isDateOnly(template.startDate) ? template.startDate : template.nextDueDate, template.durationMonths ?? 0) : null;
+  const durationEndDate = template.endMode === "duration" && !(template.frequency === "quarterly" && template.durationQuarters !== undefined) ? addCalendarMonthsClamped(template.startDate && isDateOnly(template.startDate) ? template.startDate : template.nextDueDate, template.durationMonths ?? 0) : null;
+  const maxQuarterlyOccurrences = template.endMode === "duration" && template.frequency === "quarterly" && template.durationQuarters !== undefined ? template.durationQuarters : null;
   const existing = new Set(existingOccurrenceIds);
   const occurrences: GeneratedRecurringOccurrence[] = [];
   let dueDate: string = template.nextDueDate;
   let index = 0;
-  while (dueDate <= throughDate && index < 600) {
+  while (dueDate <= throughDate && index < (maxQuarterlyOccurrences ?? 600)) {
     if (durationEndDate && dueDate > durationEndDate) break;
     if (template.endMode === "date" && dueDate > (template.endDate ?? "")) break;
     const id = `${template.id}::${dueDate}`;
@@ -147,7 +153,7 @@ export function generateRecurringOccurrences(
     dueDate = advanceRecurringDate(dueDate, template.frequency);
     index += 1;
   }
-  if (dueDate <= throughDate && index >= 600) throw new Error("Recurring schedule exceeds the 600-occurrence generation limit.");
+  if (maxQuarterlyOccurrences === null && dueDate <= throughDate && index >= 600) throw new Error("Recurring schedule exceeds the 600-occurrence generation limit.");
   return occurrences;
 }
 
