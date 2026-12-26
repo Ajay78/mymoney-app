@@ -972,9 +972,9 @@ PR #229 was merged into `staging-next` after exact-head CI and staging deploymen
 
 PR #230 passed GitHub Actions and exact-head Pages staging deployment, was accepted by the user on iPhone, and merged into `staging-next`. Merge commit: `a8fc3a7f234de9044ad3d6bacd48465d273f2111`. The advisory match uses kind, amount, date, source/destination, payment mode and normalized description; it never permanently blocks intentional repeated payments. Production remains untouched.
 
-## PR #231 — consolidated Activity productivity batch — in progress
+## PR #231 — consolidated Activity productivity batch — merged to staging-next
 
-Branch: `feat/activity-transactions-productivity-batch`. Planned and implemented scope includes recent search reuse, richer transaction details, bulk selection, same-kind bulk category correction, confirmed bulk deletion and selected-record CSV export. Bulk operations use the existing store/audit pipeline and exclude linked/system-managed, Lending principal and unsupported historical records. Transfers may be exported or deleted after confirmation but are not eligible for category changes. No financial calculation or transaction schema changes. CI, exact-head staging deployment and user acceptance pending.
+Branch: `feat/activity-transactions-productivity-batch`. Planned and implemented scope includes recent search reuse, richer transaction details, bulk selection, same-kind bulk category correction, confirmed bulk deletion and selected-record CSV export. Bulk operations use the existing store/audit pipeline and exclude linked/system-managed, Lending principal and unsupported historical records. Transfers may be exported or deleted after confirmation but are not eligible for category changes. No financial calculation or transaction schema changes. CI and exact-head staging passed; user accepted and the PR was merged to staging-next.
 
 
 ## PR #232 — Optional split expense allocations — in progress
