@@ -8,6 +8,7 @@ import PlanningWorkspace from "./transactions/PlanningWorkspace";
 import PaymentsWorkspace from "./transactions/PaymentsWorkspace";
 import CalendarWorkspace from "./transactions/CalendarWorkspace";
 import DashboardPrototype from "./dashboard/DashboardPrototype";
+import InvestmentsWorkspace from "./transactions/InvestmentsWorkspace";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot } from "./transactions/store";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
@@ -51,7 +52,7 @@ function StagingTestDataTools() {
   return <section className="panel" style={{ marginBottom: 24, padding: 18, border: "1px solid #d8e3c7", background: "#fbfdf6", borderRadius: 16 }}>
     <p className="eyebrow" style={{ margin: "0 0 6px", color: "#536b32" }}>STAGING ONLY · SYNTHETIC DATA</p>
     <h2 style={{ margin: "0 0 8px", fontSize: 19 }}>Test workspace</h2>
-    <p style={{ margin: "0 0 14px", lineHeight: 1.5 }}>This workspace uses a separate browser-storage key from the normal preview. Load a realistic dataset for Accounts, Activity, Cash, Lending and the Lending Pool. No production records or normal staging data are changed.</p>
+    <p style={{ margin: "0 0 14px", lineHeight: 1.5 }}>This workspace uses a separate browser-storage key from the normal preview. Load a realistic synthetic dataset for Accounts, Activity, Investments, Cash, Lending and the Lending Pool. No production records or normal staging data are changed.</p>
     <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
       <button type="button" onClick={() => run("load")} style={{ padding: "11px 16px", border: 0, borderRadius: 10, background: "#C7F36B", color: "#172B36", fontWeight: 700 }}>Load sample data</button>
       <button type="button" onClick={() => run("reset")} style={{ padding: "11px 16px", border: "1px solid #cbd5c0", borderRadius: 10, background: "#fff", color: "#172B36", fontWeight: 700 }}>Reset sample data</button>
@@ -74,6 +75,7 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
   </section>;
   if (section === "activity") return <TransactionsWorkspace mode="activity" focusTransactionId={focusTransactionId} onFocusHandled={onTransactionFocusHandled} />;
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
+  if (section === "investments") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><InvestmentsWorkspace /></>;
   if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><DataHealth onOpenTransaction={onOpenTransaction} onOpenLoan={onOpenLoan} /><CashLegacyReview /><AuditHistory onBack={() => onNavigate("more")} /></>;
   if (section === "lending") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><LendingWorkspace focusLoanId={focusLoan?.loanId ?? null} focusRepaymentId={focusLoan?.repaymentId ?? null} onFocusHandled={onLoanFocusHandled} /></>;
   if (section === "budgets" || section === "goals") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><PlanningWorkspace mode={section} onOpenTransaction={onOpenTransaction} /></>;

@@ -1052,3 +1052,23 @@ The user directed transition to FM-01H after FM-01E staging-scope closeout PR #2
 ## PR #248 status — 26 December 2026
 
 PR #248 (`docs(fm01h): audit investments, liabilities and wealth`) is open against `staging-next` on branch `docs/fm01h-investments-wealth-audit`. It is documentation-only and records the FM-01H source audit/design kickoff; no runtime implementation or financial-rule change is included. Merge and any post-merge deployment status remain pending; this PR has no application-code test or Pages-deployment claim.
+
+
+## FM-01H PR history update — 26 December 2026
+
+### PR #248 — FM-01H Investments, Liabilities and Wealth source audit/design — merged to staging-next
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/248
+- Merge commit: `279ce8fd1fbe4c61a36d27883de0681f4b642f30`.
+- Documentation-only source audit/design. Records legacy/Next baselines, capability classifications, financial invariants, scenario matrix, H1/H2/H3 sequence, and five approved implementation defaults. No runtime or financial-rule changes.
+
+### PR #249 — FM-01H H1 visible Investments workspace — open/unmerged
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/249
+- Branch: `feat/fm01h-h1-investment-domain`; base: `staging-next`.
+- Latest head: `685c213610289d8a81dbf43962dcf76c3e482b14`.
+- Exact-head GitHub Actions run `51983886829` passed TypeScript, ESLint, unit tests and production build.
+- Isolated Pages preview succeeded at `https://feat-fm01h-h1-investment-dom.mymoney-staging.pages.dev` (successful deployment commit `95f235fee3108c4d54e58dfb68e51341801d00a7`, same source tree as the latest CI-trigger commit).
+- Adds the canonical holding/valuation/explicit-contribution/basis-adjustment domain; backward-compatible workspace persistence and audit events; a visible More → Investments workspace; synthetic MF, EPF/PPF and Stock sample holdings; and domain/store/App regression tests.
+- User iPhone acceptance is pending. PR #249 remains open and unmerged pending explicit user “Merge”.
+- H2 Loans & Liabilities and H3 consolidated Wealth UI remain deferred. No production `main`, Worker, D1, OAuth, Drive or real financial data changes.

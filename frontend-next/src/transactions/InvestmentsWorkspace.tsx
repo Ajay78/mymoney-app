@@ -1,0 +1,250 @@
+import { useMemo, useState, useSyncExternalStore } from "react";
+import {
+  calculateHoldingPosition, createBasisAdjustment, upsertManualValuation,
+  type HoldingType, type InvestmentHolding, type InvestmentHoldingDetails,
+} from "../domain/investments";
+import { minorUnitsToRupees, rupeesToMinorUnits } from "../domain/money";
+import { getWorkspaceSnapshot, linkInvestmentContribution, setSharedInvestmentRecords, subscribeWorkspace } from "./store";
+import "./investments-workspace.css";
+
+const types: HoldingType[] = ["Mutual Fund", "Stocks", "EPF/PPF", "Gold", "Other"];
+const holdingNameLabels: Record<HoldingType, string> = {
+  "Mutual Fund": "Fund / scheme name",
+  Stocks: "Company / security name",
+  "EPF/PPF": "Account name",
+  Gold: "Gold holding name",
+  Other: "Asset name",
+};
+const holdingNamePlaceholders: Record<HoldingType, string> = {
+  "Mutual Fund": "e.g. Parag Parikh Flexi Cap Fund",
+  Stocks: "e.g. Reliance Industries",
+  "EPF/PPF": "e.g. Employee Provident Fund",
+  Gold: "e.g. 22K jewellery / Digital Gold",
+  Other: "e.g. Residential plot / RBI Bond",
+};
+const categoryFields: Record<HoldingType, { key: string; label: string; placeholder: string; numeric?: boolean }[]> = {
+  "Mutual Fund": [
+    { key: "scheme", label: "Scheme / fund name", placeholder: "e.g. Nifty 50 Index Fund" },
+    { key: "amc", label: "AMC", placeholder: "e.g. SBI Mutual Fund" },
+    { key: "folio", label: "Folio reference", placeholder: "Optional; avoid full account details" },
+    { key: "plan", label: "Plan & option", placeholder: "e.g. Direct · Growth" },
+    { key: "units", label: "Units held", placeholder: "e.g. 125.450", numeric: true },
+    { key: "nav", label: "Latest NAV (₹)", placeholder: "Optional", numeric: true },
+  ],
+  Stocks: [
+    { key: "company", label: "Company", placeholder: "Company / security name" },
+    { key: "ticker", label: "Ticker / symbol", placeholder: "e.g. RELIANCE" },
+    { key: "exchange", label: "Exchange", placeholder: "NSE / BSE" },
+    { key: "quantity", label: "Quantity held", placeholder: "Number of shares", numeric: true },
+    { key: "averagePrice", label: "Average buy price (₹)", placeholder: "Optional", numeric: true },
+    { key: "broker", label: "Broker / demat label", placeholder: "Optional" },
+  ],
+  "EPF/PPF": [
+    { key: "accountKind", label: "Account type", placeholder: "EPF / VPF / PPF" },
+    { key: "memberRef", label: "Member / account reference", placeholder: "Use a masked reference only" },
+    { key: "employer", label: "Employer / institution", placeholder: "Optional" },
+    { key: "employeeShare", label: "Employee contribution (₹)", placeholder: "Optional", numeric: true },
+    { key: "employerShare", label: "Employer contribution (₹)", placeholder: "Optional", numeric: true },
+  ],
+  Gold: [
+    { key: "goldForm", label: "Gold type", placeholder: "Physical / Digital / ETF / SGB" },
+    { key: "purity", label: "Purity", placeholder: "e.g. 22K / 24K / 999" },
+    { key: "weight", label: "Weight", placeholder: "e.g. 10.000", numeric: true },
+    { key: "weightUnit", label: "Weight unit", placeholder: "grams / kg" },
+    { key: "storage", label: "Storage / provider", placeholder: "Optional" },
+  ],
+  Other: [
+    { key: "assetCategory", label: "Asset category", placeholder: "Property / bonds / other" },
+    { key: "provider", label: "Provider / institution", placeholder: "Optional" },
+    { key: "reference", label: "Reference", placeholder: "Optional masked reference" },
+    { key: "description", label: "Description", placeholder: "Add useful details" },
+  ],
+};
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(minorUnitsToRupees(paise as never)));
+const amountInput = (paise: number) => minorUnitsToRupees(paise as never);
+const validDate = (value: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
+
+export default function InvestmentsWorkspace() {
+  const data = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
+  const [showHoldingForm, setShowHoldingForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [type, setType] = useState<HoldingType>("Mutual Fund");
+  const [invested, setInvested] = useState("");
+  const [openingValue, setOpeningValue] = useState("");
+  const [openingDate, setOpeningDate] = useState("");
+  const [holdingDetails, setHoldingDetails] = useState<InvestmentHoldingDetails>({});
+  const [detailPanel, setDetailPanel] = useState<"valuation" | "basis" | "link" | "history">("valuation");
+  const [valuationDate, setValuationDate] = useState(today());
+  const [valuationValue, setValuationValue] = useState("");
+  const [valuationNote, setValuationNote] = useState("");
+  const [basisTarget, setBasisTarget] = useState("");
+  const [basisReason, setBasisReason] = useState("");
+  const [transactionId, setTransactionId] = useState("");
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  const holdings = data.investmentHoldings.filter(item => !item.archived);
+  const positions = useMemo(() => holdings.map(holding => ({
+    holding,
+    position: calculateHoldingPosition(holding, data.investmentValuations, data.investmentContributions, data.investmentBasisAdjustments),
+  })), [holdings, data.investmentValuations, data.investmentContributions, data.investmentBasisAdjustments]);
+  const totals = positions.reduce((sum, item) => ({ invested: sum.invested + item.position.investedPaise, value: sum.value + item.position.currentValuePaise }), { invested: 0, value: 0 });
+  const selected = holdings.find(item => item.id === selectedId) ?? null;
+  const selectedPosition = positions.find(item => item.holding.id === selectedId)?.position ?? null;
+  const linkedTransactions = new Set(data.investmentContributions.map(item => item.transactionId));
+  const eligibleTransactions = data.transactions.filter(item => item.kind === "Investment" && !item.systemManaged && !item.linkedRecordType && !item.recurringTemplateId && !item.recurringOccurrenceId && !item.lendingLoanId && !item.plannedPaymentId && item.amount > 0 && item.date <= today() && !linkedTransactions.has(item.id));
+
+  function clearMessages() { setError(""); setNotice(""); }
+  function resetHoldingForm() {
+    setShowHoldingForm(false); setEditingId(null); setName(""); setType("Mutual Fund");
+    setInvested(""); setOpeningValue(""); setOpeningDate(""); setHoldingDetails({}); clearMessages();
+  }
+  function startCreate() { resetHoldingForm(); setShowHoldingForm(true); }
+  function startEdit(holding: InvestmentHolding) {
+    setEditingId(holding.id); setName(holding.name); setType(holding.type);
+    setInvested(amountInput(holding.openingInvestedPaise)); setOpeningValue(amountInput(holding.openingValuePaise));
+    setOpeningDate(holding.openingValuationDate ?? ""); setHoldingDetails({ ...(holding.details ?? {}) }); setShowHoldingForm(true); clearMessages();
+  }
+  function saveHolding(event: React.FormEvent) {
+    event.preventDefault();
+    try {
+      if (!name.trim()) throw new Error("Enter a holding name.");
+      const openingInvestedPaise = rupeesToMinorUnits(invested);
+      const openingValuePaise = rupeesToMinorUnits(openingValue);
+      if (openingInvestedPaise < 0 || openingValuePaise < 0) throw new Error("Amounts cannot be negative.");
+      if (openingDate && !validDate(openingDate)) throw new Error("Choose a valid opening valuation date.");
+      const existing = data.investmentHoldings.find(item => item.id === editingId);
+      const record: InvestmentHolding = {
+        ...(existing ?? {}), id: editingId ?? makeId("holding"), name: name.trim(), type,
+        details: Object.fromEntries(Object.entries(holdingDetails).filter(([, value]) => value.trim())) ,
+        openingInvestedPaise, openingValuePaise, openingValuationDate: openingDate || null,
+        ...(openingDate ? { openingValuationCreatedAt: existing?.openingValuationCreatedAt ?? new Date().toISOString() } : { openingValuationCreatedAt: null }),
+      };
+      setSharedInvestmentRecords({ investmentHoldings: editingId ? data.investmentHoldings.map(item => item.id === editingId ? record : item) : [...data.investmentHoldings, record] }, editingId ? "Investment holding details updated." : "Investment holding created.");
+      setSelectedId(record.id); resetHoldingForm(); setNotice(editingId ? "Holding updated." : "Holding added.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save holding."); }
+  }
+  function saveValuation(event: React.FormEvent) {
+    event.preventDefault();
+    if (!selected) return;
+    try {
+      const valuePaise = rupeesToMinorUnits(valuationValue);
+      const next = upsertManualValuation(data.investmentValuations, {
+        id: makeId("valuation"), holdingId: selected.id, effectiveDate: valuationDate,
+        createdAt: new Date().toISOString(), valuePaise, ...(valuationNote.trim() ? { note: valuationNote.trim() } : {}),
+      });
+      setSharedInvestmentRecords({ investmentValuations: next }, `Manual valuation recorded for ${selected.name}.`);
+      setValuationValue(""); setValuationNote(""); setNotice("Valuation saved. A same-day entry replaces the earlier valuation and is recorded in audit history."); setError("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save valuation."); }
+  }
+  function saveBasisCorrection(event: React.FormEvent) {
+    event.preventDefault();
+    if (!selected || !selectedPosition) return;
+    try {
+      const target = rupeesToMinorUnits(basisTarget);
+      const adjustment = createBasisAdjustment(selected.id, selectedPosition.investedPaise, target, basisReason, makeId("basis"), today(), new Date().toISOString());
+      setSharedInvestmentRecords({ investmentBasisAdjustments: [...data.investmentBasisAdjustments, adjustment] }, `Non-cash invested-basis correction for ${selected.name}.`);
+      setBasisTarget(""); setBasisReason(""); setNotice("Invested basis corrected. No Activity transaction or account balance was changed."); setError("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not correct invested basis."); }
+  }
+  function linkTransaction(event: React.FormEvent) {
+    event.preventDefault();
+    if (!selected || !transactionId) return;
+    try {
+      linkInvestmentContribution(selected.id, transactionId, makeId("contribution"));
+      setTransactionId(""); setNotice("Existing Investment transaction linked. No duplicate transaction or account posting was created."); setError("");
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not link transaction."); }
+  }
+
+  return <section className="section-workspace investments-workspace">
+    <div className="section-heading investments-heading">
+      <p className="eyebrow">INVESTMENTS · MANUAL TRACKING</p>
+      <h1>Investments</h1>
+      <p className="welcome-copy">Track holdings, update valuations and reconcile invested amounts. No live market connection is used.</p>
+    </div>
+    <div className="investment-summary-grid">
+      <article className="investment-summary-card"><span>Current value</span><strong>{money(totals.value)}</strong><small>{holdings.length} active {holdings.length === 1 ? "holding" : "holdings"}</small></article>
+      <article className="investment-summary-card"><span>Invested amount</span><strong>{money(totals.invested)}</strong><small>Includes explicitly linked contributions and basis corrections</small></article>
+      <article className="investment-summary-card"><span>Overall gain / loss</span><strong className={totals.value >= totals.invested ? "positive" : "negative"}>{money(totals.value - totals.invested)}</strong><small>Based on your latest manual valuations</small></article>
+    </div>
+    <div className="investment-toolbar"><div><h2>Your holdings</h2><p>Each holding keeps its own valuation and activity history.</p></div><button type="button" className="investment-primary" onClick={startCreate}>＋ Add holding</button></div>
+    {showHoldingForm && <form className="investment-form-panel" onSubmit={saveHolding}>
+      <div className="investment-panel-heading"><div><h3>{editingId ? "Edit holding" : "Add an investment holding"}</h3><p>Enter opening figures from a statement or your own records.</p></div><button type="button" className="investment-text-button" onClick={resetHoldingForm}>Cancel</button></div>
+      <div className="investment-form-grid">
+        <label>{holdingNameLabels[type]}<input value={name} onChange={e => setName(e.target.value)} placeholder={holdingNamePlaceholders[type]} required /></label>
+        <label>Investment type<select value={type} onChange={e => { const next = e.target.value as HoldingType; if (next !== type) setHoldingDetails({}); setType(next); }}>{types.map(item => <option key={item}>{item}</option>)}</select></label>
+        <label>Invested amount (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={invested} onChange={e => setInvested(e.target.value)} placeholder="0.00" required /></label>
+        <label>Opening current value (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={openingValue} onChange={e => setOpeningValue(e.target.value)} placeholder="0.00" required /></label>
+        <label>Opening valuation date <span className="investment-optional">(optional if unknown)</span><input type="date" value={openingDate} onChange={e => setOpeningDate(e.target.value)} /></label>
+        <details className="investment-category-fields">
+          <summary>More {type} details <span>Optional</span></summary>
+          <div className="investment-form-grid">
+            {categoryFields[type].filter(field => field.key !== "scheme" && field.key !== "company").map(field => <label key={field.key}>{field.label}<input type="text" inputMode={field.numeric ? "decimal" : undefined} value={holdingDetails[field.key] ?? ""} onChange={e => setHoldingDetails(current => ({ ...current, [field.key]: e.target.value }))} placeholder={field.placeholder} /></label>)}
+          </div>
+        </details>
+      </div>
+      <p className="investment-form-note">Optional details only. Use masked references; never enter passwords, PINs or full account credentials. An unknown opening date stays undated.</p>
+      <button type="submit" className="investment-primary">{editingId ? "Save changes" : "Create holding"}</button>
+    </form>}
+    {holdings.length === 0 && !showHoldingForm && <div className="investment-empty"><strong>No holdings yet</strong><p>Add a mutual fund, stock, EPF/PPF, gold or another asset to start tracking it.</p><button type="button" className="investment-primary" onClick={startCreate}>Add your first holding</button></div>}
+    <div className="investment-holdings-list">
+      {positions.map(({ holding, position }) => {
+        const active = selectedId === holding.id;
+        const contributionCount = data.investmentContributions.filter(item => item.holdingId === holding.id).length;
+        const latestDate = position.valuationDate ? new Date(`${position.valuationDate}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Undated opening value";
+        return <article className={`investment-holding-card${active ? " selected" : ""}`} key={holding.id}>
+          <button type="button" className="investment-holding-main" onClick={() => { setSelectedId(active ? null : holding.id); clearMessages(); }}>
+            <span className="investment-holding-symbol">{holding.type === "Mutual Fund" ? "MF" : holding.type === "EPF/PPF" ? "PF" : holding.type === "Stocks" ? "ST" : holding.type.slice(0,2).toUpperCase()}</span>
+            <span className="investment-holding-name"><strong>{holding.name}</strong><small>{holding.type} · {contributionCount} linked {contributionCount === 1 ? "contribution" : "contributions"}</small></span>
+            <span className="investment-holding-value"><strong>{money(position.currentValuePaise)}</strong><small>Current value</small></span>
+            <span className="investment-holding-chevron">{active ? "−" : "+"}</span>
+          </button>
+          {active && <div className="investment-detail">
+            <div className="investment-detail-metrics"><div><span>Invested</span><strong>{money(position.investedPaise)}</strong></div><div><span>Gain / loss</span><strong className={position.currentValuePaise >= position.investedPaise ? "positive" : "negative"}>{money(position.currentValuePaise - position.investedPaise)}</strong></div><div><span>Latest valuation</span><strong>{latestDate}</strong></div></div>
+            {position.valuationIsUndated && <p className="investment-note">This holding's opening value has no reliable date. Add a dated valuation when you have one.</p>}
+            <div className="investment-detail-actions"><button type="button" className="investment-secondary" onClick={() => startEdit(holding)}>Edit details</button></div>
+            {holding.details && Object.entries(holding.details).some(([, value]) => value) && <div className="investment-category-details">{categoryFields[holding.type].filter(field => holding.details?.[field.key]).map(field => <div key={field.key}><span>{field.label}</span><strong>{holding.details?.[field.key]}</strong></div>)}</div>}
+            <div className="investment-detail-tabs" role="group" aria-label="Holding actions">
+              <button type="button" className={detailPanel === "valuation" ? "active" : ""} onClick={() => setDetailPanel("valuation")}>Valuation</button>
+              <button type="button" className={detailPanel === "basis" ? "active" : ""} onClick={() => setDetailPanel("basis")}>Invested amount</button>
+              <button type="button" className={detailPanel === "link" ? "active" : ""} onClick={() => setDetailPanel("link")}>Link activity</button>
+              <button type="button" className={detailPanel === "history" ? "active" : ""} onClick={() => setDetailPanel("history")}>History</button>
+            </div>
+            <div className="investment-action-grid">
+              {detailPanel === "valuation" && <form className="investment-inline-form" onSubmit={saveValuation}>
+                <h4>Update valuation</h4><label>As of date<input type="date" value={valuationDate} max={today()} onChange={e => setValuationDate(e.target.value)} required /></label>
+                <label>Current value (₹)<input type="number" inputMode="decimal" min="0" step="0.01" value={valuationValue} onChange={e => setValuationValue(e.target.value)} placeholder="0.00" required /></label>
+                <label>Note <span className="investment-optional">(optional)</span><input value={valuationNote} onChange={e => setValuationNote(e.target.value)} placeholder="Statement / app value" /></label>
+                <button type="submit" className="investment-secondary">Save valuation</button>
+              </form>}
+              {detailPanel === "basis" && <form className="investment-inline-form" onSubmit={saveBasisCorrection}>
+                <h4>Correct invested amount</h4><label>Correct total invested (₹)<input type="number" inputMode="decimal" min="0" step="0.01" value={basisTarget} onChange={e => setBasisTarget(e.target.value)} placeholder={amountInput(position.investedPaise)} required /></label>
+                <label>Reason for correction<input value={basisReason} onChange={e => setBasisReason(e.target.value)} placeholder="e.g. Corrected statement basis" required /></label>
+                <button type="submit" className="investment-secondary">Save correction</button>
+                <small>This is a non-cash adjustment; no transaction is created.</small>
+              </form>}
+              {detailPanel === "link" && <form className="investment-inline-form investment-link-form" onSubmit={linkTransaction}>
+                <h4>Link an existing contribution</h4>
+                <label>Unlinked Investment transaction<select value={transactionId} onChange={e => setTransactionId(e.target.value)} required><option value="">Choose a transaction</option>{eligibleTransactions.map(item => <option key={item.id} value={item.id}>{item.title} · {money(rupeesToMinorUnits(item.amount))} · {item.date}</option>)}</select></label>
+                <button type="submit" className="investment-secondary" disabled={!transactionId}>Link transaction</button>
+                <small>Links the existing Activity record only. It does not create a second transaction.</small>
+              </form>}
+            </div>
+            {detailPanel === "history" && <div className="investment-history"><h4>Valuation history</h4>{data.investmentValuations.filter(item => item.holdingId === holding.id).sort((a,b) => b.effectiveDate.localeCompare(a.effectiveDate)).map(item => <div className="investment-history-row" key={item.id}><span><strong>{money(item.valuePaise)}</strong><small>{item.effectiveDate}{item.note ? ` · ${item.note}` : ""}</small></span><small>Manual valuation</small></div>)}{data.investmentValuations.every(item => item.holdingId !== holding.id) && <p>No dated valuations recorded yet.</p>}</div>}
+          </div>}
+        </article>;
+      })}
+    </div>
+    {error && <p className="investment-message error" role="alert">{error}</p>}
+    {notice && <p className="investment-message success" role="status">{notice}</p>}
+    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. Values are stored locally in this workspace; live market prices are not fetched.</p>
+  </section>;
+}

@@ -1,4 +1,5 @@
 import type { WorkspaceSnapshot } from "./store";
+import { rupeesToMinorUnits } from "../domain/money";
 
 /**
  * Deterministic, synthetic-only FM-01E test workspace.
@@ -127,5 +128,21 @@ export function createFullTestSnapshot(): WorkspaceSnapshot {
     recurringTemplates: [{ id: "test-recurring-electricity", name: "Electricity", title: "Electricity bill", amount: 1800, kind: "Expense", category: "Utilities", accountId: "test-acc-hdfc", frequency: "monthly", nextDue: "2027-01-08", startDate: "2026-12-08", endMode: "forever", active: true }],
     recurringOccurrences: [],
     paymentCommitments: [{ id: "test-commitment-insurance", name: "Quarterly insurance", amount: 7300, dueDate: "2027-01-15", category: "Insurance", accountId: "test-acc-hdfc", status: "pending", notes: "Synthetic reminder only" }],
+    investmentHoldings: [
+      { id: "test-holding-index", name: "Sample Nifty Index Fund", type: "Mutual Fund", openingInvestedPaise: rupeesToMinorUnits(150000), openingValuePaise: rupeesToMinorUnits(160000), openingValuationDate: "2026-01-01", openingValuationCreatedAt: "2026-01-01T00:00:00.000Z" },
+      { id: "test-holding-ppf", name: "Sample PPF Account", type: "EPF/PPF", openingInvestedPaise: rupeesToMinorUnits(30000), openingValuePaise: rupeesToMinorUnits(32000), openingValuationDate: "2026-01-01", openingValuationCreatedAt: "2026-01-01T00:00:00.000Z" },
+      { id: "test-holding-stock", name: "Sample Bluechip Ltd.", type: "Stocks", openingInvestedPaise: rupeesToMinorUnits(25000), openingValuePaise: rupeesToMinorUnits(27000), openingValuationDate: "2026-01-01", openingValuationCreatedAt: "2026-01-01T00:00:00.000Z" },
+    ],
+    investmentValuations: [
+      { id: "test-valuation-index", holdingId: "test-holding-index", effectiveDate: "2026-12-20", createdAt: "2026-12-20T10:00:00.000Z", valuePaise: rupeesToMinorUnits(168500), note: "Synthetic month-end valuation" },
+      { id: "test-valuation-ppf", holdingId: "test-holding-ppf", effectiveDate: "2026-12-20", createdAt: "2026-12-20T10:05:00.000Z", valuePaise: rupeesToMinorUnits(35500), note: "Synthetic statement value" },
+      { id: "test-valuation-stock", holdingId: "test-holding-stock", effectiveDate: "2026-12-20", createdAt: "2026-12-20T10:10:00.000Z", valuePaise: rupeesToMinorUnits(29200), note: "Synthetic manual market value" },
+    ],
+    investmentContributions: [
+      { id: "test-contribution-sip", holdingId: "test-holding-index", transactionId: "test-tx-investment", date: "2026-12-07", createdAt: "2026-12-07T10:00:00.000Z", amountPaise: rupeesToMinorUnits(5000) },
+      { id: "test-contribution-ppf", holdingId: "test-holding-ppf", transactionId: "test-tx-ppf-may", date: "2026-05-25", createdAt: "2026-05-25T10:00:00.000Z", amountPaise: rupeesToMinorUnits(3000) },
+      { id: "test-contribution-stock", holdingId: "test-holding-stock", transactionId: "test-tx-stocks-sep", date: "2026-09-18", createdAt: "2026-09-18T10:00:00.000Z", amountPaise: rupeesToMinorUnits(2500) },
+    ],
+    investmentBasisAdjustments: [],
   };
 }
