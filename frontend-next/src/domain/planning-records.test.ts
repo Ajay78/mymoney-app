@@ -21,6 +21,14 @@ describe("FM-01F lossless legacy planning adapters", () => {
     const commitment = { id: "p1", name: "Insurance", amount: 7300, dueDate: "2027-01-15", category: "Insurance", accountId: "a1", notes: "Quarterly", status: "paid", paidAt: "2027-01-14", transactionId: "tx-paid", custom: "kept" };
     expect(restoreLegacyPaymentCommitment(adaptLegacyPaymentCommitment(commitment).value)).toEqual(commitment);
   });
+  it("preserves absent optional legacy fields instead of materialising defaults", () => {
+    const template = { id: "r2", name: "Salary", title: "Salary", amount: 50000, kind: "Income", category: "Salary", accountId: "a1", frequency: "monthly", nextDue: "2027-01-01" };
+    expect(restoreLegacyRecurringTemplate(adaptLegacyRecurringTemplate(template).value)).toEqual(template);
+    const commitment = { id: "p2", name: "Rent", amount: 10000, dueDate: "2027-01-05", accountId: "a1" };
+    expect(restoreLegacyPaymentCommitment(adaptLegacyPaymentCommitment(commitment).value)).toEqual(commitment);
+    const occurrence = { id: "o2", templateId: "r2", dueDate: "2027-01-01", transactionId: "tx1" };
+    expect(restoreLegacyRecurringOccurrence(adaptLegacyRecurringOccurrence(occurrence).value)).toEqual(occurrence);
+  });
   it("reports malformed amounts and dates without discarding the original raw record", () => {
     const raw = { id: "b2", month: "2026-13", category: "Other", amount: 10.123, legacyExtra: "keep" };
     const adapted = adaptLegacyBudget(raw);
