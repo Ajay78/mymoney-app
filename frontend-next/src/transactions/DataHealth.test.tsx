@@ -60,7 +60,7 @@ describe("FM-01E Data Health workspace", () => {
     setSharedTransactions([...base, a, b]);
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     render(<DataHealth onOpenTransaction={vi.fn()} onOpenLoan={vi.fn()} />);
-    let pair = screen.getByText(/Match .* confidence/).closest("article") as HTMLElement;
+    const pair = screen.getByText(/Match .* confidence/).closest("article") as HTMLElement;
     fireEvent.click(within(pair).getByRole("button", { name: "Delete A" }));
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(getWorkspaceSnapshot().transactions.some(item => item.id === a.id)).toBe(true);
