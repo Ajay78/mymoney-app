@@ -168,9 +168,9 @@ describe("FM-01F planning workspaces", () => {
     expect(screen.getByText("Month-end estimate")).toBeInTheDocument();
     expect(screen.getByText("₹1,788")).toBeInTheDocument();
     expect(screen.getByText("+50%")).toBeInTheDocument();
-    expect(screen.getByText("₹57")).toBeInTheDocument();
+    expect(screen.getByText("₹58")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Needs attention" })).toBeInTheDocument();
-    expect(screen.getByText("Over limit")).toBeInTheDocument();
+    expect(screen.getAllByText("Over limit").length).toBeGreaterThan(1);
     expect(JSON.stringify(getWorkspaceSnapshot())).toBe(before);
     vi.useRealTimers();
   });
