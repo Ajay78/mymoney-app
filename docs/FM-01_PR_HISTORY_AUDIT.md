@@ -980,3 +980,6 @@ Branch: `feat/activity-transactions-productivity-batch`. Planned and implemented
 ## PR #232 — Optional split expense allocations — in progress
 
 Branch: `feat/split-expense-allocations`. Adds an optional category allocation list to one Expense transaction, with positive amount/category validation and exact total matching; edit and duplicate retain allocations. Existing account balance logic continues to post the single parent amount once. Activity search/category filters and details, account movement details and selected CSV export expose allocations. Bulk category correction is withheld for selections containing split expenses. Ordinary expenses remain unchanged. Future budget/report aggregation is deferred to FM-01F/FM-01I. CI, exact-head staging deployment and user acceptance pending; production remains untouched.
+
+
+PR #232 follow-up refinement: grouped expense category choices, added Household Supplies and Vehicle Maintenance & Parking without renaming historical categories, unique allocation validation, blank independent category selection, remaining-amount feedback, neutral split Activity label and mobile row layout correction. Still subject to CI, exact-head staging deployment and user acceptance.
