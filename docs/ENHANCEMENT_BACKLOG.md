@@ -640,3 +640,6 @@ Goals v2 is accepted. **EN-FM01F-BUDGETS-01 is now the active enhancement milest
 ### Budgets v2 implementation checkpoint — 26 December 2026
 
 User approved the five-part scope after the audit. Implementation adds a four-part monthly summary, average daily spending pace, a clearly labelled month-end estimate for the current month only, previous-month recorded-expense comparison, consolidated attention for 80%/100%/>100% statuses, category-level month comparison, and a review preview before copying only missing prior-month budgets. Forecasts are estimates only; no transactions, account balances or financial rules are changed. Split allocations remain category-specific and overall totals count the parent expense once. Original Budget baseline remains accepted. Payments & Recurring and Calendar remain parked. PR #238 is open/draft/unmerged; exact-head CI and isolated staging deployment are pending.
+
+
+Exact code head `86ebe1a2bc366213752d894b9aaff067b438b24a` successfully built and deployed to isolated Next staging preview https://7d7a6271.mymoney-next-staging.pages.dev. Cloudflare's `npm run build` completed TypeScript and Vite production build. GitHub Actions and combined commit status currently show no exact-head run/check; ESLint and Vitest remain pending verification. User iPhone acceptance is not yet requested; do not mark Budgets v2 accepted.
