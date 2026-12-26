@@ -4,7 +4,7 @@ import { generateRecurringOccurrences } from "../domain/planning";
 import type { PlanningSourceRecord } from "./store";
 import "./planning-workspace.css";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const id = () => `plan-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const money = (v: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(v);
 
