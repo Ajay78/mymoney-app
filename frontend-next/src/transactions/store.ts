@@ -268,6 +268,40 @@ export function recordPlannedPayment(request: PlannedPaymentRequest): Transactio
 }
 
 
+/** Remove a linked planned payment and reverse its planning totals in one commit. */
+export function removePlannedPayment(paymentId: string): void {
+  const transaction = snapshot.transactions.find(item => item.plannedPaymentId === paymentId);
+  if (!transaction) throw new Error("This linked payment could not be found. Refresh and try again.");
+  if (transaction.paymentCommitmentId) {
+    const record = snapshot.paymentCommitments.find(item => item.id === transaction.paymentCommitmentId);
+    if (!record) throw new Error("The payment commitment is missing. The transaction was not changed.");
+    const ids = Array.isArray(record.paymentTransactionIds) ? record.paymentTransactionIds as string[] : [];
+    const nextIds = ids.filter(id => id !== transaction.id);
+    const paidAmount = Math.max(0, Math.round((Number(record.paidAmount ?? 0) - transaction.amount) * 100) / 100);
+    const status = paidAmount === 0 ? "upcoming" : paidAmount >= Number(record.amount ?? 0) - 0.000001 ? "paid" : "partial";
+    commit({
+      transactions: snapshot.transactions.filter(item => item.id !== transaction.id),
+      paymentCommitments: snapshot.paymentCommitments.map(item => item.id === record.id ? { ...item, paymentTransactionIds: nextIds, paidAmount, status } : item),
+    }, "Reverse linked commitment payment.");
+    return;
+  }
+  if (transaction.recurringOccurrenceId) {
+    const record = snapshot.recurringOccurrences.find(item => item.id === transaction.recurringOccurrenceId);
+    if (!record) throw new Error("The recurring occurrence is missing. The transaction was not changed.");
+    const payments = (Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string; date?: string }[] : []).filter(item => item.transactionId !== transaction.id);
+    const state = recurringOccurrencePaymentState(Number(record.amount ?? 0), payments);
+    commit({
+      transactions: snapshot.transactions.filter(item => item.id !== transaction.id),
+      recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === record.id ? {
+        ...item, payments, transactionIds: payments.map(item => item.transactionId).filter((id): id is string => Boolean(id)),
+        paidAmount: state.paidAmount, status: state.status,
+      } : item),
+    }, "Reverse linked recurring payment.");
+    return;
+  }
+  throw new Error("This transaction is not linked to a planned payment.");
+}
+
 export type HistoricalCashReviewRequest =
   | { key: string; decision: "left_unlinked" }
   | { key: string; decision: "link"; walletId: string; balanceTreatment: "include" | "exclude" };
