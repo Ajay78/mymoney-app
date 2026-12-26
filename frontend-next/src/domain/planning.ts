@@ -115,6 +115,7 @@ export function generateRecurringOccurrences(
   if (!template.id || !Number.isFinite(template.amount) || template.amount <= 0 || !isDateOnly(template.nextDueDate) || !isDateOnly(throughDate)) {
     throw new Error("A recurring template needs an ID, positive amount and valid due dates.");
   }
+  if (!["weekly", "monthly", "quarterly", "yearly"].includes(template.frequency)) throw new Error("Choose a supported recurring frequency.");
   if (template.endMode === "duration" && (!Number.isInteger(template.durationMonths) || (template.durationMonths ?? 0) < 1 || (template.durationMonths ?? 0) > 600)) {
     throw new Error("Recurring duration must be a whole number from 1 to 600 months.");
   }
