@@ -925,3 +925,9 @@ A user staging test found that a monthly recurring template with an end conditio
 ## FM-01G Next modernisation — 26 December 2026
 
 FM-01G is the active canonical module after FM-01F. Do not confuse the completed legacy Phase 4/P4A–P4C production history with completion of the new Next workspace. PR #239 introduces canonical interest-position calculations in frontend-next/src/domain/lending-interest.ts, regression coverage for legacy month matching, month-end boundaries, paise rounding, unpaid carry-forward, advance credit, partial principal and future-dated repayments, and initial Lending overview integration. Status: In Progress; exact-head CI, isolated Pages preview and user iPhone acceptance are pending. No financial posting, Pool, Cash Wallet, Worker, D1, OAuth, Drive or production main changes are included.
+
+
+### FM-01G phase 1 — accepted; borrower statements — implementation in progress (26 Dec 2026)
+- User accepted the canonical interest position and repayment calculation slice on iPhone.
+- PR #239 adds detailed borrower CSV/PDF statement generation in the Next workspace; pending automated verification and device acceptance.
+- No production merge or service changes.
