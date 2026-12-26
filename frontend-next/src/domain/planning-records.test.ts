@@ -28,6 +28,8 @@ describe("FM-01F lossless legacy planning adapters", () => {
     expect(restoreLegacyPaymentCommitment(adaptLegacyPaymentCommitment(commitment).value)).toEqual(commitment);
     const occurrence = { id: "o2", templateId: "r2", dueDate: "2027-01-01", transactionId: "tx1" };
     expect(restoreLegacyRecurringOccurrence(adaptLegacyRecurringOccurrence(occurrence).value)).toEqual(occurrence);
+    const withStatus = { ...occurrence, status: "partial" };
+    expect(restoreLegacyRecurringOccurrence(adaptLegacyRecurringOccurrence(withStatus).value)).toEqual(withStatus);
   });
   it("reports malformed amounts and dates without discarding the original raw record", () => {
     const raw = { id: "b2", month: "2026-13", category: "Other", amount: 10.123, legacyExtra: "keep" };
