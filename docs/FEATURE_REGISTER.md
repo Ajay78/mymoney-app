@@ -1020,3 +1020,21 @@ Pool funding and adjustment deletion now checks the resulting projected balance 
 
 ### FM-01G reconciliation and merge status — 26 December 2026
 PR #242 and PR #243 are merged into `staging-next`. PR #243 was reconciled on top of the PR #242 target state, retaining the guarded loan-deletion domain/UI behaviour while applying borrower-specific consolidated statement balances, borrower identification in CSV/PDF exports, and the additive Pool movement deletion guard. The reconciled feature tree is identical to the exact-head tree that passed TypeScript, ESLint, unit tests and production build on `21008a0720c769f7993847fdca802c4f17842cef`; the user had already accepted the feature on iPhone staging. The Pages preview for reconciliation commit `0ec818c0c234d7b0b5d66081d896588e29ea478f` completed successfully at `https://a94dad19.mymoney-staging.pages.dev`. The post-merge `staging-next` Pages deployment for `9120bc05dbb547784380ceab5c5a9ab793a18423` was queued at the time of this update. A Cloudflare Worker build for the earlier feature head reported Failed / Not deployed; no Worker deployment occurred and no backend or Worker code was changed by this batch. Production `main`, Worker, D1, OAuth, Drive and real financial data remain untouched. FM-01G remains In Progress; do not mark the module complete until the remaining roadmap and integration/release checks are reviewed.
+
+
+## FM-01G staging audit and acceptance reconciliation — 26 December 2026
+
+This supersedes earlier FM-01G entries above that still show PR #239–#243 work as pending, in progress on feature branches, or awaiting staging acceptance.
+
+- [x] Canonical simple-interest position and repayment calculation parity, including anniversary matching, month-end handling, manual half-month increments, pending-interest carry-forward and advance credit — PR #239; exact-head CI run `51964224783`; user accepted phase 1 on iPhone.
+- [x] Borrower-first grouping, borrower-level metrics/recovery rate, optional elapsed-month guidance, interest-due preview, editable repayment shortcuts and explicit repayment modes — PR #241; exact-head CI run `51974549831`; user accepted staging.
+- [x] Chronological activity timeline, principal/interest split, running principal and distinct principal-recovered/settled states — PR #241; user accepted staging.
+- [x] Pool funding/adjustment lifecycle, audit snapshots, date-specific informational reconciliation, opening-baseline correction preview and additive opening-balance semantics — PRs #239/#241; exact-head verification and user staging acceptance recorded.
+- [x] Signed/chronological Pool CSV with end-of-day balance, principal/interest split and reconciliation fields — PR #241; user accepted staging.
+- [x] Guarded loan deletion for repayment history and linked transaction dependencies, with impact preview and audited mutation — PR #242; exact-head CI run `51975391912`.
+- [x] Borrower-specific consolidated statement balances and borrower identification in CSV/PDF — PR #243; exact-head CI run `51977708191`; reconciled tree run `51978357169`; user accepted staging.
+- [x] Lending Pool movement deletion guard evaluates the post-delete projection across all dated movements and fails closed for negative/unavailable projection — PR #243; user accepted staging.
+- [x] Merged PR #243 Pages deployment succeeded at `https://db873c05.mymoney-staging.pages.dev`; latest documentation-only staging deployment succeeded at `https://f3b5554b.mymoney-staging.pages.dev`.
+- [ ] Production `main` merge, production deployment and post-release verification — not authorised or performed; do not attempt.
+
+**Status: In Progress at programme level.** Approved FM-01G staging scope has been implemented, automated checks passed on the cited exact/reconciled heads, isolated Pages deployment succeeded and user staging acceptance is recorded. Production release remains a separate future approval boundary. Optional reminders/due dates, expanded transaction linking, forgiveness/write-off, receipt attachments and other market-benchmark ideas remain deferred and do not block this staging-scope audit.
