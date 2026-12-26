@@ -812,3 +812,8 @@ The user accepted the dependency-based FM-01E deferrals and authorised FM-01F to
 - Activated the full-width Budgets workspace CSS selector by applying its missing root class. Device acceptance of the overall iPhone layout remains pending.
 - Preserve the improved split-expense rule: category actuals sum matching allocations; overall actual counts the parent expense once. Income, Transfers and Investment contributions are excluded.
 - Budgets remains In Progress; do not mark FM-01F complete or move to Goals until all Budget acceptance gates pass.
+
+
+### FM-01F Budgets acceptance — 26 December 2026
+
+Budgets is accepted on iPhone staging after the final edit/copy/delete checks. The exact status boundaries are 80% to below 100% = Near limit, exactly 100% = Limit reached, and above 100% = Over limit. Exact PR head `55d04a7cd8e10b9887d81a37cce46f16092fa52f` passed TypeScript, ESLint (four existing warnings, no errors), 307 tests across 31 files, production build and exact-head Cloudflare Pages deployment https://bfaf729e.mymoney-next-staging.pages.dev. Budgets is accepted as a module; FM-01F remains In Progress. Next active module: Goals. Payments & Recurring and Calendar remain parked until Goals is completed and accepted. PR #238 remains draft/open/unmerged; production is untouched.
