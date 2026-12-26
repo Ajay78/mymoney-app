@@ -120,7 +120,7 @@ describe("My Money Next staging Home", () => {
     fireEvent.change(screen.getByLabelText("Holding name"), { target: { value: "Test Index Fund" } });
     fireEvent.change(screen.getByLabelText("Invested amount (₹)"), { target: { value: "10000" } });
     fireEvent.change(screen.getByLabelText("Opening current value (₹)"), { target: { value: "10500" } });
-    fireEvent.change(screen.getByLabelText("Opening valuation date"), { target: { value: "2026-12-01" } });
+    fireEvent.change(screen.getByLabelText(/Opening valuation date/), { target: { value: "2026-12-01" } });
     fireEvent.click(screen.getByRole("button", { name: "Create holding" }));
     expect(screen.getByRole("button", { name: /Test Index Fund/ })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Current value (₹)"), { target: { value: "11250" } });
