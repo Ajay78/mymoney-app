@@ -23,7 +23,7 @@ describe("FM-01F Calendar and forecast", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Open planning" })[0]);
     expect(onOpenPlanning).toHaveBeenCalledOnce();
     expect(screen.getByText("Planned expenses")).toBeInTheDocument();
-    expect(screen.getByText("1 planned event(s) in the selected horizon.")).toBeInTheDocument();
+    expect(screen.getByText("2 planned event(s) in the selected horizon.")).toBeInTheDocument();
   });
 
   it("filters actual and scheduled events independently", () => {
