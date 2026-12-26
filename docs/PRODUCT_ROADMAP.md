@@ -1160,3 +1160,6 @@ The new Next FM-01G workstream is active after the FM-01F merge to staging-next.
 - Phase 1 (canonical interest position and repayment calculations): user-accepted on iPhone.
 - Borrower PDF/CSV statement parity: implemented on PR #239; automated verification and iPhone acceptance pending.
 - FM-01G remains In Progress. Pool movement lifecycle corrections, rollback/audit, reconciliation and integration safeguards remain outstanding.
+
+
+- Pool lifecycle phase 3 implementation checkpoint: edit/delete manual funding and adjustment movements with before/after audit snapshots; selected-date reconciliation snapshots; source-linked loan/repayment events remain protected. Regression added for audit lifecycle. Await exact-head CI, preview and iPhone acceptance. No merge/production changes.
