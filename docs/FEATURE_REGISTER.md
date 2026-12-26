@@ -920,3 +920,8 @@ A user staging test found that a monthly recurring template with an end conditio
 - Exact code head `7db46b49cfe1683c42e6e48ea0fb5bc42ccd5955` passed GitHub Actions run `51934249803` (Frontend Next verification).
 - User iPhone staging acceptance: **PASSED**. This closes the recurring projection correction acceptance; it is not merge authorization.
 - PR #238 remains draft/open/unmerged against `staging-next`. Production `main`, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.
+
+
+## FM-01G Next modernisation — 26 December 2026
+
+FM-01G is the active canonical module after FM-01F. Do not confuse the completed legacy Phase 4/P4A–P4C production history with completion of the new Next workspace. PR #239 introduces canonical interest-position calculations in frontend-next/src/domain/lending-interest.ts, regression coverage for legacy month matching, month-end boundaries, paise rounding, unpaid carry-forward, advance credit, partial principal and future-dated repayments, and initial Lending overview integration. Status: In Progress; exact-head CI, isolated Pages preview and user iPhone acceptance are pending. No financial posting, Pool, Cash Wallet, Worker, D1, OAuth, Drive or production main changes are included.
