@@ -144,7 +144,7 @@ export function generateRecurringOccurrences(
   }
   if (template.active === false || throughDate < template.nextDueDate) return [];
   const maxDurationOccurrences = template.endMode !== "duration" ? null : template.frequency === "weekly" ? template.durationWeeks ?? null : template.frequency === "quarterly" ? template.durationQuarters ?? null : template.frequency === "yearly" ? template.durationYears ?? null : null;
-  const durationEndDate = template.endMode === "duration" && (template.frequency === "monthly" || maxDurationOccurrences === null) ? addCalendarMonthsClamped(template.startDate && isDateOnly(template.startDate) ? template.startDate : template.nextDueDate, template.durationMonths ?? 0) : null;
+  const durationEndDate = template.endMode === "duration" && (template.frequency === "monthly" || maxDurationOccurrences === null) ? addCalendarMonthsClamped(template.startDate && isDateOnly(template.startDate) ? template.startDate : template.nextDueDate, Math.max(0, (template.durationMonths ?? 1) - 1)) : null;
   const existing = new Set(existingOccurrenceIds);
   const occurrences: GeneratedRecurringOccurrence[] = [];
   let dueDate: string = template.nextDueDate;
