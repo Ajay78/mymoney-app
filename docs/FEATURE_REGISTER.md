@@ -1043,3 +1043,14 @@ This supersedes earlier FM-01G entries above that still show PR #239–#243 work
 - [ ] Production `main` merge, production deployment and post-release verification — not authorised or performed; do not attempt.
 
 **Status: In Progress at programme level.** Approved FM-01G staging scope has been implemented, automated checks passed on the cited exact/reconciled heads, isolated Pages deployment succeeded and user staging acceptance is recorded. Production release remains a separate future approval boundary. Optional reminders/due dates, expanded transaction linking, forgiveness/write-off, receipt attachments and other market-benchmark ideas remain deferred and do not block this staging-scope audit.
+
+
+## FM-01E staging-scope closeout — 26 December 2026
+
+The source and PR audit has reconciled the FM-01E staging baseline through PR #237 and the latest documentation baseline. Delivered areas include lossless workspace contracts, canonical derived account balances and breakdowns, historical Cash review, Lending principal Activity/account-detail integration, account-reference safeguards, Activity/account workflows, and mixed-ledger/reconciliation regression coverage.
+
+The former FM-01F dependency is now integrated on staging: recurring templates, occurrences and payment commitments are canonical workspace collections; account deletion passes these collections to the shared reference registry; linked payment creation, existing SIP linking and reversal keep transaction and planning state together, with no duplicate posting.
+
+**Accepted deferrals remain explicit:** full Data Health/Audit/Corrections and legacy backup/import to FM-01J; full reports and cross-module analytics to FM-01I. PR #235 was closed unmerged and is not counted as delivered. These accepted deferrals do not authorise silent data repair or financial-rule changes.
+
+**Disposition:** FM-01E staging implementation scope is reconciled and ready for dependent-module work. The Feature Register status remains **In Progress** because its Completed definition requires merge to production `main` and release acceptance. Production `main`, Worker, D1, OAuth, Drive and real financial data remain untouched. The next module-design/audit step is FM-01H Investments & Wealth.
