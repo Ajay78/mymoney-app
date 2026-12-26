@@ -975,3 +975,8 @@ PR #230 passed GitHub Actions and exact-head Pages staging deployment, was accep
 ## PR #231 — consolidated Activity productivity batch — in progress
 
 Branch: `feat/activity-transactions-productivity-batch`. Planned and implemented scope includes recent search reuse, richer transaction details, bulk selection, same-kind bulk category correction, confirmed bulk deletion and selected-record CSV export. Bulk operations use the existing store/audit pipeline and exclude linked/system-managed, Lending principal and unsupported historical records. Transfers may be exported or deleted after confirmation but are not eligible for category changes. No financial calculation or transaction schema changes. CI, exact-head staging deployment and user acceptance pending.
+
+
+## PR #232 — Optional split expense allocations — in progress
+
+Branch: `feat/split-expense-allocations`. Adds an optional category allocation list to one Expense transaction, with positive amount/category validation and exact total matching; edit and duplicate retain allocations. Existing account balance logic continues to post the single parent amount once. Activity search/category filters and details, account movement details and selected CSV export expose allocations. Bulk category correction is withheld for selections containing split expenses. Ordinary expenses remain unchanged. Future budget/report aggregation is deferred to FM-01F/FM-01I. CI, exact-head staging deployment and user acceptance pending; production remains untouched.
