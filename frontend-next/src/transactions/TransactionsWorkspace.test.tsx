@@ -1148,4 +1148,31 @@ describe("FM-01E accounts and activity workspace", () => {
     }
   });
 
+  it("saves a split expense as one transaction with category allocations", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add transaction/i }));
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "5000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Split supermarket bill" } });
+    fireEvent.change(screen.getByLabelText("Date"), { target: { value: "2026-12-26" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "Split this expense across categories" }));
+    fireEvent.change(screen.getByLabelText("Split amount 1"), { target: { value: "3000" } });
+    fireEvent.change(screen.getByLabelText("Split amount 2"), { target: { value: "1200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add category" }));
+    fireEvent.change(screen.getByLabelText("Split amount 3"), { target: { value: "800" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+
+    const saved = getSharedTransactions().find((transaction) => transaction.title === "Split supermarket bill");
+    expect(saved).toMatchObject({
+      kind: "Expense",
+      amount: 5000,
+      allocations: [
+        { category: "Groceries", amount: 3000 },
+        { category: "Household", amount: 1200 },
+        { category: "Personal care", amount: 800 },
+      ],
+    });
+    expect(getSharedTransactions().filter((transaction) => transaction.title === "Split supermarket bill")).toHaveLength(1);
+  });
+
+
 });
