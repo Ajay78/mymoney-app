@@ -13,7 +13,7 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "30000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
     expect(screen.getByText("Overall monthly budget")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Household" } });
+    fireEvent.change(screen.getByPlaceholderText("Overall monthly budget"), { target: { value: "Household" } });
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "15000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
     expect(screen.getByText("Household")).toBeInTheDocument();
