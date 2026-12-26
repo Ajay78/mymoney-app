@@ -111,6 +111,24 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("button", { name: "Save loan" })).toHaveClass("ds-button");
   });
 
+  it("opens the functional Investments workspace and saves a holding with a dated valuation", () => {
+    window.history.pushState({}, "", "/?section=investments");
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Investments" })).toBeInTheDocument();
+    expect(screen.queryByText("Navigation ready · Module not implemented")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Add holding/ }));
+    fireEvent.change(screen.getByLabelText("Holding name"), { target: { value: "Test Index Fund" } });
+    fireEvent.change(screen.getByLabelText("Invested amount (₹)"), { target: { value: "10000" } });
+    fireEvent.change(screen.getByLabelText("Opening current value (₹)"), { target: { value: "10500" } });
+    fireEvent.change(screen.getByLabelText("Opening valuation date"), { target: { value: "2026-12-01" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create holding" }));
+    expect(screen.getByRole("button", { name: /Test Index Fund/ })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Current value (₹)"), { target: { value: "11250" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save valuation" }));
+    expect(screen.getByText(/Valuation saved/)).toBeInTheDocument();
+    expect(screen.getByText("₹11,250.00")).toBeInTheDocument();
+  });
+
   it("restores the selected workspace when browser history changes", () => {
     render(<App />);
     window.history.pushState({ section: "lending" }, "", "/?section=lending");
