@@ -755,3 +755,5 @@ PR #239 begins the correction with a pure canonical interest module and regressi
 
 ### FM-01G Pool review clarity — PR #241 follow-up
 The Lending Pool workspace now presents the opening baseline in activity, groups movements into dated checkpoints with end-of-day calculated balances, and labels reconciliation variance as matched/surplus/shortfall. This is a read-only presentation improvement; reconciliation remains a snapshot and never posts an adjustment. Exact-head CI, preview and user acceptance are required before merge.
+
+- **Acceptance update (26 Dec 2026):** User passed the Lending Pool activity and reconciliation clarity staging test on iPhone. Keep PR #241 unmerged until the user explicitly says “Merge”.
