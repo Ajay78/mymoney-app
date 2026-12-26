@@ -10,9 +10,13 @@ describe("FM-01F planning workspaces", () => {
   it("saves overall and category budgets without changing transactions", () => {
     const before = JSON.stringify(getWorkspaceSnapshot().transactions);
     render(<PlanningWorkspace mode="budgets" />);
+    expect(screen.queryByLabelText("Monthly limit (₹)")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "30000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
     expect(screen.getByText("Overall monthly budget")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Monthly limit (₹)")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
     fireEvent.change(screen.getByPlaceholderText("Overall monthly budget"), { target: { value: "Household" } });
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "15000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
@@ -24,6 +28,7 @@ describe("FM-01F planning workspaces", () => {
   it("drills from a category budget into its matching Activity transactions", () => {
     const onOpenTransaction = vi.fn();
     render(<PlanningWorkspace mode="budgets" onOpenTransaction={onOpenTransaction} />);
+    fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
     fireEvent.change(screen.getByPlaceholderText("Overall monthly budget"), { target: { value: "Household" } });
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "20000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
