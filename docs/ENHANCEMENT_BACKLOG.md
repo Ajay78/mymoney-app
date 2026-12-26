@@ -600,3 +600,5 @@ PR #229 and PR #230 are merged and user-accepted; their earlier pending statuses
 
 
 Split-expense implementation is in PR #232. It does not change the balance engine or make split entry mandatory.
+
+PR #232 category UX refinement: grouped expense categories and two practical additions (Household Supplies; Vehicle Maintenance & Parking), while retaining existing labels. Split allocation rows require unique categories and show exact remaining balance. No category is inferred from the first selection; users choose only categories represented on the receipt.
