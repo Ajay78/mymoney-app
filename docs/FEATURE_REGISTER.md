@@ -1012,3 +1012,7 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 
 ### FM-01G consolidated borrower statement balance correction — 26 December 2026
 The All Borrowers ledger now maintains a separate running principal balance per canonical borrower identity (name + normalized phone), rather than incorrectly combining balances across different borrowers. The borrower CSV includes an explicit Borrower column, and the PDF activity rows identify the borrower. Repeat loans for the same borrower remain grouped together. No lending records, interest rules, account postings or Pool rules are changed. Regression coverage added; exact-head CI and staging preview pending. Stacked on PR #242; do not merge without explicit approval.
+
+
+### FM-01G Pool deletion guard — 26 December 2026
+Pool funding and adjustment deletion now checks the resulting projected balance across all dated movements. The check respects the additive opening-balance contract and blocks deletion when the projection is unavailable or would become negative. Regression tests added; exact-head CI and staging preview pending.
