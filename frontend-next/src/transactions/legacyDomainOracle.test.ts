@@ -321,7 +321,7 @@ describe("FM-01E dated balance differential matrix against the D1 oracle", () =>
       { id: "matrix-income", kind: "Income", amount: 1000, date: "2026-12-04", accountId: "bank" },
       { id: "matrix-expense", kind: "Expense", amount: 120.25, date: "2026-12-05", accountId: "bank" },
       { id: "matrix-investment", kind: "Investment", amount: 50.5, date: "2026-12-08", accountId: "bank" },
-      { id: "matrix-preopen-transfer", kind: "Transfer", amount: 200, date: "2026-12-09", accountId: "bank", toAccountId: "cash" },
+      { id: "matrix-preopen-transfer", kind: "Transfer", amount: 200, date: "2026-12-09", accountId: "bank", toAccountId: "cash", cashBalanceTreatment: "include" },
       { id: "matrix-opening-day-transfer", kind: "Transfer", amount: 300, date: "2026-12-10", accountId: "bank", toAccountId: "cash" },
       { id: "matrix-cash-include", kind: "Income", amount: 40, date: "2026-12-09", accountId: "cash", cashBalanceTreatment: "include" },
       { id: "matrix-cash-exclude", kind: "Expense", amount: 10, date: "2026-12-09", accountId: "cash", cashBalanceTreatment: "exclude" },
@@ -363,7 +363,6 @@ describe("FM-01E dated balance differential matrix against the D1 oracle", () =>
     ];
     d.poolFunds = [
       { amount: 40, date: "2026-12-13", sourceMode: "Account", accountId: "bank", balanceAffecting: true },
-      { amount: 25, date: "2026-12-14", sourceMode: "Cash", accountId: "cash", balanceAffecting: true },
       { amount: 60, date: "2027-01-01", sourceMode: "Account", accountId: "bank", balanceAffecting: true },
       { amount: 10, date: "", sourceMode: "Account", accountId: "bank", balanceAffecting: true },
     ];

@@ -903,3 +903,6 @@ PR #233 adds focused cross-surface regression for split expense edit/duplicate l
 ## FM-01E-14 — dated account-balance differential matrix
 
 The synthetic D1 oracle regression now evaluates the complete account breakdown at 15 effective-date boundaries across Bank and Cash Wallet accounts. This supplements the existing mixed-event, Cash-opening, Lending repayment and undated-reference fixtures. It is test-only and does not change the canonical account balance selector, DEC-050, Cash treatment, Lending or Pool rules. PR #234 is pending exact-head CI, staging deployment and user acceptance.
+
+
+**Approved exceptions retained:** this matrix compares the independent D1 oracle only for scenarios where exact legacy equality is the contract. The DEC-054 atomic treatment of pre-opening Cash transfers and PR #198 Cash Wallet-funded Lending Pool contribution debit/credit are intentionally covered by their dedicated tests and are not redefined by this matrix.

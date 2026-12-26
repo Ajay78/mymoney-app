@@ -991,3 +991,6 @@ Branch: `test/fm01e-13-split-expense-cross-surface`, based on `staging-next` aft
 ## PR #234 — FM-01E-14 dated balance differential matrix
 
 PR #234 adds one synthetic table-driven test to `legacyDomainOracle.test.ts`. It compares all account breakdown components against the independent D1 legacy oracle for 15 as-of dates and two accounts, covering transaction types, both transfer directions, Cash opening-date and historical include/exclude treatment, Lending principal/repayments, Pool funding, Cash adjustments, undated references and future-dated events. Test-only; no runtime implementation, financial rule, schema, persisted data or production resource changes. Exact-head CI, Pages preview and user iPhone acceptance are pending.
+
+
+**Approved exceptions retained:** this matrix compares the independent D1 oracle only for scenarios where exact legacy equality is the contract. The DEC-054 atomic treatment of pre-opening Cash transfers and PR #198 Cash Wallet-funded Lending Pool contribution debit/credit are intentionally covered by their dedicated tests and are not redefined by this matrix.

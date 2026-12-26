@@ -484,3 +484,6 @@ PR #233 adds cross-surface regression coverage for split edit/duplicate lifecycl
 ## FM-01E-14 — effective-date oracle coverage (26 December 2026)
 
 The prior differential suite compared selected end-of-period snapshots. PR #234 adds a table-driven boundary matrix over 15 as-of dates for a bank account and Cash Wallet, comparing every breakdown component to the independent D1 legacy oracle. The synthetic fixture covers same-day inclusion, Cash opening-date activation, explicit pre-opening include/exclude treatment, both transfer legs, Lending principal/repayments, Pool funding, Cash adjustments, invalid dates and future-dated records. This strengthens the legacy differential gate but does not by itself close FM-01E or authorise FM-01F. No runtime or financial-rule changes are intended.
+
+
+**Approved exceptions retained:** this matrix compares the independent D1 oracle only for scenarios where exact legacy equality is the contract. The DEC-054 atomic treatment of pre-opening Cash transfers and PR #198 Cash Wallet-funded Lending Pool contribution debit/credit are intentionally covered by their dedicated tests and are not redefined by this matrix.

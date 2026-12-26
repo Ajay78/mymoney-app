@@ -747,3 +747,6 @@ Adds automated workspace regression for editing and duplicating split expenses w
 ## FM-01E-14 — dated balance differential regression
 
 Added a synthetic 15-date × 2-account differential matrix to the D1 oracle suite. It exercises Bank and Cash effective-date boundaries and the existing transaction, transfer, Lending, Pool, historical Cash and adjustment posting rules. Test-only; no calculation or rule change. PR #234 verification and acceptance are pending.
+
+
+**Approved exceptions retained:** this matrix compares the independent D1 oracle only for scenarios where exact legacy equality is the contract. The DEC-054 atomic treatment of pre-opening Cash transfers and PR #198 Cash Wallet-funded Lending Pool contribution debit/credit are intentionally covered by their dedicated tests and are not redefined by this matrix.
