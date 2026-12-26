@@ -889,3 +889,11 @@ Budgets v2 is **closed and accepted**. User iPhone acceptance covers the core ex
 Goals dark-mode follow-up was deployed to isolated staging preview `https://59c622d8.mymoney-next-staging.pages.dev`; user iPhone acceptance: **Passed**. Goals dark mode is accepted and closed. The next scoped task is **Payments & Recurring dark mode only**; Calendar remains parked. The Payments workspace now has a dedicated `.payments-workspace` scope and dark-theme styling for cards/panels, labels, fields, placeholders, focus states, tabs, secondary/action controls, record dividers, status badges, errors and notices. A UI regression test covers both tabs in dark theme and verifies opening a recurring reminder form does not mutate the transaction ledger. No payment, recurring, transaction, account-balance or financial rules were changed.
 
 Current code/test head `58a61701fb6719c224b74b4e4c5abba0b8593f03` passed GitHub Actions run `51932267663`: TypeScript, ESLint (0 errors; 5 existing warnings), 329 tests across 34 files and production build. Exact-head isolated Pages preview deployment `06094f09-488a-4f50-99ee-b26076a1ad0b` completed successfully at https://06094f09.mymoney-next-staging.pages.dev. User iPhone acceptance for Payments & Recurring dark mode is pending. PR #238 remains draft/open/unmerged; production remains untouched.
+
+
+## FM-01F — Payments & Recurring acceptance follow-up (26 December 2026)
+
+- Payments & Recurring dark-mode styling is **user accepted** after iPhone staging review. This acceptance covers presentation only.
+- The user reported that **Generate next 12 months** was not useful and incomplete, and approved replacing it with on-demand recurring-template projection. The batch action is removed; upcoming dates are derived for the selected Calendar month and forecast horizon without mass-writing future placeholder records. Saved paid/partial/missed occurrence history remains authoritative and is not duplicated.
+- Calendar was otherwise parked; only the recurring projection and forecast integration needed for this correction is in scope. No transaction posting, account/Cash balance changes, recurring payment safeguards or financial rules are changed.
+- Corrective implementation is in progress on PR #238. It is not accepted until exact-head automated checks, isolated staging preview and user iPhone acceptance pass.
