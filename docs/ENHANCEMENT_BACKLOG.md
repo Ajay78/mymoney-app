@@ -795,3 +795,10 @@ PR #242 and PR #243 are merged into `staging-next`. PR #243 was reconciled on to
 - **Implementation:** Shared-shell overrides in `frontend-next/src/styles.css` load after workspace-local planning styles to prevent later generic CSS from leaving hard-coded light surfaces or low-contrast copy.
 - **Boundaries:** Visual-only. No changes to budget calculations, dated goal ledger semantics, transaction linking, recurring schedule generation, payment posting, account balances or data persistence.
 - **Status:** Implemented on an isolated feature branch; automated checks and iPhone staging acceptance pending.
+
+
+## FM-01G audit disposition — 26 December 2026
+
+The original FM-01G P0 parity findings have been delivered on staging-next through PRs #241–#243, following the canonical interest/Pool foundation in PR #239. Borrower grouping and analytics, guided repayments, guarded loan deletion, borrower-specific consolidated statements and the additive Pool movement deletion guard are implemented and user-accepted on staging. Exact-head/reconciled CI and isolated Pages deployment evidence is recorded in `FM-01G_LENDING_LEGACY_AND_MARKET_AUDIT.md` and `FM-01_PR_HISTORY_AUDIT.md`.
+
+Optional market-benchmark ideas remain **Deferred**, not active commitments: expected-return dates/reminders, expanded transaction linking, forgiveness/write-off, receipt attachments, borrower-facing share text, alternative interest conventions and multi-currency. No optional item is needed to close the approved staging-scope P0 audit. Overall FM-01G remains In Progress until a separately authorised production release and post-release verification.
