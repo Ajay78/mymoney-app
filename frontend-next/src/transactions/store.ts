@@ -248,7 +248,7 @@ export function recordPlannedPayment(request: PlannedPaymentRequest): Transactio
     kind, amount: request.amount, date: request.date, title: String(record.name ?? "Planned payment"),
     category: String(record.category ?? "Uncategorised"), accountId: request.accountId,
     paymentMode: request.paymentMode ?? "Account", notes: String(record.notes ?? ""),
-    systemManaged: true, linkedRecordType: "recurring",
+    systemManaged: true, linkedRecordType: "planned-payment",
     plannedPaymentId: request.paymentId,
     ...(request.target === "commitment" ? { paymentCommitmentId: record.id } : { recurringOccurrenceId: record.id, recurringTemplateId: String(record.templateId ?? "") , recurringDueDate: String(record.dueDate ?? "") }),
   }, snapshot.accounts, snapshot.transactions, request.allowNegativeBalance ?? false);
