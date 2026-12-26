@@ -229,7 +229,7 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
       seenTransactionIds.add(transactionId);
       const source = nextById.get(transactionId);
       if (!source) throw new Error("This transaction is linked to a goal. Unlink or remove the goal activity before deleting it.");
-      if (source.systemManaged || source.linkedRecordType || source.plannedPaymentId || source.recurringTemplateId || source.recurringOccurrenceId || source.lendingLoanId) {
+      if (!["Income", "Expense", "Investment", "Transfer"].includes(source.kind) || source.systemManaged || source.linkedRecordType || source.plannedPaymentId || source.recurringTemplateId || source.recurringOccurrenceId || source.lendingLoanId) {
         throw new Error("This Activity transaction is already managed or linked to another feature.");
       }
       if (source.date > localToday()) throw new Error("A linked goal activity must reference an actual transaction dated today or earlier.");
