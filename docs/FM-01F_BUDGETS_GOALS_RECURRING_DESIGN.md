@@ -1,6 +1,6 @@
 # FM-01F — Budgets, Goals & Recurring: Legacy Audit and Experience Design
 
-**Status:** Discovery and design baseline; implementation not yet started  
+**Status:** Implementation in progress — domain foundation and initial Budgets / Savings Goals screens are on the FM-01F branch  
 **Target branch:** `staging-next`  
 **Legacy source:** `main:index.html` (audited 26 December 2026)  
 **Next source baseline:** current `staging-next` at audit start  
@@ -89,7 +89,7 @@ FM-01F may proceed because the user explicitly accepted the remaining FM-01E dep
 - `WorkspaceSnapshot` uses a validated versioned envelope. New collections must be additive and backward-compatible with existing version-1 synthetic workspace data; do not reset browser storage or bump schema without a documented migration and explicit approval.
 - `TransactionRecord` adapters already preserve optional `recurringTemplateId` and `recurringDueDate` metadata in the raw record round trip. Preserve these fields and test them through create/edit/delete.
 - The account-reference registry has adapters for recurring templates and payment commitments, but these are not live Next collections and are not currently passed to the deletion guard. Integrate them when the canonical collections are introduced.
-- Current navigation exposes Budgets, Goals, Recurring and Calendar destinations as placeholders. Retain the lean Home / Activity / Accounts / More shell; use contextual module navigation, not new permanent bottom tabs.
+- Budgets and Goals now have initial workspace screens on the FM-01F branch: monthly limits, split-allocation actuals, non-overwriting previous-month copy, manual goal progress and plan estimates. Payments & Recurring and Calendar remain placeholders pending their implementation batch. Retain the lean Home / Activity / Accounts / More shell; use contextual module navigation, not new permanent bottom tabs.
 - Split-expense allocations exist on a single parent Expense. Overall budgets count the parent once; category budgets must sum the appropriate allocation values, falling back to the parent category/amount for ordinary expenses.
 - Lending and liability integrations must remain source-linked and non-destructive. Recurring template removal must not delete linked actual transactions, liabilities or repayment records.
 
@@ -152,9 +152,9 @@ Do not introduce automatic rollover, budget carry-forward, goal-account transfer
 
 ## 6. Delivery sequence
 
-1. **FM-01F-01 — Domain contracts and compatibility:** audit all legacy fields and fixtures; typed adapters, validation and round-trip tests; add the canonical collections compatibly to the synthetic workspace.
-2. **FM-01F-02 — Budgets:** monthly/overall/category budgets, split-expense aggregation, alerts, copy-previous-month and Activity drill-down.
-3. **FM-01F-03 — Savings Goals:** goal lifecycle, manual progress, plan calculations and clear estimate labels.
+1. **FM-01F-01 — Domain contracts and compatibility:** audit all legacy fields and fixtures; typed adapters, validation and round-trip tests; add the canonical collections compatibly to the synthetic workspace. Foundation implementation is present in PR #238.
+2. **FM-01F-02 — Budgets:** monthly/overall/category budgets, split-expense aggregation, near/over-limit states and non-overwriting previous-month copy. Initial workspace implementation is present in PR #238; Activity drill-down remains.
+3. **FM-01F-03 — Savings Goals:** goal lifecycle, manual progress, plan calculations and clear estimate labels. Initial workspace implementation is present in PR #238.
 4. **FM-01F-04 — Recurring & Payment Commitments:** template and commitment CRUD, occurrence generation/status, partial payment, missed/SIP linking, exact transaction linkage and account-reference protection.
 5. **FM-01F-05 — Calendar & Forecast integration:** combined actual/scheduled timeline, 30/60/90-day planning view, links to owning records, no duplicate source data.
 6. **FM-01F-06 — Cross-module regression and acceptance:** Activity edit/delete lifecycle, Accounts deletion/reference guards, Wealth upcoming commitments, Dashboard read-only summaries, legacy fixtures, mobile/desktop accessibility and synthetic staging acceptance.
