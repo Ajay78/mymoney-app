@@ -151,3 +151,22 @@
 @media(max-width:760px) {
   .budgets-add-action .planning-primary { width:100%; }
 }
+
+/* Refined mobile planning layouts */
+.budgets-add-action { margin:0 0 10px; }
+.budgets-form-panel { width:100%; margin:0 0 14px; }
+.budgets-form-panel .planning-form-actions { justify-content:flex-start; }
+.goals-layout .planning-form-panel { order:-1; }
+.planning-form-actions { align-items:center; }
+.planning-form-actions .planning-primary,
+.planning-form-actions .planning-secondary { min-width:104px; }
+.planning-record-actions { min-width:0; flex-wrap:wrap; }
+.planning-record-actions button { min-height:32px; padding:5px 2px; }
+@media(max-width:760px) {
+ .budgets-add-action { margin-bottom:10px; }
+ .budgets-add-action .planning-primary { width:100%; min-height:46px; }
+ .budgets-form-panel { margin-bottom:12px; }
+ .planning-form-actions { display:flex; flex-direction:row; flex-wrap:wrap; gap:9px; }
+ .planning-form-actions .planning-primary,
+ .planning-form-actions .planning-secondary { flex:1 1 110px; min-height:44px; }
+}
