@@ -192,3 +192,11 @@ Group related implementation into cohesive batches where safe. Do not split into
 - Budgets exposes a clear **＋ Add budget** action. The budget form stays closed until Add or Edit is selected, then opens below the saved monthly limits; Save and Cancel close it.
 - Payment and recurring date controls are constrained to their form width. Planning two-column fields collapse to one column on mobile.
 - Calendar is a conventional month grid with selectable dates, visible actual/scheduled markers, and a selected-day event list. Month navigation and actual/scheduled filtering remain available; forecast remains separate below the calendar.
+
+
+## 10. iPhone follow-up fixes (26 December 2026)
+
+- Savings goal create/edit form now has a visible Close action in addition to the form's submit flow.
+- Date inputs in planning forms are width-constrained, use a mobile-friendly control size, and their grid labels can shrink without forcing horizontal overflow.
+- Budget remaining amount and View transactions action are displayed on separate lines to avoid text/action collision on narrow screens.
+- Payment undo actions deduplicate repeated transaction IDs so the same linked payment is not presented twice.
