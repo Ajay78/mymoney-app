@@ -255,7 +255,9 @@ export function recordPlannedPayment(request: PlannedPaymentRequest): Transactio
   const updated = { ...record };
   if (request.target === "commitment") {
     const nextPaid = Math.round((paidAmount + request.amount) * 100) / 100;
-    Object.assign(updated, { paidAmount: nextPaid, status: nextPaid >= scheduledAmount - 0.000001 ? "paid" : "partial", paymentTransactionIds: [...(Array.isArray(record.paymentTransactionIds) ? record.paymentTransactionIds as string[] : []), transaction.id] });
+    const nextStatus = nextPaid >= scheduledAmount - 0.000001 ? "paid" : "partial";
+    Object.assign(updated, { paidAmount: nextPaid, status: nextStatus, paymentTransactionIds: [...(Array.isArray(record.paymentTransactionIds) ? record.paymentTransactionIds as string[] : []), transaction.id], ...(nextStatus === "paid" ? { paidDate: request.date } : {}) });
+    if (nextStatus !== "paid") delete updated.paidDate;
     commit({ transactions: [...snapshot.transactions, transaction], paymentCommitments: snapshot.paymentCommitments.map(item => item.id === record.id ? updated : item) }, "Record payment against commitment.");
   } else {
     const payments = Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string; date?: string }[] : [];
@@ -343,9 +345,16 @@ export function removePlannedPayment(paymentId: string): void {
     const nextIds = ids.filter(id => id !== transaction.id);
     const paidAmount = Math.max(0, Math.round((Number(record.paidAmount ?? 0) - transaction.amount) * 100) / 100);
     const status = paidAmount === 0 ? "upcoming" : paidAmount >= Number(record.amount ?? 0) - 0.000001 ? "paid" : "partial";
+    const remainingPaymentDates = nextIds.map(id => snapshot.transactions.find(item => item.id === id)?.date ?? "").filter(Boolean).sort();
     commit({
       transactions: snapshot.transactions.filter(item => item.id !== transaction.id),
-      paymentCommitments: snapshot.paymentCommitments.map(item => item.id === record.id ? { ...item, paymentTransactionIds: nextIds, paidAmount, status } : item),
+      paymentCommitments: snapshot.paymentCommitments.map(item => {
+        if (item.id !== record.id) return item;
+        const updated = { ...item, paymentTransactionIds: nextIds, paidAmount, status };
+        if (status === "paid" && remainingPaymentDates.length) updated.paidDate = remainingPaymentDates[remainingPaymentDates.length - 1];
+        else delete updated.paidDate;
+        return updated;
+      }),
     }, "Reverse linked commitment payment.");
     return;
   }
