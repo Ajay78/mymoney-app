@@ -105,6 +105,7 @@ export function createFullTestSnapshot(): WorkspaceSnapshot {
       { id: "test-budget-household", month: "2026-12", category: "Household", amount: 15000 },
     ],
     goals: [{ id: "test-goal-emergency", name: "Emergency fund", target: 150000, saved: 45000, targetDate: "2027-12-31", monthlyContribution: 10000, planStartDate: "2026-12-01", planStartSaved: 45000 }],
+    goalEntries: [],
     recurringTemplates: [{ id: "test-recurring-electricity", name: "Electricity", title: "Electricity bill", amount: 1800, kind: "Expense", category: "Utilities", accountId: "test-acc-hdfc", frequency: "monthly", nextDue: "2027-01-08", startDate: "2026-12-08", endMode: "forever", active: true }],
     recurringOccurrences: [],
     paymentCommitments: [{ id: "test-commitment-insurance", name: "Quarterly insurance", amount: 7300, dueDate: "2027-01-15", category: "Insurance", accountId: "test-acc-hdfc", status: "pending", notes: "Synthetic reminder only" }],
