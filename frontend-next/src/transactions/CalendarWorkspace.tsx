@@ -37,7 +37,7 @@ export default function CalendarWorkspace({ onOpenTransaction, onOpenPlanning }:
       return { id: item.id, date: dueDate, title: String(item.name ?? "Recurring occurrence"), kind: String(item.kind ?? "Expense"), amount: remaining, status, category: String(item.category ?? ""), source: "occurrence" };
     });
     return [...actual, ...commitments, ...occurrences].filter(item => item.date >= bounds.start && item.date <= bounds.end)
-      .filter(item => filter === "all" || item.source === filter)
+      .filter(item => filter === "all" || (filter === "actual" ? item.source === "actual" : item.source !== "actual"))
       .sort((a,b) => a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
   }, [data, bounds.start, bounds.end, filter]);
   const forecast = useMemo(() => {
