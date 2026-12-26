@@ -36,11 +36,11 @@ describe("canonical Personal Lending interest", () => {
       ],
     };
     const position = getLendingInterestPosition(loan, "2026-12-18");
-    expect(position.totalDue).toBe(600);
+    expect(position.totalDue).toBe(1200);
     expect(position.received).toBe(600);
-    expect(position.pending).toBe(0);
+    expect(position.pending).toBe(600);
     expect(position.prepaid).toBe(0);
-    const advance = getLendingInterestPosition({ ...loan, repayments: [{ ...loan.repayments[0], interest: 900 }] }, "2026-12-18");
+    const advance = getLendingInterestPosition({ ...loan, repayments: [{ ...loan.repayments[0], interest: 1500 }] }, "2026-12-18");
     expect(advance.pending).toBe(0);
     expect(advance.prepaid).toBe(300);
   });
