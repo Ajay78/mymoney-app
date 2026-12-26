@@ -1,6 +1,7 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { deriveDataHealth, type DataHealthFinding, type DataHealthTarget } from "./data-health";
-import { getWorkspaceSnapshot, setSharedDataHealthReviews, setSharedDuplicateReviews, subscribeWorkspace } from "./store";
+import { deleteTransaction } from "./ledger";
+import { getWorkspaceSnapshot, setSharedDataHealthReviews, setSharedDuplicateReviews, setSharedTransactions, subscribeWorkspace } from "./store";
 import "./data-health.css";
 
 type Props = { onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void };
@@ -44,6 +45,25 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
       setSharedDataHealthReviews(workspace.dataHealthReviews.filter(item => item.key !== key));
       setMessage("Finding returned to active checks.");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not update this review."); }
+  }
+  function deleteDuplicate(transactionId: string) {
+    const current = getWorkspaceSnapshot().transactions;
+    const transaction = current.find(item => item.id === transactionId);
+    if (!transaction) {
+      setMessage("This transaction is no longer available. Refresh Data Health and review again.");
+      return;
+    }
+    if (transaction.systemManaged || transaction.linkedRecordType) {
+      setMessage("This transaction is managed by a linked feature and cannot be deleted here.");
+      return;
+    }
+    if (!window.confirm(`Delete “${transaction.title || transaction.kind}”? This will update the account balance and cannot be undone.`)) return;
+    try {
+      setSharedTransactions(deleteTransaction(transaction.id, current), "Deleted a possible duplicate after explicit Data Health review.");
+      setMessage("Transaction deleted. The duplicate checks have been refreshed.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "This transaction could not be deleted.");
+    }
   }
   function keepBoth(pairKey: string) {
     try {
@@ -101,6 +121,8 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
           <div className="data-health-actions">
             <button type="button" className="ds-button ds-button--secondary" onClick={() => onOpenTransaction(pair.a.id)}>Open A</button>
             <button type="button" className="ds-button ds-button--secondary" onClick={() => onOpenTransaction(pair.b.id)}>Open B</button>
+            <button type="button" className="ds-button ds-button--ghost" disabled={Boolean(pair.a.systemManaged || pair.a.linkedRecordType)} onClick={() => deleteDuplicate(pair.a.id)}>Delete A</button>
+            <button type="button" className="ds-button ds-button--ghost" disabled={Boolean(pair.b.systemManaged || pair.b.linkedRecordType)} onClick={() => deleteDuplicate(pair.b.id)}>Delete B</button>
             <button type="button" className="ds-button ds-button--ghost" onClick={() => keepBoth(pair.key)}>Keep both</button>
           </div>
         </article>;
@@ -113,6 +135,6 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
         <button type="button" className="ds-button ds-button--secondary" onClick={() => showAgain(item.key)}>Show again</button>
       </article>)}
     </details>}
-    <p className="data-health-footnote">Possible duplicates are suggestions, not proof. Compare both entries before editing or deleting. “Keep both” records that the pair is intentional and does not change either transaction. Payment commitments and recurring-template checks will be connected when those canonical modules are implemented; they are not inferred from unavailable collections.</p>
+    <p className="data-health-footnote">Possible duplicates are suggestions, not proof. Open either entry to edit it, or delete an eligible ordinary transaction only after confirmation. Linked/system-managed transactions cannot be deleted here. “Keep both” records that the pair is intentional and does not change either transaction. Payment commitments and recurring-template checks will be connected when those canonical modules are implemented; they are not inferred from unavailable collections.</p>
   </section>;
 }
