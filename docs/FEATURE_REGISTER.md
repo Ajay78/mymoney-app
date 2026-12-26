@@ -952,3 +952,9 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 - Settlement labels now distinguish active principal, principal recovered with interest still pending, and fully settled/no current interest pending.
 - This is a display/review improvement only. No loan closure, forgiveness, write-off, repayment recalculation or balance posting is performed.
 - Focused regression tests added. Exact-head CI and staging preview verification pending.
+
+
+### FM-01G borrower activity and settlement clarity — acceptance (26 December 2026)
+- User passed the iPhone staging test for timeline ordering, running principal balances and the distinction between principal recovered and fully settled.
+- Exact-head commit `f25a76df` passed TypeScript, ESLint, unit tests and production build; Cloudflare isolated preview deployed successfully.
+- PR #241 remains open and unmerged to `staging-next`; no production changes.
