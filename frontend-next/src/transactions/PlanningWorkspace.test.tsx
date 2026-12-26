@@ -151,4 +151,63 @@ describe("FM-01F planning workspaces", () => {
   });
 
 
+  it("shows a month-end estimate, daily pace and previous-month comparison without changing records", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 26, 12));
+    setSharedTransactions([
+      { id: "budget-current-house", kind: "Expense", amount: 1200, date: "2026-12-05", title: "Household", category: "Household", accountId: "acc-bank-1" },
+      { id: "budget-current-other", kind: "Expense", amount: 300, date: "2026-12-10", title: "Other", category: "Other", accountId: "acc-bank-1" },
+      { id: "budget-prior", kind: "Expense", amount: 1000, date: "2026-11-10", title: "Prior", category: "Household", accountId: "acc-bank-1" },
+    ]);
+    setSharedPlanningRecords({ budgets: [
+      { id: "budget-overall", month: "2026-12", category: "__overall__", amount: 2500 },
+      { id: "budget-house", month: "2026-12", category: "Household", amount: 1000 },
+    ] });
+    const before = JSON.stringify(getWorkspaceSnapshot());
+    render(<PlanningWorkspace mode="budgets" />);
+    expect(screen.getByText("Month-end estimate")).toBeInTheDocument();
+    expect(screen.getByText("₹1,788")).toBeInTheDocument();
+    expect(screen.getByText("+50%")).toBeInTheDocument();
+    expect(screen.getByText("₹57")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Needs attention" })).toBeInTheDocument();
+    expect(screen.getByText("Over limit")).toBeInTheDocument();
+    expect(JSON.stringify(getWorkspaceSnapshot())).toBe(before);
+    vi.useRealTimers();
+  });
+
+  it("previews previous-month budgets and copies only missing categories after review", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 26, 12));
+    setSharedPlanningRecords({ budgets: [
+      { id: "prev-overall", month: "2026-11", category: "__overall__", amount: 30000 },
+      { id: "prev-household", month: "2026-11", category: "Household", amount: 12000 },
+      { id: "current-overall", month: "2026-12", category: "__overall__", amount: 25000 },
+    ] });
+    render(<PlanningWorkspace mode="budgets" />);
+    fireEvent.click(screen.getByRole("button", { name: "Copy previous month" }));
+    expect(screen.getByRole("heading", { name: "Review budgets to copy" })).toBeInTheDocument();
+    expect(screen.getByText("Household")).toBeInTheDocument();
+    expect(screen.getByText("1 existing or duplicate limit(s) will be left unchanged.")).toBeInTheDocument();
+    expect(getWorkspaceSnapshot().budgets.filter(item => item.month === "2026-12")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Copy 1 budget(s)" }));
+    const copied = getWorkspaceSnapshot().budgets.filter(item => item.month === "2026-12");
+    expect(copied).toHaveLength(2);
+    expect(copied.find(item => item.category === "__overall__")?.amount).toBe(25000);
+    expect(copied.find(item => item.category === "Household")?.amount).toBe(12000);
+    vi.useRealTimers();
+  });
+
+  it("keeps month-end estimates out of future months and labels closed months as final actuals", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 26, 12));
+    render(<PlanningWorkspace mode="budgets" />);
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    expect(screen.getByText("Month-end estimate")).toBeInTheDocument();
+    expect(screen.getByText("Month has not started")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+    fireEvent.click(screen.getByRole("button", { name: "Previous month" }));
+    expect(screen.getByText("Final recorded actual")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
 });
