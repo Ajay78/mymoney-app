@@ -835,6 +835,27 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(bankCard).getByText("+₹500")).toBeInTheDocument();
   });
 
+  it("keeps saved reconciliation snapshots immutable when later ledger activity changes the account balance", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Reconcile balance" }));
+    fireEvent.change(within(bankCard).getByLabelText("Actual closing balance (₹)"), { target: { value: "235000" } });
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Save reconciliation" }));
+
+    const saved = getWorkspaceSnapshot().reconciliations.find((item) => item.accountId === "acc-bank-1");
+    expect(saved).toMatchObject({ actualBalance: 235000, appBalance: 234500, difference: 500 });
+
+    act(() => setSharedTransactions([
+      ...getSharedTransactions(),
+      { id: "tx-after-reconciliation", kind: "Income", amount: 1000, date: "2026-12-26", title: "Later salary correction", category: "Salary", accountId: "acc-bank-1" },
+    ]));
+
+    expect(within(bankCard).getAllByText("₹2,35,500").length).toBeGreaterThan(0);
+    expect(within(bankCard).getByText(/Actual ₹2,35,000 · App ₹2,34,500/)).toBeInTheDocument();
+    expect(getWorkspaceSnapshot().reconciliations.find((item) => item.id === saved?.id)).toEqual(saved);
+  });
+
   it("shows account details without hiding the account balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     const bankCard = screen.getByText("Primary savings").closest("article");
