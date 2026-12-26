@@ -218,20 +218,18 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
       return source ? { ...entry, amount: source.amount, date: source.date } : entry;
     });
     if (JSON.stringify(synchronized) !== JSON.stringify(candidateEntries)) patch.goalEntries = synchronized;
-    if (patch.goalEntries) {
-      const affected = new Set(patch.goalEntries.filter(item => typeof item.transactionId === "string").map(item => String(item.goalId)));
-      if (affected.size) {
-        const goalEntries = patch.goalEntries as unknown as GoalActivityEntry[];
-        const goals = patch.goals ?? snapshot.goals;
-        patch.goals = goals.map(goal => {
-          if (!affected.has(goal.id)) return goal;
-          const ledgerGoal = goal as Record<string, unknown>;
-          const rows = goalEntries.filter(item => item.goalId === goal.id);
-          validateGoalLedger(ledgerGoal, goalEntries);
-          return { ...goal, saved: calculateGoalLedgerBalance(ledgerGoal, rows, localToday()) };
-        });
-      }
-    }
+  }
+  if (patch.goalEntries) {
+    const affected = new Set([...snapshot.goalEntries, ...patch.goalEntries].map(item => String(item.goalId ?? "")));
+    const goalEntries = patch.goalEntries as unknown as GoalActivityEntry[];
+    const goals = patch.goals ?? snapshot.goals;
+    patch.goals = goals.map(goal => {
+      if (!affected.has(goal.id)) return goal;
+      const ledgerGoal = goal as Record<string, unknown>;
+      validateGoalLedger(ledgerGoal, goalEntries);
+      const rows = goalEntries.filter(item => item.goalId === goal.id);
+      return { ...goal, saved: calculateGoalLedgerBalance(ledgerGoal, rows, localToday()) };
+    });
   }
   const next = { ...snapshot, ...patch };
   const events: AuditEvent[] = [
