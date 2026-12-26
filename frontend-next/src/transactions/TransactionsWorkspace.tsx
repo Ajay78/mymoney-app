@@ -388,8 +388,6 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setCategory(transaction.category || transactionCategories[transaction.kind as Exclude<TransactionKind, "Transfer">]?.[0] || "");
     setSplitExpense(Boolean(transaction.allocations?.length));
     setAllocationDrafts((transaction.allocations ?? []).map((item) => ({ category: item.category, amount: String(item.amount) })));
-    setSplitExpense(Boolean(transaction.allocations?.length));
-    setAllocationDrafts((transaction.allocations ?? []).map((item) => ({ category: item.category, amount: String(item.amount) })));
     setSourceId(transaction.accountId ?? "");
     setDestinationId(transaction.toAccountId ?? "");
     setNotes(transaction.notes ?? "");
@@ -417,6 +415,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setDate(today);
     setTitle(transaction.title);
     setCategory(transaction.category || transactionCategories[transaction.kind as Exclude<TransactionKind, "Transfer">]?.[0] || "");
+    setSplitExpense(Boolean(transaction.allocations?.length));
+    setAllocationDrafts((transaction.allocations ?? []).map((item) => ({ category: item.category, amount: String(item.amount) })));
     setSourceId(transaction.accountId);
     setDestinationId(transaction.toAccountId ?? "");
     setNotes(transaction.notes ?? "");
@@ -918,7 +918,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       <div className="tw-form-heading"><h3>{editingTransactionId ? "Edit transaction" : "New transaction"}</h3><Badge tone="info">Preview only</Badge></div>
       {duplicateMatch && <div className="tw-duplicate-warning" role="status" aria-live="polite"><strong>Possible duplicate found</strong><span>A matching {duplicateMatch.kind.toLowerCase()} already exists: {duplicateMatch.title} · {formatMoney(duplicateMatch.amount)} · {duplicateMatch.date}.</span><small>Check the existing entry. If this is intentional, choose Save anyway.</small></div>}
       <section className="tw-transaction-primary-fields" aria-label="Transaction essentials">
-        <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => { const nextKind = event.target.value as TransactionKind; setTransactionKind(nextKind); setCategory(nextKind === "Transfer" ? "" : transactionCategories[nextKind][0]); if (nextKind !== "Income" && nextKind !== "Expense") setPaymentMode("Account"); }}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
+        <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => { const nextKind = event.target.value as TransactionKind; setTransactionKind(nextKind); setCategory(nextKind === "Transfer" ? "" : transactionCategories[nextKind][0]); if (nextKind !== "Expense") { setSplitExpense(false); setAllocationDrafts([]); } if (nextKind !== "Income" && nextKind !== "Expense") setPaymentMode("Account"); }}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
         <label className="tw-transaction-amount-field">Amount (₹)<input className="ds-input" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" required /></label>
         <label>Description<input className="ds-input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What was this for?" required /></label>
         <label>Date<input className="ds-input" type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
