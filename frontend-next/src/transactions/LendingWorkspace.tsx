@@ -19,11 +19,12 @@ const n = (v:unknown) => Number.isFinite(Number(v))?Number(v):0;
 const validDate = (v:string) => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if(!m)return false; const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),date=new Date(y,mo-1,d); return date.getFullYear()===y&&date.getMonth()===mo-1&&date.getDate()===d; };
 const monthMatch = lendingMonthMatch;
 const outstanding = (l:Loan) => lendingOutstanding(l);
-function loanTimeline(l:Loan) {
+type LoanTimelineEvent = {id:string;date:string;title:string;principal:number;interest:number;total:number;remaining:number;kind:"loan"|"repayment";repayment?:Repayment};
+function loanTimeline(l:Loan):LoanTimelineEvent[] {
  const repayments=l.repayments.slice().sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
  let remaining=n(l.principal);
  return [
-  {id:"loan-start:"+l.id,date:l.date,title:"Principal lent",principal:n(l.principal),interest:0,total:n(l.principal),remaining:n(l.principal),kind:"loan" as const},
+  {id:"loan-start:"+l.id,date:l.date,title:"Principal lent",principal:n(l.principal),interest:0,total:n(l.principal),remaining:n(l.principal),kind:"loan"},
   ...repayments.map(r=>{remaining=Math.max(0,Math.round((remaining-n(r.principal))*100)/100);return {id:r.id,date:r.date,title:"Repayment received",principal:n(r.principal),interest:n(r.interest),total:n(r.principal)+n(r.interest),remaining,kind:"repayment" as const,repayment:r};}),
  ];
 }
