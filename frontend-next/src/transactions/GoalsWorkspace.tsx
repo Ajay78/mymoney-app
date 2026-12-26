@@ -44,8 +44,10 @@ export default function GoalsWorkspace() {
   const totalRemaining = workspace.goals.reduce((sum, goal) => sum + (summaries.get(goal.id)?.remaining ?? 0), 0);
   const selectedTransaction = workspace.transactions.find(item => item.id === transactionId);
   const linkedIds = new Set(entries.map(item => item.transactionId).filter((id): id is string => Boolean(id)));
+  const activityGoal = workspace.goals.find(item => item.id === activityGoalId);
+  const ledgerStartForActivity = typeof activityGoal?.ledgerStartDate === "string" ? String(activityGoal.ledgerStartDate) : asOf;
   const availableTransactions = workspace.transactions.filter(item =>
-    item.date <= asOf && !item.systemManaged && !item.linkedRecordType && !item.plannedPaymentId
+    item.date >= ledgerStartForActivity && item.date <= asOf && !item.systemManaged && !item.linkedRecordType && !item.plannedPaymentId
     && !item.recurringTemplateId && !item.recurringOccurrenceId && !linkedIds.has(item.id));
 
   function resetGoalForm() {
@@ -113,7 +115,7 @@ export default function GoalsWorkspace() {
     const amount = sourceTx?.amount ?? Number(activityAmount);
     const existingLedger = typeof goal.ledgerOpeningBalance === "number";
     const baseGoal: PlanningSourceRecord = existingLedger ? goal : {
-      ...goal, ledgerOpeningBalance: Number(goal.saved ?? 0), ledgerStartDate: date,
+      ...goal, ledgerOpeningBalance: Number(goal.saved ?? 0), ledgerStartDate: asOf,
     };
     const newEntry: GoalActivityEntry = {
       id: editingEntryId ?? makeId(), goalId: goal.id, kind: activityKind, amount, date,
@@ -208,14 +210,14 @@ export default function GoalsWorkspace() {
             <h3>{editingEntryId ? "Edit goal activity" : activityMode === "transaction" ? "Link existing Activity transaction" : activityLabels[activityKind]}</h3>
             <label>Activity type<select value={activityKind} onChange={e => setActivityKind(e.target.value as GoalActivityKind)}><option value="contribution">Contribution</option><option value="withdrawal">Withdrawal</option><option value="adjustment-increase">Balance adjustment · Increase</option><option value="adjustment-decrease">Balance adjustment · Decrease</option></select></label>
             {!editingEntryId && <div className="goal-v2-mode-switch"><button type="button" className={activityMode === "manual" ? "selected" : ""} onClick={() => { setActivityMode("manual"); setTransactionId(""); }}>Manual entry</button><button type="button" className={activityMode === "transaction" ? "selected" : ""} onClick={() => setActivityMode("transaction")}>Link transaction</button></div>}
-            {activityMode === "manual" ? <><div className="planning-two-fields"><label>Amount (₹)<input type="number" min="0.01" step="0.01" value={activityAmount} onChange={e => setActivityAmount(e.target.value)} required /></label><label>Date<input type="date" min={typeof goal.ledgerStartDate === "string" ? String(goal.ledgerStartDate) : undefined} max={asOf} value={activityDate} onChange={e => setActivityDate(e.target.value)} required /></label></div></> : <><label>Existing Activity transaction<select value={transactionId} onChange={e => setTransactionId(e.target.value)} required><option value="">Choose a transaction</option>{availableTransactions.map(tx => <option key={tx.id} value={tx.id}>{displayDate(tx.date)} · {tx.title} · {money(tx.amount)} · {tx.kind}</option>)}</select></label>{selectedTransaction && <p className="goal-v2-link-note">This links the full {money(selectedTransaction.amount)} transaction dated {displayDate(selectedTransaction.date)}. It will not create or change a transaction or account balance. For a partial contribution, use a manual entry.</p>}</>}
+            {activityMode === "manual" ? <><div className="planning-two-fields"><label>Amount (₹)<input type="number" min="0.01" step="0.01" value={activityAmount} onChange={e => setActivityAmount(e.target.value)} required /></label><label>Date<input type="date" min={typeof goal.ledgerStartDate === "string" ? String(goal.ledgerStartDate) : asOf} max={asOf} value={activityDate} onChange={e => setActivityDate(e.target.value)} required /></label></div></> : <><label>Existing Activity transaction<select value={transactionId} onChange={e => setTransactionId(e.target.value)} required><option value="">Choose a transaction</option>{availableTransactions.map(tx => <option key={tx.id} value={tx.id}>{displayDate(tx.date)} · {tx.title} · {money(tx.amount)} · {tx.kind}</option>)}</select></label>{selectedTransaction && <p className="goal-v2-link-note">This links the full {money(selectedTransaction.amount)} transaction dated {displayDate(selectedTransaction.date)}. It will not create or change a transaction or account balance. For a partial contribution, use a manual entry.</p>}</>}
             <label>Note <span className="planning-optional">Optional</span><input value={activityNote} onChange={e => setActivityNote(e.target.value)} placeholder="e.g. Monthly savings" /></label>
             {error && <p className="planning-error" role="alert">{error}</p>}
             <div className="planning-form-actions"><button type="submit" className="planning-primary">{editingEntryId ? "Save activity" : activityMode === "transaction" ? "Link transaction" : "Save activity"}</button><button type="button" className="planning-secondary" onClick={closeActivity}>Cancel</button></div>
           </form>}
           <button type="button" className="goal-v2-history-toggle" aria-expanded={activeGoalId === goal.id} onClick={() => setActiveGoalId(activeGoalId === goal.id ? null : goal.id)}>{activeGoalId === goal.id ? "Hide activity history" : `View activity history · ${goalEntries.length + (openingDate ? 1 : 0)} entries`}</button>
           {activeGoalId === goal.id && <div className="goal-v2-history">
-            {!openingDate && <div className="goal-v2-history-row"><span><strong>Existing saved balance</strong><small>Legacy opening balance · history before tracking is unavailable</small></span><strong>{money(opening)}</strong></div>}
+            {!openingDate && <div className="goal-v2-history-row"><span><strong>Existing saved balance</strong><small>Legacy opening balance · tracking starts when you add the first entry</small></span><strong>{money(opening)}</strong></div>}
             {openingDate && <div className="goal-v2-history-row"><span><strong>Opening balance</strong><small>Ledger started · {displayDate(openingDate)}</small></span><strong>{money(opening)}</strong></div>}
             {goalEntries.map(entry => <div className="goal-v2-history-row" key={entry.id}><span><strong>{activityLabels[entry.kind]}</strong><small>{displayDate(entry.date)}{entry.note ? ` · ${entry.note}` : ""}{entry.source === "transaction" ? " · Linked to Activity" : " · Manual"}</small></span><strong className={signed(entry) > 0 ? "positive" : "negative"}>{signed(entry) > 0 ? "+" : "−"}{money(entry.amount)}</strong><div className="goal-v2-entry-actions">{entry.source === "transaction" && <button type="button" onClick={() => unlinkActivity(entry)}>Unlink</button>}{entry.source === "manual" && <button type="button" onClick={() => editActivity(entry)}>Edit</button>}<button type="button" onClick={() => removeActivity(entry)}>Delete</button></div></div>)}
             {goalEntries.length === 0 && <small>No activity entries yet. Add a contribution or link an existing transaction to begin your history.</small>}
