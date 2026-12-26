@@ -82,6 +82,65 @@ export function advanceRecurringDate(value: string, frequency: "weekly" | "month
   return `${target.getUTCFullYear()}-${String(target.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(day, lastDay)).padStart(2, "0")}`;
 }
 
+/** Minimal schedule shape shared by legacy-compatible recurring templates. */
+export type RecurringScheduleInput = {
+  id: string;
+  amount: number;
+  nextDueDate: string;
+  frequency: "weekly" | "monthly" | "quarterly" | "yearly";
+  active?: boolean;
+  endMode?: "forever" | "duration" | "date";
+  durationMonths?: number;
+  endDate?: string;
+};
+export type GeneratedRecurringOccurrence = {
+  id: string;
+  templateId: string;
+  dueDate: string;
+  amount: number;
+  status: "upcoming";
+  transactionIds: string[];
+};
+
+/**
+ * Generate deterministic scheduled occurrences up to and including a date.
+ * This is a planning read/write helper only: it never creates transactions,
+ * posts balances, or changes the template's next-due pointer.
+ */
+export function generateRecurringOccurrences(
+  template: RecurringScheduleInput,
+  throughDate: string,
+  existingOccurrenceIds: readonly string[] = [],
+): GeneratedRecurringOccurrence[] {
+  if (!template.id || !Number.isFinite(template.amount) || template.amount <= 0 || !isDateOnly(template.nextDueDate) || !isDateOnly(throughDate)) {
+    throw new Error("A recurring template needs an ID, positive amount and valid due dates.");
+  }
+  if (template.endMode === "duration" && (!Number.isInteger(template.durationMonths) || (template.durationMonths ?? 0) < 1 || (template.durationMonths ?? 0) > 600)) {
+    throw new Error("Recurring duration must be a whole number from 1 to 600 months.");
+  }
+  if (template.endMode === "date" && (!template.endDate || !isDateOnly(template.endDate) || template.endDate < template.nextDueDate)) {
+    throw new Error("Recurring end date must be valid and on or after the next due date.");
+  }
+  if (template.active === false || throughDate < template.nextDueDate) return [];
+  const existing = new Set(existingOccurrenceIds);
+  const occurrences: GeneratedRecurringOccurrence[] = [];
+  let dueDate = template.nextDueDate;
+  let index = 0;
+  while (dueDate <= throughDate && index < 600) {
+    if (template.endMode === "duration" && index >= (template.durationMonths ?? 0)) break;
+    if (template.endMode === "date" && dueDate > (template.endDate ?? "")) break;
+    const id = `${template.id}::${dueDate}`;
+    if (!existing.has(id)) occurrences.push({
+      id, templateId: template.id, dueDate, amount: fromMinor(minor(template.amount)),
+      status: "upcoming", transactionIds: [],
+    });
+    dueDate = advanceRecurringDate(dueDate, template.frequency);
+    index += 1;
+  }
+  if (dueDate <= throughDate && index >= 600) throw new Error("Recurring schedule exceeds the 600-occurrence generation limit.");
+  return occurrences;
+}
+
 export type RecurringPayment = { amount: number; transactionId?: string; date?: string };
 export function recurringOccurrencePaymentState(scheduledAmount: number, payments: RecurringPayment[]) {
   if (!Number.isFinite(scheduledAmount) || scheduledAmount <= 0) throw new Error("Scheduled amount must be greater than zero.");
