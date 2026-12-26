@@ -268,6 +268,38 @@ export function recordPlannedPayment(request: PlannedPaymentRequest): Transactio
 }
 
 
+/** Link an already-recorded Investment transaction to an Investment occurrence without posting it again. */
+export function linkExistingRecurringInvestment(occurrenceId: string, transactionId: string, paymentId: string): Transaction {
+  if (!paymentId.trim()) throw new Error("A unique link reference is required.");
+  const duplicate = snapshot.transactions.find(item => item.plannedPaymentId === paymentId);
+  if (duplicate) return duplicate;
+  const occurrence = snapshot.recurringOccurrences.find(item => item.id === occurrenceId);
+  if (!occurrence || occurrence.kind !== "Investment") throw new Error("Choose a valid Investment occurrence.");
+  const transaction = snapshot.transactions.find(item => item.id === transactionId);
+  if (!transaction || transaction.kind !== "Investment") throw new Error("Choose an existing Investment transaction.");
+  if (transaction.systemManaged || transaction.linkedRecordType || transaction.plannedPaymentId || transaction.recurringTemplateId || transaction.recurringOccurrenceId) {
+    throw new Error("This Investment transaction is already managed or linked.");
+  }
+  const payments = Array.isArray(occurrence.payments) ? occurrence.payments as { amount: number; transactionId?: string; date?: string }[] : [];
+  const remaining = recurringOccurrencePaymentState(Number(occurrence.amount ?? 0), payments).remainingAmount;
+  if (transaction.amount > remaining + 0.000001) throw new Error(`The selected Investment exceeds the remaining scheduled amount of ₹${remaining.toLocaleString("en-IN")}.`);
+  const linked: Transaction = {
+    ...transaction, systemManaged: true, linkedRecordType: "planned-payment", plannedPaymentId: paymentId,
+    recurringOccurrenceId: occurrence.id, recurringTemplateId: String(occurrence.templateId ?? ""),
+    recurringDueDate: String(occurrence.dueDate ?? ""),
+  };
+  const nextPayments = [...payments, { amount: transaction.amount, transactionId: transaction.id, date: transaction.date }];
+  const state = recurringOccurrencePaymentState(Number(occurrence.amount ?? 0), nextPayments);
+  commit({
+    transactions: snapshot.transactions.map(item => item.id === transaction.id ? linked : item),
+    recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === occurrence.id ? {
+      ...item, payments: nextPayments, transactionIds: nextPayments.map(item => item.transactionId).filter((id): id is string => Boolean(id)),
+      paidAmount: state.paidAmount, status: state.status,
+    } : item),
+  }, "Link an existing Investment to a recurring SIP occurrence; no duplicate transaction created.");
+  return linked;
+}
+
 /** Mark a due, unpaid occurrence as missed without creating a transaction. */
 export function markRecurringOccurrenceMissed(occurrenceId: string, markedDate: string): void {
   const record = snapshot.recurringOccurrences.find(item => item.id === occurrenceId);
