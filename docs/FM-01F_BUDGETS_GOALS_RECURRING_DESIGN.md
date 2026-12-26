@@ -386,3 +386,12 @@ The user accepted the corrective design after reporting that **Generate next 12 
 - No automatic transaction posting, balance movement, template next-date advancement, or change to payment/link/reversal safeguards is introduced.
 
 Implementation is in progress on PR #238. Payments & Recurring dark-mode device acceptance is separately **Passed**. The recurring schedule correction remains pending exact-head CI, isolated staging deployment and user iPhone acceptance. Calendar changes are limited to the projection/forecast integration required by this correction; no broader Calendar redesign is authorised.
+
+
+### Verification checkpoint — recurring projection correction (26 December 2026)
+
+- Code/test head: `1e767b3ddc4aed19ca441c4dc063890bfe6cc53a`.
+- GitHub Actions run `51933519179` passed TypeScript, ESLint (0 errors; 5 existing warnings), 332 tests across 34 files, and the production build.
+- Exact-head isolated Next Pages preview deployed successfully: https://a945daa7.mymoney-next-staging.pages.dev. Use `?testData=1` for the isolated synthetic workspace.
+- The separate Cloudflare Worker build check failed and explicitly reports **Not deployed**. No Worker deployment or Worker/D1/configuration change was made; this frontend-only correction does not depend on that build.
+- User iPhone acceptance for the recurring projection correction remains pending. Do not mark Payments & Recurring complete or merge PR #238 until acceptance and explicit merge authorization.
