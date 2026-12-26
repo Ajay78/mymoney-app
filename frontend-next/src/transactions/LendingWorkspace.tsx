@@ -142,7 +142,7 @@ export default function LendingWorkspace({ focusLoanId = null, focusRepaymentId 
    rows[row.index].endOfDayBalance=validDate(row.date)?(balances.get(row.date)??null):null;
   });
   if(!ordered.length){setError("No Lending Pool records to export.");return;}
-  const csvRows=ordered.map(({sort,sequence,index,...row})=>row);
+  const csvRows=ordered.map(entry=>({date:entry.date,movement:entry.movement,amount:entry.amount,endOfDayBalance:entry.endOfDayBalance,principal:entry.principal,interest:entry.interest,sourceDetails:entry.sourceDetails,countedBalance:entry.countedBalance,calculatedBalance:entry.calculatedBalance,variance:entry.variance}));
   downloadStatement(new Blob([buildLendingPoolCsv(csvRows)],{type:"text/csv;charset=utf-8"}),"my-money-lending-pool.csv");
  }
 
