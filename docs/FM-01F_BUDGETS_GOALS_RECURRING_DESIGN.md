@@ -230,3 +230,14 @@ Group related implementation into cohesive batches where safe. Do not split into
 - When a recurring reminder ends after a set duration, the duration unit follows its frequency: weekly asks for number of weeks (1–520), monthly for months (1–600), quarterly for quarters (1–200), and yearly for years (1–100).
 - Each count includes the first due date. For example, 4 weeks creates four weekly dates; 3 years creates three annual dates.
 - Calendar projection and manual occurrence generation share these exact-count limits. Existing legacy schedules with month-based duration remain supported when no frequency-specific count is present.
+
+
+## 14. Budget-only completion audit — 26 December 2026
+
+Budgets is the only active FM-01F user-facing module. Goals, Payments & Recurring, and Calendar receive no new feature work until the Budget completion gate is met.
+
+- Rechecked legacy `budgetActual`, `saveBudget`, `copyPreviousMonthBudgets` and `renderBudgets` behaviour against `main:index.html`. Preserved monthly category identity, Expense-only actuals, 80% near-limit and 100% over-limit thresholds, same-month/category edit semantics, confirmed non-destructive deletion, and copy-only-missing semantics.
+- Current Next implementation intentionally improves split-expense category actuals by summing matching allocations while the overall budget counts the parent expense once. Transfers and Investment contributions remain excluded.
+- Fixed a parity gap where duplicate source-month category records could be copied more than once. Copy now ignores invalid/non-positive amounts, existing target categories and repeated source categories; the first valid source record wins, matching the legacy duplicate guard.
+- Applied the existing full-width Budgets workspace styling by adding the class required by its CSS selector. The Add budget action remains above the form; the form remains directly below the action and before Monthly limits.
+- Added an automated regression test for duplicate/invalid previous-month source records. The module remains In Progress pending complete automated regression, exact-head staging deployment, and user iPhone acceptance.
