@@ -10,6 +10,9 @@ describe("FM-01F planning workspaces", () => {
   it("saves overall and category budgets without changing transactions", () => {
     const before = JSON.stringify(getWorkspaceSnapshot().transactions);
     render(<PlanningWorkspace mode="budgets" />);
+    const addBudget = screen.getByRole("button", { name: /Add budget/ });
+    const monthlyLimits = screen.getByRole("heading", { name: "Monthly limits" });
+    expect(addBudget.compareDocumentPosition(monthlyLimits) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByLabelText("Monthly limit (₹)")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "30000" } });
