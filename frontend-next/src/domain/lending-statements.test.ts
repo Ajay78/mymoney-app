@@ -78,7 +78,7 @@ describe("borrower lending statements", () => {
     }
     expect(statement.events.filter(event => event.borrower === "Neha").map(event => event.runningBalance)).toEqual([2500]);
     const csv = buildBorrowerStatementCsv(statement, "All Borrowers", "2026-10-18");
-    expect(csv).toContain("Date,Borrower,Event,Loan #");
+    expect(csv).toContain('"Date","Borrower","Event","Loan #"');
     expect(csv).toContain("Ajay");
     expect(csv).toContain("Neha");
   });
