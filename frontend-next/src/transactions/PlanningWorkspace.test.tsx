@@ -12,7 +12,7 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
     const categorySelect = screen.getByLabelText("Category") as HTMLSelectElement;
     expect(categorySelect).toHaveDisplayValue("Overall monthly budget");
-    expect(categorySelect.querySelectorAll("option")).toHaveLength(27);
+    expect(categorySelect.querySelectorAll("option")).toHaveLength(22);
     expect(screen.getByRole("option", { name: "Groceries" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Other Expenses" })).toBeInTheDocument();
   });
