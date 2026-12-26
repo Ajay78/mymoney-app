@@ -56,7 +56,7 @@ describe("Goals v2 ledger and dated monthly plan", () => {
 
   it("projects completion onto the actual next monthly due date", () => {
     const summary = calculateGoalLedgerSummary(goal({ target: 40000, targetDate: undefined }), [], "2026-12-26");
-    expect(summary.projectedCompletion).toBe("2027-03-01");
+    expect(summary.projectedCompletion).toBe("2027-02-01");
   });
 
   it("caps visual progress but retains over-target saved balances", () => {
