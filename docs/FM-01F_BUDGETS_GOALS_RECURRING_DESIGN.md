@@ -250,3 +250,30 @@ Budgets is the only active FM-01F user-facing module. Goals, Payments & Recurrin
 - Exact PR head `55d04a7cd8e10b9887d81a37cce46f16092fa52f`: GitHub Actions run `51915475829` passed TypeScript, ESLint (four existing warnings in TransactionsWorkspace; no errors), 307 tests across 31 files, production build and lockfile artifact upload. Exact-head isolated Pages preview deployed successfully: https://bfaf729e.mymoney-next-staging.pages.dev.
 - Budgets' scoped legacy audit, core user journeys, split-allocation calculation, copy/edit/delete semantics, alerts, responsive layout, automated regression, staging deployment and user acceptance are complete. Budgets can now be treated as accepted; this does not complete FM-01F as a whole. Proceed to the next module, Goals, as a separate audit/design/implementation/acceptance phase. Do not expand Payments & Recurring or Calendar while Goals is active.
 - PR #238 remains open/draft/unmerged. User acceptance does not authorise merge. Production remains untouched.
+
+
+## 15. Goals-only legacy parity audit — 26 December 2026
+
+### Legacy behaviour confirmed from `main:index.html`
+
+- Goal fields: name (required, up to 80 characters), positive target amount, non-negative saved amount, optional target date, non-negative monthly contribution plan, plan baseline date/amount, and a notes field retained in records.
+- Create sets the plan baseline to today's date and the initial saved amount. Editing resets the baseline only when the monthly contribution amount changes; changing the name, target, saved amount or target date alone does not reset it.
+- Saved progress is manual. The dedicated **Update saved** action changes only the saved amount. It does not create a transaction, transfer money or change an account balance.
+- Legacy accepts a saved amount above the target; display progress is capped at 100% and remaining amount at zero. Do not introduce a saved<=target restriction as a financial rule.
+- Target date is optional. Legacy allows a past date to remain on a goal; the UI should explain that the date has passed rather than rejecting the record.
+- Progress displays target/saved, capped percentage, remaining amount, monthly plan, amount needed per month to reach a future target date, estimated completion based on the monthly plan, and ahead/behind variance from the saved plan baseline.
+- Goal deletion requires confirmation and has no account/transaction effect. Empty state offers example goal ideas. Aggregate summary shows total targets, total saved, goal count and total remaining.
+
+### Current Next implementation gaps / review items
+
+- The current create/edit validation rejects saved amounts above the target, unlike legacy. Remove this new cap while keeping progress capped at 100% and remaining at zero.
+- The current target-date input and save validation reject past dates. Preserve historical target dates and label them as past-due/target date passed; do not force users to rewrite history.
+- The current UI only exposes saved amount inside the general create/edit form. Restore a focused **Update saved** action so progress can be reviewed without reopening unrelated goal fields.
+- The domain calculates `varianceFromPlan`, but the current UI does not show the amount ahead/behind. Surface it when a monthly plan exists, with clear wording that this is a manual-plan comparison, not a bank balance.
+- The current list labels every record count as “active”, including completed goals. Use a neutral goal count and a distinct completed state.
+- Add the legacy aggregate summary (total target, total saved, total remaining and count) in a compact responsive form.
+- Preserve plan-baseline reset semantics, manual-only progress, optional target date/monthly plan, confirmed deletion and zero transaction/account impact. Do not add automatic transfers, transaction matching, account-linked balances or contribution posting.
+
+### Goals delivery gate
+
+Goals is now the sole active module after Budget acceptance. Complete the above parity corrections and a cohesive responsive UX, add domain/UI regression for over-target saved values, past target dates, plan baseline behaviour, progress-only updates, ahead/behind variance, completed goals and deletion, then deploy an exact-head isolated preview and obtain user iPhone acceptance. Payments & Recurring and Calendar remain parked until Goals is accepted.
