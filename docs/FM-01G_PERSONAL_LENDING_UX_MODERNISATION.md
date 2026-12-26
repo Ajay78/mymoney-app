@@ -192,3 +192,13 @@ Verification pending: exact-head automated CI, Worker build and isolated staging
 
 
 Acceptance: User passed the iPhone staging test on 26 December 2026. Exact-head commit `f25a76df` passed TypeScript, ESLint, unit tests and production build; isolated Cloudflare Pages preview deployed successfully. PR #241 remains open/unmerged to `staging-next`; production remains untouched.
+
+
+## Lending Pool activity and reconciliation review — PR #241 follow-up
+
+- Pool activity includes the opening-balance baseline and groups movements by effective date.
+- Each date group displays the end-of-day balance from the canonical date-specific Pool projection. It is a checkpoint for the whole date, not a per-row running balance; same-day movements are included together.
+- Reconciliation history explicitly distinguishes Matched, Surplus counted and Shortfall counted, and shows counted balance, calculated balance and signed variance.
+- Reconciliation remains informational only. No automatic adjustment or source-record mutation occurs.
+- Funding, adjustment, lending and repayment posting semantics, strict no-negative Pool safeguards, Cash Wallet linkage and audit lifecycle remain unchanged.
+- Regression covers opening-balance visibility and all reconciliation result states. Exact-head CI, isolated preview and user acceptance remain required.
