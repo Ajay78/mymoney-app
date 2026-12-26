@@ -7,6 +7,10 @@
 **Data mode:** synthetic test workspace only  
 **Product principle:** Preserve the intelligence. Reinvent the experience.
 
+## 0. Delivery sequencing decision — 26 December 2026
+
+The user has directed that FM-01F be delivered one user-facing module at a time, not as parallel feature development. Budgets is the sole active module until it is fully complete and accepted. Goals, Payments & Recurring, and Calendar are parked for new development during this phase. Existing implementation already present in the shared FM-01F branch remains subject to its own later audit and acceptance; it must not be treated as complete by implication. The planned sequence is Budgets → Goals → Payments & Recurring → Calendar/cross-module integration. Do not advance to the next module until the current module's complete acceptance gate is met.
+
 ## 1. Purpose and scope
 
 FM-01F brings together three related user jobs without collapsing their financial meanings:
