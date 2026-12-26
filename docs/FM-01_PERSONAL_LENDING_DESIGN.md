@@ -148,3 +148,8 @@ Read-only comparison of the legacy statement builders in main/index.html with th
 Added frontend-next/src/domain/lending-statements.ts with a shared borrower statement model, safe CSV serialization (including spreadsheet-formula injection protection), and a paginated PDF builder. The Next borrower card now offers CSV and PDF exports. Statements group all loans for the selected borrower, preserve undated events, order same-day lending before repayments because event times are not stored, and distinguish principal from interest due/received. Interest due is not treated as income; advance credit and pending interest remain separate. This work is staging-only and does not alter source records, balance posting, Cash, Lending Pool, or backend services.
 
 Automated regression, exact-head staging preview and user iPhone acceptance are still required for this statement slice. Pool movement correction/rollback and broader integration checks remain subsequent FM-01G work. EN-P4-01 original-principal editing remains out of scope and separately approval-gated.
+
+
+### Borrower PDF presentation refinement — 26 December 2026
+
+The initial PDF was judged too basic by the user and was replaced before device acceptance. The revised PDF uses a branded My Money masthead, borrower/date identity block, financial snapshot panels, a structured principal movement ledger, loan-wise repayment tables, interest due/received separation, historical-entry notes, and consistent confidential footer/page numbering. The CSV remains a detailed data export. PDF presentation is still pending automated verification and user iPhone review; do not mark statement phase accepted until both are complete.
