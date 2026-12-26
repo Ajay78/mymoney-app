@@ -23,7 +23,7 @@ describe("FM-01F planning workspaces", () => {
     expect(screen.getByText("Overall monthly budget")).toBeInTheDocument();
     expect(screen.queryByLabelText("Monthly limit (₹)")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
-    fireEvent.change(screen.getByPlaceholderText("Overall monthly budget"), { target: { value: "Household" } });
+    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Household" } });
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "15000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
     expect(screen.getByText("Household")).toBeInTheDocument();
@@ -52,7 +52,7 @@ describe("FM-01F planning workspaces", () => {
     const onOpenTransaction = vi.fn();
     render(<PlanningWorkspace mode="budgets" onOpenTransaction={onOpenTransaction} />);
     fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
-    fireEvent.change(screen.getByPlaceholderText("Overall monthly budget"), { target: { value: "Household" } });
+    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Household" } });
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "20000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
     fireEvent.click(screen.getAllByRole("button", { name: "View transactions" })[0]);
