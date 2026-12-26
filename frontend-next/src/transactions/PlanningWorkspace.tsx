@@ -4,18 +4,19 @@ import { getWorkspaceSnapshot, setSharedPlanningRecords, subscribeWorkspace } fr
 import type { PlanningSourceRecord } from "./store";
 import "./planning-workspace.css";
 
-type Props = { mode: "budgets" | "goals" };
+type Props = { mode: "budgets" | "goals"; onOpenTransaction?: (id: string) => void };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const currentMonth = () => today().slice(0, 7);
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(value);
 const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
-export default function PlanningWorkspace({ mode }: Props) {
+export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
   const workspace = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
   const [month, setMonth] = useState(currentMonth());
   const [category, setCategory] = useState("");
   const [amount, setAmount] = useState("");
   const [editingBudgetId, setEditingBudgetId] = useState<string | null>(null);
+  const [expandedBudgetId, setExpandedBudgetId] = useState<string | null>(null);
   const [goalName, setGoalName] = useState("");
   const [target, setTarget] = useState("");
   const [saved, setSaved] = useState("");
@@ -104,7 +105,7 @@ export default function PlanningWorkspace({ mode }: Props) {
           const actual = budgetActual(workspace.transactions, month, key);
           const performance = budgetPerformance(actual, limit);
           const pct = Math.min(100, Math.max(0, performance.percentUsed ?? 0));
-          return <article className="planning-record" key={item.id}><div className="planning-record-top"><div><strong>{key === "__overall__" ? "Overall monthly budget" : key}</strong><small>{money(actual)} spent of {money(limit)}</small></div><div className="planning-record-actions"><span className={`planning-status ${performance.status}`}>{performance.status === "over-budget" ? "Over limit" : performance.status === "near-limit" ? "Near limit" : "On track"}</span><button type="button" onClick={() => editBudget(item)}>Edit</button><button type="button" onClick={() => deleteBudget(item)}>Delete</button></div></div><div className="planning-progress"><i style={{ width: `${pct}%` }} /></div><small className="planning-remaining">{performance.remaining! >= 0 ? `${money(performance.remaining!)} remaining` : `${money(Math.abs(performance.remaining!))} over limit`}</small></article>;
+          return <article className="planning-record" key={item.id}><div className="planning-record-top"><div><strong>{key === "__overall__" ? "Overall monthly budget" : key}</strong><small>{money(actual)} spent of {money(limit)}</small></div><div className="planning-record-actions"><span className={`planning-status ${performance.status}`}>{performance.status === "over-budget" ? "Over limit" : performance.status === "near-limit" ? "Near limit" : "On track"}</span><button type="button" onClick={() => editBudget(item)}>Edit</button><button type="button" onClick={() => deleteBudget(item)}>Delete</button></div></div><div className="planning-progress"><i style={{ width: `${pct}%` }} /></div><small className="planning-remaining">{performance.remaining! >= 0 ? `${money(performance.remaining!)} remaining` : `${money(Math.abs(performance.remaining!))} over limit`}</small><button type="button" className="planning-drilldown-toggle" aria-expanded={expandedBudgetId === item.id} onClick={() => setExpandedBudgetId(expandedBudgetId === item.id ? null : item.id)}>{expandedBudgetId === item.id ? "Hide transactions" : "View transactions"}</button>{expandedBudgetId === item.id && <div className="planning-budget-transactions">{workspace.transactions.filter(tx => tx.kind === "Expense" && tx.date.slice(0, 7) === month && (key === "__overall__" || (tx.allocations?.length ? tx.allocations.some(part => part.category === key) : tx.category === key))).map(tx => { const allocation = key !== "__overall__" && tx.allocations?.length ? tx.allocations.find(part => part.category === key)?.amount ?? 0 : tx.amount; return <div className="planning-budget-transaction" key={tx.id}><span><strong>{tx.title}</strong><small>{tx.date}{tx.allocations?.length && key !== "__overall__" ? " · Split allocation" : ""}</small></span><strong>{money(allocation)}</strong>{onOpenTransaction && <button type="button" onClick={() => onOpenTransaction(tx.id)}>Open Activity</button>}</div>; })}{!workspace.transactions.some(tx => tx.kind === "Expense" && tx.date.slice(0, 7) === month && (key === "__overall__" || (tx.allocations?.length ? tx.allocations.some(part => part.category === key) : tx.category === key))) && <small>No matching expense transactions in this month.</small>}</div>}</article>;
         })}</div>}
       </div>
       <form className="planning-form-panel" onSubmit={saveBudget}><div><h2>{editingBudgetId ? "Edit budget" : "Add a budget"}</h2><p>Limits apply to expenses in the selected month.</p></div>
