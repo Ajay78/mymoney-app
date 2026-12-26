@@ -1066,3 +1066,8 @@ Budgets has passed staging/device acceptance and is documented as accepted. **Go
 ### FM-01F — Goals active implementation (26 December 2026)
 
 Budgets is accepted. Goals is the sole active module. A cohesive Goals parity/UX batch is now implemented on PR #238: restored legacy validation for saved amounts above target and past target dates; added focused manual progress updates, aggregate summaries, completed state, ahead/behind plan variance and baseline-preserving edit semantics. Regression tests were added. Pending exact-head CI, isolated staging preview and user iPhone acceptance. Payments & Recurring and Calendar remain parked until Goals is accepted. PR #238 remains open/draft/unmerged; production is untouched.
+
+
+### FM-01F — Goals accepted (26 December 2026)
+
+Goals has passed staging/device acceptance. User replied **Passed** after testing the exact-head preview. Commit `1d54040950c5afc1a3874d8417fdf45d5c283b8f` passed TypeScript, ESLint, unit tests and production build; Cloudflare Pages build and deployment both succeeded. Goals is closed as accepted; reopen only for regression. Budgets and Goals are accepted. **Next active module: Payments & Recurring.** Calendar remains parked until Payments & Recurring is fully accepted. PR #238 remains open/draft/unmerged; production is untouched.
