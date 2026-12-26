@@ -1056,3 +1056,8 @@ Budgets is the sole active module. A fresh legacy parity review confirmed the mo
 - Exact accepted PR head `55d04a7cd8e10b9887d81a37cce46f16092fa52f`: TypeScript and ESLint passed (four existing warnings, no errors); 307 tests across 31 files passed; production build and exact-head isolated Pages deployment succeeded at https://bfaf729e.mymoney-next-staging.pages.dev.
 - **Next active module: Goals.** Begin with its own legacy/current audit and experience design. Payments & Recurring and Calendar remain parked until Goals is fully accepted.
 - FM-01F remains In Progress. PR #238 remains draft/open/unmerged; no production changes.
+
+
+### FM-01F next active module — Goals (26 December 2026)
+
+Budgets has passed staging/device acceptance and is documented as accepted. **Goals is now the sole active module.** Its legacy audit identified parity items: allow saved progress above target while capping displayed completion at 100%; preserve past target dates; keep manual-only progress and plan-baseline reset semantics; expose a focused Update saved action and ahead/behind variance; and retain a compact aggregate summary. Implement and validate Goals only. Payments & Recurring and Calendar remain parked until Goals acceptance. PR #238 remains open/draft/unmerged; production remains untouched.
