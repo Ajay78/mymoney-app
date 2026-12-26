@@ -995,5 +995,7 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 - [x] Dated Pool funding, lending, repayments and adjustments remain included even when their dates precede the opening-balance effective date.
 - [x] Regression reproduces the reported case: ₹20,000 added through Add funds before the opening date + ₹15,000 opening balance = ₹35,000 calculated Pool balance.
 - [x] Regression confirms earlier Pool lending and adjustments also remain in the cumulative movement ledger.
-- [ ] Exact-head CI, isolated preview and iPhone acceptance pending.
+- [x] Exact-head CI run `51974342190` passed TypeScript, ESLint, unit tests and production build on `9dd53eb13e0fbf2c9a9a588550784d105cfd712`.
+- [x] Exact-head isolated Cloudflare Pages preview deployed: `https://bfeaca07.mymoney-next-staging.pages.dev/?testData=1`.
+- [ ] User iPhone acceptance pending.
 - This replaces the previous lower-bound behaviour, which excluded pre-baseline movements and caused an existing Add funds amount to disappear when a later opening balance was set. No existing records are rewritten; no reconciliation snapshot is recalculated.
