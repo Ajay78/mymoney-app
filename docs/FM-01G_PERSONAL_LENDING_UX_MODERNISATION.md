@@ -154,3 +154,20 @@ Regression coverage added for UI selection/saving, canonical Cash Wallet debit, 
 PR #198 (FM-01E-05) exact implementation head `3d6fcc44af7380c000123adbad0195c4b808c6f7` passed GitHub Actions run `51717180480`: TypeScript typecheck, ESLint, all unit tests and production build succeeded. The exact head also deployed successfully to the isolated Cloudflare Pages project `mymoney-next-staging` as deployment `82217bb1-69d6-47f4-bbfc-573b27404a30`, preview `https://82217bb1.mymoney-next-staging.pages.dev`. Read-only smoke fetch confirmed the Personal Lending route renders. This smoke fetch did not load synthetic fixture data or prove all Activity/account-history scenarios; do not represent it as fixture-based acceptance. The user requested documentation and merge after reporting the staging check passed; the remaining scenario-level manual QA is not separately itemized as independently verified.
 
 PR #198 is approved for merge into `staging-next` only. This does not authorize production `main`, Worker, D1, Drive, OAuth, API or real-data changes. The separate Cloudflare Worker build failure reported by the integration bot is outside this frontend-only PR (no Worker source is changed) and is not a successful Worker deployment. Keep FM-01E broader parity status open until its remaining explicitly tracked gaps are closed or accepted. Do not start FM-01F solely because this slice merges.
+
+
+## Guided repayment refinement — PR #241 follow-up (26 December 2026)
+
+The repayment form is being reorganised around the actual decision the user makes: whether principal, interest, or both were received. This is a presentation/workflow change only.
+
+- Principal only, Interest only and Both are explicit modes. The chosen mode controls input visibility; saved repayment fields remain the existing principal and interest amounts.
+- A live review shows principal received, interest received, total cash received and projected remaining principal. The projection restores the original repayment principal while editing an existing record, avoiding double-counting.
+- Interest due remains a separate informational calculation; only interest actually received is posted as income.
+- Interest-only repayments do not require a month override because no principal is being used for an interest-due calculation.
+- Validation messages identify the failing field/rule instead of using one combined message.
+- Historical balance treatment is tucked under Advanced options but remains the same persisted flag and accounting behaviour.
+- UI uses theme tokens and responsive layout for dark mode and narrow screens.
+
+Financial invariants preserved: simple monthly interest; existing anniversary matching and explicit 0.5-month overrides for principal repayments; no compound interest or fixed instalments; principal is not income; actual interest received is income; account/Cash/Pool posting semantics, historical handling, and Pool safeguards unchanged. Editing a repayment continues to replace the same record and its system-managed interest transaction.
+
+Verification pending: exact-head CI, fresh isolated staging deployment, then user acceptance on iPhone. This refinement does not authorize production, Worker, D1, OAuth, Drive or real-data changes.
