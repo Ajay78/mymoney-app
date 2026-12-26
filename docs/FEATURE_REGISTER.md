@@ -15,6 +15,10 @@ Backlog enhancements do not reopen or block a Completed feature unless they expo
 
 FM-01 is a UI/UX and technical modernisation of the existing product, not a feature-reduction rewrite. Current `main` is the functional reference. Every module must maintain a legacy capability inventory and classify each item as Preserve, Improve, New, Change (explicit user approval required) or Deferred (reason and revisit milestone required). A module cannot be marked complete while existing capabilities are unaccounted for. UI completion, a successful build or a happy-path demo alone is not parity evidence. See [Section 14 of the Frontend Modernisation Plan](FRONTEND_MODERNIZATION_PLAN.md#14-product-preservation-and-module-delivery-standard-dec-036) and the mandatory PR template.
 
+## Latest delivery checkpoint — 26 December 2026
+
+The active module is **FM-01H H1 Investments**, following FM-01E staging-scope reconciliation and FM-01G staging-scope closeout. PR #248 is merged to `staging-next`; PR #249 is open/unmerged with the visible Investments workspace. Exact-head Actions run `51983886829` passed TypeScript, ESLint, unit tests and production build. Isolated Pages preview succeeded at `https://feat-fm01h-h1-investment-dom.mymoney-staging.pages.dev`; user iPhone acceptance and explicit merge are still pending. This supersedes earlier historical statements in this register that FM-01F was the active module or that FM-01H remained discovery-only. Production remains untouched.
+
 ## Active roadmap register
 
 ### Highest-priority programme
@@ -1056,12 +1060,25 @@ The former FM-01F dependency is now integrated on staging: recurring templates, 
 **Disposition:** FM-01E staging implementation scope is reconciled and ready for dependent-module work. The Feature Register status remains **In Progress** because its Completed definition requires merge to production `main` and release acceptance. Production `main`, Worker, D1, OAuth, Drive and real financial data remain untouched. The next module-design/audit step is FM-01H Investments & Wealth.
 
 
-## FM-01H — Investments & Wealth discovery checkpoint — 26 December 2026
+## FM-01H — Investments & Wealth current delivery checkpoint — 26 December 2026
 
-**Status: In progress (discovery/design only).** The read-only audit of legacy main at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` and Next staging at `3a9d1296dcfc5a619d6e16f1b641ed65f032b107` is recorded in [FM-01H Investments & Wealth Audit & Design](FM-01H_INVESTMENTS_WEALTH_AUDIT_DESIGN.md).
+**Programme status: In Progress. Active slice: H1 Investments.** PR #248 (source audit/design) is merged to `staging-next` at `279ce8fd1fbe4c61a36d27883de0681f4b642f30`. PR #249 is open and unmerged on `feat/fm01h-h1-investment-domain`, targeting `staging-next`.
 
-Core scope: manual investment holdings and contributions, manual valuation and invested-basis updates, Loans & Liabilities with dated balance history and clearly labelled payoff estimates, and consolidated Wealth/Net Worth with explicit source ownership and no double counting. Preserve legacy types Mutual Funds, Stocks, EPF / PPF, Gold and Other; no live-market dependency.
+### H1 delivered on PR #249
+- Canonical holding, dated manual valuation, explicitly linked contribution and independent non-cash invested-basis adjustment domain contracts.
+- Backward-compatible local workspace collections and audit history for investment record create/update/delete.
+- Visible More → Investments workspace: create/edit holdings; review invested/current/gain-loss totals; record dated valuations; correct invested basis without cash posting; explicitly link an existing eligible Investment transaction without duplication.
+- Synthetic Mutual Fund, EPF/PPF and Stock holdings, valuations and explicit sample Activity links in the isolated `?testData=1` workspace.
+- Regression coverage for domain ordering/validation, store persistence/explicit links, synthetic fixtures and the App-level create-holding/update-valuation flow.
 
-The current Next Investments and Wealth routes are placeholders; Investment transactions and recurring SIP linking exist, but holdings/assets/liabilities/valuation collections and their audit/reference contracts do not. The audit identifies open design decisions for contribution linkage, invested-basis corrections, valuation history, Investment-account classification and recurring EMI reciprocal references.
+### Verification and acceptance
+- Exact-head GitHub Actions run `51983886829` passed TypeScript, ESLint, unit tests and production build at head `685c213610289d8a81dbf43962dcf76c3e482b14`.
+- Isolated Pages preview succeeded at `https://feat-fm01h-h1-investment-dom.mymoney-staging.pages.dev` (deployment commit `95f235fee3108c4d54e58dfb68e51341801d00a7`, same source tree as the later CI-trigger commit).
+- User iPhone acceptance remains pending. PR #249 remains open/unmerged until explicit “Merge”.
 
-No runtime code, schema, financial rule, migration or production resource changed. Implementation is not authorised by this discovery checkpoint. Resolve the design decisions before the first H1 implementation PR.
+### Remaining H1/H2/H3 boundaries
+- H1 still requires user device acceptance and final documentation/preview reconciliation.
+- H2 Loans & Liabilities (dated balance history, payoff estimates and reciprocal recurring-EMI relationships) is not started.
+- H3 consolidated Wealth UI integration is deferred until H1/H2 source contracts reconcile.
+- No live market prices, Worker, D1, OAuth, Drive, production `main`, production Pages or real financial data changes.
+- FM-01H cannot be marked Completed until the full agreed scope is merged to production `main` and its release/acceptance gates are met.
