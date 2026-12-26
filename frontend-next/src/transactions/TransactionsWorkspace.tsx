@@ -958,7 +958,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
             <button className="ds-button ds-button--ghost" type="button" aria-label={`Remove split row ${index + 1}`} disabled={allocationDrafts.length <= 2} onClick={() => setAllocationDrafts((current) => current.filter((_, rowIndex) => rowIndex !== index))}>Remove</button>
           </div>)}
           <button className="ds-button ds-button--secondary" type="button" disabled={allocationDrafts.length >= 8} onClick={() => setAllocationDrafts((current) => [...current, { category: "", amount: "" }])}>Add category</button>
-          <div className="tw-split-summary" aria-live="polite"><span>Allocated <strong>{formatSplitMoney(allocatedMinor)}</strong> of {formatSplitMoney(expenseTotalMinor)}</span><span className={remainingMinor === 0 ? "is-balanced" : remainingMinor < 0 ? "is-over" : "is-remaining"}>{remainingMinor === 0 ? "Fully allocated" : remainingMinor > 0 ? "Remaining " + formatSplitMoney(remainingMinor) : "Over by " + formatSplitMoney(Math.abs(remainingMinor))}</span></div>
+          <div className="tw-split-summary" aria-live="polite"><span>Allocated <strong>{formatSplitMoney(allocatedMinor)}</strong> of {formatSplitMoney(expenseTotalMinor)}</span><span className={remainingMinor === 0 ? "is-balanced" : remainingMinor < 0 ? "is-over" : "is-remaining"}>{expenseTotalMinor <= 0 ? "Enter bill total" : remainingMinor === 0 ? "Fully allocated" : remainingMinor > 0 ? "Remaining " + formatSplitMoney(remainingMinor) : "Over by " + formatSplitMoney(Math.abs(remainingMinor))}</span></div>
           <p className="tw-form-hint">Add only categories that appear on this receipt. A single-category bill does not need splitting.</p>
         </>}
       </section>}
