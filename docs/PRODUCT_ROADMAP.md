@@ -1043,3 +1043,8 @@ This entry supersedes older historical statements that FM-01F must remain blocke
 FM-01E remains **In Progress**; these accepted deferrals do not certify its complete legacy parity or release readiness. Its stable ledger/account contracts and merged staging baseline are sufficient to begin dependent module design and implementation. No production `main`, production Pages, Worker, D1, OAuth, Drive, production configuration or real financial data changes are authorised.
 
 **FM-01F is now the active module.** Begin with the source-level legacy audit and domain/experience design in [FM-01F Budgets, Goals & Recurring Design](FM-01F_BUDGETS_GOALS_RECURRING_DESIGN.md). The first runtime batch must establish backward-compatible canonical records and domain contracts before building the user-facing workspaces. Preserve the modernisation principle: **Preserve the intelligence. Reinvent the experience.**
+
+
+### FM-01F Budget-only audit checkpoint — 26 December 2026
+
+Budgets is the sole active module. A fresh legacy parity review confirmed the monthly/category identity, Expense-only calculation, 80%/100% thresholds, edit/delete semantics and non-overwriting previous-month copy contract. The Next implementation retains the approved split-allocation improvement (category allocations summed, parent counted once overall). A duplicate-source copy defect and invalid source amount handling were corrected, with regression coverage. The Budgets workspace now receives the full-width styling class its existing CSS expected. This is an implementation checkpoint, not module completion: automated verification, exact-head staging deployment and user iPhone acceptance remain required. Do not start Goals until Budgets is fully accepted.
