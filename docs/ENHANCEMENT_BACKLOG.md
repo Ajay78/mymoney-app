@@ -706,3 +706,12 @@ A user staging test found that a monthly recurring template with an end conditio
 The initial source audit compared the staging Next workspace with the legacy main/index.html lending helpers and the approved DEC-020 contract. It confirmed that the legacy flow already has flexible borrower-initiated repayments, simple monthly interest, a ±5-day anniversary match (including the first-of-month special window), month-end clamping, manual half-month month counts, stored interest-due snapshots, actual receipts, unpaid carry-forward and advance-credit offsets. The Next workspace had only a simplified calendar-month ±5-day matcher and per-repayment interest-due storage; it did not expose the complete interest position or advance credit in its overview.
 
 PR #239 begins the correction with a pure canonical interest module and regression tests, wired into the Next workspace. This does not alter DEC-020 semantics or any Account/Cash/Pool posting. It is an implementation checkpoint only: CI, isolated preview and user acceptance are still required. Borrower statements and Pool movement edit/delete remain subsequent FM-01G slices. Original-principal editing remains separately approval-gated under EN-P4-01.
+
+
+### FM-01G borrower statement parity — 26 December 2026
+- [x] Audit legacy borrower statement CSV/PDF builders against the Next workspace.
+- [x] Record phase 1 interest-position and repayment calculation device acceptance on PR #239.
+- [x] Add shared detailed borrower statement model, spreadsheet-safe CSV and paginated PDF builder to PR #239.
+- [ ] Run exact-head CI and isolated staging preview for the statement slice.
+- [ ] Obtain user iPhone acceptance for borrower CSV/PDF output.
+- [ ] Continue with Pool movement lifecycle corrections, rollback/audit and reconciliation safeguards.
