@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
-import { getWorkspaceSnapshot, setSharedPlanningRecords, subscribeWorkspace } from "./store";
+import { getWorkspaceSnapshot, recordPlannedPayment, setSharedPlanningRecords, subscribeWorkspace } from "./store";
+import { generateRecurringOccurrences } from "../domain/planning";
 import type { PlanningSourceRecord } from "./store";
 import "./planning-workspace.css";
 
@@ -22,9 +23,59 @@ export default function PaymentsWorkspace() {
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [paying, setPaying] = useState<{ target: "commitment" | "occurrence"; recordId: string; name: string } | null>(null);
+  const [paymentAmount, setPaymentAmount] = useState("");
+  const [paymentDate, setPaymentDate] = useState(today());
+  const [paymentAccountId, setPaymentAccountId] = useState("");
   const accounts = data.accounts.filter(a => a.type !== "Cash" || a.id);
   const templates = data.recurringTemplates;
   const commitments = data.paymentCommitments;
+  const occurrences = data.recurringOccurrences;
+  function generateUpcoming() {
+    const horizon = new Date(`${today()}T00:00:00Z`); horizon.setUTCMonth(horizon.getUTCMonth() + 12);
+    const throughDate = horizon.toISOString().slice(0, 10);
+    const existingIds = occurrences.map(item => item.id);
+    const generated = templates.flatMap(template => {
+      try {
+        return generateRecurringOccurrences({
+          id: template.id, amount: Number(template.amount), nextDueDate: String(template.nextDueDate ?? ""),
+          frequency: String(template.frequency ?? "monthly") as "weekly" | "monthly" | "quarterly" | "yearly",
+          active: template.active !== false,
+          endMode: template.endMode as "forever" | "duration" | "date" | undefined,
+          durationMonths: Number(template.durationMonths), endDate: String(template.endDate ?? ""),
+        }, throughDate, existingIds).map(item => ({
+          ...item, name: String(template.name ?? "Recurring item"), kind: String(template.kind ?? "Expense"),
+          category: String(template.category ?? ""), accountId: template.accountId ?? null, notes: String(template.notes ?? ""),
+        }));
+      } catch (error) { setError(error instanceof Error ? error.message : "Could not generate occurrences."); return []; }
+    });
+    if (!generated.length) { setNotice("No new occurrences are due within the next 12 months."); return; }
+    try { setSharedPlanningRecords({ recurringOccurrences: [...occurrences, ...generated] }, "Generate recurring schedule occurrences."); setNotice(`Generated ${generated.length} upcoming occurrence(s). No transactions or balances were changed.`); }
+    catch (error) { setError(error instanceof Error ? error.message : "Could not save occurrences."); }
+  }
+  function startPayment(target: "commitment" | "occurrence", record: PlanningSourceRecord) {
+    setPaying({ target, recordId: record.id, name: String(record.name ?? "Planned payment") });
+    setPaymentAmount(String(Math.max(0, Number(record.amount ?? 0) - Number(record.paidAmount ?? 0))));
+    setPaymentDate(today()); setPaymentAccountId(String(record.accountId ?? accounts.find(a => a.type !== "Cash")?.id ?? accounts[0]?.id ?? ""));
+    setError("");
+  }
+  function savePayment(e: React.FormEvent) {
+    e.preventDefault();
+    if (!paying) return;
+    const paymentId = `planned-${paying.recordId}-${Date.now()}-${Math.random().toString(36).slice(2,7)}`;
+    const request = { target: paying.target, recordId: paying.recordId, paymentId, amount: Number(paymentAmount), date: paymentDate, accountId: paymentAccountId, paymentMode: accounts.find(a => a.id === paymentAccountId)?.type === "Cash" ? "Cash" as const : "Account" as const };
+    try {
+      recordPlannedPayment(request);
+      setPaying(null); setPaymentAmount(""); setNotice("Payment recorded and linked. The account balance and Activity now include this transaction.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Could not record payment.";
+      if (/Insufficient balance/.test(message) && window.confirm(`${message} Record it anyway? This may make the account balance negative.`)) {
+        try { recordPlannedPayment({ ...request, allowNegativeBalance: true }); setPaying(null); setNotice("Payment recorded with your insufficient-balance confirmation."); }
+        catch (retryError) { setError(retryError instanceof Error ? retryError.message : "Could not record payment."); }
+      } else setError(message);
+    }
+  }
+
   function reset() { setShowForm(false); setEditing(null); setName(""); setAmount(""); setDate(today()); setKind("Expense"); setFrequency("monthly"); setCategory(""); setAccountId(""); setNotes(""); setError(""); }
   function startEdit(record: PlanningSourceRecord) {
     setEditing(record.id); setName(String(record.name ?? "")); setAmount(String(record.amount ?? ""));
@@ -57,6 +108,8 @@ export default function PaymentsWorkspace() {
     <div className="section-heading"><p className="eyebrow">PLAN AHEAD</p><h1>Payments &amp; Recurring</h1><p className="welcome-copy">Keep upcoming bills and regular reminders organised without posting transactions automatically.</p></div>
     <div className="planning-tabs" role="tablist" aria-label="Payment planning"><button type="button" role="tab" aria-selected={tab === "commitments"} onClick={() => { setTab("commitments"); reset(); }}>One-time payments</button><button type="button" role="tab" aria-selected={tab === "recurring"} onClick={() => { setTab("recurring"); reset(); }}>Recurring reminders</button></div>
     <div className="goals-toolbar"><button type="button" className="planning-primary" onClick={() => { reset(); setShowForm(true); }}>＋ {tab === "commitments" ? "Add payment" : "Add recurring reminder"}</button></div>
+    {tab === "recurring" && <div className="goals-toolbar"><button type="button" className="planning-secondary" onClick={generateUpcoming}>Generate next 12 months</button></div>}
+    {paying && <form className="planning-form-panel" onSubmit={savePayment}><div><h2>Record payment · {paying.name}</h2><p>This creates one linked Activity transaction. Partial payments are supported.</p></div><div className="planning-two-fields"><label>Amount paid (₹)<input type="number" min="0.01" step="0.01" value={paymentAmount} onChange={e => setPaymentAmount(e.target.value)} required /></label><label>Payment date<input type="date" value={paymentDate} onChange={e => setPaymentDate(e.target.value)} required /></label></div><label>Paid from<select value={paymentAccountId} onChange={e => setPaymentAccountId(e.target.value)} required><option value="">Choose account</option>{accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>{error && <p className="planning-error" role="alert">{error}</p>}<div className="planning-form-actions"><button className="planning-primary" type="submit">Record payment</button><button className="planning-secondary" type="button" onClick={() => setPaying(null)}>Cancel</button></div></form>}
     {showForm && <form className="planning-form-panel" onSubmit={save}><div><h2>{editing ? "Edit" : "Create"} {tab === "commitments" ? "payment commitment" : "recurring reminder"}</h2><p>Planning only. Saving does not create a transaction or change an account balance.</p></div>
       <label>Description<input value={name} onChange={e => setName(e.target.value)} required placeholder="e.g. Electricity bill" /></label>
       <div className="planning-two-fields"><label>Amount (₹)<input type="number" min="0.01" step="0.01" value={amount} onChange={e => setAmount(e.target.value)} required /></label><label>{tab === "commitments" ? "Due date" : "Next due date"}<input type="date" value={date} onChange={e => setDate(e.target.value)} required /></label></div>
@@ -67,8 +120,9 @@ export default function PaymentsWorkspace() {
       {error && <p className="planning-error" role="alert">{error}</p>}<div className="planning-form-actions"><button className="planning-primary" type="submit">{editing ? "Save changes" : "Save"}</button><button className="planning-secondary" type="button" onClick={reset}>Cancel</button></div>
     </form>}
     <div className="planning-list-panel"><div className="planning-panel-heading"><div><h2>{tab === "commitments" ? "Upcoming one-time payments" : "Recurring reminders"}</h2><p>{tab === "commitments" ? "Pending commitments and their due dates" : "Your saved income, expense and investment schedules"}</p></div><span>{records.length} saved</span></div>
-      {!records.length ? <div className="planning-empty"><strong>Nothing here yet</strong><p>Add a {tab === "commitments" ? "payment commitment" : "recurring reminder"} to start planning.</p></div> : <div className="planning-record-list">{[...records].sort((a,b) => String(a.dueDate ?? a.nextDueDate).localeCompare(String(b.dueDate ?? b.nextDueDate))).map(record => <article className="planning-record" key={record.id}><div className="planning-record-top"><div><strong>{String(record.name ?? "Untitled")}</strong><small>{money(Number(record.amount ?? 0))} · {String(record.category || (tab === "recurring" ? record.kind : "Uncategorised"))}</small><small>{tab === "commitments" ? "Due" : "Next due"}: {String(record.dueDate ?? record.nextDueDate ?? "—")}{tab === "recurring" ? ` · ${String(record.frequency ?? "monthly")}` : ""}</small></div><div className="planning-record-actions"><span className={`planning-status ${record.status === "paid" ? "completed" : "on-track"}`}>{String(record.status ?? (record.active === false ? "Paused" : "Upcoming"))}</span><button type="button" onClick={() => startEdit(record)}>Edit</button><button type="button" onClick={() => remove(record)}>Delete</button></div></div></article>)}</div>}
+      {!records.length ? <div className="planning-empty"><strong>Nothing here yet</strong><p>Add a {tab === "commitments" ? "payment commitment" : "recurring reminder"} to start planning.</p></div> : <div className="planning-record-list">{[...records].sort((a,b) => String(a.dueDate ?? a.nextDueDate).localeCompare(String(b.dueDate ?? b.nextDueDate))).map(record => <article className="planning-record" key={record.id}><div className="planning-record-top"><div><strong>{String(record.name ?? "Untitled")}</strong><small>{money(Number(record.amount ?? 0))} · {String(record.category || (tab === "recurring" ? record.kind : "Uncategorised"))}</small><small>{tab === "commitments" ? "Due" : "Next due"}: {String(record.dueDate ?? record.nextDueDate ?? "—")}{tab === "recurring" ? ` · ${String(record.frequency ?? "monthly")}` : ""}</small></div><div className="planning-record-actions"><span className={`planning-status ${record.status === "paid" ? "completed" : "on-track"}`}>{String(record.status ?? (record.active === false ? "Paused" : "Upcoming"))}</span>{(tab === "commitments" ? Number(record.paidAmount ?? 0) < Number(record.amount ?? 0) : record.active !== false) && <button type="button" onClick={() => startPayment(tab === "commitments" ? "commitment" : "occurrence", record)}>Record payment</button>}<button type="button" onClick={() => startEdit(record)}>Edit</button><button type="button" onClick={() => remove(record)}>Delete</button></div></div></article>)}</div>}
     </div>
+    {tab === "recurring" && <div className="planning-list-panel"><div className="planning-panel-heading"><div><h2>Scheduled occurrences</h2><p>Upcoming instances generated from your reminders.</p></div><span>{occurrences.length} scheduled</span></div>{!occurrences.length ? <div className="planning-empty"><strong>No occurrences generated</strong><p>Use Generate next 12 months to create your upcoming schedule.</p></div> : <div className="planning-record-list">{[...occurrences].sort((a,b) => String(a.dueDate).localeCompare(String(b.dueDate))).map(item => <article className="planning-record" key={item.id}><div className="planning-record-top"><div><strong>{String(item.name ?? "Recurring payment")}</strong><small>{money(Number(item.paidAmount ?? 0))} paid of {money(Number(item.amount ?? 0))} · {String(item.category ?? item.kind ?? "")}</small><small>Due: {String(item.dueDate ?? "—")}</small></div><div className="planning-record-actions"><span className="planning-status">{String(item.status ?? "upcoming")}</span>{item.status !== "paid" && <button type="button" onClick={() => startPayment("occurrence", item)}>Record payment</button>}</div></div></article>)}</div>}</div>}
     {notice && <p className="planning-notice" role="status">{notice}</p>}
   </section>;
 }
