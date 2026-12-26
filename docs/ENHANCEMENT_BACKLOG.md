@@ -643,3 +643,7 @@ User approved the five-part scope after the audit. Implementation adds a four-pa
 
 
 Exact code head `86ebe1a2bc366213752d894b9aaff067b438b24a` successfully built and deployed to isolated Next staging preview https://7d7a6271.mymoney-next-staging.pages.dev. Cloudflare's `npm run build` completed TypeScript and Vite production build. GitHub Actions and combined commit status currently show no exact-head run/check; ESLint and Vitest remain pending verification. User iPhone acceptance is not yet requested; do not mark Budgets v2 accepted.
+
+
+### Budgets v2 user staging acceptance — 26 December 2026
+User completed the short iPhone staging checklist and replied **Passed**. Device acceptance is recorded. Automated unit-test and lint verification for the exact current head is still outstanding, so EN-FM01F-BUDGETS-01 remains In Progress pending that verification and documentation reconciliation. PR #238 remains draft/open/unmerged; no merge authorization was given.
