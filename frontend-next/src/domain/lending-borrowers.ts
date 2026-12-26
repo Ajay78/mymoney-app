@@ -14,7 +14,9 @@ export type BorrowerLoanGroup<T> = {
 /** Stable borrower grouping; phone digits disambiguate people with the same name. */
 export function borrowerIdentity(loan: BorrowerLoanLike): string {
   const name = String(loan.borrower ?? "").trim().toLocaleLowerCase();
-  const phone = String(loan.borrowerPhone ?? loan.phone ?? "").replace(/\D/g, "");
+  const digits = String(loan.borrowerPhone ?? loan.phone ?? "").replace(/\D/g, "");
+  // Treat the common Indian +91 prefix as equivalent to the same 10-digit local number.
+  const phone = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits;
   return name + "|" + phone;
 }
 
