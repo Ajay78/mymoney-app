@@ -179,3 +179,74 @@
   .investment-category-details { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 .app-shell[data-theme="dark"] .investment-category-fields { border-color:var(--color-border); }
+
+
+/* FM-01H iPhone overflow and form geometry correction */
+.investments-workspace .investment-form-grid > .investment-category-fields {
+  grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.investments-workspace .investment-category-fields .investment-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  box-sizing: border-box;
+}
+.investments-workspace .investment-category-fields .investment-form-grid label,
+.investments-workspace .investment-category-fields input {
+  min-width: 0;
+  width: 100%;
+}
+.investments-workspace .investment-inline-form,
+.investments-workspace .investment-inline-form label {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.investments-workspace .investment-inline-form input,
+.investments-workspace .investment-inline-form select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.investments-workspace .investment-detail-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+.investments-workspace .investment-detail-tabs button {
+  min-width: 0;
+  white-space: nowrap;
+}
+@media (max-width:720px) {
+  .investments-workspace .investment-form-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .investments-workspace .investment-category-fields .investment-form-grid {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .investments-workspace .investment-detail-tabs {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap:6px;
+  }
+  .investments-workspace .investment-detail-tabs button {
+    width:100%;
+    padding:9px 6px;
+    font-size:11px;
+  }
+  .investments-workspace .investment-inline-form input[type="date"] {
+    display:block;
+    min-width:0;
+    max-width:100%;
+    font-size:14px;
+  }
+  .investments-workspace .investment-form-panel {
+    overflow:visible;
+  }
+}
