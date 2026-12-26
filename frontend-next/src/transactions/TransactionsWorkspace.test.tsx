@@ -1177,5 +1177,103 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(getSharedTransactions().filter((transaction) => transaction.title === "Split supermarket bill")).toHaveLength(1);
   });
 
+  it("preserves split allocations and transaction identity when editing, then duplicates them into a new draft", () => {
+    const split = {
+      id: "split-lifecycle-original",
+      kind: "Expense",
+      amount: 5000,
+      date: "2026-12-24",
+      title: "Split supermarket bill",
+      category: "",
+      accountId: "acc-bank-1",
+      allocations: [
+        { category: "Groceries", amount: 3000 },
+        { category: "Household Supplies", amount: 2000 },
+      ],
+    };
+    setSharedTransactions([...getSharedTransactions(), split]);
+    render(<TransactionsWorkspace mode="activity" />);
+
+    const originalRow = screen.getByText("Split supermarket bill").closest("article") as HTMLElement;
+    fireEvent.click(within(originalRow).getByRole("button", { name: "Edit Split supermarket bill" }));
+    expect(screen.getByRole("checkbox", { name: "Split this expense across categories" })).toBeChecked();
+    expect(screen.getByLabelText("Split category 1")).toHaveValue("Groceries");
+    expect(screen.getByLabelText("Split amount 1")).toHaveValue(3000);
+    expect(screen.getByLabelText("Split category 2")).toHaveValue("Household Supplies");
+    expect(screen.getByLabelText("Split amount 2")).toHaveValue(2000);
+
+    fireEvent.change(screen.getByLabelText("Split amount 1"), { target: { value: "3100" } });
+    fireEvent.change(screen.getByLabelText("Split amount 2"), { target: { value: "1900" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+
+    const edited = getSharedTransactions().find((item) => item.id === split.id);
+    expect(edited).toMatchObject({
+      id: split.id,
+      amount: 5000,
+      allocations: [
+        { category: "Groceries", amount: 3100 },
+        { category: "Household Supplies", amount: 1900 },
+      ],
+    });
+
+    const editedRow = screen.getByText("Split supermarket bill").closest("article") as HTMLElement;
+    fireEvent.click(within(editedRow).getByRole("button", { name: "Duplicate Split supermarket bill" }));
+    expect(screen.getByRole("checkbox", { name: "Split this expense across categories" })).toBeChecked();
+    expect(screen.getByLabelText("Split category 1")).toHaveValue("Groceries");
+    expect(screen.getByLabelText("Split amount 1")).toHaveValue(3100);
+    expect(screen.getByLabelText("Split category 2")).toHaveValue("Household Supplies");
+    expect(screen.getByLabelText("Split amount 2")).toHaveValue(1900);
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Second supermarket bill" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+
+    const duplicate = getSharedTransactions().find((item) => item.title === "Second supermarket bill");
+    expect(duplicate).toMatchObject({
+      kind: "Expense",
+      amount: 5000,
+      allocations: [
+        { category: "Groceries", amount: 3100 },
+        { category: "Household Supplies", amount: 1900 },
+      ],
+    });
+    expect(duplicate?.id).not.toBe(split.id);
+    expect(getSharedTransactions().find((item) => item.id === split.id)?.title).toBe("Split supermarket bill");
+  });
+
+  it("shows split allocations in Activity and Account Details while posting the parent amount only once", () => {
+    const split = {
+      id: "split-cross-surface",
+      kind: "Expense",
+      amount: 5000,
+      date: "2026-12-24",
+      title: "Split supermarket bill",
+      category: "",
+      accountId: "acc-bank-1",
+      allocations: [
+        { category: "Groceries", amount: 3000 },
+        { category: "Household Supplies", amount: 2000 },
+      ],
+    };
+    setSharedTransactions([...getSharedTransactions(), split]);
+
+    render(<TransactionsWorkspace mode="accounts" />);
+    const overview = screen.getByRole("region", { name: "Account balance overview" });
+    expect(within(overview).getByText("₹2,29,500")).toBeInTheDocument();
+
+    const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details for Split supermarket bill 2026-12-24" }));
+    expect(within(bankCard).getByText(/Groceries/)).toBeInTheDocument();
+    expect(within(bankCard).getByText(/Household Supplies/)).toBeInTheDocument();
+
+    cleanup();
+    render(<TransactionsWorkspace mode="activity" />);
+    const activityRow = screen.getByText("Split supermarket bill").closest("article") as HTMLElement;
+    expect(within(activityRow).getByText(/Split · 2 categories/)).toBeInTheDocument();
+    fireEvent.click(within(activityRow).getByRole("button", { name: "Details for Split supermarket bill" }));
+    expect(within(activityRow).getByText("Category breakdown")).toBeInTheDocument();
+    expect(within(activityRow).getByText("Groceries · ₹3,000")).toBeInTheDocument();
+    expect(within(activityRow).getByText("Household Supplies · ₹2,000")).toBeInTheDocument();
+    expect(getSharedTransactions().filter((item) => item.id === split.id)).toHaveLength(1);
+  });
 
 });

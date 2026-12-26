@@ -735,3 +735,11 @@ The Activity expense form supports an optional parent-transaction allocation lis
 
 
 Category UX refinement in the same PR: expense categories are grouped into practical receipt-oriented sections, with Household Supplies and Vehicle Maintenance & Parking added. Existing labels remain intact for historical compatibility. Split rows start unselected, each category can be used only once, and the form shows exact allocated/remaining amounts. Split Activity rows identify the count of categories rather than presenting the first allocation as the transaction's primary category. Mobile row layout separates selection, type icon, details and amount. No unrelated-category suggestions are made; allocations should reflect items on one receipt.
+
+## PR #232 — Optional split expense allocations — merged to staging-next
+
+One real Expense payment remains one parent transaction. Optional category allocations are validated to total the parent amount in paise, and the parent amount posts to the account balance once. Edit and Duplicate preserve allocations; Activity search/details, Account Details and selected CSV export expose the breakdown; bulk category correction is withheld for split selections. Existing single-category expenses and financial rules remain unchanged. Grouped receipt-oriented category choices, unique category selection, remaining-amount feedback and mobile row refinements are included. PR #232 merge commit: `14992d67c3fa1b55e24417e33e3bce87645a6076`. Exact-head Actions run `51890294680`, accepted iPhone preview and merge-commit Pages deployment succeeded. Budgets/Reports allocation aggregation remains deferred to FM-01F/FM-01I.
+
+## PR #233 — Split expense lifecycle and cross-surface regression — in progress
+
+Adds automated workspace regression for editing and duplicating split expenses without losing allocation data or transaction identity, displaying the allocation breakdown in Activity and Account Details, and confirming the parent expense affects the account balance once. Test-only; no runtime financial logic or schema change is intended. Exact-head CI, staging preview and user acceptance are pending.
