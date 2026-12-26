@@ -1177,3 +1177,9 @@ The new Next FM-01G workstream is active after the FM-01F merge to staging-next.
 - Settlement wording distinguishes principal recovery from interest completion; no automatic write-off or loan closure state is introduced.
 - Automated regression tests cover chronological timeline order and outstanding interest visibility.
 - Exact-head CI, Worker build, isolated preview and user acceptance are pending. FM-01G remains In Progress; production remains untouched.
+
+
+### FM-01G borrower activity and settlement clarity — acceptance checkpoint (26 December 2026)
+- User passed iPhone staging acceptance for chronological timeline, running principal balances and pending-interest settlement distinction.
+- Exact-head commit `f25a76df` passed TypeScript, ESLint, unit tests and production build; isolated Cloudflare Pages preview deployed successfully.
+- PR #241 remains open and unmerged to `staging-next`. FM-01G remains In Progress; production remains untouched.
