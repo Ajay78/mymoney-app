@@ -10,7 +10,6 @@ const csvCell = (value: unknown) => {
   if (/^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 };
-const borrowerKey = (loan: Loan) => loan.borrower.trim().toLocaleLowerCase();
 
 export function buildBorrowerStatement(loans: Loan[], accounts: { id: string; name: string }[], asOfDate: string) {
   const positions = loans.map(loan => getLendingInterestPosition(loan, asOfDate));
