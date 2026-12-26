@@ -33,7 +33,7 @@ describe("borrower lending statements", () => {
     expect(csv).toContain("Historical · balance unchanged");
   });
 
-  it("generates a paginated PDF blob with a valid PDF header", async () => {
+  it("generates a styled multi-section PDF statement blob", () => {
     const statement = buildBorrowerStatement(loans, accounts, "2026-10-18");
     const blob = buildBorrowerStatementPdf(statement, "Test borrower", "2026-10-18");
     expect(blob.type).toBe("application/pdf");
