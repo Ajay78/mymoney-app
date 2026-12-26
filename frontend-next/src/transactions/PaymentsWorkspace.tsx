@@ -27,6 +27,7 @@ export default function PaymentsWorkspace() {
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentDate, setPaymentDate] = useState(today());
   const [paymentAccountId, setPaymentAccountId] = useState("");
+  const [paymentId, setPaymentId] = useState("");
   const accounts = data.accounts.filter(a => a.type !== "Cash" || a.id);
   const templates = data.recurringTemplates;
   const commitments = data.paymentCommitments;
@@ -56,7 +57,7 @@ export default function PaymentsWorkspace() {
   function startPayment(target: "commitment" | "occurrence", record: PlanningSourceRecord) {
     setPaying({ target, recordId: record.id, name: String(record.name ?? "Planned payment") });
     setPaymentAmount(String(Math.max(0, Number(record.amount ?? 0) - Number(record.paidAmount ?? 0))));
-    setPaymentDate(today()); setPaymentAccountId(String(record.accountId ?? accounts.find(a => a.type !== "Cash")?.id ?? accounts[0]?.id ?? ""));
+    setPaymentDate(today()); setPaymentAccountId(String(record.accountId ?? accounts.find(a => a.type !== "Cash")?.id ?? accounts[0]?.id ?? "")); setPaymentId(`planned-${record.id}-${Date.now()}-${Math.random().toString(36).slice(2,7)}`);
     setError("");
   }
   function savePayment(e: React.FormEvent) {
@@ -66,11 +67,11 @@ export default function PaymentsWorkspace() {
     const request = { target: paying.target, recordId: paying.recordId, paymentId, amount: Number(paymentAmount), date: paymentDate, accountId: paymentAccountId, paymentMode: accounts.find(a => a.id === paymentAccountId)?.type === "Cash" ? "Cash" as const : "Account" as const };
     try {
       recordPlannedPayment(request);
-      setPaying(null); setPaymentAmount(""); setNotice("Payment recorded and linked. The account balance and Activity now include this transaction.");
+      setPaying(null); setPaymentAmount(""); setPaymentId(""); setNotice("Payment recorded and linked. The account balance and Activity now include this transaction.");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Could not record payment.";
       if (/Insufficient balance/.test(message) && window.confirm(`${message} Record it anyway? This may make the account balance negative.`)) {
-        try { recordPlannedPayment({ ...request, allowNegativeBalance: true }); setPaying(null); setNotice("Payment recorded with your insufficient-balance confirmation."); }
+        try { recordPlannedPayment({ ...request, allowNegativeBalance: true }); setPaying(null); setPaymentId(""); setNotice("Payment recorded with your insufficient-balance confirmation."); }
         catch (retryError) { setError(retryError instanceof Error ? retryError.message : "Could not record payment."); }
       } else setError(message);
     }
@@ -86,7 +87,7 @@ export default function PaymentsWorkspace() {
   function save(e: React.FormEvent) {
     e.preventDefault(); const value = Number(amount);
     if (!name.trim() || !Number.isFinite(value) || value <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { setError("Enter a description, valid amount and date."); return; }
-    const record: PlanningSourceRecord = tab === "commitments"
+    if (tab === "commitments" && editing) { const existing = commitments.find(item => item.id === editing); if (value < Number(existing?.paidAmount ?? 0)) { setError("The commitment amount cannot be lower than payments already recorded."); return; } }\n    const record: PlanningSourceRecord = tab === "commitments"
       ? { id: editing ?? id(), name: name.trim(), amount: value, dueDate: date, category, accountId: accountId || null, notes, status: "pending" }
       : { id: editing ?? id(), name: name.trim(), amount: value, kind, nextDueDate: date, frequency, category, accountId: accountId || null, notes, active: true, startDate: date };
     try {
