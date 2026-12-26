@@ -47,7 +47,7 @@ export default function GoalsWorkspace() {
   const activityGoal = workspace.goals.find(item => item.id === activityGoalId);
   const ledgerStartForActivity = typeof activityGoal?.ledgerStartDate === "string" ? String(activityGoal.ledgerStartDate) : asOf;
   const availableTransactions = workspace.transactions.filter(item =>
-    item.date >= ledgerStartForActivity && item.date <= asOf && !item.systemManaged && !item.linkedRecordType && !item.plannedPaymentId
+    item.date >= ledgerStartForActivity && item.date <= asOf && ["Income", "Expense", "Investment", "Transfer"].includes(item.kind) && !item.systemManaged && !item.linkedRecordType && !item.plannedPaymentId
     && !item.recurringTemplateId && !item.recurringOccurrenceId && !linkedIds.has(item.id));
 
   function resetGoalForm() {
