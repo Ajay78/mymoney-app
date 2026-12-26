@@ -117,3 +117,30 @@
  .calendar-grid { gap:3px; }
  .planning-panel-actions { align-items:flex-start; }
 }
+
+/* Final iPhone layout fixes */
+.planning-form-panel label { min-width:0; width:100%; }
+.planning-form-panel label input,
+.planning-form-panel label select,
+.planning-form-panel label textarea,
+.planning-form-panel input[type="date"] {
+  display:block; width:100%; min-width:0; max-width:100%; box-sizing:border-box;
+}
+.planning-form-panel input[type="date"] {
+  -webkit-appearance:none; appearance:none; min-height:44px;
+  padding:10px 9px; font-size:16px; line-height:1.2;
+}
+.planning-two-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.planning-two-fields > label { min-width:0; }
+.planning-form-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.planning-form-heading > div { min-width:0; }
+.planning-form-heading .planning-secondary { flex:0 0 auto; min-width:58px; }
+.planning-record > .planning-remaining { display:block; margin-top:8px; }
+.planning-record > .planning-drilldown-toggle { display:block; width:max-content; max-width:100%; margin-top:7px; }
+.planning-panel-actions { min-width:0; }
+.planning-panel-actions .planning-primary { white-space:nowrap; }
+@media(max-width:760px) {
+ .planning-two-fields { grid-template-columns:minmax(0,1fr); }
+ .planning-panel-actions { flex-direction:column; align-items:flex-start; }
+ .planning-panel-actions .planning-primary { width:100%; }
+}
