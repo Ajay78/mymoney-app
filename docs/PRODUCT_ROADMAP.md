@@ -1183,3 +1183,7 @@ The new Next FM-01G workstream is active after the FM-01F merge to staging-next.
 - User passed iPhone staging acceptance for chronological timeline, running principal balances and pending-interest settlement distinction.
 - Exact-head commit `f25a76df` passed TypeScript, ESLint, unit tests and production build; isolated Cloudflare Pages preview deployed successfully.
 - PR #241 remains open and unmerged to `staging-next`. FM-01G remains In Progress; production remains untouched.
+
+
+### FM-01G Lending Pool review clarity — PR #241 follow-up
+Implemented on the active PR branch: opening baseline visibility, date-grouped Pool activity with canonical end-of-day balance checkpoints, and explicit reconciliation matched/surplus/shortfall states. Presentation-only; reconciliation does not change Pool balance. Await exact-head CI, isolated preview and user iPhone acceptance. FM-01G remains In Progress; PR #241 remains unmerged and production is untouched.
