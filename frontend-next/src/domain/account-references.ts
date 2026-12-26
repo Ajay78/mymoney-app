@@ -77,7 +77,10 @@ export function findAccountReferences(
   (collections.recurringTemplates ?? []).forEach((record, index) => {
     if (record.accountId === accountId) add("recurringTemplates", record, "accountId", "Recurring template account", `Recurring template #${index + 1}`);
   });
-  (collections.recurringOccurrences ?? []).forEach((record, index) => {\n    if (record.accountId === accountId) add("recurringOccurrences", record, "accountId", "Recurring occurrence account", `Recurring occurrence #${index + 1}`);\n  });\n  (collections.paymentCommitments ?? []).forEach((record, index) => {
+  (collections.recurringOccurrences ?? []).forEach((record, index) => {
+    if (record.accountId === accountId) add("recurringOccurrences", record, "accountId", "Recurring occurrence account", `Recurring occurrence #${index + 1}`);
+  });
+  (collections.paymentCommitments ?? []).forEach((record, index) => {
     if (record.accountId === accountId) add("paymentCommitments", record, "accountId", "Payment commitment account", `Payment commitment #${index + 1}`);
   });
   (collections.cashLegacyReviews ?? []).forEach((record, index) => {
