@@ -758,3 +758,7 @@ PR #239 begins the correction with a pure canonical interest module and regressi
 The Lending Pool workspace now presents the opening baseline in activity, groups movements into dated checkpoints with end-of-day calculated balances, and labels reconciliation variance as matched/surplus/shortfall. This is a read-only presentation improvement; reconciliation remains a snapshot and never posts an adjustment. Exact-head CI, preview and user acceptance are required before merge.
 
 - **Acceptance update (26 Dec 2026):** User passed the Lending Pool activity and reconciliation clarity staging test on iPhone. Keep PR #241 unmerged until the user explicitly says “Merge”.
+
+
+### FM-01G Pool opening-baseline correction safety — PR #241 follow-up
+Opening baseline replacement is now reviewable: the user sees current and proposed Pool balances and receives an explicit confirmation before replacing an existing baseline. The confirmation warns that historical reconciliation snapshots retain their originally recorded figures and are not recalculated. Cancel leaves the current baseline unchanged. This remains a single-baseline model, not a new baseline history ledger. Await exact-head CI, preview and device acceptance.
