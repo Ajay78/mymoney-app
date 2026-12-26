@@ -35,6 +35,14 @@ describe("FM-01F planning domain", () => {
     const quarterly = { id: "insurance-quarterly", amount: 2500, nextDueDate: "2027-01-15", startDate: "2027-01-15", frequency: "quarterly" as const, endMode: "duration" as const, durationQuarters: 3 };
     expect(generateRecurringOccurrences(quarterly, "2028-01-15").map(item => item.dueDate)).toEqual(["2027-01-15", "2027-04-15", "2027-07-15"]);
   });
+  it("generates exactly the selected number of weekly payment dates", () => {
+    const weekly = { id: "weekly-rent", amount: 1000, nextDueDate: "2027-01-04", startDate: "2027-01-04", frequency: "weekly" as const, endMode: "duration" as const, durationWeeks: 4 };
+    expect(generateRecurringOccurrences(weekly, "2027-03-01").map(item => item.dueDate)).toEqual(["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25"]);
+  });
+  it("generates exactly the selected number of yearly payment dates", () => {
+    const yearly = { id: "yearly-insurance", amount: 12000, nextDueDate: "2027-02-28", startDate: "2027-02-28", frequency: "yearly" as const, endMode: "duration" as const, durationYears: 3 };
+    expect(generateRecurringOccurrences(yearly, "2031-03-01").map(item => item.dueDate)).toEqual(["2027-02-28", "2028-02-28", "2029-02-28"]);
+  });
   it("generates deterministic recurring occurrences without duplicates or transaction side effects", () => {
     const template = { id: "internet", amount: 999, nextDueDate: "2026-12-31", frequency: "monthly" as const };
     const first = generateRecurringOccurrences(template, "2027-03-31");
