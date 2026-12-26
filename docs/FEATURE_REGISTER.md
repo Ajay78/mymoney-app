@@ -755,3 +755,18 @@ Added a synthetic 15-date × 2-account differential matrix to the D1 oracle suit
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+
+
+## FM-01E accepted deferrals and FM-01F activation — 26 December 2026
+
+The user accepted the dependency-based FM-01E deferrals and authorised FM-01F to begin. FM-01E remains **In Progress**; this is not a declaration of full parity or production readiness.
+
+| Remaining capability / gate | Accepted disposition | Revisit milestone |
+|---|---|---|
+| Recurring-linked transaction lifecycle, payment commitments and their account references | Implement with canonical FM-01F collections and Activity integration; do not invent placeholder records in FM-01E. | FM-01F |
+| Full Data Health, Audit & Corrections, including recurring/payment findings and complete linked-reference inventory | Hold; current Next Data Health remains provisional. Deliver one coherent full experience after all applicable modules/record families exist. | FM-01J |
+| Full PDF/CSV reports and cross-module analytics | Defer from FM-01E; keep current Activity CSV functionality distinct. | FM-01I |
+| Full JSON backup/import and restore parity | Defer; no backup/restore changes in FM-01F. | FM-01J |
+| Split-expense allocation aggregation in budget category actuals | Include in FM-01F budget calculations; overall budget counts the parent once. | FM-01F |
+
+**FM-01F — Budgets, Goals & Recurring: In progress (legacy audit/design).** The source-level audit and approved behavioural baseline are in [FM-01F Budgets, Goals & Recurring Design](FM-01F_BUDGETS_GOALS_RECURRING_DESIGN.md). Runtime implementation is not yet claimed. The module sequence is Budgets → Savings Goals → Recurring/Payment Commitments → Calendar/Forecast integration, with canonical source records and derived read models. All work remains isolated to `staging-next` and synthetic browser-local data.
