@@ -762,3 +762,7 @@ The Lending Pool workspace now presents the opening baseline in activity, groups
 
 ### FM-01G Pool opening-baseline correction safety — PR #241 follow-up
 Opening baseline replacement is now reviewable: the user sees current and proposed Pool balances and receives an explicit confirmation before replacing an existing baseline. The confirmation warns that historical reconciliation snapshots retain their originally recorded figures and are not recalculated. Cancel leaves the current baseline unchanged. This remains a single-baseline model, not a new baseline history ledger. Await exact-head CI, preview and device acceptance.
+
+
+### Lending Pool CSV usability correction — PR #241 follow-up
+Corrected signed numeric export handling (negative outflows were being escaped as text), added chronological ordering and canonical end-of-day balances, separated principal/interest repayment amounts, and split reconciliation counted/calculated/variance fields. Await exact-head CI, preview and iPhone acceptance.
