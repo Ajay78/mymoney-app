@@ -77,9 +77,9 @@ describe("Personal Lending workspace presentation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Set opening balance" }));
     fireEvent.change(screen.getByLabelText("Opening balance (₹)"), { target: { value: "700" } });
     fireEvent.change(screen.getByLabelText("Effective from"), { target: { value: "2026-12-15" } });
-    expect(screen.getByText("Correction preview")).toBeInTheDocument();
-    expect(screen.getByText("₹600.00")).toBeInTheDocument();
-    expect(screen.getByText("₹700.00")).toBeInTheDocument();
+    const preview = screen.getByText("Correction preview").parentElement!;
+    expect(preview).toHaveTextContent("Current Pool balance₹600.00");
+    expect(preview).toHaveTextContent("After correction₹700.00");
     fireEvent.click(screen.getByRole("button", { name: "Review correction" }));
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining("1 reconciliation snapshot(s)"));
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining("will remain as originally recorded"));
