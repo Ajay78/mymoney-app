@@ -1,4 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { generateRecurringOccurrences } from "../domain/planning";
 import { getWorkspaceSnapshot, subscribeWorkspace } from "./store";
 import "./planning-workspace.css";
 
@@ -25,7 +26,31 @@ export default function CalendarWorkspace({ onOpenTransaction, onOpenPlanning }:
       const status = item.status === "paid" || remaining <= 0 ? "Paid" : paid > 0 ? "Partial" : dueDate < today() ? "Overdue" : dueDate === today() ? "Due" : "Scheduled";
       return { id: item.id, date: dueDate, title: String(item.name ?? "Payment commitment"), kind: "Expense", amount: remaining, status, category: String(item.category ?? ""), source: "commitment" };
     });
-    const occurrences: CalendarEvent[] = data.recurringOccurrences.map(item => {
+    // Project recurring templates into the visible month so reminders appear in Calendar
+    // even before the user explicitly generates/persists the next 12 months.
+    const existingOccurrenceIds = data.recurringOccurrences.map(item => item.id);
+    const projectedOccurrences = data.recurringTemplates.flatMap(template => {
+      try {
+        return generateRecurringOccurrences({
+          id: template.id,
+          amount: Number(template.amount),
+          nextDueDate: String(template.nextDueDate ?? ""),
+          startDate: String(template.startDate ?? template.nextDueDate ?? ""),
+          frequency: String(template.frequency ?? "monthly") as "weekly" | "monthly" | "quarterly" | "yearly",
+          active: template.active !== false,
+          endMode: template.endMode as "forever" | "duration" | "date" | undefined,
+          durationMonths: Number(template.durationMonths),
+          endDate: String(template.endDate ?? ""),
+        }, bounds.end, existingOccurrenceIds).map(item => ({
+          ...item,
+          name: String(template.name ?? "Recurring item"),
+          kind: String(template.kind ?? "Expense"),
+          category: String(template.category ?? ""),
+        }));
+      } catch { return []; }
+    });
+    const occurrenceRecords = new Map([...projectedOccurrences, ...data.recurringOccurrences].map(item => [item.id, item]));
+    const occurrences: CalendarEvent[] = Array.from(occurrenceRecords.values()).map(item => {
       const dueDate = String(item.dueDate ?? ""), remaining = Math.max(0, Number(item.amount ?? 0) - Number(item.paidAmount ?? 0));
       const status = item.status === "missed" ? "Missed" : item.status === "paid" || remaining <= 0 ? "Paid" : item.status === "partial" ? "Partial" : dueDate < today() ? "Overdue" : dueDate === today() ? "Due" : "Scheduled";
       return { id: item.id, date: dueDate, title: String(item.name ?? "Recurring occurrence"), kind: String(item.kind ?? "Expense"), amount: remaining, status, category: String(item.category ?? ""), source: "occurrence" };
