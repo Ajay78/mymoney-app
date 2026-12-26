@@ -803,3 +803,12 @@ The user accepted the dependency-based FM-01E deferrals and authorised FM-01F to
 - Recurring duration input is now frequency-specific: weekly = number of weeks, monthly = number of months, quarterly = number of quarters, yearly = number of years.
 - Counts include the first scheduled due date. Calendar projection and manual occurrence generation apply the same count.
 - Existing legacy month-duration schedules remain supported. Regression coverage added for exact weekly and yearly date counts.
+
+
+### FM-01F — Budget-only audit checkpoint (26 December 2026)
+
+- Budgets is the sole active user-facing module. Goals, Payments & Recurring and Calendar are parked for new development until Budgets is fully complete and accepted.
+- Rechecked legacy monthly budget behaviour and fixed previous-month copy deduplication/invalid amount filtering. Added regression coverage for repeated categories and invalid source amounts.
+- Activated the full-width Budgets workspace CSS selector by applying its missing root class. Device acceptance of the overall iPhone layout remains pending.
+- Preserve the improved split-expense rule: category actuals sum matching allocations; overall actual counts the parent expense once. Income, Transfers and Investment contributions are excluded.
+- Budgets remains In Progress; do not mark FM-01F complete or move to Goals until all Budget acceptance gates pass.
