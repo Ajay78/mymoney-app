@@ -291,3 +291,8 @@ The Goals-only implementation now restores the audited legacy behaviour while im
 - Goal deletion remains confirmed and non-financial. No automatic transfers, contribution posting, transaction matching, account links or balance changes are introduced.
 
 Automated regression covers over-target values, past target dates, progress-only updates, transaction non-mutation and plan-baseline reset semantics. Goals remains in staging implementation/verification; do not mark the module accepted until exact-head CI, isolated preview and user iPhone acceptance pass. Payments & Recurring and Calendar remain parked.
+
+
+## 17. Goals acceptance — 26 December 2026
+
+Goals passed exact-head automated verification and isolated staging deployment at commit `1d54040950c5afc1a3874d8417fdf45d5c283b8f` (TypeScript, ESLint, unit tests and production build successful; Cloudflare Pages build and deploy successful). User completed the short iPhone acceptance checklist and replied **Passed**. Goals is therefore accepted and closed for this migration slice. Do not reopen unless a regression is found. Budgets and Goals are accepted. The next active module is Payments & Recurring; Calendar remains parked until Payments & Recurring is accepted. PR #238 remains open/draft/unmerged pending explicit merge authorisation; production remains untouched.
