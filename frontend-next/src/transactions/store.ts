@@ -1,5 +1,6 @@
 import { createTransaction, sampleAccounts, sampleTransactions, type Account, type Transaction } from "./ledger";
 import { recurringOccurrencePaymentState } from "../domain/planning";
+import { calculateGoalLedgerBalance, validateGoalLedger, type GoalActivityEntry } from "../domain/goal-ledger";
 import { createFullTestSnapshot } from "./test-fixtures";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
@@ -188,6 +189,10 @@ function makeEvent(action: AuditEvent["action"], entityType: AuditEvent["entityT
   label: string, before: unknown | null, after: unknown | null, reason?: string): AuditEvent {
   return { id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, timestamp: new Date().toISOString(), action, entityType, entityId, label, before: before === null ? null : clone(before), after: after === null ? null : clone(after), ...(reason ? { reason } : {}) };
 }
+function localToday(): string {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
 function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: string) {
   if (storageError) throw new Error(storageError);
   const patch: Partial<Omit<WorkspaceSnapshot, "auditLog">> = { ...inputPatch };
@@ -209,9 +214,24 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     const synchronized = candidateEntries.map(entry => {
       const transactionId = typeof entry.transactionId === "string" ? entry.transactionId : "";
       const source = transactionId ? nextById.get(transactionId) : undefined;
+      if (source && source.date > localToday()) throw new Error("A linked goal activity must reference an actual transaction dated today or earlier.");
       return source ? { ...entry, amount: source.amount, date: source.date } : entry;
     });
     if (JSON.stringify(synchronized) !== JSON.stringify(candidateEntries)) patch.goalEntries = synchronized;
+    if (patch.goalEntries) {
+      const affected = new Set(patch.goalEntries.filter(item => typeof item.transactionId === "string").map(item => String(item.goalId)));
+      if (affected.size) {
+        const goalEntries = patch.goalEntries as unknown as GoalActivityEntry[];
+        const goals = patch.goals ?? snapshot.goals;
+        patch.goals = goals.map(goal => {
+          if (!affected.has(goal.id)) return goal;
+          const ledgerGoal = goal as Record<string, unknown>;
+          const rows = goalEntries.filter(item => item.goalId === goal.id);
+          validateGoalLedger(ledgerGoal, goalEntries);
+          return { ...goal, saved: calculateGoalLedgerBalance(ledgerGoal, rows, localToday()) };
+        });
+      }
+    }
   }
   const next = { ...snapshot, ...patch };
   const events: AuditEvent[] = [
