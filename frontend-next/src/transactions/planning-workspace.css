@@ -73,3 +73,9 @@
  .goal-metrics strong { font-size:10px; }
 }
 @media(max-width:360px) { .planning-summary strong { font-size:14px; } .planning-two-fields { grid-template-columns:1fr; } }
+
+.planning-tabs { display:flex; gap:8px; margin:14px 0 4px; padding:4px; border:1px solid #e1e9e3; border-radius:12px; background:#f7faf7; }
+.planning-tabs button { flex:1; min-height:42px; border:0; border-radius:9px; background:transparent; color:#52675d; font-weight:650; }
+.planning-tabs button[aria-selected="true"] { background:#fff; color:#1d3c2d; box-shadow:0 1px 4px #193b241c; }
+.planning-workspace select, .planning-workspace textarea { width:100%; box-sizing:border-box; border:1px solid #dce5df; border-radius:9px; padding:11px 12px; background:#fff; color:#1d3027; font:inherit; }
+@media(max-width:760px) { .planning-tabs button { font-size:12px; padding:8px 5px; } }
