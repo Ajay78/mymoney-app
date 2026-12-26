@@ -37,4 +37,38 @@ describe("FM-01F Calendar and forecast", () => {
     fireEvent.change(screen.getByRole("combobox", { name: "Calendar event filter" }), { target: { value: "scheduled" } });
     expect(screen.getByText("Electricity bill")).toBeInTheDocument();
   });
+
+  it("projects recurring templates into the selected month and forecast without saving placeholders", () => {
+    setSharedPlanningRecords({
+      recurringTemplates: [
+        { id: "rent-template", name: "Rent", amount: 10000, nextDueDate: "2026-12-28", startDate: "2026-12-28", frequency: "monthly", kind: "Expense", active: true, endMode: "forever" },
+        { id: "salary-template", name: "Salary", amount: 50000, nextDueDate: "2026-12-29", startDate: "2026-12-29", frequency: "monthly", kind: "Income", active: true, endMode: "forever" },
+      ],
+    });
+    render(<CalendarWorkspace onOpenTransaction={vi.fn()} onOpenPlanning={vi.fn()} />);
+    fireEvent.click(screen.getByRole("gridcell", { name: "2026-12-28, 1 events" }));
+    expect(screen.getByText("Rent")).toBeInTheDocument();
+    expect(screen.getByText("Recurring occurrence")).toBeInTheDocument();
+    expect(screen.getByText("2 planned event(s) in the selected horizon.")).toBeInTheDocument();
+    expect(screen.getByText("Planned income")).toBeInTheDocument();
+    expect(screen.getByText("₹50,000")).toBeInTheDocument();
+  });
+
+  it("uses saved occurrence history instead of duplicating its projected date", () => {
+    setSharedPlanningRecords({
+      recurringTemplates: [
+        { id: "rent-template", name: "Rent", amount: 10000, nextDueDate: "2026-12-28", startDate: "2026-12-28", frequency: "monthly", kind: "Expense", active: true, endMode: "forever" },
+      ],
+      recurringOccurrences: [
+        { id: "rent-template::2026-12-28", templateId: "rent-template", name: "Rent", amount: 10000, paidAmount: 4000, kind: "Expense", dueDate: "2026-12-28", status: "partial", payments: [{ amount: 4000 }] },
+      ],
+    });
+    render(<CalendarWorkspace onOpenTransaction={vi.fn()} onOpenPlanning={vi.fn()} />);
+    expect(screen.getByRole("gridcell", { name: "2026-12-28, 1 events" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("gridcell", { name: "2026-12-28, 1 events" }));
+    expect(screen.getByText("Partial")).toBeInTheDocument();
+    expect(screen.getByText("₹6,000")).toBeInTheDocument();
+    expect(screen.getByText("1 planned event(s) in the selected horizon.")).toBeInTheDocument();
+  });
+
 });
