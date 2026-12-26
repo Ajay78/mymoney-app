@@ -683,6 +683,38 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByRole("button", { name: "Save transaction" })).toBeInTheDocument();
   });
 
+  it("supports selecting a transaction and applying a same-type bulk category update", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Household expenses" }));
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("combobox", { name: "Bulk category" }), { target: { value: "Utilities & Bills" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(getSharedTransactions().find((transaction) => transaction.title === "Household expenses")?.category).toBe("Utilities & Bills");
+    expect(screen.queryByText("1 selected")).not.toBeInTheDocument();
+  });
+
+  it("bulk deletes only selected ordinary transactions after confirmation", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const before = getSharedTransactions().length;
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select all visible transactions" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete selected" }));
+    expect(confirm).toHaveBeenCalled();
+    expect(getSharedTransactions()).toHaveLength(before - 2);
+    confirm.mockRestore();
+  });
+
+  it("remembers recent Activity searches for quick reuse", () => {
+    render(<TransactionsWorkspace mode="activity" />);
+    fireEvent.click(screen.getByRole("button", { name: "Expand activity filters" }));
+    const search = screen.getByRole("searchbox", { name: "Search" });
+    fireEvent.change(search, { target: { value: "Household" } });
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(screen.getByRole("button", { name: "Household" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Household" }));
+    expect(search).toHaveValue("Household");
+  });
+
   it("confirms transaction deletion and updates the account balance", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
     const { unmount } = render(<TransactionsWorkspace mode="activity" />);

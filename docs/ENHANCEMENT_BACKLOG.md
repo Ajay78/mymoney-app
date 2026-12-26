@@ -574,12 +574,26 @@ PR #214 adds one synthetic rendered-workspace regression test for Lending princi
 
 | ID | Enhancement | Scope / safeguards | Status |
 |---|---|---|---|
-| EN-FM01E-TXN-02 | Remember last-used transaction entry preferences | Reuse the last successfully saved payment mode and a compatible source account for the next Add transaction form during the current workspace session. Cash remains Cash Wallet-only; Account mode excludes Cash Wallet; invalid/stale remembered accounts fall back to a valid source. No schema or financial-rule changes. | In PR #228; automated validation and user staging acceptance pending |
+| EN-FM01E-TXN-02 | Remember last-used transaction entry preferences | Reuse the last successfully saved payment mode and a compatible source account for the next Add transaction form during the current workspace session. Cash remains Cash Wallet-only; Account mode excludes Cash Wallet; invalid/stale remembered accounts fall back to a valid source. No schema or financial-rule changes. | Merged to staging-next; user-accepted; post-merge deployment succeeded |
 
-| EN-FM01E-TXN-03 | Duplicate transaction into a fresh draft | Copy supported transaction details into a new unsaved form, use today's date, validate source compatibility, and save through existing balance safeguards. Never mutate the original; linked/system-managed or incomplete records are not duplicable. | PR #229; validation and staging acceptance pending |
+| EN-FM01E-TXN-03 | Duplicate transaction into a fresh draft | Copy supported transaction details into a new unsaved form, use today's date, validate source compatibility, and save through existing balance safeguards. Never mutate the original; linked/system-managed or incomplete records are not duplicable. | Merged to staging-next; user-accepted; exact-head CI/staging passed |
 
 ## Transaction duplicate warning — 25 December 2026
 
 | ID | Enhancement | Scope / safeguards | Status |
 |---|---|---|---|
-| EN-FM01E-TXN-04 | Warn on likely duplicate transaction entry | Before saving, compare ordinary records by transaction type, amount, date, source/destination accounts, payment mode and normalized description. Show a non-blocking warning with the matching record; allow an explicit Save anyway. Editing excludes the current record, linked/system-managed records are ignored, and changing draft details clears the warning. No automatic deletion, record mutation, schema change or financial-rule change. | In PR #230; CI, exact-head staging and user acceptance pending |
+| EN-FM01E-TXN-04 | Warn on likely duplicate transaction entry | Before saving, compare ordinary records by transaction type, amount, date, source/destination accounts, payment mode and normalized description. Show a non-blocking warning with the matching record; allow an explicit Save anyway. Editing excludes the current record, linked/system-managed records are ignored, and changing draft details clears the warning. No automatic deletion, record mutation, schema change or financial-rule change. | Merged to staging-next; user-accepted; CI and exact-head staging passed |
+
+
+## Consolidated Activity productivity backlog — 25 December 2026
+
+| ID | Enhancement | Scope / guardrails | Status |
+|---|---|---|---|
+| EN-FM01E-ACT-05 | Recent Activity search reuse | Keep up to five recent search terms for the current workspace session; selecting a term reapplies the existing search. No account data or search history is persisted. | In PR #231; validation pending |
+| EN-FM01E-ACT-06 | Bulk transaction management | Select visible ordinary Income/Expense/Investment records; apply category only when selected records share one kind; export selected records as CSV; bulk delete only after explicit confirmation. Linked/system-managed, Lending principal and unsupported historical records are excluded. Transfers may be exported or deleted after confirmation, but cannot receive category changes. Uses existing store audit history. | In PR #231; validation pending |
+| EN-FM01E-ACT-07 | Richer transaction detail disclosure | Expand ordinary transaction details to include type, date, amount, category, account, destination, payment mode and notes. No record changes. | In PR #231; validation pending |
+| EN-FM01E-TXN-05 | Split expenses | Define parent/child representation, balance posting, edit/delete, CSV/PDF and audit behaviour before implementation; do not simulate split entries as separate unlinked transactions. | Deferred for domain-contract design |
+| EN-FM01F-REC-01 | Recurring recognition | Suggest likely recurring patterns only after FM-01F templates are canonical; user confirmation required and no automatic duplicate creation. | Deferred until FM-01F |
+| EN-FM01E-INS-01 | Merchant/spending insights and category suggestions | Requires reliable merchant/source metadata and explainable suggestion rules; do not infer merchant identity from arbitrary descriptions. | Deferred for data-quality/design review |
+
+PR #229 and PR #230 are merged and user-accepted; their earlier pending statuses are superseded. FM-01E remains In Progress.

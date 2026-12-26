@@ -67,9 +67,9 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     try { setSharedAccounts(next); setAccountsState(next); setFormError(""); }
     catch (error) { setFormError(error instanceof Error ? error.message : "Could not save account changes."); }
   }
-  function setTransactions(update: Transaction[] | ((current: Transaction[]) => Transaction[])): boolean {
+  function setTransactions(update: Transaction[] | ((current: Transaction[]) => Transaction[]), reason?: string): boolean {
     const next = typeof update === "function" ? update(transactions) : update;
-    try { setSharedTransactions(next); setTransactionsState(next); setFormError(""); return true; }
+    try { setSharedTransactions(next, reason); setTransactionsState(next); setFormError(""); return true; }
     catch (error) { setFormError(error instanceof Error ? error.message : "Could not save transaction changes."); return false; }
   }
   const [showAccountForm, setShowAccountForm] = useState(false);
@@ -84,6 +84,9 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [showTransactionForm, setShowTransactionForm] = useState(false);
   const [editingTransactionId, setEditingTransactionId] = useState<string | null>(null);
   const [expandedTransactionId, setExpandedTransactionId] = useState<string | null>(null);
+  const [selectedTransactionIds, setSelectedTransactionIds] = useState<string[]>([]);
+  const [bulkCategory, setBulkCategory] = useState("");
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
   const [selectedAccount, setSelectedAccount] = useState<string | null>(null);
   const [showAllAccountActivity, setShowAllAccountActivity] = useState(false);
@@ -170,6 +173,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setIsDuplicatingTransaction(false);
     setPendingBalanceConfirmation(null);
     setExpandedTransactionId(null);
+    setSelectedTransactionIds([]);
+    setBulkCategory("");
     setFormError("");
   }, [mode]);
 
@@ -202,6 +207,11 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     transactions, accounts, query, kindFilter, accountFilter, categoryFilters, paymentSourceFilter,
     minimumAmount, maximumAmount, periodFilter, appliedDateFrom, appliedDateTo,
   ]);
+
+  const eligibleVisibleTransactions = filteredTransactions.filter((transaction) => !transaction.systemManaged && !transaction.linkedRecordType && ["Income", "Expense", "Investment", "Transfer"].includes(transaction.kind));
+  const selectedEligibleTransactions = transactions.filter((transaction) => selectedTransactionIds.includes(transaction.id) && !transaction.systemManaged && !transaction.linkedRecordType && ["Income", "Expense", "Investment", "Transfer"].includes(transaction.kind));
+  const selectedTransactionKinds = Array.from(new Set(selectedEligibleTransactions.map((transaction) => transaction.kind)));
+  const bulkCategoryOptions = selectedTransactionKinds.length === 1 && selectedTransactionKinds[0] !== "Transfer" ? transactionCategories[selectedTransactionKinds[0] as Exclude<TransactionKind, "Transfer">] : [];
 
   const filteredLendingActivity = useMemo(() => lendingActivity.filter((event) => {
     const account = accounts.find((item) => item.id === event.accountId);
@@ -587,6 +597,49 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     }
   }
 
+  function toggleTransactionSelection(transactionId: string) {
+    setSelectedTransactionIds((current) => current.includes(transactionId) ? current.filter((id) => id !== transactionId) : [...current, transactionId]);
+  }
+
+  function toggleAllVisibleTransactions() {
+    const visibleIds = eligibleVisibleTransactions.map((transaction) => transaction.id);
+    const allSelected = visibleIds.length > 0 && visibleIds.every((id) => selectedTransactionIds.includes(id));
+    setSelectedTransactionIds((current) => allSelected ? current.filter((id) => !visibleIds.includes(id)) : Array.from(new Set([...current, ...visibleIds])));
+  }
+
+  function applyBulkCategory() {
+    if (!bulkCategory || selectedEligibleTransactions.length === 0 || selectedTransactionKinds.length !== 1 || selectedTransactionKinds[0] === "Transfer" || selectedEligibleTransactions.some((transaction) => !transactionCategories[transaction.kind as Exclude<TransactionKind, "Transfer">]?.includes(bulkCategory))) return;
+    const ids = new Set(selectedEligibleTransactions.map((transaction) => transaction.id));
+    const changed = setTransactions((current) => current.map((transaction) => ids.has(transaction.id) ? { ...transaction, category: bulkCategory } : transaction), `Bulk category update: ${bulkCategory}`);
+    if (changed) { setSelectedTransactionIds([]); setBulkCategory(""); }
+  }
+
+  function deleteSelectedTransactions() {
+    const ids = new Set(selectedEligibleTransactions.map((transaction) => transaction.id));
+    if (ids.size === 0) return;
+    if (!window.confirm(`Delete ${ids.size} selected transaction${ids.size === 1 ? "" : "s"}? Account balances will be recalculated. This cannot be undone.`)) return;
+    const changed = setTransactions((current) => current.filter((transaction) => !ids.has(transaction.id)), "Bulk delete selected transactions");
+    if (changed) { setSelectedTransactionIds([]); setExpandedTransactionId(null); }
+  }
+
+  function exportSelectedTransactions() {
+    const rows = selectedEligibleTransactions;
+    if (!rows.length) return;
+    const escapeCsv = (value: unknown) => '"' + String(value ?? '').split('"').join('""') + '"';
+    const header = ["Date", "Type", "Description", "Category", "Amount (INR)", "Source account", "Destination account", "Payment mode", "Notes"];
+    const body = rows.map((transaction) => [transaction.date, transaction.kind, transaction.title, transaction.category, transaction.amount, accounts.find((item) => item.id === transaction.accountId)?.name ?? "", accounts.find((item) => item.id === transaction.toAccountId)?.name ?? "", transaction.paymentMode ?? "Account", transaction.notes ?? ""]);
+    const csv = [header, ...body].map((row) => row.map(escapeCsv).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = `my-money-selected-transactions-${today}.csv`; anchor.click(); URL.revokeObjectURL(url);
+  }
+
+  function rememberSearch() {
+    const value = query.trim();
+    if (!value) return;
+    setRecentSearches((current) => [value, ...current.filter((item) => item.toLocaleLowerCase() !== value.toLocaleLowerCase())].slice(0, 5));
+  }
+
   function adjustmentsFor(accountId: string, asOf = today) {
     return cashAdjustments.filter((item) => item.accountId === accountId && item.date <= asOf);
   }
@@ -832,7 +885,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
         {showActivityFilters && <>
         <div className="tw-filter-grid">
           <label>Period<select className="ds-input" aria-label="Activity period" value={periodFilter} onChange={(event) => { setPeriodFilter(event.target.value); setFilterError(""); }}><option value="All">All time</option><option value="Today">Today</option><option value="This week">This week</option><option value="This month">This month</option><option value="Last month">Last month</option>{activityMonths.map((month) => <option key={month} value={month}>{new Date(month + "-01T00:00:00").toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</option>)}<option value="Custom">Custom date range</option></select></label>
-          <label>Search<input className="ds-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Description, notes, category, type, account or amount" /></label>
+          <label>Search<input className="ds-input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") rememberSearch(); }} placeholder="Description, notes, category, type, account or amount" /></label>
+          {recentSearches.length > 0 && <div className="tw-recent-searches" aria-label="Recent searches"><span>Recent:</span>{recentSearches.map((item) => <button key={item} type="button" onClick={() => setQuery(item)}>{item}</button>)}<button type="button" className="tw-recent-clear" onClick={() => setRecentSearches([])}>Clear</button></div>}
           <label>Type<select className="ds-input" aria-label="Type filter" value={kindFilter} onChange={(event) => setKindFilter(event.target.value)}><option>All</option><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option><option>Lending</option></select></label>
           <label>Account<select className="ds-input" aria-label="Account filter" value={accountFilter} onChange={(event) => setAccountFilter(event.target.value)}><option value="All">All accounts</option>{accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
           <label>Payment source<select className="ds-input" aria-label="Payment source filter" value={paymentSourceFilter} onChange={(event) => setPaymentSourceFilter(event.target.value as "All" | "Account" | "Cash")}><option value="All">All sources</option><option value="Account">Bank & other accounts</option><option value="Cash">Cash Wallet</option></select></label>
@@ -886,6 +940,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       <p className="tw-form-hint">Future-dated activity recorded on or before this date is included. Same-day activity is treated as one date bucket.</p>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={cancelNegativeBalanceConfirmation}>Go back</button><button className="ds-button ds-button--primary" type="button" onClick={confirmNegativeBalanceTransaction}>Confirm and save anyway</button></div>
     </section>}
+      {eligibleVisibleTransactions.length > 0 && <section className="tw-bulk-toolbar" aria-label="Bulk transaction actions"><div className="tw-bulk-selection"><label><input type="checkbox" aria-label="Select all visible transactions" checked={eligibleVisibleTransactions.length > 0 && eligibleVisibleTransactions.every((transaction) => selectedTransactionIds.includes(transaction.id))} onChange={toggleAllVisibleTransactions} />Select visible ({eligibleVisibleTransactions.length})</label><strong>{selectedEligibleTransactions.length} selected</strong></div>{selectedEligibleTransactions.length > 0 && <div className="tw-bulk-actions">{selectedTransactionKinds.length === 1 && selectedTransactionKinds[0] !== "Transfer" && <><label>Change category<select className="ds-input" aria-label="Bulk category" value={bulkCategory} onChange={(event) => setBulkCategory(event.target.value)}><option value="">Choose category</option>{bulkCategoryOptions.map((item) => <option key={item}>{item}</option>)}</select></label><button className="ds-button ds-button--secondary" type="button" disabled={!bulkCategory} onClick={applyBulkCategory}>Apply</button></>}{selectedTransactionKinds.length > 1 && <small>Select transactions of one type to change their category.</small>}{selectedTransactionKinds.length === 1 && selectedTransactionKinds[0] === "Transfer" && <small>Category changes are not available for transfers.</small>}<button className="ds-button ds-button--ghost" type="button" onClick={exportSelectedTransactions}>Export CSV</button><button className="ds-button ds-button--ghost tw-bulk-delete" type="button" onClick={deleteSelectedTransactions}>Delete selected</button><button className="ds-button ds-button--ghost" type="button" onClick={() => setSelectedTransactionIds([])}>Clear selection</button></div>}</section>}
       <div className="tw-activity-days">{activityDays.length ? activityDays.map((day) => <section className="tw-activity-day" key={day.date}>
         <header className="tw-activity-day-heading"><h3><time dateTime={day.date}>{new Date(day.date + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</time></h3><span>{day.items.length} {day.items.length === 1 ? "entry" : "entries"}</span></header>
         <div className="tw-activity-list">{day.items.map((item) => {
@@ -897,7 +952,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
         const transaction = item.transaction;
         const source = accounts.find((account) => account.id === transaction.accountId);
         const destination = accounts.find((account) => account.id === transaction.toAccountId);
-        return <article className="tw-transaction-row" key={transaction.id}><span className={`tw-kind-icon tw-kind-${transaction.kind.toLowerCase()}`}>{transaction.kind === "Income" ? "↙" : transaction.kind === "Transfer" ? "⇄" : transaction.kind === "Investment" ? "◇" : "↗"}</span><span className="tw-transaction-copy"><strong>{transaction.title}</strong><small>{transaction.category} · {transaction.date} · {source?.name ?? "Unknown account"}{destination ? ` → ${destination.name}` : ""}</small>{expandedTransactionId === transaction.id && <span className="tw-transaction-detail"><span>Type: {transaction.kind}</span><span>Account: {source?.name ?? "Unknown account"}</span>{destination && <span>To: {destination.name}</span>}<span>Payment mode: {transaction.paymentMode ?? "Account"}</span><span>Notes: {transaction.notes || "—"}</span>{(transaction.systemManaged || transaction.linkedRecordType) && <span className="tw-form-hint">Managed by linked {transaction.linkedRecordType ?? "system"} record. Editing and deletion are disabled.</span>}</span>}<span className="tw-transaction-actions"><button type="button" onClick={() => setExpandedTransactionId(expandedTransactionId === transaction.id ? null : transaction.id)} aria-expanded={expandedTransactionId === transaction.id} aria-label={`Details for ${transaction.title}`}>Details</button><button type="button" aria-label={`Edit ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => startEditTransaction(transaction)}>Edit</button><button type="button" aria-label={`Duplicate ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType || !transaction.accountId || !["Income", "Expense", "Investment", "Transfer"].includes(transaction.kind))} onClick={() => duplicateTransaction(transaction)}>Duplicate</button><button type="button" aria-label={`Delete ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => removeTransaction(transaction)}>Delete</button></span></span><strong className={transaction.kind === "Income" ? "tw-positive" : "tw-negative"}>{transaction.kind === "Income" ? "+" : transaction.kind === "Transfer" ? "↔ " : "−"}{formatMoney(transaction.amount)}</strong></article>;
+        return <article className={`tw-transaction-row${selectedTransactionIds.includes(transaction.id) ? " is-selected" : ""}`} key={transaction.id}>{!transaction.systemManaged && !transaction.linkedRecordType && ["Income", "Expense", "Investment", "Transfer"].includes(transaction.kind) && <label className="tw-transaction-select"><input type="checkbox" aria-label={`Select ${transaction.title}`} checked={selectedTransactionIds.includes(transaction.id)} onChange={() => toggleTransactionSelection(transaction.id)} /></label>}<span className={`tw-kind-icon tw-kind-${transaction.kind.toLowerCase()}`}>{transaction.kind === "Income" ? "↙" : transaction.kind === "Transfer" ? "⇄" : transaction.kind === "Investment" ? "◇" : "↗"}</span><span className="tw-transaction-copy"><strong>{transaction.title}</strong><small>{transaction.category} · {transaction.date} · {source?.name ?? "Unknown account"}{destination ? ` → ${destination.name}` : ""}</small>{expandedTransactionId === transaction.id && <span className="tw-transaction-detail"><span>Type: {transaction.kind}</span><span>Date: {transaction.date}</span><span>Amount: {formatMoney(transaction.amount)}</span><span>Category: {transaction.category || "Uncategorised"}</span><span>Account: {source?.name ?? "Unknown account"}</span>{destination && <span>To: {destination.name}</span>}<span>Payment mode: {transaction.paymentMode ?? "Account"}</span><span>Notes: {transaction.notes || "—"}</span>{(transaction.systemManaged || transaction.linkedRecordType) && <span className="tw-form-hint">Managed by linked {transaction.linkedRecordType ?? "system"} record. Editing and deletion are disabled.</span>}</span>}<span className="tw-transaction-actions"><button type="button" onClick={() => setExpandedTransactionId(expandedTransactionId === transaction.id ? null : transaction.id)} aria-expanded={expandedTransactionId === transaction.id} aria-label={`Details for ${transaction.title}`}>Details</button><button type="button" aria-label={`Edit ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => startEditTransaction(transaction)}>Edit</button><button type="button" aria-label={`Duplicate ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType || !transaction.accountId || !["Income", "Expense", "Investment", "Transfer"].includes(transaction.kind))} onClick={() => duplicateTransaction(transaction)}>Duplicate</button><button type="button" aria-label={`Delete ${transaction.title}`} disabled={Boolean(transaction.systemManaged || transaction.linkedRecordType)} onClick={() => removeTransaction(transaction)}>Delete</button></span></span><strong className={transaction.kind === "Income" ? "tw-positive" : "tw-negative"}>{transaction.kind === "Income" ? "+" : transaction.kind === "Transfer" ? "↔ " : "−"}{formatMoney(transaction.amount)}</strong></article>;
       })}</div>
       </section>) : <div className="tw-empty"><strong>No matching activity</strong><span>Try changing the period, search or filters.</span></div>}</div>
     </>}
