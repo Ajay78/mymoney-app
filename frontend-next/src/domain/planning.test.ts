@@ -31,6 +31,10 @@ describe("FM-01F planning domain", () => {
     expect(advanceRecurringDate("2024-02-29", "yearly")).toBe("2025-02-28");
     expect(advanceRecurringDate("2026-12-25", "weekly")).toBe("2027-01-01");
   });
+  it("generates exactly the selected number of quarterly payment dates", () => {
+    const quarterly = { id: "insurance-quarterly", amount: 2500, nextDueDate: "2027-01-15", startDate: "2027-01-15", frequency: "quarterly" as const, endMode: "duration" as const, durationQuarters: 3 };
+    expect(generateRecurringOccurrences(quarterly, "2028-01-15").map(item => item.dueDate)).toEqual(["2027-01-15", "2027-04-15", "2027-07-15"]);
+  });
   it("generates deterministic recurring occurrences without duplicates or transaction side effects", () => {
     const template = { id: "internet", amount: 999, nextDueDate: "2026-12-31", frequency: "monthly" as const };
     const first = generateRecurringOccurrences(template, "2027-03-31");
