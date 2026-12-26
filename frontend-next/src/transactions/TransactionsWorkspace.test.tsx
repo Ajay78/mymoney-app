@@ -1314,8 +1314,8 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(bankCard).getByText(/Funds added to Lending Pool/)).toBeInTheDocument();
 
     fireEvent.click(within(bankCard).getByRole("button", { name: "Reconcile balance" }));
-    expect(within(bankCard).getByText(/App balance: ₹2,33,250/)).toBeInTheDocument();
     fireEvent.change(within(bankCard).getByLabelText("Actual closing balance (₹)"), { target: { value: "233250" } });
+    expect(within(bankCard).getByText(/App balance: ₹2,33,250/)).toBeInTheDocument();
     fireEvent.click(within(bankCard).getByRole("button", { name: "Save reconciliation" }));
     expect(within(bankCard).getByText(/Actual ₹2,33,250 · App ₹2,33,250/)).toBeInTheDocument();
     expect(within(bankCard).getByText("₹2,33,250")).toBeInTheDocument();
