@@ -1250,3 +1250,17 @@ Following the FM-01E staging-scope reconciliation in PR #247, the user directed 
 The detailed inventory, source map, Preserve/Improve/Enhance classifications, Next gaps, proposed H1/H2/H3 delivery sequence, financial invariants, scenario matrix and unresolved design decisions are in `FM-01H_INVESTMENTS_WEALTH_AUDIT_DESIGN.md`. The module scope preserves manual MF/stock/EPF/PPF/gold/other holdings, manual valuation and invested-basis edits, SIP contribution/account effects, liabilities and payoff estimates, balance history, recurring EMI association and consolidated Wealth without double counting.
 
 **Current step: discovery/design only.** No runtime implementation, schema, financial rule, migration, backend integration or production change is authorised by this audit. Review the open design decisions before H1 implementation. Keep all future work synthetic-only and staging-first.
+
+
+## FM-01H Investments & Wealth — discovery and design checkpoint — 26 December 2026
+
+FM-01E staging-scope closeout has been reconciled and FM-01H discovery is now underway. The legacy-to-Next audit confirms that the Next Investments and Wealth routes are placeholders. The current workspace has ordinary Investment transactions and recurring SIP occurrence linking, but no canonical holdings, manual valuation history, manual asset, liability, loan-payoff or net-worth projections.
+
+The design brief [FM-01H Investments & Wealth](FM-01H_INVESTMENTS_WEALTH_DESIGN.md) inventories the required legacy capabilities and proposes a dependency-aware sequence:
+1. Investments: manual holdings, independent invested/current values, gain/loss, valuation history, SIP/contribution lifecycle and safe Activity linking.
+2. Loans & Liabilities: EMI/rate/tenure, optional monthly/annual extra assumptions, legacy-matched payoff estimates, dated actual balance history and safe recurring EMI-template linkage.
+3. Wealth/Net Worth: read-only consolidation of liquid account balances, manual assets, investment valuations, outstanding lending principal and liabilities, only after anti-double-counting checks pass.
+
+The current design is provisional. Verify exact legacy investment contribution/edit/delete behaviour, valuation-history authority, loan payoff conventions and the treatment of Investment-type accounts and Lending Pool before schema or calculation implementation. No live-market dependency is planned. Do not count contributions as expenses or gains, holdings twice, lending principal as income, or Pool funding movements as wealth.
+
+**Status: In Progress — audit/design only.** No FM-01H runtime code has been changed or accepted. Next implementation requires review of the domain contract and explicit staging-first scope. Production `main`, Pages, Worker, D1, OAuth, Drive and real financial data remain untouched.
