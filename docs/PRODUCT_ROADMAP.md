@@ -1126,3 +1126,12 @@ Current code/test head `58a61701fb6719c224b74b4e4c5abba0b8593f03` passed GitHub 
 ## Current FM-01F update — recurring schedule correction (26 December 2026)
 
 Payments & Recurring dark-mode iPhone acceptance is **Passed**. A separate functional issue remains: the user found **Generate next 12 months** not useful and incomplete. The user approved replacing batch generation with read-only, on-demand projection from recurring templates into the selected Calendar month and forecast horizon. Saved payment/partial/missed occurrence history must override projected placeholders, with no duplicate dates and no automatic transaction or balance effects. The correction is being implemented on PR #238; exact-head CI, isolated staging deployment and user device acceptance are still required. Calendar remains parked apart from the narrow projection/forecast integration required by this fix. PR #238 remains draft/open/unmerged; production untouched.
+
+
+### Verification checkpoint — recurring projection correction (26 December 2026)
+
+- Code/test head: `1e767b3ddc4aed19ca441c4dc063890bfe6cc53a`.
+- GitHub Actions run `51933519179` passed TypeScript, ESLint (0 errors; 5 existing warnings), 332 tests across 34 files, and the production build.
+- Exact-head isolated Next Pages preview deployed successfully: https://a945daa7.mymoney-next-staging.pages.dev. Use `?testData=1` for the isolated synthetic workspace.
+- The separate Cloudflare Worker build check failed and explicitly reports **Not deployed**. No Worker deployment or Worker/D1/configuration change was made; this frontend-only correction does not depend on that build.
+- User iPhone acceptance for the recurring projection correction remains pending. Do not mark Payments & Recurring complete or merge PR #238 until acceptance and explicit merge authorization.
