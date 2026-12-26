@@ -755,3 +755,12 @@ Added a synthetic 15-date × 2-account differential matrix to the D1 oracle suit
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+
+
+## Data Health duplicate review — PR #235 (26 December 2026)
+
+Restore direct deletion of either possible-duplicate candidate from its review row, matching the legacy workflow. Each deletion requires the existing confirmation, affects only the selected ordinary transaction, and records the deletion through the shared audit pipeline. Linked/system-managed transactions cannot be deleted from this control. Keep both remains non-mutating. PR #235 is open; exact-head CI, staging and user acceptance pending.
+
+## PR #234 merge status
+
+PR #234 is merged into `staging-next` at `b89f7ab568bd7beec89fb4e0d1973768be21d903`; exact merge-commit Next Pages deployment succeeded at https://e35e5952.mymoney-next-staging.pages.dev. Earlier pending/unmerged PR #234 notes are superseded.
