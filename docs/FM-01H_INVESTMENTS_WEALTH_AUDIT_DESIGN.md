@@ -243,3 +243,83 @@ No item above is treated as an approved change. The user must review material be
 The legacy source provides a compact but valuable manual portfolio, manual asset/liability and net-worth model. Next already has Investment transaction cash-flow semantics and recurring SIP occurrence linking, but it lacks the holding, liability and Wealth source records required to build the module safely. The highest-risk design issues are preserving independent invested-basis edits, connecting future contributions without guessing historical links, valuation-history continuity, recurring EMI reciprocal references and avoiding double counting between investment accounts and holdings.
 
 The next safe step is review of this design brief and resolution of the open design decisions. Implementation remains mock-only and staging-first after that review; no production or real financial data is involved.
+
+
+## 13. Source-verified implementation defaults — review required
+
+The following defaults are recommended from the audited legacy implementation and current Next contracts. They make the unresolved questions concrete, but **are not approved financial/product decisions** until the user reviews them.
+
+### 13.1 Valuation and contribution ordering
+
+Verified legacy behaviour:
+- `saveInvestmentSIP` increases both `invested` and `value` by the contribution amount, then creates one Investment transaction against the selected account.
+- `updateInvestmentValue` replaces current value independently and records an audit event.
+- `updateInvestmentInvested` replaces invested basis independently and records an audit event.
+- Legacy records have no dedicated valuation-history collection or reliable valuation timestamp.
+
+Recommended Next contract:
+- Store manual valuation observations with a date-only effective date and a creation timestamp; permit one effective observation per holding per date, replacing that date's value with a new auditable revision rather than silently keeping ambiguous same-day duplicates.
+- Preserve a legacy current value without a trustworthy date as an **undated opening valuation**. Do not assign import date or today's date to it.
+- The current position value selector should start from the latest dated manual valuation (or undated opening valuation if no dated valuation exists), then add only explicitly linked contributions occurring after that valuation. For same-day ordering, use the recorded creation timestamp; if ordering cannot be established, surface the item for review rather than guess.
+- A contribution made after the latest valuation increases current position value and invested basis by the contribution amount. A later manual valuation supersedes the previous derived current value; it does not rewrite prior valuation observations.
+- Keep each contribution as one canonical Investment transaction with an optional explicit holding ID. Existing historical transactions remain unlinked unless a user explicitly links them. Never match by title/name/date/amount automatically.
+
+### 13.2 Invested-basis corrections
+
+Recommended contract:
+- Preserve the legacy ability to set invested basis independently of current value.
+- Represent each edit as a non-cash, auditable basis adjustment equal to the difference between the requested target basis and the currently derived basis.
+- Derived invested basis = opening legacy basis + explicitly linked contributions + basis adjustments.
+- A basis adjustment never creates or edits an Activity transaction and never changes an account balance. The UI should say “Correct invested amount” and show the before/after basis and reason.
+
+### 13.3 Investment account classification and Wealth
+
+Verified current Next behaviour: `accountBalance` treats an Investment-kind transaction as an outflow from its source account, and `totalAccountBalances` sums every account type. The legacy Wealth calculation adds all account balances and investment holding values separately.
+
+Recommended reconciliation rule:
+- Include Investment-type account balances in Wealth only as **broker cash / uninvested cash ledger balances**.
+- Include securities/EPF/PPF/gold positions only through their canonical holding values.
+- Never enter a broker's total portfolio value as an Investment account opening/current cash balance; that would duplicate holding values.
+- Label Investment accounts as “Broker cash” in Wealth breakdowns, distinct from holdings. If an account's existing balance meaning is unclear, show a partial/needs-review state and do not silently include it in a definitive net-worth total.
+- Lending Pool is not an additional asset; borrower principal receivables remain the single lending asset source.
+
+### 13.4 Liability estimate parity
+
+Verified legacy formula:
+- Monthly interest = current simulated balance × annual rate / 1200.
+- Add monthly interest before applying that month's EMI plus monthly extra.
+- Apply annual extra after the regular payment on simulated months 12, 24, 36, etc.
+- Stop at zero; the legacy simulator caps at 1,200 months and treats a schedule as invalid when the regular payment cannot cover monthly interest and no annual extra is due that month.
+- The estimate is a scenario, not a lender amortisation schedule. Legacy credit-card entries are not estimated as amortising loans unless rate/EMI inputs make the estimate path applicable.
+
+Recommended Next rules:
+- Preserve the legacy order and 12-month annual-extra timing for the first parity release.
+- Use DEC-049 integer-paise arithmetic with monthly interest rounded to the nearest paise before payment; document this deterministic rounding as a Next precision improvement and verify against a reference scenario matrix. Do not claim bit-for-bit floating-point parity.
+- Show assumptions (balance as-of date, annual rate, EMI, monthly extra, annual extra and assumed annual-extra month) beside every payoff estimate.
+- For credit-card liabilities, show balance and user-entered rate/payment details; show payoff estimates only when the user has supplied a valid payment and rate. Never invent a minimum-payment formula.
+- Actual lender balances/schedules remain separate from projections. No rate-reset, fee, lender-specific payment-date or principal-allocation behaviour is inferred.
+
+### 13.5 Recurring EMI relationship integrity
+
+Verified legacy behaviour: linking a liability to an Expense recurring template updates reciprocal `recurringTemplateId` / `liabilityId` fields and enforces one liability per template on save/reassignment. Deleting the recurring template clears the liability-side reference. The generic liability delete path does not reliably clear the template-side reference.
+
+Recommended Next rule:
+- Model one-to-one relationship integrity in a single domain operation. Create/reassign/delete must update both sides atomically and roll back both on failure.
+- Deleting either the liability or recurring template clears the reciprocal reference; it never deletes the other record.
+- The relationship is reminder metadata only. It creates no second reminder, transaction, EMI posting or automatic liability balance reduction.
+- Account deletion/reference checks must include any account references introduced by future investment and liability records.
+
+### 13.6 Initial scope confirmation
+
+For H1/H2/H3 parity, keep the initial model to the legacy types and capabilities: MF, Stocks, EPF/PPF, Gold, Other; Property/Other manual assets; the existing liability types; manual values; dated observations; and simple payoff estimates. Units, quantities, folios, scheme identifiers, XIRR, dividends, tax lots, capital-gains tax, broker sync and live market data remain out of scope.
+
+### 13.7 Decisions still requiring user review
+
+Please review the defaults above before runtime implementation, especially:
+1. Same-day valuation replacement and timestamp ordering.
+2. Contribution effect on current value after a manual valuation.
+3. Broker cash-only meaning for Investment-type account balances.
+4. Paise-rounded monthly interest and annual-extra timing.
+5. One-to-one recurring EMI link cleanup on either-side deletion.
+
+No runtime code, schema, persisted data, financial rule, migration or production resource is changed by this addendum. H1 implementation remains gated on review; the next implementation PR, when authorised, must remain mock-only and staging-first.
