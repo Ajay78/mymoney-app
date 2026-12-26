@@ -41,6 +41,8 @@ export default function CalendarWorkspace({ onOpenTransaction, onOpenPlanning }:
           endMode: template.endMode as "forever" | "duration" | "date" | undefined,
           durationMonths: Number(template.durationMonths),
           durationQuarters: typeof template.durationQuarters === "number" ? template.durationQuarters : undefined,
+          durationWeeks: typeof template.durationWeeks === "number" ? template.durationWeeks : undefined,
+          durationYears: typeof template.durationYears === "number" ? template.durationYears : undefined,
           endDate: String(template.endDate ?? ""),
         }, bounds.end, existingOccurrenceIds).map(item => ({
           ...item,
@@ -65,11 +67,37 @@ export default function CalendarWorkspace({ onOpenTransaction, onOpenPlanning }:
   const dayCount = Math.ceil((weekdayOffset(bounds.start) + Number(bounds.end.slice(-2))) / 7) * 7;
   const calendarDays = Array.from({ length: dayCount }, (_, index) => shiftDate(calendarStart, index));
   const forecast = useMemo(() => {
-    const end = shiftDate(today(), forecastDays);
+    const start = today();
+    const end = shiftDate(start, forecastDays);
+    const existingOccurrenceIds = data.recurringOccurrences.map(item => item.id);
+    const projectedOccurrences = data.recurringTemplates.flatMap(template => {
+      try {
+        return generateRecurringOccurrences({
+          id: template.id,
+          amount: Number(template.amount),
+          nextDueDate: String(template.nextDueDate ?? ""),
+          startDate: String(template.startDate ?? template.nextDueDate ?? ""),
+          frequency: String(template.frequency ?? "monthly") as "weekly" | "monthly" | "quarterly" | "yearly",
+          active: template.active !== false,
+          endMode: template.endMode as "forever" | "duration" | "date" | undefined,
+          durationMonths: Number(template.durationMonths),
+          durationQuarters: typeof template.durationQuarters === "number" ? template.durationQuarters : undefined,
+          durationWeeks: typeof template.durationWeeks === "number" ? template.durationWeeks : undefined,
+          durationYears: typeof template.durationYears === "number" ? template.durationYears : undefined,
+          endDate: String(template.endDate ?? ""),
+        }, end, existingOccurrenceIds).map(item => ({
+          ...item,
+          kind: String(template.kind ?? "Expense"),
+          paidAmount: 0,
+        }));
+      } catch { return []; }
+    });
+    // Persisted occurrence history always takes precedence over a projected placeholder.
+    const occurrenceById = new Map([...projectedOccurrences, ...data.recurringOccurrences].map(item => [item.id, item]));
     const planned = [
       ...data.paymentCommitments.map(item => ({ date: String(item.dueDate ?? ""), kind: "Expense", amount: Math.max(0, Number(item.amount ?? 0) - Number(item.paidAmount ?? 0)), status: String(item.status ?? "pending") })),
-      ...data.recurringOccurrences.map(item => ({ date: String(item.dueDate ?? ""), kind: String(item.kind ?? "Expense"), amount: Math.max(0, Number(item.amount ?? 0) - Number(item.paidAmount ?? 0)), status: String(item.status ?? "upcoming") })),
-    ].filter(item => item.date >= today() && item.date <= end && item.status !== "paid" && item.status !== "missed" && item.amount > 0);
+      ...Array.from(occurrenceById.values()).map(item => ({ date: String(item.dueDate ?? ""), kind: String(item.kind ?? "Expense"), amount: Math.max(0, Number(item.amount ?? 0) - Number(item.paidAmount ?? 0)), status: String(item.status ?? "upcoming") })),
+    ].filter(item => item.date >= start && item.date <= end && item.status !== "paid" && item.status !== "missed" && item.amount > 0);
     return { income: planned.filter(item => item.kind === "Income").reduce((sum,item) => sum + item.amount,0), expenses: planned.filter(item => item.kind === "Expense").reduce((sum,item) => sum + item.amount,0), investments: planned.filter(item => item.kind === "Investment").reduce((sum,item) => sum + item.amount,0), count: planned.length };
   }, [data, forecastDays]);
   function moveMonth(delta: number) { const value = new Date(`${month}-01T00:00:00Z`); value.setUTCMonth(value.getUTCMonth() + delta); const next = value.toISOString().slice(0, 7); setMonth(next); setSelectedDate(`${next}-01`); }
