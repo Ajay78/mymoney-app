@@ -189,3 +189,6 @@ Settlement wording:
 This does not create a new closure/forgiveness action or alter any saved record. Any future write-off or forgiveness workflow requires explicit approval of its financial and audit semantics. Existing simple-interest, half-month, historical-record, account/Cash/Pool and balance rules remain unchanged.
 
 Verification pending: exact-head automated CI, Worker build and isolated staging preview, followed by user iPhone acceptance.
+
+
+Acceptance: User passed the iPhone staging test on 26 December 2026. Exact-head commit `f25a76df` passed TypeScript, ESLint, unit tests and production build; isolated Cloudflare Pages preview deployed successfully. PR #241 remains open/unmerged to `staging-next`; production remains untouched.
