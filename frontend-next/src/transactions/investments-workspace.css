@@ -1,0 +1,90 @@
+.investments-workspace { color: var(--color-text, #172b36); }
+.investments-heading { margin-bottom: 22px; }
+.investment-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-bottom:28px; }
+.investment-summary-card { min-width:0; padding:18px; border:1px solid var(--color-border,#e4e9e7); border-radius:16px; background:var(--color-surface,#fff); display:flex; flex-direction:column; gap:7px; }
+.investment-summary-card span,.investment-summary-card small { color:var(--color-text-muted,#68777c); font-size:12px; }
+.investment-summary-card strong { font-size:clamp(18px,2.4vw,25px); letter-spacing:-.035em; overflow-wrap:anywhere; }
+.investment-summary-card small { line-height:1.45; }
+.investment-toolbar { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:8px 0 14px; }
+.investment-toolbar h2 { margin:0 0 4px; font-size:19px; }
+.investment-toolbar p { margin:0; color:var(--color-text-muted,#68777c); font-size:13px; }
+.investment-primary,.investment-secondary { border:1px solid transparent; border-radius:10px; padding:10px 14px; font:inherit; font-weight:700; cursor:pointer; }
+.investment-primary { background:#c7f36b; color:#172b36; }
+.investment-secondary { background:var(--color-surface-raised,#f4f7f5); border-color:var(--color-border-strong,#d7dfdc); color:var(--color-text,#172b36); }
+.investment-primary:disabled,.investment-secondary:disabled { opacity:.45; cursor:not-allowed; }
+.investment-holdings-list { display:grid; gap:12px; }
+.investment-holding-card,.investment-form-panel,.investment-empty { background:var(--color-surface,#fff); border:1px solid var(--color-border,#e4e9e7); border-radius:16px; overflow:hidden; }
+.investment-holding-card.selected { border-color:var(--color-border-strong,#b7c4bf); }
+.investment-holding-main { width:100%; display:grid; grid-template-columns:42px minmax(0,1fr) auto 20px; align-items:center; gap:12px; padding:16px; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+.investment-holding-symbol { width:40px; height:40px; display:grid; place-items:center; border-radius:12px; background:var(--color-surface-subtle,#edf2ef); color:var(--color-text,#172b36); font-size:12px; font-weight:800; }
+.investment-holding-name,.investment-holding-value { min-width:0; display:flex; flex-direction:column; gap:4px; }
+.investment-holding-name strong { overflow-wrap:anywhere; }
+.investment-holding-name small,.investment-holding-value small { color:var(--color-text-muted,#68777c); font-size:12px; }
+.investment-holding-value { text-align:right; }
+.investment-holding-value strong { font-size:16px; }
+.investment-holding-chevron { color:var(--color-text-muted,#68777c); font-size:20px; text-align:center; }
+.investment-detail { padding:0 16px 18px; border-top:1px solid var(--color-border,#e4e9e7); }
+.investment-detail-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:16px 0; }
+.investment-detail-metrics div { display:flex; flex-direction:column; gap:5px; min-width:0; }
+.investment-detail-metrics span { color:var(--color-text-muted,#68777c); font-size:11px; }
+.investment-detail-metrics strong { font-size:14px; overflow-wrap:anywhere; }
+.investments-workspace .positive { color:var(--color-positive,#23845b); }
+.investments-workspace .negative { color:var(--color-danger,#c34c45); }
+.investment-note,.investment-form-note { padding:10px 12px; border-radius:10px; background:var(--color-surface-subtle,#edf2ef); color:var(--color-text-muted,#68777c); font-size:12px; line-height:1.5; }
+.investment-detail-actions { display:flex; justify-content:flex-end; margin-bottom:14px; }
+.investment-text-button { border:0; background:transparent; color:var(--color-text-muted,#68777c); font:inherit; cursor:pointer; }
+.investment-form-panel { padding:18px; margin:0 0 18px; }
+.investment-panel-heading { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:16px; }
+.investment-panel-heading h3 { margin:0 0 4px; font-size:17px; }
+.investment-panel-heading p { margin:0; color:var(--color-text-muted,#68777c); font-size:12px; }
+.investment-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
+.investment-form-grid label,.investment-inline-form label { display:flex; flex-direction:column; gap:6px; color:var(--color-text,#172b36); font-size:12px; font-weight:650; min-width:0; }
+.investments-workspace input,.investments-workspace select { width:100%; min-width:0; box-sizing:border-box; border:1px solid var(--color-border-strong,#d7dfdc); border-radius:9px; padding:10px 11px; background:var(--color-surface-raised,#f8faf9); color:var(--color-text,#172b36); font:inherit; font-size:14px; }
+.investment-optional { color:var(--color-text-muted,#68777c); font-weight:400; }
+.investment-form-note { margin:0 0 14px; }
+.investment-empty { padding:26px; text-align:center; }
+.investment-empty strong { font-size:17px; }
+.investment-empty p { color:var(--color-text-muted,#68777c); font-size:13px; margin:7px 0 16px; }
+.investment-action-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.investment-inline-form { display:flex; flex-direction:column; gap:10px; min-width:0; padding:14px; border:1px solid var(--color-border,#e4e9e7); border-radius:13px; background:var(--color-surface-raised,#f8faf9); }
+.investment-inline-form h4,.investment-history h4 { margin:0; font-size:14px; }
+.investment-inline-form small { color:var(--color-text-muted,#68777c); font-size:11px; line-height:1.45; }
+.investment-link-form { grid-column:1/-1; }
+.investment-history { margin-top:16px; }
+.investment-history h4 { margin-bottom:8px; }
+.investment-history-row { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--color-border,#e4e9e7); }
+.investment-history-row span { display:flex; flex-direction:column; gap:3px; }
+.investment-history-row small,.investment-history p { color:var(--color-text-muted,#68777c); font-size:11px; }
+.investment-message { margin:14px 0 0; padding:11px 13px; border-radius:10px; font-size:13px; line-height:1.5; }
+.investment-message.error { background:var(--color-danger-subtle,#fff0ee); color:var(--color-danger,#b83d35); }
+.investment-message.success { background:var(--color-positive-subtle,#eaf7ef); color:var(--color-positive,#23845b); }
+.investment-footnote { margin:18px 0 0; color:var(--color-text-muted,#68777c); font-size:11px; line-height:1.55; }
+.app-shell[data-theme="dark"] .investments-workspace { color:var(--color-text); }
+.app-shell[data-theme="dark"] .investments-workspace .investment-summary-card,
+.app-shell[data-theme="dark"] .investments-workspace .investment-holding-card,
+.app-shell[data-theme="dark"] .investments-workspace .investment-form-panel,
+.app-shell[data-theme="dark"] .investments-workspace .investment-empty { background:var(--color-surface); border-color:var(--color-border); }
+.app-shell[data-theme="dark"] .investments-workspace .investment-inline-form,
+.app-shell[data-theme="dark"] .investments-workspace .investment-secondary { background:var(--color-surface-raised); border-color:var(--color-border-strong); color:var(--color-text); }
+.app-shell[data-theme="dark"] .investments-workspace input,
+.app-shell[data-theme="dark"] .investments-workspace select { background:var(--color-surface-raised); border-color:var(--color-border-strong); color:var(--color-text); color-scheme:dark; }
+.app-shell[data-theme="dark"] .investments-workspace .investment-note,
+.app-shell[data-theme="dark"] .investments-workspace .investment-form-note { background:var(--color-surface-subtle); color:var(--color-text-muted); }
+.app-shell[data-theme="dark"] .investments-workspace .investment-history-row,
+.app-shell[data-theme="dark"] .investments-workspace .investment-detail { border-color:var(--color-border); }
+.app-shell[data-theme="dark"] .investments-workspace button:focus-visible,
+.app-shell[data-theme="dark"] .investments-workspace input:focus-visible,
+.app-shell[data-theme="dark"] .investments-workspace select:focus-visible { outline:2px solid var(--color-info); outline-offset:2px; }
+@media (max-width:720px) {
+  .investment-summary-grid { grid-template-columns:1fr 1fr; gap:9px; }
+  .investment-summary-card { padding:13px; }
+  .investment-summary-card:last-child { grid-column:1/-1; }
+  .investment-toolbar { align-items:flex-start; }
+  .investment-holding-main { grid-template-columns:38px minmax(0,1fr) auto 16px; gap:9px; padding:13px 11px; }
+  .investment-holding-symbol { width:36px; height:36px; }
+  .investment-holding-value strong { font-size:14px; }
+  .investment-detail-metrics { gap:7px; }
+  .investment-detail-metrics strong { font-size:12px; }
+  .investment-form-grid,.investment-action-grid { grid-template-columns:1fr; }
+  .investment-link-form { grid-column:auto; }
+}
