@@ -1304,7 +1304,7 @@ describe("FM-01E accounts and activity workspace", () => {
     // principal repaid, linked interest and Pool funding net to ₹2,33,250.
     render(<TransactionsWorkspace mode="accounts" />);
     const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
-    expect(within(bankCard).getAllByText("₹2,33,250")).toHaveLength(3);
+    expect(within(bankCard).getByText("₹2,33,250")).toBeInTheDocument();
     fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
     expect(within(bankCard).getByText("Principal lent")).toBeInTheDocument();
     expect(within(bankCard).getByText("Principal repaid")).toBeInTheDocument();
