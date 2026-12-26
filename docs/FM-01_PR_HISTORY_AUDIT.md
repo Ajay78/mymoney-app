@@ -987,3 +987,7 @@ PR #232 follow-up refinement: grouped expense category choices, added Household 
 ## PR #233 — Split expense lifecycle and cross-surface regression — in progress
 
 Branch: `test/fm01e-13-split-expense-cross-surface`, based on `staging-next` after PR #232 merge commit `14992d67c3fa1b55e24417e33e3bce87645a6076`. Adds workspace-level tests for editing and duplicating split expenses while preserving allocation values and parent identity, showing the breakdown in Activity and Account Details, and checking the parent amount is posted once. Test-only; no runtime or financial-rule change is intended. CI, exact-head Pages preview and user acceptance are pending.
+
+## PR #234 — FM-01E-14 dated balance differential matrix
+
+PR #234 adds one synthetic table-driven test to `legacyDomainOracle.test.ts`. It compares all account breakdown components against the independent D1 legacy oracle for 15 as-of dates and two accounts, covering transaction types, both transfer directions, Cash opening-date and historical include/exclude treatment, Lending principal/repayments, Pool funding, Cash adjustments, undated references and future-dated events. Test-only; no runtime implementation, financial rule, schema, persisted data or production resource changes. Exact-head CI, Pages preview and user iPhone acceptance are pending.

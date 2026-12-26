@@ -743,3 +743,7 @@ One real Expense payment remains one parent transaction. Optional category alloc
 ## PR #233 — Split expense lifecycle and cross-surface regression — in progress
 
 Adds automated workspace regression for editing and duplicating split expenses without losing allocation data or transaction identity, displaying the allocation breakdown in Activity and Account Details, and confirming the parent expense affects the account balance once. Test-only; no runtime financial logic or schema change is intended. Exact-head CI, staging preview and user acceptance are pending.
+
+## FM-01E-14 — dated balance differential regression
+
+Added a synthetic 15-date × 2-account differential matrix to the D1 oracle suite. It exercises Bank and Cash effective-date boundaries and the existing transaction, transfer, Lending, Pool, historical Cash and adjustment posting rules. Test-only; no calculation or rule change. PR #234 verification and acceptance are pending.
