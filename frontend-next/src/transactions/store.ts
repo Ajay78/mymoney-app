@@ -102,11 +102,11 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     lendingPoolAdjustments: Array.isArray(data.lendingPoolAdjustments) ? data.lendingPoolAdjustments : [],
     lendingPoolOpeningBalance: isRecord(data.lendingPoolOpeningBalance) ? data.lendingPoolOpeningBalance : null,
     lendingPoolReconciliations: Array.isArray(data.lendingPoolReconciliations) ? data.lendingPoolReconciliations : [],
-    budgets: Array.isArray(data.budgets) ? data.budgets : [],
-    goals: Array.isArray(data.goals) ? data.goals : [],
-    recurringTemplates: Array.isArray(data.recurringTemplates) ? data.recurringTemplates : [],
-    recurringOccurrences: Array.isArray(data.recurringOccurrences) ? data.recurringOccurrences : [],
-    paymentCommitments: Array.isArray(data.paymentCommitments) ? data.paymentCommitments : [],
+    budgets: data.budgets === undefined ? [] : data.budgets,
+    goals: data.goals === undefined ? [] : data.goals,
+    recurringTemplates: data.recurringTemplates === undefined ? [] : data.recurringTemplates,
+    recurringOccurrences: data.recurringOccurrences === undefined ? [] : data.recurringOccurrences,
+    paymentCommitments: data.paymentCommitments === undefined ? [] : data.paymentCommitments,
   };
   for (const key of ["lendingLoans", "lendingPoolFunds", "lendingPoolAdjustments", "lendingPoolReconciliations"] as const) {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
