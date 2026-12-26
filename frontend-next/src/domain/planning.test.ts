@@ -51,7 +51,8 @@ describe("FM-01F planning domain", () => {
     expect(first[0]).toMatchObject({ id: "internet::2026-12-31", templateId: "internet", amount: 999, status: "upcoming", transactionIds: [] });
     expect(generateRecurringOccurrences(template, "2027-03-31", first.map(item => item.id))).toEqual([]);
     expect(generateRecurringOccurrences({ ...template, active: false }, "2027-03-31")).toEqual([]);
-    expect(generateRecurringOccurrences({ ...template, endMode: "duration", durationMonths: 2 }, "2027-03-31").map(item => item.dueDate)).toEqual(["2026-12-31", "2027-01-31", "2027-02-28"]);
+    expect(generateRecurringOccurrences({ ...template, endMode: "duration", durationMonths: 2 }, "2027-03-31").map(item => item.dueDate)).toEqual(["2026-12-31", "2027-01-31"]);
+    expect(generateRecurringOccurrences({ ...template, endMode: "duration", durationMonths: 3 }, "2027-03-31").map(item => item.dueDate)).toEqual(["2026-12-31", "2027-01-31", "2027-02-28"]);
     expect(generateRecurringOccurrences({ ...template, frequency: "weekly", endMode: "duration", durationMonths: 1 }, "2027-02-28").map(item => item.dueDate)).toEqual(["2026-12-31", "2027-01-07", "2027-01-14", "2027-01-21", "2027-01-28"]);
     expect(generateRecurringOccurrences({ ...template, endMode: "date", endDate: "2027-02-28" }, "2027-03-31").map(item => item.dueDate)).toEqual(["2026-12-31", "2027-01-31", "2027-02-28"]);
     expect(() => generateRecurringOccurrences({ ...template, endMode: "duration", durationMonths: 0 }, "2027-03-31")).toThrow(/duration/);
