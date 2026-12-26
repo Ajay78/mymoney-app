@@ -73,7 +73,7 @@ export default function PlanningWorkspace({ mode }: Props) {
     if (!goalName.trim() || !Number.isFinite(targetValue) || targetValue <= 0 || !Number.isFinite(savedValue) || savedValue < 0 || savedValue > targetValue || !Number.isFinite(monthlyValue) || monthlyValue < 0 || (targetDate && targetDate < today())) { setError("Check the goal name, amounts and target date. Saved amount cannot exceed the target."); return; }
     const existing = workspace.goals.find((item) => item.id === editingGoalId);
     const changedPlan = !existing || Number(existing.monthlyContribution ?? 0) !== monthlyValue;
-    const record = { ...(existing ?? {}), id: editingGoalId ?? makeId("goal"), name: goalName.trim(), target: targetValue, saved: savedValue, ...(targetDate ? { targetDate } : {}), monthlyContribution: monthlyValue, ...(changedPlan ? { planStartDate: today(), planStartSaved: savedValue } : {}) };
+    const record: PlanningSourceRecord = { ...(existing ?? {}), id: editingGoalId ?? makeId("goal"), name: goalName.trim(), target: targetValue, saved: savedValue, monthlyContribution: monthlyValue, ...(changedPlan ? { planStartDate: today(), planStartSaved: savedValue } : {}) }; if (targetDate) record.targetDate = targetDate; else delete record.targetDate;
     const next = editingGoalId ? workspace.goals.map((item) => item.id === editingGoalId ? record : item) : [...workspace.goals, record];
     try { setSharedPlanningRecords({ goals: next }, "Savings goal saved."); resetGoalForm(); setNotice("Goal saved. No transaction or account balance was changed."); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not save this goal."); }
@@ -106,7 +106,7 @@ export default function PlanningWorkspace({ mode }: Props) {
         })}</div>}
       </div>
       <form className="planning-form-panel" onSubmit={saveBudget}><div><h2>{editingBudgetId ? "Edit budget" : "Add a budget"}</h2><p>Limits apply to expenses in the selected month.</p></div>
-        <label>Category<select value={category} onChange={(e) => setCategory(e.target.value)}><option value="">Overall monthly budget</option>{Array.from(new Set([...categories, ...budgets.map((item) => String(item.category ?? "")).filter((value) => value && value !== "__overall__")])).sort().map((value) => <option key={value} value={value}>{value}</option>)}</select></label>
+        <label>Category <span className="planning-optional">Leave blank for overall budget</span><input list="planning-budget-categories" value={category} onChange={(e) => setCategory(e.target.value)} placeholder="Overall monthly budget" /><datalist id="planning-budget-categories">{Array.from(new Set([...categories, ...budgets.map((item) => String(item.category ?? "")).filter((value) => value && value !== "__overall__")])).sort().map((value) => <option key={value} value={value} />)}</datalist></label>
         <label>Monthly limit (₹)<input inputMode="decimal" type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 30000" required /></label>
         {error && <p className="planning-error" role="alert">{error}</p>}<div className="planning-form-actions"><button type="submit" className="planning-primary">{editingBudgetId ? "Save changes" : "Save budget"}</button>{editingBudgetId && <button type="button" className="planning-secondary" onClick={() => { setEditingBudgetId(null); setCategory(""); setAmount(""); setError(""); }}>Cancel</button>}</div>
       </form>
