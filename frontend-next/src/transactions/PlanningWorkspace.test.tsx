@@ -1,0 +1,40 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import PlanningWorkspace from "./PlanningWorkspace";
+import { getWorkspaceSnapshot, resetTransactionWorkspaceStore } from "./store";
+
+describe("FM-01F planning workspaces", () => {
+  beforeEach(() => { resetTransactionWorkspaceStore(); vi.stubGlobal("confirm", () => true); });
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); resetTransactionWorkspaceStore(); });
+
+  it("saves overall and category budgets without changing transactions", () => {
+    const before = JSON.stringify(getWorkspaceSnapshot().transactions);
+    render(<PlanningWorkspace mode="budgets" />);
+    fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "30000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
+    expect(screen.getByText("Overall monthly budget")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Household" } });
+    fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "15000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
+    expect(screen.getByText("Household")).toBeInTheDocument();
+    expect(screen.getByText("₹15,500 spent of ₹15,000")).toBeInTheDocument();
+    expect(JSON.stringify(getWorkspaceSnapshot().transactions)).toBe(before);
+  });
+
+  it("creates and edits a manual goal without creating a transaction", () => {
+    const before = JSON.stringify(getWorkspaceSnapshot().transactions);
+    render(<PlanningWorkspace mode="goals" />);
+    fireEvent.change(screen.getByLabelText("Goal name"), { target: { value: "Emergency fund" } });
+    fireEvent.change(screen.getByLabelText("Target amount (₹)"), { target: { value: "100000" } });
+    fireEvent.change(screen.getByLabelText("Already saved (₹)"), { target: { value: "25000" } });
+    fireEvent.change(screen.getByLabelText("Monthly contribution plan (₹)"), { target: { value: "5000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create goal" }));
+    expect(screen.getByText("Emergency fund")).toBeInTheDocument();
+    expect(screen.getByText("₹25,000 saved of ₹1,00,000")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("Already saved (₹)"), { target: { value: "30000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(screen.getByText("₹30,000 saved of ₹1,00,000")).toBeInTheDocument();
+    expect(JSON.stringify(getWorkspaceSnapshot().transactions)).toBe(before);
+  });
+});
