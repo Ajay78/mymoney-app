@@ -1197,3 +1197,7 @@ Implemented on the active PR branch: preview current versus proposed calculated 
 
 ### Lending Pool CSV export correction — PR #241 follow-up
 Implemented on active PR branch: preserve signed numeric outflows; chronological movement rows; canonical end-of-day Pool balance; separate principal/interest; separate reconciliation counted/calculated/variance columns; spreadsheet-safe text cells. Await exact-head CI, isolated staging preview and user acceptance. FM-01G remains In Progress.
+
+
+### FM-01G Lending Pool opening-balance cumulative semantics — PR #241 follow-up
+The opening amount is treated as an additive seed from its effective date; dated Pool movements are not discarded merely because they predate that date. The reported example is covered: ₹20,000 added via Add funds + ₹15,000 opening amount = ₹35,000. All dated funding, lending, repayment and adjustment movements remain cumulative; future movements remain excluded by the as-of date. Historical records and reconciliation snapshots remain unchanged. Await exact-head CI, isolated staging preview and iPhone acceptance. FM-01G remains In Progress; PR #241 remains unmerged and production untouched.
