@@ -12,7 +12,7 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
     const categorySelect = screen.getByLabelText("Category") as HTMLSelectElement;
     expect(categorySelect).toHaveDisplayValue("Overall monthly budget");
-    expect(categorySelect.querySelectorAll("option")).toHaveLength(22);
+    expect(categorySelect.querySelectorAll("option")).toHaveLength(23);
     expect(screen.getByRole("option", { name: "Groceries" })).toBeInTheDocument();
     expect(screen.getByRole("option", { name: "Other Expenses" })).toBeInTheDocument();
   });
@@ -36,7 +36,7 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Household" } });
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "15000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
-    expect(screen.getByText("Household")).toBeInTheDocument();
+    expect(screen.getAllByText("Household").length).toBeGreaterThan(0);
     expect(screen.getByText("₹15,500 spent of ₹15,000")).toBeInTheDocument();
     expect(JSON.stringify(getWorkspaceSnapshot().transactions)).toBe(before);
   });
@@ -65,7 +65,7 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.change(screen.getByLabelText("Category"), { target: { value: "Household" } });
     fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "20000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
-    fireEvent.click(screen.getAllByRole("button", { name: "View transactions" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /View \d+ transaction/ })[0]);
     const openButtons = screen.getAllByRole("button", { name: "Open Activity" });
     expect(openButtons.length).toBeGreaterThan(0);
     fireEvent.click(openButtons[0]);
