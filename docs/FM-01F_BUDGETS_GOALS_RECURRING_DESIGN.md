@@ -341,3 +341,8 @@ The user approved the five-part Budgets v2 scope after the audit. The original B
 - PR #238 remains the single draft PR targeting `staging-next`; production `main`, production Pages, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.
 - Automated regression covers daily pace/month-end estimate, previous-month comparison, attention thresholds, preview-before-copy, non-overwrite semantics and future/past month forecast labelling. Exact-head CI and isolated Pages deployment must be verified before sharing an iPhone test URL.
 - Budgets v2 is not accepted until exact-head automated checks, isolated staging deployment and user iPhone acceptance are complete.
+
+
+### Exact-head staging build — 26 December 2026
+
+The exact Budgets v2 code head `86ebe1a2bc366213752d894b9aaff067b438b24a` completed Cloudflare Pages preview build and deployment successfully at https://7d7a6271.mymoney-next-staging.pages.dev (deployment `7d7a6271-ed9a-47ff-b034-66ba9ec5af5d`). Cloudflare executed `npm run build`, including `tsc -b` and `vite build`; both completed successfully. GitHub Actions lookup and combined commit status returned no run/status for this exact head, so ESLint and Vitest remain unverified. Do not treat the preview deployment as automated test completion or user acceptance. User iPhone acceptance remains pending.
