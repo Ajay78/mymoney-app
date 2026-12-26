@@ -1187,3 +1187,5 @@ The new Next FM-01G workstream is active after the FM-01F merge to staging-next.
 
 ### FM-01G Lending Pool review clarity — PR #241 follow-up
 Implemented on the active PR branch: opening baseline visibility, date-grouped Pool activity with canonical end-of-day balance checkpoints, and explicit reconciliation matched/surplus/shortfall states. Presentation-only; reconciliation does not change Pool balance. Await exact-head CI, isolated preview and user iPhone acceptance. FM-01G remains In Progress; PR #241 remains unmerged and production is untouched.
+
+- **26 Dec 2026 acceptance:** Lending Pool activity/reconciliation clarity passed user iPhone testing on staging. PR #241 remains open and unmerged; production is untouched.
