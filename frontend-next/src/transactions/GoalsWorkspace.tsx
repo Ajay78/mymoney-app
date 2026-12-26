@@ -74,7 +74,7 @@ export default function GoalsWorkspace() {
     const record: PlanningSourceRecord = {
       ...(existing ?? {}), id, name: goalName.trim(), target: targetValue, saved: savedValue,
       monthlyContribution: monthlyValue,
-      ...(existing ? {} : { ledgerOpeningBalance: savedValue, ledgerStartDate: asOf }),
+      ...(existing ? {} : { ledgerOpeningBalance: savedValue, ledgerStartDate: asOf, ledgerOpeningSource: "initial-saved" }),
       ...(changedPlan ? { planStartDate: asOf, planStartSaved: savedValue } : {}),
     };
     if (targetDate) record.targetDate = targetDate; else delete record.targetDate;
@@ -115,7 +115,7 @@ export default function GoalsWorkspace() {
     const amount = sourceTx?.amount ?? Number(activityAmount);
     const existingLedger = typeof goal.ledgerOpeningBalance === "number";
     const baseGoal: PlanningSourceRecord = existingLedger ? goal : {
-      ...goal, ledgerOpeningBalance: Number(goal.saved ?? 0), ledgerStartDate: asOf,
+      ...goal, ledgerOpeningBalance: Number(goal.saved ?? 0), ledgerStartDate: asOf, ledgerOpeningSource: "legacy-saved",
     };
     const newEntry: GoalActivityEntry = {
       id: editingEntryId ?? makeId(), goalId: goal.id, kind: activityKind, amount, date,
@@ -218,7 +218,7 @@ export default function GoalsWorkspace() {
           <button type="button" className="goal-v2-history-toggle" aria-expanded={activeGoalId === goal.id} onClick={() => setActiveGoalId(activeGoalId === goal.id ? null : goal.id)}>{activeGoalId === goal.id ? "Hide activity history" : `View activity history · ${goalEntries.length + (openingDate ? 1 : 0)} entries`}</button>
           {activeGoalId === goal.id && <div className="goal-v2-history">
             {!openingDate && <div className="goal-v2-history-row"><span><strong>Existing saved balance</strong><small>Legacy opening balance · tracking starts when you add the first entry</small></span><strong>{money(opening)}</strong></div>}
-            {openingDate && <div className="goal-v2-history-row"><span><strong>Opening balance</strong><small>Ledger started · {displayDate(openingDate)}</small></span><strong>{money(opening)}</strong></div>}
+            {openingDate && <div className="goal-v2-history-row"><span><strong>{goal.ledgerOpeningSource === "legacy-saved" ? "Existing saved balance carried forward" : "Opening balance"}</strong><small>Ledger started · {displayDate(openingDate)} · earlier activity was not backfilled</small></span><strong>{money(opening)}</strong></div>}
             {goalEntries.map(entry => <div className="goal-v2-history-row" key={entry.id}><span><strong>{activityLabels[entry.kind]}</strong><small>{displayDate(entry.date)}{entry.note ? ` · ${entry.note}` : ""}{entry.source === "transaction" ? " · Linked to Activity" : " · Manual"}</small></span><strong className={signed(entry) > 0 ? "positive" : "negative"}>{signed(entry) > 0 ? "+" : "−"}{money(entry.amount)}</strong><div className="goal-v2-entry-actions">{entry.source === "transaction" && <button type="button" onClick={() => unlinkActivity(entry)}>Unlink</button>}{entry.source === "manual" && <button type="button" onClick={() => editActivity(entry)}>Edit</button>}<button type="button" onClick={() => removeActivity(entry)}>Delete</button></div></div>)}
             {goalEntries.length === 0 && <small>No activity entries yet. Add a contribution or link an existing transaction to begin your history.</small>}
           </div>}
