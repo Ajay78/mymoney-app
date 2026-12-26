@@ -1225,3 +1225,10 @@ PR #242 and PR #243 are merged into `staging-next`. PR #243 was reconciled on to
 ### Planning workspaces dark-mode refinement — 26 December 2026
 
 Budgets, Savings Goals and Payments & Recurring are receiving a final shared-shell dark-theme refinement. The first scoped overrides existed, but the shared stylesheet is imported later and still left some nested copy, budget review rows and planning surfaces inconsistent. The new shared-shell rules use the design-system dark tokens and cover surfaces, typography, form controls, status states, secondary actions and focus indicators. This is a visual-only change; financial and scheduling behavior is unchanged. Awaiting exact-head CI and user iPhone staging acceptance.
+
+
+## FM-01G audit closeout — 26 December 2026
+
+PRs #239–#243 are merged to `staging-next`. The final audit found no remaining P0 parity blocker within the approved FM-01G staging scope: canonical interest position, borrower grouping/analytics, guided repayments, activity/settlement, Pool lifecycle/reconciliation, guarded loan deletion, borrower-specific consolidated statements and Pool movement deletion integrity are implemented and supported by exact-head CI and isolated Pages evidence. User staging acceptance is recorded in the Feature Register and FM-01G audit closeout.
+
+FM-01G remains **In Progress at programme level** because production `main` merge, production deployment and post-release verification remain unauthorised and unperformed. Do not infer production readiness from staging acceptance. Optional due dates/reminders, expanded transaction linking, forgiveness/write-off, receipt attachments and other market ideas remain deferred. The next canonical module is FM-01H Investments & Wealth, but do not begin it until the user explicitly directs the transition after this audit closeout.
