@@ -277,3 +277,17 @@ Budgets is the only active FM-01F user-facing module. Goals, Payments & Recurrin
 ### Goals delivery gate
 
 Goals is now the sole active module after Budget acceptance. Complete the above parity corrections and a cohesive responsive UX, add domain/UI regression for over-target saved values, past target dates, plan baseline behaviour, progress-only updates, ahead/behind variance, completed goals and deletion, then deploy an exact-head isolated preview and obtain user iPhone acceptance. Payments & Recurring and Calendar remain parked until Goals is accepted.
+
+
+## 16. Goals implementation — parity and experience batch (26 December 2026)
+
+The Goals-only implementation now restores the audited legacy behaviour while improving the overview and mobile interaction:
+
+- Accept saved amounts above the target; progress remains capped at 100% and remaining amount at zero. Goal names are capped at 80 characters.
+- Preserve optional target dates, including historical/past dates. Past dates are labelled in the goal card instead of rejected.
+- Add a focused **Update saved** action that changes only the manual saved amount. It does not create Activity transactions, move money or change account balances.
+- Add aggregate target, saved and remaining summaries; neutral total-goal count; distinct completed state; ahead/behind variance against the stored manual plan baseline; and explicit clarification that variance is not a bank balance.
+- Preserve plan baseline semantics: creation establishes the baseline; edits to name, target, saved amount or target date do not reset it; changing monthly contribution resets it to the current date and current saved amount.
+- Goal deletion remains confirmed and non-financial. No automatic transfers, contribution posting, transaction matching, account links or balance changes are introduced.
+
+Automated regression covers over-target values, past target dates, progress-only updates, transaction non-mutation and plan-baseline reset semantics. Goals remains in staging implementation/verification; do not mark the module accepted until exact-head CI, isolated preview and user iPhone acceptance pass. Payments & Recurring and Calendar remain parked.
