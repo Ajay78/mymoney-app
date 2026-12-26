@@ -715,3 +715,13 @@ PR #239 begins the correction with a pure canonical interest module and regressi
 - [ ] Run exact-head CI and isolated staging preview for the statement slice.
 - [ ] Obtain user iPhone acceptance for borrower CSV/PDF output.
 - [ ] Continue with Pool movement lifecycle corrections, rollback/audit and reconciliation safeguards.
+
+
+### FM-01G Pool lifecycle phase 3 — 26 December 2026
+- [x] Add edit/delete for manual Pool funding and adjustments using existing audit snapshots.
+- [x] Preserve source-account funding validation and prevent manual Pool decreases/reversals from making the Pool negative.
+- [x] Add date-specific reconciliation using the calculated Pool projection as of the selected date; reconciliation remains informational.
+- [x] Add regression for create/update/delete audit snapshots on funding and adjustments.
+- [ ] Verify exact-head CI and isolated staging preview.
+- [ ] Obtain user iPhone acceptance.
+- [ ] Complete remaining integration/rollback safeguards and verify Pool opening-balance lifecycle.
