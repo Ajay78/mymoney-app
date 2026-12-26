@@ -75,14 +75,14 @@ export function validateGoalLedger(goal: Record<string, unknown>, entries: GoalA
   }
 }
 
-function dueDates(anchor: string, through: string): string[] {
-  if (!isDateOnly(anchor) || !isDateOnly(through) || anchor >= through) return [];
+function dueDates(anchor: string, after: string, through: string): string[] {
+  if (!isDateOnly(anchor) || !isDateOnly(after) || !isDateOnly(through) || through <= anchor) return [];
   const [ay, am] = anchor.split("-").map(Number), [ty, tm] = through.split("-").map(Number);
   const max = Math.max(0, (ty - ay) * 12 + tm - am);
   const result: string[] = [];
   for (let n = 1; n <= max; n++) {
     const due = addGoalPlanMonth(anchor, n);
-    if (due <= through) result.push(due);
+    if (due > after && due <= through) result.push(due);
   }
   return result;
 }
@@ -99,11 +99,11 @@ export function calculateGoalLedgerSummary(
   const monthly = Number(goal.monthlyContribution ?? 0);
   const planStart = typeof goal.planStartDate === "string" && isDateOnly(goal.planStartDate) ? goal.planStartDate : today;
   const planStartSaved = minor(Number(goal.planStartSaved ?? saved));
-  const elapsedDueDates = dueDates(planStart, today);
+  const elapsedDueDates = dueDates(planStart, planStart, today);
   const expectedMinor = planStartSaved + elapsedDueDates.length * (Number.isFinite(monthly) && monthly > 0 ? minor(monthly) : 0);
   const varianceMinor = savedMinor - expectedMinor;
   const targetDate = typeof goal.targetDate === "string" && isDateOnly(goal.targetDate) && goal.targetDate > today ? goal.targetDate : null;
-  const futureDue = targetDate ? dueDates(today < planStart ? planStart : today, targetDate) : [];
+  const futureDue = targetDate ? dueDates(planStart, today, targetDate) : [];
   const requiredMonthly = futureDue.length > 0 && remainingMinor > 0 ? rupees(Math.ceil(remainingMinor / futureDue.length)) : null;
   const futureSchedule = monthly > 0
     ? (() => {
