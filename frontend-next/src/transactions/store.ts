@@ -284,7 +284,7 @@ export function linkExistingRecurringInvestment(occurrenceId: string, transactio
   const remaining = recurringOccurrencePaymentState(Number(occurrence.amount ?? 0), payments).remainingAmount;
   if (transaction.amount > remaining + 0.000001) throw new Error(`The selected Investment exceeds the remaining scheduled amount of ₹${remaining.toLocaleString("en-IN")}.`);
   const linked: Transaction = {
-    ...transaction, systemManaged: true, linkedRecordType: "planned-payment", plannedPaymentId: paymentId,
+    ...transaction, systemManaged: true, linkedRecordType: "planned-payment", plannedPaymentId: paymentId, linkedExistingTransaction: true,
     recurringOccurrenceId: occurrence.id, recurringTemplateId: String(occurrence.templateId ?? ""),
     recurringDueDate: String(occurrence.dueDate ?? ""),
   };
@@ -314,6 +314,28 @@ export function markRecurringOccurrenceMissed(occurrenceId: string, markedDate: 
 export function removePlannedPayment(paymentId: string): void {
   const transaction = snapshot.transactions.find(item => item.plannedPaymentId === paymentId);
   if (!transaction) throw new Error("This linked payment could not be found. Refresh and try again.");
+  if (transaction.linkedExistingTransaction && transaction.recurringOccurrenceId) {
+    const record = snapshot.recurringOccurrences.find(item => item.id === transaction.recurringOccurrenceId);
+    if (!record) throw new Error("The recurring occurrence is missing. The transaction was not changed.");
+    const payments = (Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string; date?: string }[] : []).filter(item => item.transactionId !== transaction.id);
+    const state = recurringOccurrencePaymentState(Number(record.amount ?? 0), payments);
+    const restored = { ...transaction };
+    delete restored.systemManaged;
+    delete restored.linkedRecordType;
+    delete restored.plannedPaymentId;
+    delete restored.linkedExistingTransaction;
+    delete restored.recurringOccurrenceId;
+    delete restored.recurringTemplateId;
+    delete restored.recurringDueDate;
+    commit({
+      transactions: snapshot.transactions.map(item => item.id === transaction.id ? restored : item),
+      recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === record.id ? {
+        ...item, payments, transactionIds: payments.map(item => item.transactionId).filter((id): id is string => Boolean(id)),
+        paidAmount: state.paidAmount, status: state.status,
+      } : item),
+    }, "Unlink previously recorded SIP transaction without deleting it.");
+    return;
+  }
   if (transaction.paymentCommitmentId) {
     const record = snapshot.paymentCommitments.find(item => item.id === transaction.paymentCommitmentId);
     if (!record) throw new Error("The payment commitment is missing. The transaction was not changed.");
