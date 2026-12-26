@@ -8,6 +8,7 @@ import PlanningWorkspace from "./transactions/PlanningWorkspace";
 import PaymentsWorkspace from "./transactions/PaymentsWorkspace";
 import CalendarWorkspace from "./transactions/CalendarWorkspace";
 import DashboardPrototype from "./dashboard/DashboardPrototype";
+import InvestmentsWorkspace from "./transactions/InvestmentsWorkspace";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot } from "./transactions/store";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
@@ -74,6 +75,7 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
   </section>;
   if (section === "activity") return <TransactionsWorkspace mode="activity" focusTransactionId={focusTransactionId} onFocusHandled={onTransactionFocusHandled} />;
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
+  if (section === "investments") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><InvestmentsWorkspace /></>;
   if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><DataHealth onOpenTransaction={onOpenTransaction} onOpenLoan={onOpenLoan} /><CashLegacyReview /><AuditHistory onBack={() => onNavigate("more")} /></>;
   if (section === "lending") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><LendingWorkspace focusLoanId={focusLoan?.loanId ?? null} focusRepaymentId={focusLoan?.repaymentId ?? null} onFocusHandled={onLoanFocusHandled} /></>;
   if (section === "budgets" || section === "goals") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><PlanningWorkspace mode={section} onOpenTransaction={onOpenTransaction} /></>;
