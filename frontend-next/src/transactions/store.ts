@@ -5,10 +5,11 @@ export type CashAdjustment = { id: string; accountId: string; date: string; dire
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 export type AuditEvent = {
   id: string; timestamp: string; action: "create" | "update" | "delete";
-  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review";
+  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "recurring-template" | "recurring-occurrence" | "payment-commitment";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
+export type PlanningSourceRecord = Record<string, unknown> & { id: string };
 export type CashLegacyReview = { id: string; key: string; status: "linked" | "left_unlinked"; walletId?: string; balanceTreatment?: "include" | "exclude"; reviewedAt: string };
 export type DataHealthReview = { key: string; status: "expected" | "dismissed"; group: string; title: string; detail: string; target: unknown; reviewedAt: string };
 export type DuplicateReview = { id: string; pairKey: string; status: "intentional"; reviewedAt: string };
@@ -173,7 +174,7 @@ function commit(patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: st
     ...(patch.lendingPoolAdjustments ? auditDiff(snapshot.lendingPoolAdjustments, patch.lendingPoolAdjustments, "lending-pool-adjustment", () => "Lending Pool adjustment", reason) : []),
     ...(patch.lendingPoolOpeningBalance ? auditDiff(snapshot.lendingPoolOpeningBalance ? [snapshot.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}] : [], [patch.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}], "lending-pool-opening", () => "Lending Pool opening balance", reason) : []),
     ...(patch.lendingPoolReconciliations ? auditDiff(snapshot.lendingPoolReconciliations, patch.lendingPoolReconciliations, "lending-pool-reconciliation", (item) => `Pool reconciliation ${String(item.date ?? "")}`, reason) : []),
-    ...(patch.cashLegacyReviews ? auditDiff(snapshot.cashLegacyReviews, patch.cashLegacyReviews, "cash-legacy-review", (item) => item.key, reason) : []),
+    ...(patch.cashLegacyReviews ? auditDiff(snapshot.cashLegacyReviews, patch.cashLegacyReviews, "cash-legacy-review", (item) => item.key, reason) : []),\n    ...(patch.budgets ? auditDiff(snapshot.budgets, patch.budgets, "budget", (item) => String(item.category ?? "Budget"), reason) : []),\n    ...(patch.goals ? auditDiff(snapshot.goals, patch.goals, "goal", (item) => String(item.name ?? "Savings goal"), reason) : []),\n    ...(patch.recurringTemplates ? auditDiff(snapshot.recurringTemplates, patch.recurringTemplates, "recurring-template", (item) => String(item.name ?? "Recurring template"), reason) : []),\n    ...(patch.recurringOccurrences ? auditDiff(snapshot.recurringOccurrences, patch.recurringOccurrences, "recurring-occurrence", (item) => String(item.templateId ?? "Recurring occurrence"), reason) : []),\n    ...(patch.paymentCommitments ? auditDiff(snapshot.paymentCommitments, patch.paymentCommitments, "payment-commitment", (item) => String(item.name ?? "Payment commitment"), reason) : []),
   ];
   if (!events.length && Object.keys(patch).length === 0) return;
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
@@ -194,7 +195,7 @@ export function setSharedCashAdjustments(value: CashAdjustment[], reason?: strin
 export function setSharedReconciliations(value: Reconciliation[], reason?: string) { commit({ reconciliations: value }, reason); }
 export function setSharedLendingRecords(patch: Partial<Pick<WorkspaceSnapshot, "lendingLoans" | "lendingPoolFunds" | "lendingPoolAdjustments" | "lendingPoolOpeningBalance" | "lendingPoolReconciliations" | "transactions">>, reason?: string) { commit(patch, reason); }
 export function setSharedDataHealthReviews(value: DataHealthReview[]) { commit({ dataHealthReviews: value }); }
-export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }
+export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }\nexport function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) { commit(patch, reason); }
 
 export type HistoricalCashReviewRequest =
   | { key: string; decision: "left_unlinked" }
