@@ -33,7 +33,7 @@ FM-01F may proceed because the user explicitly accepted the remaining FM-01E dep
 | Overall limit | Special `__overall__` budget covers all Expense transactions in the selected month. | Preserve. Overall actual must count each parent Expense once. |
 | Category limits | Category budget compares matching transaction category values. | Preserve category identity and legacy/custom labels. |
 | Actual calculation | Only `kind === Expense` transactions in the selected month; Transfers and Investment contributions excluded. | Preserve exclusions and exact month boundaries. |
-| Status and alerts | 80% or more = near limit; 100% or more = over budget. | Preserve thresholds initially; improve concise warning hierarchy. |
+| Status and alerts | 80% to below 100% = near limit; exactly 100% = limit reached; above 100% = over budget. | Preserve thresholds initially; improve concise warning hierarchy. |
 | Copy previous month | Copies only missing categories; never overwrites existing target-month limits; user confirms. | Preserve non-destructive merge semantics; preview copied/skipped counts. |
 | Edit existing budget | Saving same month/category updates its amount. | Preserve unique month/category identity and predictable edit flow. |
 | Delete budget | Explicit confirmation; transaction history is unaffected. | Preserve confirmation and non-destructive semantics. |
@@ -236,8 +236,17 @@ Group related implementation into cohesive batches where safe. Do not split into
 
 Budgets is the only active FM-01F user-facing module. Goals, Payments & Recurring, and Calendar receive no new feature work until the Budget completion gate is met.
 
-- Rechecked legacy `budgetActual`, `saveBudget`, `copyPreviousMonthBudgets` and `renderBudgets` behaviour against `main:index.html`. Preserved monthly category identity, Expense-only actuals, 80% near-limit and 100% over-limit thresholds, same-month/category edit semantics, confirmed non-destructive deletion, and copy-only-missing semantics.
+- Rechecked legacy `budgetActual`, `saveBudget`, `copyPreviousMonthBudgets` and `renderBudgets` behaviour against `main:index.html`. Preserved monthly category identity, Expense-only actuals, 80% near-limit, exactly 100% limit-reached, and above-100% over-budget states, same-month/category edit semantics, confirmed non-destructive deletion, and copy-only-missing semantics.
 - Current Next implementation intentionally improves split-expense category actuals by summing matching allocations while the overall budget counts the parent expense once. Transfers and Investment contributions remain excluded.
 - Fixed a parity gap where duplicate source-month category records could be copied more than once. Copy now ignores invalid/non-positive amounts, existing target categories and repeated source categories; the first valid source record wins, matching the legacy duplicate guard.
 - Applied the existing full-width Budgets workspace styling by adding the class required by its CSS selector. The Add budget action remains above the form; the form remains directly below the action and before Monthly limits.
 - Added an automated regression test for duplicate/invalid previous-month source records. The module remains In Progress pending complete automated regression, exact-head staging deployment, and user iPhone acceptance.
+
+
+### Budget acceptance update — 26 December 2026
+
+- User accepted the latest Budget staging checks: edit, previous-month copy (including repeat-copy duplicate protection), and confirmed deletion without changing transaction history. Earlier checks also covered form placement/width, create, actuals including split allocations, and 80%/100% alert behaviour.
+- Clarified the boundary states: below 80% = on track; 80% to below 100% = near limit; exactly 100% = **Limit reached**; greater than 100% = **Over limit**. The 80% warning threshold is unchanged.
+- Exact PR head `55d04a7cd8e10b9887d81a37cce46f16092fa52f`: GitHub Actions run `51915475829` passed TypeScript, ESLint (four existing warnings in TransactionsWorkspace; no errors), 307 tests across 31 files, production build and lockfile artifact upload. Exact-head isolated Pages preview deployed successfully: https://bfaf729e.mymoney-next-staging.pages.dev.
+- Budgets' scoped legacy audit, core user journeys, split-allocation calculation, copy/edit/delete semantics, alerts, responsive layout, automated regression, staging deployment and user acceptance are complete. Budgets can now be treated as accepted; this does not complete FM-01F as a whole. Proceed to the next module, Goals, as a separate audit/design/implementation/acceptance phase. Do not expand Payments & Recurring or Calendar while Goals is active.
+- PR #238 remains open/draft/unmerged. User acceptance does not authorise merge. Production remains untouched.
