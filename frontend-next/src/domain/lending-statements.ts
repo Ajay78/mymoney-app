@@ -109,8 +109,8 @@ export function buildBorrowerStatementPdf(statement: ReturnType<typeof buildBorr
     if(sub){text(p,36,p.y,sub,7,muted);p.y-=13;}
   };
   const card=(p:PdfPage,x:number,y:number,w:number,label:string,value:number,accent:number[])=>{
-    rect(p,x,y,w,55,pale,line);rect(p,x,y,3,55,accent);
-    text(p,x+11,y+38,label.toUpperCase(),6,muted,true);text(p,x+11,y+17,money(value),10,navy,true);
+    rect(p,x,y,w,46,pale,line);rect(p,x,y,3,46,accent);
+    text(p,x+11,y+32,label.toUpperCase(),6,muted,true);text(p,x+11,y+13,money(value),10,navy,true);
   };
   const tableHeader=(p:PdfPage,cols:{x:number;label:string}[],y:number)=>{
     rect(p,36,y-7,523,22,navy);cols.forEach(c=>text(p,c.x,y,c.label,6.2,white,true));
@@ -121,16 +121,16 @@ export function buildBorrowerStatementPdf(statement: ReturnType<typeof buildBorr
 
   let p=page();header(p,"Overview",true);
   sectionTitle(p,"Financial snapshot","All amounts in Indian rupees (INR)");
-  const cw=253,gap=17,y=p.y-55;
+  const cw=253,gap=17,y=p.y-46;
   card(p,36,y,cw,"Principal lent",s.principalLent,teal);
   card(p,36+cw+gap,y,cw,"Principal recovered",s.principalRecovered,muted);
-  card(p,36,y-67,cw,"Outstanding principal",s.outstandingPrincipal,navy);
-  card(p,36+cw+gap,y-67,cw,"Interest received",s.interestReceived,teal);
-  card(p,36,y-134,cw,"Interest due",s.interestDue,navy);
-  card(p,36+cw+gap,y-134,cw,"Interest pending",s.interestPending,[0.70,0.39,0.12]);
-  card(p,36,y-201,cw,"Advance interest credit",s.advanceCredit,teal);
-  text(p,36,y-229,"Interest due is not income until actually received.",7,muted);
-  p.y=y-260;
+  card(p,36,y-54,cw,"Outstanding principal",s.outstandingPrincipal,navy);
+  card(p,36+cw+gap,y-54,cw,"Interest received",s.interestReceived,teal);
+  card(p,36,y-108,cw,"Interest due",s.interestDue,navy);
+  card(p,36+cw+gap,y-108,cw,"Interest pending",s.interestPending,[0.70,0.39,0.12]);
+  card(p,36,y-162,cw,"Advance interest credit",s.advanceCredit,teal);
+  text(p,36,y-184,"Interest due is not income until actually received.",7,muted);
+  p.y=y-208;
   sectionTitle(p,"Principal movement ledger","Chronological events; interest is shown separately and never added to principal.");
   const cols=[{x:40,label:"DATE"},{x:112,label:"ACTIVITY"},{x:206,label:"LOAN"},{x:248,label:"LENT"},{x:310,label:"RETURNED"},{x:382,label:"INT. RECEIVED"},{x:475,label:"BALANCE"}];
   tableHeader(p,cols,p.y);p.y-=24;
@@ -145,7 +145,7 @@ export function buildBorrowerStatementPdf(statement: ReturnType<typeof buildBorr
   });
   p=ensure(p,85,"Loan details");sectionTitle(p,"Loan-by-loan details","Each loan includes its repayment history and recorded interest snapshots.");
   statement.loans.forEach((loan,index)=>{
-    p=ensure(p,95,"Loan details");
+    p=ensure(p,loan.repayments.length?112:75,"Loan details");
     rect(p,36,p.y-48,523,42,pale,line);
     text(p,47,p.y-22,"LOAN "+(index+1)+"  /  "+loan.borrower,8,navy,true);
     text(p,47,p.y-38,"Started "+loan.date+"   |   Rate "+n(loan.monthlyInterestRate)+"% per month   |   Principal "+money(n(loan.principal)),6.7,muted);
@@ -155,7 +155,7 @@ export function buildBorrowerStatementPdf(statement: ReturnType<typeof buildBorr
     const repaymentCols=[{x:43,label:"DATE"},{x:130,label:"PRINCIPAL"},{x:225,label:"INTEREST DUE"},{x:330,label:"INTEREST RECEIVED"},{x:455,label:"MONTHS"}];
     p=ensure(p,30,"Loan details");tableHeader(p,repaymentCols,p.y);p.y-=23;
     loan.repayments.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(repayment=>{
-      p=ensure(p,22,"Loan details");
+      if(p.y-22<62){p=page();header(p,"Loan details");tableHeader(p,repaymentCols,p.y);p.y-=23;}
       const vals=[validDate(repayment.date)?repayment.date:"Undated",money(n(repayment.principal)),money(n(repayment.interestDue)),money(n(repayment.interest)),String(repayment.interestMonths??"-")];
       vals.forEach((v,i)=>text(p,repaymentCols[i].x,p.y,v,6.2,ink,i===3));
       if(repayment.balanceAffecting===false)text(p,130,p.y-9,"Historical - account balance unchanged",5.3,muted);
