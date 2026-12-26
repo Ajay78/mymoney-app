@@ -918,3 +918,8 @@ PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-da
 PR #234 is merged into `staging-next` at `b89f7ab568bd7beec89fb4e0d1973768be21d903`; exact merge-commit Next Pages deployment succeeded at https://e35e5952.mymoney-next-staging.pages.dev. Its test-only 15-date × 2-account D1 oracle matrix does not alter financial rules and retains the approved DEC-054 / PR #198 exceptions.
 
 PR #235 restores direct Delete A / Delete B actions to possible-duplicate rows. The user must confirm; only the chosen ordinary transaction is deleted; linked/system-managed entries are protected; store audit history is retained. Keep both remains unchanged. PR #235 validation and user staging acceptance are pending. FM-01E remains In Progress; full Data Health, payment/recurring checks and cross-surface/device regression gates remain open or deferred as documented.
+
+
+## PR #235 final verification — 26 December 2026
+
+PR #235 final code head `d8c43f1162cc4f0d8ab844de4c6b9058d79961df` passed GitHub Actions run `51895609357` (TypeScript typecheck, ESLint, all unit tests and production build). The exact-head isolated Next Pages preview deployed successfully at https://05a64381.mymoney-next-staging.pages.dev (deployment `05a64381-5447-4fa3-a2a1-79b72428bf6f`). An earlier lint run caught one `prefer-const` issue in the new test; it was corrected before this final passing run. User iPhone/staging acceptance remains pending; PR #235 is open and unmerged. Production remains untouched.
