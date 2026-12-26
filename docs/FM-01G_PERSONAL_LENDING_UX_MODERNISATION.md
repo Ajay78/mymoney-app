@@ -217,3 +217,12 @@ Reconciliation snapshots are historical records: their originally counted/calcul
 ## Lending Pool CSV export correction — PR #241 follow-up
 
 The Pool CSV now preserves negative numeric outflows as numbers (formula-injection protection is applied to text cells, not numeric values). Movements are sorted chronologically, with the canonical end-of-day Pool balance shown for each dated event. Repayment cash inflow is shown as total amount with principal and interest split into separate columns. Reconciliation snapshots have blank movement amount and distinct counted, calculated and variance columns. UTF-8 BOM, CRLF line endings, quoted text and formula protection for text are retained. No Pool accounting or balance rules changed. Regression tests cover signed numeric values, formula-like text and reconciliation fields. Await exact-head CI, isolated preview and iPhone acceptance.
+
+
+## Lending Pool opening balance is additive — PR #241 follow-up
+
+The user reported that adding ₹20,000 through Add funds and then setting a ₹15,000 opening balance resulted in ₹15,000 instead of the expected ₹35,000. Root cause: the projection used the opening date as a lower boundary for all Pool movements, silently excluding earlier funding and other Pool activity.
+
+Corrected model: the dedicated opening amount is an additional starting amount that becomes active on its effective date. Every dated Pool movement remains cumulative regardless of whether it occurred before or after that date: funding, principal lent, principal repaid, interest received and adjustments. The projection still respects the as-of date, so future movements are not included early. Replacing an existing opening amount continues to use the guarded correction flow; historical reconciliation snapshots remain immutable. No existing records are rewritten and no bank/Cash account or Pool posting amounts are otherwise changed.
+
+Regression coverage includes the reported ₹20,000 + ₹15,000 = ₹35,000 scenario and pre-opening-date lending/funding/adjustments. Await exact-head CI, isolated staging preview and user iPhone acceptance. This is a financial projection semantics correction approved by the user for the staging branch only; production remains untouched.
