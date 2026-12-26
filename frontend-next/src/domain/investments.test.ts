@@ -25,6 +25,20 @@ describe("FM-01H investment position rules", () => {
     expect(position.currentValuePaise).toBe(1220000);
     expect(position.investedPaise).toBe(1030000);
   });
+  it("rejects impossible calendar dates", () => {
+    expect(() => upsertManualValuation([], { id:"bad", holdingId:"mf-1", effectiveDate:"2026-02-30", createdAt:"2026-03-01T09:00:00Z", valuePaise:assertMinorUnits(100) })).toThrow(/valid valuation date/);
+  });
+  it("requires an auditable timestamp to order same-day contributions against an opening valuation", () => {
+    const datedOpening = { ...holding, openingValuationDate:"2026-02-01", openingValuationCreatedAt:null };
+    expect(() => calculateHoldingPosition(datedOpening, [], [
+      { id:"c-same-day", holdingId:"mf-1", transactionId:"tx1", date:"2026-02-01", createdAt:"2026-02-01T10:00:00Z", amountPaise:assertMinorUnits(100) },
+    ], [])).toThrow(/timestamp is unknown/);
+  });
+  it("rejects zero or negative linked contributions", () => {
+    expect(() => calculateHoldingPosition(holding, [], [
+      { id:"c-negative", holdingId:"mf-1", transactionId:"tx1", date:"2026-01-10", createdAt:"2026-01-10T10:00:00Z", amountPaise:assertMinorUnits(-100) },
+    ], [])).toThrow(/greater than zero/);
+  });
   it("replaces a same-day valuation rather than retaining ambiguous duplicates", () => {
     const first = { id:"v1", holdingId:"mf-1", effectiveDate:"2026-02-01", createdAt:"2026-02-01T09:00:00Z", valuePaise:assertMinorUnits(1200000) };
     const second = { ...first, id:"v2", createdAt:"2026-02-01T11:00:00Z", valuePaise:assertMinorUnits(1250000) };
