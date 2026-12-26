@@ -969,3 +969,13 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 - Financial rules unchanged: no automatic adjustment, no mutation of the Pool balance during reconciliation, and no changes to source records or strict Pool safeguards.
 
 - Device acceptance: user tested the Lending Pool activity/reconciliation clarity batch on iPhone and replied “Passed” on 26 Dec 2026. PR #241 remains open; do not merge without explicit approval.
+
+
+### FM-01G opening-balance correction guard — PR #241 follow-up
+- [x] Replacing an existing Pool opening baseline shows current versus proposed calculated balance before save.
+- [x] Confirmation identifies the new effective date, previous effective date and number of reconciliation snapshots from the affected date range.
+- [x] Cancelling confirmation leaves the existing baseline unchanged; confirming retains the same baseline identity and records the correction through the existing audited save path.
+- [x] Historical reconciliation snapshots remain immutable and are explicitly disclosed as original recorded values.
+- [x] Regression covers preview, confirmation, snapshot preservation and cancellation.
+- [ ] Exact-head CI and isolated staging preview; user iPhone acceptance pending.
+- Opening balance remains a single current baseline record; this does not add a baseline history ledger or delete action. No Pool posting formula or strict balance guard changed.
