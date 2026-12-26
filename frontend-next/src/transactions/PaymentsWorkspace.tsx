@@ -131,6 +131,7 @@ export default function PaymentsWorkspace() {
     const record: PlanningSourceRecord = tab === "commitments"
       ? { ...(existingRecord ?? {}), id: editing ?? id(), name: name.trim(), amount: value, dueDate: date, category, accountId: accountId || null, notes, paidAmount: Number(existingRecord?.paidAmount ?? 0), paymentTransactionIds: existingRecord?.paymentTransactionIds ?? [], status: Number(existingRecord?.paidAmount ?? 0) >= value ? "paid" : Number(existingRecord?.paidAmount ?? 0) > 0 ? "partial" : "pending" }
       : { ...(existingRecord ?? {}), id: editing ?? id(), name: name.trim(), amount: value, kind, nextDueDate: date, frequency, category, accountId: accountId || null, notes, active: existingRecord?.active !== false, startDate: existingRecord?.startDate ?? date, endMode, ...(endMode === "duration" ? { durationMonths: Number(durationMonths) } : {}), ...(endMode === "date" ? { endDate } : {}) };
+    if (tab === "commitments" && record.status !== "paid") delete record.paidDate;
     try {
       if (tab === "commitments") setSharedPlanningRecords({ paymentCommitments: editing ? commitments.map(x => x.id === editing ? record : x) : [...commitments, record] }, "Payment commitment saved.");
       else setSharedPlanningRecords({ recurringTemplates: editing ? templates.map(x => x.id === editing ? record : x) : [...templates, record] }, "Recurring template saved.");
