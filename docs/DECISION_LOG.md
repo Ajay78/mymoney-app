@@ -784,3 +784,11 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Scope boundary:** The original Budget module remains accepted. Budgets v2 is a separate enhancement milestone; do not reopen or regress accepted baseline behaviour. Payments & Recurring and Calendar remain parked until Budgets v2 is completed and accepted.
 - **Verification:** Exact-head PR #238 commit `75ed89501a516e3257e0f29c3223bafc2c2a7e7a`; GitHub Actions run #51921517233 passed TypeScript, ESLint, 323 tests across 33 files and production build. Exact-head isolated Cloudflare Pages deployment #`7c9d6239-d204-4f81-af93-4321f5715845` build and deploy stages succeeded.
 - **Release boundary:** Acceptance is not merge approval. PR #238 remains draft/open/unmerged; production main, production Pages, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.
+
+
+### DEC-067 — Budgets v2 scope and forecast safeguards
+- **Date:** 26 December 2026
+- **Decision:** User approved a five-part Budgets v2 enhancement after the legacy/current experience audit: smarter monthly overview and daily pace; labelled current-month-end estimate; previous-month recorded-expense comparison; consolidated attention and category comparisons/drill-down; and review-before-copy for previous-month limits.
+- **Baseline preservation:** The original Budget module remains accepted. Preserve Expense-only actuals, split allocations summed by category and parent counted once overall, 80% to below 100% Near limit, exactly 100% Limit reached, above 100% Over limit, existing edit/delete behaviour and copy-only-missing/non-overwrite semantics.
+- **Forecast guardrail:** Estimate uses recorded Expense actual divided by elapsed calendar days, multiplied by the month's calendar days. It is displayed only for the current month and explicitly labelled an estimate. Past months show final recorded actuals; future months show no estimate. It is not a future transaction, cashflow or account-balance projection.
+- **Release boundary:** No auto-rollover, automatic limit changes, transaction creation, account/Cash balance effects, changes to financial rules, or work on Goals, Payments & Recurring or Calendar during this Budgets phase. PR #238 remains draft/open/unmerged; exact-head CI, isolated staging and user acceptance are required. Production remains untouched.
