@@ -47,7 +47,6 @@ export default function GoalsWorkspace() {
   const availableTransactions = workspace.transactions.filter(item =>
     item.date <= asOf && !item.systemManaged && !item.linkedRecordType && !item.plannedPaymentId
     && !item.recurringTemplateId && !item.recurringOccurrenceId && !linkedIds.has(item.id));
-  const currentActivityEntries = activityGoalId ? entries.filter(item => item.goalId === activityGoalId) : [];
 
   function resetGoalForm() {
     setShowGoalForm(false); setEditingGoalId(null); setGoalName(""); setTarget(""); setSaved("");
