@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import CalendarWorkspace from "./CalendarWorkspace";
 import { resetTransactionWorkspaceStore, setSharedPlanningRecords } from "./store";
 
 describe("FM-01F Calendar and forecast", () => {
   beforeEach(() => resetTransactionWorkspaceStore());
+  afterEach(() => cleanup());
 
   it("combines actual and scheduled events while keeping their actions distinct", () => {
     setSharedPlanningRecords({
