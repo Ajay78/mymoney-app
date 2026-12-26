@@ -233,3 +233,12 @@ Regression coverage includes the reported ₹20,000 + ₹15,000 = ₹35,000 scen
 The current UI already limits the Delete action to loans without repayments. This follow-up closes the remaining safety gap by checking for linked transaction records before deletion and refusing to proceed when dependencies remain. The confirmation preview identifies borrower, principal, lending date and funding source, and explains that lending history, borrower totals, calculated balances and reports will be recomputed from remaining records; Pool-funded loans explicitly disclose Pool projection recalculation. The update continues through the shared audited lending-record save path and does not create a bank/Cash posting.
 
 Regression tests cover eligible loans, repayment-history blocking, orphaned linked-transaction blocking and unrelated records. Implementation is in progress; exact-head CI, isolated preview and iPhone acceptance are pending. No production services or real data are touched.
+
+
+## Consolidated borrower statement balance correction — follow-up batch (26 December 2026)
+
+The consolidated "All Borrowers" statement previously calculated one running principal balance across every borrower. This made the ledger balance on one borrower's row include principal belonging to other borrowers, even though the borrower summary and individual loan balances were separate.
+
+The statement builder now keys running principal by the canonical borrower identity (normalized name plus normalized phone), so repeat loans for the same borrower share one running balance while different borrowers remain independent. The CSV ledger now includes an explicit Borrower column; the PDF activity description includes the borrower name beside each event. Interest totals and the underlying lending records are unchanged.
+
+Regression coverage includes multiple borrowers, repeat loans for one borrower and CSV column presence. Exact-head CI and isolated staging preview remain pending. This change is being stacked on PR #242; PR #242 itself remains unmerged and production is untouched.
