@@ -6,7 +6,7 @@ export type CashAdjustment = { id: string; accountId: string; date: string; dire
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 export type AuditEvent = {
   id: string; timestamp: string; action: "create" | "update" | "delete";
-  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "recurring-template" | "recurring-occurrence" | "payment-commitment";
+  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
@@ -20,7 +20,7 @@ export type WorkspaceSnapshot = {
   lendingLoans: LendingSourceRecord[]; lendingPoolFunds: LendingSourceRecord[];
   lendingPoolAdjustments: LendingSourceRecord[]; lendingPoolOpeningBalance: LendingSourceRecord | null;
   lendingPoolReconciliations: LendingSourceRecord[];
-  budgets: PlanningSourceRecord[]; goals: PlanningSourceRecord[];
+  budgets: PlanningSourceRecord[]; goals: PlanningSourceRecord[]; goalEntries: PlanningSourceRecord[];
   recurringTemplates: PlanningSourceRecord[]; recurringOccurrences: PlanningSourceRecord[];
   paymentCommitments: PlanningSourceRecord[];
 };
@@ -42,7 +42,7 @@ export const isTestWorkspaceEnabled = () => TEST_WORKSPACE_ACTIVE;
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
-  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [],
+  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [], goalEntries: [],
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
@@ -82,7 +82,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   const validAudit = Array.isArray(data.auditLog) && data.auditLog.every((item) => isRecord(item)
     && typeof item.id === "string" && typeof item.timestamp === "string"
     && ["create", "update", "delete"].includes(String(item.action))
-    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "recurring-template", "recurring-occurrence", "payment-commitment"].includes(String(item.entityType))
+    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment"].includes(String(item.entityType))
     && typeof item.entityId === "string" && typeof item.label === "string"
     && ("before" in item) && ("after" in item));
   if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
@@ -105,6 +105,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     lendingPoolReconciliations: Array.isArray(data.lendingPoolReconciliations) ? data.lendingPoolReconciliations : [],
     budgets: data.budgets === undefined ? [] : data.budgets,
     goals: data.goals === undefined ? [] : data.goals,
+    goalEntries: data.goalEntries === undefined ? [] : data.goalEntries,
     recurringTemplates: data.recurringTemplates === undefined ? [] : data.recurringTemplates,
     recurringOccurrences: data.recurringOccurrences === undefined ? [] : data.recurringOccurrences,
     paymentCommitments: data.paymentCommitments === undefined ? [] : data.paymentCommitments,
@@ -113,7 +114,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
   }
   if (normalized.lendingPoolOpeningBalance !== null && typeof normalized.lendingPoolOpeningBalance.id !== "string") throw new Error("Saved Lending Pool opening balance is invalid. The original data has been preserved.");
-  for (const key of ["budgets", "goals", "recurringTemplates", "recurringOccurrences", "paymentCommitments"] as const) {
+  for (const key of ["budgets", "goals", "goalEntries", "recurringTemplates", "recurringOccurrences", "paymentCommitments"] as const) {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
   }
   return { ...(value as unknown as WorkspaceEnvelope), data: normalized as unknown as WorkspaceSnapshot };
@@ -173,8 +174,31 @@ function makeEvent(action: AuditEvent["action"], entityType: AuditEvent["entityT
   label: string, before: unknown | null, after: unknown | null, reason?: string): AuditEvent {
   return { id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, timestamp: new Date().toISOString(), action, entityType, entityId, label, before: before === null ? null : clone(before), after: after === null ? null : clone(after), ...(reason ? { reason } : {}) };
 }
-function commit(patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: string) {
+function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: string) {
   if (storageError) throw new Error(storageError);
+  const patch: Partial<Omit<WorkspaceSnapshot, "auditLog">> = { ...inputPatch };
+  if (patch.goals && !patch.goalEntries) {
+    const retainedGoalIds = new Set(patch.goals.map(item => item.id));
+    const removedGoalIds = new Set(snapshot.goals.filter(item => !retainedGoalIds.has(item.id)).map(item => item.id));
+    if (removedGoalIds.size) patch.goalEntries = snapshot.goalEntries.filter(entry => !removedGoalIds.has(String(entry.goalId ?? "")));
+  }
+  if (patch.transactions) {
+    const nextTransactions = patch.transactions;
+    const nextById = new Map(nextTransactions.map(item => [item.id, item]));
+    const candidateEntries = patch.goalEntries ?? snapshot.goalEntries;
+    for (const entry of candidateEntries) {
+      const transactionId = typeof entry.transactionId === "string" ? entry.transactionId : "";
+      if (!transactionId) continue;
+      const source = nextById.get(transactionId);
+      if (!source) throw new Error("This transaction is linked to a goal. Unlink or remove the goal activity before deleting the transaction.");
+    }
+    const synchronized = candidateEntries.map(entry => {
+      const transactionId = typeof entry.transactionId === "string" ? entry.transactionId : "";
+      const source = transactionId ? nextById.get(transactionId) : undefined;
+      return source ? { ...entry, amount: source.amount, date: source.date } : entry;
+    });
+    if (JSON.stringify(synchronized) !== JSON.stringify(candidateEntries)) patch.goalEntries = synchronized;
+  }
   const next = { ...snapshot, ...patch };
   const events: AuditEvent[] = [
     ...(patch.accounts ? auditDiff(snapshot.accounts, patch.accounts, "account", (item) => item.name, reason) : []),
@@ -189,6 +213,7 @@ function commit(patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: st
     ...(patch.cashLegacyReviews ? auditDiff(snapshot.cashLegacyReviews, patch.cashLegacyReviews, "cash-legacy-review", (item) => item.key, reason) : []),
     ...(patch.budgets ? auditDiff(snapshot.budgets, patch.budgets, "budget", (item) => String(item.category ?? "Budget"), reason) : []),
     ...(patch.goals ? auditDiff(snapshot.goals, patch.goals, "goal", (item) => String(item.name ?? "Savings goal"), reason) : []),
+    ...(patch.goalEntries ? auditDiff(snapshot.goalEntries, patch.goalEntries, "goal-entry", (item) => String(item.note ?? item.kind ?? "Goal activity"), reason) : []),
     ...(patch.recurringTemplates ? auditDiff(snapshot.recurringTemplates, patch.recurringTemplates, "recurring-template", (item) => String(item.name ?? "Recurring template"), reason) : []),
     ...(patch.recurringOccurrences ? auditDiff(snapshot.recurringOccurrences, patch.recurringOccurrences, "recurring-occurrence", (item) => String(item.templateId ?? "Recurring occurrence"), reason) : []),
     ...(patch.paymentCommitments ? auditDiff(snapshot.paymentCommitments, patch.paymentCommitments, "payment-commitment", (item) => String(item.name ?? "Payment commitment"), reason) : []),
@@ -213,7 +238,8 @@ export function setSharedReconciliations(value: Reconciliation[], reason?: strin
 export function setSharedLendingRecords(patch: Partial<Pick<WorkspaceSnapshot, "lendingLoans" | "lendingPoolFunds" | "lendingPoolAdjustments" | "lendingPoolOpeningBalance" | "lendingPoolReconciliations" | "transactions">>, reason?: string) { commit(patch, reason); }
 export function setSharedDataHealthReviews(value: DataHealthReview[]) { commit({ dataHealthReviews: value }); }
 export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }
-export function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) { commit(patch, reason); }
+export function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "goalEntries" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) { commit(patch, reason); }
+export function setSharedGoalEntries(value: PlanningSourceRecord[], reason?: string) { commit({ goalEntries: value }, reason); }
 export type PlannedPaymentRequest = {
   target: "commitment" | "occurrence";
   recordId: string;
