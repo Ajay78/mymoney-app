@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PlanningWorkspace from "./PlanningWorkspace";
-import { getWorkspaceSnapshot, resetTransactionWorkspaceStore } from "./store";
+import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedPlanningRecords } from "./store";
 
 describe("FM-01F planning workspaces", () => {
   beforeEach(() => { resetTransactionWorkspaceStore(); vi.stubGlobal("confirm", () => true); });
@@ -29,6 +29,23 @@ describe("FM-01F planning workspaces", () => {
     expect(screen.getByText("Household")).toBeInTheDocument();
     expect(screen.getByText("₹15,500 spent of ₹15,000")).toBeInTheDocument();
     expect(JSON.stringify(getWorkspaceSnapshot().transactions)).toBe(before);
+  });
+
+  it("copies only one valid budget per category from the previous month", () => {
+    const now = new Date();
+    const current = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    const previousDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const previous = `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, "0")}`;
+    setSharedPlanningRecords({ budgets: [
+      { id: "prev-house-1", month: previous, category: "Household", amount: 12000 },
+      { id: "prev-house-2", month: previous, category: "Household", amount: 14000 },
+      { id: "prev-invalid", month: previous, category: "Invalid", amount: 0 },
+    ] });
+    render(<PlanningWorkspace mode="budgets" />);
+    fireEvent.click(screen.getByRole("button", { name: "Copy previous month" }));
+    const copied = getWorkspaceSnapshot().budgets.filter(item => item.month === current);
+    expect(copied).toHaveLength(1);
+    expect(copied[0]).toMatchObject({ category: "Household", amount: 12000 });
   });
 
   it("drills from a category budget into its matching Activity transactions", () => {
