@@ -144,4 +144,45 @@ describe("Personal Lending workspace presentation", () => {
     expect(screen.getByLabelText("RECEIVED INTO")).toHaveValue("");
   });
 
+  it("supports a guided interest-only repayment without asking for elapsed months", () => {
+    const accountId = getWorkspaceSnapshot().accounts.find(account => account.type !== "Cash")!.id;
+    const now = new Date();
+    const date = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+    setSharedLendingRecords({ lendingLoans: [{
+      id: "interest-only-guided-loan", borrower: "Interest only borrower", principal: 6000,
+      date, monthlyInterestRate: 2, paymentMode: "Account", accountId, repayments: [],
+    }] });
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: /Repayment/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Interest only" }));
+    expect(screen.queryByLabelText("Principal received (₹)")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Interest actually received (₹)")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Interest actually received (₹)"), { target: { value: "120" } });
+    expect(screen.getByText("Principal remaining").parentElement).toHaveTextContent("₹6,000.00");
+    fireEvent.click(screen.getByRole("button", { name: "Save repayment" }));
+    const saved = getWorkspaceSnapshot().lendingLoans.find(loan => loan.id === "interest-only-guided-loan")!;
+    const repayment = (saved.repayments as Array<Record<string, unknown>>)[0];
+    expect(repayment.principal).toBe(0);
+    expect(repayment.interest).toBe(120);
+  });
+
+  it("shows a precise repayment validation message for a future date", () => {
+    const accountId = getWorkspaceSnapshot().accounts.find(account => account.type !== "Cash")!.id;
+    const now = new Date();
+    const date = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+    setSharedLendingRecords({ lendingLoans: [{
+      id: "future-date-validation-loan", borrower: "Date validation borrower", principal: 1000,
+      date, monthlyInterestRate: 0, paymentMode: "Account", accountId, repayments: [],
+    }] });
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: /Repayment/ }));
+    fireEvent.change(screen.getByLabelText("Principal received (₹)"), { target: { value: "100" } });
+    const future = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
+    const futureDate = [future.getFullYear(), String(future.getMonth()+1).padStart(2,"0"), String(future.getDate()).padStart(2,"0")].join("-");
+    fireEvent.change(screen.getByLabelText("Date received"), { target: { value: futureDate } });
+    fireEvent.click(screen.getByRole("button", { name: "Save repayment" }));
+    expect(screen.getByText("Repayment date cannot be in the future.")).toBeInTheDocument();
+    expect(getWorkspaceSnapshot().lendingLoans.find(loan => loan.id === "future-date-validation-loan")!.repayments).toHaveLength(0);
+  });
+
 });
