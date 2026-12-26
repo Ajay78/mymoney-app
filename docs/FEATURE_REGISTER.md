@@ -857,3 +857,6 @@ Goals parity and UX work is now implemented on PR #238: over-target saved values
 - Implemented monthly daily-spend pace and current-month-only month-end estimate; previous-month recorded-expense comparison; consolidated Near limit / Limit reached / Over limit attention; category comparison and Activity drill-down; and preview-before-copy of missing previous-month limits.
 - Preserved Expense-only actuals, split-allocation category sums, parent-once overall actuals, exact threshold boundaries, edit/delete and non-overwriting copy behaviour. Forecasts are labelled estimates, not account balance or future transaction projections.
 - Automated regression and documentation have been added. Exact-head CI, isolated staging deployment and user iPhone acceptance remain pending. Payments & Recurring and Calendar remain parked. PR #238 remains draft/open/unmerged; production untouched.
+
+
+Exact Budgets v2 code head `86ebe1a2bc366213752d894b9aaff067b438b24a` built and deployed successfully to isolated Next staging preview https://7d7a6271.mymoney-next-staging.pages.dev. Cloudflare `npm run build` (TypeScript and Vite production build) passed. GitHub Actions/combined status returned no exact-head run/check, so ESLint and Vitest are not yet verified. User iPhone acceptance remains pending; Budgets v2 remains In Progress.
