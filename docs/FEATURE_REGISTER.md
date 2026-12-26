@@ -935,3 +935,12 @@ FM-01G is the active canonical module after FM-01F. Do not confuse the completed
 
 FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding and adjustment records can be edited/deleted through the existing audited workspace commit; selected-date reconciliation calculates an as-of Pool projection without changing the Pool balance. Linked loan/repayment movements remain editable only through their source records. Store regression covers funding/adjustment create-update-delete audit snapshots. Exact-head CI and iPhone acceptance are pending; PR remains unmerged.
 \n\n### FM-01G borrower-first workflow — PR #241 (26 December 2026)\n- Draft PR #241 adds repeat-borrower grouping by normalized name/phone, borrower-level outstanding and pending-interest totals, borrower count and principal recovery rate.\n- Individual borrower exports use the same identity key to prevent same-name records being combined.\n- Repayment form adds explicit optional elapsed-month guidance outside anniversary matching, an interest-due preview, and editable 25%/50%/full principal shortcuts.\n- Focused tests cover Indian +91 phone normalization, same-name disambiguation and elapsed-month suggestions.\n- No interest formula, posting semantics, due-date rules or production integration changed. Exact-head CI, isolated preview and user acceptance remain pending.\n
+
+### FM-01G repayment experience refinement — PR #241 follow-up (26 December 2026)
+- Repayment entry now offers explicit Principal only / Interest only / Both modes; the selection only changes which input is shown and does not change accounting treatment.
+- Live review displays principal received, interest actually received, total received and remaining principal before save.
+- Interest-only repayment does not require elapsed-month input because no principal is being used to calculate interest due.
+- Validation now distinguishes invalid amounts, principal above outstanding, zero total, invalid date, pre-loan date, future date, invalid month increments and missing receiving account.
+- Historical balance treatment remains under Advanced options and is unchanged.
+- Mobile and dark-mode styling added. Regression tests cover interest-only entry and future-date rejection.
+- Exact-head CI, fresh isolated preview and user iPhone acceptance remain pending. No production/backend changes.
