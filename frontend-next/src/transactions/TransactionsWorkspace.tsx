@@ -345,6 +345,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       lendingLoans: workspace.lendingLoans,
       lendingPoolFunds: workspace.lendingPoolFunds,
       recurringTemplates: workspace.recurringTemplates,
+      recurringOccurrences: workspace.recurringOccurrences,
       paymentCommitments: workspace.paymentCommitments,
       cashLegacyReviews: workspace.cashLegacyReviews,
     });
