@@ -80,4 +80,15 @@ describe("split expense category allocations", () => {
     expect(transaction.allocations).toBeUndefined();
     expect(transaction.category).toBe("Food");
   });
+
+
+  it("rejects duplicate allocation categories regardless of letter case or whitespace", () => {
+    expect(() => createTransaction({
+      ...splitExpense,
+      allocations: [
+        { category: "Groceries", amount: 3000 },
+        { category: " groceries ", amount: 2000 },
+      ],
+    }, sampleAccounts, sampleTransactions, true)).toThrow(/Use each category only once/);
+  });
 });
