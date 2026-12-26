@@ -845,3 +845,13 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .app-shell[data-theme="dark"] .tw-activity-summary-card > strong {
   color: #edf4ef !important;
 }
+
+/* Lending borrower-card interest figures: readable, wrapping three-column facts. */
+.lend-loan-interest { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:10px 0 12px; padding:10px 0; border-top:1px solid var(--lend-line); border-bottom:1px solid var(--lend-line); }
+.lend-loan-interest > div { min-width:0; display:grid; gap:5px; align-content:start; }
+.lend-loan-interest small { color:var(--color-text-subtle); font-size:8px; font-weight:750; letter-spacing:.55px; line-height:1.25; }
+.lend-loan-interest b { color:var(--lend-ink); font-size:clamp(12px,3.1vw,16px); line-height:1.25; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+@media (max-width:380px) { .lend-loan-interest { gap:5px; } .lend-loan-interest b { font-size:11px; } }
+.app-shell[data-theme="dark"] .lend-loan-interest { border-color:var(--color-border); }
+.app-shell[data-theme="dark"] .lend-loan-interest small { color:var(--color-text-muted); }
+.app-shell[data-theme="dark"] .lend-loan-interest b { color:var(--color-text); }
