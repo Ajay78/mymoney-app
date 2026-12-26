@@ -1047,3 +1047,8 @@ PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-da
 ## FM-01H audit kickoff — 26 December 2026
 
 The user directed transition to FM-01H after FM-01E staging-scope closeout PR #247. The read-only audit/design brief is `docs/FM-01H_INVESTMENTS_WEALTH_AUDIT_DESIGN.md`, based on legacy main SHA `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` and Next staging SHA `3a9d1296dcfc5a619d6e16f1b641ed65f032b107`. This is discovery/design only; no runtime implementation or financial-rule changes are authorised by the audit.
+
+
+## PR #248 status — 26 December 2026
+
+PR #248 (`docs(fm01h): audit investments, liabilities and wealth`) is open against `staging-next` on branch `docs/fm01h-investments-wealth-audit`. It is documentation-only and records the FM-01H source audit/design kickoff; no runtime implementation or financial-rule change is included. Merge and any post-merge deployment status remain pending; this PR has no application-code test or Pages-deployment claim.
