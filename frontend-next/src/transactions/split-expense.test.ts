@@ -37,6 +37,10 @@ describe("split expense category allocations", () => {
     expect(() => createTransaction({ ...splitExpense, allocations: [{ category: "Groceries", amount: 0 }, { category: "Household", amount: 5000 }] }, sampleAccounts, sampleTransactions, true)).toThrow(/positive amount/);
   });
 
+  it("rejects split totals with fractions smaller than one paisa", () => {
+    expect(() => createTransaction({ ...splitExpense, amount: 5000.001 }, sampleAccounts, sampleTransactions, true)).toThrow(/at most two decimal places/);
+  });
+
   it("does not allow split allocations on non-expense transactions", () => {
     expect(() => createTransaction({ ...splitExpense, kind: "Income" }, sampleAccounts, sampleTransactions, true)).toThrow(/expenses only/);
   });
