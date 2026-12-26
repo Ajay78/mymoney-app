@@ -1071,3 +1071,14 @@ Budgets is accepted. Goals is the sole active module. A cohesive Goals parity/UX
 ### FM-01F — Goals accepted (26 December 2026)
 
 Goals has passed staging/device acceptance. User replied **Passed** after testing the exact-head preview. Commit `1d54040950c5afc1a3874d8417fdf45d5c283b8f` passed TypeScript, ESLint, unit tests and production build; Cloudflare Pages build and deployment both succeeded. Goals is closed as accepted; reopen only for regression. Budgets and Goals are accepted. **Next active module: Payments & Recurring.** Calendar remains parked until Payments & Recurring is fully accepted. PR #238 remains open/draft/unmerged; production is untouched.
+
+
+## FM-01F current sequence correction — Goals v2 then Budgets v2 (26 December 2026)
+
+This update supersedes the earlier FM-01F note that Payments & Recurring was next after the original Goals acceptance.
+
+1. **Goals v2 — sole active module.** Deliver the approved dated activity ledger (manual contributions/withdrawals/adjustments plus optional existing-transaction links), accurate monthly-plan and between-contribution calculations, history, projections and transaction-link safeguards. Original Goals remains accepted; Goals v2 is a separate enhancement milestone. Exact-head CI passed on code commit `6fc341fee7f65abb292a11fa29f8fb174a114aee` (TypeScript, ESLint, 323 tests, production build), and exact-head isolated Pages preview build/deploy succeeded at https://709ac1b7.mymoney-next-staging.pages.dev. User iPhone acceptance is pending.
+2. **Budgets v2 — next prioritised enhancement.** Begin only after Goals v2 is accepted. The original Budget module remains accepted; do not reopen its baseline. Discover and agree the enhancement scope then.
+3. Payments & Recurring and Calendar remain parked while Goals v2 and then Budgets v2 are delivered sequentially.
+
+Goal activity remains tracking-only; transaction links never duplicate transactions or alter account balances. Existing saved goal totals become opening balances when ledger tracking begins; older transactions are not backfilled. No production main, production Pages, Worker, D1, OAuth, Drive, configuration or real financial data changes are authorised. PR #238 remains open/draft/unmerged; user acceptance does not authorise merge.
