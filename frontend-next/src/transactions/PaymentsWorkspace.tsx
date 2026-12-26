@@ -154,7 +154,7 @@ export default function PaymentsWorkspace() {
     } catch (err) { setError(err instanceof Error ? err.message : "Could not delete this item."); }
   }
   const records = tab === "commitments" ? commitments : templates;
-  return <section className="section-workspace planning-workspace">
+  return <section className="section-workspace planning-workspace payments-workspace">
     <div className="section-heading"><p className="eyebrow">PLAN AHEAD</p><h1>Payments &amp; Recurring</h1><p className="welcome-copy">Keep upcoming bills and regular reminders organised without posting transactions automatically.</p></div>
     <div className="planning-tabs" role="tablist" aria-label="Payment planning"><button type="button" role="tab" aria-selected={tab === "commitments"} onClick={() => { setTab("commitments"); reset(); }}>One-time payments</button><button type="button" role="tab" aria-selected={tab === "recurring"} onClick={() => { setTab("recurring"); reset(); }}>Recurring reminders</button></div>
     <div className="goals-toolbar"><button type="button" className="planning-primary" onClick={() => { reset(); setShowForm(true); }}>＋ {tab === "commitments" ? "Add payment" : "Add recurring reminder"}</button></div>
