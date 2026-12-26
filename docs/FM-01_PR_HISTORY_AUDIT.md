@@ -1008,3 +1008,8 @@ PR #234 merged into `staging-next` at `b89f7ab568bd7beec89fb4e0d1973768be21d903`
 ## PR #235 — Data Health duplicate deletion parity — 26 December 2026
 
 PR #235 (https://github.com/Ajay78/mymoney-app/pull/235) restores direct Delete A / Delete B controls for possible duplicate transactions, with explicit confirmation. It deletes only the selected ordinary transaction via the shared store, preserving audit history and recalculated account projections. Linked/system-managed transactions are protected; no auto-delete or pair merge. Two rendered regression tests cover cancellation/confirmation, one-record deletion, audit event and managed-record protection. PR open/unmerged; exact-head CI, isolated Pages preview and user iPhone acceptance pending. Staging-only; production resources and real data untouched.
+
+
+## PR #235 final verification — 26 December 2026
+
+PR #235 final code head `d8c43f1162cc4f0d8ab844de4c6b9058d79961df` passed GitHub Actions run `51895609357` (TypeScript typecheck, ESLint, all unit tests and production build). The exact-head isolated Next Pages preview deployed successfully at https://05a64381.mymoney-next-staging.pages.dev (deployment `05a64381-5447-4fa3-a2a1-79b72428bf6f`). An earlier lint run caught one `prefer-const` issue in the new test; it was corrected before this final passing run. User iPhone/staging acceptance remains pending; PR #235 is open and unmerged. Production remains untouched.
