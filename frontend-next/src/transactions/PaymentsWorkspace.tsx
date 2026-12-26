@@ -52,7 +52,7 @@ export default function PaymentsWorkspace() {
           frequency: String(template.frequency ?? "monthly") as "weekly" | "monthly" | "quarterly" | "yearly",
           active: template.active !== false,
           endMode: template.endMode as "forever" | "duration" | "date" | undefined,
-          durationMonths: Number(template.durationMonths), durationQuarters: typeof template.durationQuarters === "number" ? template.durationQuarters : undefined, endDate: String(template.endDate ?? ""),
+          durationMonths: Number(template.durationMonths), durationWeeks: typeof template.durationWeeks === "number" ? template.durationWeeks : undefined, durationYears: typeof template.durationYears === "number" ? template.durationYears : undefined, durationQuarters: typeof template.durationQuarters === "number" ? template.durationQuarters : undefined, endDate: String(template.endDate ?? ""),
         }, throughDate, existingIds).map(item => ({
           ...item, name: String(template.name ?? "Recurring item"), kind: String(template.kind ?? "Expense"),
           category: String(template.category ?? ""), accountId: template.accountId ?? null, notes: String(template.notes ?? ""),
