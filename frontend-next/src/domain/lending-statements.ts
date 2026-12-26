@@ -1,4 +1,5 @@
 import { getLendingInterestPosition, lendingOutstanding } from "./lending-interest";
+import { borrowerIdentity } from "./lending-borrowers";
 
 type Repayment = Record<string, unknown> & { id: string; principal: number; interest: number; date: string };
 type Loan = Record<string, unknown> & { id: string; borrower: string; principal: number; date: string; repayments: Repayment[] };
@@ -49,9 +50,9 @@ export function buildBorrowerStatement(loans: Loan[], accounts: { id: string; na
   loans.forEach((loan, loanIndex) => {
     const loanNumber = loanIndex + 1;
     const modeLabel = (mode: unknown, accountId: unknown) => mode === "Lending Pool" ? "Lending Pool" : mode === "Cash" ? "Cash Wallet" : accounts.find(account => account.id === accountId)?.name ?? "Account unavailable";
-    events.push({ date: loan.date, event: "Principal lent", loanNumber, principalLent: n(loan.principal), principalRecovered: 0, interestDue: 0, interestReceived: 0, mode: modeLabel(loan.paymentMode, loan.accountId), historical: loan.balanceAffecting === false, sequence: events.length });
+    events.push({ date: loan.date, event: "Principal lent", borrower: loan.borrower, borrowerKey: borrowerIdentity(loan), loanNumber, principalLent: n(loan.principal), principalRecovered: 0, interestDue: 0, interestReceived: 0, mode: modeLabel(loan.paymentMode, loan.accountId), historical: loan.balanceAffecting === false, sequence: events.length });
     loan.repayments.forEach(repayment => events.push({
-      date: repayment.date, event: n(repayment.principal) > 0 ? "Principal repayment" : "Interest received", loanNumber,
+      date: repayment.date, event: n(repayment.principal) > 0 ? "Principal repayment" : "Interest received", borrower: loan.borrower, borrowerKey: borrowerIdentity(loan), loanNumber,
       principalLent: 0, principalRecovered: n(repayment.principal), interestDue: n(repayment.interestDue),
       interestReceived: n(repayment.interest), months: repayment.interestMonths ?? "",
       mode: modeLabel(repayment.paymentMode, repayment.accountId), historical: repayment.balanceAffecting === false, sequence: events.length,
@@ -63,8 +64,14 @@ export function buildBorrowerStatement(loans: Loan[], accounts: { id: string; na
     if (!ad) return 1; if (!bd) return -1;
     return ad.localeCompare(bd) || (a.event === "Principal lent" ? -1 : 1) - (b.event === "Principal lent" ? -1 : 1) || n(a.sequence) - n(b.sequence);
   });
-  let running = 0;
-  events.forEach(event => { if (validDate(event.date)) { running += n(event.principalLent) - n(event.principalRecovered); event.runningBalance = running; } else event.runningBalance = null; });
+  const runningByBorrower = new Map<string, number>();
+  events.forEach(event => {
+    if (!validDate(event.date)) { event.runningBalance = null; return; }
+    const key = String(event.borrowerKey ?? "");
+    const running = (runningByBorrower.get(key) ?? 0) + n(event.principalLent) - n(event.principalRecovered);
+    runningByBorrower.set(key, running);
+    event.runningBalance = running;
+  });
   return { summary, events, loans };
 }
 
@@ -75,10 +82,10 @@ export function buildBorrowerStatementCsv(statement: ReturnType<typeof buildBorr
     ["Statement note", "Interest due is not income until actually received. Advance interest is carried forward against later accruals. Same-day events are ordered with lending before repayments because event times are not stored. Undated events are retained but excluded from chronological running balance."],
     ["Total principal lent", s.principalLent], ["Principal recovered", s.principalRecovered], ["Outstanding principal", s.outstandingPrincipal],
     ["Interest due", s.interestDue], ["Interest received", s.interestReceived], ["Interest pending", s.interestPending], ["Advance interest credit", s.advanceCredit], [],
-    ["Date", "Event", "Loan #", "Principal lent", "Principal recovered", "Interest due", "Interest received", "Running principal", "Received via / paid from", "Balance treatment"],
+    ["Date", "Borrower", "Event", "Loan #", "Principal lent", "Principal recovered", "Interest due", "Interest received", "Running principal", "Received via / paid from", "Balance treatment"],
   ];
   statement.events.forEach(event => rows.push([
-    validDate(event.date) ? event.date : "Undated", event.event, event.loanNumber, event.principalLent, event.principalRecovered,
+    validDate(event.date) ? event.date : "Undated", event.borrower, event.event, event.loanNumber, event.principalLent, event.principalRecovered,
     event.interestDue, event.interestReceived, event.runningBalance === null ? "Not calculated" : event.runningBalance,
     event.mode, event.historical ? "Historical · balance unchanged" : "Standard",
   ]));
@@ -165,10 +172,10 @@ export function buildBorrowerStatementPdf(statement: ReturnType<typeof buildBorr
   tableHeader(p,cols,p.y);p.y-=24;
   statement.events.forEach(event=>{
     p=ensure(p,25,"Principal movement ledger");
-    const values=[validDate(event.date)?String(event.date):"Undated",String(event.event).replace("Principal repayment","Principal return").replace("Interest received","Interest only"),"#"+event.loanNumber,
+    const values=[validDate(event.date)?String(event.date):"Undated",String(event.event).replace("Principal repayment","Principal return").replace("Interest received","Interest only")+" · "+String(event.borrower??""),"#"+event.loanNumber,
       n(event.principalLent)?money(n(event.principalLent)):"-",n(event.principalRecovered)?money(n(event.principalRecovered)):"-",
       n(event.interestReceived)?money(n(event.interestReceived)):"-",event.runningBalance===null?"-":money(n(event.runningBalance))];
-    const ledgerWidths=[11,15,6,10,10,12,13];
+    const ledgerWidths=[11,28,4,10,10,12,13];
     values.forEach((v,i)=>text(p,cols[i].x,p.y,fit(v,ledgerWidths[i]),i===1?5.8:5.6,i===6?navy:ink,i===6));
     if(event.historical)text(p,112,p.y-9,"Historical entry - balance unchanged",5.5,muted);
     rule(p,36,p.y-6,523);p.y-=24;
