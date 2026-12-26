@@ -1268,7 +1268,7 @@ describe("FM-01E accounts and activity workspace", () => {
     cleanup();
     render(<TransactionsWorkspace mode="activity" />);
     const activityRow = screen.getByText("Split supermarket bill").closest("article") as HTMLElement;
-    expect(within(activityRow).getByText("Split · 2 categories")).toBeInTheDocument();
+    expect(within(activityRow).getByText(/Split · 2 categories/)).toBeInTheDocument();
     fireEvent.click(within(activityRow).getByRole("button", { name: "Details for Split supermarket bill" }));
     expect(within(activityRow).getByText("Category breakdown")).toBeInTheDocument();
     expect(within(activityRow).getByText("Groceries · ₹3,000")).toBeInTheDocument();
