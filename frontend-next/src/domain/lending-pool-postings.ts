@@ -238,7 +238,6 @@ export function deriveLendingPoolProjection(args: {
   const base = deriveAccountPostings(args.accounts, ordinaryTransactions, args.cashAdjustments, args.asOfDate);
   const accountPostings: LendingAccountPosting[] = [], poolPostings: LendingPoolPosting[] = [];
   const accountIds = new Set(args.accounts.map(a => a.id));
-  const poolStart = args.poolOpening?.effectiveDate;
 
   for (const loan of args.loans) {
     if (duplicateLoanIds.has(loan.id)) continue;
@@ -248,7 +247,7 @@ export function deriveLendingPoolProjection(args: {
     }
     if (loan.balanceAffecting === false) continue;
     if (loan.paymentMode === "Lending Pool") {
-      if (!inRange(loan.effectiveDate, args.asOfDate, poolStart)) {
+      if (!inRange(loan.effectiveDate, args.asOfDate)) {
         if (loan.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "loan", sourceRecordId: loan.id, message: "Pool-funded loan has no valid date; no Pool posting was created." });
         continue;
       }
@@ -292,7 +291,7 @@ export function deriveLendingPoolProjection(args: {
     const repaymentMode = repayment.paymentMode ?? loan.paymentMode;
     const poolReceipt = repaymentMode === "Lending Pool";
     if (poolReceipt) {
-      if (!inRange(repayment.effectiveDate, args.asOfDate, poolStart)) {
+      if (!inRange(repayment.effectiveDate, args.asOfDate)) {
         if (repayment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Pool repayment has no valid date; no Pool posting was created." });
         continue;
       }
@@ -343,7 +342,7 @@ export function deriveLendingPoolProjection(args: {
       continue;
     }
     if (fund.balanceAffecting === false) continue;
-    if (!inRange(fund.effectiveDate, args.asOfDate, poolStart)) {
+    if (!inRange(fund.effectiveDate, args.asOfDate)) {
       if (fund.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "pool-fund", sourceRecordId: fund.id, message: "Pool fund has no valid date; no posting was created." });
       continue;
     }
@@ -375,7 +374,7 @@ export function deriveLendingPoolProjection(args: {
   }
 
   for (const adjustment of args.poolAdjustments) {
-    if (!inRange(adjustment.effectiveDate, args.asOfDate, poolStart)) {
+    if (!inRange(adjustment.effectiveDate, args.asOfDate)) {
       if (adjustment.effectiveDate === null) issues.push({ code: "undated-source", sourceRecordType: "pool-adjustment", sourceRecordId: adjustment.id, message: "Pool adjustment has no valid date; no posting was created." });
       continue;
     }
