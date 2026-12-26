@@ -944,3 +944,11 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 - Historical balance treatment remains under Advanced options and is unchanged.
 - Mobile and dark-mode styling added. Regression tests cover interest-only entry and future-date rejection.
 - User reported the repayment UX refinement passed device acceptance on 26 December 2026. Automated regression repair and exact-head CI remain pending. No production/backend changes.
+
+
+### FM-01G borrower activity and settlement clarity — PR #241 follow-up (26 December 2026)
+- Added a chronological per-loan activity timeline with initial principal, repayments, principal/interest split, total received and running principal remaining after each event.
+- Timeline retains edit/delete actions for existing repayment records; it is collapsed by default to keep borrower cards compact.
+- Settlement labels now distinguish active principal, principal recovered with interest still pending, and fully settled/no current interest pending.
+- This is a display/review improvement only. No loan closure, forgiveness, write-off, repayment recalculation or balance posting is performed.
+- Focused regression tests added. Exact-head CI and staging preview verification pending.
