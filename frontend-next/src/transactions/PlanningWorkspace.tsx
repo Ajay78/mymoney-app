@@ -132,7 +132,7 @@ export default function PlanningWorkspace({ mode }: Props) {
       <label>Monthly contribution plan (₹) <span className="planning-optional">Optional</span><input type="number" min="0" step="0.01" value={monthly} onChange={(e) => setMonthly(e.target.value)} placeholder="e.g. 5000" /></label>
       {error && <p className="planning-error" role="alert">{error}</p>}<div className="planning-form-actions"><button type="submit" className="planning-primary">{editingGoalId ? "Save changes" : "Create goal"}</button>{editingGoalId && <button type="button" className="planning-secondary" onClick={resetGoalForm}>Cancel</button>}</div>
       <p className="planning-form-note">This is a planning tracker only. Saving or editing a goal never moves money or creates a transaction.</p>
-    </form></div>
+    </form>}</div>
     {notice && <p className="planning-notice" role="status">{notice}</p>}
   </section>;
 }
