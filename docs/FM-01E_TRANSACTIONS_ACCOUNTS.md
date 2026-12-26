@@ -892,3 +892,10 @@ Account Details groups the currently displayed matching movements into newest-fi
 ## Account activity direction filter — 25 December 2026
 
 Account Details includes an All movements / Money in / Money out filter alongside the existing activity search. Search and direction filtering compose before the latest-five / Show-all limit and date grouping. The selection resets when switching accounts. This is a presentation-only filter over existing movement direction; it does not alter balances, source records, or financial rules.
+
+
+## Optional split expense allocation — PR #232 delivery — 26 December 2026
+
+PR #232 is merged to `staging-next` as `14992d67c3fa1b55e24417e33e3bce87645a6076`. It adds optional receipt-oriented allocations to a single Expense transaction, with exact paise-level total validation and one parent balance posting. Edit/duplicate, Activity details/search/category filtering, Account Details and selected CSV export preserve or expose the allocation breakdown. Ordinary expenses remain unchanged; budget/report aggregation remains deferred to FM-01F/FM-01I. Exact-head CI and staging passed, the user accepted the iPhone preview, and the exact merge commit Pages deployment succeeded.
+
+PR #233 adds focused cross-surface regression for split expense edit/duplicate lifecycle, Activity and Account Details breakdowns, and parent-only balance posting. This is test-only unless a defect is discovered. FM-01E remains In Progress.
