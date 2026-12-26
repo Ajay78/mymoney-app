@@ -26,13 +26,14 @@ describe("FM-01F linked planned payments", () => {
     expect(getWorkspaceSnapshot().transactions.filter(item => item.plannedPaymentId === request.paymentId)).toHaveLength(1);
     recordPlannedPayment({ ...request, paymentId: "bill-payment-2", amount: 600 });
     let snapshot = getWorkspaceSnapshot();
-    expect(snapshot.paymentCommitments[0]).toMatchObject({ paidAmount: 1000, status: "paid" });
+    expect(snapshot.paymentCommitments[0]).toMatchObject({ paidAmount: 1000, status: "paid", paidDate: "2026-12-26" });
     expect(snapshot.transactions.filter(item => item.paymentCommitmentId === "bill-1")).toHaveLength(2);
     expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(233500);
 
     removePlannedPayment("bill-payment-1");
     snapshot = getWorkspaceSnapshot();
     expect(snapshot.paymentCommitments[0]).toMatchObject({ paidAmount: 600, status: "partial" });
+    expect(snapshot.paymentCommitments[0].paidDate).toBeUndefined();
     expect(snapshot.transactions.filter(item => item.paymentCommitmentId === "bill-1")).toHaveLength(1);
     expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(233900);
   });
