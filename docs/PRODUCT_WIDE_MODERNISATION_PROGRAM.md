@@ -284,12 +284,3 @@ FM-01E staging-scope documentation closeout merged via PR #247. The user then di
 The audit confirms that legacy Investments/Wealth/Liabilities are functional in main, while the Next Investments and Wealth destinations are placeholders. Investment transactions and recurring SIP occurrence linking already exist in Next, but canonical holdings, valuation, asset and liability collections are absent. The audit classifies legacy capabilities, maps source paths, records financial invariants and proposes H1 Investments, H2 Loans & Liabilities, then H3 Wealth. It highlights open decisions on contribution linkage, invested-basis corrections, valuation-history semantics, investment-account double counting and recurring EMI reciprocal references.
 
 **FM-01H status: In progress (discovery/design only).** No runtime code, financial rule, schema, migration, backend or production resource changed. Implementation remains gated on review of the design decisions; staging must remain synthetic-only.
-
-
-## FM-01H discovery checkpoint — 26 December 2026
-
-FM-01H source discovery is underway after the FM-01E staging-scope reconciliation. The current Next implementation contains Investment transactions and recurring SIP occurrence linking but still lacks canonical investment holdings, valuation history, manual assets, liabilities/payoff history and consolidated Wealth. See [FM-01H Investments & Wealth — legacy parity audit and design brief](FM-01H_INVESTMENTS_WEALTH_DESIGN.md).
-
-The delivery sequence is Investments and SIP lifecycle, then Loans & Liabilities, then consolidated Wealth/Net Worth after source projections reconcile. Preserve manual MF/stock/EPF/PPF/gold valuations and avoid live-market dependencies. Wealth is a read-only projection; prevent double counting between Investment accounts and holdings, manual assets and investment holdings, Lending Pool cash and borrower receivables, and contributions and current valuation. Reproduce legacy liability payoff semantics from source before implementation.
-
-This is discovery/design only. No FM-01H runtime feature is implemented or accepted. All implementation remains staging-first and synthetic-only; production services and real financial data remain outside scope.
