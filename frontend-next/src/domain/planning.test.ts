@@ -15,9 +15,10 @@ describe("FM-01F planning domain", () => {
   it("falls back to the parent category for ordinary expenses and uses exact month boundaries", () => {
     expect(budgetActual([tx({ date: "2026-12-31", amount: 250 }), tx({ id: "next", date: "2027-01-01", amount: 900 })], "2026-12", "Household")).toBe(250);
   });
-  it("preserves the 80% near-limit and 100% over-budget thresholds", () => {
+  it("distinguishes the 80% warning, exact limit and spending above the limit", () => {
     expect(budgetPerformance(80, 100).status).toBe("near-limit");
-    expect(budgetPerformance(100, 100).status).toBe("over-budget");
+    expect(budgetPerformance(100, 100).status).toBe("limit-reached");
+    expect(budgetPerformance(101, 100).status).toBe("over-budget");
     expect(budgetPerformance(101, 100).remaining).toBe(-1);
     expect(budgetPerformance(20, null).status).toBe("no-limit");
   });
