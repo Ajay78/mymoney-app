@@ -79,6 +79,13 @@ export default function LendingWorkspace({ focusLoanId = null, focusRepaymentId 
  function exportCsv(loan?:Loan){const chosen=loan?loans.filter(l=>l.borrower.trim().toLowerCase()===loan.borrower.trim().toLowerCase()):loans;if(!chosen.length){setError("No lending records to export.");return;}const borrower=chosen[0].borrower;const statement=buildBorrowerStatement(chosen,data.accounts,today());downloadStatement(new Blob([buildBorrowerStatementCsv(statement,borrower,today())],{type:"text/csv;charset=utf-8"}),"my-money-lending-"+(loan?borrower.toLowerCase().replace(/[^a-z0-9]+/g,"-"):"all-borrowers")+"-statement.csv");}
  function exportPdf(loan:Loan){const chosen=loans.filter(l=>l.borrower.trim().toLowerCase()===loan.borrower.trim().toLowerCase());if(!chosen.length){setError("No lending records to export.");return;}const borrower=chosen[0].borrower;const statement=buildBorrowerStatement(chosen,data.accounts,today());downloadStatement(buildBorrowerStatementPdf(statement,borrower,today()),"my-money-lending-"+borrower.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-statement.pdf");}
 
+ function exportAllBorrowersPdf(){
+  if(!loans.length){setError("No lending records to export.");return;}
+  const statement=buildBorrowerStatement(loans,data.accounts,today());
+  downloadStatement(buildBorrowerStatementPdf(statement,"All Borrowers",today()),"my-money-all-borrowers-lending-statement.pdf");
+ }
+
+
  function exportPoolCsv(){
   const rows=[["Date","Movement","Amount (₹)","Source / details"]];
   if(data.lendingPoolOpeningBalance)rows.push([String(data.lendingPoolOpeningBalance.date??""),"Opening balance",String(n(data.lendingPoolOpeningBalance.amount)),String(data.lendingPoolOpeningBalance.note??"")]);
