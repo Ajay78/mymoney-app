@@ -647,3 +647,7 @@ Exact code head `86ebe1a2bc366213752d894b9aaff067b438b24a` successfully built an
 
 ### Budgets v2 user staging acceptance — 26 December 2026
 User completed the short iPhone staging checklist and replied **Passed**. Device acceptance is recorded. Automated unit-test and lint verification for the exact current head is still outstanding, so EN-FM01F-BUDGETS-01 remains In Progress pending that verification and documentation reconciliation. PR #238 remains draft/open/unmerged; no merge authorization was given.
+
+
+### Budgets v2 dark-mode acceptance — 26 December 2026
+The Budgets v2 dark-mode contrast/surface pass was deployed to the isolated staging preview and the user replied **Passed** after iPhone testing. Acceptance covers the Budgets workspace surfaces, text contrast, forms/fields, navigation, drill-down and status states in dark appearance. Goals and Payments & Recurring dark-mode work remain explicitly deferred to their respective module phases; no calculations or financial rules were changed. This is device acceptance only, not merge authorization. PR #238 remains draft/open/unmerged; production remains untouched.
