@@ -18,7 +18,7 @@ describe("isolated FM-01E staging test workspace", () => {
     expect(store.WORKSPACE_STORAGE_KEY).toBe(testKey);
     store.loadTestWorkspaceSnapshot();
     expect(store.getWorkspaceSnapshot().accounts).toHaveLength(6);
-    expect(store.getWorkspaceSnapshot().lendingLoans).toHaveLength(3);
+    expect(store.getWorkspaceSnapshot().lendingLoans).toHaveLength(6);
     expect(localStorage.getItem(normalKey)).toBe("preserve-normal-workspace");
     expect(localStorage.getItem(testKey)).not.toBeNull();
     store.setSharedTransactions([]);
