@@ -1170,3 +1170,10 @@ The new Next FM-01G workstream is active after the FM-01F merge to staging-next.
 - Added regression coverage for interest-only repayment without month input and future-date rejection.
 - No financial calculation or posting semantics changed.
 - User reported device acceptance on 26 December 2026. Exact-head CI is being repaired after one regression assertion failed; isolated preview verification remains pending. FM-01G remains In Progress; no production changes.
+
+
+### FM-01G borrower workflow refinement checkpoint — 26 December 2026
+- PR #241 adds borrower-first grouping, guided repayment and now a collapsed per-loan activity timeline with running principal balances.
+- Settlement wording distinguishes principal recovery from interest completion; no automatic write-off or loan closure state is introduced.
+- Automated regression tests cover chronological timeline order and outstanding interest visibility.
+- Exact-head CI, Worker build, isolated preview and user acceptance are pending. FM-01G remains In Progress; production remains untouched.
