@@ -180,7 +180,7 @@ describe("Personal Lending workspace presentation", () => {
     const future = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
     const futureDate = [future.getFullYear(), String(future.getMonth()+1).padStart(2,"0"), String(future.getDate()).padStart(2,"0")].join("-");
     fireEvent.change(screen.getByLabelText("Date received"), { target: { value: futureDate } });
-    fireEvent.click(screen.getByRole("button", { name: "Save repayment" }));
+    fireEvent.submit(screen.getByRole("button", { name: "Save repayment" }).closest("form")!);
     expect(screen.getByText("Repayment date cannot be in the future.")).toBeInTheDocument();
     expect(getWorkspaceSnapshot().lendingLoans.find(loan => loan.id === "future-date-validation-loan")!.repayments).toHaveLength(0);
   });
