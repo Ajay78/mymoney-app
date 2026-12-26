@@ -792,3 +792,10 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Baseline preservation:** The original Budget module remains accepted. Preserve Expense-only actuals, split allocations summed by category and parent counted once overall, 80% to below 100% Near limit, exactly 100% Limit reached, above 100% Over limit, existing edit/delete behaviour and copy-only-missing/non-overwrite semantics.
 - **Forecast guardrail:** Estimate uses recorded Expense actual divided by elapsed calendar days, multiplied by the month's calendar days. It is displayed only for the current month and explicitly labelled an estimate. Past months show final recorded actuals; future months show no estimate. It is not a future transaction, cashflow or account-balance projection.
 - **Release boundary:** No auto-rollover, automatic limit changes, transaction creation, account/Cash balance effects, changes to financial rules, or work on Goals, Payments & Recurring or Calendar during this Budgets phase. PR #238 remains draft/open/unmerged; exact-head CI, isolated staging and user acceptance are required. Production remains untouched.
+
+
+### DEC-068 — Budgets v2 staging device acceptance
+- **Date:** 26 December 2026
+- **Decision:** User completed the short iPhone staging checklist for Budgets v2 and explicitly replied **Passed**.
+- **Acceptance boundary:** This records user-facing staging/device acceptance only. It is not merge approval. PR #238 remains open/draft/unmerged, targeting `staging-next`. Exact-head automated unit-test and lint verification remains outstanding; do not mark the milestone fully complete until that verification is recorded.
+- **Production:** No production `main`, Pages, Worker, D1, OAuth, Drive, configuration or real financial data changes.
