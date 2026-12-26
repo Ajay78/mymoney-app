@@ -943,4 +943,4 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 - Validation now distinguishes invalid amounts, principal above outstanding, zero total, invalid date, pre-loan date, future date, invalid month increments and missing receiving account.
 - Historical balance treatment remains under Advanced options and is unchanged.
 - Mobile and dark-mode styling added. Regression tests cover interest-only entry and future-date rejection.
-- Exact-head CI, fresh isolated preview and user iPhone acceptance remain pending. No production/backend changes.
+- User reported the repayment UX refinement passed device acceptance on 26 December 2026. Automated regression repair and exact-head CI remain pending. No production/backend changes.
