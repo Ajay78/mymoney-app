@@ -173,3 +173,8 @@ The Lending Pool workspace now supports editing and deleting manually entered Po
 Reconciliation now accepts a selected date and calculates the Pool projection as of that date before storing the counted/calculated/difference snapshot. A reconciliation remains informational and never changes the Pool balance. Automated store regression covers create/update/delete audit snapshots for Pool funding and adjustments.
 
 This checkpoint is still awaiting exact-head CI, staging preview and user iPhone acceptance. No DEC-020, balance-engine, Cash, Pool posting, historical-treatment, Worker, D1, OAuth, Drive or production rules are changed. PR #239 remains open and unmerged.
+
+
+### PDF ledger spacing and export placement acceptance — 26 December 2026
+
+The user accepted the PDF spacing correction on iPhone. The explanatory text below “Principal Movement Ledger” now has additional vertical separation before the table header to prevent overlap. Export actions are grouped with their relevant workspace areas: all-lending CSV and all-borrowers PDF in the Borrowers tab, and Pool CSV in the Lending Pool tab; there is no global export row. This records user review of the visible layout only; exact-head CI and a fresh staging deployment must still be verified before treating the changes as fully validated. PR #239 remains open and unmerged.
