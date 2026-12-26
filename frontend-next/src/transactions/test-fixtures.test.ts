@@ -19,6 +19,9 @@ describe("FM-01E deterministic synthetic workspace", () => {
     expect(data.accounts.find((item) => item.id === "test-acc-no-date")?.openingDate).toBeNull();
     expect(data.transactions.find((item) => item.id === "test-tx-null-link")?.accountId).toBeNull();
     expect(data.transactions.find((item) => item.id === "test-tx-unknown-kind")?.kind).toBe("LegacyAdjustment");
+    expect(data.investmentHoldings.map(item => item.type)).toEqual(["Mutual Fund", "EPF/PPF", "Stocks"]);
+    expect(data.investmentValuations).toHaveLength(3);
+    expect(data.investmentContributions.map(item => item.transactionId)).toEqual(["test-tx-investment", "test-tx-ppf-may", "test-tx-stocks-sep"]);
   });
 
   it("contains account references for transaction legs, nested repayments and account-funded pool records", () => {
