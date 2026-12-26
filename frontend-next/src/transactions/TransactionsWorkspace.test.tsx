@@ -1276,4 +1276,61 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(getSharedTransactions().filter((item) => item.id === split.id)).toHaveLength(1);
   });
 
+
+  it("keeps Account Overview, Account Details, reconciliation and Activity aligned for mixed ledger, Lending, Pool and Cash movements", () => {
+    const bankId = "acc-bank-1";
+    const cashId = getWorkspaceSnapshot().accounts.find((account) => account.type === "Cash")!.id;
+    setSharedTransactions([...getSharedTransactions(),
+      { id: "cross-surface-expense", kind: "Expense", amount: 100, date: "2026-12-20", title: "Cross-surface test expense", category: "Bills", accountId: bankId },
+      { id: "cross-surface-interest", kind: "Income", amount: 50, date: "2026-12-22", title: "Interest from Cross-surface borrower", category: "Interest Received", accountId: bankId, lendingLoanId: "cross-surface-loan", lendingRepaymentId: "cross-surface-repayment", systemManaged: true, linkedRecordType: "lending" },
+    ]);
+    setSharedCashAdjustments([{ id: "cross-surface-cash-adjustment", accountId: cashId, date: "2026-12-20", direction: "increase", amount: 200, reason: "Cross-surface cash count" }]);
+    setSharedLendingRecords({
+      lendingLoans: [{
+        id: "cross-surface-loan", borrower: "Cross-surface borrower", principal: 1000,
+        date: "2026-12-21", accountId: bankId, paymentMode: "Account", balanceAffecting: true,
+        repayments: [{
+          id: "cross-surface-repayment", principal: 300, interest: 50, interestDue: 0,
+          date: "2026-12-22", accountId: bankId, paymentMode: "Account", balanceAffecting: true,
+        }],
+      }],
+      lendingPoolFunds: [{
+        id: "cross-surface-pool-fund", amount: 500, date: "2026-12-23",
+        sourceMode: "Account", accountId: bankId, balanceAffecting: true,
+      }],
+    });
+
+    // Baseline Primary savings is ₹2,34,500. Ordinary expense, principal lent,
+    // principal repaid, linked interest and Pool funding net to ₹2,33,250.
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getByText("Primary savings").closest("article") as HTMLElement;
+    expect(within(bankCard).getByText("₹2,33,250")).toBeInTheDocument();
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    expect(within(bankCard).getByText("Principal lent")).toBeInTheDocument();
+    expect(within(bankCard).getByText("Principal repaid")).toBeInTheDocument();
+    expect(within(bankCard).getByText("Pool funding")).toBeInTheDocument();
+    expect(within(bankCard).getByText(/Principal lent to Cross-surface borrower/)).toBeInTheDocument();
+    expect(within(bankCard).getByText(/Principal repaid by Cross-surface borrower/)).toBeInTheDocument();
+    expect(within(bankCard).getByText(/Funds added to Lending Pool/)).toBeInTheDocument();
+
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Reconcile balance" }));
+    expect(within(bankCard).getByText(/App balance: ₹2,33,250/)).toBeInTheDocument();
+    fireEvent.change(within(bankCard).getByLabelText("Actual closing balance (₹)"), { target: { value: "233250" } });
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Save reconciliation" }));
+    expect(within(bankCard).getByText(/Actual ₹2,33,250 · App ₹2,33,250/)).toBeInTheDocument();
+    expect(within(bankCard).getByText("₹2,33,250")).toBeInTheDocument();
+
+    const cashCard = screen.getAllByText("Cash Wallet").map((item) => item.closest(".tw-account-card")).find(Boolean) as HTMLElement;
+    expect(within(cashCard).getByText("₹8,850")).toBeInTheDocument();
+
+    cleanup();
+    render(<TransactionsWorkspace mode="activity" />);
+    expect(screen.getByText("Cross-surface test expense")).toBeInTheDocument();
+    expect(screen.getByText("Interest from Cross-surface borrower")).toBeInTheDocument();
+    expect(screen.getByText(/Principal lent to Cross-surface borrower/)).toBeInTheDocument();
+    expect(screen.getByText(/Principal repaid by Cross-surface borrower/)).toBeInTheDocument();
+    expect(screen.getByText(/Funds added to Lending Pool/)).toBeInTheDocument();
+    expect(screen.getAllByText("Interest from Cross-surface borrower")).toHaveLength(1);
+  });
+
 });
