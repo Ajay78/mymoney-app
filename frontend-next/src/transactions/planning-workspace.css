@@ -79,3 +79,13 @@
 .planning-tabs button[aria-selected="true"] { background:#fff; color:#1d3c2d; box-shadow:0 1px 4px #193b241c; }
 .planning-workspace select, .planning-workspace textarea { width:100%; box-sizing:border-box; border:1px solid #dce5df; border-radius:9px; padding:11px 12px; background:#fff; color:#1d3027; font:inherit; }
 @media(max-width:760px) { .planning-tabs button { font-size:12px; padding:8px 5px; } }
+
+.planning-drilldown-toggle { margin-top:8px; padding:6px 0; border:0; background:transparent; color:#365d48; font-size:12px; font-weight:700; cursor:pointer; }
+.planning-budget-transactions { display:grid; gap:8px; margin-top:10px; padding:12px; border-radius:10px; background:#f7faf8; }
+.planning-budget-transaction { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #e5ece7; }
+.planning-budget-transaction:last-child { border-bottom:0; }
+.planning-budget-transaction span { display:grid; gap:3px; min-width:0; }
+.planning-budget-transaction strong { font-size:12px; overflow-wrap:anywhere; }
+.planning-budget-transaction small { color:#718078; font-size:10px; }
+.planning-budget-transaction button { border:1px solid #d7e2da; border-radius:8px; background:#fff; color:#365d48; padding:7px 9px; font-size:11px; font-weight:650; }
+@media(max-width:480px) { .planning-budget-transaction { grid-template-columns:minmax(0,1fr) auto; } .planning-budget-transaction button { grid-column:1/-1; justify-self:start; } }
