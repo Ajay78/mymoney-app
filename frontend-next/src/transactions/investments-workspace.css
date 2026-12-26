@@ -117,3 +117,65 @@
   .investments-workspace .investment-form-panel { padding:15px; }
   .investment-detail-tabs { margin-inline:-2px; }
 }
+
+
+/* FM-01H compact, market-led portfolio hierarchy */
+.investments-workspace .investments-heading { margin-bottom:14px; }
+.investments-workspace .investments-heading .welcome-copy { margin-top:4px; font-size:12px; }
+.investment-summary-grid { gap:8px; margin-bottom:18px; }
+.investment-summary-card { padding:12px 13px; border-radius:13px; gap:4px; }
+.investment-summary-card span { font-size:11px; }
+.investment-summary-card strong { font-size:clamp(15px,2vw,21px); }
+.investment-summary-card small { font-size:10px; line-height:1.3; }
+.investment-toolbar { margin:4px 0 10px; }
+.investment-toolbar h2 { font-size:17px; }
+.investment-toolbar p { font-size:11px; }
+.investment-holdings-list { gap:8px; }
+.investment-holding-card { border-radius:13px; }
+.investment-holding-main { padding:11px 12px; gap:9px; }
+.investment-holding-name { gap:2px; }
+.investment-holding-name strong { font-size:13px; line-height:1.25; }
+.investment-holding-name small,.investment-holding-value small { font-size:10px; }
+.investment-holding-value strong { font-size:14px; }
+.investment-detail { padding:0 12px 12px; }
+.investment-detail-metrics { padding:11px 0; gap:7px; }
+.investment-detail-metrics div { gap:3px; }
+.investment-detail-metrics span { font-size:10px; }
+.investment-detail-metrics strong { font-size:12px; }
+.investment-detail-actions { margin-bottom:8px; }
+.investment-category-details { gap:6px; margin-bottom:10px; }
+.investment-category-details div { padding:7px 9px; }
+.investment-category-details strong { font-size:11px; }
+.investment-detail-tabs { gap:5px; padding:2px 0 8px; margin-bottom:8px; }
+.investment-detail-tabs button { padding:6px 10px; font-size:11px; }
+.investment-inline-form { padding:11px; gap:8px; border-radius:11px; }
+.investment-inline-form input,.investment-inline-form select { min-height:40px; padding:8px 10px; }
+.investments-workspace .investment-form-panel { padding:14px; margin-bottom:12px; }
+.investments-workspace .investment-panel-heading { margin-bottom:10px; }
+.investments-workspace .investment-panel-heading h3 { font-size:17px; }
+.investments-workspace .investment-form-grid { gap:9px 11px; margin-bottom:9px; }
+.investments-workspace .investment-form-grid label { font-size:11px; gap:4px; }
+.investments-workspace .investment-form-grid input,
+.investments-workspace .investment-form-grid select { min-height:40px; padding:8px 10px; font-size:13px; }
+.investment-category-fields { margin:2px 0 10px; border:1px solid var(--color-border,#e4e9e7); border-radius:10px; }
+.investment-category-fields summary { padding:10px 12px; cursor:pointer; font-size:12px; font-weight:650; list-style:none; display:flex; justify-content:space-between; }
+.investment-category-fields summary::-webkit-details-marker { display:none; }
+.investment-category-fields summary span { color:var(--color-text-muted,#68777c); font-weight:400; }
+.investment-category-fields[open] .investment-form-grid { padding:0 10px 10px; }
+.investment-form-note { padding:8px 10px; margin-bottom:9px; font-size:10px; }
+.investment-primary,.investment-secondary { padding:9px 12px; font-size:13px; }
+@media (max-width:720px) {
+  .investment-summary-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .investment-summary-card { padding:9px 8px; }
+  .investment-summary-card:last-child { grid-column:auto; }
+  .investment-summary-card strong { font-size:14px; }
+  .investment-summary-card small { font-size:9px; }
+  .investment-holding-main { grid-template-columns:34px minmax(0,1fr) auto 13px; padding:10px 9px; gap:7px; }
+  .investment-holding-symbol { width:32px; height:32px; font-size:10px; }
+  .investment-holding-value strong { font-size:12px; }
+  .investment-detail-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .investments-workspace .investment-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .investment-category-fields .investment-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .investment-category-details { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.app-shell[data-theme="dark"] .investment-category-fields { border-color:var(--color-border); }
