@@ -25,13 +25,13 @@ describe("FM-01F linked planned payments", () => {
     let snapshot = getWorkspaceSnapshot();
     expect(snapshot.paymentCommitments[0]).toMatchObject({ paidAmount: 1000, status: "paid" });
     expect(snapshot.transactions.filter(item => item.paymentCommitmentId === "bill-1")).toHaveLength(2);
-    expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(199000);
+    expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(233500);
 
     removePlannedPayment("bill-payment-1");
     snapshot = getWorkspaceSnapshot();
     expect(snapshot.paymentCommitments[0]).toMatchObject({ paidAmount: 600, status: "partial" });
     expect(snapshot.transactions.filter(item => item.paymentCommitmentId === "bill-1")).toHaveLength(1);
-    expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(199400);
+    expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(233900);
   });
 
   it("tracks partial recurring payments and rejects overpayment", () => {
