@@ -86,6 +86,11 @@ export function buildBorrowerStatementPdf(statement: ReturnType<typeof buildBorr
   const rule = (p:PdfPage,x:number,y:number,w:number,color=line) => p.commands.push(rgb(color)+" RG 0.6 w "+x+" "+y+" m "+(x+w)+" "+y+" l S");
   const text = (p:PdfPage,x:number,y:number,value:unknown,size=9,color=ink,bold=false) =>
     p.commands.push("BT /"+(bold?"F2":"F1")+" "+size+" Tf "+rgb(color)+" rg 1 0 0 1 "+x+" "+y+" Tm ("+pdfText(value)+") Tj ET");
+  const fit = (value:unknown,maxChars:number) => {
+    const raw=String(value??"");
+    if(raw.length<=maxChars)return raw;
+    return maxChars>1?raw.slice(0,maxChars-1)+"…":raw.slice(0,maxChars);
+  };
   const wrap = (value:unknown,maxChars:number) => {
     const words=String(value??"").split(/\s+/); const out:string[]=[]; let current="";
     words.forEach(word=>{if(!word)return;if(current&&current.length+word.length+1>maxChars){out.push(current);current=word;}else current+=(current?" ":"")+word;});
@@ -139,7 +144,8 @@ export function buildBorrowerStatementPdf(statement: ReturnType<typeof buildBorr
     const values=[validDate(event.date)?String(event.date):"Undated",String(event.event).replace("Principal repayment","Principal return").replace("Interest received","Interest only"),"#"+event.loanNumber,
       n(event.principalLent)?money(n(event.principalLent)):"-",n(event.principalRecovered)?money(n(event.principalRecovered)):"-",
       n(event.interestReceived)?money(n(event.interestReceived)):"-",event.runningBalance===null?"-":money(n(event.runningBalance))];
-    values.forEach((v,i)=>text(p,cols[i].x,p.y,v,i===1?6.2:6.0,i===6?navy:ink,i===6));
+    const ledgerWidths=[11,15,6,10,10,12,13];
+    values.forEach((v,i)=>text(p,cols[i].x,p.y,fit(v,ledgerWidths[i]),i===1?5.8:5.6,i===6?navy:ink,i===6));
     if(event.historical)text(p,112,p.y-9,"Historical entry - balance unchanged",5.5,muted);
     rule(p,36,p.y-6,523);p.y-=24;
   });
@@ -147,8 +153,8 @@ export function buildBorrowerStatementPdf(statement: ReturnType<typeof buildBorr
   statement.loans.forEach((loan,index)=>{
     p=ensure(p,loan.repayments.length?112:75,"Loan details");
     rect(p,36,p.y-48,523,42,pale,line);
-    text(p,47,p.y-22,"LOAN "+(index+1)+"  /  "+loan.borrower,8,navy,true);
-    text(p,47,p.y-38,"Started "+loan.date+"   |   Rate "+n(loan.monthlyInterestRate)+"% per month   |   Principal "+money(n(loan.principal)),6.7,muted);
+    text(p,47,p.y-22,fit("LOAN "+(index+1)+"  /  "+loan.borrower,58),8,navy,true);
+    text(p,47,p.y-38,fit("Started "+loan.date+"   |   Rate "+n(loan.monthlyInterestRate)+"% per month   |   Principal "+money(n(loan.principal)),76),6.2,muted);
     text(p,400,p.y-22,"OUTSTANDING",5.8,muted,true);text(p,400,p.y-39,money(lendingOutstanding(loan)),8,navy,true);
     p.y-=62;
     if(!loan.repayments.length){text(p,48,p.y,"No repayments recorded.",7,muted);p.y-=20;return;}
@@ -157,7 +163,8 @@ export function buildBorrowerStatementPdf(statement: ReturnType<typeof buildBorr
     loan.repayments.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).forEach(repayment=>{
       if(p.y-22<62){p=page();header(p,"Loan details");tableHeader(p,repaymentCols,p.y);p.y-=23;}
       const vals=[validDate(repayment.date)?repayment.date:"Undated",money(n(repayment.principal)),money(n(repayment.interestDue)),money(n(repayment.interest)),String(repayment.interestMonths??"-")];
-      vals.forEach((v,i)=>text(p,repaymentCols[i].x,p.y,v,6.2,ink,i===3));
+      const repaymentWidths=[12,12,13,16,7];
+      vals.forEach((v,i)=>text(p,repaymentCols[i].x,p.y,fit(v,repaymentWidths[i]),5.8,ink,i===3));
       if(repayment.balanceAffecting===false)text(p,130,p.y-9,"Historical - account balance unchanged",5.3,muted);
       rule(p,36,p.y-5,523);p.y-=22;
     });
