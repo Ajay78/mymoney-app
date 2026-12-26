@@ -1169,4 +1169,4 @@ The new Next FM-01G workstream is active after the FM-01F merge to staging-next.
 - PR #241 now includes guided repayment modes, live pre-save review, precise validation, collapsed historical-entry options, and mobile/dark-mode styling.
 - Added regression coverage for interest-only repayment without month input and future-date rejection.
 - No financial calculation or posting semantics changed.
-- Exact-head CI, isolated staging preview and user iPhone acceptance are pending. FM-01G remains In Progress; no production changes.
+- User reported device acceptance on 26 December 2026. Exact-head CI is being repaired after one regression assertion failed; isolated preview verification remains pending. FM-01G remains In Progress; no production changes.
