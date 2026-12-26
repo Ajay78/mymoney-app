@@ -999,3 +999,46 @@ PR #234 adds one synthetic table-driven test to `legacyDomainOracle.test.ts`. It
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+
+
+## PR #239 — FM-01G canonical lending interest position and repayment calculations — merged to staging-next
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/239
+- Final PR head: `c583cbb85d9a714745910bd4efea9683532813f4`; exact-head Actions run `51964224783` passed.
+- Merge commit: `16c29471157b35b2e46f8c60df68c7fa79317f8c`.
+- Preserved flexible borrower-led repayments, simple monthly interest, ±5-day anniversary matching, first-of-month exception, month-end clamping, explicit half-month overrides, due/received/pending/advance-interest distinctions and future-dated repayment exclusion.
+- Added detailed borrower CSV/PDF statement generation and isolated synthetic lending fixtures. User accepted phase-1 calculations on iPhone and confirmed statement export working.
+- No production or backend services changed.
+
+## PR #240 — FM-01G legacy parity and lending market benchmark audit — draft audit only
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/240
+- Branch `audit/fm01g-lending-benchmark`, based on the PR #239 baseline; draft/open, not merged.
+- Original P0 findings were used to guide PRs #241–#243 and are now resolved on staging-next. The audit closeout in `FM-01G_LENDING_LEGACY_AND_MARKET_AUDIT.md` records the delivered result. Do not merge the original draft unchanged.
+- Optional ideas (due dates/reminders, expanded transaction linking, forgiveness/write-off, receipts and shareable reminders) remain deferred pending separate design/approval.
+
+## PR #241 — FM-01G borrower-first workflow and guided repayments — merged to staging-next
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/241
+- Final PR head: `c8a55c256e1ace754025715387ceb694f13ee406`; exact-head Actions run `51974549831` passed.
+- Merge commit: `9c8edb0322f5090edc76d33c3942a895adc7454b`.
+- Added canonical borrower grouping, borrower-level outstanding/pending-interest summaries and recovery analytics; optional elapsed-month suggestions, interest-due preview and editable 25%/50%/full-principal shortcuts; explicit Principal only / Interest only / Both repayment modes; chronological loan activity and settlement clarity; Pool activity/reconciliation review; guarded opening-baseline correction; additive opening balance and corrected Pool CSV.
+- User accepted the relevant iPhone staging checks, including repayment/timeline/Pool review and the additive opening-balance/CSV correction.
+- Financial rules and Account/Cash/Pool posting semantics unchanged.
+
+## PR #242 — FM-01G guarded loan deletion and impact preview — merged to staging-next
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/242
+- Final PR head: `889deb3b00f595b68a364e0e01476777a378dc56`; exact-head Actions run `51975391912` passed.
+- Merge commit: `da2fd741591cf51437e5a4aaad31624437bb272a`.
+- Blocks deletion for loans with repayments or dependent linked transaction records; previews borrower, principal, date, funding source and derived-history impact; uses the audited lending-record mutation path. No bank/Cash posting or financial-rule changes.
+
+## PR #243 — FM-01G consolidated borrower statement and Pool deletion integrity — merged to staging-next
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/243
+- Accepted feature head: `21008a0720c769f7993847fdca802c4f17842cef`; Actions run `51977708191` passed.
+- Reconciled feature commit: `0ec818c0c234d7b0b5d66081d896588e29ea478f`; Actions run `51978357169` passed.
+- Merge commit: `9120bc05dbb547784380ceab5c5a9ab793a18423`.
+- User accepted the feature on iPhone staging. The merged Pages deployment succeeded at `https://db873c05.mymoney-staging.pages.dev`.
+- All Borrowers running principal balances are now independent by canonical borrower identity; borrower CSV/PDF rows identify the borrower; Pool funding/adjustment deletion checks the resulting projection across all dates and fails closed for negative/unavailable balances.
+- PR #243 was reconciled on top of PR #242, retaining the guarded loan-deletion changes. Production remains untouched.
