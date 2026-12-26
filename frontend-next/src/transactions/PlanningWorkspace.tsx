@@ -55,6 +55,7 @@ export default function PlanningWorkspace({ mode }: Props) {
     try { setSharedPlanningRecords({ budgets: workspace.budgets.filter((entry) => entry.id !== item.id) }, "Budget limit deleted."); setNotice("Budget deleted."); }
     catch (e) { setError(e instanceof Error ? e.message : "Could not delete this budget."); }
   }
+  function changeBudgetMonth(delta: number) { const [year, monthNumber] = month.split("-").map(Number); const date = new Date(year, monthNumber - 1 + delta, 1); const next = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`; setMonth(next); setEditingBudgetId(null); setNotice(""); }
   function copyPreviousMonth() {
     const [year, m] = month.split("-").map(Number);
     const previous = new Date(Date.UTC(year, m - 2, 1)).toISOString().slice(0, 7);
@@ -88,7 +89,7 @@ export default function PlanningWorkspace({ mode }: Props) {
 
   if (mode === "budgets") return <section className="section-workspace planning-workspace">
     <div className="section-heading"><p className="eyebrow">PLAN YOUR SPENDING</p><h1>Budgets</h1><p className="welcome-copy">Monthly limits, actual expenses and a clearer view of what remains.</p></div>
-    <div className="planning-toolbar"><label>Budget month<input type="month" value={month} onChange={(e) => { setMonth(e.target.value); setEditingBudgetId(null); setNotice(""); }} /></label><button type="button" className="planning-secondary" onClick={copyPreviousMonth}>Copy previous month</button></div>
+    <div className="planning-toolbar"><div className="planning-month-control"><span>Budget month</span><div className="planning-month-picker"><button type="button" aria-label="Previous month" onClick={() => changeBudgetMonth(-1)}>‹</button><input aria-label="Budget month" type="month" value={month} onChange={(e) => { setMonth(e.target.value); setEditingBudgetId(null); setNotice(""); }} /><button type="button" aria-label="Next month" onClick={() => changeBudgetMonth(1)}>›</button></div></div><button type="button" className="planning-secondary" onClick={copyPreviousMonth}>Copy previous month</button></div>
     <div className="planning-summary-grid">
       <article className="planning-summary"><span>Actual expenses</span><strong>{money(overallActual)}</strong><small>Expense transactions only</small></article>
       <article className="planning-summary"><span>Overall limit</span><strong>{overallLimit ? money(overallLimit) : "Not set"}</strong><small>{overallPerformance ? `${Math.round(overallPerformance.percentUsed ?? 0)}% used` : "Set a monthly spending limit"}</small></article>
