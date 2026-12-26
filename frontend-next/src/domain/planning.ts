@@ -2,7 +2,7 @@ import { isDateOnly } from "./dates";
 import { rupeesToMinorUnits } from "./money";
 import type { Transaction } from "../transactions/ledger";
 
-export type BudgetStatus = "no-limit" | "on-track" | "near-limit" | "over-budget";
+export type BudgetStatus = "no-limit" | "on-track" | "near-limit" | "limit-reached" | "over-budget";
 export type BudgetPerformance = { actual: number; limit: number | null; remaining: number | null; percentUsed: number | null; status: BudgetStatus };
 export type SavingsGoalInput = { target: number; saved: number; targetDate?: string; monthlyContribution?: number; planStartDate?: string; planStartSaved?: number };
 export type SavingsGoalProgress = { percentComplete: number; remaining: number; requiredMonthly: number | null; projectedCompletion: string | null; planStatus: "completed" | "on-track" | "behind-plan" | "no-plan"; varianceFromPlan: number | null };
@@ -36,7 +36,7 @@ export function budgetPerformance(actual: number, limit: number | null): BudgetP
   if (!Number.isFinite(limit) || limit <= 0) throw new Error("Budget limit must be greater than zero.");
   const actualMinor = minor(actual), limitMinor = minor(limit), remainingMinor = limitMinor - actualMinor;
   const percentUsed = actualMinor / limitMinor * 100;
-  return { actual, limit, remaining: fromMinor(remainingMinor), percentUsed, status: percentUsed >= 100 ? "over-budget" : percentUsed >= 80 ? "near-limit" : "on-track" };
+  return { actual, limit, remaining: fromMinor(remainingMinor), percentUsed, status: percentUsed > 100 ? "over-budget" : percentUsed === 100 ? "limit-reached" : percentUsed >= 80 ? "near-limit" : "on-track" };
 }
 
 function monthDistance(from: string, to: string): number {
