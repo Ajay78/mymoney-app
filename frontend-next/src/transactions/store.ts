@@ -1,4 +1,5 @@
-import { sampleAccounts, sampleTransactions, type Account, type Transaction } from "./ledger";
+import { createTransaction, sampleAccounts, sampleTransactions, type Account, type Transaction } from "./ledger";
+import { recurringOccurrencePaymentState } from "../domain/planning";
 import { createFullTestSnapshot } from "./test-fixtures";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
@@ -213,6 +214,59 @@ export function setSharedLendingRecords(patch: Partial<Pick<WorkspaceSnapshot, "
 export function setSharedDataHealthReviews(value: DataHealthReview[]) { commit({ dataHealthReviews: value }); }
 export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }
 export function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) { commit(patch, reason); }
+export type PlannedPaymentRequest = {
+  target: "commitment" | "occurrence";
+  recordId: string;
+  paymentId: string;
+  amount: number;
+  date: string;
+  accountId: string;
+  paymentMode?: "Account" | "Cash";
+  allowNegativeBalance?: boolean;
+};
+
+/** Atomically creates one linked transaction and updates its planning record. */
+export function recordPlannedPayment(request: PlannedPaymentRequest): Transaction {
+  if (!request.paymentId.trim()) throw new Error("A unique payment reference is required.");
+  const existingPayment = snapshot.transactions.find(item => item.plannedPaymentId === request.paymentId);
+  if (existingPayment) return existingPayment;
+  const collection = request.target === "commitment" ? snapshot.paymentCommitments : snapshot.recurringOccurrences;
+  const record = collection.find(item => item.id === request.recordId);
+  if (!record) throw new Error("This planned payment could not be found. Refresh and try again.");
+  const scheduledAmount = Number(record.amount ?? 0);
+  const paidAmount = Number(record.paidAmount ?? 0);
+  if (!Number.isFinite(request.amount) || request.amount <= 0 || Math.round(request.amount * 100) !== request.amount * 100) {
+    throw new Error("Enter a payment amount greater than zero with up to two decimal places.");
+  }
+  const remaining = request.target === "commitment"
+    ? Math.round((scheduledAmount - paidAmount) * 100) / 100
+    : recurringOccurrencePaymentState(scheduledAmount, Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string }[] : []).remainingAmount;
+  if (request.amount > remaining + 0.000001) throw new Error(`Payment exceeds the remaining amount of ₹${remaining.toLocaleString("en-IN")}.`);
+  const kind = String(record.kind ?? "Expense");
+  if (!["Income", "Expense", "Investment"].includes(kind)) throw new Error("This planned item has an unsupported transaction type.");
+  const transaction = createTransaction({
+    kind, amount: request.amount, date: request.date, title: String(record.name ?? "Planned payment"),
+    category: String(record.category ?? "Uncategorised"), accountId: request.accountId,
+    paymentMode: request.paymentMode ?? "Account", notes: String(record.notes ?? ""),
+    systemManaged: true, linkedRecordType: "recurring",
+    plannedPaymentId: request.paymentId,
+    ...(request.target === "commitment" ? { paymentCommitmentId: record.id } : { recurringOccurrenceId: record.id, recurringTemplateId: String(record.templateId ?? "") , recurringDueDate: String(record.dueDate ?? "") }),
+  }, snapshot.accounts, snapshot.transactions, request.allowNegativeBalance ?? false);
+  const updated = { ...record };
+  if (request.target === "commitment") {
+    const nextPaid = Math.round((paidAmount + request.amount) * 100) / 100;
+    Object.assign(updated, { paidAmount: nextPaid, status: nextPaid >= scheduledAmount - 0.000001 ? "paid" : "partial", paymentTransactionIds: [...(Array.isArray(record.paymentTransactionIds) ? record.paymentTransactionIds as string[] : []), transaction.id] });
+    commit({ transactions: [...snapshot.transactions, transaction], paymentCommitments: snapshot.paymentCommitments.map(item => item.id === record.id ? updated : item) }, "Record payment against commitment.");
+  } else {
+    const payments = Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string; date?: string }[] : [];
+    const nextPayments = [...payments, { amount: request.amount, transactionId: transaction.id, date: request.date }];
+    const state = recurringOccurrencePaymentState(scheduledAmount, nextPayments);
+    Object.assign(updated, { payments: nextPayments, transactionIds: nextPayments.map(item => item.transactionId).filter((id): id is string => Boolean(id)), paidAmount: state.paidAmount, status: state.status });
+    commit({ transactions: [...snapshot.transactions, transaction], recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === record.id ? updated : item) }, "Record payment against recurring occurrence.");
+  }
+  return transaction;
+}
+
 
 export type HistoricalCashReviewRequest =
   | { key: string; decision: "left_unlinked" }
