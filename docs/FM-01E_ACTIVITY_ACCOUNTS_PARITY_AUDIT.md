@@ -471,3 +471,6 @@ The feature branch groups related everyday Activity improvements in one delivery
 ## Optional split expenses — PR #232 — in progress
 
 An expense can optionally carry two or more category allocations under one transaction. The parent amount remains the sole balance posting; allocation amounts are validated in integer paise to total the payment exactly. Edit and Duplicate retain the allocations. Activity search/category filters and details, account movement details and selected CSV export surface the allocation breakdown. Bulk category changes are not offered when selected records include split expenses. Ordinary expenses remain single-category and unchanged. No separate child transactions are created. Category allocation aggregation in future Budgets/Analytics is intentionally deferred to FM-01F/FM-01I; no budget/report parity is claimed by this PR. CI, exact-head staging and user acceptance pending.
+
+
+PR #232 UX refinement: expense category choices are grouped for faster selection, with two additive categories; legacy labels are retained. Split allocations are unique by normalized category name, start blank, and display exact remaining amount. Activity uses a neutral split-category count and exposes the actual breakdown in details. Mobile Activity row columns now explicitly accommodate selection checkbox, kind icon, description and amount.
