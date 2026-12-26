@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest";
+import { advanceRecurringDate, budgetActual, budgetPerformance, recurringOccurrencePaymentState, savingsGoalProgress } from "./planning";
+import type { Transaction } from "../transactions/ledger";
+
+const tx = (overrides: Partial<Transaction>): Transaction => ({ id: "t", kind: "Expense", amount: 100, date: "2026-12-10", title: "Test", category: "Household", accountId: "a", ...overrides });
+
+describe("FM-01F planning domain", () => {
+  it("counts only expenses and keeps overall split receipts to one parent amount", () => {
+    const rows = [tx({ amount: 100, category: "Groceries", allocations: [{ category: "Groceries", amount: 60 }, { category: "Home", amount: 40 }] }), tx({ id: "income", kind: "Income", amount: 500 }), tx({ id: "investment", kind: "Investment", amount: 200 }), tx({ id: "transfer", kind: "Transfer", amount: 75 }), tx({ id: "other-month", date: "2026-11-30" })];
+    expect(budgetActual(rows, "2026-12", "__overall__")).toBe(100);
+    expect(budgetActual(rows, "2026-12", "Groceries")).toBe(60);
+    expect(budgetActual(rows, "2026-12", "Home")).toBe(40);
+    expect(budgetActual(rows, "2026-12", "Household")).toBe(0);
+  });
+  it("falls back to the parent category for ordinary expenses and uses exact month boundaries", () => {
+    expect(budgetActual([tx({ date: "2026-12-31", amount: 250 }), tx({ id: "next", date: "2027-01-01", amount: 900 })], "2026-12", "Household")).toBe(250);
+  });
+  it("preserves the 80% near-limit and 100% over-budget thresholds", () => {
+    expect(budgetPerformance(80, 100).status).toBe("near-limit");
+    expect(budgetPerformance(100, 100).status).toBe("over-budget");
+    expect(budgetPerformance(101, 100).remaining).toBe(-1);
+    expect(budgetPerformance(20, null).status).toBe("no-limit");
+  });
+  it("calculates manual goal progress and a clearly estimated completion date", () => {
+    expect(savingsGoalProgress({ target: 1000, saved: 300, targetDate: "2027-06-30", monthlyContribution: 100, planStartDate: "2026-12-01", planStartSaved: 100 }, "2027-02-01")).toMatchObject({ percentComplete: 30, remaining: 700, requiredMonthly: 140, projectedCompletion: "2027-09-01", planStatus: "on-track", varianceFromPlan: 0 });
+  });
+  it("clamps recurring monthly, quarterly and yearly dates at month ends and handles leap years", () => {
+    expect(advanceRecurringDate("2026-01-31", "monthly")).toBe("2026-02-28");
+    expect(advanceRecurringDate("2024-01-31", "monthly")).toBe("2024-02-29");
+    expect(advanceRecurringDate("2026-11-30", "quarterly")).toBe("2027-02-28");
+    expect(advanceRecurringDate("2024-02-29", "yearly")).toBe("2025-02-28");
+    expect(advanceRecurringDate("2026-12-25", "weekly")).toBe("2027-01-01");
+  });
+  it("derives partial and paid occurrence state from linked actual payments", () => {
+    expect(recurringOccurrencePaymentState(100, [{ amount: 40 }, { amount: 35 }])).toMatchObject({ paidAmount: 75, remainingAmount: 25, status: "partial" });
+    expect(recurringOccurrencePaymentState(100, [{ amount: 40 }, { amount: 60 }]).status).toBe("paid");
+    expect(() => recurringOccurrencePaymentState(100, [{ amount: 101 }])).toThrow(/cannot exceed/);
+  });
+});
