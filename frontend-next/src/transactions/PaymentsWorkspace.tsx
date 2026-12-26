@@ -119,7 +119,7 @@ export default function PaymentsWorkspace() {
   function startEdit(record: PlanningSourceRecord) {
     setEditing(record.id); setName(String(record.name ?? "")); setAmount(String(record.amount ?? ""));
     setDate(String(record.nextDueDate ?? record.dueDate ?? today())); setKind(String(record.kind ?? "Expense"));
-    setFrequency(String(record.frequency ?? "monthly")); setEndMode((record.endMode === "duration" || record.endMode === "date" ? record.endMode : "forever")); setDurationMonths(String(record.durationMonths ?? 12)); setDurationQuarters(String(record.durationQuarters ?? (Math.floor((Number(record.durationMonths ?? 12) - 1) / 3) + 1))); setEndDate(String(record.endDate ?? "")); setCategory(String(record.category ?? ""));
+    setFrequency(String(record.frequency ?? "monthly")); setEndMode((record.endMode === "duration" || record.endMode === "date" ? record.endMode : "forever")); setDurationMonths(String(record.durationMonths ?? 12)); setDurationQuarters(String(record.durationQuarters ?? (Math.floor(Number(record.durationMonths ?? 12) / 3) + 1))); setEndDate(String(record.endDate ?? "")); setCategory(String(record.category ?? ""));
     setAccountId(String(record.accountId ?? "")); setNotes(String(record.notes ?? "")); setShowForm(true); setError("");
   }
   function save(e: React.FormEvent) {
