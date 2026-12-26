@@ -629,9 +629,14 @@ A `Prioritised` item is explicitly selected by the user as the next module after
 | ID | Related feature | Enhancement idea | Rationale / expected value | Priority | Status |
 |---|---|---|---|---|---|
 | EN-FM01F-GOALS-01 | FM-01F Goals | Add a dated goal activity ledger with manual contributions, withdrawals and adjustments, optional links to existing Activity transactions, transaction-link lifecycle safeguards, accurate monthly-plan comparisons and date-based completion projections. | Makes progress explainable and auditable, handles contributions between plan dates correctly, and closes the gap between a single manually edited saved total and leading goal-tracking apps. Preserve tracking-only behaviour; no duplicate transactions or account balance effects. | P1 | Accepted by user on 26 Dec 2026; exact-head CI and isolated staging deployment passed |
-| EN-FM01F-BUDGETS-01 | FM-01F Budgets | Budget v2 enhancement milestone; scope to be discovered after Goals v2 acceptance. Preserve the accepted Budget baseline and existing split-expense/threshold/copy semantics. | User explicitly selected Budget as the next enhancement after Goals v2. Avoid expanding two modules at once; define priorities and safeguards when Goals v2 closes. | P1 | Active |
+| EN-FM01F-BUDGETS-01 | FM-01F Budgets | Budgets v2: monthly spending pace and clearly labelled month-end estimate; prior-month actual comparison; consolidated threshold alerts; category-level comparisons and Activity drill-down; review-before-copy flow. Preserve accepted baseline calculations, split-expense allocation, threshold, edit/delete and non-overwriting copy semantics. | Turns the accepted limit tracker into a practical monthly spending-control experience without automatic money movement or changes to financial rules. | P1 | In Progress — implementation on PR #238; CI, exact-head staging and user acceptance pending |
 
 
 
 ### Sequence update — 26 December 2026
 Goals v2 is accepted. **EN-FM01F-BUDGETS-01 is now the active enhancement milestone**; discover and agree its scope before implementation. The original Budget baseline remains accepted. Payments & Recurring and Calendar remain parked until Budgets v2 acceptance.
+
+
+### Budgets v2 implementation checkpoint — 26 December 2026
+
+User approved the five-part scope after the audit. Implementation adds a four-part monthly summary, average daily spending pace, a clearly labelled month-end estimate for the current month only, previous-month recorded-expense comparison, consolidated attention for 80%/100%/>100% statuses, category-level month comparison, and a review preview before copying only missing prior-month budgets. Forecasts are estimates only; no transactions, account balances or financial rules are changed. Split allocations remain category-specific and overall totals count the parent expense once. Original Budget baseline remains accepted. Payments & Recurring and Calendar remain parked. PR #238 is open/draft/unmerged; exact-head CI and isolated staging deployment are pending.
