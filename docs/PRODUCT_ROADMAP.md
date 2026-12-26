@@ -1023,3 +1023,18 @@ PR #232 optional split expense allocations is merged to `staging-next` at `14992
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+
+
+## FM-01E deferral acceptance and FM-01F start — 26 December 2026
+
+This entry supersedes older historical statements that FM-01F must remain blocked after FM-01E. The user explicitly accepted the following dependency-based deferrals and authorised FM-01F to begin:
+
+- **Recurring-linked transaction lifecycle and payment-commitment canonical collections:** deliver in FM-01F; FM-01E account-reference and linked-lifecycle parity remains tracked as a cross-module dependency, not silently marked complete.
+- **Full Data Health / Audit / Corrections:** deliberately held until all applicable canonical Next modules and record collections exist; deliver one coherent improved experience at FM-01J. The current Next Data Health remains provisional. No piecemeal Data Health work is authorised.
+- **Full PDF/CSV reports and cross-module analytics:** FM-01I.
+- **Full backup/restore parity:** FM-01J.
+- **Split-expense category allocation aggregation in budgets:** FM-01F; cross-module reporting aggregation remains FM-01I.
+
+FM-01E remains **In Progress**; these accepted deferrals do not certify its complete legacy parity or release readiness. Its stable ledger/account contracts and merged staging baseline are sufficient to begin dependent module design and implementation. No production `main`, production Pages, Worker, D1, OAuth, Drive, production configuration or real financial data changes are authorised.
+
+**FM-01F is now the active module.** Begin with the source-level legacy audit and domain/experience design in [FM-01F Budgets, Goals & Recurring Design](FM-01F_BUDGETS_GOALS_RECURRING_DESIGN.md). The first runtime batch must establish backward-compatible canonical records and domain contracts before building the user-facing workspaces. Preserve the modernisation principle: **Preserve the intelligence. Reinvent the experience.**
