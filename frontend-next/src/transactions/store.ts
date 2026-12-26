@@ -221,9 +221,13 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     const nextTransactions = patch.transactions ?? snapshot.transactions;
     const nextById = new Map(nextTransactions.map(item => [item.id, item]));
     const candidateEntries = patch.goalEntries ?? snapshot.goalEntries;
+    const goalIds = new Set((patch.goals ?? snapshot.goals).map(item => item.id));
     const seenTransactionIds = new Set<string>();
     const synchronized = candidateEntries.map(entry => {
+      if (!goalIds.has(String(entry.goalId ?? ""))) throw new Error("Goal activity must belong to an existing savings goal.");
       const transactionId = typeof entry.transactionId === "string" ? entry.transactionId : "";
+      if (entry.source === "transaction" && !transactionId) throw new Error("Choose an existing Activity transaction for this linked goal entry.");
+      if (entry.source === "manual" && transactionId) throw new Error("A manual goal entry cannot also reference an Activity transaction.");
       if (!transactionId) return entry;
       if (seenTransactionIds.has(transactionId)) throw new Error("An Activity transaction can be linked to only one goal activity entry.");
       seenTransactionIds.add(transactionId);
