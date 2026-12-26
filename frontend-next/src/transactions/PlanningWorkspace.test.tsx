@@ -53,6 +53,8 @@ describe("FM-01F planning workspaces", () => {
     ] });
     render(<PlanningWorkspace mode="budgets" />);
     fireEvent.click(screen.getByRole("button", { name: "Copy previous month" }));
+    expect(screen.getByRole("heading", { name: "Review budgets to copy" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Copy 1 budget(s)" }));
     const copied = getWorkspaceSnapshot().budgets.filter(item => item.month === current);
     expect(copied).toHaveLength(1);
     expect(copied[0]).toMatchObject({ category: "Household", amount: 12000 });
