@@ -59,6 +59,30 @@ describe("borrower lending statements", () => {
     expect(csv).toContain("Historical · balance unchanged");
   });
 
+  it("keeps consolidated running principal balances separate for each borrower identity", () => {
+    const secondLoan = { ...loans[0], id: "l2", borrower: "Neha", principal: 2500, repayments: [] };
+    const repeatLoan = { ...loans[0], id: "l3", borrower: "Ajay", borrowerPhone: "9876543210", principal: 5000, repayments: [
+      { id: "r3", principal: 1000, interest: 0, interestDue: 0, date: "2026-09-18", paymentMode: "Cash" },
+    ] };
+    const statement = buildBorrowerStatement([
+      { ...loans[0], borrower: "Ajay", borrowerPhone: "9876543210" },
+      secondLoan,
+      repeatLoan,
+    ], accounts, "2026-10-18");
+    const byBorrower = new Map<string, number>();
+    for (const event of statement.events) {
+      const key = String(event.borrowerKey);
+      const expected = (byBorrower.get(key) ?? 0) + Number(event.principalLent ?? 0) - Number(event.principalRecovered ?? 0);
+      byBorrower.set(key, expected);
+      expect(event.runningBalance).toBe(expected);
+    }
+    expect(statement.events.filter(event => event.borrower === "Neha").map(event => event.runningBalance)).toEqual([2500]);
+    const csv = buildBorrowerStatementCsv(statement, "All Borrowers", "2026-10-18");
+    expect(csv).toContain("Date,Borrower,Event,Loan #");
+    expect(csv).toContain("Ajay");
+    expect(csv).toContain("Neha");
+  });
+
   it("generates a consolidated PDF containing every borrower and loan", () => {
     const secondLoan = { ...loans[0], id: "l2", borrower: "Neha", principal: 2500, repayments: [] };
     const statement = buildBorrowerStatement([...loans, secondLoan], accounts, "2026-10-18");
