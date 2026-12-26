@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { accountBalance } from "./ledger";
 import {
   getWorkspaceSnapshot,
+  markRecurringOccurrenceMissed,
   recordPlannedPayment,
   removePlannedPayment,
   resetTransactionWorkspaceStore,
@@ -32,6 +33,17 @@ describe("FM-01F linked planned payments", () => {
     expect(snapshot.paymentCommitments[0]).toMatchObject({ paidAmount: 600, status: "partial" });
     expect(snapshot.transactions.filter(item => item.paymentCommitmentId === "bill-1")).toHaveLength(1);
     expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(233900);
+  });
+
+  it("marks only due unpaid occurrences missed without posting a transaction", () => {
+    setSharedPlanningRecords({
+      recurringOccurrences: [{ id: "phone::2026-12-01", templateId: "phone", name: "Phone bill", kind: "Expense", amount: 500, dueDate: "2026-12-01", status: "upcoming", payments: [], transactionIds: [] }],
+    });
+    const before = getWorkspaceSnapshot().transactions;
+    markRecurringOccurrenceMissed("phone::2026-12-01", "2026-12-26");
+    expect(getWorkspaceSnapshot().recurringOccurrences[0]).toMatchObject({ status: "missed", missedAt: "2026-12-26" });
+    expect(getWorkspaceSnapshot().transactions).toEqual(before);
+    expect(() => markRecurringOccurrenceMissed("missing", "2026-12-26")).toThrow(/could not be found/);
   });
 
   it("tracks partial recurring payments and rejects overpayment", () => {
