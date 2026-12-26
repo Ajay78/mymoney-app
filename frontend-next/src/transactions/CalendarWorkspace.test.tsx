@@ -18,7 +18,7 @@ describe("FM-01F Calendar and forecast", () => {
     expect(screen.getByText("Sample salary credit")).toBeInTheDocument();
     expect(screen.getByText("Electricity bill")).toBeInTheDocument();
     expect(screen.getByText("Rent")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Open Activity" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Open Activity" })[0]);
     expect(onOpenTransaction).toHaveBeenCalledWith("tx-1");
     fireEvent.click(screen.getAllByRole("button", { name: "Open planning" })[0]);
     expect(onOpenPlanning).toHaveBeenCalledOnce();
