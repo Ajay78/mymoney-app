@@ -1030,3 +1030,8 @@ PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-da
 PR #234 was merged into `staging-next` at `b89f7ab568bd7beec89fb4e0d1973768be21d903`; the branch now points to that merge commit. The exact merge-commit Next Pages deployment succeeded at https://e35e5952.mymoney-next-staging.pages.dev. PR #234 is test-only and preserves the approved DEC-054 and PR #198 exceptions. This supersedes the earlier PR #234 notes saying it was open/unmerged or awaiting acceptance. FM-01E remains In Progress.
 
 PR #235 adds the legacy Data Health duplicate-review ability to delete either candidate directly after an explicit confirmation. Deletion is limited to ordinary, non-linked/non-system-managed transactions and goes through the shared transaction store/audit pipeline. It does not auto-delete, merge pairs, or change balance rules. Exact-head CI and staging deployment plus user acceptance remain pending; PR #235 is open and unmerged. FM-01F remains gated.
+
+
+## PR #235 final verification — 26 December 2026
+
+PR #235 final code head `d8c43f1162cc4f0d8ab844de4c6b9058d79961df` passed GitHub Actions run `51895609357` (TypeScript typecheck, ESLint, all unit tests and production build). The exact-head isolated Next Pages preview deployed successfully at https://05a64381.mymoney-next-staging.pages.dev (deployment `05a64381-5447-4fa3-a2a1-79b72428bf6f`). An earlier lint run caught one `prefer-const` issue in the new test; it was corrected before this final passing run. User iPhone/staging acceptance remains pending; PR #235 is open and unmerged. Production remains untouched.
