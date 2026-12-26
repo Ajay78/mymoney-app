@@ -47,6 +47,7 @@
 .goal-metrics small { color:#9aa69f; font-size:9px; }
 .goal-metrics strong { margin-top:4px; font-size:11px; overflow-wrap:anywhere; }
 @media(max-width:760px) {
+ .planning-workspace { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
  .planning-toolbar { align-items:stretch; flex-direction:column; }
  .planning-toolbar label { width:100%; }
  .planning-summary-grid { gap:8px; }
