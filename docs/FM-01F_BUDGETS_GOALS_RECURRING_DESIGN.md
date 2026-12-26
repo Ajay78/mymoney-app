@@ -200,3 +200,6 @@ Group related implementation into cohesive batches where safe. Do not split into
 - Date inputs in planning forms are width-constrained, use a mobile-friendly control size, and their grid labels can shrink without forcing horizontal overflow.
 - Budget remaining amount and View transactions action are displayed on separate lines to avoid text/action collision on narrow screens.
 - Payment undo actions deduplicate repeated transaction IDs so the same linked payment is not presented twice.
+
+
+- Budget creation action is positioned above the Monthly limits card. The saved budget list remains inside the card, and the create/edit form opens beneath the saved list within that card.
