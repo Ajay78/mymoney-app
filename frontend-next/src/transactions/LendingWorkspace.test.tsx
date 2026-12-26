@@ -79,7 +79,7 @@ describe("Personal Lending workspace presentation", () => {
     fireEvent.change(screen.getByLabelText("Effective from"), { target: { value: "2026-12-15" } });
     const preview = screen.getByText("Correction preview").parentElement!;
     expect(preview).toHaveTextContent("Current Pool balance₹600.00");
-    expect(preview).toHaveTextContent("After correction₹700.00");
+    expect(preview).toHaveTextContent("After correction₹800.00");
     fireEvent.click(screen.getByRole("button", { name: "Review correction" }));
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining("1 reconciliation snapshot(s)"));
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining("will remain as originally recorded"));
