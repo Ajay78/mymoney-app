@@ -48,6 +48,23 @@ describe("Personal Lending workspace presentation", () => {
     expect(screen.getByText(/No reconciliation snapshots yet/)).toBeInTheDocument();
   });
 
+  it("shows the opening balance baseline and labels reconciliation variance", () => {
+    setSharedLendingRecords({
+      lendingPoolOpeningBalance: { id: "pool-opening", amount: 500, date: "2026-12-01", note: "Opening count" },
+      lendingPoolReconciliations: [
+        { id: "pool-match", date: "2026-12-10", countedBalance: 500, calculatedBalance: 500, difference: 0 },
+        { id: "pool-surplus", date: "2026-12-11", countedBalance: 550, calculatedBalance: 500, difference: 50 },
+        { id: "pool-shortfall", date: "2026-12-12", countedBalance: 450, calculatedBalance: 500, difference: -50 },
+      ],
+    });
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: "Lending Pool" }));
+    expect(screen.getByText("Opening balance")).toBeInTheDocument();
+    expect(screen.getByText("Matched")).toBeInTheDocument();
+    expect(screen.getByText("Surplus counted")).toBeInTheDocument();
+    expect(screen.getByText("Shortfall counted")).toBeInTheDocument();
+  });
+
   it("uses the shared design-system dialog and form controls for New loan and Add funds", () => {
     render(<LendingWorkspace />);
     fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
