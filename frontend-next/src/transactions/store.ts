@@ -201,21 +201,23 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     const removedGoalIds = new Set(snapshot.goals.filter(item => !retainedGoalIds.has(item.id)).map(item => item.id));
     if (removedGoalIds.size) patch.goalEntries = snapshot.goalEntries.filter(entry => !removedGoalIds.has(String(entry.goalId ?? "")));
   }
-  if (patch.transactions) {
-    const nextTransactions = patch.transactions;
+  if (patch.transactions || patch.goalEntries) {
+    const nextTransactions = patch.transactions ?? snapshot.transactions;
     const nextById = new Map(nextTransactions.map(item => [item.id, item]));
     const candidateEntries = patch.goalEntries ?? snapshot.goalEntries;
-    for (const entry of candidateEntries) {
-      const transactionId = typeof entry.transactionId === "string" ? entry.transactionId : "";
-      if (!transactionId) continue;
-      const source = nextById.get(transactionId);
-      if (!source) throw new Error("This transaction is linked to a goal. Unlink or remove the goal activity before deleting the transaction.");
-    }
+    const seenTransactionIds = new Set<string>();
     const synchronized = candidateEntries.map(entry => {
       const transactionId = typeof entry.transactionId === "string" ? entry.transactionId : "";
-      const source = transactionId ? nextById.get(transactionId) : undefined;
-      if (source && source.date > localToday()) throw new Error("A linked goal activity must reference an actual transaction dated today or earlier.");
-      return source ? { ...entry, amount: source.amount, date: source.date } : entry;
+      if (!transactionId) return entry;
+      if (seenTransactionIds.has(transactionId)) throw new Error("An Activity transaction can be linked to only one goal activity entry.");
+      seenTransactionIds.add(transactionId);
+      const source = nextById.get(transactionId);
+      if (!source) throw new Error("Choose an existing Activity transaction for this goal link.");
+      if (source.systemManaged || source.linkedRecordType || source.plannedPaymentId || source.recurringTemplateId || source.recurringOccurrenceId || source.lendingLoanId) {
+        throw new Error("This Activity transaction is already managed or linked to another feature.");
+      }
+      if (source.date > localToday()) throw new Error("A linked goal activity must reference an actual transaction dated today or earlier.");
+      return { ...entry, amount: source.amount, date: source.date };
     });
     if (JSON.stringify(synchronized) !== JSON.stringify(candidateEntries)) patch.goalEntries = synchronized;
   }
