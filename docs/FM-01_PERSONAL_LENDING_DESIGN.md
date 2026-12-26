@@ -178,3 +178,23 @@ This checkpoint is still awaiting exact-head CI, staging preview and user iPhone
 ### PDF ledger spacing and export placement acceptance — 26 December 2026
 
 The user accepted the PDF spacing correction on iPhone. The explanatory text below “Principal Movement Ledger” now has additional vertical separation before the table header to prevent overlap. Export actions are grouped with their relevant workspace areas: all-lending CSV and all-borrowers PDF in the Borrowers tab, and Pool CSV in the Lending Pool tab; there is no global export row. This records user review of the visible layout only; exact-head CI and a fresh staging deployment must still be verified before treating the changes as fully validated. PR #239 remains open and unmerged.
+
+
+## FM-01G — borrower-first workflow improvement (PR #241)
+
+**Status:** In progress; draft PR against `staging-next`. This is an additive workflow improvement informed by public product patterns from Wallet by BudgetBakers, MoneyFlux and specialist lending trackers.
+
+### Implemented in the current branch
+- Repeat loans are grouped by borrower using normalized name and phone identity. Indian +91 prefix is normalized against a 10-digit number; same-name borrowers with different phone numbers remain separate. Loan records and their own repayment histories remain distinct within each group.
+- Borrower groups show combined outstanding principal and pending interest; overview adds borrower count and principal recovery rate.
+- Individual borrower statement exports now use the same borrower identity as grouping, avoiding accidental combination of unrelated people who share a name.
+- Outside the automatic anniversary window, the repayment form offers a calendar elapsed-month suggestion. It is explicitly optional and must be applied by the user; it never silently changes the saved interest-month override.
+- Repayment entry includes an interest-due snapshot preview, explicitly distinguished from interest actually received.
+- Quick principal shortcuts offer 25%, 50% and full outstanding principal; amounts remain editable before save.
+- Borrower grouping and elapsed-month suggestion helpers have focused unit tests.
+
+### Preserved boundaries
+No change to DEC-020 monthly simple-interest formula, ±5-day anniversary matching, first-of-month special window, month-end clamping, half-month manual overrides, due/received/advance-credit treatment, or account/Cash/Lending Pool posting. No mandatory due dates, automatic reminders, compound interest, fixed instalments, forgiveness/write-off, or transaction linking introduced. No production services or real user data touched.
+
+### Validation still required
+Exact-head CI, exact-head isolated Pages preview, mobile and dark-mode acceptance, repeat-borrower grouping, same-name disambiguation, manual month suggestion, repayment preview, quick amount editing, and regression for linked interest income and Pool/Account/Cash balances.
