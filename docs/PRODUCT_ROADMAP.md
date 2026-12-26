@@ -1094,3 +1094,7 @@ The user approved the five-part Budgets v2 scope after the audit. Implementation
 
 
 The exact Budgets v2 code head `86ebe1a2bc366213752d894b9aaff067b438b24a` has successfully built and deployed to isolated Next staging preview https://7d7a6271.mymoney-next-staging.pages.dev. Cloudflare's build completed TypeScript and Vite production build. No GitHub Actions run or combined status was returned for this exact head, so ESLint and unit tests remain unverified. Do not start user acceptance until the automated regression gate is verified. Budgets v2 remains In Progress; PR #238 is open/draft/unmerged and production untouched.
+
+
+### Budgets v2 user acceptance checkpoint — 26 December 2026
+The user has passed the iPhone staging checklist for the Budgets v2 experience. This is device acceptance only; automated unit-test and lint verification for the exact current head remains pending. Budgets v2 remains in progress until that check is recorded. PR #238 remains open/draft/unmerged; do not merge without the user's explicit “Merge”. Production remains untouched.
