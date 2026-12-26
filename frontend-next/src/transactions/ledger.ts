@@ -73,6 +73,10 @@ export function createTransaction(
       }
       allocatedMinor += Math.round(allocation.amount * 100);
     }
+    const allocationCategories = input.allocations.map((item) => item.category.trim().toLocaleLowerCase());
+    if (new Set(allocationCategories).size !== allocationCategories.length) {
+      throw new Error("Use each category only once in a split. Combine amounts for the same category.");
+    }
     if (allocatedMinor !== Math.round(input.amount * 100)) {
       throw new Error("Category allocations must add up exactly to the expense amount.");
     }
