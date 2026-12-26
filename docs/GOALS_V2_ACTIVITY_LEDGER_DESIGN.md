@@ -18,7 +18,7 @@ A goal entry is a tracking record, not a bank posting. Creating, editing, deleti
 
 Each goal has an opening balance and a dated activity ledger.
 
-- Existing goals: carry the current saved amount forward as the opening balance when ledger tracking begins. Use an explicit ledger-start date and label the amount as a carried-forward opening balance. Do not invent historical contribution dates.
+- Existing goals: carry the current saved amount forward as the opening balance as of the day ledger tracking begins. Set the ledger-start date to that day, label the amount as a carried-forward legacy balance, and do not backfill or link older transactions that may already be included in the saved total. New entries and transaction links must be dated on/after the ledger-start date. Do not invent historical contribution dates.
 - New goals: the initial saved amount is the opening balance.
 - Activity types: Contribution (+), Withdrawal (-), Adjustment increase (+), Adjustment decrease (-).
 - Amounts are positive inputs with direction expressed by activity type; calculations use safe integer paise.
@@ -69,7 +69,7 @@ The goal edit form changes goal metadata (name, target, target date and monthly 
 - Add a new optional `goalEntries` collection to the schema-v1 workspace snapshot. Older snapshots without it normalize to an empty array in memory.
 - Preserve all existing goal fields and unknown properties.
 - Do not bump the workspace schema version, clear storage, rewrite unrelated records or connect backend services.
-- Existing saved amounts become opening balances only when ledger tracking is initialized; no fabricated historical activity.
+- Existing saved amounts become opening balances only when ledger tracking is initialized, using the current date as the start boundary; older Activity transactions are excluded from linking to prevent double counting. No fabricated historical activity.
 - Keep the current legacy plan baseline fields and reset semantics.
 - Linked transaction references are validated and audited. Do not change DEC-050, DEC-054, account-balance calculations, Cash Wallet or Lending rules.
 
