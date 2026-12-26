@@ -34,7 +34,7 @@ describe("borrower lending statements", () => {
     expect(csv).toContain("Historical · balance unchanged");
   });
 
-  it("generates a styled multi-section PDF statement blob", () => {
+  it("generates a consolidated PDF containing every borrower and loan", () => {\n    const secondLoan = { ...loans[0], id: "l2", borrower: "Neha", principal: 2500, repayments: [] };\n    const statement = buildBorrowerStatement([...loans, secondLoan], accounts, "2026-10-18");\n    expect(statement.loans.map(loan => loan.borrower)).toEqual(["=SUM(A1:A2)", "Neha"]);\n    expect(statement.summary.principalLent).toBe(12500);\n    const blob = buildBorrowerStatementPdf(statement, "All Borrowers", "2026-10-18");\n    expect(blob.type).toBe("application/pdf");\n    expect(blob.size).toBeGreaterThan(100);\n  });\n\n  it("generates a styled multi-section PDF statement blob", () => {
     const statement = buildBorrowerStatement(loans, accounts, "2026-10-18");
     const blob = buildBorrowerStatementPdf(statement, "Test borrower", "2026-10-18");
     expect(blob.type).toBe("application/pdf");
