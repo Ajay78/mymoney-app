@@ -21,6 +21,20 @@ describe("FM-01F planning workspaces", () => {
     expect(JSON.stringify(getWorkspaceSnapshot().transactions)).toBe(before);
   });
 
+  it("drills from a category budget into its matching Activity transactions", () => {
+    const onOpenTransaction = vi.fn();
+    render(<PlanningWorkspace mode="budgets" onOpenTransaction={onOpenTransaction} />);
+    fireEvent.change(screen.getByPlaceholderText("Overall monthly budget"), { target: { value: "Household" } });
+    fireEvent.change(screen.getByLabelText("Monthly limit (₹)"), { target: { value: "20000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save budget" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "View transactions" })[0]);
+    const openButtons = screen.getAllByRole("button", { name: "Open Activity" });
+    expect(openButtons.length).toBeGreaterThan(0);
+    fireEvent.click(openButtons[0]);
+    expect(onOpenTransaction).toHaveBeenCalledTimes(1);
+    expect(typeof onOpenTransaction.mock.calls[0][0]).toBe("string");
+  });
+
   it("creates and edits a manual goal without creating a transaction", () => {
     const before = JSON.stringify(getWorkspaceSnapshot().transactions);
     render(<PlanningWorkspace mode="goals" />);
