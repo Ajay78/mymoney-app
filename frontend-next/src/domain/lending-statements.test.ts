@@ -21,7 +21,7 @@ describe("Lending Pool CSV export", () => {
     ]);
     expect(csv.startsWith("\uFEFF")).toBe(true);
     expect(csv).toContain("\r\n");
-    expect(csv).toContain("-2500,7500,-2500,,");
+    expect(csv).toContain("-2500,7500,-2500,\"\"");
     expect(csv).toContain("500,30");
     expect(csv).toContain(",8000,8030,-30");
     expect(csv).not.toContain("'-2500");
@@ -33,7 +33,7 @@ describe("Lending Pool CSV export", () => {
     ]);
     expect(csv).toContain("'=HYPERLINK");
     expect(csv).toContain("'@SUM(A1)");
-    expect(csv).toContain(",-10,90,-10,,");
+    expect(csv).toContain(",-10,90,-10,\"\"");
   });
 });
 
