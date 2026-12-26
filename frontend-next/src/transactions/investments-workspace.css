@@ -250,3 +250,31 @@
     overflow:visible;
   }
 }
+
+
+/* Safari iOS date controls have an intrinsic minimum width; constrain the native control itself. */
+.investments-workspace .investment-inline-form > label {
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.investments-workspace .investment-inline-form > label > input[type="date"] {
+  display:block;
+  inline-size:100% !important;
+  width:100% !important;
+  min-inline-size:0 !important;
+  min-width:0 !important;
+  max-inline-size:100% !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  -webkit-appearance:none;
+  appearance:none;
+}
+.investments-workspace .investment-inline-form {
+  min-width:0;
+  max-width:100%;
+  overflow:hidden;
+}
