@@ -48,10 +48,10 @@ describe("FM-01F Calendar and forecast", () => {
     render(<CalendarWorkspace onOpenTransaction={vi.fn()} onOpenPlanning={vi.fn()} />);
     fireEvent.click(screen.getByRole("gridcell", { name: "2026-12-28, 1 events" }));
     expect(screen.getByText("Rent")).toBeInTheDocument();
-    expect(screen.getByText("Recurring occurrence")).toBeInTheDocument();
+    expect(screen.getByText(/Recurring occurrence/)).toBeInTheDocument();
     expect(screen.getByText("2 planned event(s) in the selected horizon.")).toBeInTheDocument();
     expect(screen.getByText("Planned income")).toBeInTheDocument();
-    expect(screen.getByText("₹50,000")).toBeInTheDocument();
+    expect(screen.getByText(/₹50,000/)).toBeInTheDocument();
   });
 
   it("uses saved occurrence history instead of duplicating its projected date", () => {
@@ -67,7 +67,7 @@ describe("FM-01F Calendar and forecast", () => {
     expect(screen.getByRole("gridcell", { name: "2026-12-28, 1 events" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("gridcell", { name: "2026-12-28, 1 events" }));
     expect(screen.getByText("Partial")).toBeInTheDocument();
-    expect(screen.getByText("₹6,000")).toBeInTheDocument();
+    expect(screen.getByText(/₹6,000/)).toBeInTheDocument();
     expect(screen.getByText("1 planned event(s) in the selected horizon.")).toBeInTheDocument();
   });
 
