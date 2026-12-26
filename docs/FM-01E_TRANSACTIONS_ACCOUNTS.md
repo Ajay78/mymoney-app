@@ -911,3 +911,10 @@ The synthetic D1 oracle regression now evaluates the complete account breakdown 
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+
+
+## PR #234 merge and PR #235 Data Health duplicate actions — 26 December 2026
+
+PR #234 is merged into `staging-next` at `b89f7ab568bd7beec89fb4e0d1973768be21d903`; exact merge-commit Next Pages deployment succeeded at https://e35e5952.mymoney-next-staging.pages.dev. Its test-only 15-date × 2-account D1 oracle matrix does not alter financial rules and retains the approved DEC-054 / PR #198 exceptions.
+
+PR #235 restores direct Delete A / Delete B actions to possible-duplicate rows. The user must confirm; only the chosen ordinary transaction is deleted; linked/system-managed entries are protected; store audit history is retained. Keep both remains unchanged. PR #235 validation and user staging acceptance are pending. FM-01E remains In Progress; full Data Health, payment/recurring checks and cross-surface/device regression gates remain open or deferred as documented.
