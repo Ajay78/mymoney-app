@@ -132,6 +132,22 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     || goalEntries.some(item => !goals.some(goal => goal.id === item.goalId))) {
     throw new Error("Saved goal activity data is invalid or contains duplicate/orphan transaction links. The original data has been preserved.");
   }
+  for (const entry of goalEntries) {
+    const transactionId = typeof entry.transactionId === "string" ? entry.transactionId : "";
+    if (entry.source === "transaction" && !transactionId) throw new Error("Saved goal activity is missing its linked transaction reference. The original data has been preserved.");
+    if (entry.source === "manual" && transactionId) throw new Error("Saved manual goal activity contains an unexpected transaction link. The original data has been preserved.");
+    if (transactionId) {
+      const source = transactions.find(tx => tx.id === transactionId)!;
+      if (!["Income", "Expense", "Investment", "Transfer"].includes(String(source.kind))
+        || source.systemManaged || source.linkedRecordType || source.plannedPaymentId || source.recurringTemplateId || source.recurringOccurrenceId || source.lendingLoanId
+        || source.amount !== entry.amount || source.date !== entry.date) {
+        throw new Error("Saved goal activity does not match its eligible Activity transaction. The original data has been preserved.");
+      }
+    }
+  }
+  for (const goal of goals) {
+    if (goalEntries.some(entry => entry.goalId === goal.id)) validateGoalLedger(goal, goalEntries as unknown as GoalActivityEntry[]);
+  }
   return { ...(value as unknown as WorkspaceEnvelope), data: normalized as unknown as WorkspaceSnapshot };
 }
 function publish(next: WorkspaceSnapshot) {
