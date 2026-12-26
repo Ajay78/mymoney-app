@@ -133,10 +133,10 @@ export function generateRecurringOccurrences(
   const countField = template.frequency === "weekly" ? template.durationWeeks : template.frequency === "quarterly" ? template.durationQuarters : template.frequency === "yearly" ? template.durationYears : undefined;
   const countLabel = template.frequency === "weekly" ? "weeks" : template.frequency === "quarterly" ? "quarters" : "years";
   const countMax = template.frequency === "weekly" ? 520 : template.frequency === "quarterly" ? 200 : 100;
-  if (template.endMode === "duration" && template.frequency !== "monthly" && (!Number.isInteger(countField) || (countField ?? 0) < 1 || (countField ?? 0) > countMax)) {
+  if (template.endMode === "duration" && template.frequency !== "monthly" && countField !== undefined && (!Number.isInteger(countField) || countField < 1 || countField > countMax)) {
     throw new Error(`Recurring duration must be a whole number from 1 to ${countMax} ${countLabel}.`);
   }
-  if (template.endMode === "duration" && template.frequency === "monthly" && (!Number.isInteger(template.durationMonths) || (template.durationMonths ?? 0) < 1 || (template.durationMonths ?? 0) > 600)) {
+  if (template.endMode === "duration" && (template.frequency === "monthly" || countField === undefined) && (!Number.isInteger(template.durationMonths) || (template.durationMonths ?? 0) < 1 || (template.durationMonths ?? 0) > 600)) {
     throw new Error("Recurring duration must be a whole number from 1 to 600 months.");
   }
   if (template.endMode === "date" && (!template.endDate || !isDateOnly(template.endDate) || template.endDate < template.nextDueDate)) {
@@ -144,7 +144,7 @@ export function generateRecurringOccurrences(
   }
   if (template.active === false || throughDate < template.nextDueDate) return [];
   const maxDurationOccurrences = template.endMode !== "duration" ? null : template.frequency === "weekly" ? template.durationWeeks ?? null : template.frequency === "quarterly" ? template.durationQuarters ?? null : template.frequency === "yearly" ? template.durationYears ?? null : null;
-  const durationEndDate = template.endMode === "duration" && template.frequency === "monthly" ? addCalendarMonthsClamped(template.startDate && isDateOnly(template.startDate) ? template.startDate : template.nextDueDate, template.durationMonths ?? 0) : null;
+  const durationEndDate = template.endMode === "duration" && (template.frequency === "monthly" || maxDurationOccurrences === null) ? addCalendarMonthsClamped(template.startDate && isDateOnly(template.startDate) ? template.startDate : template.nextDueDate, template.durationMonths ?? 0) : null;
   const existing = new Set(existingOccurrenceIds);
   const occurrences: GeneratedRecurringOccurrence[] = [];
   let dueDate: string = template.nextDueDate;
