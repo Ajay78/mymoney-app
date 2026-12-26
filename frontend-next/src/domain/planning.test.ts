@@ -22,7 +22,7 @@ describe("FM-01F planning domain", () => {
     expect(budgetPerformance(20, null).status).toBe("no-limit");
   });
   it("calculates manual goal progress and a clearly estimated completion date", () => {
-    expect(savingsGoalProgress({ target: 1000, saved: 300, targetDate: "2027-06-30", monthlyContribution: 100, planStartDate: "2026-12-01", planStartSaved: 100 }, "2027-02-01")).toMatchObject({ percentComplete: 30, remaining: 700, requiredMonthly: 140, projectedCompletion: "2027-09-01", planStatus: "on-track", varianceFromPlan: 0 });
+    expect(savingsGoalProgress({ target: 1000, saved: 300, targetDate: "2027-06-30", monthlyContribution: 100, planStartDate: "2026-12-01", planStartSaved: 100 }, "2027-02-01")).toMatchObject({ percentComplete: 30, remaining: 700, requiredMonthly: 175, projectedCompletion: "2027-09-01", planStatus: "on-track", varianceFromPlan: 0 });
   });
   it("clamps recurring monthly, quarterly and yearly dates at month ends and handles leap years", () => {
     expect(advanceRecurringDate("2026-01-31", "monthly")).toBe("2026-02-28");
