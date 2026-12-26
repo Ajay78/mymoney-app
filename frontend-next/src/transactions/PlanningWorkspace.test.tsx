@@ -48,6 +48,13 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.change(screen.getByLabelText("Target amount (₹)"), { target: { value: "100000" } });
     fireEvent.change(screen.getByLabelText("Already saved (₹)"), { target: { value: "25000" } });
     fireEvent.change(screen.getByPlaceholderText("e.g. 5000"), { target: { value: "5000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Close goal form" }));
+    expect(screen.queryByLabelText("Goal name")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Create goal/ }));
+    fireEvent.change(screen.getByLabelText("Goal name"), { target: { value: "Emergency fund" } });
+    fireEvent.change(screen.getByLabelText("Target amount (₹)"), { target: { value: "100000" } });
+    fireEvent.change(screen.getByLabelText("Already saved (₹)"), { target: { value: "25000" } });
+    fireEvent.change(screen.getByPlaceholderText("e.g. 5000"), { target: { value: "5000" } });
     fireEvent.click(screen.getByRole("button", { name: "Create goal" }));
     expect(screen.getByText("Emergency fund")).toBeInTheDocument();
     expect(screen.getByText("₹25,000 saved of ₹1,00,000")).toBeInTheDocument();
