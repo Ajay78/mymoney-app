@@ -1,5 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import GoalsWorkspace from "./GoalsWorkspace";
+import { expenseCategoryGroups } from "./TransactionsWorkspace";
 import { budgetActual, budgetPerformance } from "../domain/planning";
 import { getWorkspaceSnapshot, setSharedPlanningRecords, subscribeWorkspace } from "./store";
 import type { PlanningSourceRecord } from "./store";
@@ -27,10 +28,10 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
   const [notice, setNotice] = useState("");
 
   const budgets = workspace.budgets.filter((item) => item.month === month);
-  const categories = useMemo(() => Array.from(new Set(workspace.transactions
+  const categories = useMemo(() => Array.from(new Set([...expenseCategoryGroups.flatMap((group) => group.categories), ...workspace.transactions
     .filter((item) => item.kind === "Expense")
     .flatMap((item) => [item.category, ...(item.allocations ?? []).map((part) => part.category)])
-    .map((value) => value.trim()).filter(Boolean))).sort(), [workspace.transactions]);
+    .map((value) => value.trim()).filter(Boolean)])).sort(), [workspace.transactions]);
   const overall = budgets.find((item) => item.category === "__overall__");
   const overallLimit = Number(overall?.amount ?? 0);
   const overallActual = budgetActual(workspace.transactions, month, "__overall__");
