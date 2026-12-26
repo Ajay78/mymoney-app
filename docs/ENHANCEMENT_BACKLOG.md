@@ -737,3 +737,13 @@ PR #239 begins the correction with a pure canonical interest module and regressi
 - [ ] Verify exact-head CI and isolated staging preview.
 - [x] User reported device acceptance for the repayment UX refinement (26 December 2026).
 - [ ] Next borrower workflow batch: activity timeline, safe correction/reversal design, loan closure confirmation and recovery analytics. Any reversal must preserve audit history and never silently rewrite historical interest.
+
+
+### FM-01G borrower activity and settlement clarity — PR #241 follow-up
+- [x] Add collapsed chronological loan activity timeline with running principal balance.
+- [x] Show principal and interest components separately for each repayment event.
+- [x] Distinguish principal recovered from fully settled when interest remains pending.
+- [x] Preserve repayment edit/delete actions from the timeline.
+- [ ] Verify exact-head CI, Worker build and isolated staging preview.
+- [ ] Obtain iPhone acceptance for timeline ordering, running balances and pending-interest settlement status.
+- [ ] Keep forgiveness/write-off/settlement of unpaid interest deferred pending explicit financial-rule approval.
