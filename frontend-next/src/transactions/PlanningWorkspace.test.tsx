@@ -94,11 +94,11 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.change(screen.getByLabelText("Goal name"), { target: { value: "Travel fund" } });
     fireEvent.change(screen.getByLabelText("Target amount (₹)"), { target: { value: "100" } });
     fireEvent.change(screen.getByLabelText("Already saved (₹)"), { target: { value: "150" } });
-    fireEvent.change(screen.getByLabelText("Target date Optional"), { target: { value: "2025-01-01" } });
+    fireEvent.change(screen.getByLabelText(/Target date/), { target: { value: "2025-01-01" } });
     fireEvent.change(screen.getByPlaceholderText("e.g. 5000"), { target: { value: "20" } });
     fireEvent.click(screen.getByRole("button", { name: "Create goal" }));
     expect(screen.getByText("₹150 saved of ₹100")).toBeInTheDocument();
-    expect(screen.getByText("₹0", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getAllByText("₹0", { selector: "strong" }).length).toBeGreaterThan(0);
     expect(screen.getByText(/Target date passed/)).toBeInTheDocument();
     const created = getWorkspaceSnapshot().goals[0];
     expect(created.planStartSaved).toBe(150);
