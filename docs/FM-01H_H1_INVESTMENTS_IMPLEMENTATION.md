@@ -10,6 +10,8 @@ Status: In progress · staging-only · synthetic-data only.
 - Persisted workspace collections for holdings, valuations, contribution links and basis corrections, with backwards-compatible defaults for existing workspace snapshots.
 - Audit history records create/update/delete changes to each investment record collection.
 - User-facing Investments workspace reachable from More: create/edit holdings, inspect portfolio totals, save dated valuations, correct invested basis independently, and explicitly link an existing Investment transaction.
+- Category-aware holding details: Mutual Funds (scheme, AMC, folio reference, plan/option, units, NAV); Stocks (company, ticker, exchange, quantity, average buy price, broker); EPF/PPF (account kind, masked member reference, employer, employee/employer contribution); Gold (form, purity, weight/unit, storage/provider); Other (category, provider, masked reference, description). These are optional descriptive fields and do not alter valuation math.
+- Mobile detail refinement: one contextual action panel at a time (valuation, basis correction, Activity link or history) instead of stacking every form; responsive category detail summary and dark-mode states.
 - Synthetic test holdings for Mutual Funds, EPF/PPF and Stocks, with dated valuations and explicitly linked sample Activity transactions in the isolated `?testData=1` workspace.
 - Wealth domain selector distinguishes bank/Cash, broker cash, holdings, manual assets, lending receivables and liabilities; unclear Investment-account balances make the result partial rather than silently counting them.
 
@@ -25,3 +27,8 @@ This slice does not yet add liability payoff simulation, recurring EMI relations
 
 ## Regression coverage
 Domain tests cover undated opening values, explicit contribution ordering, same-day valuation replacement, non-cash basis corrections, broker-cash/holding separation, invalid calendar dates, ambiguous same-day ordering and non-positive contributions. Store persistence and App-level UI regression tests cover the saved workspace and a complete create-holding/update-valuation flow. Exact-head CI and staging Pages preview have passed; user iPhone acceptance remains required.
+
+
+## Category-aware entry and mobile UX follow-up — 26 December 2026
+
+The H1 workspace now stores optional category-specific holding metadata separately from valuation inputs. Switching category resets the previous category form values so a stock symbol cannot accidentally become a folio reference. All category metadata remains descriptive only; the existing integer-paise valuation and contribution calculations are unchanged. Sensitive identifiers should be masked references only. On a holding detail, contextual tabs show one operation at a time, reducing the long stacked form on small screens. Added App regression coverage for Mutual Fund metadata display and switching the form to Stocks.
