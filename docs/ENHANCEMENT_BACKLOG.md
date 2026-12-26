@@ -766,3 +766,7 @@ Opening baseline replacement is now reviewable: the user sees current and propos
 
 ### Lending Pool CSV usability correction — PR #241 follow-up
 Corrected signed numeric export handling (negative outflows were being escaped as text), added chronological ordering and canonical end-of-day balances, separated principal/interest repayment amounts, and split reconciliation counted/calculated/variance fields. Await exact-head CI, preview and iPhone acceptance.
+
+
+### Lending Pool opening balance cumulative semantics — PR #241 follow-up
+The opening amount is now an additive seed effective from its selected date. All dated Pool movement records (funding, principal lent/repaid, interest received and adjustments) continue contributing to the cumulative balance, including records dated before the seed date. This fixes the reported ₹20,000 Add funds + ₹15,000 opening amount case (expected ₹35,000). Historical records and reconciliation snapshots are not rewritten. Await exact-head CI, preview and iPhone acceptance.
