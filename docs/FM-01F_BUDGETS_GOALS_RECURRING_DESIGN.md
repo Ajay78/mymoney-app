@@ -395,3 +395,8 @@ Implementation is in progress on PR #238. Payments & Recurring dark-mode device 
 - Exact-head isolated Next Pages preview deployed successfully: https://a945daa7.mymoney-next-staging.pages.dev. Use `?testData=1` for the isolated synthetic workspace.
 - The separate Cloudflare Worker build check failed and explicitly reports **Not deployed**. No Worker deployment or Worker/D1/configuration change was made; this frontend-only correction does not depend on that build.
 - User iPhone acceptance for the recurring projection correction remains pending. Do not mark Payments & Recurring complete or merge PR #238 until acceptance and explicit merge authorization.
+
+
+### Monthly duration boundary correction — 26 December 2026
+
+A user staging test found that a monthly recurring template with an end condition of 3 months projected 4 calendar entries. Root cause: the duration end date was calculated at start date + N months and included that boundary date, making the starting month plus N additional months inclusive. Corrected the monthly duration boundary to start date + (N - 1) months, so the start occurrence counts as month 1. Added regression assertions for exact 2-month and 3-month occurrence counts. Weekly, quarterly and yearly count-based duration rules are unchanged. Pending automated verification and user staging retest.
