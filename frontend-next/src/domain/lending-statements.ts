@@ -137,6 +137,7 @@ export function buildBorrowerStatementPdf(statement: ReturnType<typeof buildBorr
   text(p,36,y-184,"Interest due is not income until actually received.",7,muted);
   p.y=y-208;
   sectionTitle(p,"Principal movement ledger","Chronological events; interest is shown separately and never added to principal.");
+  p.y-=10; // Keep the subtitle clear of the ledger table header below it.
   const cols=[{x:40,label:"DATE"},{x:112,label:"ACTIVITY"},{x:206,label:"LOAN"},{x:248,label:"LENT"},{x:310,label:"RETURNED"},{x:382,label:"INT. RECEIVED"},{x:475,label:"BALANCE"}];
   tableHeader(p,cols,p.y);p.y-=24;
   statement.events.forEach(event=>{
