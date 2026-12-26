@@ -84,7 +84,10 @@ export function adaptLegacyRecurringTemplate(input: unknown): PlanningAdapted<Re
     endDate: date(raw.endDate, "endDate", issues, true), notes: text(raw.notes) ?? "", active: raw.active !== false, raw }, issues };
 }
 export function restoreLegacyRecurringTemplate(record: RecurringTemplateRecord): Raw {
-  const raw = clone(record.raw); Object.assign(raw, { id: record.id, name: record.name, title: record.title, kind: record.kind, category: record.category, accountId: record.accountId, frequency: record.frequency, endMode: record.endMode, notes: record.notes, active: record.active });
+  const raw = clone(record.raw); Object.assign(raw, { id: record.id, name: record.name, title: record.title, kind: record.kind, category: record.category, accountId: record.accountId, frequency: record.frequency });
+  if ("endMode" in raw || record.endMode !== "forever") raw.endMode = record.endMode;
+  if ("notes" in raw || record.notes !== "") raw.notes = record.notes;
+  if ("active" in raw || !record.active) raw.active = record.active;
   if (record.amountMinor !== null) raw.amount = Number(record.amountMinor) / 100;
   if (record.nextDue !== null) raw.nextDue = record.nextDue;
   if (record.startDate !== null) raw.startDate = record.startDate;
@@ -102,7 +105,9 @@ export function adaptLegacyRecurringOccurrence(input: unknown): PlanningAdapted<
   return { value: { id: requiredText(raw, "id", issues), templateId: requiredText(raw, "templateId", issues), dueDate: date(raw.dueDate, "dueDate", issues), amountMinor: money(raw.amount, "amount", issues, true), status: text(raw.status) ?? "upcoming", transactionIds, raw }, issues };
 }
 export function restoreLegacyRecurringOccurrence(record: RecurringOccurrenceRecord): Raw {
-  const raw = clone(record.raw); raw.id = record.id; raw.templateId = record.templateId; raw.status = record.status; raw.transactionIds = [...record.transactionIds];
+  const raw = clone(record.raw); raw.id = record.id; raw.templateId = record.templateId; raw.status = record.status;
+  const originalIds = Array.isArray(raw.transactionIds) ? raw.transactionIds : typeof raw.transactionId === "string" && raw.transactionId ? [raw.transactionId] : [];
+  if ("transactionIds" in raw || JSON.stringify(originalIds) !== JSON.stringify(record.transactionIds)) raw.transactionIds = [...record.transactionIds];
   if (record.dueDate !== null) raw.dueDate = record.dueDate;
   if (record.amountMinor !== null) raw.amount = Number(record.amountMinor) / 100;
   return raw;
@@ -118,7 +123,11 @@ export function adaptLegacyPaymentCommitment(input: unknown): PlanningAdapted<Pa
     transactionId: text(raw.transactionId) ?? "", raw }, issues };
 }
 export function restoreLegacyPaymentCommitment(record: PaymentCommitmentRecord): Raw {
-  const raw = clone(record.raw); Object.assign(raw, { id: record.id, name: record.name, category: record.category, accountId: record.accountId, notes: record.notes, status: record.status, transactionId: record.transactionId });
+  const raw = clone(record.raw); Object.assign(raw, { id: record.id, name: record.name, accountId: record.accountId });
+  if ("category" in raw || record.category !== "Other") raw.category = record.category;
+  if ("notes" in raw || record.notes !== "") raw.notes = record.notes;
+  if ("status" in raw || record.status !== "pending") raw.status = record.status;
+  if ("transactionId" in raw || record.transactionId !== "") raw.transactionId = record.transactionId;
   if (record.amountMinor !== null) raw.amount = Number(record.amountMinor) / 100;
   if (record.dueDate !== null) raw.dueDate = record.dueDate;
   if (record.paidAt !== null) raw.paidAt = record.paidAt;
