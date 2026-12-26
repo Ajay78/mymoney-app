@@ -817,3 +817,8 @@ The user accepted the dependency-based FM-01E deferrals and authorised FM-01F to
 ### FM-01F Budgets acceptance — 26 December 2026
 
 Budgets is accepted on iPhone staging after the final edit/copy/delete checks. The exact status boundaries are 80% to below 100% = Near limit, exactly 100% = Limit reached, and above 100% = Over limit. Exact PR head `55d04a7cd8e10b9887d81a37cce46f16092fa52f` passed TypeScript, ESLint (four existing warnings, no errors), 307 tests across 31 files, production build and exact-head Cloudflare Pages deployment https://bfaf729e.mymoney-next-staging.pages.dev. Budgets is accepted as a module; FM-01F remains In Progress. Next active module: Goals. Payments & Recurring and Calendar remain parked until Goals is completed and accepted. PR #238 remains draft/open/unmerged; production is untouched.
+
+
+### FM-01F Goals-only audit started — 26 December 2026
+
+Budgets is accepted. Goals is now the sole active module; Payments & Recurring and Calendar remain parked. The legacy audit confirms manual-only saved progress, optional target date/monthly plan, plan baseline reset only when the monthly contribution changes, accepted saved amounts above target (display capped at 100%), retained past target dates, dedicated Update saved action, ahead/behind variance and confirmed non-financial deletion. Current Next gaps include saved<=target and future-only target-date validation, missing focused Update saved action and hidden plan variance; these are parity/UX corrections to address without introducing automatic money movement. See the Goals-only audit in the FM-01F design document. FM-01F remains In Progress; PR #238 remains unmerged and production untouched.
