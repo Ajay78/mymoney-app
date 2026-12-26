@@ -7,6 +7,16 @@ describe("FM-01F planning workspaces", () => {
   beforeEach(() => { resetTransactionWorkspaceStore(); vi.stubGlobal("confirm", () => true); });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); resetTransactionWorkspaceStore(); });
 
+  it("shows the complete legacy expense category list in the budget dropdown", () => {
+    render(<PlanningWorkspace mode="budgets" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
+    const categorySelect = screen.getByLabelText("Category") as HTMLSelectElement;
+    expect(categorySelect).toHaveDisplayValue("Overall monthly budget");
+    expect(categorySelect.querySelectorAll("option")).toHaveLength(27);
+    expect(screen.getByRole("option", { name: "Groceries" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Other Expenses" })).toBeInTheDocument();
+  });
+
   it("saves overall and category budgets without changing transactions", () => {
     const before = JSON.stringify(getWorkspaceSnapshot().transactions);
     render(<PlanningWorkspace mode="budgets" />);
