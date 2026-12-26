@@ -185,4 +185,32 @@ describe("Personal Lending workspace presentation", () => {
     expect(getWorkspaceSnapshot().lendingLoans.find(loan => loan.id === "future-date-validation-loan")!.repayments).toHaveLength(0);
   });
 
+  it("shows a chronological loan activity timeline with remaining principal after each repayment", () => {
+    setSharedLendingRecords({ lendingLoans: [{
+      id: "timeline-loan", borrower: "Timeline Borrower", principal: 2000,
+      date: "2026-12-01", monthlyInterestRate: 0, repayments: [
+        { id: "timeline-repay-2", principal: 500, interest: 10, date: "2026-12-20" },
+        { id: "timeline-repay-1", principal: 300, interest: 5, date: "2026-12-10" },
+      ],
+    }] });
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByText("Loan activity · 3 events"));
+    const timeline = screen.getByText("Loan activity · 3 events").parentElement!;
+    expect(timeline.textContent).toContain("Principal lent");
+    expect(timeline.textContent).toContain("Principal remaining after event · ₹1,700.00");
+    expect(timeline.textContent).toContain("Principal remaining after event · ₹1,200.00");
+    expect(timeline.textContent!.indexOf("2026-12-10")).toBeLessThan(timeline.textContent!.indexOf("2026-12-20"));
+  });
+
+  it("distinguishes recovered principal from a loan with interest still pending", () => {
+    setSharedLendingRecords({ lendingLoans: [{
+      id: "pending-interest-settlement-loan", borrower: "Pending Interest Borrower", principal: 1000,
+      date: "2026-11-01", monthlyInterestRate: 2,
+      repayments: [{ id: "pending-interest-settlement-repayment", principal: 1000, interest: 0, interestDue: 40, date: "2026-12-01" }],
+    }] });
+    render(<LendingWorkspace />);
+    expect(screen.getByText("Principal recovered")).toBeInTheDocument();
+    expect(screen.getByText("₹40.00 interest still pending.")).toBeInTheDocument();
+  });
+
 });
