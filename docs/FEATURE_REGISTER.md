@@ -849,3 +849,11 @@ Goals parity and UX work is now implemented on PR #238: over-target saved values
 - Budgets v2: **Active next module**. Original Budget baseline remains accepted.
 - Payments & Recurring and Calendar: parked.
 - PR #238 remains draft/open/unmerged; production untouched.
+
+ 
+### FM-01F Budgets v2 implementation — 26 December 2026
+
+- **Status: In Progress.** User approved the scoped enhancement after the Budget v2 audit. The original Budget baseline remains accepted and is not reopened.
+- Implemented monthly daily-spend pace and current-month-only month-end estimate; previous-month recorded-expense comparison; consolidated Near limit / Limit reached / Over limit attention; category comparison and Activity drill-down; and preview-before-copy of missing previous-month limits.
+- Preserved Expense-only actuals, split-allocation category sums, parent-once overall actuals, exact threshold boundaries, edit/delete and non-overwriting copy behaviour. Forecasts are labelled estimates, not account balance or future transaction projections.
+- Automated regression and documentation have been added. Exact-head CI, isolated staging deployment and user iPhone acceptance remain pending. Payments & Recurring and Calendar remain parked. PR #238 remains draft/open/unmerged; production untouched.
