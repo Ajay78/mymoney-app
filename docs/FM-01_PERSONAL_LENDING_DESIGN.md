@@ -153,3 +153,14 @@ Automated regression, exact-head staging preview and user iPhone acceptance are 
 ### Borrower PDF presentation refinement — 26 December 2026
 
 The initial PDF was judged too basic by the user and was replaced before device acceptance. The revised PDF uses a branded My Money masthead, borrower/date identity block, financial snapshot panels, a structured principal movement ledger, loan-wise repayment tables, interest due/received separation, historical-entry notes, and consistent confidential footer/page numbering. The CSV remains a detailed data export. PDF presentation is still pending automated verification and user iPhone review; do not mark statement phase accepted until both are complete.
+
+
+### iPhone feedback and test-data expansion — 26 December 2026
+
+The first borrower-card review found that the three interest-position figures ran together on narrow screens. The card now presents Interest Due, Interest Pending and Advance Credit as separate labelled facts in a wrapping three-column grid, with dark-mode contrast preserved.
+
+The first PDF review found a repayment row orphaned onto page 2 without its table heading and excessive unused page space. The PDF snapshot was compacted to recover vertical space, loan sections reserve room for their heading and first repayment row, and continuation pages repeat the repayment table header.
+
+The isolated `?testData=1` fixture is expanded with a repeat borrower (two loans), interest-only receipt, partial principal repayment, advance-credit case, settled loan, and Lending Pool-funded loan. A regression test checks that these representative cases remain present. The fixture is synthetic and uses the dedicated test-workspace storage key; it does not seed the normal staging workspace or production data.
+
+These are implementation changes awaiting exact-head CI, preview and user iPhone acceptance. PR #239 remains open and unmerged.
