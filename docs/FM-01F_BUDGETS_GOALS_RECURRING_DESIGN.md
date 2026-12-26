@@ -316,3 +316,28 @@ Implementation on PR #238 adds the optional schema-v1 `goalEntries` collection, 
 
 ### Goals v2 acceptance — 26 December 2026
 User replied **Passed** to the short iPhone staging checklist for Goals v2. Mark Goals v2 accepted/closed for this milestone. Exact-head PR #238 commit `75ed89501a516e3257e0f29c3223bafc2c2a7e7a`; CI run #51921517233 passed TypeScript, ESLint, 323 tests across 33 files and production build. Exact-head isolated Pages deployment `7c9d6239-d204-4f81-af93-4321f5715845` build and deploy succeeded. Budgets v2 is now the sole active module. Original Budget baseline remains accepted. PR #238 remains draft/open/unmerged; no production changes.
+
+
+## 19. Budgets v2 — approved scope and implementation checkpoint (26 December 2026)
+
+The user approved the five-part Budgets v2 scope after the audit. The original Budget module remains accepted; this is a separate enhancement milestone. Budgets remains the only active user-facing module. Goals, Payments & Recurring and Calendar are parked for new work until Budgets v2 is accepted.
+
+**Approved experience**
+- Smarter monthly overview: actual expenses, overall limit, remaining amount and a clearly labelled month-end estimate.
+- Spending pace: average recorded spend per elapsed day; current-month estimate extrapolates that average across the month's calendar days. Past months show final recorded actuals; future months do not fabricate a forecast.
+- Monthly comparison: recorded Expense actuals versus the immediately previous calendar month, with a clearly labelled percentage and direction. This is not a comparison of budget limits.
+- Consolidated attention area for budgets at 80%+, retaining the exact baseline semantics: 80% to below 100% = Near limit; exactly 100% = Limit reached; above 100% = Over limit.
+- Category budget cards show actual, limit, remaining/over amount, matching Activity transaction count, expandable transaction detail, and previous-month category comparison where a previous actual exists.
+- Previous-month copy first presents a review preview. The user explicitly confirms by pressing Copy; existing month/category limits and duplicate source categories remain untouched.
+
+**Calculation and safety constraints**
+- Forecast is an estimate, not a scheduled transaction, cashflow forecast or projected account balance. It uses the selected month's elapsed calendar days and current recorded Expense actual only.
+- All comparisons use Expense transactions only. Transfers, Income and Investment contributions are excluded.
+- Split-expense category actuals sum matching allocation portions; overall actual counts each parent expense once. Multiple matching allocations for the same category are summed in the drill-down.
+- Existing threshold, edit, delete, month navigation and copy semantics remain intact. Deleting a budget never deletes or edits transactions.
+- No auto-rollover, automatic limit changes, transaction creation, account/Cash balance changes, financial rule changes, or changes to other modules.
+
+**Implementation checkpoint**
+- PR #238 remains the single draft PR targeting `staging-next`; production `main`, production Pages, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.
+- Automated regression covers daily pace/month-end estimate, previous-month comparison, attention thresholds, preview-before-copy, non-overwrite semantics and future/past month forecast labelling. Exact-head CI and isolated Pages deployment must be verified before sharing an iPhone test URL.
+- Budgets v2 is not accepted until exact-head automated checks, isolated staging deployment and user iPhone acceptance are complete.
