@@ -958,3 +958,12 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 - User passed the iPhone staging test for timeline ordering, running principal balances and the distinction between principal recovered and fully settled.
 - Exact-head commit `f25a76df` passed TypeScript, ESLint, unit tests and production build; Cloudflare isolated preview deployed successfully.
 - PR #241 remains open and unmerged to `staging-next`; no production changes.
+
+
+### FM-01G Lending Pool activity and reconciliation clarity — PR #241 follow-up
+- [x] Show the configured opening balance as a baseline event in Pool activity.
+- [x] Group Pool activity by date and show the calculated end-of-day Pool balance for each date, derived from the canonical date-specific projection.
+- [x] Label reconciliation snapshots as matched, surplus counted or shortfall counted, with counted/calculated values and signed variance.
+- [x] Add regression coverage for opening-balance visibility and all three reconciliation states.
+- [ ] Verify exact-head CI and isolated staging preview; user iPhone acceptance pending.
+- Financial rules unchanged: no automatic adjustment, no mutation of the Pool balance during reconciliation, and no changes to source records or strict Pool safeguards.
