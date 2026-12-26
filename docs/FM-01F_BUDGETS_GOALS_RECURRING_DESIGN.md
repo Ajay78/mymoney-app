@@ -153,7 +153,7 @@ Do not introduce automatic rollover, budget carry-forward, goal-account transfer
 ## 6. Delivery sequence
 
 1. **FM-01F-01 — Domain contracts and compatibility:** audit all legacy fields and fixtures; typed adapters, validation and round-trip tests; add the canonical collections compatibly to the synthetic workspace. Foundation implementation is present in PR #238.
-2. **FM-01F-02 — Budgets:** monthly/overall/category budgets, split-expense aggregation, near/over-limit states and non-overwriting previous-month copy. Initial workspace implementation is present in PR #238; Activity drill-down remains.
+2. **FM-01F-02 — Budgets:** monthly/overall/category budgets, split-expense aggregation, near/over-limit states and non-overwriting previous-month copy. Initial workspace implementation is present in PR #238; Budget-to-Activity drill-down now exposes the matching expense transactions, including split-category allocation amounts, and opens the canonical Activity record. Broader cross-module analytics remain FM-01I.
 3. **FM-01F-03 — Savings Goals:** goal lifecycle, manual progress, plan calculations and clear estimate labels. Initial workspace implementation is present in PR #238.
 4. **FM-01F-04 — Recurring & Payment Commitments:** template and commitment CRUD, occurrence generation/status, partial payment, missed/SIP linking, exact transaction linkage and account-reference protection.
 5. **FM-01F-05 — Calendar & Forecast integration:** combined actual/scheduled timeline, 30/60/90-day planning view, links to owning records, no duplicate source data.
