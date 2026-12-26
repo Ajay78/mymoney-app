@@ -32,3 +32,11 @@ Domain tests cover undated opening values, explicit contribution ordering, same-
 ## Category-aware entry and mobile UX follow-up — 26 December 2026
 
 The H1 workspace now stores optional category-specific holding metadata separately from valuation inputs. Switching category resets the previous category form values so a stock symbol cannot accidentally become a folio reference. All category metadata remains descriptive only; the existing integer-paise valuation and contribution calculations are unchanged. Sensitive identifiers should be masked references only. On a holding detail, contextual tabs show one operation at a time, reducing the long stacked form on small screens. Added App regression coverage for Mutual Fund metadata display and switching the form to Stocks.
+
+
+## Compact portfolio and category naming refinement — 26 December 2026
+- The primary holding-name field is now category-specific: Fund / scheme name, Company / security name, Account name, Gold holding name, or Asset name. This is the canonical display name in the holdings list; duplicate scheme/company fields are not requested again.
+- Optional category metadata is grouped in a collapsed “More details” disclosure so the basic create/edit flow stays short.
+- Mobile layout uses a compact three-metric portfolio summary, tighter holding rows, denser detail metrics and smaller contextual action controls while retaining readable touch targets.
+- Design inspiration: Groww's uncluttered information hierarchy and portfolio filtering/organisation; INDmoney's consolidated holdings and performance-at-a-glance. My Money remains manual-tracking only; no broker sync, market prices or trading actions are added.
+- No financial calculation, contribution-link, valuation-date or basis-correction rule changed.
