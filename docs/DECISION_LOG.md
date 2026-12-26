@@ -776,3 +776,11 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Date:** 26 December 2026
 - **Clarification:** For a legacy goal that has no ledger yet, its current saved amount becomes the opening balance as of the day tracking starts. New manual entries and transaction links must be dated on/after that ledger-start date. Older Activity transactions are not offered for linking because they may already be included in the carried-forward saved total; this prevents double counting. No historical contribution dates are invented. After ledger start, past-dated entries are allowed only on/after the ledger-start date.
 - **Rationale:** A legacy aggregate saved amount has no reliable contribution-by-contribution provenance. Treating it as an opening balance is the only safe way to add an auditable ledger without fabricating or double-counting prior activity.
+
+
+### DEC-066 — Goals v2 staging acceptance and Budget v2 activation
+- **Date:** 26 December 2026
+- **Decision:** User explicitly replied **“Passed”** to the Goals v2 iPhone staging acceptance checklist. Mark Goals v2 accepted and closed for this migration milestone. Activate Budgets v2 as the sole next module/enhancement milestone.
+- **Scope boundary:** The original Budget module remains accepted. Budgets v2 is a separate enhancement milestone; do not reopen or regress accepted baseline behaviour. Payments & Recurring and Calendar remain parked until Budgets v2 is completed and accepted.
+- **Verification:** Exact-head PR #238 commit `75ed89501a516e3257e0f29c3223bafc2c2a7e7a`; GitHub Actions run #51921517233 passed TypeScript, ESLint, 323 tests across 33 files and production build. Exact-head isolated Cloudflare Pages deployment #`7c9d6239-d204-4f81-af93-4321f5715845` build and deploy stages succeeded.
+- **Release boundary:** Acceptance is not merge approval. PR #238 remains draft/open/unmerged; production main, production Pages, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.
