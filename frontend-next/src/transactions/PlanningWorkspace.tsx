@@ -62,9 +62,15 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
   function copyPreviousMonth() {
     const [year, m] = month.split("-").map(Number);
     const previous = new Date(Date.UTC(year, m - 2, 1)).toISOString().slice(0, 7);
-    const source = workspace.budgets.filter((item) => item.month === previous);
-    const existing = new Set(budgets.map((item) => item.category));
-    const toCopy = source.filter((item) => !existing.has(item.category));
+    const source = workspace.budgets.filter((item) => item.month === previous && Boolean(item.category) && Number.isFinite(Number(item.amount)) && Number(item.amount) > 0);
+    const existing = new Set(budgets.map((item) => String(item.category ?? "")));
+    const seen = new Set<string>();
+    const toCopy = source.filter((item) => {
+      const key = String(item.category ?? "");
+      if (!key || existing.has(key) || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
     if (!toCopy.length) { setNotice(source.length ? "This month already has all previous-month budget categories." : "No budgets found in the previous month."); return; }
     if (!window.confirm(`Copy ${toCopy.length} budget(s) from ${previous}? Existing limits in ${month} will not be overwritten.`)) return;
     try { setSharedPlanningRecords({ budgets: [...workspace.budgets, ...toCopy.map((item) => ({ ...item, id: makeId("budget"), month }))] }, "Missing budgets copied from previous month."); setNotice(`Copied ${toCopy.length} budget(s). Existing limits were left unchanged.`); }
@@ -90,7 +96,7 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
     catch (e) { setError(e instanceof Error ? e.message : "Could not delete this goal."); }
   }
 
-  if (mode === "budgets") return <section className="section-workspace planning-workspace">
+  if (mode === "budgets") return <section className="section-workspace planning-workspace budgets-workspace">
     <div className="section-heading"><p className="eyebrow">PLAN YOUR SPENDING</p><h1>Budgets</h1><p className="welcome-copy">Monthly limits, actual expenses and a clearer view of what remains.</p></div>
     <div className="planning-toolbar"><div className="planning-month-control"><span>Budget month</span><div className="planning-month-picker"><button type="button" aria-label="Previous month" onClick={() => changeBudgetMonth(-1)}>‹</button><input aria-label="Budget month" type="month" value={month} onChange={(e) => { setMonth(e.target.value); setEditingBudgetId(null); setNotice(""); }} /><button type="button" aria-label="Next month" onClick={() => changeBudgetMonth(1)}>›</button><button type="button" className="planning-current-month" onClick={() => { setMonth(currentMonth()); setEditingBudgetId(null); setNotice(""); }}>This month</button></div></div><button type="button" className="planning-secondary" onClick={copyPreviousMonth}>Copy previous month</button></div>
     <div className="planning-summary-grid">
