@@ -27,7 +27,7 @@ export default function CalendarWorkspace({ onOpenTransaction, onOpenPlanning }:
       const dueDate = String(item.dueDate ?? "");
       const paid = Number(item.paidAmount ?? 0);
       const remaining = Math.max(0, Number(item.amount ?? 0) - paid);
-      const status = item.status === "paid" || remaining <= 0 ? "Paid" : dueDate < today() ? "Overdue" : dueDate === today() ? "Due" : "Scheduled";
+      const status = item.status === "paid" || remaining <= 0 ? "Paid" : paid > 0 ? "Partial" : dueDate < today() ? "Overdue" : dueDate === today() ? "Due" : "Scheduled";
       return { id: item.id, date: dueDate, title: String(item.name ?? "Payment commitment"), kind: "Expense", amount: remaining, status, category: String(item.category ?? ""), source: "commitment" };
     });
     const occurrences: CalendarEvent[] = data.recurringOccurrences.map(item => {
