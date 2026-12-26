@@ -51,7 +51,7 @@ export default function CalendarWorkspace({ onOpenTransaction, onOpenPlanning }:
     });
     const occurrenceRecords = new Map([...projectedOccurrences, ...data.recurringOccurrences].map(item => [item.id, item]));
     const occurrences: CalendarEvent[] = Array.from(occurrenceRecords.values()).map(item => {
-      const dueDate = String(item.dueDate ?? ""), remaining = Math.max(0, Number(item.amount ?? 0) - Number(item.paidAmount ?? 0));
+      const dueDate = String(item.dueDate ?? ""), remaining = Math.max(0, Number(item.amount ?? 0) - Number("paidAmount" in item ? item.paidAmount ?? 0 : 0));
       const status = item.status === "missed" ? "Missed" : item.status === "paid" || remaining <= 0 ? "Paid" : item.status === "partial" ? "Partial" : dueDate < today() ? "Overdue" : dueDate === today() ? "Due" : "Scheduled";
       return { id: item.id, date: dueDate, title: String(item.name ?? "Recurring occurrence"), kind: String(item.kind ?? "Expense"), amount: remaining, status, category: String(item.category ?? ""), source: "occurrence" };
     });
