@@ -34,9 +34,11 @@ describe("Personal Lending workspace presentation", () => {
       date: "2026-01-10",
       repayments: [{ id: "settled-repayment", principal: 1000, interest: 0, date: "2026-02-10" }],
     }] });
-    render(<LendingWorkspace />);
-    expect(screen.getByText("Settled Test Borrower")).toBeInTheDocument();
-    expect(screen.getByText("Settled Test Borrower").closest(".lend-loan-card")).toHaveTextContent("Settled");
+    const { container } = render(<LendingWorkspace />);
+    const borrowerGroup = container.querySelector(".lend-borrower-group");
+    expect(borrowerGroup).toBeInTheDocument();
+    expect(borrowerGroup).toHaveTextContent("Settled Test Borrower");
+    expect(borrowerGroup?.querySelector(".lend-loan-card")).toHaveTextContent("Settled");
   });
 
   it("explains empty Pool activity and reconciliation history", () => {
