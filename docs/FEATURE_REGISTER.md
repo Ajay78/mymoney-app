@@ -788,3 +788,10 @@ The user accepted the dependency-based FM-01E deferrals and authorised FM-01F to
 - New quarterly schedules persist `durationQuarters`; older `durationMonths` records remain supported, and editing an older quarterly schedule converts its existing inclusive duration to the equivalent occurrence count.
 - Payments generation and Calendar projection share the same quarterly-count rule. Other recurrence frequencies retain month-based duration.
 - Automated exact-count coverage and documentation are included in PR #238; staging/device acceptance is pending.
+
+
+### FM-01F follow-up — weekly and yearly duration units (26 December 2026)
+
+- Recurring duration input is now frequency-specific: weekly = number of weeks, monthly = number of months, quarterly = number of quarters, yearly = number of years.
+- Counts include the first scheduled due date. Calendar projection and manual occurrence generation apply the same count.
+- Existing legacy month-duration schedules remain supported. Regression coverage added for exact weekly and yearly date counts.
