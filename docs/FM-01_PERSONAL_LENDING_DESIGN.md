@@ -104,3 +104,28 @@ Do not expose raw internal IDs, JSON snapshots or duplicate linked-record rows i
 - Decide whether pool correction is represented as an immutable adjustment event or a versioned loan movement correction; it must be auditable and counted once.
 - Separate derived interest-due snapshots from actual interest receipts in the Next model before enabling recalculation.
 - Confirm whether any existing legacy records contain cumulative principal repayments greater than original principal; such records require Data Health review, not automatic repair.
+
+
+## 9. FM-01G Next legacy interest audit and implementation checkpoint — 26 December 2026
+
+### Legacy source contract confirmed
+
+Read-only inspection of main/index.html (legacy helpers lendingAnniversaryDate, lendingMonthMatch, lendingCalculatedInterest, lendingInterestPosition, lendingPendingMonthsEquivalent, previewLendingRepayment, saveLendingRepayment and borrower statement builders) confirms:
+
+- Flexible borrower-initiated repayments; no fixed instalment schedule or mandatory due date.
+- Simple monthly interest is calculated on the principal amount returned using the loan's rate and total elapsed months from the original lending date, rounded to two decimal places.
+- The automatic month matcher uses an anniversary ±5-day window. When the anniversary falls on day 1, the legacy inclusive window is the 25th of the previous month through the 5th of the anniversary month. Anniversary dates clamp to the last day of shorter months.
+- Outside the automatic window, the user chooses total elapsed months in 0.5 increments. The legacy UI suggests a starting value but does not silently decide it.
+- Each repayment stores its interest-due snapshot separately from actual interest received. The outstanding-principal position adds current accrued interest on remaining principal to stored due snapshots, subtracts all actual interest receipts, and reports positive pending or positive advance credit separately.
+- Interest-only receipts do not reduce principal. Partial principal returns reduce the remaining principal base for current accrual. Interest actually received alone creates linked Income; principal remains a receivable movement.
+- Future-dated repayments are excluded from an as-of interest position. Historical/undated legacy records are not silently discarded.
+
+### Next workspace gap found
+
+The previous Next helper used local JavaScript date construction for a simple month difference, which did not reproduce the special day-1 anniversary window or reliably clamp month-end dates. The repayment save path duplicated the interest formula inline. The overview showed actual interest received but omitted due, pending and advance-credit totals. The existing screen already supported principal/interest fields, repayment edit/delete and half-month manual entry; these controls are retained.
+
+### PR #239 implementation checkpoint
+
+A pure module, frontend-next/src/domain/lending-interest.ts, now centralises valid date handling, UTC anniversary clamping, legacy month matching, simple interest calculation, as-of interest position, pending/advance-credit split and outstanding principal. The workspace uses this module for month matching, principal outstanding and saved interest-due calculation; the overview and borrower cards expose due, pending and advance credit. Unit tests cover the anniversary window (including day 1), month-end/leap-year clamping, paise precision, interest-only receipts, partial principal, carry-forward, advance credit, future repayments and editing-exclusion behaviour.
+
+This is a staging-only implementation checkpoint, not completion or acceptance. Exact-head CI, isolated Pages preview and iPhone review remain required. It does not change DEC-020, Account/Cash/Pool posting semantics, historical Cash treatment, strict Pool safeguards or any backend/production service. Borrower PDF/CSV statement parity and Pool movement edit/delete remain subsequent slices. EN-P4-01 original-principal editing remains out of scope and separately approval-gated.
