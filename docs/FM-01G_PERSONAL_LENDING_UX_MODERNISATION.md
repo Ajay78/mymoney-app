@@ -242,3 +242,8 @@ The consolidated "All Borrowers" statement previously calculated one running pri
 The statement builder now keys running principal by the canonical borrower identity (normalized name plus normalized phone), so repeat loans for the same borrower share one running balance while different borrowers remain independent. The CSV ledger now includes an explicit Borrower column; the PDF activity description includes the borrower name beside each event. Interest totals and the underlying lending records are unchanged.
 
 Regression coverage includes multiple borrowers, repeat loans for one borrower and CSV column presence. Exact-head CI and isolated staging preview remain pending. This change is being stacked on PR #242; PR #242 itself remains unmerged and production is untouched.
+
+
+## Additive opening-balance Pool deletion guard — 26 December 2026
+
+The Pool activity deletion guard previously treated movements dated before the dedicated opening-balance date as if they were outside the opening baseline. That contradicted the accepted additive opening-balance rule: all dated funding, lending, repayments, interest and adjustments contribute to the current Pool projection, irrespective of whether they predate the baseline date. A pre-baseline funding deletion could therefore bypass the negative-balance guard and leave the Pool projection negative. The guard now evaluates the projected balance after removing the signed movement, without an opening-date cutoff. It also blocks deletion when the current Pool projection is unavailable. Regression coverage includes the ₹20,000 pre-baseline funding + ₹15,000 opening balance example and negative/unavailable outcomes. No posting values or accounting semantics are changed; only an unsafe delete is prevented.
