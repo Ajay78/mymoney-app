@@ -3,7 +3,7 @@ import { adaptLegacyAccount, adaptLegacyTransaction, adaptLegacyCashAdjustment }
 import { adaptLegacyLendingLoan, adaptLegacyLendingPoolFund, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolOpening, deriveLendingPoolProjection } from "../domain/lending-pool-postings";
 import { calculateLendingInterest, getLendingInterestPosition, lendingMonthMatch, lendingOutstanding } from "../domain/lending-interest";
 import { borrowerIdentity, groupBorrowerLoans, suggestElapsedMonths } from "../domain/lending-borrowers";
-import { buildBorrowerStatement, buildBorrowerStatementCsv, buildBorrowerStatementPdf } from "../domain/lending-statements";
+import { buildBorrowerStatement, buildBorrowerStatementCsv, buildBorrowerStatementPdf, buildLendingPoolCsv, type LendingPoolCsvRow } from "../domain/lending-statements";
 import { getWorkspaceSnapshot, subscribeWorkspace, setSharedLendingRecords } from "./store";
 import type { Transaction } from "./ledger";
 import { Button, Dialog } from "../design-system/components";
@@ -107,13 +107,43 @@ export default function LendingWorkspace({ focusLoanId = null, focusRepaymentId 
 
 
  function exportPoolCsv(){
-  const rows=[["Date","Movement","Amount (₹)","Source / details"]];
-  if(data.lendingPoolOpeningBalance)rows.push([String(data.lendingPoolOpeningBalance.date??""),"Opening balance",String(n(data.lendingPoolOpeningBalance.amount)),String(data.lendingPoolOpeningBalance.note??"")]);
-  data.lendingPoolFunds.forEach(x=>rows.push([String(x.date??""),"Funds added",String(n(x.amount)),String(x.sourceMode??"")]));
-  data.lendingPoolAdjustments.forEach(x=>rows.push([String(x.date??""),"Adjustment "+String(x.direction??""),String(n(x.amount)),String(x.note??"")]));
-  loans.filter(l=>l.paymentMode==="Lending Pool").forEach(l=>{rows.push([l.date,"Principal lent",String(-n(l.principal)),l.borrower]);l.repayments.filter(r=>r.paymentMode==="Lending Pool").forEach(r=>rows.push([r.date,"Repayment principal + interest",String(n(r.principal)+n(r.interest)),l.borrower]));});
-  data.lendingPoolReconciliations.forEach(x=>rows.push([String(x.date??""),"Reconciliation snapshot",String(n(x.difference)),"Counted "+String(x.countedBalance??"")+" / calculated "+String(x.calculatedBalance??"")]));
-  const blob=new Blob(["\\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\\r\\n")],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-money-lending-pool.csv";a.click();URL.revokeObjectURL(url);
+  const rows:LendingPoolCsvRow[]=[];
+  const add=(row:Omit<LendingPoolCsvRow,"endOfDayBalance"> & {sort:number;sequence:number})=>rows.push({...row,endOfDayBalance:null});
+  let sequence=0;
+  const opening=data.lendingPoolOpeningBalance;
+  if(opening)add({date:String(opening.date??""),movement:"Opening balance",amount:n(opening.amount),principal:null,interest:null,sourceDetails:String(opening.note??""),countedBalance:null,calculatedBalance:null,variance:null,sort:0,sequence:sequence++});
+  data.lendingPoolFunds.forEach(x=>{
+   const account=data.accounts.find(a=>a.id===x.accountId);
+   add({date:String(x.date??""),movement:"Funds added",amount:n(x.amount),principal:null,interest:null,sourceDetails:[String(x.sourceMode??"Account"),account?.name??"",String(x.note??"")].filter(Boolean).join(" · "),countedBalance:null,calculatedBalance:null,variance:null,sort:1,sequence:sequence++});
+  });
+  data.lendingPoolAdjustments.forEach(x=>{
+   const decrease=x.direction==="decrease";
+   add({date:String(x.date??""),movement:decrease?"Pool adjustment · Decrease":"Pool adjustment · Increase",amount:(decrease?-1:1)*n(x.amount),principal:null,interest:null,sourceDetails:String(x.note??""),countedBalance:null,calculatedBalance:null,variance:null,sort:2,sequence:sequence++});
+  });
+  loans.filter(l=>l.paymentMode==="Lending Pool").forEach(l=>{
+   add({date:String(l.date??""),movement:"Principal lent · "+l.borrower,amount:-n(l.principal),principal:-n(l.principal),interest:null,sourceDetails:"Loan "+l.id,countedBalance:null,calculatedBalance:null,variance:null,sort:3,sequence:sequence++});
+  });
+  loans.forEach(l=>l.repayments.filter(r=>r.paymentMode==="Lending Pool").forEach(r=>{
+   add({date:String(r.date??""),movement:"Repayment received · "+l.borrower,amount:n(r.principal)+n(r.interest),principal:n(r.principal),interest:n(r.interest),sourceDetails:"Loan "+l.id+(r.balanceAffecting===false?" · Historical entry":"") ,countedBalance:null,calculatedBalance:null,variance:null,sort:4,sequence:sequence++});
+  }));
+  data.lendingPoolReconciliations.forEach(x=>{
+   add({date:String(x.date??""),movement:"Reconciliation snapshot",amount:null,principal:null,interest:null,sourceDetails:"Historical snapshot",countedBalance:n(x.countedBalance),calculatedBalance:n(x.calculatedBalance),variance:n(x.difference),sort:5,sequence:sequence++});
+  });
+  const ordered=rows.map((row,index)=>({...row,index})).sort((a,b)=>{
+   const ad=validDate(a.date)?a.date:"9999-99-99",bd=validDate(b.date)?b.date:"9999-99-99";
+   return ad.localeCompare(bd)||a.sort-b.sort||a.sequence-b.sequence;
+  });
+  const balances=new Map<string,number|null>();
+  ordered.forEach(row=>{
+   if(validDate(row.date)&&!balances.has(row.date)){
+    const projection=poolProjectionAt(row.date);
+    balances.set(row.date,projection.poolBalanceMinor===null?null:projection.poolBalanceMinor/100);
+   }
+   rows[row.index].endOfDayBalance=validDate(row.date)?(balances.get(row.date)??null):null;
+  });
+  if(!ordered.length){setError("No Lending Pool records to export.");return;}
+  const csvRows=ordered.map(({sort,sequence,index,...row})=>row);
+  downloadStatement(new Blob([buildLendingPoolCsv(csvRows)],{type:"text/csv;charset=utf-8"}),"my-money-lending-pool.csv");
  }
 
  const interestPositions=loans.map(l=>getLendingInterestPosition(l,today()));
