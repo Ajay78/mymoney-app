@@ -779,3 +779,7 @@ Borrower grouping, optional elapsed-month guidance, repayment preview, concise b
 
 ### FM-01G consolidated borrower statement balance correction — 26 December 2026
 The All Borrowers ledger now maintains a separate running principal balance per canonical borrower identity (name + normalized phone), rather than incorrectly combining balances across different borrowers. The borrower CSV includes an explicit Borrower column, and the PDF activity rows identify the borrower. Repeat loans for the same borrower remain grouped together. No lending records, interest rules, account postings or Pool rules are changed. Regression coverage added; exact-head CI and staging preview pending. Stacked on PR #242; do not merge without explicit approval.
+
+
+### FM-01G Pool deletion guard — 26 December 2026
+Close a deletion-safety gap where pre-opening-date Pool movements could be excluded from the negative-balance check despite contributing to the additive Pool projection. The guard now evaluates the post-delete balance for every dated movement and fails closed when the projection is unavailable. Regression coverage added; CI and staging acceptance pending.
