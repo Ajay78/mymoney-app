@@ -21,11 +21,12 @@ describe("FM-01F Payments & Recurring workspace", () => {
   });
 
   it("opens the recurring form without posting a transaction", () => {
+    const transactionsBefore = JSON.stringify(getWorkspaceSnapshot().transactions);
     render(<PaymentsWorkspace />);
     fireEvent.click(screen.getByRole("tab", { name: "Recurring reminders" }));
     fireEvent.click(screen.getByRole("button", { name: /Add recurring reminder/ }));
     expect(screen.getByRole("heading", { name: "Create recurring reminder" })).toBeInTheDocument();
     expect(screen.getByLabelText("Description")).toBeInTheDocument();
-    expect(getWorkspaceSnapshot().transactions).toHaveLength(0);
+    expect(JSON.stringify(getWorkspaceSnapshot().transactions)).toBe(transactionsBefore);
   });
 });
