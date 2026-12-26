@@ -251,5 +251,25 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(invalid.getStorageError()).toMatch(/recurringTemplates data is invalid/);
     expect(localStorage.getItem(invalid.WORKSPACE_STORAGE_KEY)).toContain("not-an-array");
   });
+  it("audits Lending Pool funding and adjustment edits and reversals with before/after snapshots", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const funding = { id: "pool-fund-audit", amount: 500, date: "2026-12-20", sourceMode: "Account", accountId: "acc-bank-1", balanceAffecting: true };
+    store.setSharedLendingRecords({ lendingPoolFunds: [funding] }, "Lending Pool · Add funds");
+    const editedFunding = { ...funding, amount: 450, note: "Corrected amount" };
+    store.setSharedLendingRecords({ lendingPoolFunds: [editedFunding] }, "Lending Pool · Edit funds");
+    store.setSharedLendingRecords({ lendingPoolFunds: [] }, "Lending Pool · Delete funding");
+    const adjustment = { id: "pool-adjust-audit", amount: 75, direction: "increase", date: "2026-12-21", note: "Count correction" };
+    store.setSharedLendingRecords({ lendingPoolAdjustments: [adjustment] }, "Lending Pool · Add adjustment");
+    store.setSharedLendingRecords({ lendingPoolAdjustments: [{ ...adjustment, amount: 50, note: "Revised count" }] }, "Lending Pool · Edit adjustment");
+    store.setSharedLendingRecords({ lendingPoolAdjustments: [] }, "Lending Pool · Delete adjustment");
+    const events = store.getWorkspaceSnapshot().auditLog.filter(event => event.entityType === "lending-pool-fund" || event.entityType === "lending-pool-adjustment");
+    expect(events.map(event => event.action)).toEqual(["create", "update", "delete", "create", "update", "delete"]);
+    expect(events[1]).toMatchObject({ before: { amount: 500 }, after: { amount: 450 }, reason: "Lending Pool · Edit funds" });
+    expect(events[2]).toMatchObject({ before: { amount: 450 }, after: null, reason: "Lending Pool · Delete funding" });
+    expect(events[4]).toMatchObject({ before: { amount: 75 }, after: { amount: 50 }, reason: "Lending Pool · Edit adjustment" });
+    expect(events[5]).toMatchObject({ before: { amount: 50 }, after: null, reason: "Lending Pool · Delete adjustment" });
+  });
 
 });
