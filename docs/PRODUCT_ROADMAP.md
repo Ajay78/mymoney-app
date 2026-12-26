@@ -1232,3 +1232,12 @@ Budgets, Savings Goals and Payments & Recurring are receiving a final shared-she
 PRs #239–#243 are merged to `staging-next`. The final audit found no remaining P0 parity blocker within the approved FM-01G staging scope: canonical interest position, borrower grouping/analytics, guided repayments, activity/settlement, Pool lifecycle/reconciliation, guarded loan deletion, borrower-specific consolidated statements and Pool movement deletion integrity are implemented and supported by exact-head CI and isolated Pages evidence. User staging acceptance is recorded in the Feature Register and FM-01G audit closeout.
 
 FM-01G remains **In Progress at programme level** because production `main` merge, production deployment and post-release verification remain unauthorised and unperformed. Do not infer production readiness from staging acceptance. Optional due dates/reminders, expanded transaction linking, forgiveness/write-off, receipt attachments and other market ideas remain deferred. The next canonical module is FM-01H Investments & Wealth, but do not begin it until the user explicitly directs the transition after this audit closeout.
+
+
+## FM-01E staging closeout and next module handoff — 26 December 2026
+
+The FM-01E parity audit has been reconciled against the current `staging-next` source and merged PR history through #237. The former recurring/payment-commitment dependency is now present in the FM-01F staging collections and linked-payment lifecycle; account deletion includes recurring templates, occurrences and payment commitments in its shared reference guard. Historical Cash review, Lending principal Activity/account history, projection/balance breakdowns, Activity/account improvements and mixed-ledger/reconciliation regression coverage are integrated.
+
+The user-accepted dependency deferrals remain unchanged: full Data Health/Audit/Corrections and backup/import parity are assigned to FM-01J; full Reports PDF/CSV and cross-module analytics are assigned to FM-01I. PR #235 remains closed unmerged and is not part of the baseline.
+
+**FM-01E staging scope is reconciled for downstream module work.** Its Feature Register status remains In Progress until the production `main` merge and programme release gates are separately authorised and completed. No production services or real financial data were touched. The next design/audit workstream is FM-01H Investments & Wealth; continue staging-first with synthetic data.
