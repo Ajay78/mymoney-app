@@ -117,6 +117,17 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   for (const key of ["budgets", "goals", "goalEntries", "recurringTemplates", "recurringOccurrences", "paymentCommitments"] as const) {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
   }
+  const validGoalEntries = normalized.goalEntries.every(item =>
+    typeof item.goalId === "string" && ["contribution", "withdrawal", "adjustment-increase", "adjustment-decrease"].includes(String(item.kind))
+    && typeof item.amount === "number" && Number.isFinite(item.amount) && item.amount > 0
+    && typeof item.date === "string" && ["manual", "transaction"].includes(String(item.source))
+    && (item.transactionId === undefined || typeof item.transactionId === "string"));
+  const linkedGoalTransactions = normalized.goalEntries.map(item => item.transactionId).filter((id): id is string => typeof id === "string" && id.length > 0);
+  if (!validGoalEntries || new Set(linkedGoalTransactions).size !== linkedGoalTransactions.length
+    || linkedGoalTransactions.some(id => !data.transactions.some(tx => isRecord(tx) && tx.id === id))
+    || normalized.goalEntries.some(item => !normalized.goals.some(goal => goal.id === item.goalId))) {
+    throw new Error("Saved goal activity data is invalid or contains duplicate/orphan transaction links. The original data has been preserved.");
+  }
   return { ...(value as unknown as WorkspaceEnvelope), data: normalized as unknown as WorkspaceSnapshot };
 }
 function publish(next: WorkspaceSnapshot) {
