@@ -34,6 +34,15 @@ describe("Goals v2 ledger and dated monthly plan", () => {
     expect(() => validateGoalLedger(goal(), rows)).not.toThrow();
   });
 
+  it("checks same-day contributions and withdrawals as one dated net movement", () => {
+    const rows = [
+      entry({ id: "same-day-withdrawal", kind: "withdrawal", amount: 35000, date: "2026-12-10" }),
+      entry({ id: "same-day-contribution", kind: "contribution", amount: 5000, date: "2026-12-10" }),
+    ];
+    expect(() => validateGoalLedger(goal(), rows)).not.toThrow();
+    expect(calculateGoalLedgerBalance(goal(), rows, "2026-12-26")).toBe(0);
+  });
+
   it("rejects a withdrawal that makes the dated goal balance negative", () => {
     const rows = [entry({ id: "w1", kind: "withdrawal", amount: 31000, date: "2026-12-05" })];
     expect(() => validateGoalLedger(goal(), rows)).toThrow(/negative/);
