@@ -87,6 +87,7 @@ export type RecurringScheduleInput = {
   id: string;
   amount: number;
   nextDueDate: string;
+  startDate?: string;
   frequency: "weekly" | "monthly" | "quarterly" | "yearly";
   active?: boolean;
   endMode?: "forever" | "duration" | "date";
@@ -101,6 +102,13 @@ export type GeneratedRecurringOccurrence = {
   status: "upcoming";
   transactionIds: string[];
 };
+
+function addCalendarMonthsClamped(value: string, months: number): string {
+  const [year, month, day] = value.split("-").map(Number);
+  const target = new Date(Date.UTC(year, month - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  return `${target.getUTCFullYear()}-${String(target.getUTCMonth() + 1).padStart(2, "0")}-${String(Math.min(day, lastDay)).padStart(2, "0")}`;
+}
 
 /**
  * Generate deterministic scheduled occurrences up to and including a date.
@@ -123,12 +131,13 @@ export function generateRecurringOccurrences(
     throw new Error("Recurring end date must be valid and on or after the next due date.");
   }
   if (template.active === false || throughDate < template.nextDueDate) return [];
+  const durationEndDate = template.endMode === "duration" ? addCalendarMonthsClamped(template.startDate && isDateOnly(template.startDate) ? template.startDate : template.nextDueDate, template.durationMonths ?? 0) : null;
   const existing = new Set(existingOccurrenceIds);
   const occurrences: GeneratedRecurringOccurrence[] = [];
   let dueDate: string = template.nextDueDate;
   let index = 0;
   while (dueDate <= throughDate && index < 600) {
-    if (template.endMode === "duration" && index >= (template.durationMonths ?? 0)) break;
+    if (durationEndDate && dueDate > durationEndDate) break;
     if (template.endMode === "date" && dueDate > (template.endDate ?? "")) break;
     const id = `${template.id}::${dueDate}`;
     if (!existing.has(id)) occurrences.push({
