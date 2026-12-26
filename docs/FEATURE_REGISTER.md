@@ -832,3 +832,14 @@ Goals parity and UX work is now implemented on PR #238: over-target saved values
 ### FM-01F Goals accepted — 26 December 2026
 
 **Status: Accepted.** User passed the short iPhone staging checklist. Exact-head commit `1d54040950c5afc1a3874d8417fdf45d5c283b8f` passed TypeScript, ESLint, unit tests and production build; isolated Cloudflare Pages build and deploy both succeeded. Goals parity/UX batch is complete: over-target saved values, retained past dates, dedicated manual Update saved, aggregate summaries, completed state, plan variance and legacy plan-baseline semantics. No transaction/account/balance side effects. Budgets and Goals are accepted. **Next active module: Payments & Recurring only.** Calendar remains parked until Payments & Recurring is accepted. PR #238 remains unmerged; production untouched.
+
+
+### FM-01F Goals v2 — activity ledger and accurate projections (26 December 2026)
+
+- **Original Goals module:** accepted by user after staging review; retain as the accepted baseline.
+- **Goals v2:** In Progress. Add manual contributions, withdrawals and adjustments; optional links to eligible existing Activity transactions; dated activity history; opening-balance carry-forward for legacy goals; transaction edit synchronization and deletion/unlink safeguards; paise-accurate ledger totals; anchored monthly-plan due dates; correct expected-vs-actual and ahead/behind calculations; required contributions by remaining due dates; and completion forecasts based on future due dates.
+- Goal activity is tracking-only. It never posts a transaction or changes an account/Cash balance. A linked transaction is referenced once, not duplicated. Existing saved totals are carried forward as opening balances when tracking starts; older transactions are not backfilled to prevent double counting.
+- Exact-head code commit `6fc341fee7f65abb292a11fa29f8fb174a114aee` passed TypeScript, ESLint, 323 tests and production build. Exact-head isolated Pages preview build and deploy succeeded at https://709ac1b7.mymoney-next-staging.pages.dev. User iPhone acceptance is pending; do not mark Goals v2 complete yet.
+- **Next prioritised enhancement: Budgets v2**, after Goals v2 acceptance. The original Budget module remains accepted; its baseline is not reopened. Define the enhancement scope after Goals v2 closes.
+- Payments & Recurring and Calendar remain parked while Goals v2 is active, then Budgets v2 is next.
+
