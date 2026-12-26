@@ -202,3 +202,6 @@ Acceptance: User passed the iPhone staging test on 26 December 2026. Exact-head 
 - Reconciliation remains informational only. No automatic adjustment or source-record mutation occurs.
 - Funding, adjustment, lending and repayment posting semantics, strict no-negative Pool safeguards, Cash Wallet linkage and audit lifecycle remain unchanged.
 - Regression covers opening-balance visibility and all reconciliation result states. Exact-head CI, isolated preview and user acceptance remain required.
+
+### Device acceptance — 26 Dec 2026
+The user tested the Lending Pool opening baseline, dated activity checkpoints, and reconciliation matched/surplus/shortfall presentation on iPhone and replied “Passed”. This is staging device acceptance only; PR #241 remains unmerged pending explicit merge approval.
