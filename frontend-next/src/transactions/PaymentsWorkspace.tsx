@@ -91,7 +91,8 @@ export default function PaymentsWorkspace() {
   function save(e: React.FormEvent) {
     e.preventDefault(); const value = Number(amount);
     if (!name.trim() || !Number.isFinite(value) || value <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date)) { setError("Enter a description, valid amount and date."); return; }
-    if (tab === "commitments" && editing) { const existing = commitments.find(item => item.id === editing); if (value < Number(existing?.paidAmount ?? 0)) { setError("The commitment amount cannot be lower than payments already recorded."); return; } }\n    const record: PlanningSourceRecord = tab === "commitments"
+    if (tab === "commitments" && editing) { const existing = commitments.find(item => item.id === editing); if (value < Number(existing?.paidAmount ?? 0)) { setError("The commitment amount cannot be lower than payments already recorded."); return; } }
+    const record: PlanningSourceRecord = tab === "commitments"
       ? { ...(existingRecord ?? {}), id: editing ?? id(), name: name.trim(), amount: value, dueDate: date, category, accountId: accountId || null, notes, paidAmount: Number(existingRecord?.paidAmount ?? 0), paymentTransactionIds: existingRecord?.paymentTransactionIds ?? [], status: Number(existingRecord?.paidAmount ?? 0) >= value ? "paid" : Number(existingRecord?.paidAmount ?? 0) > 0 ? "partial" : "pending" }
       : { ...(existingRecord ?? {}), id: editing ?? id(), name: name.trim(), amount: value, kind, nextDueDate: date, frequency, category, accountId: accountId || null, notes, active: existingRecord?.active !== false, startDate: existingRecord?.startDate ?? date };
     try {
