@@ -779,3 +779,12 @@ The user accepted the dependency-based FM-01E deferrals and authorised FM-01F to
 - Commitment rows expose one Undo latest payment action; successive partial payments can still be reversed one at a time.
 - Calendar now projects active recurring templates into the visible month without requiring explicit occurrence generation. Persisted occurrences retain precedence and payment state; this calendar projection is read-only.
 - Updated iPhone layout and regression tests are included in PR #238. User acceptance of these corrections is pending.
+
+
+### FM-01F follow-up — budget width and quarterly recurrence (26 December 2026)
+
+- Budget form is explicitly full-width and stretched directly below Add budget; Monthly limits card is also constrained to the full available workspace width on mobile.
+- Quarterly duration now asks for a number of quarters (1–200). The number includes the first due date: 3 quarters creates exactly 3 dates, each 3 calendar months apart.
+- New quarterly schedules persist `durationQuarters`; older `durationMonths` records remain supported, and editing an older quarterly schedule converts its existing inclusive duration to the equivalent occurrence count.
+- Payments generation and Calendar projection share the same quarterly-count rule. Other recurrence frequencies retain month-based duration.
+- Automated exact-count coverage and documentation are included in PR #238; staging/device acceptance is pending.
