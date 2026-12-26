@@ -344,6 +344,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       reconciliations: workspace.reconciliations,
       lendingLoans: workspace.lendingLoans,
       lendingPoolFunds: workspace.lendingPoolFunds,
+      recurringTemplates: workspace.recurringTemplates,
+      paymentCommitments: workspace.paymentCommitments,
       cashLegacyReviews: workspace.cashLegacyReviews,
     });
     if (linkedRecords.length > 0) {
