@@ -759,3 +759,43 @@ DEC-054's atomic historical Cash-opening transfer treatment and PR #198's explic
 ## PR #203 verification — 25 December 2026
 
 Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8f86c5a4289a96af2edd33bad4` passed Actions run `51767907587` (typecheck, ESLint, unit tests, production build) and exact-head isolated Pages deployment `https://13756230.mymoney-staging.pages.dev` succeeded. The earlier test failures were corrected in the final head; no application code or financial behaviour changed. User device acceptance remains pending and PR #203 remains draft/open/unmerged. Keep FM-01E In Progress; no FM-01F or production changes are authorised.
+
+
+### DEC-065 — Goals v2 activity ledger and calculation model
+- **Date:** 26 December 2026
+- **Status:** Approved
+- **Decision:** Upgrade the accepted Goals module with a dated activity ledger supporting manual contributions, withdrawals and balance adjustments, plus optional links to existing Activity transactions. Goal activity is tracking-only: it never creates a transaction, transfer or account/Cash balance movement. A linked transaction is referenced once, classified explicitly as contribution or withdrawal, and never posted again. A linked source transaction's amount/date stay synchronized; deletion is blocked until the goal activity is unlinked or removed. Unlinking preserves the last activity as manual. One source transaction may be linked to one goal activity in this release; partial allocation across goals is deferred.
+- **Calculation contract:** Current saved balance is opening balance plus contributions and increase adjustments, less withdrawals and decrease adjustments. The monthly plan is an anchored monthly schedule with month-end clamping. Expected saved advances only on scheduled due dates; in-between contributions change actual progress immediately but do not reset the plan baseline. Ahead/behind is actual saved minus expected saved on the same as-of date. Required contributions count only scheduled due dates remaining before the target date. Completion forecasts use future due dates, not a simple month-count approximation. All money calculations use integer paise.
+- **Compatibility:** Existing saved values become clearly labelled opening balances when ledger tracking starts; no historical contribution dates are fabricated. Add an optional `goalEntries` collection to schema-v1 with in-memory normalization for older snapshots. Preserve the legacy goal record and monthly-plan baseline semantics. No account balance, DEC-050, DEC-054, Cash Wallet, Lending, Worker, D1, OAuth, Drive or production changes.
+- **Sequence:** Goals v2 is the sole active module. After user staging acceptance, Budgets v2 becomes the next enhancement milestone. Payments & Recurring and Calendar remain parked until separately reprioritised.
+- **Affected documents:** `GOALS_V2_ACTIVITY_LEDGER_DESIGN.md`, `FM-01F_BUDGETS_GOALS_RECURRING_DESIGN.md`, `FEATURE_REGISTER.md`, `ENHANCEMENT_BACKLOG.md`, `PRODUCT_ROADMAP.md`, PR #238.
+- **Approval reference:** User explicitly selected combined manual and transaction-linked goal activity (option C), approved date-accurate plan/progress calculations, and authorised Goals v2 before Budgets v2 on 26 December 2026.
+
+
+### DEC-065 implementation clarification — legacy opening balance and transaction backfill
+- **Date:** 26 December 2026
+- **Clarification:** For a legacy goal that has no ledger yet, its current saved amount becomes the opening balance as of the day tracking starts. New manual entries and transaction links must be dated on/after that ledger-start date. Older Activity transactions are not offered for linking because they may already be included in the carried-forward saved total; this prevents double counting. No historical contribution dates are invented. After ledger start, past-dated entries are allowed only on/after the ledger-start date.
+- **Rationale:** A legacy aggregate saved amount has no reliable contribution-by-contribution provenance. Treating it as an opening balance is the only safe way to add an auditable ledger without fabricating or double-counting prior activity.
+
+
+### DEC-066 — Goals v2 staging acceptance and Budget v2 activation
+- **Date:** 26 December 2026
+- **Decision:** User explicitly replied **“Passed”** to the Goals v2 iPhone staging acceptance checklist. Mark Goals v2 accepted and closed for this migration milestone. Activate Budgets v2 as the sole next module/enhancement milestone.
+- **Scope boundary:** The original Budget module remains accepted. Budgets v2 is a separate enhancement milestone; do not reopen or regress accepted baseline behaviour. Payments & Recurring and Calendar remain parked until Budgets v2 is completed and accepted.
+- **Verification:** Exact-head PR #238 commit `75ed89501a516e3257e0f29c3223bafc2c2a7e7a`; GitHub Actions run #51921517233 passed TypeScript, ESLint, 323 tests across 33 files and production build. Exact-head isolated Cloudflare Pages deployment #`7c9d6239-d204-4f81-af93-4321f5715845` build and deploy stages succeeded.
+- **Release boundary:** Acceptance is not merge approval. PR #238 remains draft/open/unmerged; production main, production Pages, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.
+
+
+### DEC-067 — Budgets v2 scope and forecast safeguards
+- **Date:** 26 December 2026
+- **Decision:** User approved a five-part Budgets v2 enhancement after the legacy/current experience audit: smarter monthly overview and daily pace; labelled current-month-end estimate; previous-month recorded-expense comparison; consolidated attention and category comparisons/drill-down; and review-before-copy for previous-month limits.
+- **Baseline preservation:** The original Budget module remains accepted. Preserve Expense-only actuals, split allocations summed by category and parent counted once overall, 80% to below 100% Near limit, exactly 100% Limit reached, above 100% Over limit, existing edit/delete behaviour and copy-only-missing/non-overwrite semantics.
+- **Forecast guardrail:** Estimate uses recorded Expense actual divided by elapsed calendar days, multiplied by the month's calendar days. It is displayed only for the current month and explicitly labelled an estimate. Past months show final recorded actuals; future months show no estimate. It is not a future transaction, cashflow or account-balance projection.
+- **Release boundary:** No auto-rollover, automatic limit changes, transaction creation, account/Cash balance effects, changes to financial rules, or work on Goals, Payments & Recurring or Calendar during this Budgets phase. PR #238 remains draft/open/unmerged; exact-head CI, isolated staging and user acceptance are required. Production remains untouched.
+
+
+### DEC-068 — Budgets v2 staging device acceptance
+- **Date:** 26 December 2026
+- **Decision:** User completed the short iPhone staging checklist for Budgets v2 and explicitly replied **Passed**.
+- **Acceptance boundary:** This records user-facing staging/device acceptance only. It is not merge approval. PR #238 remains open/draft/unmerged, targeting `staging-next`. Exact-head automated unit-test and lint verification remains outstanding; do not mark the milestone fully complete until that verification is recorded.
+- **Production:** No production `main`, Pages, Worker, D1, OAuth, Drive, configuration or real financial data changes.

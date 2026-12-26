@@ -1,14 +1,17 @@
-import { sampleAccounts, sampleTransactions, type Account, type Transaction } from "./ledger";
+import { createTransaction, sampleAccounts, sampleTransactions, type Account, type Transaction } from "./ledger";
+import { recurringOccurrencePaymentState } from "../domain/planning";
+import { calculateGoalLedgerBalance, validateGoalLedger, type GoalActivityEntry } from "../domain/goal-ledger";
 import { createFullTestSnapshot } from "./test-fixtures";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 export type AuditEvent = {
   id: string; timestamp: string; action: "create" | "update" | "delete";
-  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review";
+  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
+export type PlanningSourceRecord = Record<string, unknown> & { id: string };
 export type CashLegacyReview = { id: string; key: string; status: "linked" | "left_unlinked"; walletId?: string; balanceTreatment?: "include" | "exclude"; reviewedAt: string };
 export type DataHealthReview = { key: string; status: "expected" | "dismissed"; group: string; title: string; detail: string; target: unknown; reviewedAt: string };
 export type DuplicateReview = { id: string; pairKey: string; status: "intentional"; reviewedAt: string };
@@ -18,6 +21,9 @@ export type WorkspaceSnapshot = {
   lendingLoans: LendingSourceRecord[]; lendingPoolFunds: LendingSourceRecord[];
   lendingPoolAdjustments: LendingSourceRecord[]; lendingPoolOpeningBalance: LendingSourceRecord | null;
   lendingPoolReconciliations: LendingSourceRecord[];
+  budgets: PlanningSourceRecord[]; goals: PlanningSourceRecord[]; goalEntries: PlanningSourceRecord[];
+  recurringTemplates: PlanningSourceRecord[]; recurringOccurrences: PlanningSourceRecord[];
+  paymentCommitments: PlanningSourceRecord[];
 };
 type WorkspaceEnvelope = { schemaVersion: 1; createdAt: string; updatedAt: string; data: WorkspaceSnapshot };
 
@@ -37,7 +43,7 @@ export const isTestWorkspaceEnabled = () => TEST_WORKSPACE_ACTIVE;
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
-  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [],
+  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [], goalEntries: [],
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
@@ -77,7 +83,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   const validAudit = Array.isArray(data.auditLog) && data.auditLog.every((item) => isRecord(item)
     && typeof item.id === "string" && typeof item.timestamp === "string"
     && ["create", "update", "delete"].includes(String(item.action))
-    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review"].includes(String(item.entityType))
+    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment"].includes(String(item.entityType))
     && typeof item.entityId === "string" && typeof item.label === "string"
     && ("before" in item) && ("after" in item));
   if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
@@ -98,11 +104,50 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     lendingPoolAdjustments: Array.isArray(data.lendingPoolAdjustments) ? data.lendingPoolAdjustments : [],
     lendingPoolOpeningBalance: isRecord(data.lendingPoolOpeningBalance) ? data.lendingPoolOpeningBalance : null,
     lendingPoolReconciliations: Array.isArray(data.lendingPoolReconciliations) ? data.lendingPoolReconciliations : [],
+    budgets: data.budgets === undefined ? [] : data.budgets,
+    goals: data.goals === undefined ? [] : data.goals,
+    goalEntries: data.goalEntries === undefined ? [] : data.goalEntries,
+    recurringTemplates: data.recurringTemplates === undefined ? [] : data.recurringTemplates,
+    recurringOccurrences: data.recurringOccurrences === undefined ? [] : data.recurringOccurrences,
+    paymentCommitments: data.paymentCommitments === undefined ? [] : data.paymentCommitments,
   };
   for (const key of ["lendingLoans", "lendingPoolFunds", "lendingPoolAdjustments", "lendingPoolReconciliations"] as const) {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
   }
   if (normalized.lendingPoolOpeningBalance !== null && typeof normalized.lendingPoolOpeningBalance.id !== "string") throw new Error("Saved Lending Pool opening balance is invalid. The original data has been preserved.");
+  for (const key of ["budgets", "goals", "goalEntries", "recurringTemplates", "recurringOccurrences", "paymentCommitments"] as const) {
+    if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
+  }
+  const goalEntries = normalized.goalEntries as Record<string, unknown>[];
+  const goals = normalized.goals as Record<string, unknown>[];
+  const transactions = data.transactions as Record<string, unknown>[];
+  const validGoalEntries = isArrayOfRecords(goalEntries) && goalEntries.every(item =>
+    typeof item.goalId === "string" && ["contribution", "withdrawal", "adjustment-increase", "adjustment-decrease"].includes(String(item.kind))
+    && typeof item.amount === "number" && Number.isFinite(item.amount) && item.amount > 0
+    && typeof item.date === "string" && ["manual", "transaction"].includes(String(item.source))
+    && (item.transactionId === undefined || typeof item.transactionId === "string"));
+  const linkedGoalTransactions = goalEntries.map(item => item.transactionId).filter((id): id is string => typeof id === "string" && id.length > 0);
+  if (!validGoalEntries || new Set(linkedGoalTransactions).size !== linkedGoalTransactions.length
+    || linkedGoalTransactions.some(id => !transactions.some(tx => tx.id === id))
+    || goalEntries.some(item => !goals.some(goal => goal.id === item.goalId))) {
+    throw new Error("Saved goal activity data is invalid or contains duplicate/orphan transaction links. The original data has been preserved.");
+  }
+  for (const entry of goalEntries) {
+    const transactionId = typeof entry.transactionId === "string" ? entry.transactionId : "";
+    if (entry.source === "transaction" && !transactionId) throw new Error("Saved goal activity is missing its linked transaction reference. The original data has been preserved.");
+    if (entry.source === "manual" && transactionId) throw new Error("Saved manual goal activity contains an unexpected transaction link. The original data has been preserved.");
+    if (transactionId) {
+      const source = transactions.find(tx => tx.id === transactionId)!;
+      if (!["Income", "Expense", "Investment", "Transfer"].includes(String(source.kind))
+        || source.systemManaged || source.linkedRecordType || source.plannedPaymentId || source.recurringTemplateId || source.recurringOccurrenceId || source.lendingLoanId
+        || source.amount !== entry.amount || source.date !== entry.date) {
+        throw new Error("Saved goal activity does not match its eligible Activity transaction. The original data has been preserved.");
+      }
+    }
+  }
+  for (const goal of goals) {
+    if (goalEntries.some(entry => entry.goalId === goal.id)) validateGoalLedger(goal, goalEntries as unknown as GoalActivityEntry[]);
+  }
   return { ...(value as unknown as WorkspaceEnvelope), data: normalized as unknown as WorkspaceSnapshot };
 }
 function publish(next: WorkspaceSnapshot) {
@@ -160,8 +205,54 @@ function makeEvent(action: AuditEvent["action"], entityType: AuditEvent["entityT
   label: string, before: unknown | null, after: unknown | null, reason?: string): AuditEvent {
   return { id: `audit-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, timestamp: new Date().toISOString(), action, entityType, entityId, label, before: before === null ? null : clone(before), after: after === null ? null : clone(after), ...(reason ? { reason } : {}) };
 }
-function commit(patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: string) {
+function localToday(): string {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: string) {
   if (storageError) throw new Error(storageError);
+  const patch: Partial<Omit<WorkspaceSnapshot, "auditLog">> = { ...inputPatch };
+  if (patch.goals && !patch.goalEntries) {
+    const retainedGoalIds = new Set(patch.goals.map(item => item.id));
+    const removedGoalIds = new Set(snapshot.goals.filter(item => !retainedGoalIds.has(item.id)).map(item => item.id));
+    if (removedGoalIds.size) patch.goalEntries = snapshot.goalEntries.filter(entry => !removedGoalIds.has(String(entry.goalId ?? "")));
+  }
+  if (patch.transactions || patch.goalEntries) {
+    const nextTransactions = patch.transactions ?? snapshot.transactions;
+    const nextById = new Map(nextTransactions.map(item => [item.id, item]));
+    const candidateEntries = patch.goalEntries ?? snapshot.goalEntries;
+    const goalIds = new Set((patch.goals ?? snapshot.goals).map(item => item.id));
+    const seenTransactionIds = new Set<string>();
+    const synchronized = candidateEntries.map(entry => {
+      if (!goalIds.has(String(entry.goalId ?? ""))) throw new Error("Goal activity must belong to an existing savings goal.");
+      const transactionId = typeof entry.transactionId === "string" ? entry.transactionId : "";
+      if (entry.source === "transaction" && !transactionId) throw new Error("Choose an existing Activity transaction for this linked goal entry.");
+      if (entry.source === "manual" && transactionId) throw new Error("A manual goal entry cannot also reference an Activity transaction.");
+      if (!transactionId) return entry;
+      if (seenTransactionIds.has(transactionId)) throw new Error("An Activity transaction can be linked to only one goal activity entry.");
+      seenTransactionIds.add(transactionId);
+      const source = nextById.get(transactionId);
+      if (!source) throw new Error("This transaction is linked to a goal. Unlink or remove the goal activity before deleting it.");
+      if (!["Income", "Expense", "Investment", "Transfer"].includes(source.kind) || source.systemManaged || source.linkedRecordType || source.plannedPaymentId || source.recurringTemplateId || source.recurringOccurrenceId || source.lendingLoanId) {
+        throw new Error("This Activity transaction is already managed or linked to another feature.");
+      }
+      if (source.date > localToday()) throw new Error("A linked goal activity must reference an actual transaction dated today or earlier.");
+      return { ...entry, amount: source.amount, date: source.date };
+    });
+    if (JSON.stringify(synchronized) !== JSON.stringify(candidateEntries)) patch.goalEntries = synchronized;
+  }
+  if (patch.goalEntries) {
+    const affected = new Set([...snapshot.goalEntries, ...patch.goalEntries].map(item => String(item.goalId ?? "")));
+    const goalEntries = patch.goalEntries as unknown as GoalActivityEntry[];
+    const goals = patch.goals ?? snapshot.goals;
+    patch.goals = goals.map(goal => {
+      if (!affected.has(goal.id)) return goal;
+      const ledgerGoal = goal as Record<string, unknown>;
+      validateGoalLedger(ledgerGoal, goalEntries);
+      const rows = goalEntries.filter(item => item.goalId === goal.id);
+      return { ...goal, saved: calculateGoalLedgerBalance(ledgerGoal, rows, localToday()) };
+    });
+  }
   const next = { ...snapshot, ...patch };
   const events: AuditEvent[] = [
     ...(patch.accounts ? auditDiff(snapshot.accounts, patch.accounts, "account", (item) => item.name, reason) : []),
@@ -174,6 +265,12 @@ function commit(patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: st
     ...(patch.lendingPoolOpeningBalance ? auditDiff(snapshot.lendingPoolOpeningBalance ? [snapshot.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}] : [], [patch.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}], "lending-pool-opening", () => "Lending Pool opening balance", reason) : []),
     ...(patch.lendingPoolReconciliations ? auditDiff(snapshot.lendingPoolReconciliations, patch.lendingPoolReconciliations, "lending-pool-reconciliation", (item) => `Pool reconciliation ${String(item.date ?? "")}`, reason) : []),
     ...(patch.cashLegacyReviews ? auditDiff(snapshot.cashLegacyReviews, patch.cashLegacyReviews, "cash-legacy-review", (item) => item.key, reason) : []),
+    ...(patch.budgets ? auditDiff(snapshot.budgets, patch.budgets, "budget", (item) => String(item.category ?? "Budget"), reason) : []),
+    ...(patch.goals ? auditDiff(snapshot.goals, patch.goals, "goal", (item) => String(item.name ?? "Savings goal"), reason) : []),
+    ...(patch.goalEntries ? auditDiff(snapshot.goalEntries, patch.goalEntries, "goal-entry", (item) => String(item.note ?? item.kind ?? "Goal activity"), reason) : []),
+    ...(patch.recurringTemplates ? auditDiff(snapshot.recurringTemplates, patch.recurringTemplates, "recurring-template", (item) => String(item.name ?? "Recurring template"), reason) : []),
+    ...(patch.recurringOccurrences ? auditDiff(snapshot.recurringOccurrences, patch.recurringOccurrences, "recurring-occurrence", (item) => String(item.templateId ?? "Recurring occurrence"), reason) : []),
+    ...(patch.paymentCommitments ? auditDiff(snapshot.paymentCommitments, patch.paymentCommitments, "payment-commitment", (item) => String(item.name ?? "Payment commitment"), reason) : []),
   ];
   if (!events.length && Object.keys(patch).length === 0) return;
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
@@ -195,6 +292,168 @@ export function setSharedReconciliations(value: Reconciliation[], reason?: strin
 export function setSharedLendingRecords(patch: Partial<Pick<WorkspaceSnapshot, "lendingLoans" | "lendingPoolFunds" | "lendingPoolAdjustments" | "lendingPoolOpeningBalance" | "lendingPoolReconciliations" | "transactions">>, reason?: string) { commit(patch, reason); }
 export function setSharedDataHealthReviews(value: DataHealthReview[]) { commit({ dataHealthReviews: value }); }
 export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }
+export function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "goalEntries" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) { commit(patch, reason); }
+export function setSharedGoalEntries(value: PlanningSourceRecord[], reason?: string) { commit({ goalEntries: value }, reason); }
+export type PlannedPaymentRequest = {
+  target: "commitment" | "occurrence";
+  recordId: string;
+  paymentId: string;
+  amount: number;
+  date: string;
+  accountId: string;
+  paymentMode?: "Account" | "Cash";
+  allowNegativeBalance?: boolean;
+};
+
+/** Atomically creates one linked transaction and updates its planning record. */
+export function recordPlannedPayment(request: PlannedPaymentRequest): Transaction {
+  if (!request.paymentId.trim()) throw new Error("A unique payment reference is required.");
+  const existingPayment = snapshot.transactions.find(item => item.plannedPaymentId === request.paymentId);
+  if (existingPayment) return existingPayment;
+  const collection = request.target === "commitment" ? snapshot.paymentCommitments : snapshot.recurringOccurrences;
+  const record = collection.find(item => item.id === request.recordId);
+  if (!record) throw new Error("This planned payment could not be found. Refresh and try again.");
+  const scheduledAmount = Number(record.amount ?? 0);
+  const paidAmount = Number(record.paidAmount ?? 0);
+  if (!Number.isFinite(request.amount) || request.amount <= 0 || Math.round(request.amount * 100) !== request.amount * 100) {
+    throw new Error("Enter a payment amount greater than zero with up to two decimal places.");
+  }
+  const remaining = request.target === "commitment"
+    ? Math.round((scheduledAmount - paidAmount) * 100) / 100
+    : recurringOccurrencePaymentState(scheduledAmount, Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string }[] : []).remainingAmount;
+  if (request.amount > remaining + 0.000001) throw new Error(`Payment exceeds the remaining amount of ₹${remaining.toLocaleString("en-IN")}.`);
+  const kind = String(record.kind ?? "Expense");
+  if (!["Income", "Expense", "Investment"].includes(kind)) throw new Error("This planned item has an unsupported transaction type.");
+  const transaction = createTransaction({
+    kind, amount: request.amount, date: request.date, title: String(record.name ?? "Planned payment"),
+    category: String(record.category ?? "Uncategorised"), accountId: request.accountId,
+    paymentMode: request.paymentMode ?? "Account", notes: String(record.notes ?? ""),
+    systemManaged: true, linkedRecordType: "planned-payment",
+    plannedPaymentId: request.paymentId,
+    ...(request.target === "commitment" ? { paymentCommitmentId: record.id } : { recurringOccurrenceId: record.id, recurringTemplateId: String(record.templateId ?? "") , recurringDueDate: String(record.dueDate ?? "") }),
+  }, snapshot.accounts, snapshot.transactions, request.allowNegativeBalance ?? false);
+  const updated = { ...record };
+  if (request.target === "commitment") {
+    const nextPaid = Math.round((paidAmount + request.amount) * 100) / 100;
+    const nextStatus = nextPaid >= scheduledAmount - 0.000001 ? "paid" : "partial";
+    Object.assign(updated, { paidAmount: nextPaid, status: nextStatus, paymentTransactionIds: [...(Array.isArray(record.paymentTransactionIds) ? record.paymentTransactionIds as string[] : []), transaction.id], ...(nextStatus === "paid" ? { paidDate: request.date } : {}) });
+    if (nextStatus !== "paid") delete updated.paidDate;
+    commit({ transactions: [...snapshot.transactions, transaction], paymentCommitments: snapshot.paymentCommitments.map(item => item.id === record.id ? updated : item) }, "Record payment against commitment.");
+  } else {
+    const payments = Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string; date?: string }[] : [];
+    const nextPayments = [...payments, { amount: request.amount, transactionId: transaction.id, date: request.date }];
+    const state = recurringOccurrencePaymentState(scheduledAmount, nextPayments);
+    Object.assign(updated, { payments: nextPayments, transactionIds: nextPayments.map(item => item.transactionId).filter((id): id is string => Boolean(id)), paidAmount: state.paidAmount, status: state.status });
+    commit({ transactions: [...snapshot.transactions, transaction], recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === record.id ? updated : item) }, "Record payment against recurring occurrence.");
+  }
+  return transaction;
+}
+
+
+/** Link an already-recorded Investment transaction to an Investment occurrence without posting it again. */
+export function linkExistingRecurringInvestment(occurrenceId: string, transactionId: string, paymentId: string): Transaction {
+  if (!paymentId.trim()) throw new Error("A unique link reference is required.");
+  const duplicate = snapshot.transactions.find(item => item.plannedPaymentId === paymentId);
+  if (duplicate) return duplicate;
+  const occurrence = snapshot.recurringOccurrences.find(item => item.id === occurrenceId);
+  if (!occurrence || occurrence.kind !== "Investment") throw new Error("Choose a valid Investment occurrence.");
+  const transaction = snapshot.transactions.find(item => item.id === transactionId);
+  if (!transaction || transaction.kind !== "Investment") throw new Error("Choose an existing Investment transaction.");
+  if (transaction.systemManaged || transaction.linkedRecordType || transaction.plannedPaymentId || transaction.recurringTemplateId || transaction.recurringOccurrenceId) {
+    throw new Error("This Investment transaction is already managed or linked.");
+  }
+  const payments = Array.isArray(occurrence.payments) ? occurrence.payments as { amount: number; transactionId?: string; date?: string }[] : [];
+  const remaining = recurringOccurrencePaymentState(Number(occurrence.amount ?? 0), payments).remainingAmount;
+  if (transaction.amount > remaining + 0.000001) throw new Error(`The selected Investment exceeds the remaining scheduled amount of ₹${remaining.toLocaleString("en-IN")}.`);
+  const linked: Transaction = {
+    ...transaction, systemManaged: true, linkedRecordType: "planned-payment", plannedPaymentId: paymentId, linkedExistingTransaction: true,
+    recurringOccurrenceId: occurrence.id, recurringTemplateId: String(occurrence.templateId ?? ""),
+    recurringDueDate: String(occurrence.dueDate ?? ""),
+  };
+  const nextPayments = [...payments, { amount: transaction.amount, transactionId: transaction.id, date: transaction.date }];
+  const state = recurringOccurrencePaymentState(Number(occurrence.amount ?? 0), nextPayments);
+  commit({
+    transactions: snapshot.transactions.map(item => item.id === transaction.id ? linked : item),
+    recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === occurrence.id ? {
+      ...item, payments: nextPayments, transactionIds: nextPayments.map(item => item.transactionId).filter((id): id is string => Boolean(id)),
+      paidAmount: state.paidAmount, status: state.status,
+    } : item),
+  }, "Link an existing Investment to a recurring SIP occurrence; no duplicate transaction created.");
+  return linked;
+}
+
+/** Mark a due, unpaid occurrence as missed without creating a transaction. */
+export function markRecurringOccurrenceMissed(occurrenceId: string, markedDate: string): void {
+  const record = snapshot.recurringOccurrences.find(item => item.id === occurrenceId);
+  if (!record) throw new Error("This recurring occurrence could not be found.");
+  if (record.status === "paid" || record.status === "partial" || Number(record.paidAmount ?? 0) > 0) throw new Error("An occurrence with recorded payments cannot be marked missed.");
+  if (String(record.dueDate ?? "") > markedDate) throw new Error("A future occurrence cannot be marked missed.");
+  if (record.status === "missed") return;
+  commit({ recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === occurrenceId ? { ...item, status: "missed", missedAt: markedDate } : item) }, "Mark recurring occurrence missed.");
+}
+
+/** Remove a linked planned payment and reverse its planning totals in one commit. */
+export function removePlannedPayment(paymentId: string): void {
+  const transaction = snapshot.transactions.find(item => item.plannedPaymentId === paymentId);
+  if (!transaction) throw new Error("This linked payment could not be found. Refresh and try again.");
+  if (transaction.linkedExistingTransaction && transaction.recurringOccurrenceId) {
+    const record = snapshot.recurringOccurrences.find(item => item.id === transaction.recurringOccurrenceId);
+    if (!record) throw new Error("The recurring occurrence is missing. The transaction was not changed.");
+    const payments = (Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string; date?: string }[] : []).filter(item => item.transactionId !== transaction.id);
+    const state = recurringOccurrencePaymentState(Number(record.amount ?? 0), payments);
+    const restored = { ...transaction };
+    delete restored.systemManaged;
+    delete restored.linkedRecordType;
+    delete restored.plannedPaymentId;
+    delete restored.linkedExistingTransaction;
+    delete restored.recurringOccurrenceId;
+    delete restored.recurringTemplateId;
+    delete restored.recurringDueDate;
+    commit({
+      transactions: snapshot.transactions.map(item => item.id === transaction.id ? restored : item),
+      recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === record.id ? {
+        ...item, payments, transactionIds: payments.map(item => item.transactionId).filter((id): id is string => Boolean(id)),
+        paidAmount: state.paidAmount, status: state.status,
+      } : item),
+    }, "Unlink previously recorded SIP transaction without deleting it.");
+    return;
+  }
+  if (transaction.paymentCommitmentId) {
+    const record = snapshot.paymentCommitments.find(item => item.id === transaction.paymentCommitmentId);
+    if (!record) throw new Error("The payment commitment is missing. The transaction was not changed.");
+    const ids = Array.isArray(record.paymentTransactionIds) ? record.paymentTransactionIds as string[] : [];
+    const nextIds = ids.filter(id => id !== transaction.id);
+    const paidAmount = Math.max(0, Math.round((Number(record.paidAmount ?? 0) - transaction.amount) * 100) / 100);
+    const status = paidAmount === 0 ? "upcoming" : paidAmount >= Number(record.amount ?? 0) - 0.000001 ? "paid" : "partial";
+    const remainingPaymentDates = nextIds.map(id => snapshot.transactions.find(item => item.id === id)?.date ?? "").filter(Boolean).sort();
+    commit({
+      transactions: snapshot.transactions.filter(item => item.id !== transaction.id),
+      paymentCommitments: snapshot.paymentCommitments.map(item => {
+        if (item.id !== record.id) return item;
+        const updated: PlanningSourceRecord = { ...item, paymentTransactionIds: nextIds, paidAmount, status };
+        if (status === "paid" && remainingPaymentDates.length) updated.paidDate = remainingPaymentDates[remainingPaymentDates.length - 1];
+        else delete updated.paidDate;
+        return updated;
+      }),
+    }, "Reverse linked commitment payment.");
+    return;
+  }
+  if (transaction.recurringOccurrenceId) {
+    const record = snapshot.recurringOccurrences.find(item => item.id === transaction.recurringOccurrenceId);
+    if (!record) throw new Error("The recurring occurrence is missing. The transaction was not changed.");
+    const payments = (Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string; date?: string }[] : []).filter(item => item.transactionId !== transaction.id);
+    const state = recurringOccurrencePaymentState(Number(record.amount ?? 0), payments);
+    commit({
+      transactions: snapshot.transactions.filter(item => item.id !== transaction.id),
+      recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === record.id ? {
+        ...item, payments, transactionIds: payments.map(item => item.transactionId).filter((id): id is string => Boolean(id)),
+        paidAmount: state.paidAmount, status: state.status,
+      } : item),
+    }, "Reverse linked recurring payment.");
+    return;
+  }
+  throw new Error("This transaction is not linked to a planned payment.");
+}
 
 export type HistoricalCashReviewRequest =
   | { key: string; decision: "left_unlinked" }

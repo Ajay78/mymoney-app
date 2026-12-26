@@ -14,9 +14,10 @@ export interface Transaction {
   id: string; kind: string; amount: number; date: string; title: string; category: string;
   allocations?: CategoryAllocation[];
   accountId?: string | null; toAccountId?: string | null; paymentMode?: PaymentMode | string;
-  notes?: string; systemManaged?: boolean; linkedRecordType?: "lending" | "recurring" | "liability";
+  notes?: string; systemManaged?: boolean; linkedRecordType?: "lending" | "recurring" | "liability" | "planned-payment";
   cashBalanceTreatment?: "include" | "exclude" | string; recurringTemplateId?: string;
   recurringDueDate?: string; lendingLoanId?: string; lendingRepaymentId?: string;
+  plannedPaymentId?: string; paymentCommitmentId?: string; recurringOccurrenceId?: string; linkedExistingTransaction?: boolean;
 }
 export const sampleAccounts: Account[] = [
   { id: "acc-bank-1", name: "Primary savings", institution: "HDFC", type: "Savings", openingBalance: 200000, openingDate: "2026-01-01", purpose: "Salary and household" },

@@ -8,12 +8,13 @@ const fieldNames: Record<string, string> = {
   title: "Description", kind: "Type", amount: "Amount", date: "Date", category: "Category",
   accountId: "Account", toAccountId: "Destination account", paymentMode: "Payment mode",
   direction: "Direction", reason: "Reason", walletId: "Cash Wallet", cashBalanceTreatment: "Cash balance treatment", key: "Historical entry", status: "Review decision", reviewedAt: "Reviewed at", borrower: "Borrower", borrowerPhone: "Mobile number", principal: "Principal", monthlyInterestRate: "Monthly interest rate", interest: "Interest received", interestDue: "Interest due", interestMonths: "Interest months", balanceAffecting: "Balance treatment", actualBalance: "Statement / counted balance",
-  appBalance: "App balance", difference: "Difference",
+  appBalance: "App balance", difference: "Difference", month: "Budget month", target: "Goal target", saved: "Amount saved", ledgerOpeningBalance: "Goal opening balance", ledgerStartDate: "Goal ledger start date", goalId: "Savings goal", targetDate: "Target date", monthlyContribution: "Monthly contribution", nextDue: "Next due date", startDate: "Start date", endDate: "End date", dueDate: "Due date", templateId: "Recurring template", transactionId: "Linked transaction", transactionIds: "Linked transactions", paidAt: "Paid date", frequency: "Frequency", endMode: "End condition",
 };
 
 const entityNames: Record<AuditEvent["entityType"], string> = {
   account: "Account", transaction: "Transaction", "cash-adjustment": "Cash adjustment",
   reconciliation: "Reconciliation", "lending-loan": "Lending loan", "lending-pool-fund": "Lending Pool funding", "lending-pool-adjustment": "Lending Pool adjustment", "lending-pool-opening": "Lending Pool opening balance", "lending-pool-reconciliation": "Lending Pool reconciliation", "cash-legacy-review": "Historical Cash review",
+  budget: "Budget", goal: "Savings goal", "goal-entry": "Goal activity", "recurring-template": "Recurring template", "recurring-occurrence": "Recurring occurrence", "payment-commitment": "Payment commitment",
 };
 
 function record(value: unknown): Record<string, unknown> {

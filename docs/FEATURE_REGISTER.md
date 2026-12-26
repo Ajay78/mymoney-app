@@ -755,3 +755,168 @@ Added a synthetic 15-date × 2-account differential matrix to the D1 oracle suit
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+
+
+## FM-01E accepted deferrals and FM-01F activation — 26 December 2026
+
+The user accepted the dependency-based FM-01E deferrals and authorised FM-01F to begin. FM-01E remains **In Progress**; this is not a declaration of full parity or production readiness.
+
+| Remaining capability / gate | Accepted disposition | Revisit milestone |
+|---|---|---|
+| Recurring-linked transaction lifecycle, payment commitments and their account references | Implement with canonical FM-01F collections and Activity integration; do not invent placeholder records in FM-01E. | FM-01F |
+| Full Data Health, Audit & Corrections, including recurring/payment findings and complete linked-reference inventory | Hold; current Next Data Health remains provisional. Deliver one coherent full experience after all applicable modules/record families exist. | FM-01J |
+| Full PDF/CSV reports and cross-module analytics | Defer from FM-01E; keep current Activity CSV functionality distinct. | FM-01I |
+| Full JSON backup/import and restore parity | Defer; no backup/restore changes in FM-01F. | FM-01J |
+| Split-expense allocation aggregation in budget category actuals | Include in FM-01F budget calculations; overall budget counts the parent once. | FM-01F |
+
+**FM-01F — Budgets, Goals & Recurring: In progress (PR #238, open/draft/unmerged).** Budgets and Savings Goals have initial user-facing implementations: monthly overall/category limits with split-expense-aware actuals, non-overwriting copy-previous-month and expandable transaction drill-down to Activity; plus manual goal progress, contribution plans and projections. The user accepted this UI slice on staging; retain it and validate through integration regression rather than redesigning it. Payments & Recurring has commitment/template CRUD, deterministic persisted occurrences, ongoing/duration/date end conditions, pause/resume, explicit missed status, partial linked payments posted atomically to Activity, duplicate-submit idempotency, and controlled reversal. Account deletion guards include recurring templates, occurrences and commitments. Calendar now combines actual and scheduled events and provides 30/60/90-day planning totals without projecting account balances. Existing SIP transactions can now be linked to recurring Investment occurrences without duplicate posting. Linked-payment corrections use a controlled reverse-and-rerecord flow; direct Activity edits remain blocked for system-managed links. Budgets also provide expandable matching-transaction drill-down to Activity, including split-allocation values. Recurring/payment Data Health, complete lifecycle regression and user acceptance of the Payments/Calendar slice remain open. Exact PR head `11b7fc541e5c398bce80272c374359190709dd13` passed Frontend Next verification (TypeScript, ESLint, 303 tests across 31 files, production build) and deployed successfully to isolated preview https://6be37c5d.mymoney-next-staging.pages.dev. A separate Cloudflare Workers Build check for the existing `mymoney-app` Worker is failing; this PR changes no Worker code and no Worker deployment was made. Production remains untouched. See [FM-01F Budgets, Goals & Recurring Design](FM-01F_BUDGETS_GOALS_RECURRING_DESIGN.md). All work remains isolated to `staging-next` and synthetic browser-local data; production `main` remains untouched.
+
+
+### FM-01F follow-up — 26 December 2026
+
+- Budget form now opens directly below **＋ Add budget** and before the Monthly limits card; the saved budget list is no longer the form's parent container.
+- Savings goal Close is aligned beside Create goal / Save changes.
+- Commitment rows expose one Undo latest payment action; successive partial payments can still be reversed one at a time.
+- Calendar now projects active recurring templates into the visible month without requiring explicit occurrence generation. Persisted occurrences retain precedence and payment state; this calendar projection is read-only.
+- Updated iPhone layout and regression tests are included in PR #238. User acceptance of these corrections is pending.
+
+
+### FM-01F follow-up — budget width and quarterly recurrence (26 December 2026)
+
+- Budget form is explicitly full-width and stretched directly below Add budget; Monthly limits card is also constrained to the full available workspace width on mobile.
+- Quarterly duration now asks for a number of quarters (1–200). The number includes the first due date: 3 quarters creates exactly 3 dates, each 3 calendar months apart.
+- New quarterly schedules persist `durationQuarters`; older `durationMonths` records remain supported, and editing an older quarterly schedule converts its existing inclusive duration to the equivalent occurrence count.
+- Payments generation and Calendar projection share the same quarterly-count rule. Other recurrence frequencies retain month-based duration.
+- Automated exact-count coverage and documentation are included in PR #238; staging/device acceptance is pending.
+
+
+### FM-01F module sequencing decision — 26 December 2026
+
+- User accepted the weekly and yearly recurrence duration correction on staging.
+- Going forward, implementation is strictly sequential, one user-facing module at a time.
+- **Current active module: Budgets.** Complete the legacy audit, full user journeys, calculations (including split allocations), empty/error/edge states, mobile layout, automated regression, documentation and user staging acceptance before moving on.
+- Goals, Payments & Recurring, and Calendar are parked for new development until Budgets is formally closed. Existing code in PR #238 is not a substitute for completing their own later module gates and is not permission to expand their scope now.
+- Planned order after Budgets: Goals → Payments & Recurring → Calendar and cross-module integration. Keep PR #238 unmerged until the user explicitly says Merge.
+
+### FM-01F follow-up — weekly and yearly duration units (26 December 2026)
+
+- Recurring duration input is now frequency-specific: weekly = number of weeks, monthly = number of months, quarterly = number of quarters, yearly = number of years.
+- Counts include the first scheduled due date. Calendar projection and manual occurrence generation apply the same count.
+- Existing legacy month-duration schedules remain supported. Regression coverage added for exact weekly and yearly date counts.
+
+
+### FM-01F — Budget-only audit checkpoint (26 December 2026)
+
+- Budgets is the sole active user-facing module. Goals, Payments & Recurring and Calendar are parked for new development until Budgets is fully complete and accepted.
+- Rechecked legacy monthly budget behaviour and fixed previous-month copy deduplication/invalid amount filtering. Added regression coverage for repeated categories and invalid source amounts.
+- Activated the full-width Budgets workspace CSS selector by applying its missing root class. Device acceptance of the overall iPhone layout remains pending.
+- Preserve the improved split-expense rule: category actuals sum matching allocations; overall actual counts the parent expense once. Income, Transfers and Investment contributions are excluded.
+- Budgets remains In Progress; do not mark FM-01F complete or move to Goals until all Budget acceptance gates pass.
+
+
+### FM-01F Budgets acceptance — 26 December 2026
+
+Budgets is accepted on iPhone staging after the final edit/copy/delete checks. The exact status boundaries are 80% to below 100% = Near limit, exactly 100% = Limit reached, and above 100% = Over limit. Exact PR head `55d04a7cd8e10b9887d81a37cce46f16092fa52f` passed TypeScript, ESLint (four existing warnings, no errors), 307 tests across 31 files, production build and exact-head Cloudflare Pages deployment https://bfaf729e.mymoney-next-staging.pages.dev. Budgets is accepted as a module; FM-01F remains In Progress. Next active module: Goals. Payments & Recurring and Calendar remain parked until Goals is completed and accepted. PR #238 remains draft/open/unmerged; production is untouched.
+
+
+### FM-01F Goals-only audit started — 26 December 2026
+
+Budgets is accepted. Goals is now the sole active module; Payments & Recurring and Calendar remain parked. The legacy audit confirms manual-only saved progress, optional target date/monthly plan, plan baseline reset only when the monthly contribution changes, accepted saved amounts above target (display capped at 100%), retained past target dates, dedicated Update saved action, ahead/behind variance and confirmed non-financial deletion. Current Next gaps include saved<=target and future-only target-date validation, missing focused Update saved action and hidden plan variance; these are parity/UX corrections to address without introducing automatic money movement. See the Goals-only audit in the FM-01F design document. FM-01F remains In Progress; PR #238 remains unmerged and production untouched.
+
+
+### FM-01F Goals implementation batch — 26 December 2026
+
+Goals parity and UX work is now implemented on PR #238: over-target saved values remain valid with capped display progress; past target dates are retained and labelled; a dedicated Update saved action changes only manual progress; aggregate target/saved/remaining summaries and neutral goal counts are shown; completed goals are distinct; and plan variance is surfaced with an explicit manual-plan/not-bank-balance explanation. Plan baselines reset only when the monthly contribution changes. Added regression coverage for progress-only updates, past dates, over-target values, no transaction mutation and baseline semantics. Exact-head automated verification, isolated staging deployment and user device acceptance are pending. Goals is the only active FM-01F module; Payments & Recurring and Calendar remain parked.
+
+
+### FM-01F Goals accepted — 26 December 2026
+
+**Status: Accepted.** User passed the short iPhone staging checklist. Exact-head commit `1d54040950c5afc1a3874d8417fdf45d5c283b8f` passed TypeScript, ESLint, unit tests and production build; isolated Cloudflare Pages build and deploy both succeeded. Goals parity/UX batch is complete: over-target saved values, retained past dates, dedicated manual Update saved, aggregate summaries, completed state, plan variance and legacy plan-baseline semantics. No transaction/account/balance side effects. Budgets and Goals are accepted. **Next active module: Payments & Recurring only.** Calendar remains parked until Payments & Recurring is accepted. PR #238 remains unmerged; production untouched.
+
+
+### FM-01F Goals v2 — activity ledger and accurate projections (26 December 2026)
+
+- **Original Goals module:** accepted by user after staging review; retain as the accepted baseline.
+- **Goals v2:** In Progress. Add manual contributions, withdrawals and adjustments; optional links to eligible existing Activity transactions; dated activity history; opening-balance carry-forward for legacy goals; transaction edit synchronization and deletion/unlink safeguards; paise-accurate ledger totals; anchored monthly-plan due dates; correct expected-vs-actual and ahead/behind calculations; required contributions by remaining due dates; and completion forecasts based on future due dates.
+- Goal activity is tracking-only. It never posts a transaction or changes an account/Cash balance. A linked transaction is referenced once, not duplicated. Existing saved totals are carried forward as opening balances when tracking starts; older transactions are not backfilled to prevent double counting.
+- Exact-head code commit `6fc341fee7f65abb292a11fa29f8fb174a114aee` passed TypeScript, ESLint, 323 tests and production build. Exact-head isolated Pages preview build and deploy succeeded at https://709ac1b7.mymoney-next-staging.pages.dev. User passed the Goals v2 iPhone staging checklist on 26 December 2026. Goals v2 is accepted and closed for this milestone.
+- **Next active enhancement: Budgets v2.** Goals v2 has been accepted. The original Budget module remains accepted; its baseline is not reopened. Define and implement the Budgets v2 scope as the sole active module. Payments & Recurring and Calendar remain parked until then.
+- Payments & Recurring and Calendar remain parked while Goals v2 is active, then Budgets v2 is next.
+
+
+### Acceptance status — 26 December 2026
+- Goals v2: **Accepted** by user after iPhone staging checklist. Exact-head CI and isolated Pages deployment verified (PR #238 head `75ed89501a516e3257e0f29c3223bafc2c2a7e7a`; 323 tests across 33 files).
+- Budgets v2: **Active next module**. Original Budget baseline remains accepted.
+- Payments & Recurring and Calendar: parked.
+- PR #238 remains draft/open/unmerged; production untouched.
+
+ 
+### FM-01F Budgets v2 implementation — 26 December 2026
+
+- **Status: In Progress.** User approved the scoped enhancement after the Budget v2 audit. The original Budget baseline remains accepted and is not reopened.
+- Implemented monthly daily-spend pace and current-month-only month-end estimate; previous-month recorded-expense comparison; consolidated Near limit / Limit reached / Over limit attention; category comparison and Activity drill-down; and preview-before-copy of missing previous-month limits.
+- Preserved Expense-only actuals, split-allocation category sums, parent-once overall actuals, exact threshold boundaries, edit/delete and non-overwriting copy behaviour. Forecasts are labelled estimates, not account balance or future transaction projections.
+- Automated regression and documentation have been added. Exact-head CI, isolated staging deployment and user iPhone acceptance remain pending. Payments & Recurring and Calendar remain parked. PR #238 remains draft/open/unmerged; production untouched.
+
+
+Exact Budgets v2 code head `86ebe1a2bc366213752d894b9aaff067b438b24a` built and deployed successfully to isolated Next staging preview https://7d7a6271.mymoney-next-staging.pages.dev. Cloudflare `npm run build` (TypeScript and Vite production build) passed. GitHub Actions/combined status returned no exact-head run/check, so ESLint and Vitest are not yet verified. User iPhone acceptance remains pending; Budgets v2 remains In Progress.
+
+
+### Budgets v2 acceptance checkpoint — 26 December 2026
+- **User staging/device acceptance: Passed.** The user completed the short iPhone checklist.
+- **Automated verification: Pending.** Exact-head unit-test and lint results have not yet been verified.
+- **Release status:** PR #238 remains draft/open/unmerged. This acceptance is not merge approval. Production remains untouched.
+
+
+### Budgets v2 dark-mode acceptance — 26 December 2026
+The Budgets v2 dark-mode contrast/surface pass was deployed to the isolated staging preview and the user replied **Passed** after iPhone testing. Acceptance covers the Budgets workspace surfaces, text contrast, forms/fields, navigation, drill-down and status states in dark appearance. Goals and Payments & Recurring dark-mode work remain explicitly deferred to their respective module phases; no calculations or financial rules were changed. This is device acceptance only, not merge authorization. PR #238 remains draft/open/unmerged; production remains untouched.
+
+
+### Budgets v2 — full legacy category selector and final verification (26 December 2026)
+
+The Add/Edit Budget category selector now uses the complete shared legacy expense-category catalogue (21 expense categories), while retaining the Overall monthly budget option and any additional categories already present in saved budgets or Expense records. This avoids a reduced two-item selector and prevents a second, hard-coded category catalogue from drifting from Transactions. A regression test verifies the complete catalogue and the dropdown's overall-budget default. The selector fix was deployed on exact code head `dc65e68ccab92efe3637aa9fcfffccbc2e1dd24e` to isolated Pages preview https://1899f7e1.mymoney-next-staging.pages.dev; user iPhone acceptance: **PASSED**.
+
+The final automated verification run for test-fix head `e0bb03a4407dee1234d152360f285457453dffb4` passed TypeScript typecheck, ESLint (0 errors; 5 existing warnings), all 327 tests across 33 files, and the production build. The test-only follow-up aligns regression coverage with the accepted review-before-copy flow; no runtime or financial behaviour changed. Budgets v2, including the dark-mode and full-category-selector follow-ups, is accepted. PR #238 remains draft/open/unmerged pending explicit user merge authorization; production remains untouched.
+
+
+### Budgets v2 closeout and next module — 26 December 2026
+
+Budgets v2 is **closed and accepted**. User iPhone acceptance covers the core experience, dark-mode correction and full legacy expense-category selector. Exact code/test head `e0bb03a4407dee1234d152360f285457453dffb4` passed GitHub Actions run `51931147077` (TypeScript, ESLint, 327 tests across 33 files, production build); the final documentation head `ab03c35bb1663fc254e036042984cd0fdfa40c92` also passed GitHub Actions run `51931291616` and its exact-head isolated Pages build/deployment at https://13f95d6a.mymoney-next-staging.pages.dev succeeded. No runtime code or financial rules changed in the documentation closeout. **Next active module: Goals dark-mode follow-up only.** Payments & Recurring dark mode remains deferred until Goals work is accepted; Calendar remains parked. PR #238 stays draft/open/unmerged pending explicit “Merge”; production remains untouched.
+
+
+## Payments & Recurring dark-mode follow-up — 26 December 2026
+
+Goals dark-mode follow-up was deployed to isolated staging preview `https://59c622d8.mymoney-next-staging.pages.dev`; user iPhone acceptance: **Passed**. Goals dark mode is accepted and closed. The next scoped task is **Payments & Recurring dark mode only**; Calendar remains parked. The Payments workspace now has a dedicated `.payments-workspace` scope and dark-theme styling for cards/panels, labels, fields, placeholders, focus states, tabs, secondary/action controls, record dividers, status badges, errors and notices. A UI regression test covers both tabs in dark theme and verifies opening a recurring reminder form does not mutate the transaction ledger. No payment, recurring, transaction, account-balance or financial rules were changed.
+
+Current code/test head `58a61701fb6719c224b74b4e4c5abba0b8593f03` passed GitHub Actions run `51932267663`: TypeScript, ESLint (0 errors; 5 existing warnings), 329 tests across 34 files and production build. Exact-head isolated Pages preview deployment `06094f09-488a-4f50-99ee-b26076a1ad0b` completed successfully at https://06094f09.mymoney-next-staging.pages.dev. User iPhone acceptance for Payments & Recurring dark mode is pending. PR #238 remains draft/open/unmerged; production remains untouched.
+
+
+## FM-01F — Payments & Recurring acceptance follow-up (26 December 2026)
+
+- Payments & Recurring dark-mode styling is **user accepted** after iPhone staging review. This acceptance covers presentation only.
+- The user reported that **Generate next 12 months** was not useful and incomplete, and approved replacing it with on-demand recurring-template projection. The batch action is removed; upcoming dates are derived for the selected Calendar month and forecast horizon without mass-writing future placeholder records. Saved paid/partial/missed occurrence history remains authoritative and is not duplicated.
+- Calendar was otherwise parked; only the recurring projection and forecast integration needed for this correction is in scope. No transaction posting, account/Cash balance changes, recurring payment safeguards or financial rules are changed.
+- Corrective implementation is in progress on PR #238. It is not accepted until exact-head automated checks, isolated staging preview and user iPhone acceptance pass.
+
+
+### Verification checkpoint — recurring projection correction (26 December 2026)
+
+- Code/test head: `1e767b3ddc4aed19ca441c4dc063890bfe6cc53a`.
+- GitHub Actions run `51933519179` passed TypeScript, ESLint (0 errors; 5 existing warnings), 332 tests across 34 files, and the production build.
+- Exact-head isolated Next Pages preview deployed successfully: https://a945daa7.mymoney-next-staging.pages.dev. Use `?testData=1` for the isolated synthetic workspace.
+- The separate Cloudflare Worker build check failed and explicitly reports **Not deployed**. No Worker deployment or Worker/D1/configuration change was made; this frontend-only correction does not depend on that build.
+- User iPhone acceptance for the recurring projection correction remains pending. Do not mark Payments & Recurring complete or merge PR #238 until acceptance and explicit merge authorization.
+
+
+### Monthly duration boundary correction — 26 December 2026
+
+A user staging test found that a monthly recurring template with an end condition of 3 months projected 4 calendar entries. Root cause: the duration end date was calculated at start date + N months and included that boundary date, making the starting month plus N additional months inclusive. Corrected the monthly duration boundary to start date + (N - 1) months, so the start occurrence counts as month 1. Added regression assertions for exact 2-month and 3-month occurrence counts. Weekly, quarterly and yearly count-based duration rules are unchanged. Pending automated verification and user staging retest.
+
+
+### Monthly recurring duration boundary — accepted (26 December 2026)
+
+- Monthly count-based duration now treats the start occurrence as month 1: a 3-month end condition produces exactly 3 calendar-month occurrences, not 4. The inclusive end boundary is calculated from start date + (N - 1) months.
+- Regression assertions cover exact 2-month and 3-month occurrence counts. Weekly, quarterly and yearly count-based duration semantics remain unchanged.
+- Exact code head `7db46b49cfe1683c42e6e48ea0fb5bc42ccd5955` passed GitHub Actions run `51934249803` (Frontend Next verification).
+- User iPhone staging acceptance: **PASSED**. This closes the recurring projection correction acceptance; it is not merge authorization.
+- PR #238 remains draft/open/unmerged against `staging-next`. Production `main`, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.

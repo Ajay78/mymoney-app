@@ -9,6 +9,7 @@ export type AccountReferenceCollections = Readonly<{
   lendingLoans?: readonly AccountReferenceRecord[];
   lendingPoolFunds?: readonly AccountReferenceRecord[];
   recurringTemplates?: readonly AccountReferenceRecord[];
+  recurringOccurrences?: readonly AccountReferenceRecord[];
   paymentCommitments?: readonly AccountReferenceRecord[];
   cashLegacyReviews?: readonly AccountReferenceRecord[];
 }>;
@@ -75,6 +76,9 @@ export function findAccountReferences(
   });
   (collections.recurringTemplates ?? []).forEach((record, index) => {
     if (record.accountId === accountId) add("recurringTemplates", record, "accountId", "Recurring template account", `Recurring template #${index + 1}`);
+  });
+  (collections.recurringOccurrences ?? []).forEach((record, index) => {
+    if (record.accountId === accountId) add("recurringOccurrences", record, "accountId", "Recurring occurrence account", `Recurring occurrence #${index + 1}`);
   });
   (collections.paymentCommitments ?? []).forEach((record, index) => {
     if (record.accountId === accountId) add("paymentCommitments", record, "accountId", "Payment commitment account", `Payment commitment #${index + 1}`);

@@ -201,5 +201,55 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(legacy.getWorkspaceSnapshot().dataHealthReviews).toEqual([]);
     expect(legacy.getWorkspaceSnapshot().duplicateReviews).toEqual([]);
   });
+  it("adds FM-01F collections without invalidating older schema-version-1 workspaces", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const first = await import("./store");
+    const envelope = JSON.parse(localStorage.getItem(first.WORKSPACE_STORAGE_KEY) ?? "null");
+    delete envelope.data.budgets;
+    delete envelope.data.goals;
+    delete envelope.data.recurringTemplates;
+    delete envelope.data.recurringOccurrences;
+    delete envelope.data.paymentCommitments;
+    localStorage.setItem(first.WORKSPACE_STORAGE_KEY, JSON.stringify(envelope));
+    vi.resetModules();
+    const legacy = await import("./store");
+    expect(legacy.getStorageError()).toBe("");
+    expect(legacy.getWorkspaceSnapshot()).toMatchObject({ budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [] });
+    expect(JSON.parse(localStorage.getItem(legacy.WORKSPACE_STORAGE_KEY) ?? "null")).toEqual(envelope);
+  });
+
+  it("persists and audits canonical planning records without changing account or transaction balances", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const beforeTransactions = store.getSharedTransactions();
+    store.setSharedPlanningRecords({
+      budgets: [{ id: "budget-a", month: "2026-12", category: "__overall__", amount: 30000 }],
+      goals: [{ id: "goal-a", name: "Emergency fund", target: 100000, saved: 20000 }],
+      recurringTemplates: [{ id: "rec-a", name: "Internet", amount: 900, accountId: "acc-bank-1" }],
+      recurringOccurrences: [{ id: "occ-a", templateId: "rec-a", dueDate: "2026-12-20", status: "upcoming" }],
+      paymentCommitments: [{ id: "pay-a", name: "Insurance", amount: 5000, accountId: "acc-bank-1", status: "pending" }],
+    });
+    expect(store.getSharedTransactions()).toEqual(beforeTransactions);
+    expect(store.getWorkspaceSnapshot().auditLog.map((event) => event.entityType)).toEqual(["budget", "goal", "recurring-template", "recurring-occurrence", "payment-commitment"]);
+    vi.resetModules();
+    const restored = await import("./store");
+    expect(restored.getWorkspaceSnapshot().budgets).toEqual([{ id: "budget-a", month: "2026-12", category: "__overall__", amount: 30000 }]);
+    expect(restored.getWorkspaceSnapshot().paymentCommitments[0].status).toBe("pending");
+  });
+
+  it("rejects malformed FM-01F collections rather than silently replacing them", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const first = await import("./store");
+    const envelope = JSON.parse(localStorage.getItem(first.WORKSPACE_STORAGE_KEY) ?? "null");
+    envelope.data.recurringTemplates = "not-an-array";
+    localStorage.setItem(first.WORKSPACE_STORAGE_KEY, JSON.stringify(envelope));
+    vi.resetModules();
+    const invalid = await import("./store");
+    expect(invalid.getStorageError()).toMatch(/recurringTemplates data is invalid/);
+    expect(localStorage.getItem(invalid.WORKSPACE_STORAGE_KEY)).toContain("not-an-array");
+  });
 
 });

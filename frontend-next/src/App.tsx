@@ -4,6 +4,9 @@ import AuditHistory from "./transactions/AuditHistory";
 import CashLegacyReview from "./transactions/CashLegacyReview";
 import DataHealth from "./transactions/DataHealth";
 import LendingWorkspace from "./transactions/LendingWorkspace";
+import PlanningWorkspace from "./transactions/PlanningWorkspace";
+import PaymentsWorkspace from "./transactions/PaymentsWorkspace";
+import CalendarWorkspace from "./transactions/CalendarWorkspace";
 import DashboardPrototype from "./dashboard/DashboardPrototype";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot } from "./transactions/store";
 
@@ -73,6 +76,9 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
   if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><DataHealth onOpenTransaction={onOpenTransaction} onOpenLoan={onOpenLoan} /><CashLegacyReview /><AuditHistory onBack={() => onNavigate("more")} /></>;
   if (section === "lending") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><LendingWorkspace focusLoanId={focusLoan?.loanId ?? null} focusRepaymentId={focusLoan?.repaymentId ?? null} onFocusHandled={onLoanFocusHandled} /></>;
+  if (section === "budgets" || section === "goals") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><PlanningWorkspace mode={section} onOpenTransaction={onOpenTransaction} /></>;
+  if (section === "recurring") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><PaymentsWorkspace /></>;
+  if (section === "calendar") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><CalendarWorkspace onOpenTransaction={onOpenTransaction} onOpenPlanning={() => onNavigate("recurring")} /></>;
   return <section className="section-workspace">
     <button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button>
     <div className="section-heading"><p className="eyebrow">MY MONEY · WORKSPACE</p><h1>{selected?.label ?? "Section"}</h1><p className="welcome-copy">{sectionDescriptions[section] ?? selected?.description}</p></div>
