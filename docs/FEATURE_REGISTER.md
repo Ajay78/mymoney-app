@@ -1065,3 +1065,16 @@ Core scope: manual investment holdings and contributions, manual valuation and i
 The current Next Investments and Wealth routes are placeholders; Investment transactions and recurring SIP linking exist, but holdings/assets/liabilities/valuation collections and their audit/reference contracts do not. The audit identifies open design decisions for contribution linkage, invested-basis corrections, valuation history, Investment-account classification and recurring EMI reciprocal references.
 
 No runtime code, schema, financial rule, migration or production resource changed. Implementation is not authorised by this discovery checkpoint. Resolve the design decisions before the first H1 implementation PR.
+
+
+## FM-01H Investments & Wealth — legacy parity audit and design status — 26 December 2026
+
+**Status: In Progress — discovery/design only. No FM-01H runtime implementation is delivered yet.**
+
+The source audit compared legacy `main` with the current `staging-next` workspace and confirmed that Investments and Wealth remain navigation placeholders. Current Next supports ordinary Investment transactions, date-effective account posting and SIP recurring-occurrence linking, but does not yet contain canonical holdings, manual valuation history, manual assets, liabilities, payoff/balance-history projections or consolidated Wealth.
+
+The legacy requirements are recorded in [FM-01H Investments & Wealth — legacy parity audit and design brief](FM-01H_INVESTMENTS_WEALTH_DESIGN.md). Required parity includes manual MF/stock/EPF/PPF/gold holdings; independently maintained invested amount and current valuation; gain/loss; one-time SIP contribution posting; manual non-investment assets; liability EMI/interest/tenure and extra-payment payoff planning; dated actual balance history against a projected schedule; recurring EMI-template linkage; and a reconciled net-worth breakdown including bank/Cash, assets, investment valuations and outstanding personal-lending principal, less liabilities.
+
+The design brief proposes domain contracts and anti-double-counting safeguards but deliberately leaves unresolved legacy formula/schema details for source verification. No live-market dependency is proposed. Do not count Investment transactions, Investment-type account balances, holding valuations, lending receivables or Lending Pool cash twice. Wealth must remain a read-only projection over owning modules.
+
+**Delivery order:** H1 investments/holdings and SIP lifecycle; H2 liabilities/payoff and balance history; H3 Wealth/Net Worth only after source projections reconcile. Keep FM-01H In Progress until implementation, regression, isolated staging acceptance and the applicable programme gates are complete. Production `main`, Worker, D1, OAuth, Drive and real financial data remain untouched.
