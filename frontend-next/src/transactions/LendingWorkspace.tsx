@@ -35,7 +35,6 @@ function loanSettlementState(l:Loan) {
   ? {label:"Principal recovered",className:"lend-status-settled",detail:money(pending)+" interest still pending."}
   : {label:"Settled",className:"lend-status-settled",detail:"No principal or interest is currently pending."};
 }
-const csvCell = (v:unknown) => '"'+String(v??"").replace(/^[\s]*([=+@-])/,"'$1").replace(/"/g,'""')+'"';
 
 // Staging-only Personal Lending UI; all balances remain derived from the canonical source records.
 export default function LendingWorkspace({ focusLoanId = null, focusRepaymentId = null, onFocusHandled }: { focusLoanId?: string | null; focusRepaymentId?: string | null; onFocusHandled?: () => void }) {
@@ -107,7 +106,8 @@ export default function LendingWorkspace({ focusLoanId = null, focusRepaymentId 
 
 
  function exportPoolCsv(){
-  const rows:LendingPoolCsvRow[]=[];
+  type PoolCsvDraft=LendingPoolCsvRow & {sort:number;sequence:number};
+  const rows:PoolCsvDraft[]=[];
   const add=(row:Omit<LendingPoolCsvRow,"endOfDayBalance"> & {sort:number;sequence:number})=>rows.push({...row,endOfDayBalance:null});
   let sequence=0;
   const opening=data.lendingPoolOpeningBalance;
