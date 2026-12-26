@@ -12,6 +12,11 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata",
 const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(minorUnitsToRupees(paise as never)));
 const amountInput = (paise: number) => minorUnitsToRupees(paise as never);
+const validDate = (value: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00.000Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+};
 
 export default function InvestmentsWorkspace() {
   const data = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
@@ -61,7 +66,7 @@ export default function InvestmentsWorkspace() {
       const openingInvestedPaise = rupeesToMinorUnits(invested);
       const openingValuePaise = rupeesToMinorUnits(openingValue);
       if (openingInvestedPaise < 0 || openingValuePaise < 0) throw new Error("Amounts cannot be negative.");
-      if (openingDate && (!/^\\d{4}-\\d{2}-\\d{2}$/.test(openingDate) || Number.isNaN(Date.parse(openingDate)))) throw new Error("Choose a valid opening valuation date.");
+      if (openingDate && !validDate(openingDate)) throw new Error("Choose a valid opening valuation date.");
       const existing = data.investmentHoldings.find(item => item.id === editingId);
       const record: InvestmentHolding = {
         ...(existing ?? {}), id: editingId ?? makeId("holding"), name: name.trim(), type,
