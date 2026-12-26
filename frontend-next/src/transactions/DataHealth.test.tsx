@@ -52,4 +52,38 @@ describe("FM-01E Data Health workspace", () => {
     fireEvent.click(within(row).getByRole("button", { name: "Open record" }));
     expect(onOpenLoan).toHaveBeenCalledWith(loan.id, "health-repayment");
   });
+
+  it("deletes one eligible duplicate only after confirmation and records the change", () => {
+    const base = getWorkspaceSnapshot().transactions;
+    const a = { ...base[1], id: "duplicate-delete-a", amount: 1200, date: "2026-12-01", title: "Groceries A" };
+    const b = { ...base[1], id: "duplicate-delete-b", amount: 1200, date: "2026-12-02", title: "Groceries B" };
+    setSharedTransactions([...base, a, b]);
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    render(<DataHealth onOpenTransaction={vi.fn()} onOpenLoan={vi.fn()} />);
+    let pair = screen.getByText(/Match .* confidence/).closest("article") as HTMLElement;
+    fireEvent.click(within(pair).getByRole("button", { name: "Delete A" }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(getWorkspaceSnapshot().transactions.some(item => item.id === a.id)).toBe(true);
+    expect(getWorkspaceSnapshot().transactions.some(item => item.id === b.id)).toBe(true);
+
+    confirm.mockReturnValue(true);
+    fireEvent.click(within(pair).getByRole("button", { name: "Delete A" }));
+    expect(getWorkspaceSnapshot().transactions.some(item => item.id === a.id)).toBe(false);
+    expect(getWorkspaceSnapshot().transactions.some(item => item.id === b.id)).toBe(true);
+    expect(getWorkspaceSnapshot().auditLog.some(item => item.entityType === "transaction" && item.entityId === a.id && item.action === "delete")).toBe(true);
+    expect(screen.queryByText(/Match .* confidence/)).not.toBeInTheDocument();
+    confirm.mockRestore();
+  });
+
+  it("does not offer deletion for a linked or system-managed duplicate transaction", () => {
+    const base = getWorkspaceSnapshot().transactions;
+    const a = { ...base[1], id: "duplicate-managed-a", amount: 1200, date: "2026-12-01", title: "Managed A", systemManaged: true };
+    const b = { ...base[1], id: "duplicate-managed-b", amount: 1200, date: "2026-12-02", title: "Managed B" };
+    setSharedTransactions([...base, a, b]);
+    render(<DataHealth onOpenTransaction={vi.fn()} onOpenLoan={vi.fn()} />);
+    const pair = screen.getByText(/Match .* confidence/).closest("article") as HTMLElement;
+    expect(within(pair).getByRole("button", { name: "Delete A" })).toBeDisabled();
+    expect(within(pair).getByRole("button", { name: "Delete B" })).toBeEnabled();
+  });
+
 });
