@@ -286,3 +286,136 @@
  .budget-insights-main { grid-template-columns:1fr; }
  .budgets-summary-grid .planning-summary strong { font-size:15px; }
 }
+
+
+/* Budgets v2 — complete dark appearance. Keep this scoped to Budgets so the
+   Goals and Payments & Recurring visual passes can be handled in their own phases. */
+.app-shell[data-theme="dark"] .budgets-workspace {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-toolbar label,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-month-control,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-panel-heading h2,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-form-panel h2,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-record-top strong,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-insights-main strong,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-heading h2,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-heading h2,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-list strong,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row strong,
+.app-shell[data-theme="dark"] .budgets-workspace .calendar-month-label {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-summary,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-list-panel,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-form-panel,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-insights-panel,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-panel,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-preview {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-record,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-list > div {
+  border-color: var(--color-border);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-panel-heading p,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-panel-heading > span,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-form-panel > div > p,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-record-top small,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-summary span,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-summary small,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-remaining,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-footnote,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-section-kicker,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-insights-main small,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-forecast-note,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-comparison-flat,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row small,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-heading p,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-empty,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-note {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .budgets-workspace input,
+.app-shell[data-theme="dark"] .budgets-workspace select,
+.app-shell[data-theme="dark"] .budgets-workspace textarea,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-month-picker input[type="month"] {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  color-scheme: dark;
+}
+.app-shell[data-theme="dark"] .budgets-workspace input::placeholder,
+.app-shell[data-theme="dark"] .budgets-workspace textarea::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+.app-shell[data-theme="dark"] .budgets-workspace input:focus-visible,
+.app-shell[data-theme="dark"] .budgets-workspace select:focus-visible,
+.app-shell[data-theme="dark"] .budgets-workspace textarea:focus-visible,
+.app-shell[data-theme="dark"] .budgets-workspace button:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-month-picker button,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-secondary,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-budget-transaction button {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-record-actions button,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-drilldown-toggle {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-progress,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-budget-transactions {
+  background: var(--color-surface-subtle);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-budget-transaction {
+  border-color: var(--color-border);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-budget-transaction small {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-status.on-track {
+  background: var(--color-positive-subtle);
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-status.near-limit {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-status.limit-reached,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-status.over-budget {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-heading > span {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row .near-limit {
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row .limit-reached,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row .over-budget {
+  color: var(--color-danger);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .budget-comparison-up,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-change-up {
+  color: #f0a49a;
+}
+.app-shell[data-theme="dark"] .budgets-workspace .budget-comparison-down,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-change-down {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-notice {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-error {
+  color: var(--color-danger);
+}
