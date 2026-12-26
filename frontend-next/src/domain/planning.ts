@@ -86,6 +86,8 @@ export type RecurringPayment = { amount: number; transactionId?: string; date?: 
 export function recurringOccurrencePaymentState(scheduledAmount: number, payments: RecurringPayment[]) {
   if (!Number.isFinite(scheduledAmount) || scheduledAmount <= 0) throw new Error("Scheduled amount must be greater than zero.");
   const scheduledMinor = minor(scheduledAmount);
+  const linkedIds = payments.map(payment => payment.transactionId).filter((id): id is string => Boolean(id));
+  if (new Set(linkedIds).size !== linkedIds.length) throw new Error("A transaction can be linked to an occurrence only once.");
   const paidMinor = payments.reduce((sum, payment) => {
     if (!Number.isFinite(payment.amount) || payment.amount <= 0) throw new Error("Each linked payment must be greater than zero.");
     return sum + minor(payment.amount);
