@@ -774,3 +774,12 @@ The opening amount is now an additive seed effective from its selected date. All
 
 ### FM-01G remaining P0 parity — guarded loan deletion
 Borrower grouping, optional elapsed-month guidance, repayment preview, concise borrower analytics and editable repayment shortcuts were implemented in PR #241 and accepted on staging. Guarded loan deletion is the remaining P0 parity item: deletion is restricted to loans without repayments or linked transaction records, with an impact preview and audit-backed mutation. Implementation is in progress on `feat/fm01g-guarded-loan-deletion`; CI, preview and device acceptance are pending. Optional reminders/due dates, transaction linking beyond existing contracts, forgiveness/write-off and receipt attachments remain deferred pending separate design and approval.
+
+
+
+### FM-01G consolidated borrower statement balance correction — 26 December 2026
+The All Borrowers ledger now maintains a separate running principal balance per canonical borrower identity (name + normalized phone), rather than incorrectly combining balances across different borrowers. The borrower CSV includes an explicit Borrower column, and the PDF activity rows identify the borrower. Repeat loans for the same borrower remain grouped together. No lending records, interest rules, account postings or Pool rules are changed. Regression coverage added; exact-head CI and staging preview pending. Stacked on PR #242; do not merge without explicit approval.
+
+
+### FM-01G Pool deletion guard — 26 December 2026
+Close a deletion-safety gap where pre-opening-date Pool movements could be excluded from the negative-balance check despite contributing to the additive Pool projection. The guard now evaluates the post-delete balance for every dated movement and fails closed when the projection is unavailable. Regression coverage added; CI and staging acceptance pending.
