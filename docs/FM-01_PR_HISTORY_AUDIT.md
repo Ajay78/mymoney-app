@@ -1042,3 +1042,8 @@ PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-da
 - User accepted the feature on iPhone staging. The merged Pages deployment succeeded at `https://db873c05.mymoney-staging.pages.dev`.
 - All Borrowers running principal balances are now independent by canonical borrower identity; borrower CSV/PDF rows identify the borrower; Pool funding/adjustment deletion checks the resulting projection across all dates and fails closed for negative/unavailable balances.
 - PR #243 was reconciled on top of PR #242, retaining the guarded loan-deletion changes. Production remains untouched.
+
+
+## FM-01H audit kickoff — 26 December 2026
+
+The user directed transition to FM-01H after FM-01E staging-scope closeout PR #247. The read-only audit/design brief is `docs/FM-01H_INVESTMENTS_WEALTH_AUDIT_DESIGN.md`, based on legacy main SHA `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` and Next staging SHA `3a9d1296dcfc5a619d6e16f1b641ed65f032b107`. This is discovery/design only; no runtime implementation or financial-rule changes are authorised by the audit.
