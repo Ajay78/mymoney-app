@@ -931,3 +931,6 @@ FM-01G is the active canonical module after FM-01F. Do not confuse the completed
 - User accepted the canonical interest position and repayment calculation slice on iPhone.
 - PR #239 adds detailed borrower CSV/PDF statement generation in the Next workspace; pending automated verification and device acceptance.
 - No production merge or service changes.
+
+
+FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding and adjustment records can be edited/deleted through the existing audited workspace commit; selected-date reconciliation calculates an as-of Pool projection without changing the Pool balance. Linked loan/repayment movements remain editable only through their source records. Store regression covers funding/adjustment create-update-delete audit snapshots. Exact-head CI and iPhone acceptance are pending; PR remains unmerged.
