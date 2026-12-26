@@ -105,7 +105,8 @@ export function adaptLegacyRecurringOccurrence(input: unknown): PlanningAdapted<
   return { value: { id: requiredText(raw, "id", issues), templateId: requiredText(raw, "templateId", issues), dueDate: date(raw.dueDate, "dueDate", issues), amountMinor: money(raw.amount, "amount", issues, true), status: text(raw.status) ?? "upcoming", transactionIds, raw }, issues };
 }
 export function restoreLegacyRecurringOccurrence(record: RecurringOccurrenceRecord): Raw {
-  const raw = clone(record.raw); raw.id = record.id; raw.templateId = record.templateId; raw.status = record.status;
+  const raw = clone(record.raw); raw.id = record.id; raw.templateId = record.templateId;
+  if ("status" in raw || record.status !== "upcoming") raw.status = record.status;
   const originalIds = Array.isArray(raw.transactionIds) ? raw.transactionIds : typeof raw.transactionId === "string" && raw.transactionId ? [raw.transactionId] : [];
   if ("transactionIds" in raw || JSON.stringify(originalIds) !== JSON.stringify(record.transactionIds)) raw.transactionIds = [...record.transactionIds];
   if (record.dueDate !== null) raw.dueDate = record.dueDate;
