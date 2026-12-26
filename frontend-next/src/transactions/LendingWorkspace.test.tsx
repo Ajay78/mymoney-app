@@ -65,6 +65,40 @@ describe("Personal Lending workspace presentation", () => {
     expect(screen.getByText("Shortfall counted")).toBeInTheDocument();
   });
 
+  it("previews and confirms an opening-balance correction without rewriting reconciliation snapshots", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+    setSharedLendingRecords({
+      lendingPoolOpeningBalance: { id: "opening-correction", amount: 500, date: "2026-12-01", note: "Original count" },
+      lendingPoolFunds: [{ id: "fund-after-opening", amount: 100, date: "2026-12-10", sourceMode: "Cash", accountId: null, note: "Cash funding" }],
+      lendingPoolReconciliations: [{ id: "historic-snapshot", date: "2026-12-12", countedBalance: 600, calculatedBalance: 600, difference: 0, createdAt: "2026-12-12T12:00:00.000Z" }],
+    });
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: "Lending Pool" }));
+    fireEvent.click(screen.getByRole("button", { name: "Set opening balance" }));
+    fireEvent.change(screen.getByLabelText("Opening balance (₹)"), { target: { value: "700" } });
+    fireEvent.change(screen.getByLabelText("Effective from"), { target: { value: "2026-12-15" } });
+    expect(screen.getByText("Correction preview")).toBeInTheDocument();
+    expect(screen.getByText("₹600.00")).toBeInTheDocument();
+    expect(screen.getByText("₹700.00")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Review correction" }));
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("1 reconciliation snapshot(s)"));
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining("will remain as originally recorded"));
+    const saved = getWorkspaceSnapshot();
+    expect(saved.lendingPoolOpeningBalance).toMatchObject({ id: "opening-correction", amount: 700, date: "2026-12-15" });
+    expect(saved.lendingPoolReconciliations[0]).toMatchObject({ id: "historic-snapshot", calculatedBalance: 600, difference: 0 });
+  });
+
+  it("cancels an opening-balance correction without changing the existing baseline", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    setSharedLendingRecords({ lendingPoolOpeningBalance: { id: "opening-stays", amount: 500, date: "2026-12-01", note: "Keep me" } });
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: "Lending Pool" }));
+    fireEvent.click(screen.getByRole("button", { name: "Set opening balance" }));
+    fireEvent.change(screen.getByLabelText("Opening balance (₹)"), { target: { value: "900" } });
+    fireEvent.click(screen.getByRole("button", { name: "Review correction" }));
+    expect(getWorkspaceSnapshot().lendingPoolOpeningBalance).toMatchObject({ id: "opening-stays", amount: 500, date: "2026-12-01" });
+  });
+
   it("uses the shared design-system dialog and form controls for New loan and Add funds", () => {
     render(<LendingWorkspace />);
     fireEvent.click(screen.getByRole("button", { name: /New loan/ }));
