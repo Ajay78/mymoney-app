@@ -1318,7 +1318,7 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(bankCard.querySelector(".tw-reconcile-preview")).toHaveTextContent("App balance: ₹2,33,250");
     fireEvent.click(within(bankCard).getByRole("button", { name: "Save reconciliation" }));
     expect(within(bankCard).getByText(/Actual ₹2,33,250 · App ₹2,33,250/)).toBeInTheDocument();
-    expect(within(bankCard).getByText("₹2,33,250")).toBeInTheDocument();
+    expect(within(bankCard).getAllByText("₹2,33,250").length).toBeGreaterThan(1);
 
     const cashCard = screen.getAllByText("Cash Wallet").map((item) => item.closest(".tw-account-card")).find(Boolean) as HTMLElement;
     expect(within(cashCard).getByText("₹8,850")).toBeInTheDocument();
