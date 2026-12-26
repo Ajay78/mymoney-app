@@ -14,7 +14,7 @@ export interface Transaction {
   id: string; kind: string; amount: number; date: string; title: string; category: string;
   allocations?: CategoryAllocation[];
   accountId?: string | null; toAccountId?: string | null; paymentMode?: PaymentMode | string;
-  notes?: string; systemManaged?: boolean; linkedRecordType?: "lending" | "recurring" | "liability";
+  notes?: string; systemManaged?: boolean; linkedRecordType?: "lending" | "recurring" | "liability" | "planned-payment";
   cashBalanceTreatment?: "include" | "exclude" | string; recurringTemplateId?: string;
   recurringDueDate?: string; lendingLoanId?: string; lendingRepaymentId?: string;
   plannedPaymentId?: string; paymentCommitmentId?: string; recurringOccurrenceId?: string;
