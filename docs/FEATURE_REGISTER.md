@@ -827,3 +827,8 @@ Budgets is accepted. Goals is now the sole active module; Payments & Recurring a
 ### FM-01F Goals implementation batch — 26 December 2026
 
 Goals parity and UX work is now implemented on PR #238: over-target saved values remain valid with capped display progress; past target dates are retained and labelled; a dedicated Update saved action changes only manual progress; aggregate target/saved/remaining summaries and neutral goal counts are shown; completed goals are distinct; and plan variance is surfaced with an explicit manual-plan/not-bank-balance explanation. Plan baselines reset only when the monthly contribution changes. Added regression coverage for progress-only updates, past dates, over-target values, no transaction mutation and baseline semantics. Exact-head automated verification, isolated staging deployment and user device acceptance are pending. Goals is the only active FM-01F module; Payments & Recurring and Calendar remain parked.
+
+
+### FM-01F Goals accepted — 26 December 2026
+
+**Status: Accepted.** User passed the short iPhone staging checklist. Exact-head commit `1d54040950c5afc1a3874d8417fdf45d5c283b8f` passed TypeScript, ESLint, unit tests and production build; isolated Cloudflare Pages build and deploy both succeeded. Goals parity/UX batch is complete: over-target saved values, retained past dates, dedicated manual Update saved, aggregate summaries, completed state, plan variance and legacy plan-baseline semantics. No transaction/account/balance side effects. Budgets and Goals are accepted. **Next active module: Payments & Recurring only.** Calendar remains parked until Payments & Recurring is accepted. PR #238 remains unmerged; production untouched.
