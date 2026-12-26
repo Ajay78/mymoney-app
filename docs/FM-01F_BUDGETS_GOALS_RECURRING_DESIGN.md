@@ -373,3 +373,16 @@ Budgets v2 is **closed and accepted**. User iPhone acceptance covers the core ex
 Goals dark-mode follow-up was deployed to isolated staging preview `https://59c622d8.mymoney-next-staging.pages.dev`; user iPhone acceptance: **Passed**. Goals dark mode is accepted and closed. The next scoped task is **Payments & Recurring dark mode only**; Calendar remains parked. The Payments workspace now has a dedicated `.payments-workspace` scope and dark-theme styling for cards/panels, labels, fields, placeholders, focus states, tabs, secondary/action controls, record dividers, status badges, errors and notices. A UI regression test covers both tabs in dark theme and verifies opening a recurring reminder form does not mutate the transaction ledger. No payment, recurring, transaction, account-balance or financial rules were changed.
 
 Current code/test head `58a61701fb6719c224b74b4e4c5abba0b8593f03` passed GitHub Actions run `51932267663`: TypeScript, ESLint (0 errors; 5 existing warnings), 329 tests across 34 files and production build. Exact-head isolated Pages preview deployment `06094f09-488a-4f50-99ee-b26076a1ad0b` completed successfully at https://06094f09.mymoney-next-staging.pages.dev. User iPhone acceptance for Payments & Recurring dark mode is pending. PR #238 remains draft/open/unmerged; production remains untouched.
+
+
+## 20. Recurring schedule projection correction — 26 December 2026
+
+The user accepted the corrective design after reporting that **Generate next 12 months** was not useful and incomplete. The batch-generation action is removed. Recurring templates remain the durable schedule definitions; future occurrences are projected on demand for the selected Calendar month and forecast horizon, without writing placeholder rows into the workspace. The Calendar forecast must include these projections as well as one-time commitments and saved occurrence history.
+
+- Persisted occurrence records take precedence over projected placeholders for the same template/date, so partial/paid/missed state is authoritative and never duplicated.
+- Existing historical occurrence records are retained. The Recurring screen presents meaningful occurrence history (payment/partial/missed) rather than a wall of unacted future placeholders.
+- The recurring template list remains the place to manage amount, type, frequency, next due date, end condition, pause/resume and notes. Calendar is the date-based view of upcoming instances.
+- Calendar projection and forecast must pass all frequency-specific duration fields (weekly, monthly, quarterly and yearly), preserve end-date/duration conditions, and remain read-only with respect to transactions and account balances.
+- No automatic transaction posting, balance movement, template next-date advancement, or change to payment/link/reversal safeguards is introduced.
+
+Implementation is in progress on PR #238. Payments & Recurring dark-mode device acceptance is separately **Passed**. The recurring schedule correction remains pending exact-head CI, isolated staging deployment and user iPhone acceptance. Calendar changes are limited to the projection/forecast integration required by this correction; no broader Calendar redesign is authorised.
