@@ -1212,3 +1212,7 @@ FM-01G is not yet formally complete. The remaining P0 parity item is guarded del
 
 ### FM-01G consolidated borrower statement balance correction — 26 December 2026
 The All Borrowers ledger now maintains a separate running principal balance per canonical borrower identity (name + normalized phone), rather than incorrectly combining balances across different borrowers. The borrower CSV includes an explicit Borrower column, and the PDF activity rows identify the borrower. Repeat loans for the same borrower remain grouped together. No lending records, interest rules, account postings or Pool rules are changed. Regression coverage added; exact-head CI and staging preview pending. Stacked on PR #242; do not merge without explicit approval.
+
+
+### FM-01G Pool movement deletion integrity — 26 December 2026
+Pool funding and adjustment deletion must respect the additive opening-balance rule across all dates. The current implementation's opening-date cutoff could allow removal of pre-baseline funding even when that funding still contributed to the calculated Pool balance. A shared domain guard now checks the projected balance after removal and fails closed for unavailable projections. Regression tests added; exact-head CI and device acceptance pending.
