@@ -268,6 +268,16 @@ export function recordPlannedPayment(request: PlannedPaymentRequest): Transactio
 }
 
 
+/** Mark a due, unpaid occurrence as missed without creating a transaction. */
+export function markRecurringOccurrenceMissed(occurrenceId: string, markedDate: string): void {
+  const record = snapshot.recurringOccurrences.find(item => item.id === occurrenceId);
+  if (!record) throw new Error("This recurring occurrence could not be found.");
+  if (record.status === "paid" || record.status === "partial" || Number(record.paidAmount ?? 0) > 0) throw new Error("An occurrence with recorded payments cannot be marked missed.");
+  if (String(record.dueDate ?? "") > markedDate) throw new Error("A future occurrence cannot be marked missed.");
+  if (record.status === "missed") return;
+  commit({ recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === occurrenceId ? { ...item, status: "missed", missedAt: markedDate } : item) }, "Mark recurring occurrence missed.");
+}
+
 /** Remove a linked planned payment and reverse its planning totals in one commit. */
 export function removePlannedPayment(paymentId: string): void {
   const transaction = snapshot.transactions.find(item => item.plannedPaymentId === paymentId);
