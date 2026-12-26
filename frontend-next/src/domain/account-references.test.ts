@@ -20,6 +20,7 @@ describe("FM-01E account reference registry", () => {
         { id: "pool-cash", sourceMode: "Cash", accountId: "cash-1" },
       ],
       recurringTemplates: [{ id: "recurring-1", accountId: "cash-1" }],
+      recurringOccurrences: [{ id: "occurrence-1", accountId: "cash-1" }],
       paymentCommitments: [{ id: "commitment-1", accountId: "cash-1" }],
       cashLegacyReviews: [{ id: "review-1", walletId: "cash-1" }],
     });
@@ -32,6 +33,7 @@ describe("FM-01E account reference registry", () => {
       ["lendingLoans", "loan-2", "accountId"],
       ["lendingPoolFunds", "pool-account", "accountId"],
       ["recurringTemplates", "recurring-1", "accountId"],
+      ["recurringOccurrences", "occurrence-1", "accountId"],
       ["paymentCommitments", "commitment-1", "accountId"],
       ["cashLegacyReviews", "review-1", "walletId"],
     ]);
