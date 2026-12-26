@@ -94,6 +94,10 @@ export type RecurringScheduleInput = {
   durationMonths?: number;
   /** Exact number of quarterly payment dates, including the first due date. */
   durationQuarters?: number;
+  /** Exact number of weekly payment dates, including the first due date. */
+  durationWeeks?: number;
+  /** Exact number of yearly payment dates, including the first due date. */
+  durationYears?: number;
   endDate?: string;
 };
 export type GeneratedRecurringOccurrence = {
@@ -126,23 +130,26 @@ export function generateRecurringOccurrences(
     throw new Error("A recurring template needs an ID, positive amount and valid due dates.");
   }
   if (!["weekly", "monthly", "quarterly", "yearly"].includes(template.frequency)) throw new Error("Choose a supported recurring frequency.");
-  if (template.endMode === "duration" && template.frequency === "quarterly" && template.durationQuarters !== undefined && (!Number.isInteger(template.durationQuarters) || template.durationQuarters < 1 || template.durationQuarters > 200)) {
-    throw new Error("Quarterly duration must be a whole number from 1 to 200 quarters.");
+  const countField = template.frequency === "weekly" ? template.durationWeeks : template.frequency === "quarterly" ? template.durationQuarters : template.frequency === "yearly" ? template.durationYears : undefined;
+  const countLabel = template.frequency === "weekly" ? "weeks" : template.frequency === "quarterly" ? "quarters" : "years";
+  const countMax = template.frequency === "weekly" ? 520 : template.frequency === "quarterly" ? 200 : 100;
+  if (template.endMode === "duration" && template.frequency !== "monthly" && (!Number.isInteger(countField) || (countField ?? 0) < 1 || (countField ?? 0) > countMax)) {
+    throw new Error(`Recurring duration must be a whole number from 1 to ${countMax} ${countLabel}.`);
   }
-  if (template.endMode === "duration" && !(template.frequency === "quarterly" && template.durationQuarters !== undefined) && (!Number.isInteger(template.durationMonths) || (template.durationMonths ?? 0) < 1 || (template.durationMonths ?? 0) > 600)) {
+  if (template.endMode === "duration" && template.frequency === "monthly" && (!Number.isInteger(template.durationMonths) || (template.durationMonths ?? 0) < 1 || (template.durationMonths ?? 0) > 600)) {
     throw new Error("Recurring duration must be a whole number from 1 to 600 months.");
   }
   if (template.endMode === "date" && (!template.endDate || !isDateOnly(template.endDate) || template.endDate < template.nextDueDate)) {
     throw new Error("Recurring end date must be valid and on or after the next due date.");
   }
   if (template.active === false || throughDate < template.nextDueDate) return [];
-  const durationEndDate = template.endMode === "duration" && !(template.frequency === "quarterly" && template.durationQuarters !== undefined) ? addCalendarMonthsClamped(template.startDate && isDateOnly(template.startDate) ? template.startDate : template.nextDueDate, template.durationMonths ?? 0) : null;
-  const maxQuarterlyOccurrences = template.endMode === "duration" && template.frequency === "quarterly" && template.durationQuarters !== undefined ? template.durationQuarters : null;
+  const maxDurationOccurrences = template.endMode !== "duration" ? null : template.frequency === "weekly" ? template.durationWeeks ?? null : template.frequency === "quarterly" ? template.durationQuarters ?? null : template.frequency === "yearly" ? template.durationYears ?? null : null;
+  const durationEndDate = template.endMode === "duration" && template.frequency === "monthly" ? addCalendarMonthsClamped(template.startDate && isDateOnly(template.startDate) ? template.startDate : template.nextDueDate, template.durationMonths ?? 0) : null;
   const existing = new Set(existingOccurrenceIds);
   const occurrences: GeneratedRecurringOccurrence[] = [];
   let dueDate: string = template.nextDueDate;
   let index = 0;
-  while (dueDate <= throughDate && index < (maxQuarterlyOccurrences ?? 600)) {
+  while (dueDate <= throughDate && index < (maxDurationOccurrences ?? 600)) {
     if (durationEndDate && dueDate > durationEndDate) break;
     if (template.endMode === "date" && dueDate > (template.endDate ?? "")) break;
     const id = `${template.id}::${dueDate}`;
@@ -153,7 +160,7 @@ export function generateRecurringOccurrences(
     dueDate = advanceRecurringDate(dueDate, template.frequency);
     index += 1;
   }
-  if (maxQuarterlyOccurrences === null && dueDate <= throughDate && index >= 600) throw new Error("Recurring schedule exceeds the 600-occurrence generation limit.");
+  if (maxDurationOccurrences === null && dueDate <= throughDate && index >= 600) throw new Error("Recurring schedule exceeds the 600-occurrence generation limit.");
   return occurrences;
 }
 
