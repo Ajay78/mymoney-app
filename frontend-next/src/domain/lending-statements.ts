@@ -7,7 +7,7 @@ const n = (value: unknown) => Number.isFinite(Number(value)) ? Number(value) : 0
 const validDate = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const csvCell = (value: unknown) => {
   let text = String(value ?? "");
-  if (/^[\s\u0000-\u001f]*[=+@-]/.test(text)) text = "'" + text;
+  if (/^\s*[=+@-]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 };
 
