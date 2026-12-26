@@ -62,6 +62,7 @@ export function createTransaction(
   if (!Number.isFinite(input.amount) || input.amount <= 0) throw new Error("Enter an amount greater than zero.");
   if (input.allocations !== undefined) {
     if (input.kind !== "Expense") throw new Error("Category allocations are available for expenses only.");
+    if (Math.round(input.amount * 100) !== input.amount * 100) throw new Error("Split expense totals must have at most two decimal places.");
     if (!Array.isArray(input.allocations) || input.allocations.length < 2) throw new Error("A split expense needs at least two category allocations.");
     let allocatedMinor = 0;
     for (const allocation of input.allocations) {
