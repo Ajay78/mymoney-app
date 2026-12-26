@@ -205,3 +205,10 @@ Acceptance: User passed the iPhone staging test on 26 December 2026. Exact-head 
 
 ### Device acceptance — 26 Dec 2026
 The user tested the Lending Pool opening baseline, dated activity checkpoints, and reconciliation matched/surplus/shortfall presentation on iPhone and replied “Passed”. This is staging device acceptance only; PR #241 remains unmerged pending explicit merge approval.
+
+
+## Lending Pool opening-baseline correction safety — PR #241 follow-up
+
+The opening-balance form now distinguishes initial setup from correction of an existing baseline. When a baseline exists, the form previews the current calculated Pool balance and the proposed balance using the candidate amount and effective date. Saving requires explicit confirmation showing old/new effective dates and the number of reconciliation snapshots from the affected date range. Cancellation performs no write. Confirmation retains the baseline record identity and uses the existing audited workspace update path.
+
+Reconciliation snapshots are historical records: their originally counted/calculated/difference values are not rewritten or recalculated when the baseline is corrected. The confirmation states this clearly. The model remains one current opening-baseline record; a multi-version baseline ledger and delete/rollback UI are not introduced in this slice. Pool posting semantics, source records, no-negative safeguards and account/Cash linkage are unchanged. Regression covers accepted correction, cancellation and snapshot preservation. Exact-head CI, isolated preview and iPhone acceptance remain pending.
