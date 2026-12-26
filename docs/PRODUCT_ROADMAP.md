@@ -1048,3 +1048,11 @@ FM-01E remains **In Progress**; these accepted deferrals do not certify its comp
 ### FM-01F Budget-only audit checkpoint — 26 December 2026
 
 Budgets is the sole active module. A fresh legacy parity review confirmed the monthly/category identity, Expense-only calculation, 80%/100% thresholds, edit/delete semantics and non-overwriting previous-month copy contract. The Next implementation retains the approved split-allocation improvement (category allocations summed, parent counted once overall). A duplicate-source copy defect and invalid source amount handling were corrected, with regression coverage. The Budgets workspace now receives the full-width styling class its existing CSS expected. This is an implementation checkpoint, not module completion: automated verification, exact-head staging deployment and user iPhone acceptance remain required. Do not start Goals until Budgets is fully accepted.
+
+
+### FM-01F sequential delivery update — 26 December 2026
+
+- **Budgets: accepted on staging.** Legacy parity audit, create/edit/delete, copy previous month, split-expense-aware actuals, alerts and responsive form layout are accepted. Exact states: 80% to below 100% = Near limit; exactly 100% = Limit reached; above 100% = Over limit.
+- Exact accepted PR head `55d04a7cd8e10b9887d81a37cce46f16092fa52f`: TypeScript and ESLint passed (four existing warnings, no errors); 307 tests across 31 files passed; production build and exact-head isolated Pages deployment succeeded at https://bfaf729e.mymoney-next-staging.pages.dev.
+- **Next active module: Goals.** Begin with its own legacy/current audit and experience design. Payments & Recurring and Calendar remain parked until Goals is fully accepted.
+- FM-01F remains In Progress. PR #238 remains draft/open/unmerged; no production changes.
