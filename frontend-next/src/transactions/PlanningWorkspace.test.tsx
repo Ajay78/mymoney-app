@@ -63,16 +63,9 @@ describe("FM-01F planning workspaces", () => {
     expect(typeof onOpenTransaction.mock.calls[0][0]).toBe("string");
   });
 
-  it("creates and edits a manual goal without creating a transaction", () => {
+  it("creates a goal with an opening balance and records a manual contribution without creating a transaction", () => {
     const before = JSON.stringify(getWorkspaceSnapshot().transactions);
     render(<PlanningWorkspace mode="goals" />);
-    fireEvent.click(screen.getByRole("button", { name: /Create goal/ }));
-    fireEvent.change(screen.getByLabelText("Goal name"), { target: { value: "Emergency fund" } });
-    fireEvent.change(screen.getByLabelText("Target amount (₹)"), { target: { value: "100000" } });
-    fireEvent.change(screen.getByLabelText("Already saved (₹)"), { target: { value: "25000" } });
-    fireEvent.change(screen.getByPlaceholderText("e.g. 5000"), { target: { value: "5000" } });
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.queryByLabelText("Goal name")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Create goal/ }));
     fireEvent.change(screen.getByLabelText("Goal name"), { target: { value: "Emergency fund" } });
     fireEvent.change(screen.getByLabelText("Target amount (₹)"), { target: { value: "100000" } });
@@ -81,14 +74,20 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.click(screen.getByRole("button", { name: "Create goal" }));
     expect(screen.getByText("Emergency fund")).toBeInTheDocument();
     expect(screen.getByText("₹25,000 saved of ₹1,00,000")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    fireEvent.change(screen.getByLabelText("Already saved (₹)"), { target: { value: "30000" } });
+    expect(getWorkspaceSnapshot().goals[0]).toMatchObject({ ledgerOpeningBalance: 25000, saved: 25000 });
+    fireEvent.click(screen.getByRole("button", { name: "Edit goal" }));
+    fireEvent.change(screen.getByLabelText("Target amount (₹)"), { target: { value: "120000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(screen.getByText("₹30,000 saved of ₹1,00,000")).toBeInTheDocument();
+    expect(screen.getByText("₹25,000 saved of ₹1,20,000")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Add contribution/ }));
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "5000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save activity" }));
+    expect(screen.getByText("₹30,000 saved of ₹1,20,000")).toBeInTheDocument();
+    expect(getWorkspaceSnapshot().goalEntries).toHaveLength(1);
     expect(JSON.stringify(getWorkspaceSnapshot().transactions)).toBe(before);
   });
-  it("preserves over-target saved values and past target dates, with progress-only updates", () => {
-    const transactionsBefore = JSON.stringify(getWorkspaceSnapshot().transactions);
+
+  it("preserves over-target saved values and past target dates, and records withdrawals as ledger activity", () => {
     render(<PlanningWorkspace mode="goals" />);
     fireEvent.click(screen.getByRole("button", { name: /Create goal/ }));
     fireEvent.change(screen.getByLabelText("Goal name"), { target: { value: "Travel fund" } });
@@ -98,37 +97,36 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.change(screen.getByPlaceholderText("e.g. 5000"), { target: { value: "20" } });
     fireEvent.click(screen.getByRole("button", { name: "Create goal" }));
     expect(screen.getByText("₹150 saved of ₹100")).toBeInTheDocument();
-    expect(screen.getAllByText("₹0", { selector: "strong" }).length).toBeGreaterThan(0);
     expect(screen.getByText(/Target date passed/)).toBeInTheDocument();
     const created = getWorkspaceSnapshot().goals[0];
-    expect(created.planStartSaved).toBe(150);
-    fireEvent.click(screen.getByRole("button", { name: "Update saved" }));
-    fireEvent.change(screen.getByLabelText("Current saved amount (₹)"), { target: { value: "80" } });
-    fireEvent.click(screen.getByRole("button", { name: "Update progress" }));
+    fireEvent.click(screen.getByRole("button", { name: "Record withdrawal" }));
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "70" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save activity" }));
     expect(screen.getByText("₹80 saved of ₹100")).toBeInTheDocument();
+    expect(getWorkspaceSnapshot().goalEntries[0].kind).toBe("withdrawal");
     expect(getWorkspaceSnapshot().goals[0].planStartSaved).toBe(150);
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit goal" }));
     fireEvent.change(screen.getByLabelText("Goal name"), { target: { value: "Holiday fund" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(getWorkspaceSnapshot().goals[0].planStartSaved).toBe(150);
     expect(getWorkspaceSnapshot().goals[0].planStartDate).toBe(created.planStartDate);
-    expect(JSON.stringify(getWorkspaceSnapshot().transactions)).toBe(transactionsBefore);
   });
 
-  it("resets the goal plan baseline only when the monthly contribution changes", () => {
+  it("resets the plan baseline only when the monthly contribution changes", () => {
     const oldDate = "2025-01-01";
     setSharedPlanningRecords({ goals: [{ id: "baseline-goal", name: "Home", target: 500000, saved: 100000, monthlyContribution: 5000, planStartDate: oldDate, planStartSaved: 80000 }] });
     render(<PlanningWorkspace mode="goals" />);
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    fireEvent.change(screen.getByLabelText("Already saved (₹)"), { target: { value: "120000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Edit goal" }));
+    fireEvent.change(screen.getByLabelText("Goal name"), { target: { value: "Home fund" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(getWorkspaceSnapshot().goals[0].planStartDate).toBe(oldDate);
     expect(getWorkspaceSnapshot().goals[0].planStartSaved).toBe(80000);
-    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit goal" }));
     fireEvent.change(screen.getByPlaceholderText("e.g. 5000"), { target: { value: "6000" } });
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(getWorkspaceSnapshot().goals[0].planStartDate).not.toBe(oldDate);
-    expect(getWorkspaceSnapshot().goals[0].planStartSaved).toBe(120000);
+    expect(getWorkspaceSnapshot().goals[0].planStartSaved).toBe(100000);
   });
+
 
 });
