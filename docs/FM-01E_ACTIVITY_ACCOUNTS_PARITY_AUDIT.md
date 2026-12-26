@@ -520,3 +520,18 @@ PR #236 verifies one synthetic mixed ledger across Account Overview, Account Det
 A follow-on regression now verifies that a saved reconciliation snapshot remains unchanged when later ledger activity changes the live account balance. Reconciliation remains an observation, never a posting or a retroactively recalculated record. This test-only extension does not change financial rules or runtime behaviour.
 
 Current remaining FM-01E closeout gates are limited to explicit review/acceptance of any still-uncovered legacy edge cases and documentation reconciliation. Recurring-linked lifecycle belongs with FM-01F canonical collections; budget allocation aggregation belongs to FM-01F; reports/analytics to FM-01I; full backup/import to FM-01J. These dependencies are not reasons to invent substitute collections or expand this batch. FM-01E remains In Progress until its remaining gates are closed or explicitly deferred. FM-01F remains gated. Production `main`, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.
+
+
+## FM-01E closeout decision — accepted deferrals and dependency handoff (26 December 2026)
+
+The user explicitly accepted the following remaining FM-01E items as dependency-based deferrals and authorised the start of FM-01F. This supersedes prior statements in this audit that FM-01F remains blocked solely pending these items:
+
+- Recurring-template and payment-commitment canonical collections, linked transaction lifecycle and account-reference integration move to FM-01F.
+- Full Data Health/Audit/Corrections, including payment/recurring findings and the complete linked-reference inventory, remains held until all applicable modules and record families exist; one coherent delivery is assigned to FM-01J.
+- Full Reports PDF/CSV and cross-module analytics are assigned to FM-01I.
+- Full backup/import/restore parity is assigned to FM-01J.
+- Split-expense category allocation aggregation is assigned to FM-01F for budget actuals; broader report aggregation remains FM-01I.
+
+FM-01E remains **In Progress**, not Completed. The accepted deferrals are not a waiver of financial correctness, preservation of historical data, or the existing merged staging acceptance evidence. Do not resume full Data Health early, do not create substitute recurring/payment collections outside FM-01F, and do not change any financial rule without a separate approved decision.
+
+FM-01F begins with the legacy audit and design in [FM-01F Budgets, Goals & Recurring Design](FM-01F_BUDGETS_GOALS_RECURRING_DESIGN.md). The baseline records and behaviours are documented there; implementation and staging acceptance remain separate gates.
