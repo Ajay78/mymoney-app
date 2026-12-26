@@ -50,6 +50,11 @@ describe("FM-01F linked planned payments", () => {
     expect(getWorkspaceSnapshot().recurringOccurrences[0]).toMatchObject({ paidAmount: 5000, status: "paid", transactionIds: ["sip-existing"] });
     expect(accountBalance(getWorkspaceSnapshot().accounts[0], getWorkspaceSnapshot().transactions)).toBe(before);
     expect(linkExistingRecurringInvestment("sip::2026-12-20", "sip-existing", "sip-link-1").id).toBe("sip-existing");
+    removePlannedPayment("sip-link-1");
+    expect(getWorkspaceSnapshot().transactions.find(item => item.id === "sip-existing")).toMatchObject({ kind: "Investment", amount: 5000 });
+    expect(getWorkspaceSnapshot().transactions.find(item => item.id === "sip-existing")?.plannedPaymentId).toBeUndefined();
+    expect(getWorkspaceSnapshot().recurringOccurrences[0]).toMatchObject({ paidAmount: 0, status: "upcoming", transactionIds: [] });
+    expect(accountBalance(getWorkspaceSnapshot().accounts[0], getWorkspaceSnapshot().transactions)).toBe(before);
   });
 
   it("marks only due unpaid occurrences missed without posting a transaction", () => {
