@@ -747,3 +747,7 @@ PR #239 begins the correction with a pure canonical interest module and regressi
 - [ ] Verify exact-head CI, Worker build and isolated staging preview.
 - [ ] Obtain iPhone acceptance for timeline ordering, running balances and pending-interest settlement status.
 - [ ] Keep forgiveness/write-off/settlement of unpaid interest deferred pending explicit financial-rule approval.
+
+- [x] Exact-head CI (TypeScript, ESLint, unit tests and production build) passed for `f25a76df`.
+- [x] Isolated Cloudflare Pages preview deployed successfully.
+- [x] User passed iPhone acceptance for timeline ordering, running balances and pending-interest settlement status (26 December 2026).
