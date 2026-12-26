@@ -104,3 +104,77 @@ Do not expose raw internal IDs, JSON snapshots or duplicate linked-record rows i
 - Decide whether pool correction is represented as an immutable adjustment event or a versioned loan movement correction; it must be auditable and counted once.
 - Separate derived interest-due snapshots from actual interest receipts in the Next model before enabling recalculation.
 - Confirm whether any existing legacy records contain cumulative principal repayments greater than original principal; such records require Data Health review, not automatic repair.
+
+
+## 9. FM-01G Next legacy interest audit and implementation checkpoint — 26 December 2026
+
+### Legacy source contract confirmed
+
+Read-only inspection of main/index.html (legacy helpers lendingAnniversaryDate, lendingMonthMatch, lendingCalculatedInterest, lendingInterestPosition, lendingPendingMonthsEquivalent, previewLendingRepayment, saveLendingRepayment and borrower statement builders) confirms:
+
+- Flexible borrower-initiated repayments; no fixed instalment schedule or mandatory due date.
+- Simple monthly interest is calculated on the principal amount returned using the loan's rate and total elapsed months from the original lending date, rounded to two decimal places.
+- The automatic month matcher uses an anniversary ±5-day window. When the anniversary falls on day 1, the legacy inclusive window is the 25th of the previous month through the 5th of the anniversary month. Anniversary dates clamp to the last day of shorter months.
+- Outside the automatic window, the user chooses total elapsed months in 0.5 increments. The legacy UI suggests a starting value but does not silently decide it.
+- Each repayment stores its interest-due snapshot separately from actual interest received. The outstanding-principal position adds current accrued interest on remaining principal to stored due snapshots, subtracts all actual interest receipts, and reports positive pending or positive advance credit separately.
+- Interest-only receipts do not reduce principal. Partial principal returns reduce the remaining principal base for current accrual. Interest actually received alone creates linked Income; principal remains a receivable movement.
+- Future-dated repayments are excluded from an as-of interest position. Historical/undated legacy records are not silently discarded.
+
+### Next workspace gap found
+
+The previous Next helper used local JavaScript date construction for a simple month difference, which did not reproduce the special day-1 anniversary window or reliably clamp month-end dates. The repayment save path duplicated the interest formula inline. The overview showed actual interest received but omitted due, pending and advance-credit totals. The existing screen already supported principal/interest fields, repayment edit/delete and half-month manual entry; these controls are retained.
+
+### PR #239 implementation checkpoint
+
+A pure module, frontend-next/src/domain/lending-interest.ts, now centralises valid date handling, UTC anniversary clamping, legacy month matching, simple interest calculation, as-of interest position, pending/advance-credit split and outstanding principal. The workspace uses this module for month matching, principal outstanding and saved interest-due calculation; the overview and borrower cards expose due, pending and advance credit. Unit tests cover the anniversary window (including day 1), month-end/leap-year clamping, paise precision, interest-only receipts, partial principal, carry-forward, advance credit, future repayments and editing-exclusion behaviour.
+
+This is a staging-only implementation checkpoint, not completion or acceptance. Exact-head CI, isolated Pages preview and iPhone review remain required. It does not change DEC-020, Account/Cash/Pool posting semantics, historical Cash treatment, strict Pool safeguards or any backend/production service. Borrower PDF/CSV statement parity and Pool movement edit/delete remain subsequent slices. EN-P4-01 original-principal editing remains out of scope and separately approval-gated.
+
+
+## 10. FM-01G phase 1 device acceptance and borrower statements — 26 December 2026
+
+The user accepted phase 1 on iPhone: canonical interest position and repayment calculations, including anniversary matching/manual month selection, interest-only receipts and partial-principal repayment behaviour. Acceptance is recorded on PR #239; the PR remains unmerged.
+
+### Borrower statement parity audit
+
+Read-only comparison of the legacy statement builders in main/index.html with the Next workspace found:
+
+- Legacy supports borrower-specific CSV and PDF statements. CSV includes a generated/as-of date, principal and interest summary, pending/advance-credit position, chronological movements, running principal balance, account/payment mode and historical-balance treatment, plus loan and repayment detail.
+- Legacy PDF includes a visual summary, chronological principal statement, borrower/loan details, repayment history, interest due versus received, historical-entry notes, and page numbering/private-record footer.
+- Before this slice, Next exposed only a simplified CSV with repeated loan-level values and no borrower PDF. It did not provide the full summary/event/repayment parity.
+
+### PR #239 implementation checkpoint
+
+Added frontend-next/src/domain/lending-statements.ts with a shared borrower statement model, safe CSV serialization (including spreadsheet-formula injection protection), and a paginated PDF builder. The Next borrower card now offers CSV and PDF exports. Statements group all loans for the selected borrower, preserve undated events, order same-day lending before repayments because event times are not stored, and distinguish principal from interest due/received. Interest due is not treated as income; advance credit and pending interest remain separate. This work is staging-only and does not alter source records, balance posting, Cash, Lending Pool, or backend services.
+
+Automated regression, exact-head staging preview and user iPhone acceptance are still required for this statement slice. Pool movement correction/rollback and broader integration checks remain subsequent FM-01G work. EN-P4-01 original-principal editing remains out of scope and separately approval-gated.
+
+
+### Borrower PDF presentation refinement — 26 December 2026
+
+The initial PDF was judged too basic by the user and was replaced before device acceptance. The revised PDF uses a branded My Money masthead, borrower/date identity block, financial snapshot panels, a structured principal movement ledger, loan-wise repayment tables, interest due/received separation, historical-entry notes, and consistent confidential footer/page numbering. The CSV remains a detailed data export. PDF presentation is still pending automated verification and user iPhone review; do not mark statement phase accepted until both are complete.
+
+
+### iPhone feedback and test-data expansion — 26 December 2026
+
+The first borrower-card review found that the three interest-position figures ran together on narrow screens. The card now presents Interest Due, Interest Pending and Advance Credit as separate labelled facts in a wrapping three-column grid, with dark-mode contrast preserved.
+
+The first PDF review found a repayment row orphaned onto page 2 without its table heading and excessive unused page space. The PDF snapshot was compacted to recover vertical space, loan sections reserve room for their heading and first repayment row, and continuation pages repeat the repayment table header.
+
+The isolated `?testData=1` fixture is expanded with a repeat borrower (two loans), interest-only receipt, partial principal repayment, advance-credit case, settled loan, and Lending Pool-funded loan. A regression test checks that these representative cases remain present. The fixture is synthetic and uses the dedicated test-workspace storage key; it does not seed the normal staging workspace or production data.
+
+These are implementation changes awaiting exact-head CI, preview and user iPhone acceptance. PR #239 remains open and unmerged.
+
+
+### Lending Pool lifecycle corrections — PR #239 phase 3 checkpoint
+
+The Lending Pool workspace now supports editing and deleting manually entered Pool funding and manual Pool adjustments. Each change is committed through the existing workspace transaction and audit mechanism, retaining before/after snapshots and the supplied reason. Funding edits continue to validate the source account and projected available balance; manual decreases remain guarded against taking the calculated Pool balance below zero. Deleting a movement is blocked when its reversal would make the current Pool balance negative. Linked loan principal and repayment movements remain controlled by their original loan/repayment records and are not independently editable from Pool history.
+
+Reconciliation now accepts a selected date and calculates the Pool projection as of that date before storing the counted/calculated/difference snapshot. A reconciliation remains informational and never changes the Pool balance. Automated store regression covers create/update/delete audit snapshots for Pool funding and adjustments.
+
+This checkpoint is still awaiting exact-head CI, staging preview and user iPhone acceptance. No DEC-020, balance-engine, Cash, Pool posting, historical-treatment, Worker, D1, OAuth, Drive or production rules are changed. PR #239 remains open and unmerged.
+
+
+### PDF ledger spacing and export placement acceptance — 26 December 2026
+
+The user accepted the PDF spacing correction on iPhone. The explanatory text below “Principal Movement Ledger” now has additional vertical separation before the table header to prevent overlap. Export actions are grouped with their relevant workspace areas: all-lending CSV and all-borrowers PDF in the Borrowers tab, and Pool CSV in the Lending Pool tab; there is no global export row. This records user review of the visible layout only; exact-head CI and a fresh staging deployment must still be verified before treating the changes as fully validated. PR #239 remains open and unmerged.

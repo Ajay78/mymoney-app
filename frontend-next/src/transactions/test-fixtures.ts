@@ -88,6 +88,24 @@ export function createFullTestSnapshot(): WorkspaceSnapshot {
         date: "2026-09-01", monthlyInterestRate: 0, paymentMode: "Account", accountId: "test-acc-axis", balanceAffecting: true,
         repayments: [{ id: "test-repay-settled", principal: 2500, interest: 0, date: "2026-10-01", paymentMode: "Account", accountId: "test-acc-hdfc", balanceAffecting: true }],
       },
+      {
+        id: "test-loan-ajay-main", borrower: "Ajay Ingole", borrowerPhone: "9000000010", purpose: "Personal", principal: 50000,
+        date: "2026-12-02", monthlyInterestRate: 3, paymentMode: "Account", accountId: "test-acc-hdfc", balanceAffecting: true,
+        repayments: [
+          { id: "test-ajay-interest-only", principal: 0, interest: 3500, interestDue: 0, interestMonths: 0.5, date: "2026-12-16", paymentMode: "Cash", accountId: null, balanceAffecting: true },
+          { id: "test-ajay-partial", principal: 23000, interest: 6000, interestDue: 690, interestMonths: 1, date: "2026-12-26", paymentMode: "Account", accountId: "test-acc-axis", balanceAffecting: true },
+        ],
+      },
+      {
+        id: "test-loan-ajay-second", borrower: "Ajay Ingole", borrowerPhone: "9000000010", purpose: "Emergency", principal: 12000,
+        date: "2026-10-31", monthlyInterestRate: 2, paymentMode: "Lending Pool", accountId: null, balanceAffecting: true,
+        repayments: [{ id: "test-ajay-advance", principal: 0, interest: 1800, interestDue: 0, interestMonths: 3, date: "2026-12-01", paymentMode: "Lending Pool", accountId: null, balanceAffecting: true }],
+      },
+      {
+        id: "test-loan-neha-credit", borrower: "Neha Kulkarni", borrowerPhone: "9000000002", purpose: "Education", principal: 8000,
+        date: "2026-11-30", monthlyInterestRate: 2.5, paymentMode: "Account", accountId: "test-acc-axis", balanceAffecting: true,
+        repayments: [{ id: "test-neha-advance", principal: 0, interest: 1200, interestDue: 0, interestMonths: 1, date: "2026-12-20", paymentMode: "Account", accountId: "test-acc-hdfc", balanceAffecting: true }],
+      },
     ],
     lendingPoolFunds: [
       { id: "test-pool-fund-account", amount: 10000, date: "2026-11-01", sourceMode: "Account", accountId: "test-acc-hdfc", note: "Synthetic account-funded pool contribution", balanceAffecting: true },

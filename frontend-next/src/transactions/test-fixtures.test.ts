@@ -9,7 +9,7 @@ describe("FM-01E deterministic synthetic workspace", () => {
     expect(data.transactions).toHaveLength(38);
     expect(data.cashLegacyReviews).toEqual([]);
     expect(data.lendingLoans.find((loan) => loan.id === "test-loan-active")?.repayments).toContainEqual(expect.objectContaining({ id: "test-repay-2", accountId: null, paymentMode: "Cash" }));
-    expect(data.lendingLoans).toHaveLength(3);
+    expect(data.lendingLoans).toHaveLength(6);
     expect(data.cashAdjustments).toHaveLength(2);
     expect(data.reconciliations).toHaveLength(1);
     expect(data.lendingPoolFunds).toHaveLength(2);

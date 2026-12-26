@@ -699,3 +699,29 @@ A user staging test found that a monthly recurring template with an end conditio
 - Exact code head `7db46b49cfe1683c42e6e48ea0fb5bc42ccd5955` passed GitHub Actions run `51934249803` (Frontend Next verification).
 - User iPhone staging acceptance: **PASSED**. This closes the recurring projection correction acceptance; it is not merge authorization.
 - PR #238 remains draft/open/unmerged against `staging-next`. Production `main`, Worker, D1, OAuth, Drive, configuration and real financial data remain untouched.
+
+
+## FM-01G Next modernisation checkpoint — 26 December 2026
+
+The initial source audit compared the staging Next workspace with the legacy main/index.html lending helpers and the approved DEC-020 contract. It confirmed that the legacy flow already has flexible borrower-initiated repayments, simple monthly interest, a ±5-day anniversary match (including the first-of-month special window), month-end clamping, manual half-month month counts, stored interest-due snapshots, actual receipts, unpaid carry-forward and advance-credit offsets. The Next workspace had only a simplified calendar-month ±5-day matcher and per-repayment interest-due storage; it did not expose the complete interest position or advance credit in its overview.
+
+PR #239 begins the correction with a pure canonical interest module and regression tests, wired into the Next workspace. This does not alter DEC-020 semantics or any Account/Cash/Pool posting. It is an implementation checkpoint only: CI, isolated preview and user acceptance are still required. Borrower statements and Pool movement edit/delete remain subsequent FM-01G slices. Original-principal editing remains separately approval-gated under EN-P4-01.
+
+
+### FM-01G borrower statement parity — 26 December 2026
+- [x] Audit legacy borrower statement CSV/PDF builders against the Next workspace.
+- [x] Record phase 1 interest-position and repayment calculation device acceptance on PR #239.
+- [x] Add shared detailed borrower statement model, spreadsheet-safe CSV and paginated PDF builder to PR #239.
+- [ ] Run exact-head CI and isolated staging preview for the statement slice.
+- [ ] Obtain user iPhone acceptance for borrower CSV/PDF output.
+- [ ] Continue with Pool movement lifecycle corrections, rollback/audit and reconciliation safeguards.
+
+
+### FM-01G Pool lifecycle phase 3 — 26 December 2026
+- [x] Add edit/delete for manual Pool funding and adjustments using existing audit snapshots.
+- [x] Preserve source-account funding validation and prevent manual Pool decreases/reversals from making the Pool negative.
+- [x] Add date-specific reconciliation using the calculated Pool projection as of the selected date; reconciliation remains informational.
+- [x] Add regression for create/update/delete audit snapshots on funding and adjustments.
+- [ ] Verify exact-head CI and isolated staging preview.
+- [ ] Obtain user iPhone acceptance.
+- [ ] Complete remaining integration/rollback safeguards and verify Pool opening-balance lifecycle.

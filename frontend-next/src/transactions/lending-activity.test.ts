@@ -9,8 +9,11 @@ describe("Lending Activity events", () => {
       ? { ...loan, repayments: (loan.repayments as Array<Record<string, unknown>>).map(repayment => repayment.id === "test-repay-2" ? { ...repayment, accountId: "test-acc-cash", cashBalanceTreatment: "include" } : repayment) } : loan);
     const events = deriveLendingActivityEvents(snapshot, "2026-12-31");
     expect(events.map(event => [event.sourceRecordId, event.accountId, event.direction, event.amount])).toEqual([
+      ["test-ajay-partial", "test-acc-axis", "inflow", 23000],
       ["test-repay-2", "test-acc-cash", "inflow", 2000],
+      ["test-loan-ajay-main", "test-acc-hdfc", "outflow", 50000],
       ["test-repay-1", "test-acc-axis", "inflow", 3000],
+      ["test-loan-neha-credit", "test-acc-axis", "outflow", 8000],
       ["test-pool-fund-account", "test-acc-hdfc", "outflow", 10000],
       ["test-loan-active", "test-acc-hdfc", "outflow", 12000],
       ["test-repay-settled", "test-acc-hdfc", "inflow", 2500],
