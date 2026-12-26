@@ -1154,3 +1154,9 @@ A user staging test found that a monthly recurring template with an end conditio
 ## FM-01G Next modernisation checkpoint — 26 December 2026
 
 The new Next FM-01G workstream is active after the FM-01F merge to staging-next. Legacy Phase 4/P4A–P4C was previously completed and production-verified; that historical status does not certify the Next workspace. Draft PR #239 begins the interest-position parity slice, centralising the legacy ±5-day anniversary/month-end logic, simple monthly interest, stored due, actual receipts, unpaid pending and advance credit in a pure domain module. Staging synthetic data only. CI, exact-head preview and user acceptance remain open; borrower statements and Pool movement lifecycle are later slices. Original-principal editing remains separately approval-gated. No production main or backend services changed.
+
+
+### FM-01G checkpoint — 26 December 2026
+- Phase 1 (canonical interest position and repayment calculations): user-accepted on iPhone.
+- Borrower PDF/CSV statement parity: implemented on PR #239; automated verification and iPhone acceptance pending.
+- FM-01G remains In Progress. Pool movement lifecycle corrections, rollback/audit, reconciliation and integration safeguards remain outstanding.
