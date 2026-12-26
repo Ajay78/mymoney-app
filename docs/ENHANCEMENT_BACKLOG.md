@@ -620,3 +620,14 @@ A synthetic, test-only oracle matrix compares every account-balance breakdown co
 ## PR #234 exact-head verification checkpoint — 26 December 2026
 
 PR #234 head `90779493f45499c824fc865b8eddd496aeb66740` adds the synthetic 15-date × 2-account D1 legacy differential matrix. GitHub Actions run `51894324743` passed TypeScript typecheck, ESLint, all unit tests and production build. The exact-head isolated Next Pages preview deployed successfully at https://a76dd9e1.mymoney-next-staging.pages.dev (deployment `a76dd9e1-c9a3-466c-b490-43fdf1fb4ef6`). The test-only matrix deliberately leaves the separately approved DEC-054 atomic pre-opening transfer and PR #198 Cash Wallet-funded Pool exceptions to their dedicated tests; no financial rules or runtime code changed. User iPhone/staging acceptance remains pending. PR #234 remains open and unmerged; production remains untouched.
+
+
+## FM-01F Goals v2 and Budget v2 sequence — 26 December 2026
+
+A `Prioritised` item is explicitly selected by the user as the next module after the current active module is accepted; it is not active work yet.
+
+| ID | Related feature | Enhancement idea | Rationale / expected value | Priority | Status |
+|---|---|---|---|---|---|
+| EN-FM01F-GOALS-01 | FM-01F Goals | Add a dated goal activity ledger with manual contributions, withdrawals and adjustments, optional links to existing Activity transactions, transaction-link lifecycle safeguards, accurate monthly-plan comparisons and date-based completion projections. | Makes progress explainable and auditable, handles contributions between plan dates correctly, and closes the gap between a single manually edited saved total and leading goal-tracking apps. Preserve tracking-only behaviour; no duplicate transactions or account balance effects. | P1 | In progress on PR #238; exact-head CI and isolated staging deployment passed; user iPhone acceptance pending |
+| EN-FM01F-BUDGETS-01 | FM-01F Budgets | Budget v2 enhancement milestone; scope to be discovered after Goals v2 acceptance. Preserve the accepted Budget baseline and existing split-expense/threshold/copy semantics. | User explicitly selected Budget as the next enhancement after Goals v2. Avoid expanding two modules at once; define priorities and safeguards when Goals v2 closes. | P2 | Prioritised |
+
