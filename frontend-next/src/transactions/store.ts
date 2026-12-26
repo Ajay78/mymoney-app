@@ -19,6 +19,9 @@ export type WorkspaceSnapshot = {
   lendingLoans: LendingSourceRecord[]; lendingPoolFunds: LendingSourceRecord[];
   lendingPoolAdjustments: LendingSourceRecord[]; lendingPoolOpeningBalance: LendingSourceRecord | null;
   lendingPoolReconciliations: LendingSourceRecord[];
+  budgets: PlanningSourceRecord[]; goals: PlanningSourceRecord[];
+  recurringTemplates: PlanningSourceRecord[]; recurringOccurrences: PlanningSourceRecord[];
+  paymentCommitments: PlanningSourceRecord[];
 };
 type WorkspaceEnvelope = { schemaVersion: 1; createdAt: string; updatedAt: string; data: WorkspaceSnapshot };
 
@@ -38,7 +41,7 @@ export const isTestWorkspaceEnabled = () => TEST_WORKSPACE_ACTIVE;
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
-  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [],
+  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [],
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
@@ -78,7 +81,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   const validAudit = Array.isArray(data.auditLog) && data.auditLog.every((item) => isRecord(item)
     && typeof item.id === "string" && typeof item.timestamp === "string"
     && ["create", "update", "delete"].includes(String(item.action))
-    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review"].includes(String(item.entityType))
+    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "recurring-template", "recurring-occurrence", "payment-commitment"].includes(String(item.entityType))
     && typeof item.entityId === "string" && typeof item.label === "string"
     && ("before" in item) && ("after" in item));
   if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
@@ -99,11 +102,19 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     lendingPoolAdjustments: Array.isArray(data.lendingPoolAdjustments) ? data.lendingPoolAdjustments : [],
     lendingPoolOpeningBalance: isRecord(data.lendingPoolOpeningBalance) ? data.lendingPoolOpeningBalance : null,
     lendingPoolReconciliations: Array.isArray(data.lendingPoolReconciliations) ? data.lendingPoolReconciliations : [],
+    budgets: Array.isArray(data.budgets) ? data.budgets : [],
+    goals: Array.isArray(data.goals) ? data.goals : [],
+    recurringTemplates: Array.isArray(data.recurringTemplates) ? data.recurringTemplates : [],
+    recurringOccurrences: Array.isArray(data.recurringOccurrences) ? data.recurringOccurrences : [],
+    paymentCommitments: Array.isArray(data.paymentCommitments) ? data.paymentCommitments : [],
   };
   for (const key of ["lendingLoans", "lendingPoolFunds", "lendingPoolAdjustments", "lendingPoolReconciliations"] as const) {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
   }
   if (normalized.lendingPoolOpeningBalance !== null && typeof normalized.lendingPoolOpeningBalance.id !== "string") throw new Error("Saved Lending Pool opening balance is invalid. The original data has been preserved.");
+  for (const key of ["budgets", "goals", "recurringTemplates", "recurringOccurrences", "paymentCommitments"] as const) {
+    if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
+  }
   return { ...(value as unknown as WorkspaceEnvelope), data: normalized as unknown as WorkspaceSnapshot };
 }
 function publish(next: WorkspaceSnapshot) {
@@ -174,7 +185,12 @@ function commit(patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: st
     ...(patch.lendingPoolAdjustments ? auditDiff(snapshot.lendingPoolAdjustments, patch.lendingPoolAdjustments, "lending-pool-adjustment", () => "Lending Pool adjustment", reason) : []),
     ...(patch.lendingPoolOpeningBalance ? auditDiff(snapshot.lendingPoolOpeningBalance ? [snapshot.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}] : [], [patch.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}], "lending-pool-opening", () => "Lending Pool opening balance", reason) : []),
     ...(patch.lendingPoolReconciliations ? auditDiff(snapshot.lendingPoolReconciliations, patch.lendingPoolReconciliations, "lending-pool-reconciliation", (item) => `Pool reconciliation ${String(item.date ?? "")}`, reason) : []),
-    ...(patch.cashLegacyReviews ? auditDiff(snapshot.cashLegacyReviews, patch.cashLegacyReviews, "cash-legacy-review", (item) => item.key, reason) : []),\n    ...(patch.budgets ? auditDiff(snapshot.budgets, patch.budgets, "budget", (item) => String(item.category ?? "Budget"), reason) : []),\n    ...(patch.goals ? auditDiff(snapshot.goals, patch.goals, "goal", (item) => String(item.name ?? "Savings goal"), reason) : []),\n    ...(patch.recurringTemplates ? auditDiff(snapshot.recurringTemplates, patch.recurringTemplates, "recurring-template", (item) => String(item.name ?? "Recurring template"), reason) : []),\n    ...(patch.recurringOccurrences ? auditDiff(snapshot.recurringOccurrences, patch.recurringOccurrences, "recurring-occurrence", (item) => String(item.templateId ?? "Recurring occurrence"), reason) : []),\n    ...(patch.paymentCommitments ? auditDiff(snapshot.paymentCommitments, patch.paymentCommitments, "payment-commitment", (item) => String(item.name ?? "Payment commitment"), reason) : []),
+    ...(patch.cashLegacyReviews ? auditDiff(snapshot.cashLegacyReviews, patch.cashLegacyReviews, "cash-legacy-review", (item) => item.key, reason) : []),
+    ...(patch.budgets ? auditDiff(snapshot.budgets, patch.budgets, "budget", (item) => String(item.category ?? "Budget"), reason) : []),
+    ...(patch.goals ? auditDiff(snapshot.goals, patch.goals, "goal", (item) => String(item.name ?? "Savings goal"), reason) : []),
+    ...(patch.recurringTemplates ? auditDiff(snapshot.recurringTemplates, patch.recurringTemplates, "recurring-template", (item) => String(item.name ?? "Recurring template"), reason) : []),
+    ...(patch.recurringOccurrences ? auditDiff(snapshot.recurringOccurrences, patch.recurringOccurrences, "recurring-occurrence", (item) => String(item.templateId ?? "Recurring occurrence"), reason) : []),
+    ...(patch.paymentCommitments ? auditDiff(snapshot.paymentCommitments, patch.paymentCommitments, "payment-commitment", (item) => String(item.name ?? "Payment commitment"), reason) : []),
   ];
   if (!events.length && Object.keys(patch).length === 0) return;
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
@@ -195,7 +211,8 @@ export function setSharedCashAdjustments(value: CashAdjustment[], reason?: strin
 export function setSharedReconciliations(value: Reconciliation[], reason?: string) { commit({ reconciliations: value }, reason); }
 export function setSharedLendingRecords(patch: Partial<Pick<WorkspaceSnapshot, "lendingLoans" | "lendingPoolFunds" | "lendingPoolAdjustments" | "lendingPoolOpeningBalance" | "lendingPoolReconciliations" | "transactions">>, reason?: string) { commit(patch, reason); }
 export function setSharedDataHealthReviews(value: DataHealthReview[]) { commit({ dataHealthReviews: value }); }
-export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }\nexport function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) { commit(patch, reason); }
+export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }
+export function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) { commit(patch, reason); }
 
 export type HistoricalCashReviewRequest =
   | { key: string; decision: "left_unlinked" }
