@@ -296,3 +296,19 @@ Automated regression covers over-target values, past target dates, progress-only
 ## 17. Goals acceptance — 26 December 2026
 
 Goals passed exact-head automated verification and isolated staging deployment at commit `1d54040950c5afc1a3874d8417fdf45d5c283b8f` (TypeScript, ESLint, unit tests and production build successful; Cloudflare Pages build and deploy successful). User completed the short iPhone acceptance checklist and replied **Passed**. Goals is therefore accepted and closed for this migration slice. Do not reopen unless a regression is found. Budgets and Goals are accepted. The next active module is Payments & Recurring; Calendar remains parked until Payments & Recurring is accepted. PR #238 remains open/draft/unmerged pending explicit merge authorisation; production remains untouched.
+
+
+## 18. Goals v2 — approved activity-ledger enhancement (26 December 2026)
+
+The user approved Goals v2 after accepting the original Goals module. This enhancement supersedes the earlier statement that Payments & Recurring is the next active module. Goals v2 is the sole active module; Budgets v2 is the prioritised next enhancement after Goals v2 staging acceptance. Payments & Recurring and Calendar remain parked.
+
+- Manual ledger entries: contribution, withdrawal, adjustment increase and adjustment decrease. Existing saved totals become a dated opening balance when tracking starts; earlier transactions are not backfilled because they may already be included in the saved total.
+- Optional transaction links: user chooses whether an existing eligible Income, Expense, Investment or Transfer counts as a contribution or withdrawal. The link references the full transaction amount/date, does not create another transaction, and one transaction may be linked once. Partial goal allocations remain manual entries in this release.
+- Linked source edits update the goal activity amount/date. Deleting a linked source transaction is blocked until the user unlinks or removes the goal activity. Unlinking preserves the last amount/date as a manual entry. Goal activity deletion never deletes the Activity transaction.
+- Goal balance is opening balance plus contributions/increases less withdrawals/decreases. Same-day entries are validated as one net daily movement. A dated withdrawal cannot make the running balance negative. Money is calculated in integer paise.
+- Monthly plan schedule is anchored to its baseline date with month-end clamping. Expected balance advances only on scheduled due dates; in-between contributions change actual saved balance immediately. Ahead/behind compares actual and expected values as of the same date. Required amount counts only remaining scheduled dates before the target date; completion projection uses future due dates.
+- Editing target/name/date does not change the ledger. Only a monthly-plan change resets the plan baseline. The existing saved field is maintained as a compatibility projection of the ledger total.
+
+Implementation on PR #238 adds the optional schema-v1 `goalEntries` collection, backward-compatible normalization, store/audit validation, ledger domain calculations, Goal Activity UI, transaction-link lifecycle safeguards, responsive detail/history and automated regression. Exact-head CI passed at `6fc341fee7f65abb292a11fa29f8fb174a114aee` (TypeScript, ESLint, 323 tests, production build). The exact-head isolated Pages preview build and deploy both succeeded at `https://709ac1b7.mymoney-next-staging.pages.dev`. User iPhone acceptance of Goals v2 remains pending. No Worker, D1, OAuth, Drive, production configuration or production data changes.
+
+**Next after acceptance:** Budgets v2 enhancement discovery and implementation. The already accepted Budget baseline remains intact; define the next scope only after Goals v2 is accepted.
