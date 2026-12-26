@@ -860,3 +860,9 @@ Goals parity and UX work is now implemented on PR #238: over-target saved values
 
 
 Exact Budgets v2 code head `86ebe1a2bc366213752d894b9aaff067b438b24a` built and deployed successfully to isolated Next staging preview https://7d7a6271.mymoney-next-staging.pages.dev. Cloudflare `npm run build` (TypeScript and Vite production build) passed. GitHub Actions/combined status returned no exact-head run/check, so ESLint and Vitest are not yet verified. User iPhone acceptance remains pending; Budgets v2 remains In Progress.
+
+
+### Budgets v2 acceptance checkpoint — 26 December 2026
+- **User staging/device acceptance: Passed.** The user completed the short iPhone checklist.
+- **Automated verification: Pending.** Exact-head unit-test and lint results have not yet been verified.
+- **Release status:** PR #238 remains draft/open/unmerged. This acceptance is not merge approval. Production remains untouched.
