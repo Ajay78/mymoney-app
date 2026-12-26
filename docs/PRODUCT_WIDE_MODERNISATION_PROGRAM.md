@@ -275,3 +275,12 @@ The merged documentation establishes **“Preserve the intelligence. Reinvent th
 
 PR #207 was documentation-only. No runtime code, financial rules, schema, persisted data, Worker, D1, OAuth, Drive, production configuration or production `main` changes were made. The two Pages preview deployments were still queued at the last direct deployment check; user acceptance was explicitly provided. The unrelated Cloudflare Worker build check for `docs-fm03-isolation-audit-2026-12-23` failed and is not a frontend test result. Do not describe it as a Pages or application failure. FM-01E remains In Progress and FM-01F implementation remains gated on FM-01E closeout.
 
+
+
+## FM-01H Investments & Wealth — discovery/design kickoff — 26 December 2026
+
+FM-01E staging-scope documentation closeout merged via PR #247. The user then directed the transition to FM-01H. Source-level discovery is recorded in `FM-01H_INVESTMENTS_WEALTH_AUDIT_DESIGN.md`, based on legacy main SHA `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37` and Next staging SHA `3a9d1296dcfc5a619d6e16f1b641ed65f032b107`.
+
+The audit confirms that legacy Investments/Wealth/Liabilities are functional in main, while the Next Investments and Wealth destinations are placeholders. Investment transactions and recurring SIP occurrence linking already exist in Next, but canonical holdings, valuation, asset and liability collections are absent. The audit classifies legacy capabilities, maps source paths, records financial invariants and proposes H1 Investments, H2 Loans & Liabilities, then H3 Wealth. It highlights open decisions on contribution linkage, invested-basis corrections, valuation-history semantics, investment-account double counting and recurring EMI reciprocal references.
+
+**FM-01H status: In progress (discovery/design only).** No runtime code, financial rule, schema, migration, backend or production resource changed. Implementation remains gated on review of the design decisions; staging must remain synthetic-only.
