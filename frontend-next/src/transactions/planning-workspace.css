@@ -513,9 +513,11 @@
   background: var(--color-positive-subtle);
   color: var(--color-positive);
 }
-.app-shell[data-theme="dark"] .goals-v2-workspace .planning-status.behind-plan,
-.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel strong.behind {
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-status.behind-plan {
   background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel strong.behind {
   color: var(--color-warning);
 }
 .app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel strong.ahead,
