@@ -967,3 +967,5 @@ FM-01G Pool lifecycle phase 3 is now implemented in PR #239: manual Pool funding
 - [x] Add regression coverage for opening-balance visibility and all three reconciliation states.
 - [ ] Verify exact-head CI and isolated staging preview; user iPhone acceptance pending.
 - Financial rules unchanged: no automatic adjustment, no mutation of the Pool balance during reconciliation, and no changes to source records or strict Pool safeguards.
+
+- Device acceptance: user tested the Lending Pool activity/reconciliation clarity batch on iPhone and replied “Passed” on 26 Dec 2026. PR #241 remains open; do not merge without explicit approval.
