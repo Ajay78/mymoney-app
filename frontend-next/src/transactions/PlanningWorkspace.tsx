@@ -1,4 +1,5 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
+import GoalsWorkspace from "./GoalsWorkspace";
 import { budgetActual, budgetPerformance, savingsGoalProgress } from "../domain/planning";
 import { getWorkspaceSnapshot, setSharedPlanningRecords, subscribeWorkspace } from "./store";
 import type { PlanningSourceRecord } from "./store";
@@ -17,16 +18,7 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
   const [amount, setAmount] = useState("");
   const [editingBudgetId, setEditingBudgetId] = useState<string | null>(null);
   const [expandedBudgetId, setExpandedBudgetId] = useState<string | null>(null);
-  const [goalName, setGoalName] = useState("");
-  const [target, setTarget] = useState("");
-  const [saved, setSaved] = useState("");
-  const [targetDate, setTargetDate] = useState("");
-  const [monthly, setMonthly] = useState("");
-  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
-  const [showGoalForm, setShowGoalForm] = useState(false);
   const [showBudgetForm, setShowBudgetForm] = useState(false);
-  const [updatingSavedGoalId, setUpdatingSavedGoalId] = useState<string | null>(null);
-  const [updatedSaved, setUpdatedSaved] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -79,34 +71,6 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
     catch (e) { setError(e instanceof Error ? e.message : "Could not copy budgets."); }
   }
 
-  function saveGoal(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const targetValue = Number(target), savedValue = Number(saved), monthlyValue = monthly === "" ? 0 : Number(monthly);
-    if (!goalName.trim() || goalName.trim().length > 80 || !Number.isFinite(targetValue) || targetValue <= 0 || !Number.isFinite(savedValue) || savedValue < 0 || !Number.isFinite(monthlyValue) || monthlyValue < 0) { setError("Enter a goal name (up to 80 characters), a positive target, and non-negative saved and monthly amounts."); return; }
-    const existing = workspace.goals.find((item) => item.id === editingGoalId);
-    const changedPlan = !existing || Number(existing.monthlyContribution ?? 0) !== monthlyValue;
-    const record: PlanningSourceRecord = { ...(existing ?? {}), id: editingGoalId ?? makeId("goal"), name: goalName.trim(), target: targetValue, saved: savedValue, monthlyContribution: monthlyValue, ...(changedPlan ? { planStartDate: today(), planStartSaved: savedValue } : {}) }; if (targetDate) record.targetDate = targetDate; else delete record.targetDate;
-    const next = editingGoalId ? workspace.goals.map((item) => item.id === editingGoalId ? record : item) : [...workspace.goals, record];
-    try { setSharedPlanningRecords({ goals: next }, "Savings goal saved."); resetGoalForm(); setNotice("Goal saved. No transaction or account balance was changed."); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not save this goal."); }
-  }
-  function resetGoalForm() { setShowGoalForm(false); setEditingGoalId(null); setGoalName(""); setTarget(""); setSaved(""); setTargetDate(""); setMonthly(""); setError(""); }
-  function editGoal(item: PlanningSourceRecord) { setShowGoalForm(true); setEditingGoalId(item.id); setGoalName(String(item.name ?? "")); setTarget(String(item.target ?? "")); setSaved(String(item.saved ?? "")); setTargetDate(String(item.targetDate ?? "")); setMonthly(String(item.monthlyContribution ?? "")); setError(""); setNotice(""); }
-  function beginUpdateSaved(item: PlanningSourceRecord) { setUpdatingSavedGoalId(item.id); setUpdatedSaved(String(item.saved ?? 0)); setError(""); setNotice(""); }
-  function saveUpdatedSaved(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const value = Number(updatedSaved);
-    if (!Number.isFinite(value) || value < 0 || Math.round(value * 100) !== value * 100) { setError("Enter a non-negative saved amount with up to two decimal places."); return; }
-    if (!workspace.goals.some((item) => item.id === updatingSavedGoalId)) { setError("This goal could not be found. Refresh and try again."); return; }
-    try { setSharedPlanningRecords({ goals: workspace.goals.map((item) => item.id === updatingSavedGoalId ? { ...item, saved: value } : item) }, "Savings goal progress updated manually."); setUpdatingSavedGoalId(null); setUpdatedSaved(""); setError(""); setNotice("Saved progress updated. No transaction or account balance was changed."); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not update saved progress."); }
-  }
-  function deleteGoal(item: PlanningSourceRecord) {
-    if (!window.confirm(`Delete the “${String(item.name ?? "savings goal")}” goal? This does not move money or delete transactions.`)) return;
-    try { setSharedPlanningRecords({ goals: workspace.goals.filter((entry) => entry.id !== item.id) }, "Savings goal deleted."); setNotice("Goal deleted."); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not delete this goal."); }
-  }
-
   if (mode === "budgets") return <section className="section-workspace planning-workspace budgets-workspace">
     <div className="section-heading"><p className="eyebrow">PLAN YOUR SPENDING</p><h1>Budgets</h1><p className="welcome-copy">Monthly limits, actual expenses and a clearer view of what remains.</p></div>
     <div className="planning-toolbar"><div className="planning-month-control"><span>Budget month</span><div className="planning-month-picker"><button type="button" aria-label="Previous month" onClick={() => changeBudgetMonth(-1)}>‹</button><input aria-label="Budget month" type="month" value={month} onChange={(e) => { setMonth(e.target.value); setEditingBudgetId(null); setNotice(""); }} /><button type="button" aria-label="Next month" onClick={() => changeBudgetMonth(1)}>›</button><button type="button" className="planning-current-month" onClick={() => { setMonth(currentMonth()); setEditingBudgetId(null); setNotice(""); }}>This month</button></div></div><button type="button" className="planning-secondary" onClick={copyPreviousMonth}>Copy previous month</button></div>
@@ -139,22 +103,5 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
     {notice && <p className="planning-notice" role="status">{notice}</p>}
   </section>;
 
-  return <section className="section-workspace planning-workspace">
-    <div className="section-heading"><p className="eyebrow">SAVE WITH INTENTION</p><h1>Savings Goals</h1><p className="welcome-copy">Track targets and contribution plans. Progress is updated manually, not inferred from account balances.</p></div>
-    <div className="goals-toolbar"><div><strong>{workspace.goals.length} {workspace.goals.length === 1 ? "goal" : "goals"}</strong><small>{workspace.goals.filter((item) => Number(item.target) > 0 && Number(item.saved) >= Number(item.target)).length} completed</small></div><button type="button" className="planning-primary" onClick={() => { resetGoalForm(); setShowGoalForm(true); }}>＋ Create goal</button></div><div className="goals-summary-grid"><article className="planning-summary"><span>Total target</span><strong>{money(workspace.goals.reduce((sum, item) => sum + Math.max(0, Number(item.target) || 0), 0))}</strong><small>Across all goals</small></article><article className="planning-summary"><span>Total saved</span><strong>{money(workspace.goals.reduce((sum, item) => sum + Math.max(0, Number(item.saved) || 0), 0))}</strong><small>Manually recorded</small></article><article className="planning-summary"><span>Remaining</span><strong>{money(workspace.goals.reduce((sum, item) => sum + Math.max(0, (Number(item.target) || 0) - (Number(item.saved) || 0)), 0))}</strong><small>Across incomplete goals</small></article></div><div className="planning-layout goals-layout"><div className="planning-list-panel"><div className="planning-panel-heading"><div><h2>Your goals</h2><p>Progress and estimated timelines</p></div><span>{workspace.goals.length} total</span></div>
-      {workspace.goals.length === 0 ? <div className="planning-empty"><strong>No savings goals yet</strong><p>Create a target to track how your savings plan is progressing.</p></div> : <div className="planning-record-list">{workspace.goals.map((item) => {
-        const progress = savingsGoalProgress({ target: Number(item.target), saved: Number(item.saved), targetDate: typeof item.targetDate === "string" ? item.targetDate : undefined, monthlyContribution: Number(item.monthlyContribution ?? 0), planStartDate: typeof item.planStartDate === "string" ? item.planStartDate : undefined, planStartSaved: Number(item.planStartSaved ?? 0) }, today());
-        return <article className="planning-record goal-record" key={item.id}><div className="planning-record-top"><div><strong>{String(item.name ?? "Savings goal")}</strong><small>{money(Number(item.saved))} saved of {money(Number(item.target))}</small></div><div className="planning-record-actions"><span className={`planning-status ${progress.planStatus}`}>{progress.planStatus === "behind-plan" ? "Behind plan" : progress.planStatus === "completed" ? "Completed" : progress.planStatus === "on-track" ? "On track" : "No plan"}</span><button type="button" onClick={() => beginUpdateSaved(item)}>Update saved</button><button type="button" onClick={() => editGoal(item)}>Edit</button><button type="button" onClick={() => deleteGoal(item)}>Delete</button></div></div><div className="planning-progress"><i style={{ width: `${progress.percentComplete}%` }} /></div>{typeof item.targetDate === "string" && item.targetDate < today() && <small className="planning-date-warning">Target date passed{progress.remaining > 0 ? ` · ${money(progress.remaining)} still remaining` : " · goal completed"}</small>}{Number(item.monthlyContribution) > 0 && progress.varianceFromPlan !== null && <small className={`goal-plan-variance ${progress.varianceFromPlan >= 0 ? "ahead" : "behind"}`}>{progress.varianceFromPlan >= 0 ? `${money(progress.varianceFromPlan)} ahead of plan` : `${money(Math.abs(progress.varianceFromPlan))} behind plan`} · compared with your manual plan, not your bank balance</small>}<div className="goal-metrics"><span><small>Remaining</small><strong>{money(progress.remaining)}</strong></span><span><small>Monthly plan</small><strong>{Number(item.monthlyContribution) > 0 ? money(Number(item.monthlyContribution)) : "Not set"}</strong></span><span><small>Target date</small><strong>{typeof item.targetDate === "string" ? new Date(`${item.targetDate}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Not set"}</strong></span></div><small className="planning-remaining">{progress.requiredMonthly !== null ? `${money(progress.requiredMonthly)} per month needed to meet target date` : progress.projectedCompletion ? `Estimated completion: ${new Date(`${progress.projectedCompletion}T00:00:00`).toLocaleDateString("en-IN", { month: "short", year: "numeric" })}` : "Add a monthly plan or target date to see an estimate."}</small>{updatingSavedGoalId === item.id && <form className="goal-update-form" onSubmit={saveUpdatedSaved}><label>Current saved amount (₹)<input type="number" min="0" step="0.01" value={updatedSaved} onChange={(e) => setUpdatedSaved(e.target.value)} required /></label><div className="planning-form-actions"><button type="submit" className="planning-primary">Update progress</button><button type="button" className="planning-secondary" onClick={() => { setUpdatingSavedGoalId(null); setUpdatedSaved(""); setError(""); }}>Cancel</button></div></form>}</article>;
-      })}</div>}
-    </div>
-    {showGoalForm && <form className="planning-form-panel" onSubmit={saveGoal}><div><h2>{editingGoalId ? "Edit savings goal" : "Create a goal"}</h2><p>Update saved progress only after reviewing your actual savings.</p></div>
-      <label>Goal name<input maxLength={80} value={goalName} onChange={(e) => setGoalName(e.target.value)} placeholder="e.g. Emergency fund" required /></label>
-      <div className="planning-two-fields"><label>Target amount (₹)<input type="number" min="0.01" step="0.01" value={target} onChange={(e) => setTarget(e.target.value)} required /></label><label>Already saved (₹)<input type="number" min="0" step="0.01" value={saved} onChange={(e) => setSaved(e.target.value)} required /></label></div>
-      <label>Target date <span className="planning-optional">Optional</span><input type="date" value={targetDate} onChange={(e) => setTargetDate(e.target.value)} /></label>
-      <label>Monthly contribution plan (₹) <span className="planning-optional">Optional</span><input type="number" min="0" step="0.01" value={monthly} onChange={(e) => setMonthly(e.target.value)} placeholder="e.g. 5000" /></label>
-      {error && <p className="planning-error" role="alert">{error}</p>}<div className="planning-form-actions"><button type="submit" className="planning-primary">{editingGoalId ? "Save changes" : "Create goal"}</button><button type="button" className="planning-secondary" onClick={resetGoalForm}>Close</button></div>
-      <p className="planning-form-note">This is a planning tracker only. Saving or editing a goal never moves money or creates a transaction.</p>
-    </form>}</div>
-    {notice && <p className="planning-notice" role="status">{notice}</p>}
-  </section>;
+  return <GoalsWorkspace />;
 }
