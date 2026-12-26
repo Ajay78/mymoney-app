@@ -270,6 +270,12 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(events[2]).toMatchObject({ before: { amount: 450 }, after: null, reason: "Lending Pool · Delete funding" });
     expect(events[4]).toMatchObject({ before: { amount: 75 }, after: { amount: 50 }, reason: "Lending Pool · Edit adjustment" });
     expect(events[5]).toMatchObject({ before: { amount: 50 }, after: null, reason: "Lending Pool · Delete adjustment" });
+    const reconciliation = { id: "pool-reconcile-audit", date: "2026-12-22", countedBalance: 525, calculatedBalance: 500, difference: 25 };
+    store.setSharedLendingRecords({ lendingPoolReconciliations: [reconciliation] }, "Lending Pool · Reconciliation snapshot");
+    store.setSharedLendingRecords({ lendingPoolReconciliations: [{ ...reconciliation, countedBalance: 530, difference: 30 }] }, "Lending Pool · Correct reconciliation snapshot");
+    const reconciliationEvents = store.getWorkspaceSnapshot().auditLog.filter(event => event.entityType === "lending-pool-reconciliation");
+    expect(reconciliationEvents.map(event => event.action)).toEqual(["create", "update"]);
+    expect(reconciliationEvents[1]).toMatchObject({ before: { countedBalance: 525 }, after: { countedBalance: 530 } });
   });
 
 });
