@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { advanceRecurringDate, budgetActual, budgetPerformance, recurringOccurrencePaymentState, savingsGoalProgress } from "./planning";
+import { advanceRecurringDate, budgetActual, budgetPerformance, generateRecurringOccurrences, recurringOccurrencePaymentState, savingsGoalProgress } from "./planning";
 import type { Transaction } from "../transactions/ledger";
 
 const tx = (overrides: Partial<Transaction>): Transaction => ({ id: "t", kind: "Expense", amount: 100, date: "2026-12-10", title: "Test", category: "Household", accountId: "a", ...overrides });
@@ -30,6 +30,17 @@ describe("FM-01F planning domain", () => {
     expect(advanceRecurringDate("2026-11-30", "quarterly")).toBe("2027-02-28");
     expect(advanceRecurringDate("2024-02-29", "yearly")).toBe("2025-02-28");
     expect(advanceRecurringDate("2026-12-25", "weekly")).toBe("2027-01-01");
+  });
+  it("generates deterministic recurring occurrences without duplicates or transaction side effects", () => {
+    const template = { id: "internet", amount: 999, nextDueDate: "2026-12-31", frequency: "monthly" as const };
+    const first = generateRecurringOccurrences(template, "2027-03-31");
+    expect(first.map(item => item.dueDate)).toEqual(["2026-12-31", "2027-01-31", "2027-02-28", "2027-03-28"]);
+    expect(first[0]).toMatchObject({ id: "internet::2026-12-31", templateId: "internet", amount: 999, status: "upcoming", transactionIds: [] });
+    expect(generateRecurringOccurrences(template, "2027-03-31", first.map(item => item.id))).toEqual([]);
+    expect(generateRecurringOccurrences({ ...template, active: false }, "2027-03-31")).toEqual([]);
+    expect(generateRecurringOccurrences({ ...template, endMode: "duration", durationMonths: 2 }, "2027-03-31").map(item => item.dueDate)).toEqual(["2026-12-31", "2027-01-31"]);
+    expect(generateRecurringOccurrences({ ...template, endMode: "date", endDate: "2027-02-28" }, "2027-03-31").map(item => item.dueDate)).toEqual(["2026-12-31", "2027-01-31", "2027-02-28"]);
+    expect(() => generateRecurringOccurrences({ ...template, endMode: "duration", durationMonths: 0 }, "2027-03-31")).toThrow(/duration/);
   });
   it("derives partial and paid occurrence state from linked actual payments", () => {
     expect(recurringOccurrencePaymentState(100, [{ amount: 40 }, { amount: 35 }])).toMatchObject({ paidAmount: 75, remainingAmount: 25, status: "partial" });
