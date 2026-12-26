@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PlanningWorkspace from "./PlanningWorkspace";
-import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedPlanningRecords } from "./store";
+import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedPlanningRecords, setSharedTransactions } from "./store";
 
 describe("FM-01F planning workspaces", () => {
   beforeEach(() => { resetTransactionWorkspaceStore(); vi.stubGlobal("confirm", () => true); });
@@ -110,6 +110,28 @@ describe("FM-01F planning workspaces", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(getWorkspaceSnapshot().goals[0].planStartSaved).toBe(150);
     expect(getWorkspaceSnapshot().goals[0].planStartDate).toBe(created.planStartDate);
+  });
+
+
+  it("links an existing Activity transaction without posting twice and follows source edits", () => {
+    const now = new Date();
+    const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    setSharedPlanningRecords({ goals: [{ id: "linked-goal", name: "Holiday", target: 1000, saved: 100, ledgerOpeningBalance: 100, ledgerStartDate: date, monthlyContribution: 0 }] });
+    const transaction = { id: "goal-link-ui", kind: "Income", amount: 50, date, title: "Savings contribution", category: "Savings", accountId: "acc-bank-1" };
+    setSharedTransactions([...getWorkspaceSnapshot().transactions, transaction]);
+    const count = getWorkspaceSnapshot().transactions.length;
+    const balances = getWorkspaceSnapshot().accounts.map(account => account.openingBalance);
+    render(<PlanningWorkspace mode="goals" />);
+    fireEvent.click(screen.getByRole("button", { name: "Link Activity transaction" }));
+    fireEvent.change(screen.getByLabelText("Existing Activity transaction"), { target: { value: transaction.id } });
+    fireEvent.click(screen.getByRole("button", { name: "Link transaction" }));
+    expect(screen.getByText("₹150 saved of ₹1,000")).toBeInTheDocument();
+    expect(getWorkspaceSnapshot().transactions).toHaveLength(count);
+    expect(getWorkspaceSnapshot().goalEntries[0]).toMatchObject({ source: "transaction", transactionId: transaction.id, amount: 50 });
+    expect(getWorkspaceSnapshot().accounts.map(account => account.openingBalance)).toEqual(balances);
+    setSharedTransactions(getWorkspaceSnapshot().transactions.map(item => item.id === transaction.id ? { ...item, amount: 75 } : item));
+    expect(getWorkspaceSnapshot().goals[0].saved).toBe(175);
+    expect(() => setSharedTransactions(getWorkspaceSnapshot().transactions.filter(item => item.id !== transaction.id))).toThrow(/Unlink or remove/);
   });
 
   it("resets the plan baseline only when the monthly contribution changes", () => {
