@@ -6,10 +6,33 @@ type Loan = Record<string, unknown> & { id: string; borrower: string; principal:
 const n = (value: unknown) => Number.isFinite(Number(value)) ? Number(value) : 0;
 const validDate = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const csvCell = (value: unknown) => {
+  // Preserve real numeric values (especially negative Pool outflows) as spreadsheet numbers.
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
   let text = String(value ?? "");
   if (/^\s*[=+@-]/.test(text)) text = "'" + text;
   return '"' + text.replace(/"/g, '""') + '"';
 };
+
+export type LendingPoolCsvRow = {
+  date: string;
+  movement: string;
+  amount: number | null;
+  endOfDayBalance: number | null;
+  principal: number | null;
+  interest: number | null;
+  sourceDetails: string;
+  countedBalance: number | null;
+  calculatedBalance: number | null;
+  variance: number | null;
+};
+
+export function buildLendingPoolCsv(rows: LendingPoolCsvRow[]) {
+  const header = ["Date", "Movement", "Amount (₹)", "End-of-day Pool balance (₹)", "Principal movement (₹)", "Interest received (₹)", "Source / details", "Counted balance (₹)", "Calculated balance (₹)", "Reconciliation variance (₹)"];
+  return "\\uFEFF" + [header, ...rows.map(row => [
+    validDate(row.date) ? row.date : row.date || "Undated", row.movement, row.amount, row.endOfDayBalance,
+    row.principal, row.interest, row.sourceDetails, row.countedBalance, row.calculatedBalance, row.variance,
+  ])].map(row => row.map(csvCell).join(",")).join("\\r\\n");
+}
 
 export function buildBorrowerStatement(loans: Loan[], accounts: { id: string; name: string }[], asOfDate: string) {
   const positions = loans.map(loan => getLendingInterestPosition(loan, asOfDate));
