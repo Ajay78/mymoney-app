@@ -28,10 +28,10 @@ export type LendingPoolCsvRow = {
 
 export function buildLendingPoolCsv(rows: LendingPoolCsvRow[]) {
   const header = ["Date", "Movement", "Amount (₹)", "End-of-day Pool balance (₹)", "Principal movement (₹)", "Interest received (₹)", "Source / details", "Counted balance (₹)", "Calculated balance (₹)", "Reconciliation variance (₹)"];
-  return "\\uFEFF" + [header, ...rows.map(row => [
+  return "\uFEFF" + [header, ...rows.map(row => [
     validDate(row.date) ? row.date : row.date || "Undated", row.movement, row.amount, row.endOfDayBalance,
     row.principal, row.interest, row.sourceDetails, row.countedBalance, row.calculatedBalance, row.variance,
-  ])].map(row => row.map(csvCell).join(",")).join("\\r\\n");
+  ])].map(row => row.map(csvCell).join(",")).join("\r\n");
 }
 
 export function buildBorrowerStatement(loans: Loan[], accounts: { id: string; name: string }[], asOfDate: string) {
