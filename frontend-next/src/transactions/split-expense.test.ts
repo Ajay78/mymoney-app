@@ -25,6 +25,15 @@ describe("split expense category allocations", () => {
     expect(accountBalance(sampleAccounts[0], [...sampleTransactions, transaction])).toBe(229500);
   });
 
+  it("accepts ordinary two-decimal rupee values despite binary floating-point representation", () => {
+    const transaction = createTransaction({
+      ...splitExpense,
+      amount: 1,
+      allocations: [{ category: "Groceries", amount: 0.29 }, { category: "Food", amount: 0.71 }],
+    }, sampleAccounts, sampleTransactions, true);
+    expect(transaction.amount).toBe(1);
+  });
+
   it("rejects allocations that do not match the payment total", () => {
     expect(() => createTransaction({
       ...splitExpense,
