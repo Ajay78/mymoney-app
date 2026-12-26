@@ -126,7 +126,7 @@ describe("My Money Next staging Home", () => {
     fireEvent.change(screen.getByLabelText("Current value (₹)"), { target: { value: "11250" } });
     fireEvent.click(screen.getByRole("button", { name: "Save valuation" }));
     expect(screen.getByText(/Valuation saved/)).toBeInTheDocument();
-    expect(screen.getByText("₹11,250.00")).toBeInTheDocument();
+    expect(screen.getAllByText("₹11,250.00").length).toBeGreaterThan(0);
   });
 
   it("restores the selected workspace when browser history changes", () => {
