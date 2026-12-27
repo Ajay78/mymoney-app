@@ -42,3 +42,12 @@ jobs:
         run: npm test
       - name: Bundle the passkey engine for Cloudflare Workers (dry run only)
         run: npm run build:auth-check
+      - name: Bundle the staging Worker (dry run only)
+        run: npm run build:staging
+      - name: Upload verified staging Worker bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: mymoney-next-staging-worker-bundle
+          path: .wrangler/staging-bundle/
+          if-no-files-found: error
+          retention-days: 3
