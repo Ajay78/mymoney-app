@@ -133,6 +133,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     && Number.isSafeInteger(item.remainingMonths) && Number(item.remainingMonths) >= 0
     && Array.isArray(item.balanceHistory) && item.balanceHistory.every(row => isRecord(row) && typeof row.id === "string" && typeof row.date === "string" && Number.isSafeInteger(row.amountPaise) && Number(row.amountPaise) >= 0)
   )) throw new Error("Saved liabilities data is invalid. The original data has been preserved.");
+  if (!isArrayOfRecords(normalized.recurringTemplates)) throw new Error("Saved recurring reminders are invalid. The original data has been preserved.");
   const liabilityIds = new Set((normalized.liabilities as Record<string, unknown>[]).map(item => String(item.id)));
   const recurringById = new Map((normalized.recurringTemplates as Record<string, unknown>[]).map(item => [String(item.id), item]));
   const linkedTemplateIds = new Set<string>();
