@@ -1112,4 +1112,4 @@ FM-01H remains In Progress until H3 parity, cross-surface regression and staging
 - Broker Cash is removed from the visible Wealth experience. Investment-type account balances are excluded from Wealth; recorded holdings in Investments remain the sole investment valuation source, consistent with the audited legacy formula.
 - No broker classification workflow or migration. Stored legacy classification fields remain inert for compatibility.
 - Calculation explanation and manual asset maintenance use progressive disclosure. Do not fabricate historical performance or trend data.
-- PR #251 remains open/unmerged pending exact-head CI, preview and user iPhone acceptance.
+- PR #251 remains open/unmerged. Exact code-head CI passed TypeScript, ESLint, 392 tests and production build; exact code-head Pages preview deployed successfully. User iPhone acceptance and explicit merge approval remain pending.
