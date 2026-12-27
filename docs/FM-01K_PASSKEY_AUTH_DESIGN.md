@@ -145,3 +145,6 @@ The auth service now creates a 256-bit random offline recovery code after first-
 
 
 **Cryptographic happy-path fixture:** `passkey-auth.test.js` now creates a synthetic P-256 key pair and a CBOR `fmt=none` attestation containing RP ID hash, user-presence/user-verification flags and attested COSE public key. It then creates an ECDSA-signed WebAuthn assertion over authenticator data and the client-data hash. Both registration and assertion are accepted by the actual SimpleWebAuthn server verifier (not an injected fake). Exact implementation head `323441db26e6e30a64e88cc7b3790400e93fcf39`, run `52102002061`: **80 tests passed, 0 failed**; Wrangler dry-run bundle 750.60 KiB / 138.45 KiB gzip, no bindings. This validates cryptographic library integration with a synthetic authenticator, not browser/iPhone UX or a physical authenticator. Routes remain disabled.
+
+
+**Latest rate-limit hardening verification:** exact implementation head `609ecc1c7c55195bf0c8a6369b3c0f9bd0066169`, GitHub Actions run `52102210132`: **81 tests passed, 0 failed**. Auth route limits are scoped separately to client IP and the bootstrap secret, recovery verifier or credential identifier; expired buckets are pruned. Wrangler 4.177.0 dry-run bundle 751.38 KiB / 138.58 KiB gzip, no bindings. No routes are enabled and the Worker entry point remains HTTP 503.
