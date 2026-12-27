@@ -42,9 +42,10 @@ function total(counts: Record<string, number>): number {
   return Object.values(counts).reduce((sum, count) => sum + count, 0);
 }
 
-async function sha256(text: string): Promise<string> {
+async function sha256(value: string | Uint8Array): Promise<string> {
   if (!globalThis.crypto?.subtle) throw new Error("Secure SHA-256 fingerprinting is unavailable in this browser.");
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
@@ -53,10 +54,17 @@ export async function buildLegacyMigrationManifest(
   sourceText: string,
   result: LegacyMigrationResult,
   generatedAt = new Date().toISOString(),
-  mapperVersion = LEGACY_MIGRATION_MAPPER_VERSION
+  mapperVersion = LEGACY_MIGRATION_MAPPER_VERSION,
+  sourceBytes?: Uint8Array
 ): Promise<MigrationDryRunManifest> {
   if (typeof sourceText !== "string" || !sourceText.length) throw new TypeError("A non-empty source backup is required.");
   if (!isRecord(result.sourceArchive)) throw new TypeError("The migration result has no valid source archive.");
+  let parsedSource: unknown;
+  try { parsedSource = JSON.parse(sourceText); } catch { throw new TypeError("The source text is not valid JSON."); }
+  if (!isRecord(parsedSource) || JSON.stringify(parsedSource) !== JSON.stringify(result.sourceArchive)) {
+    throw new Error("The dry-run result does not match the selected source file. Re-run the preview before continuing.");
+  }
+  const exactSourceBytes = sourceBytes ?? new TextEncoder().encode(sourceText);
   const sourceCounts = countArrays(result.sourceArchive);
   const targetCounts = result.candidate ? countArrays(result.candidate as unknown as Record<string, unknown>) : null;
   const nestedRepaymentCount = Array.isArray(result.sourceArchive.lendingLoans)
@@ -72,8 +80,8 @@ export async function buildLegacyMigrationManifest(
     mapperVersion,
     generatedAt,
     source: {
-      sha256: await sha256(sourceText),
-      byteLength: new TextEncoder().encode(sourceText).byteLength,
+      sha256: await sha256(exactSourceBytes),
+      byteLength: exactSourceBytes.byteLength,
       updatedAt: typeof result.sourceArchive._backupUpdatedAt === "string" ? result.sourceArchive._backupUpdatedAt : null,
       collectionCounts: sourceCounts,
       nestedRepaymentCount,
@@ -87,7 +95,7 @@ export async function buildLegacyMigrationManifest(
 }
 
 /** Re-fingerprint the exact file immediately before any future migration action. */
-export async function verifyMigrationSourceFingerprint(sourceText: string, expectedSha256: string): Promise<boolean> {
+export async function verifyMigrationSourceFingerprint(sourceText: string | Uint8Array, expectedSha256: string): Promise<boolean> {
   if (!/^[a-f0-9]{64}$/.test(expectedSha256)) return false;
   return (await sha256(sourceText)) === expectedSha256;
 }
