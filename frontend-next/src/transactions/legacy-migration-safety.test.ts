@@ -57,6 +57,24 @@ describe("legacy migration safety manifest", () => {
     expect(second).toEqual(first);
   });
 
+  it("fingerprints the original file bytes, including a UTF-8 BOM", async () => {
+    const sourceText = JSON.stringify(fixture());
+    const sourceBytes = new TextEncoder().encode("\uFEFF" + sourceText);
+    const decoded = new TextDecoder("utf-8", { fatal: true }).decode(sourceBytes);
+    const result = convertLegacyBackup(JSON.parse(decoded));
+    const manifest = await buildLegacyMigrationManifest(decoded, result, "2026-12-27T00:00:00.000Z", undefined, sourceBytes);
+    expect(manifest.source.byteLength).toBe(sourceBytes.byteLength);
+    expect(await verifyMigrationSourceFingerprint(sourceBytes, manifest.source.sha256)).toBe(true);
+    expect(await verifyMigrationSourceFingerprint(decoded, manifest.source.sha256)).toBe(false);
+  });
+
+  it("rejects a manifest when the mapper result came from a different source", async () => {
+    const first = JSON.stringify(fixture());
+    const second = JSON.stringify({ ...fixture(), accounts: [] });
+    const result = convertLegacyBackup(JSON.parse(first));
+    await expect(buildLegacyMigrationManifest(second, result)).rejects.toThrow("does not match the selected source file");
+  });
+
   it("rejects malformed fingerprint inputs", async () => {
     expect(await verifyMigrationSourceFingerprint("{}", "not-a-hash")).toBe(false);
   });
