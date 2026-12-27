@@ -110,6 +110,12 @@ async function rate(request, env, scope, maxAttempts, deps) {
     db: env.DB, scope, subject: clientIp(request), maxAttempts, windowMs: 60000
   });
 }
+async function rateBySubject(env, scope, subject, maxAttempts, deps) {
+  if (typeof subject !== "string" || !subject.length || subject.length > 1024) return;
+  await (deps.consumeRateLimit || consumeRateLimit)({
+    db: env.DB, scope, subject, maxAttempts, windowMs: 60000
+  });
+}
 function authError(error) {
   const status = Number.isInteger(error?.status) ? error.status : 500;
   const safe = new Set([
@@ -170,8 +176,10 @@ export async function handlePasskeyRequest(request, env, deps = {}) {
       if (path === "/auth/register/verify") {
         await rate(request, env, "register-verify", 5, deps);
         const body = await readJson(request);
+        const bootstrapSecret = request.headers.get("X-MyMoney-Bootstrap") || "";
+        await rateBySubject(env, "register-bootstrap", bootstrapSecret, 5, deps);
         const result = await (deps.verifyOwnerRegistration || verifyOwnerRegistration)({
-          db, env, bootstrapSecret: request.headers.get("X-MyMoney-Bootstrap") || "",
+          db, env, bootstrapSecret,
           challengeId: body.challengeId, response: body.response
         });
         const csrf = randomToken();
@@ -182,6 +190,7 @@ export async function handlePasskeyRequest(request, env, deps = {}) {
       if (path === "/auth/recovery/options") {
         await rate(request, env, "recovery-options", 5, deps);
         const body = await readJson(request);
+        await rateBySubject(env, "recovery-code-options", body.recoveryCode, 5, deps);
         const result = await (deps.createRecoveryRegistrationOptions || createRecoveryRegistrationOptions)({
           db, env, recoveryCode: body.recoveryCode
         });
@@ -190,6 +199,7 @@ export async function handlePasskeyRequest(request, env, deps = {}) {
       if (path === "/auth/recovery/verify") {
         await rate(request, env, "recovery-verify", 5, deps);
         const body = await readJson(request);
+        await rateBySubject(env, "recovery-code-verify", body.recoveryCode, 5, deps);
         const result = await (deps.verifyRecoveryRegistration || verifyRecoveryRegistration)({
           db, env, recoveryCode: body.recoveryCode, challengeId: body.challengeId, response: body.response
         });
@@ -205,6 +215,7 @@ export async function handlePasskeyRequest(request, env, deps = {}) {
       if (path === "/auth/login/verify") {
         await rate(request, env, "login-verify", 10, deps);
         const body = await readJson(request);
+        await rateBySubject(env, "login-credential", body.response?.id, 10, deps);
         const result = await (deps.verifyAuthentication || verifyAuthentication)({
           db, env, challengeId: body.challengeId, response: body.response
         });
