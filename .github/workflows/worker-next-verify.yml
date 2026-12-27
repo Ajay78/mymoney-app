@@ -10,6 +10,7 @@ on:
   pull_request:
     branches:
       - staging-next
+      - "fm01k-**"
     paths:
       - "worker-next/**"
       - ".github/workflows/worker-next-verify.yml"
