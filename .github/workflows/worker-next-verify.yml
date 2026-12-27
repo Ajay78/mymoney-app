@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Worker safety and D1 migration tests
+    name: Worker safety, D1 migration and passkey bundle tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -36,5 +36,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: worker-next/package-lock.json
+      - name: Install pinned Worker dependencies
+        run: npm install --no-audit --no-fund
       - name: Run Worker and D1 migration tests
         run: npm test
+      - name: Bundle the passkey engine for Cloudflare Workers (dry run only)
+        run: npm run build:auth-check
+      - name: Preserve generated lockfile for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: worker-next-package-lock
+          path: worker-next/package-lock.json
+          if-no-files-found: error
+          retention-days: 3
