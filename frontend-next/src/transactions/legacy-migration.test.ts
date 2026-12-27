@@ -391,8 +391,9 @@ describe("FM-01K deterministic legacy migration candidate", () => {
 
   it("does not invent a zero liability rate or zero remaining term when source fields are absent", () => {
     const source = fixture();
-    const { rate: _rate, remainingMonths: _months, ...liability } = source.liabilities[0];
-    source.liabilities[0] = liability as never;
+    const liability = source.liabilities[0] as Record<string, unknown>;
+    delete liability.rate;
+    delete liability.remainingMonths;
     const result = convertLegacyBackup(source);
     expect(result.candidate).toBeNull();
     expect(result.issues.some(x => x.code === "invalid-rate" && x.field === "rate")).toBe(true);
