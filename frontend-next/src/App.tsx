@@ -317,7 +317,7 @@ function App() {
   });
   useEffect(() => { try { localStorage.setItem("mymoney-appearance", appearance); } catch { /* Preference storage is optional. */ } }, [appearance]);
   useEffect(() => {
-    if (isTestWorkspaceEnabled()) { stopWorkspaceSync(); setWorkspaceSyncBootstrapPending(false); return; }
+    if (import.meta.env.MODE === "test" || isTestWorkspaceEnabled()) { stopWorkspaceSync(); setWorkspaceSyncBootstrapPending(false); return; }
     let active = true;
     let pendingConnections = 0;
     const connect = async () => {
