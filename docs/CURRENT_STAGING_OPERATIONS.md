@@ -5,6 +5,8 @@
 **Repository:** `Ajay78/mymoney-app`  
 **Purpose:** The current operational source of truth for testing My Money Next changes. This document supersedes earlier planning-stage statements in older notes that said the new Pages project was disconnected or had not deployed. Historical audit observations remain historical; do not rewrite them as if they were never true.
 
+**Current-state override — 27 December 2026:** PRs #278–#283 are merged to `staging-next`; PRs #280–#283 were merged in dependency order with merge commits. The dedicated Worker is live on deployment `2c4572af-3da2-474a-b563-60b785f43ddf`, version `ba658f7e-abc7-4504-a070-900c39165480`, bound to the dedicated staging D1 and exact stable staging origin. D1 migration history still ends at 0006; migration 0007 is not applied. The latest Pages Preview for the post-merge branch is building from commit `891b3ef23b46da6f0a821c7d40286eb75ad71fdd` after a duplicate `SyncCollection` import was removed; do not use it as accepted until the final deploy stage succeeds. The earlier preview build failures were caused by that duplicate import. No real financial data has been imported or synced. Production and legacy remain untouched. This current-state override takes precedence over older baseline instructions below where they conflict.
+
 ## 1. The one place to test frontend changes
 
 Use the Cloudflare Pages project **`mymoney-next-staging`**:
@@ -236,17 +238,17 @@ This section supersedes the earlier status statements that the dedicated Worker 
 
 | PR | Scope | State |
 |---|---|---|
-| #280 | Frontend workspace snapshot/collection/settings adapter and revision-aware diff | Open, draft, unmerged |
-| #281 | Authenticated current-workspace discovery | Open, draft, unmerged |
-| #282 | Atomic workspace settings D1 migration and mutation support | Open, draft, unmerged |
-| #283 | Authenticated hydration, local-to-remote atomic writes, encrypted offline queue and conflict resolution | Open, draft, unmerged |
+| #280 | Frontend workspace snapshot/collection/settings adapter and revision-aware diff | Merged — `0d0f7165b537afb72d59f7d7af95b12db86d7c38` |
+| #281 | Authenticated current-workspace discovery | Merged — `a304cab27cbc1237f01a4b83a10fdb131a0a63fc` |
+| #282 | Atomic workspace settings D1 migration and mutation support | Merged — `ea68ff4a9faa97101a9d81da1ce9559cae40730f` |
+| #283 | Authenticated hydration, local-to-remote atomic writes, encrypted offline queue and conflict resolution | Merged — `37c7e2f13363ad64d12ce24bf0be1df9f724dff5` |
 
-Required merge order: #280 → #281 → #282 → #283. Every PR requires its own explicit approval. Latest source/test head for PR #283 is `d606c9016300de2e4ee33c00038e00b476271cd1`; a documentation-only follow-up records the implementation in `docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md`.
+Merge order completed: #280 → #281 → #282 → #283. Exact merge commits and CI evidence are recorded in `docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md`.
 
 ### Current verification and remaining gates
 
-- PR #283 exact branch head `6b4f8ff886d44db8bd3dd5926a3e6e734f8fef0a` passed frontend workflow run `52118476136` (TypeScript, ESLint, unit tests and production build) and Worker workflow run `52118476143` (safety, D1 migration tests and staging dry-run bundles). The application code head beneath the documentation-only follow-ups is `d606c9016300de2e4ee33c00038e00b476271cd1`.
-- Worker safety, D1 migration tests and staging dry-run bundle checks passed on the latest exact-head run.
+- PR #283 exact head `20357c60936b2ae96d74bde91664a21a28e36145` passed frontend workflow run `52118694457` and Worker workflow run `52118694604` (TypeScript, ESLint, unit tests, production build, Worker safety, D1 migration tests and staging dry-run bundles).
+- The final post-merge Pages preview is rebuilding after the duplicate-import fix; the failed earlier post-merge previews did not deploy.
 - Migration `0007_atomic_workspace_settings.sql` is source-controlled and covered by SQLite tests, but has not yet been applied to staging D1.
 - Live browser verification of the stable Pages → Worker → D1 path is outstanding. Do not treat the D1 credential/session row as proof of the live ceremony or sync endpoint.
 - iPhone acceptance of the new remote sync runtime remains outstanding.
