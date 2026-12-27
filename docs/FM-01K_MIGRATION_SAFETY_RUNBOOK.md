@@ -9,12 +9,12 @@
 
 - SHA-256 of the exact original UTF-8 file bytes (including a BOM, if present) and byte length; the bytes are checked against the decoded text and the mapper result is bound to that same parsed source.
 - Source collection counts, nested lending repayment count, and backup timestamp.
-- Candidate target collection counts when the mapper produced a candidate.
+- Candidate counts for the 23 collections that actually sync remotely, nested lending repayments, non-default workspace settings, and local-only audit events reported separately. Local audit events are not misrepresented as remote collections.
 - Blocking issue and warning counts, with field-level diagnostics; source record IDs are omitted from the manifest.
 - Mapper and manifest versions for reproducibility.
 - A permanent `importEligible: false` guard.
 
-Settings → Legacy backup · dry run now displays the source fingerprint, byte size, mapper version, source-record count and diagnostic totals alongside the existing in-browser candidate report. The manifest contains no account balances, transaction amounts, borrower details, or other financial values. The original source text is not modified, uploaded, or persisted by this helper. A future import action must re-check the exact source fingerprint immediately before proceeding.
+Settings → Legacy backup · dry run now displays the source fingerprint, byte size, mapper version, source-record count, remote collection counts, settings count, locally retained audit-event count and diagnostic totals alongside the existing in-browser candidate report. The manifest contains no account balances, transaction amounts, borrower details, or other financial values. The original source text is not modified, uploaded, or persisted by this helper. A future import action must re-check the exact source fingerprint immediately before proceeding.
 
 ## Verified rollback checkpoint
 
