@@ -55,7 +55,7 @@ export async function handleWorkspaceRequest(request,env,deps={}){
    const auditLimit=Number.isSafeInteger(requested)?Math.min(200,Math.max(1,requested)):100;
    return reply(await(deps.readWorkspaceAuditEvents||readWorkspaceAuditEvents)({db:env.DB,principal,workspaceId,limit:auditLimit}));
   }
-  if(method==="POST"&&match[2]){
+  if(method==="POST"&&match[2]==="mutations"){
    assertTrustedOrigin(request,env);csrf(request);await limit(request,env,deps,"workspace-mutate",30);
    const principal=await(deps.resolveVerifiedSession||resolveVerifiedSession)({db:env.DB,sessionToken:token(request)});
    if(!principal)fail("authentication_required","A verified session is required.",401);
