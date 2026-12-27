@@ -79,3 +79,10 @@ See [FM-01E D1 Schema, References, Import/Export and Date Audit](../docs/FM-01E_
 ## FM-01H Investments & Wealth — discovery/design
 
 See [FM-01H Investments & Wealth Audit & Design](../docs/FM-01H_INVESTMENTS_WEALTH_AUDIT_DESIGN.md). This is a source-level discovery and design brief only; it does not authorise runtime implementation, backend integration, real financial data or production cutover.
+
+
+## Passkey client foundation — source-only
+
+The browser WebAuthn adapter, same-origin API client, API contract tests and standalone passkey panel live in `src/auth/`. The panel is not mounted in the main app, and the frontend remains synthetic/browser-local. Relative `/auth/*` paths are an API contract only; no Pages-to-Worker routing is connected. The current Worker entry point remains HTTP 503. See [FM-01K Phase 2 passkey client and route gate](../docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md).
+
+Do not enter real financial data or provision a passkey in the public preview. Physical iPhone authentication acceptance, staging privacy/isolation review and a separately approved staging enablement are required before integration.
