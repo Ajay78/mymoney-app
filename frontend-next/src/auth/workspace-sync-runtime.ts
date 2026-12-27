@@ -116,7 +116,7 @@ function identity(collection: string, value: unknown): string {
   return String(collection === "dataHealthReviews" ? row.key ?? "" : row.id ?? "");
 }
 export function mergeWorkspaceSnapshots(
-  base: WorkspaceSnapshot, remote: WorkspaceSnapshot, local: WorkspaceSnapshot
+  base: WorkspaceSnapshot, remote: WorkspaceSnapshot, local: WorkspaceSnapshot, preferLocalOnConflict = false
 ): { snapshot: WorkspaceSnapshot; conflicts: string[] } {
   const conflicts: string[] = [];
   const mergedCollections: Record<string, unknown[]> = {};
@@ -271,8 +271,8 @@ async function drainQueue(): Promise<void> {
         publish("needs-attention", "This offline change set exceeds the 100-effect atomic limit. It has been preserved and will not be split."); return;
       }
       publish("syncing", "Saving " + (changes.length + settings.length) + " change(s) atomically.");
+      const baseAtStart = baseSnapshot;
       try {
-        const baseAtStart = baseSnapshot;
         const request = createWorkspaceMutation(workspaceState, changes, crypto.randomUUID(), settings);
         await mutateWorkspace(activeWorkspaceId, request);
         const confirmed = await readRemote(activeWorkspaceId, localAtStart.auditLog);
