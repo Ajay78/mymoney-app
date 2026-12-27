@@ -1394,3 +1394,10 @@ Status reconciliation: PR #274 has since been merged as `29c69a012648185571d2705
 | Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
 |---|---|---|---|---|
 | FM-01K-API-03 | Atomic D1 record update | One D1 batch must claim idempotency, recheck membership/revision, update record, append immutable audit and persist exact response or roll back all effects. | Source-only foundation; stacked PR pending | `worker-next/src/workspace-write.js` and migration `0002_atomic_record_updates.sql`; local SQLite tests cover replay, access denial, races and rollback. Depends on PR #276. Not routed or deployed; migration v2 unapplied. |
+
+
+## FM-01K backend foundation — financial one-economic-effect validation (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-API-04 | Financial one-economic-effect validation | Transfers, account/Cash lending, Lending Pool funding/loans/repayments, linked interest and investment contributions must not create duplicate or contradictory balance effects; preserve historical Cash include/exclude treatment; strict paise precision; reconciliations/reminders remain non-posting observations. | Pure diagnostic implemented; verification pending | `worker-next/src/workspace-financial-effects.js` plus synthetic Node tests. Not wired to D1 or HTTP routes. Explicitly linked lending interest and investment contributions are checked; unlinked historical transactions are not heuristically matched. Worker remains fail-closed. |
