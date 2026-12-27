@@ -455,6 +455,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     cashReviewIds.add(id);
     return { id, key, status: status as "linked" | "left_unlinked", ...(validId(raw.walletId) ? { walletId: raw.walletId } : {}), ...(raw.balanceTreatment ? { balanceTreatment: raw.balanceTreatment as "include" | "exclude" } : {}), reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
+  const duplicateReviewPairs = new Set<string>();
   const duplicateReviews = source.duplicateReviews.map(raw => {
     if (!validId(raw.id) || !validId(raw.pairKey) || raw.status !== "intentional" || !validId(raw.reviewedAt)) {
       issue(issues, "error", "duplicateReviews", "invalid-review", "Duplicate review must contain ID, pair key, intentional status and timestamp.", text(raw.id) ?? undefined);
@@ -465,6 +466,12 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
       issue(issues, "error", "duplicateReviews", "unresolved-review-pair", "Duplicate review pairKey must resolve to two distinct transactions present in this backup.", raw.id, "pairKey");
       return null;
     }
+    const normalizedPair = [...pair].sort().join("|");
+    if (duplicateReviewPairs.has(normalizedPair)) {
+      issue(issues, "error", "duplicateReviews", "duplicate-review-pair", "A transaction pair can have only one duplicate-review decision; reversed pair order is the same pair.", raw.id, "pairKey");
+      return null;
+    }
+    duplicateReviewPairs.add(normalizedPair);
     return { id: raw.id, pairKey: raw.pairKey, status: "intentional" as const, reviewedAt: raw.reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
   const reviewTargetIds = {
