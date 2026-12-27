@@ -26,7 +26,8 @@ let conflictLocal: WorkspaceSnapshot | null = null;
 let applyLocalSnapshot: ((snapshot: WorkspaceSnapshot) => void) | null = null;
 let draining: Promise<void> | null = null;
 let queueWriteChain: Promise<void> = Promise.resolve();
-let bootstrapped = false;\nlet connecting: Promise<void> | null = null;
+let bootstrapped = false;
+let connecting: Promise<void> | null = null;
 
 function publish(next: WorkspaceSyncStatus, detail: string) {
   status = next; message = detail; listener?.(status, message);
