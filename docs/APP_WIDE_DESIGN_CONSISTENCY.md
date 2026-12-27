@@ -27,6 +27,7 @@ Use consolidated Wealth as the visual reference: confident evergreen surfaces, r
 - Added shared-shell styling for page headings, fields, focus states and app canvas.
 - Refreshed Loans & Liabilities summary, cards, forms, buttons and notices; outstanding balance now has an evergreen hero treatment.
 - Aligned Investments summary hero, holding cards, selected states, action buttons, form surfaces and focus treatment to the shared evergreen system in light and dark themes.
+- Used compact rupee notation in portfolio summary and holding metrics on narrow screens, with the full exact amount available on hover; holding header and history continue to show exact values.
 - Kept investment calculations, manual valuations, contribution linking, records and persistence behavior unchanged.
 - No module calculations, data, routes or persistence behavior changed.
 
