@@ -1213,3 +1213,24 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+## FM-01K — Next backup foundation and remote-backup design (27 December 2026)
+
+### PR #262 — provider-ready local backup foundation — open, unmerged
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/262
+- Branch: `feat/fm01k-next-backup-foundation`; base: `staging-next`.
+- Accepted code head: `c671378848bf849323075d9eb3b69e369a29a5f1`.
+- Cloudflare Pages preview succeeded at `https://6a3abbc0.mymoney-staging.pages.dev`; user confirmed iPhone review “Working”.
+- Adds provider-independent local backup contract, rolling IndexedDB recovery points, debounced local checkpoints, separate workspace scopes, Settings status/history and validated restore.
+- No cloud provider, network request, Google OAuth, Worker/D1 or Drive operation.
+- Separate Cloudflare Worker build reported Failed / Not deployed for this commit. This is not a Pages failure; no Worker deployment occurred.
+- PR remains open/unmerged pending explicit user “Merge”.
+
+### Remote backup architecture design
+
+- Design brief: `docs/FM-01K_REMOTE_BACKUP_ARCHITECTURE.md`.
+- Provider-neutral coordinator, versioned snapshot envelope, integrity verification, durable retry state, separate local/remote status, immutable Next remote namespace, safe restore and post-migration rollout gates are specified.
+- Google authentication and Drive connection are deliberately deferred until legacy migration is accepted. Existing legacy backup file and services remain untouched.
+- This documentation work does not authorize remote implementation, production Worker changes, OAuth/session handoff, Drive writes, production deployment or `main` merge.
