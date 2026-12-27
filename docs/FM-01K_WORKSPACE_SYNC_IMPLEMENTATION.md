@@ -70,3 +70,17 @@ Settings changes share the record mutation's idempotency key, workspace revision
 The source PRs are merged. The dedicated staging Worker was automatically deployed after merge: active deployment `2c4572af-3da2-474a-b563-60b785f43ddf`, 100% on version `ba658f7e-abc7-4504-a070-900c39165480` (version 5). Its version metadata confirms the stable staging origin/RP ID and dedicated staging D1 binding. The live staging D1 was checked after merge and still reports migrations 0001–0006 only; migration 0007 is **not applied**. Post-merge Pages verification caught a duplicate `SyncCollection` type import in the combined branch; it was removed in commit `891b3ef23b46da6f0a821c7d40286eb75ad71fdd`. Cloudflare Pages Preview deployment `c1f392d5-cdb3-4a3a-9da6-bfe9d2885a6a` then passed build and deploy for that exact source commit and updated the stable alias. Next: explicitly approve/apply migration 0007 to the dedicated staging D1, verify the stable-origin Pages → Worker → D1 browser path, then complete iPhone sync acceptance.
 
 No real financial records have been imported or synced. No production or legacy resource has been modified. PR merge commits affect only `staging-next`. Production cutover requires a separate explicit approval after migration, backup, reconciliation, recovery and rollback acceptance.
+
+## 7. Current acceptance and next gates — 27 December 2026
+
+The user confirmed that the stable staging iPhone Secure Access and workspace-sync checks passed after migration 0007 was applied and the Pages/Worker integration deployed. This supersedes earlier statements in this document that live browser verification and iPhone sync acceptance remain outstanding. The acceptance covers the current authentication and workspace-sync flow only.
+
+The following are still separate and unverified:
+- A full iPhone offline edit → reconnect → encrypted queue drain rehearsal.
+- A same-record conflict rehearsal that verifies both copies remain preserved and both resolution choices behave correctly end-to-end.
+- Replacement-device passkey recovery using the one-time recovery code, including revocation of the old credential/session and safe storage of the replacement recovery code.
+- PWA offline shell and cache lifecycle; encrypted mutation queue is not a full offline PWA.
+- Legacy backup conversion, local-only dry-run acceptance, atomic import, reconciliation and rollback.
+
+PR #284 adds atomic database persistence for initial passkey enrolment and replacement-device recovery. It is open/draft and unmerged. Exact-head Worker verification run `52126322148` passed. No live recovery test or staging Worker deployment of PR #284 has occurred. Production and legacy resources remain untouched; no real financial records have been imported.
+
