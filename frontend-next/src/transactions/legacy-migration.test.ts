@@ -173,12 +173,12 @@ describe("FM-01K deterministic legacy migration candidate", () => {
         id: "cash-before-include", kind: "Income", amount: 25, date: "2026-11-30",
         title: "Historical cash receipt", category: "Other", accountId: "cash1",
         cashBalanceTreatment: "include",
-      },
+      } as never,
       {
         id: "cash-before-exclude", kind: "Expense", amount: 10, date: "2026-11-29",
         title: "Historical cash expense", category: "Other", accountId: "cash1",
         cashBalanceTreatment: "exclude",
-      },
+      } as never,
       {
         id: "later-event", kind: "Income", amount: 1, date: "2026-12-05",
         title: "Later event", category: "Other", accountId: "a1",
