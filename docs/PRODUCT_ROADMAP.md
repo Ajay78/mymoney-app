@@ -1416,3 +1416,8 @@ The existing PR #267 now adds a Settings dry-run panel that reads a selected leg
 ## FM-01K — local-only migration dry run (27 December 2026)
 
 The single open migration PR #267 now includes a local-only Settings dry-run UI and a pure account/Lending Pool projection report. The selected file is read in browser memory only; no upload, storage mutation, checkpoint, import, Google connection or backend call is made. Exact-head Actions run 52084818001 passed TypeScript, ESLint, 421 tests and production build; Pages preview https://6400646f.mymoney-next-staging.pages.dev. The projection catches invalid/duplicate linked repayment interest but is not a bank/lender statement reconciliation. Remaining gates are expanded Pool/Cash source-pair fixtures and iPhone review with synthetic JSON only. Import remains disabled.
+
+
+### FM-01K — expanded synthetic reconciliation fixtures (27 December 2026)
+
+Added synthetic end-to-end dry-run fixtures for Lending Pool source pairing (account funding, principal lent, principal/interest repaid, Pool adjustments) and historical Cash include/exclude treatment around the Cash Wallet opening date. Expected balances are asserted in minor units, and the fixture verifies that the linked Pool interest Income is not posted a second time. Exact-head CI and Pages deployment for the new test commit are pending; no importer, real backup, cloud connection or production/legacy service change is included.
