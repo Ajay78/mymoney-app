@@ -68,7 +68,7 @@
 .wealth-asset-form label { display:grid; gap:6px; color:var(--color-text-muted); font-size:10px; font-weight:650; }
 .wealth-asset-form input,.wealth-asset-form select { width:100%; min-width:0; padding:10px; border:1px solid var(--color-border); border-radius:9px; background:var(--color-surface); color:var(--color-text); font:inherit; font-size:12px; }
 .wealth-asset-form > div { grid-column:1/-1; display:flex; justify-content:flex-end; gap:8px; }
-.wealth-notice { margin:0; color:var(--color-primary); font-size:11px; font-weight:650; }.wealth-error { margin:0; color:#b54747; font-size:11px; font-weight:650; }
+.wealth-notice { margin:0; color:var(--color-primary); font-size:11px; font-weight:650; }.wealth-error { margin:0; color:var(--color-danger); font-size:11px; font-weight:650; }
 .wealth-explain { padding:13px 15px; border:1px solid var(--color-border); border-radius:13px; background:var(--color-surface); color:var(--color-text-muted); }
 .wealth-explain summary { color:var(--color-text); cursor:pointer; font-size:11px; font-weight:700; }
 .wealth-explain p { margin:10px 0 0; font-size:10px; line-height:1.6; }
@@ -197,4 +197,15 @@
 }
 .app-shell[data-theme="dark"] .wealth-workspace :is(button,input,select,summary):focus-visible {
   outline-color:#8ad3ac;
+}
+
+
+/* Wealth warning and validation states use semantic colours in dark mode. */
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-liability-symbol,
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-review-icon {
+  background:var(--color-warning-subtle);
+  color:var(--color-warning);
+}
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-error {
+  color:var(--color-danger);
 }
