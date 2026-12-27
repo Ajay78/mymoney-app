@@ -1329,3 +1329,11 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - A commitment marked paid must retain a resolvable link to its existing transaction. The dry-run refuses a paid commitment with no transaction reference and never synthesizes a replacement expense.
 - A supplied singular recurring-occurrence transactionId must be a non-empty string; malformed values are no longer silently normalized to an empty link list.
 - Added synthetic regression coverage for both malformed cases. Import remains disabled; no personal backup, workspace write, cloud connection, production or legacy service change is included.
+
+
+### FM-01K consolidated audit follow-up (27 December 2026)
+
+- Added non-negative financial amount validation for asset, liability/baseline, investment, budget, goal, recurring, commitment, lending, Lending Pool and cash-adjustment fields. Legitimately signed reconciliation differences and transaction direction semantics are not rewritten.
+- Required source liability rate and remaining term; missing values are no longer silently converted to 0% and zero months. Optional extra-payment fields retain their documented zero default.
+- Validates optional transaction links to recurring templates, occurrences and commitments, plus both sides of liability/reminder links. Present malformed or dangling references block candidate acceptance.
+- Added synthetic regression tests. Import remains disabled; this is still a dry-run candidate only.
