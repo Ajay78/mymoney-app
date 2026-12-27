@@ -1130,3 +1130,16 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
   .side-nav .nav-icon, .mobile-tabs .nav-icon, .nav-icon .tab-icon,
   .more-menu-icon, .workspace-empty-icon { transition: none; }
 }
+
+
+/* FM-01J local data file review and restore */
+.settings-data-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.settings-import-label { position: relative; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.settings-import-label input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.settings-import-label:focus-within { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.settings-import-preview { margin-top: 16px; padding: 15px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface-subtle); color: var(--color-text); }
+.settings-import-preview strong { display: block; font-size: 14px; }
+.settings-import-preview p { color: var(--color-text-muted); font-size: 12px; line-height: 1.5; }
+.settings-import-preview ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 18px; margin: 10px 0 14px; padding-left: 18px; color: var(--color-text-muted); font-size: 12px; }
+.settings-import-preview .ds-button { margin: 4px 7px 0 0; }
+@media (max-width: 560px) { .settings-data-actions { display: grid; grid-template-columns: 1fr; } .settings-data-actions .ds-button { width: 100%; } .settings-import-preview ul { grid-template-columns: 1fr; } }
