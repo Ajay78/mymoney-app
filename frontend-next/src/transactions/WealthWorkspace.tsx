@@ -33,7 +33,6 @@ export default function WealthWorkspace() {
     { key: "other", label: "Property & other", description: "Assets you have added manually", value: model.manualAssetsPaise, icon: "⌂", tone: "other" },
   ].filter(item => item.value > 0);
   const assetsTotal = assetRows.reduce((sum, item) => sum + item.value, 0);
-  const netWorthPositive = model.totals.netWorthPaise >= 0;
 
   function resetForm() { setShowForm(false); setEditing(null); setName(""); setCategory("Property"); setValue(""); setValuationDate(today()); setNote(""); setError(""); }
   function startEdit(asset: ManualAsset) { setEditing(asset.id); setName(asset.name); setCategory(asset.category); setValue(String(minorUnitsToRupees(asset.valuePaise))); setValuationDate(asset.valuationDate ?? today()); setNote(asset.note ?? ""); setShowForm(true); setError(""); }
