@@ -1105,3 +1105,11 @@ FM-01H remains In Progress until H3 parity, cross-surface regression and staging
 - Wealth overview adds a compact responsive asset-allocation bar and accessible percentage legend using the same reconciled asset totals.
 - Theme-aware review-state styling and product-wide modern UX principles are documented in the Frontend Modernisation Plan, Product Roadmap and FM-01H design audit.
 - PR #251 remains open/unmerged; exact-head validation and user iPhone acceptance are pending. Do not mark the programme complete or infer production release.
+
+
+### H3.2 Wealth UX correction — 27 December 2026
+- User rejected the first H3 Wealth screen as complicated and plain/documentation-like; redesign as a polished, concise finance overview with net-worth hero, compact allocation, four asset rows and a liabilities summary.
+- Broker Cash is removed from the visible Wealth experience. Investment-type account balances are excluded from Wealth; recorded holdings in Investments remain the sole investment valuation source, consistent with the audited legacy formula.
+- No broker classification workflow or migration. Stored legacy classification fields remain inert for compatibility.
+- Calculation explanation and manual asset maintenance use progressive disclosure. Do not fabricate historical performance or trend data.
+- PR #251 remains open/unmerged pending exact-head CI, preview and user iPhone acceptance.
