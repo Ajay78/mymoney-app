@@ -1434,3 +1434,11 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Added synthetic regression tests for dangling duplicate pairs, dangling Data Health targets, and valid historical references.
 - Candidate remains non-importable (`canImport: false`). No upload, workspace write, import, cloud connection, legacy service or production resource is touched.
 - Exact-head CI and updated Pages deployment are pending.
+
+
+### FM-01K — Cash review identity and recurring occurrence reference gate (27 December 2026)
+
+- Cash review keys and IDs are now required to be unique. Deterministic IDs for ID-less reviews are checked against all explicit IDs before candidate acceptance; duplicate keys, duplicate IDs and generated-ID collisions block the candidate.
+- Recurring occurrence links now validate every entry in the supported `transactionIds` array (or the legacy singular `transactionId` form). Dangling and repeated transaction references block the candidate.
+- Added synthetic tests for valid array links, dangling array links, duplicate Cash review keys, duplicate explicit IDs and generated-ID collisions.
+- This remains a pure dry-run diagnostic. `canImport` remains false; no personal backup, workspace write, cloud connection, production or legacy service is involved. Exact-head CI and staging preview are pending.

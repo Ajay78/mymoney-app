@@ -127,6 +127,21 @@ function checkReferences(items: readonly Raw[], collection: string, field: strin
     if (typeof value !== "string" || !valid.has(value)) issue(issues, "error", collection, "dangling-reference", `${field} does not resolve to a source record.`, text(item.id) ?? undefined, field);
   }
 }
+function checkReferenceList(items: readonly Raw[], collection: string, pluralField: string, singularField: string, valid: Set<string>, issues: LegacyMigrationIssue[]) {
+  for (const item of items) {
+    const raw = item[pluralField];
+    const values = Array.isArray(raw) ? raw : validId(item[singularField]) ? [item[singularField]] : [];
+    const seen = new Set<string>();
+    for (const value of values) {
+      if (!validId(value) || !valid.has(value)) {
+        issue(issues, "error", collection, "dangling-reference", `${pluralField} contains a transaction ID that does not resolve to a source record.`, text(item.id) ?? undefined, pluralField);
+        continue;
+      }
+      if (seen.has(value)) issue(issues, "error", collection, "duplicate-reference", `${pluralField} contains the same transaction more than once.`, text(item.id) ?? undefined, pluralField);
+      seen.add(value);
+    }
+  }
+}
 function rateToBasisPoints(value: unknown, id: string, issues: LegacyMigrationIssue[]): number | null {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || !Number.isSafeInteger(value * 100)) {
     issue(issues, "error", "liabilities", "invalid-rate", "Annual percentage rate must convert exactly to whole basis points.", id, "rate");
@@ -304,7 +319,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   checkReferences(source.lendingLoans, "lendingLoans", "accountId", accountIds, issues);
   checkReferences(source.lendingPoolFunds, "lendingPoolFunds", "accountId", accountIds, issues);
   checkReferences(source.recurringOccurrences, "recurringOccurrences", "templateId", templateIdSet, issues, false);
-  checkReferences(source.recurringOccurrences, "recurringOccurrences", "transactionId", transactionIds, issues);
+  checkReferenceList(source.recurringOccurrences, "recurringOccurrences", "transactionIds", "transactionId", transactionIds, issues);
   checkReferences(source.paymentCommitments, "paymentCommitments", "transactionId", transactionIds, issues);
   for (const tx of source.transactions) {
     if (tx.lendingLoanId || tx.lendingRepaymentId) {
@@ -323,15 +338,24 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   const assets = source.assets.map(x => mapAsset(x, issues)).filter((x): x is ManualAsset => x !== null);
   const liabilities = source.liabilities.map(x => mapLiability(x, issues)).filter((x): x is LiabilityRecord => x !== null);
   const holdings = source.investments.map(x => mapHolding(x, issues)).filter((x): x is InvestmentHolding => x !== null);
+  const cashReviewKeys = new Set<string>();
+  const cashReviewIds = new Set<string>();
+  const explicitCashReviewIds = new Set(source.cashLegacyReviews.map(raw => text(raw.id)).filter((id): id is string => !!id));
   const cashReviews = source.cashLegacyReviews.map(raw => {
     const key = text(raw.key) ?? "";
     const status = raw.status === "linked" || raw.status === "left_unlinked" ? raw.status : null;
     const reviewedAt = text(raw.reviewedAt);
+    const id = validId(raw.id) ? raw.id : key ? `legacy-cash-review:${key}` : "";
     if (!key || !status || !reviewedAt || (raw.walletId !== undefined && !validId(raw.walletId)) || (raw.balanceTreatment !== undefined && raw.balanceTreatment !== "include" && raw.balanceTreatment !== "exclude")) {
       issue(issues, "error", "cashLegacyReviews", "invalid-review", "Cash review needs a key, recognised status, timestamp and valid optional wallet/treatment.", text(raw.id) ?? undefined);
       return null;
     }
-    return { id: validId(raw.id) ? raw.id : `legacy-cash-review:${key}`, key, status: status as "linked" | "left_unlinked", ...(validId(raw.walletId) ? { walletId: raw.walletId } : {}), ...(raw.balanceTreatment ? { balanceTreatment: raw.balanceTreatment as "include" | "exclude" } : {}), reviewedAt };
+    if (cashReviewKeys.has(key)) issue(issues, "error", "cashLegacyReviews", "duplicate-review-key", "Cash review keys must be unique; duplicate decisions are ambiguous.", id, "key");
+    cashReviewKeys.add(key);
+    if (!validId(raw.id) && explicitCashReviewIds.has(id)) issue(issues, "error", "cashLegacyReviews", "generated-id-collision", "Generated Cash review ID collides with an explicit source review ID.", id, "id");
+    if (cashReviewIds.has(id)) issue(issues, "error", "cashLegacyReviews", "duplicate-id", "Cash review IDs must be unique.", id, "id");
+    cashReviewIds.add(id);
+    return { id, key, status: status as "linked" | "left_unlinked", ...(validId(raw.walletId) ? { walletId: raw.walletId } : {}), ...(raw.balanceTreatment ? { balanceTreatment: raw.balanceTreatment as "include" | "exclude" } : {}), reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
   const duplicateReviews = source.duplicateReviews.map(raw => {
     if (!validId(raw.id) || !validId(raw.pairKey) || raw.status !== "intentional" || !validId(raw.reviewedAt)) {
