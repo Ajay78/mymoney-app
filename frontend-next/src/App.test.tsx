@@ -159,6 +159,19 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
   });
 
+  it("uses the shared outlined interactive icons for every More shortcut", () => {
+    render(<App />);
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: "More" }));
+    const shortcuts = screen.getAllByRole("button").filter((button) => button.classList.contains("more-menu-card"));
+    expect(shortcuts).toHaveLength(10);
+    shortcuts.forEach((shortcut) => {
+      expect(shortcut.querySelector("svg.tab-icon")).toBeInTheDocument();
+      expect(shortcut.querySelector(".more-menu-icon")).toBeInTheDocument();
+    });
+    fireEvent.click(shortcuts.find((shortcut) => shortcut.textContent?.includes("Investments"))!);
+    expect(screen.getByRole("heading", { name: "Investments" })).toBeInTheDocument();
+  });
+
   it("renders the shared outlined icons across desktop and mobile navigation", () => {
     render(<App />);
     const desktopNav = screen.getByRole("navigation", { name: "Workspace navigation" });
