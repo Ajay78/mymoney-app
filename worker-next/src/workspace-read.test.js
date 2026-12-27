@@ -115,7 +115,8 @@ describe("consistent workspace snapshot reads", () => {
     try {
       // Bypass the schema CHECK only to simulate legacy/corrupt storage on disk.
       db.exec("PRAGMA ignore_check_constraints = ON;");
-      db.prepare("UPDATE workspace_records SET payload_json='not-json' WHERE record_id='account-1'").run();
+      db.prepare("DELETE FROM workspace_records WHERE workspace_id='ws-read' AND collection='accounts' AND record_id='account-1'").run();
+      db.prepare("INSERT INTO workspace_records (workspace_id,collection,record_id,payload_json,revision,created_at,updated_at) VALUES ('ws-read','accounts','account-1','not-json',2,'t0','t1')").run();
       await assert.rejects(
         readWorkspaceSnapshot({ db: createD1(db), principal, workspaceId: "ws-read" }),
         error => error.code === "storage_corrupt" && error.status === 500
