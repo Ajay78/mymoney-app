@@ -1,11 +1,11 @@
 export type JsonRecord = Record<string, unknown>;
 type CredentialApi = Pick<CredentialsContainer, "create" | "get">;
-type CreationOptions = JsonRecord & {
+export type CreationOptions = JsonRecord & {
   challenge: string;
   user: JsonRecord & { id: string };
   excludeCredentials?: Array<JsonRecord & { id: string }>;
 };
-type RequestOptions = JsonRecord & {
+export type RequestOptions = JsonRecord & {
   challenge: string;
   allowCredentials?: Array<JsonRecord & { id: string }>;
 };
