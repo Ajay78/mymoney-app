@@ -1,0 +1,36 @@
+/* Shared My Money visual language; loaded after module styles. */
+.app-shell{background:var(--color-canvas);color:var(--color-text);font-family:var(--font-body)}
+.app-shell :is(.section-heading h1,.workspace-heading h1){color:var(--color-text);font-family:var(--font-display);font-size:clamp(25px,5vw,31px);font-weight:800;letter-spacing:-.045em;line-height:1.12}
+.app-shell :is(.section-heading>p:not(.eyebrow),.workspace-heading>p:not(.eyebrow)){color:var(--color-text-muted);line-height:1.55}
+.app-shell :is(.section-heading .eyebrow,.workspace-heading .eyebrow){color:var(--color-positive);font-size:10px;font-weight:800;letter-spacing:.12em}
+.app-shell :is(.section-workspace,.transactions-workspace){color:var(--color-text)}
+.app-shell :is(.section-workspace,.transactions-workspace) :is(input,select,textarea){color:var(--color-text);background:var(--color-surface);border-color:var(--color-border-strong);border-radius:var(--radius-md)}
+.app-shell :is(.section-workspace,.transactions-workspace) :is(button,a):focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+.app-shell :is(.section-workspace,.transactions-workspace) button{transition:background var(--motion-fast) ease,color var(--motion-fast) ease,border-color var(--motion-fast) ease,box-shadow var(--motion-fast) ease}
+.app-shell[data-theme="dark"]{background:var(--color-canvas);color:var(--color-text)}
+/* First full module alignment: Loans & Liabilities. */
+.app-shell .liabilities-workspace .liability-summary-card:first-child{color:#f3fbf5;border-color:#176e56;background:linear-gradient(135deg,#164d3d 0%,#20785a 58%,#2c8b68 100%);box-shadow:0 10px 26px rgb(22 77 61 / 16%)}
+.app-shell .liabilities-workspace .liability-summary-card:first-child :is(span,small){color:#cce7d8}
+.app-shell .liabilities-workspace .liability-summary-card:first-child strong{color:#fff}
+.app-shell .liabilities-workspace .liability-summary-card{border-color:var(--color-border);border-radius:var(--radius-xl);background:var(--color-surface);box-shadow:var(--shadow-card)}
+.app-shell .liabilities-workspace .liability-summary-card:not(:first-child) strong{color:var(--color-text);font-family:var(--font-display);letter-spacing:-.04em}
+.app-shell .liabilities-workspace :is(.liability-toolbar h2,.liability-card h3,.liability-form-heading h2){color:var(--color-text);font-family:var(--font-display);letter-spacing:-.025em}
+.app-shell .liabilities-workspace :is(.liability-form-panel,.liability-card,.liability-empty){border-color:var(--color-border);border-radius:var(--radius-xl);background:var(--color-surface);box-shadow:var(--shadow-card)}
+.app-shell .liabilities-workspace .liability-primary-button{min-height:42px;padding:0 16px;border:1px solid #176e56;border-radius:var(--radius-md);background:#176e56;color:#fff;font-weight:750}
+.app-shell .liabilities-workspace .liability-primary-button:hover{background:#125943;border-color:#125943}
+.app-shell .liabilities-workspace .liability-text-button,.app-shell .liabilities-workspace .liability-type{color:var(--color-primary)}
+.app-shell .liabilities-workspace .liability-progress-note{background:var(--color-surface-subtle);color:var(--color-text-muted)}
+.app-shell .liabilities-workspace .liability-progress-note strong,.app-shell .liabilities-workspace .liability-estimate strong{color:var(--color-text)}
+.app-shell .liabilities-workspace .liability-card-footer button{min-height:36px;border-color:var(--color-border-strong);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-primary)}
+.app-shell .liabilities-workspace .liability-card-footer button:hover{background:var(--color-primary-subtle)}
+.app-shell .liabilities-workspace .liability-card-footer button.liability-delete-button{color:var(--color-danger)}
+.app-shell .liabilities-workspace .liability-notice{background:var(--color-positive-subtle);color:var(--color-positive)}
+.app-shell .liabilities-workspace .liability-error{background:var(--color-danger-subtle);color:var(--color-danger)}
+.app-shell[data-theme="dark"] .liabilities-workspace :is(.liability-summary-card,.liability-form-panel,.liability-empty,.liability-card){border-color:var(--color-border);background:var(--color-surface);color:var(--color-text)}
+.app-shell[data-theme="dark"] .liabilities-workspace .liability-summary-card:first-child{background:linear-gradient(135deg,#173c31 0%,#1d6349 60%,#287b5b 100%);border-color:#397d60}
+.app-shell[data-theme="dark"] .liabilities-workspace .liability-summary-card:first-child :is(span,small){color:#c6e5d3}
+.app-shell[data-theme="dark"] .liabilities-workspace .liability-summary-card:first-child strong{color:#fff}
+.app-shell[data-theme="dark"] .liabilities-workspace .liability-form-grid :is(input,select){background:var(--color-surface-raised);border-color:var(--color-border-strong);color:var(--color-text)}
+.app-shell[data-theme="dark"] .liabilities-workspace .liability-progress-note{background:var(--color-surface-subtle);color:var(--color-text-muted)}
+.app-shell[data-theme="dark"] .liabilities-workspace .liability-card-footer button{background:var(--color-surface-raised);border-color:var(--color-border-strong);color:var(--color-positive)}
+@media(max-width:640px){.app-shell .liabilities-workspace .liability-summary-card{min-height:106px}}
