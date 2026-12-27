@@ -165,3 +165,10 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Added fail-closed validation for negative values in assets, liabilities and liability baselines, investment aggregates, budgets, goals, recurring plans, payment commitments, lending principals/repayments, Lending Pool fund/adjustment amounts and cash adjustments.
 - Added synthetic regression coverage across asset, liability, investment, goal, nested repayment and Pool funding records. Legitimately signed fields such as reconciliation differences and transaction transfer direction remain untouched.
 - Exact rupee-to-paise parsing remains unchanged; malformed/sub-paise amounts continue to be diagnosed by their adapters. Import remains disabled.
+
+
+### FM-01K — optional cross-collection reference validation (27 December 2026)
+
+- Added fail-closed validation for optional transaction links to recurring templates, recurring occurrences and payment commitments, plus both sides of liability/recurring-template references.
+- Present-but-malformed IDs and dangling IDs now block the candidate instead of being silently omitted from the typed projection. Missing optional links remain valid.
+- Added synthetic regression coverage. Import remains disabled.
