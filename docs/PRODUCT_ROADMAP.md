@@ -1553,3 +1553,14 @@ This remains source-only and is not wired to HTTP routes. Migration 0004 is not 
 ## FM-01K authentication milestone — passkey decision (27 December 2026)
 
 The user selected a single-owner, iPhone-first WebAuthn passkey model (Face ID / Touch ID user verification where supported). Password login and multi-user sharing are out of scope. The authentication design is recorded in docs/FM-01K_PASSKEY_AUTH_DESIGN.md and DEC-070. Next backend work is the cryptographic ceremony/session service, isolated origin/RP configuration, owner bootstrap and tested recovery. The Worker remains fail-closed; no route enablement, Worker deployment, production credential, D1 migration or real-data import is authorised by this decision.
+
+
+## FM-01K Phase 2 — passkey browser client and route isolation gate (27 December 2026)
+
+The passkey implementation has advanced from design to source-only service and browser client foundations. Server modules now use SimpleWebAuthn for registration/assertion verification, opaque hashed sessions, ceremony-bound challenges, one-time owner bootstrap, expiry/revocation, rate limits and offline recovery-code rotation. Protected workspace snapshot/mutation handlers derive identity only from a verified session. The frontend has a WebAuthn browser adapter, a relative same-origin API client, focused contract tests and a standalone enrollment/login/recovery panel.
+
+**Important boundary:** the panel is not mounted in the main app; the Worker entry point remains HTTP 503 and does not import the auth/workspace route handlers. New regression coverage proves that auth/workspace endpoints remain unavailable even when synthetic D1/auth bindings are passed to the Worker. The browser's relative /auth/* paths are an API contract only; no Pages-to-Worker routing is connected.
+
+At commit 7c24565c3dd1e87819301d1d5022644770f3d7b7, frontend workflow 52104482462 and Worker workflow 52104482465 passed. A follow-up route-denial test and documentation commits are at current branch head e07c4920505e88ab124ba522fb473686cfb05a62; exact-head workflows 52104825453 and 52104825444 are pending. This follow-up is not verified until both complete successfully.
+
+**Next sequence:** finish exact-head CI; complete authorised read-only staging resource/privacy review; define exact stable same-origin routing and passkey origin/RP values; only after isolation acceptance and separate explicit staging enablement, connect the Worker routes and run synthetic D1 end-to-end tests. Then integrate the auth panel into the app, complete iPhone acceptance, PWA/offline work and migration rehearsal. No deployment, D1 migration, secret provisioning, OAuth/Drive, real-data import or production/legacy change is authorised.
