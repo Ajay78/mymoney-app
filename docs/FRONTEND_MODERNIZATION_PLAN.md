@@ -559,3 +559,7 @@ This checkpoint supersedes earlier FM-01K notes that described the Next Worker a
 - No real financial records have been imported or synced. Production `main`, production Worker/D1, OAuth/Drive and the legacy app remain untouched.
 
 Detailed implementation and release gates: [FM-01K Workspace Sync Implementation](FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). Exact-head CI, live stable-origin browser verification, staging migration/deployment, iPhone acceptance, legacy mapping/import rehearsal, backup/reconciliation and rollback rehearsal remain separate gates. The source PR merges are complete. Migration 0007 and staging browser/iPhone acceptance remain separate gates. Separate approval remains required for production actions and real-data migration.
+
+## FM-01K read-back reconciliation update — 27 December 2026
+
+Draft PR #289 adds a pure post-commit read-back comparison helper. It is intentionally not wired to an importer and cannot mark any migration complete until the remote financial projection adapter is independently implemented and verified. It performs no writes or compensating actions. See [read-back reconciliation requirements](FM-01K_IMPORT_READBACK_RECONCILIATION.md).
