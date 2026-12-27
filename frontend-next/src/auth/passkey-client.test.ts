@@ -11,12 +11,13 @@ describe("WebAuthn browser adapter", () => {
       attestationObject: new Uint8Array([3,4]).buffer,
       getTransports: () => ["internal"]
     };
-    const credential = Object.assign(Object.create(PublicKeyCredential.prototype), {
+    const credential = ({
       id: "credential-1", rawId: new Uint8Array([5,6]).buffer, type: "public-key",
       authenticatorAttachment: "platform", response,
       getClientExtensionResults: () => ({})
-    });
-    const create = vi.fn(async ({ publicKey }) => {
+    } as unknown as PublicKeyCredential);
+    const create = vi.fn(async (options: CredentialCreationOptions) => {
+      const publicKey = options.publicKey;
       expect(bytes(publicKey.challenge)).toEqual([1,2,3]);
       expect(bytes(publicKey.user.id)).toEqual([4,5]);
       expect(bytes(publicKey.excludeCredentials[0].id)).toEqual([6,7]);
@@ -42,7 +43,8 @@ describe("WebAuthn browser adapter", () => {
       authenticatorAttachment: "platform", response,
       getClientExtensionResults: () => ({})
     });
-    const get = vi.fn(async ({ publicKey }) => {
+    const get = vi.fn(async (options: CredentialRequestOptions) => {
+      const publicKey = options.publicKey;
       expect(bytes(publicKey.challenge)).toEqual([9,8]);
       expect(bytes(publicKey.allowCredentials[0].id)).toEqual([7,6]);
       return credential;
