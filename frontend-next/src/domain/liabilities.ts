@@ -96,8 +96,8 @@ export function estimateLiabilityPayoff(terms: LiabilityTerms): LiabilityPayoffE
     if (regularPayment <= interest && !annualExtraDue) {
       return { valid: false, months: null, interestPaise: null };
     }
-    balance = Math.max(0, balance - Math.min(balance, regularPayment));
-    if (annualExtraDue) balance = Math.max(0, balance - Math.min(balance, terms.annualExtraPaise));
+    balance = assertMinorUnits(Math.max(0, balance - Math.min(balance, regularPayment)));
+    if (annualExtraDue) balance = assertMinorUnits(Math.max(0, balance - Math.min(balance, terms.annualExtraPaise)));
   }
   return balance === 0
     ? { valid: true, months, interestPaise: interestTotal }
