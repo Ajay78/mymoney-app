@@ -66,7 +66,7 @@ Build a secure and coherent backend before connecting the Next frontend:
 ## Verification record
 
 - At commit `7c24565c3dd1e87819301d1d5022644770f3d7b7`, frontend workflow `52104482462` passed typecheck, ESLint, unit tests and production build; Worker workflow `52104482465` passed Worker/D1 tests and no-binding Wrangler dry-run.
-- A further fail-closed Worker regression test and documentation follow-up are being added after that verified head. See [FM-01K Phase 2 passkey client and route gate](FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md) for exact-head status and current acceptance boundaries.
+- The fail-closed Worker regression test was added after that verified head. Exact source/test tree `d5cf4ed6cfa0c704ef5674d4e931ee16766a7064` passed frontend workflow `52104808075` and Worker workflow `52104808043`; all steps succeeded. Subsequent commits through `1e063feff08b799d3d05b8e378478b133af7bced` changed documentation only. See [FM-01K Phase 2 passkey client and route gate](FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md).
 
 ## Next milestone sequence
 
