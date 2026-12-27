@@ -342,6 +342,11 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
       accountPostingCount: projection.accountPostings.length,
       poolPostingCount: projection.poolPostings.length,
       poolBalanceMinor: projection.poolBalanceMinor,
+      accountBalances: projection.accountProjection.accounts.map(account => ({
+        accountId: account.accountId,
+        name: String(source.accounts.find(raw => raw.id === account.accountId)?.name ?? account.accountId),
+        calculatedMinor: account.breakdown.calculatedMinor,
+      })),
       issues: projection.issues.map(entry => entry.message),
     };
   }
