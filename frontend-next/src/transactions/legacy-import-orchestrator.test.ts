@@ -40,7 +40,7 @@ async function setup(status: "committed" | "rejected" | "not_found_now" | "in_pr
     matchesPreImportSnapshot: async () => { snapshotChecks += 1; return snapshotChecks === 1 || status === "rejected"; },
     containsCandidateSnapshot: async () => false
   };
-  return { journal, record, runtime, calls };
+  return { journal, record, runtime, calls, after };
 }
 
 describe("one-shot legacy import coordinator", () => {
