@@ -117,7 +117,8 @@ describe("legacy migration safety manifest", () => {
     expect(manifest.target.collectionCounts?.transactions).toBe(1);
     expect(manifest.target.collectionCounts).not.toHaveProperty("auditLog");
     expect(manifest.source.settingsCount).toBe(1);
-    expect(manifest.target.settingsCount).toBe(1);
+    expect(manifest.target.settingsCount).toBe(0);
+    expect(manifest.diagnostics.unmappedSettings).toEqual(["brokerCashAccountIds"]);
     expect(manifest.target.retainedLocalAuditCount).toBe(0);
   });
 
