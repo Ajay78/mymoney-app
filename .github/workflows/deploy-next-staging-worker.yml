@@ -38,14 +38,6 @@ jobs:
       - name: Build staging Worker bundle
         working-directory: worker-next
         run: npm run build:staging
-      - name: Apply pending migrations to the dedicated staging D1 database
-        working-directory: worker-next
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: 99a5015199b9e6194a79f1e160d4017f
-        run: |
-          test -n "$CLOUDFLARE_API_TOKEN"
-          npx wrangler d1 migrations apply mymoney-staging-db --remote --config wrangler.jsonc
       - name: Deploy only the dedicated staging Worker
         working-directory: worker-next
         env:
