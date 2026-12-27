@@ -64,3 +64,8 @@ The pure contract helpers and tests live in `src/workspace-access.js` and `src/w
 ## Workspace cross-collection validation foundation
 
 PR #276 adds the pure validator in `src/workspace-domain.js` and synthetic tests in `src/workspace-domain.test.js`. It checks documented account, transaction, cash, lending/repayment, Lending Pool funding, recurring, commitment and liability/template references. It is not yet connected to D1 or HTTP routes and does not complete financial one-economic-effect validation. Keep the Worker fail-closed until verified sessions, transactional membership/revision checks, idempotency replay, append-only audit and route-level tests are complete.
+
+
+## Guarded atomic record update (source-only)
+
+The stacked FM-01K branch adds `src/workspace-write.js` and migration `0002_atomic_record_updates.sql` for one update-only D1 batch. It uses database triggers to recheck membership, idempotency and expected revision; append audit immutably; and complete idempotency only after the audit event exists. It is not wired to routes, and migration v2 has not been applied. It depends on the cross-collection validator in PR #276. Keep the Worker fail-closed until verified-session cryptography, full domain/one-effect validation and route-level tests are complete.
