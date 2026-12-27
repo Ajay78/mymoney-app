@@ -158,3 +158,10 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - A commitment marked paid must retain a resolvable link to its existing transaction. The dry-run refuses a paid commitment with no transaction reference and never synthesizes a replacement expense.
 - A supplied singular recurring-occurrence transactionId must be a non-empty string; malformed values are no longer silently normalized to an empty link list.
 - Added synthetic regression coverage for both malformed cases. Import remains disabled; no personal backup, workspace write, cloud connection, production or legacy service change is included.
+
+
+### FM-01K — non-negative financial field validation (27 December 2026)
+
+- Added fail-closed validation for negative values in assets, liabilities and liability baselines, investment aggregates, budgets, goals, recurring plans, payment commitments, lending principals/repayments, Lending Pool fund/adjustment amounts and cash adjustments.
+- Added synthetic regression coverage across asset, liability, investment, goal, nested repayment and Pool funding records. Legitimately signed fields such as reconciliation differences and transaction transfer direction remain untouched.
+- Exact rupee-to-paise parsing remains unchanged; malformed/sub-paise amounts continue to be diagnosed by their adapters. Import remains disabled.
