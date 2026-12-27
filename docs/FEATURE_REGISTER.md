@@ -1371,3 +1371,10 @@ The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed 
 | Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
 |---|---|---|---|---|
 | FM-01K-DB-01 | Next D1 schema v1 and migration tests | Source-controlled workspace/membership/record/settings/audit/idempotency schema; preserve current Next record collections and stable identities; local SQLite migration tests; no live D1 apply or Worker enablement. | In progress | Branch fm01k-next-d1-schema-v1. Local Node 22.16 node --test: 6 schema migration tests passed. The migration is not applied to Cloudflare D1; no D1 binding or route is enabled. Cross-collection domain validation remains an API responsibility and must be transactional. |
+
+
+## FM-01K backend foundation — workspace access contract (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-API-01 | Workspace access and write preconditions | Reject unverified principals; enforce workspace membership and role capabilities; require optimistic revisions; validate record identity; canonicalize and hash idempotency requests. | In progress | Branch `fm01k-workspace-access-contract`; pure helpers and Node tests. Not wired to HTTP/D1; session verification, transactional writes, domain-reference validation and audit persistence remain open. Worker remains fail-closed. |
