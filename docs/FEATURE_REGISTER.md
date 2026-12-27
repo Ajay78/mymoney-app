@@ -1227,3 +1227,8 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+## FM-01K migration checkpoint — 27 December 2026
+
+The selected user-provided legacy JSON has been inventoried and passed initial structural checks. A collection-by-collection target mapping and migration safety contract are documented in [FM-01K Legacy to Next Data Migration Map](FM-01K_LEGACY_NEXT_MIGRATION_MAP.md). Status: mapping plan in progress; exact field-level schema mapping, deterministic mapper, synthetic fixtures, dry-run reconciliation and atomic import are not yet implemented or verified. No real financial data has been imported or placed in public staging. The source export, legacy app, Worker, D1 and Drive backup remain untouched. Remote backup connection remains deferred until migration acceptance.
