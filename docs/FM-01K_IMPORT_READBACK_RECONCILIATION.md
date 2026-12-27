@@ -1,6 +1,6 @@
 # FM-01K Import Read-back Reconciliation
 
-Status: read-only verification design and helper; not wired to an importer. Import remains disabled.
+Status: read-only verifier and durable recovery primitives exist; they are not yet wired to an importer. Import remains disabled.
 
 ## Completion rule
 
@@ -20,6 +20,12 @@ Collection equality is necessary but not sufficient. The caller must independent
 - Projection issue lists.
 
 Account names are intentionally excluded from the numeric projection comparison. The verifier does not itself calculate the remote projection; it accepts a separately calculated remote projection as an input. Until a reviewed remote projection adapter is implemented and tested, this helper cannot certify a real import.
+
+## Durable recovery state
+
+The companion `legacy-import-journal.ts` persists the import identity and recovery evidence envelope in device-local IndexedDB. It stores hashes, counts, revision and checkpoint metadata only. Its monotonic transitions prevent an ambiguous request from being reset or retried. A successful reconciliation is necessary but not sufficient by itself: the journal also requires a committed server idempotency result and audit-event evidence before marking the import complete.
+
+The journal is currently a tested primitive; no import endpoint or UI invokes it yet. Therefore this code does not certify or enable a real import.
 
 ## Failure handling
 
