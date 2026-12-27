@@ -1620,3 +1620,5 @@ PR #287 and reconciled PR #290 are merged. Reconciled draft PR #291 carries the 
 ## FM-01K financial projection and ambiguous recovery — 27 December 2026
 
 Next implementation batch adds independent projection calculation over candidate and freshly-read remote snapshots using canonical account/Lending Pool posting logic, plus a fail-closed ambiguous-outcome state machine. Import remains disabled. Remaining work: authenticated idempotency lookup, persistent recovery metadata and checkpoint orchestration, blocked-state UI/controller, and only then a separately reviewed atomic commit path.
+
+The implementation batch now includes a read-only idempotency lookup foundation in the isolated Worker route module. It is not connected to the live Worker entry point. Treat a missing lookup row as ambiguous, never as proof of non-commit; preserve the exact request key/body and keep the workspace blocked until a reviewed recovery decision.
