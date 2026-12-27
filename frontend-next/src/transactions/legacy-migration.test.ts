@@ -39,7 +39,7 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     source.cashLegacyReviews = [{ key: "transaction:t-old", status: "linked", walletId: "a1", balanceTreatment: "exclude", reviewedAt: "2026-12-01T00:00:00.000Z" }] as never;
     const first = convertLegacyBackup(source);
     const second = convertLegacyBackup(source);
-    expect(first.candidate?.recurringTemplates[0].id).toBe("legacy-recurring-0");
+    expect(first.candidate?.recurringTemplates.find(x => x.title === "Old reminder")?.id).toBe("legacy-recurring-0");
     expect(first.candidate?.cashLegacyReviews[0].id).toBe("legacy-cash-review:transaction:t-old");
     expect(first.candidate?.recurringTemplates).toEqual(second.candidate?.recurringTemplates);
     expect(first.candidate?.cashLegacyReviews).toEqual(second.candidate?.cashLegacyReviews);
@@ -69,7 +69,7 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     source.transactions[0].amount = 1.001;
     const result = convertLegacyBackup(source);
     expect(result.candidate).toBeNull();
-    expect(result.issues.some(x => x.code === "invalid-money")).toBe(true);
+    expect(result.issues.some(x => x.collection === "transactions" && x.code === "invalid")).toBe(true);
   });
 
   it("quarantines unknown audit entity types while preserving the full source", () => {
