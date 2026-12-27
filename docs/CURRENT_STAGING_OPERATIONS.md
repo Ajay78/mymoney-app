@@ -245,7 +245,7 @@ Required merge order: #280 → #281 → #282 → #283. Every PR requires its own
 
 ### Current verification and remaining gates
 
-- PR #283 exact branch head `1a3a82610c23a0a8b2fb14dd7b05b9fa7a713140` passed frontend workflow run `52117151274` (TypeScript, ESLint, unit tests and production build) and Worker workflow run `52117151271` (safety, D1 migration tests and staging dry-run bundles). The application code head beneath the documentation-only follow-ups is `d606c9016300de2e4ee33c00038e00b476271cd1`.
+- PR #283 exact branch head `6b4f8ff886d44db8bd3dd5926a3e6e734f8fef0a` passed frontend workflow run `52118476136` (TypeScript, ESLint, unit tests and production build) and Worker workflow run `52118476143` (safety, D1 migration tests and staging dry-run bundles). The application code head beneath the documentation-only follow-ups is `d606c9016300de2e4ee33c00038e00b476271cd1`.
 - Worker safety, D1 migration tests and staging dry-run bundle checks passed on the latest exact-head run.
 - Migration `0007_atomic_workspace_settings.sql` is source-controlled and covered by SQLite tests, but has not yet been applied to staging D1.
 - Live browser verification of the stable Pages → Worker → D1 path is outstanding. Do not treat the D1 credential/session row as proof of the live ceremony or sync endpoint.
