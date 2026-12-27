@@ -87,8 +87,8 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
 }
 
 type LoanFocus = { loanId: string; repaymentId?: string } | null;
-function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, onOpenTransaction, onOpenLoan, onTransactionFocusHandled, onLoanFocusHandled }: {
-  section: SectionId; onNavigate: (section: SectionId) => void; focusTransactionId: string | null; focusLoan: LoanFocus; appearance: AppearancePreference; onAppearanceChange: (value: AppearancePreference) => void;
+function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, appearance, onAppearanceChange, onOpenTransaction, onOpenLoan, onTransactionFocusHandled, onLoanFocusHandled }: {
+  section: SectionId; onNavigate: (section: SectionId) => void; focusTransactionId: string | null; focusLoan: LoanFocus; appearance: AppearancePreference; onAppearanceChange: (value: AppearancePreference) => void; appearance: AppearancePreference; onAppearanceChange: (value: AppearancePreference) => void;
   onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void;
   onTransactionFocusHandled: () => void; onLoanFocusHandled: () => void;
 }) {
