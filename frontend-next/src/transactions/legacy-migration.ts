@@ -203,8 +203,8 @@ function mapLiability(raw: Raw, issues: LegacyMigrationIssue[]): LiabilityRecord
   const emi = amount(raw.emi, "liabilities", id, "emi", issues);
   const monthly = amount(raw.monthlyExtra ?? 0, "liabilities", id, "monthlyExtra", issues);
   const annual = amount(raw.annualExtra ?? 0, "liabilities", id, "annualExtra", issues);
-  const rate = rateToBasisPoints(raw.rate ?? 0, id, issues);
-  const remaining = raw.remainingMonths ?? 0;
+  const rate = rateToBasisPoints(raw.rate, id, issues);
+  const remaining = raw.remainingMonths;
   if (!Number.isSafeInteger(remaining) || Number(remaining) < 0) issue(issues, "error", "liabilities", "invalid-remaining-months", "remainingMonths must be a non-negative whole number.", id, "remainingMonths");
   const history: LiabilityRecord["balanceHistory"] = [];
   if (raw.balanceHistory !== undefined && !Array.isArray(raw.balanceHistory)) issue(issues, "error", "liabilities", "invalid-balance-history", "balanceHistory must be an array.", id, "balanceHistory");
@@ -230,7 +230,7 @@ function mapLiability(raw: Raw, issues: LegacyMigrationIssue[]): LiabilityRecord
     else {
       const b = raw.progressBaseline;
       const bAmount = amount(b.amount, "liabilities", id, "progressBaseline.amount", issues);
-      const bRate = rateToBasisPoints(b.rate ?? 0, id, issues);
+      const bRate = rateToBasisPoints(b.rate, id, issues);
       const bEmi = amount(b.emi ?? 0, "liabilities", id, "progressBaseline.emi", issues);
       const bMonthly = amount(b.monthlyExtra ?? 0, "liabilities", id, "progressBaseline.monthlyExtra", issues);
       const bAnnual = amount(b.annualExtra ?? 0, "liabilities", id, "progressBaseline.annualExtra", issues);
