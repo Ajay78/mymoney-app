@@ -376,6 +376,14 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   }
   checkReferences(source.transactions, "transactions", "accountId", accountIds, issues);
   checkReferences(source.transactions, "transactions", "toAccountId", accountIds, issues);
+  const liabilityIds = new Set(source.liabilities.map(x => text(x.id)).filter((x): x is string => !!x));
+  const occurrenceIds = new Set(source.recurringOccurrences.map(x => text(x.id)).filter((x): x is string => !!x));
+  const commitmentIds = new Set(source.paymentCommitments.map(x => text(x.id)).filter((x): x is string => !!x));
+  checkReferences(source.transactions, "transactions", "recurringTemplateId", templateIdSet, issues);
+  checkReferences(source.transactions, "transactions", "recurringOccurrenceId", occurrenceIds, issues);
+  checkReferences(source.transactions, "transactions", "paymentCommitmentId", commitmentIds, issues);
+  checkReferences(source.liabilities, "liabilities", "recurringTemplateId", templateIdSet, issues);
+  checkReferences(templateRows, "recurringTemplates", "liabilityId", liabilityIds, issues);
   checkReferences(source.cashAdjustments, "cashAdjustments", "accountId", accountIds, issues, false);
   checkReferences(source.accountReconciliations, "accountReconciliations", "accountId", accountIds, issues, false);
   checkReferences(templateRows, "recurringTemplates", "accountId", accountIds, issues, false);
