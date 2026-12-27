@@ -1140,3 +1140,10 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Adds shared topbar Settings gear, dedicated Settings workspace, Light/Dark/System preference and device-local persistence. Existing More → Settings & Backups remains.
 - Backup/restore controls and full Data Health/Audit/Corrections are not implemented in this slice; no destructive actions, backend integrations or production changes.
 - Exact-head Cloudflare Pages build passed (TypeScript + Vite production build) and isolated preview deployed successfully at `https://98ba1c8b.mymoney-next-staging.pages.dev/?section=settings&testData=1`. ESLint/unit tests were not run; user iPhone acceptance remains pending. Merge is not implied.
+
+
+### FM-01J interaction refinement (27 December 2026)
+- Refined the header gear as a clear toggle: opens Settings from any page and closes it on a second tap, returning to the page from which Settings was opened.
+- Appearance is now collapsed by default and expands on demand; the selected Light/Dark/System choice remains visible in the collapsed row.
+- Refined the gear artwork, active state, rotation feedback, focus treatment and compact mobile sizing. No new bottom tab; More entry remains.
+- Validation of this refinement and its isolated preview is pending; prior intermediate preview is not the acceptance build.
