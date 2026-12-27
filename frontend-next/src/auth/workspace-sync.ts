@@ -42,7 +42,6 @@ export function toRemoteCollections(snapshot: WorkspaceSnapshot): Record<SyncCol
   const result = {} as Record<SyncCollection, unknown[]>;
   for (const collection of SYNC_COLLECTIONS) {
     const rows = snapshot[collection];
-    if (collection === "lendingPoolOpeningBalance") continue;
     if (!Array.isArray(rows)) throw new Error(`The local ${collection} collection is invalid.`);
     const seen = new Set<string>();
     for (const row of rows) {
