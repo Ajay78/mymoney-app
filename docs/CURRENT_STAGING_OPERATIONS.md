@@ -285,3 +285,7 @@ All four PRs were merged successfully on 27 December 2026 in dependency order, u
 - The local pre-hydration archive remains downloadable from Settings. Do not delete local records or import them automatically.
 - Public branch previews remain synthetic-only. Production `main`, production Pages/Worker/D1, OAuth/Drive and legacy services remain untouched. Production cutover requires separate explicit approval.
 
+
+## FM-01K atomic import protocol update — 27 December 2026
+
+PR #287 (migration safety) remains draft/unmerged; latest exact-head frontend verification passed (TypeScript, ESLint, unit tests and production build). PR #288 adds a read-only import preflight and protocol documentation; it is not an import feature. It enforces the existing 100-change and 256 KiB single-request limits and rejects rather than chunks oversized candidates. Neither PR authorises import or D1 migration. Keep staging synthetic-only; no personal financial data has been imported. See [the atomic import protocol](FM-01K_ATOMIC_IMPORT_PROTOCOL.md).
