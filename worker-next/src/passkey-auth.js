@@ -345,7 +345,7 @@ export async function verifyRecoveryRegistration({ db, env, recoveryCode, challe
       .bind(current, owner.owner_id, verifierId, consumptionMarker),
     db.prepare("INSERT INTO passkey_credentials (credential_id, owner_id, public_key, sign_count, transports_json, device_type, backed_up, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING credential_id")
       .bind(credential.id, owner.owner_id, credential.publicKey, credential.counter, JSON.stringify(transports), deviceType,
-        info.credentialBackedUp === true ? 1 : 0, current, verifierId, current),
+        info.credentialBackedUp === true ? 1 : 0, current, verifierId, consumptionMarker),
     db.prepare("INSERT INTO auth_recovery_verifiers (verifier_id, owner_id, verifier_hash, created_at, expires_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING verifier_id")
       .bind(crypto.randomUUID(), owner.owner_id, replacementHash, current, expires, verifierId, consumptionMarker)
   ]);
