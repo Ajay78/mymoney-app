@@ -1,6 +1,6 @@
-import { authenticateWithPlatformPasskey, createPlatformPasskey, type JsonRecord } from "./passkey-client";
+import { authenticateWithPlatformPasskey, createPlatformPasskey, type CreationOptions, type RequestOptions, type JsonRecord } from "./passkey-client";
 
-type Ceremony = { challengeId: string; options: Record<string, unknown> };
+type Ceremony<T> = { challengeId: string; options: T };
 type AuthResult = { authenticated: true; recoveryCode?: string };
 async function request<T>(path: string, body?: JsonRecord, bootstrapSecret?: string): Promise<T> {
   const response = await fetch(path, {
@@ -25,19 +25,19 @@ export async function getPasskeySession(): Promise<boolean> {
   return result.authenticated === true;
 }
 export async function signInWithPasskey(): Promise<void> {
-  const ceremony = await request<Ceremony>("/auth/login/options", {});
+  const ceremony = await request<Ceremony<RequestOptions>>("/auth/login/options", {});
   const response = await authenticateWithPlatformPasskey(ceremony.options);
   await request<AuthResult>("/auth/login/verify", { challengeId: ceremony.challengeId, response });
 }
 export async function enrollOwnerPasskey(bootstrapSecret: string): Promise<string> {
-  const ceremony = await request<Ceremony>("/auth/register/options", {}, bootstrapSecret);
+  const ceremony = await request<Ceremony<CreationOptions>>("/auth/register/options", {}, bootstrapSecret);
   const response = await createPlatformPasskey(ceremony.options);
   const result = await request<AuthResult>("/auth/register/verify", { challengeId: ceremony.challengeId, response }, bootstrapSecret);
   if (!result.recoveryCode) throw new Error("Enrollment did not return a recovery code. Do not close this page; contact support before continuing.");
   return result.recoveryCode;
 }
 export async function recoverOwnerPasskey(recoveryCode: string): Promise<string> {
-  const ceremony = await request<Ceremony>("/auth/recovery/options", { recoveryCode });
+  const ceremony = await request<Ceremony<CreationOptions>>("/auth/recovery/options", { recoveryCode });
   const response = await createPlatformPasskey(ceremony.options);
   const result = await request<AuthResult>("/auth/recovery/verify", { recoveryCode, challengeId: ceremony.challengeId, response });
   if (!result.recoveryCode) throw new Error("Recovery did not return a replacement recovery code. Do not close this page.");
