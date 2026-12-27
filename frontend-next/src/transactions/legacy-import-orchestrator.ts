@@ -50,7 +50,7 @@ export async function executeLegacyImportOnce(args: {
   runtime: LegacyImportRuntime;
 }): Promise<ImportAttemptOutcome> {
   const { journal, record, exactRequestBody, runtime } = args;
-  const failClosed = async (reason: string, current = record): Promise<ImportAttemptOutcome> => {
+  const failClosed = async (reason: string, current: ImportJournalRecord): Promise<ImportAttemptOutcome> => {
     const blocked = current.status === "needs_manual_recovery"
       ? current
       : await journal.requireManualRecovery(current, reason);
@@ -58,27 +58,28 @@ export async function executeLegacyImportOnce(args: {
     return { status: "blocked", journal: blocked, reason };
   };
 
-  if (!Number.isSafeInteger(args.changeCount) || args.changeCount < 0 || args.changeCount > 100) {
-    return failClosed("The complete import exceeds the single-batch 100-change limit; chunking is prohibited.");
-  }
-  const byteLength = new TextEncoder().encode(exactRequestBody).byteLength;
-  if (!byteLength || byteLength > 256 * 1024) {
-    return failClosed("The exact import request is empty or exceeds the 256 KiB request limit.");
-  }
-  if (await sha256ImportRequest(exactRequestBody) !== record.requestSha256) {
-    return failClosed("The request body fingerprint does not match the persisted import journal.");
-  }
-  if (record.workspaceId.trim() === "" || record.preImportRevision < 1) {
-    return failClosed("The import journal is not bound to a valid workspace revision.");
-  }
-
-  await runtime.freezeWorkspace();
   let current = await journal.prepare(record);
   if (current.status !== "prepared") {
     const reason = "A prior submission or terminal recovery state already exists; this coordinator will not resubmit it.";
     await runtime.keepWorkspaceBlocked(reason);
     return { status: "blocked", journal: current, reason };
   }
+
+  if (!Number.isSafeInteger(args.changeCount) || args.changeCount < 0 || args.changeCount > 100) {
+    return failClosed("The complete import exceeds the single-batch 100-change limit; chunking is prohibited.", current);
+  }
+  const byteLength = new TextEncoder().encode(exactRequestBody).byteLength;
+  if (!byteLength || byteLength > 256 * 1024) {
+    return failClosed("The exact import request is empty or exceeds the 256 KiB request limit.", current);
+  }
+  if (await sha256ImportRequest(exactRequestBody) !== record.requestSha256) {
+    return failClosed("The request body fingerprint does not match the persisted import journal.", current);
+  }
+  if (record.workspaceId.trim() === "" || record.preImportRevision < 1) {
+    return failClosed("The import journal is not bound to a valid workspace revision.", current);
+  }
+
+  await runtime.freezeWorkspace();
   const checkpointVerified = await runtime.verifyPreImportCheckpoint(record.checkpointId, record.checkpointSha256);
   if (!checkpointVerified) return failClosed("The device-local pre-import checkpoint failed fingerprint verification.", current);
 
