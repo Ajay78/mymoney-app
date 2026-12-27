@@ -47,6 +47,55 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(first.candidate?.cashLegacyReviews).toEqual(second.candidate?.cashLegacyReviews);
   });
 
+  it("validates every transactionIds entry on a recurring occurrence", () => {
+    const source = fixture();
+    source.recurringOccurrences[0] = { ...source.recurringOccurrences[0], transactionId: undefined, transactionIds: ["t1", "missing-tx"] } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.collection === "recurringOccurrences" && x.code === "dangling-reference")).toBe(true);
+  });
+
+  it("accepts a valid recurring occurrence transactionIds array", () => {
+    const source = fixture();
+    source.recurringOccurrences[0] = { ...source.recurringOccurrences[0], transactionId: undefined, transactionIds: ["t1"] } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.issues.filter(x => x.severity === "error")).toEqual([]);
+    expect(result.candidate?.recurringOccurrences).toHaveLength(1);
+  });
+
+  it("blocks duplicate Cash review keys", () => {
+    const source = fixture();
+    source.cashLegacyReviews = [
+      { key: "transaction:t1", status: "linked", reviewedAt: "2026-12-01T00:00:00.000Z" },
+      { key: "transaction:t1", status: "left_unlinked", reviewedAt: "2026-12-02T00:00:00.000Z" },
+    ] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "duplicate-review-key")).toBe(true);
+  });
+
+  it("blocks generated Cash review IDs that collide with explicit IDs", () => {
+    const source = fixture();
+    source.cashLegacyReviews = [
+      { key: "transaction:t1", status: "linked", reviewedAt: "2026-12-01T00:00:00.000Z" },
+      { id: "legacy-cash-review:transaction:t1", key: "transaction:t2", status: "left_unlinked", reviewedAt: "2026-12-02T00:00:00.000Z" },
+    ] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "generated-id-collision")).toBe(true);
+  });
+
+  it("blocks duplicate explicit Cash review IDs", () => {
+    const source = fixture();
+    source.cashLegacyReviews = [
+      { id: "cash-review-1", key: "transaction:t1", status: "linked", reviewedAt: "2026-12-01T00:00:00.000Z" },
+      { id: "cash-review-1", key: "transaction:t2", status: "left_unlinked", reviewedAt: "2026-12-02T00:00:00.000Z" },
+    ] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.collection === "cashLegacyReviews" && x.code === "duplicate-id")).toBe(true);
+  });
+
   it("blocks dangling references and keeps the original source archive", () => {
     const source = fixture();
     source.transactions[0].accountId = "missing";
