@@ -139,3 +139,6 @@ The auth service now creates a 256-bit random offline recovery code after first-
 - Synthetic tests cover verifier hashing, one-time rotation, expired/unknown codes, replacement credential enrollment, old credential/session revocation, challenge expiry and route response behavior.
 
 **Important:** This is source-only implementation. The route handler remains disconnected from the Worker entry point; no migration is applied and no live auth is enabled. The code is not yet surfaced through a finished iPhone UI with a deliberate offline-save/confirmation step. A valid browser/authenticator-generated WebAuthn happy-path fixture and independent security review remain release gates.
+
+
+**Recovery milestone exact-head verification:** implementation head `6c0af9728da0e14fee91faa814a21b3b8de715f8`, GitHub Actions run `52101835661`: **79 tests passed, 0 failed**. Wrangler 4.177.0 dry-run bundled the auth service and recovery routes (750.60 KiB; 138.45 KiB gzip), found no bindings and exited without deployment. This is synthetic service/route and bundling verification only; no valid browser/authenticator-generated happy-path fixture or iPhone acceptance is claimed.
