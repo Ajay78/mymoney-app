@@ -44,6 +44,7 @@ describe("legacy migration safety manifest", () => {
     expect(manifest.source.byteLength).toBe(new TextEncoder().encode(source).byteLength);
     expect(manifest.source.nestedRepaymentCount).toBe(1);
     expect(manifest.source.totalRecordCount).toBeGreaterThan(1);
+    expect(manifest.target.nestedRepaymentCount).toBe(0);
     expect(manifest.importEligible).toBe(false);
     expect(JSON.stringify(manifest)).not.toContain("t1");
     expect(JSON.stringify(manifest)).not.toContain("loan-1");
