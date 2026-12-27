@@ -218,6 +218,44 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.code === "invalid-lending-link")).toBe(true);
   });
 
+  it("blocks duplicate-review decisions when either transaction in the pair is missing", () => {
+    const source = fixture();
+    source.duplicateReviews = [{ id: "dup1", pairKey: "t1|missing-tx", status: "intentional", reviewedAt: "2026-12-01T00:00:00.000Z" }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "unresolved-review-pair")).toBe(true);
+  });
+
+  it("blocks Data Health review targets that do not resolve to migrated records", () => {
+    const source = fixture();
+    source.dataHealthReviews = [{
+      key: "review-1", status: "expected", group: "Transactions", title: "Historical review",
+      detail: "Synthetic fixture", target: { collection: "transactions", recordId: "missing-tx" },
+      reviewedAt: "2026-12-01T00:00:00.000Z",
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "unresolved-review-target")).toBe(true);
+  });
+
+  it("retains valid historical review references when their source records exist", () => {
+    const source = fixture();
+    source.transactions.push({
+      id: "t2", kind: "Expense", amount: 2, date: "2026-12-02", title: "Transport",
+      category: "Travel", accountId: "a1",
+    });
+    source.duplicateReviews = [{ id: "dup1", pairKey: "t1|t2", status: "intentional", reviewedAt: "2026-12-03T00:00:00.000Z" }] as never;
+    source.dataHealthReviews = [{
+      key: "review-1", status: "expected", group: "Transactions", title: "Historical review",
+      detail: "Synthetic fixture", target: { collection: "transactions", recordId: "t2" },
+      reviewedAt: "2026-12-03T00:00:00.000Z",
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.issues.filter(x => x.severity === "error")).toEqual([]);
+    expect(result.candidate?.duplicateReviews).toHaveLength(1);
+    expect(result.candidate?.dataHealthReviews).toHaveLength(1);
+  });
+
 });
 
 // All financial projection fixtures above use synthetic source records only.
