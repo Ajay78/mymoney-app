@@ -56,9 +56,9 @@ Settings changes share the record mutation's idempotency key, workspace revision
 
 ## 5. Validation evidence and remaining gates
 
-- PR #282 Worker migration/safety tests and staging bundle dry-runs have passed on prior exact-head runs; latest branch checks must be verified again before merge.
-- PR #283 frontend TypeScript and ESLint passed. The complete frontend suite and production build passed on the immediately preceding commit `b8164a998233089f036f1593eea263bc994bf55e`; the latest head `d606c9016300de2e4ee33c00038e00b476271cd1` has a fresh verification run in progress.
-- PR #283 Worker safety, migration and staging bundle checks passed on prior exact-head runs; latest head checks are pending.
+- PR #280 exact head `3e312a61f06abea8b54a484d85390ec62a0670dd` passed frontend workflow #1315 (TypeScript, ESLint, unit tests and production build). PR #281 exact head `4f4d361d7faadbc8bfbf4130b3684c55db7d7a3d` passed frontend workflow #1275 and Worker workflow #154. PR #282 exact head `6c83ad978616a2284f77c8a1fa6ba82f9e0145dc` passed frontend workflow #1307 and Worker workflow #183.
+- PR #283 latest branch head `445bd82db8ae1d5d3f86bf8c0845e1e23288ba72` (documentation follow-up over code head `d606c9016300de2e4ee33c00038e00b476271cd1`) passed frontend workflow #1312 and Worker workflow #191. TypeScript, ESLint, the complete unit suite, production build, Worker safety/D1 migration tests and both staging dry-run bundles passed.
+
 - D1 migrations 0001–0006 are applied. Migration 0007 (atomic settings guards) is source-controlled and covered by local SQLite tests, but has **not** yet been applied to the live staging D1.
 - Live browser verification of the deployed Pages → Worker → D1 API path remains outstanding. D1 credential/session rows alone do not prove the browser ceremony or sync path.
 - User iPhone acceptance of the new sync runtime is outstanding.
