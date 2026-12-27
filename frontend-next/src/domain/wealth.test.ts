@@ -18,7 +18,6 @@ describe("Wealth projection", () => {
     workspace.lendingPoolAdjustments = [];
     workspace.lendingPoolOpeningBalance = null;
     workspace.lendingPoolReconciliations = [];
-    workspace.brokerCashAccountIds = ["test-acc-invest"];
     const model = selectWealthModel(workspace, "2026-12-27");
     expect(model.holdingsPaise).toBeGreaterThan(0);
     expect(model.manualAssetsPaise).toBeGreaterThan(0);
@@ -28,15 +27,25 @@ describe("Wealth projection", () => {
     expect(model.totals.netWorthPaise).toBe(model.totals.assetsPaise - model.totals.liabilitiesPaise);
   });
 
-  it("excludes an unclassified Investment account balance and marks Wealth partial", () => {
+  it("uses recorded holdings as the sole investment valuation source without broker classification", () => {
     const workspace = createFullTestSnapshot();
     workspace.accounts = workspace.accounts.filter(account => account.id !== "test-acc-no-date" && account.id !== "test-acc-delete-safe");
+    workspace.transactions = workspace.transactions.filter(transaction => ["test-tx-salary", "test-tx-household", "test-tx-transfer", "test-tx-investment"].includes(transaction.id));
+    workspace.cashAdjustments = [];
+    workspace.lendingLoans = [{
+      id: "wealth-loan-clean", borrower: "Clean fixture", principal: 10000, date: "2026-11-01",
+      monthlyInterestRate: 3, paymentMode: "Account", accountId: "test-acc-hdfc", balanceAffecting: true, repayments: [],
+    }];
+    workspace.lendingPoolFunds = [];
+    workspace.lendingPoolAdjustments = [];
+    workspace.lendingPoolOpeningBalance = null;
+    workspace.lendingPoolReconciliations = [];
     workspace.brokerCashAccountIds = [];
     const model = selectWealthModel(workspace, "2026-12-27");
-    expect(model.brokerAccounts.find(account => account.id === "test-acc-invest")?.classified).toBe(false);
-    expect(model.brokerCashPaise).toBe(0);
-    expect(model.totals.partial).toBe(true);
-    expect(model.issues.some(issue => issue.includes("broker cash"))).toBe(true);
+    expect(model.holdingsPaise).toBeGreaterThan(0);
+    expect(model.totals.assetsPaise).toBe(model.bankCashPaise + model.holdingsPaise + model.manualAssetsPaise + model.lendingReceivablesPaise);
+    expect(model.totals.partial).toBe(false);
+    expect(model.issues).toHaveLength(0);
   });
 
   it("does not count the Lending Pool or planned commitments as additional assets or liabilities", () => {
