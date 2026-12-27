@@ -112,3 +112,89 @@
  .wealth-commitments-card { padding:15px; }
  .wealth-commitment-groups { grid-template-columns:1fr; gap:13px; }
 }
+
+
+/* Wealth action contrast: primary actions must not inherit the pale lime accent
+   as foreground on white/surface backgrounds. */
+.wealth-workspace .wealth-add-button,
+.wealth-workspace .wealth-liability-card > button,
+.wealth-workspace .wealth-unified-row > button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:8px 12px;
+  border:1px solid #176e56;
+  border-radius:10px;
+  background:#176e56;
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  line-height:1.2;
+  text-decoration:none;
+  opacity:1;
+  box-shadow:0 1px 2px rgba(13,55,39,.12);
+  transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+.wealth-workspace .wealth-add-button:hover,
+.wealth-workspace .wealth-liability-card > button:hover,
+.wealth-workspace .wealth-unified-row > button:hover {
+  background:#10543f;
+  border-color:#10543f;
+  color:#fff;
+}
+.wealth-workspace .wealth-add-button:active,
+.wealth-workspace .wealth-liability-card > button:active,
+.wealth-workspace .wealth-unified-row > button:active { transform:translateY(1px); }
+.wealth-workspace .wealth-liability-card > button span { padding-left:5px; font-size:16px; }
+.wealth-workspace .wealth-record-actions button,
+.wealth-workspace .wealth-asset-form button {
+  min-height:34px;
+  padding:7px 11px;
+  border:1px solid var(--color-border-strong);
+  border-radius:9px;
+  background:var(--color-surface);
+  color:var(--color-text);
+  font-size:11px;
+  font-weight:750;
+  opacity:1;
+}
+.wealth-workspace .wealth-record-actions button:hover,
+.wealth-workspace .wealth-asset-form button:hover {
+  border-color:#176e56;
+  background:var(--color-primary-subtle);
+  color:var(--color-text);
+}
+.wealth-workspace :is(button,input,select,summary):focus-visible {
+  outline:3px solid #3b9676;
+  outline-offset:3px;
+}
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-add-button,
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-liability-card > button,
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-unified-row > button {
+  background:#287b5b;
+  border-color:#65b58d;
+  color:#fff;
+}
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-add-button:hover,
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-liability-card > button:hover,
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-unified-row > button:hover {
+  background:#36946e;
+  border-color:#8ad3ac;
+  color:#fff;
+}
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-record-actions button,
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-asset-form button {
+  background:var(--color-surface-raised);
+  border-color:var(--color-border-strong);
+  color:var(--color-text);
+}
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-record-actions button:hover,
+.app-shell[data-theme="dark"] .wealth-workspace .wealth-asset-form button:hover {
+  background:var(--color-primary-subtle);
+  border-color:#65b58d;
+  color:var(--color-text);
+}
+.app-shell[data-theme="dark"] .wealth-workspace :is(button,input,select,summary):focus-visible {
+  outline-color:#8ad3ac;
+}
