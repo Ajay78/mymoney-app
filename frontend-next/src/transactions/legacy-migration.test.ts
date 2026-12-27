@@ -123,4 +123,71 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.candidate).toBeNull();
     expect(result.issues.some(x => x.code === "duplicate-linked-interest")).toBe(true);
   });
+
+  it("pairs Lending Pool funding, lending, repayment, interest and adjustments once", () => {
+    const source = fixture();
+    source.accounts[0].opening = 10000;
+    source.lendingPoolFunds = [{
+      id: "fund1", amount: 5000, date: "2026-12-02", sourceMode: "Account",
+      accountId: "a1", balanceAffecting: true,
+    }] as never;
+    source.lendingLoans = [{
+      id: "pool-loan1", borrower: "Synthetic borrower", principal: 2000, date: "2026-12-03",
+      monthlyInterestRate: 3, paymentMode: "Lending Pool", balanceAffecting: true,
+      repayments: [{
+        id: "pool-repay1", principal: 1000, interest: 100, interestDue: 0,
+        date: "2026-12-04", paymentMode: "Lending Pool", balanceAffecting: true,
+      }],
+    }] as never;
+    source.transactions.push({
+      id: "pool-interest1", kind: "Income", amount: 100, date: "2026-12-04",
+      title: "Pool interest", category: "Lending", lendingLoanId: "pool-loan1",
+      lendingRepaymentId: "pool-repay1",
+    } as never);
+    source.lendingPoolAdjustments = [
+      { id: "adj-in", amount: 50, date: "2026-12-05", direction: "increase" },
+      { id: "adj-out", amount: 25, date: "2026-12-06", direction: "decrease" },
+    ] as never;
+
+    const result = convertLegacyBackup(source);
+    expect(result.issues.filter(x => x.collection === "financialProjection")).toEqual([]);
+    expect(result.financialProjection?.poolBalanceMinor).toBe(412500);
+    expect(result.financialProjection?.poolPostingCount).toBe(6);
+    expect(result.financialProjection?.accountPostingCount).toBe(1);
+    expect(result.financialProjection?.accountBalances).toEqual([
+      { accountId: "a1", name: "Main", calculatedMinor: 498975 },
+    ]);
+    expect(result.candidate?.lendingLoans).toHaveLength(1);
+    expect(result.candidate?.lendingPoolFunds).toHaveLength(1);
+    expect(result.candidate?.lendingPoolAdjustments).toHaveLength(2);
+  });
+
+  it("honours historical Cash include/exclude decisions around wallet opening", () => {
+    const source = fixture();
+    source.accounts.push({
+      id: "cash1", name: "Cash Wallet", bank: "Cash", type: "Cash",
+      opening: 500, openingDate: "2026-12-01", purpose: "Cash",
+    });
+    source.transactions.push(
+      {
+        id: "cash-before-include", kind: "Income", amount: 25, date: "2026-11-30",
+        title: "Historical cash receipt", category: "Other", accountId: "cash1",
+        cashBalanceTreatment: "include",
+      },
+      {
+        id: "cash-before-exclude", kind: "Expense", amount: 10, date: "2026-11-29",
+        title: "Historical cash expense", category: "Other", accountId: "cash1",
+        cashBalanceTreatment: "exclude",
+      },
+      {
+        id: "later-event", kind: "Income", amount: 1, date: "2026-12-05",
+        title: "Later event", category: "Other", accountId: "a1",
+      },
+    );
+    const result = convertLegacyBackup(source);
+    expect(result.issues.filter(x => x.collection === "financialProjection")).toEqual([]);
+    expect(result.financialProjection?.accountBalances.find(x => x.accountId === "cash1"))
+      .toEqual({ accountId: "cash1", name: "Cash Wallet", calculatedMinor: 52500 });
+  });
+
 });
