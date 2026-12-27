@@ -412,11 +412,13 @@ describe("FM-01K deterministic legacy migration candidate", () => {
 
   it("rejects negative nested repayment and Pool movement amounts", () => {
     const source = fixture();
-    source.lendingLoans[0] = {
-      ...source.lendingLoans[0],
-      repayments: [{ id: "rep-negative", principal: -1, interest: -1, interestDue: 0, date: "2026-12-01", paymentMode: "Lending Pool" }],
-    } as never;
-    source.lendingPoolFunds[0] = { ...source.lendingPoolFunds[0], amount: -1 } as never;
+    source.lendingLoans = [{
+      id: "loan-negative", borrower: "Synthetic", principal: 100, date: "2026-11-01",
+      paymentMode: "Lending Pool", repayments: [{ id: "rep-negative", principal: -1, interest: -1, interestDue: 0, date: "2026-12-01", paymentMode: "Lending Pool" }],
+    }] as never;
+    source.lendingPoolFunds = [{
+      id: "fund-negative", amount: -1, date: "2026-12-01", sourceMode: "Account", accountId: "a1",
+    }] as never;
     const result = convertLegacyBackup(source);
     expect(result.candidate).toBeNull();
     expect(result.issues.filter(x => x.code === "negative-money").length).toBeGreaterThanOrEqual(3);
