@@ -1,4 +1,5 @@
 import { calculateHoldingPosition, calculateWealthTotals } from "./investments";
+import { generateRecurringOccurrences } from "./planning";
 import { getLendingInterestPosition, type LendingLoanRecord } from "./lending-interest";
 import { assertMinorUnits, rupeesToMinorUnits, type MinorUnits } from "./money";
 import { selectDashboardModel } from "../dashboard/selectors";
@@ -68,4 +69,72 @@ export function selectWealthModel(workspace: WorkspaceSnapshot, asOfDate: string
     lendingReceivablesPaise, liabilitiesPaise, holdings, manualAssets, liabilities,
     issues,
   };
+}
+
+
+export type UpcomingCommitment = {
+  id: string;
+  name: string;
+  dueDate: string;
+  amount: number;
+  remainingAmount: number;
+  category: string;
+  source: "one-time" | "recurring";
+};
+
+/** Next-calendar-month cash-flow plan. These items are deliberately not net-worth liabilities. */
+export function selectUpcomingCommitments(workspace: WorkspaceSnapshot, asOfDate: string): UpcomingCommitment[] {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(asOfDate)) return [];
+  const [year, month] = asOfDate.split("-").map(Number);
+  const firstOfNextMonth = new Date(Date.UTC(year, month, 1));
+  const start = firstOfNextMonth.toISOString().slice(0, 10);
+  const end = new Date(Date.UTC(firstOfNextMonth.getUTCFullYear(), firstOfNextMonth.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
+  const items: UpcomingCommitment[] = [];
+
+  for (const record of workspace.paymentCommitments) {
+    const dueDate = String(record.dueDate ?? "");
+    const amount = Number(record.amount ?? 0);
+    const paid = Number(record.paidAmount ?? 0);
+    if (dueDate >= start && dueDate <= end && amount > 0 && paid < amount && record.status !== "paid") {
+      items.push({
+        id: String(record.id), name: String(record.name ?? "One-time payment"), dueDate,
+        amount, remainingAmount: Math.max(0, amount - paid),
+        category: String(record.category ?? "One-time payment"), source: "one-time",
+      });
+    }
+  }
+
+  const existing = new Map(workspace.recurringOccurrences.map(item => [String(item.id), item]));
+  for (const template of workspace.recurringTemplates) {
+    if (template.kind !== "Expense" || template.active === false) continue;
+    try {
+      const generated = generateRecurringOccurrences({
+        id: String(template.id), amount: Number(template.amount), nextDueDate: String(template.nextDueDate ?? template.nextDue ?? ""),
+        startDate: String(template.startDate ?? template.nextDueDate ?? template.nextDue ?? ""),
+        frequency: String(template.frequency ?? "monthly") as "weekly" | "monthly" | "quarterly" | "yearly",
+        active: template.active !== false, endMode: template.endMode as "forever" | "duration" | "date" | undefined,
+        durationMonths: Number(template.durationMonths ?? 0) || undefined,
+        durationQuarters: Number(template.durationQuarters ?? 0) || undefined,
+        durationWeeks: Number(template.durationWeeks ?? 0) || undefined,
+        durationYears: Number(template.durationYears ?? 0) || undefined,
+        endDate: typeof template.endDate === "string" ? template.endDate : undefined,
+      }, end);
+      for (const occurrence of generated) {
+        if (occurrence.dueDate < start || occurrence.dueDate > end) continue;
+        const saved = existing.get(occurrence.id);
+        if (saved?.status === "paid" || saved?.status === "missed") continue;
+        const paid = Number(saved?.paidAmount ?? 0);
+        const remainingAmount = Math.max(0, occurrence.amount - paid);
+        if (remainingAmount <= 0) continue;
+        items.push({
+          id: occurrence.id, name: String(template.name ?? template.title ?? "Recurring expense"),
+          dueDate: occurrence.dueDate, amount: occurrence.amount, remainingAmount,
+          category: String(template.category ?? "Recurring expense"), source: "recurring",
+        });
+      }
+    } catch {
+      // A malformed legacy reminder is not allowed to break the Wealth screen.
+    }
+  }
+  return items.sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.name.localeCompare(b.name));
 }
