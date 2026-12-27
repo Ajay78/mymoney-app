@@ -1181,3 +1181,9 @@ Next currently routes More → Reports to the generic unimplemented-module place
 - All ten More shortcuts now use the shared outlined SVG icon component rather than mixed text glyphs.
 - Shortcut icon containers now share the navigation's subtle hover/focus/pressed treatment, with reduced-motion support and unchanged labels/routes.
 - Added automated coverage for all ten shortcut icons and a Reports navigation action. Exact-head verification and iPhone review remain pending.
+
+
+### FM-01K More menu icon consistency (27 December 2026)
+- All ten More menu shortcuts now use the same outlined SVG artwork as desktop/mobile navigation; text glyph icons are no longer shown in the shortcut tiles.
+- Interactive feedback includes hover/focus, pressed/tap and reduced-motion handling. Labels, descriptions and navigation destinations remain unchanged.
+- Workspace identity icon also uses the selected module's shared SVG. Staging validation and iPhone re-review pending.
