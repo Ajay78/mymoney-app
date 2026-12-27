@@ -1254,3 +1254,17 @@ The detailed inventory, source map, Preserve/Improve/Enhance classifications, Ne
 PR #248's approved design defaults were implemented in H1 on PR #249. The domain layer and local workspace store now cover holdings, dated manual valuations, explicitly linked Investment contributions and independent non-cash invested-basis adjustments. The More → Investments route is no longer a placeholder: users can create/edit holdings, review invested/current/gain-loss totals, record valuations, correct invested basis and link an eligible existing Investment transaction without duplicate posting. Audit history captures investment record changes. Synthetic Mutual Fund, EPF/PPF and Stock holdings plus sample valuations and explicit links are available in the isolated `?testData=1` workspace.
 
 Exact-head Actions run `51983886829` passed TypeScript, ESLint, 376 unit tests and production build at commit `685c213610289d8a81dbf43962dcf76c3e482b14`. Pages preview build succeeded at `https://feat-fm01h-h1-investment-dom.mymoney-staging.pages.dev` (successful deployment commit `95f235fee3108c4d54e58dfb68e51341801d00a7`; same source tree as the later empty CI-trigger commit). The user iPhone acceptance and explicit PR merge remain pending. No Worker/D1/OAuth/Drive or production changes occurred. Continue H1 validation before H2/H3.
+
+
+## Product-wide modern experience uplift — 27 December 2026
+
+The user has asked for bulk improvements that make My Money more user-friendly, advanced and visually futuristic. Treat this as a cross-module experience direction: premium but calm visual language; mobile-first hierarchy; progressive disclosure; consistent forms, navigation and actions; useful charts and trends; accessible light/dark themes; clear source freshness and transparent data-quality states. Take inspiration from modern fintech/productivity apps without copying branding or adding unnecessary complexity. Preserve financial rules, canonical source records and all existing staging/production approval boundaries.
+
+### Current H3.1 Wealth polish batch
+- Correct Wealth completeness so canonical account/ledger projection issues mark the summary as partial, not only unclassified broker-cash accounts.
+- Add a compact asset-allocation visual and responsive legend using the same canonical Wealth totals; no new valuation or external market source.
+- Improve review-state contrast with theme-aware design tokens.
+- Next candidates for subsequent cohesive batches: legacy upcoming-commitment visibility (separate from net worth), source freshness cues, compact holdings/liabilities hierarchy, dashboard-wide visual consistency and form/search usability.
+- Historical net-worth trends must wait for reliable dated snapshots; never reconstruct or invent history.
+
+This is an implementation direction, not approval to alter calculations, connect providers, change persistence architecture, or touch production resources.
