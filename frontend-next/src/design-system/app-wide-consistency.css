@@ -184,3 +184,37 @@
   .app-shell .transactions-workspace .tw-account-card { padding:12px; }
   .app-shell .mobile-tabs { padding-left:env(safe-area-inset-left,0px); padding-right:env(safe-area-inset-right,0px); }
 }
+
+
+/* Screenshot follow-up: preserve contrast inside nested light surfaces. */
+.app-shell .lending-workspace .lend-overview-pool {
+  color:var(--color-text) !important;
+  background:var(--color-surface) !important;
+  border-color:var(--color-border-strong);
+}
+.app-shell .lending-workspace .lend-overview-pool :is(span,small,p) {
+  color:var(--color-text-muted) !important;
+}
+.app-shell .lending-workspace .lend-overview-pool strong {
+  color:var(--color-text) !important;
+}
+.app-shell .lending-workspace .lend-overview-pool button {
+  color:var(--color-primary) !important;
+  background:var(--color-primary-subtle) !important;
+  border:1px solid var(--color-border-strong) !important;
+  font-weight:800;
+}
+.app-shell .lending-workspace .lend-overview-pool button:hover {
+  background:var(--color-surface-subtle) !important;
+}
+.app-shell .transactions-workspace .tw-balance-card .tw-balance-breakdown > span {
+  color:var(--color-text-muted);
+}
+.app-shell .transactions-workspace .tw-balance-card .tw-balance-breakdown > span > strong {
+  color:var(--color-primary) !important;
+  font-weight:800;
+}
+.app-shell .transactions-workspace .tw-account-value > strong,
+.app-shell .transactions-workspace .tw-account-detail-grid strong {
+  color:var(--color-text) !important;
+}
