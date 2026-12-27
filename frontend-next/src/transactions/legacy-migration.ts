@@ -63,6 +63,19 @@ function amount(value: unknown, collection: string, id: string, field: string, i
   }
 }
 function validId(value: unknown): value is string { return typeof value === "string" && value.trim().length > 0; }
+function checkNonNegativeMoney(value: unknown, collection: string, recordId: string, field: string, issues: LegacyMigrationIssue[], optional = false) {
+  if (optional && (value === undefined || value === null || value === "")) return;
+  if (typeof value !== "number" && typeof value !== "string") return; // the field adapter reports malformed or missing values
+  try {
+    const minor = rupeesToMinorUnits(value);
+    if (minor < 0) issue(issues, "error", collection, "negative-money", `${field} cannot be negative.`, recordId, field);
+  } catch { /* exactness and malformed values are reported by the field adapter */ }
+}
+function checkNonNegativeFields(items: readonly Raw[], collection: string, fields: readonly string[], issues: LegacyMigrationIssue[], optionalFields: readonly string[] = []) {
+  for (const item of items) for (const field of fields) {
+    checkNonNegativeMoney(item[field], collection, text(item.id) ?? "", field, issues, optionalFields.includes(field));
+  }
+}
 // Invalid source amounts produce a discarded candidate (candidate=null); zero is only a type-safe placeholder while assembling its diagnostic shape.
 function workspaceRupees(value: number | null): number { return value === null ? 0 : minorUnitsToRupeeNumber(value as never); }
 function checkIds(items: readonly Raw[], collection: string, issues: LegacyMigrationIssue[]) {
@@ -265,6 +278,27 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   const source: Record<string, Raw[]> = Object.fromEntries(keys.map(key => [key, list(root, key, issues)]));
   for (const key of keys.filter(key => !["recurring", "cashLegacyReviews", "dataHealthReviews"].includes(key))) checkIds(source[key], key, issues);
   const counts: Record<string, number> = Object.fromEntries(keys.map(key => [key, source[key].length]));
+  // Amount fields with non-negative domain semantics must fail closed before a candidate is assembled.
+  checkNonNegativeFields(source.assets, "assets", ["value"], issues);
+  checkNonNegativeFields(source.liabilities, "liabilities", ["amount", "emi", "monthlyExtra", "annualExtra"], issues, ["monthlyExtra", "annualExtra"]);
+  checkNonNegativeFields(source.investments, "investments", ["invested", "value"], issues);
+  checkNonNegativeFields(source.budgets, "budgets", ["amount"], issues);
+  checkNonNegativeFields(source.goals, "goals", ["target", "saved"], issues);
+  checkNonNegativeFields(source.goals, "goals", ["monthlyContribution", "planStartSaved"], issues, ["monthlyContribution", "planStartSaved"]);
+  checkNonNegativeFields(source.recurringTemplates, "recurringTemplates", ["amount"], issues);
+  checkNonNegativeFields(source.recurring, "recurring", ["amount"], issues);
+  checkNonNegativeFields(source.recurringOccurrences, "recurringOccurrences", ["amount"], issues, ["amount"]);
+  checkNonNegativeFields(source.paymentCommitments, "paymentCommitments", ["amount"], issues);
+  checkNonNegativeFields(source.lendingLoans, "lendingLoans", ["principal"], issues);
+  checkNonNegativeFields(source.lendingPoolFunds, "lendingPoolFunds", ["amount"], issues);
+  checkNonNegativeFields(source.lendingPoolAdjustments, "lendingPoolAdjustments", ["amount"], issues);
+  checkNonNegativeFields(source.cashAdjustments, "cashAdjustments", ["amount"], issues);
+  for (const loan of source.lendingLoans) for (const repayment of Array.isArray(loan.repayments) ? loan.repayments.filter(isRecord) : []) {
+    for (const field of ["principal", "interest", "interestDue"]) checkNonNegativeMoney(repayment[field], "lendingLoans", text(repayment.id) ?? "", field, issues, field !== "principal");
+  }
+  for (const liability of source.liabilities) if (isRecord(liability.progressBaseline)) {
+    for (const field of ["amount", "emi", "monthlyExtra", "annualExtra"]) checkNonNegativeMoney(liability.progressBaseline[field], "liabilities", text(liability.id) ?? "", `progressBaseline.${field}`, issues, field !== "amount");
+  }
 
   const accountResults = source.accounts.map(item => adaptLegacyAccount(item));
   adapterIssues(accountResults, "accounts", source.accounts.map(x => text(x.id) ?? ""), issues);
