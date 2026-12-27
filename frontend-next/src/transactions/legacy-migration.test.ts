@@ -305,6 +305,58 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.candidate?.dataHealthReviews).toHaveLength(1);
   });
 
+
+  it("preserves Lending Pool opening balance and reconciliations as observations", () => {
+    const source = fixture() as ReturnType<typeof fixture> & Record<string, unknown>;
+    source.lendingPoolOpeningBalance = {
+      id: "pool-opening-1", amount: 3000, date: "2026-12-01",
+      note: "Synthetic opening", createdAt: "2026-12-01T00:00:00.000Z",
+    };
+    source.lendingPoolReconciliations = [{
+      id: "pool-recon-1", date: "2026-12-10", countedBalance: 3100,
+      calculatedBalance: 3000, difference: 100, note: "Synthetic observation",
+      createdAt: "2026-12-10T00:00:00.000Z",
+    }];
+    const result = convertLegacyBackup(source);
+    expect(result.issues.filter(x => x.severity === "error")).toEqual([]);
+    expect(result.candidate?.lendingPoolOpeningBalance).toMatchObject({ id: "pool-opening-1", amount: 3000, date: "2026-12-01" });
+    expect(result.candidate?.lendingPoolReconciliations).toHaveLength(1);
+    expect(result.candidate?.lendingPoolReconciliations[0]).toMatchObject({ id: "pool-recon-1", countedBalance: 3100, calculatedBalance: 3000, difference: 100 });
+    expect(result.financialProjection?.poolBalanceMinor).toBe(300000);
+    expect(result.financialProjection?.poolPostingCount).toBe(0);
+  });
+
+  it("blocks duplicate Data Health review keys", () => {
+    const source = fixture();
+    source.dataHealthReviews = [
+      { key: "same-review", status: "expected", group: "Transactions", title: "First", detail: "Synthetic", reviewedAt: "2026-12-01T00:00:00.000Z" },
+      { key: "same-review", status: "dismissed", group: "Transactions", title: "Second", detail: "Synthetic", reviewedAt: "2026-12-02T00:00:00.000Z" },
+    ] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "duplicate-review-key")).toBe(true);
+  });
+
+  it("blocks conflicting singular and plural recurring occurrence transaction links", () => {
+    const source = fixture();
+    source.recurringOccurrences[0] = { ...source.recurringOccurrences[0], transactionId: "t1", transactionIds: [] } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "conflicting-transaction-link-aliases")).toBe(true);
+  });
+
+  it("recognises the legacy Lending Pool opening balance audit entity alias", () => {
+    const source = fixture();
+    source.auditLog = [{
+      id: "pool-audit-1", timestamp: "2026-12-01T00:00:00.000Z", action: "create",
+      entityType: "lending_pool_opening_balance", entityId: "pool-opening-1",
+      label: "Lending Pool opening balance", before: null, after: {},
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.issues.some(x => x.code === "quarantined-audit-event")).toBe(false);
+    expect(result.candidate?.auditLog[0]).toMatchObject({ entityType: "lending-pool-opening", entityId: "pool-opening-1" });
+  });
+
 });
 
 // All financial projection fixtures above use synthetic source records only.
