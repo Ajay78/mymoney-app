@@ -189,13 +189,19 @@ export async function mutateWorkspace({ db, principal, workspaceId, expectedWork
       after: change.operation === "delete" ? null : change.payload
     };
   });
+  const settingEvents = normalizedSettings.map(setting => ({
+    ...setting, eventId: crypto.randomUUID(),
+    before: setting.expectedPresent ? setting.expectedValue : null,
+    after: setting.operation === "delete" ? null : setting.value
+  }));
   const response = {
     workspaceId,
     workspaceRevision: expectedWorkspaceRevision + 1,
     changes: events.map(({ collection, recordId, operation, expectedRevision }) => ({
       collection, recordId, operation,
       revision: operation === "insert" ? 1 : operation === "delete" ? null : expectedRevision + 1
-    }))
+    })),
+    settings: settingEvents.map(({ key, operation }) => ({ key, operation }))
   };
 
   const batch = [
@@ -211,6 +217,14 @@ export async function mutateWorkspace({ db, principal, workspaceId, expectedWork
        VALUES (?,?,?,?,?,1,?)`,
       [workspaceId, verified.id, idempotencyKey, requestHash, expectedWorkspaceRevision, now])
   ];
+
+  for (const event of settingEvents) {
+    batch.push(statement(db,
+      "INSERT INTO workspace_mutation_settings (workspace_id,principal_id,idempotency_key,setting_key,operation,expected_present,expected_value_json,value_json,event_id,applied) VALUES (?,?,?,?,?,?,?,?,?,0)",
+      [workspaceId, verified.id, idempotencyKey, event.key, event.operation, event.expectedPresent ? 1 : 0,
+        event.expectedPresent ? JSON.stringify(event.expectedValue) : null,
+        event.operation === "upsert" ? JSON.stringify(event.value) : null, event.eventId]));
+  }
 
   for (const event of events) {
     batch.push(statement(db,
@@ -240,6 +254,17 @@ export async function mutateWorkspace({ db, principal, workspaceId, expectedWork
     }
   }
 
+  for (const event of settingEvents) {
+    const audit = {
+      id: event.eventId, timestamp: now,
+      action: event.operation === "delete" ? "delete" : event.expectedPresent ? "update" : "create",
+      entityType: "workspace-setting", entityId: event.key, before: event.before, after: event.after
+    };
+    batch.push(statement(db,
+      "INSERT INTO workspace_audit_events (workspace_id,event_id,actor_principal_id,event_json,created_at) VALUES (?,?,?,?,?)",
+      [workspaceId, event.eventId, verified.id, JSON.stringify(audit), now]));
+  }
+
   for (const event of events) {
     const audit = {
       id: event.eventId, timestamp: now, action: event.operation,
@@ -249,6 +274,16 @@ export async function mutateWorkspace({ db, principal, workspaceId, expectedWork
     batch.push(statement(db,
       "INSERT INTO workspace_audit_events (workspace_id,event_id,actor_principal_id,event_json,created_at) VALUES (?,?,?,?,?)",
       [workspaceId, event.eventId, verified.id, JSON.stringify(audit), now]));
+  }
+
+  for (const setting of settingEvents) {
+    if (setting.operation === "delete") {
+      batch.push(statement(db, "DELETE FROM workspace_settings WHERE workspace_id=? AND setting_key=?", [workspaceId, setting.key]));
+    } else {
+      batch.push(statement(db,
+        "INSERT INTO workspace_settings (workspace_id,setting_key,value_json,updated_at) VALUES (?,?,?,?) ON CONFLICT(workspace_id,setting_key) DO UPDATE SET value_json=excluded.value_json,updated_at=excluded.updated_at",
+        [workspaceId, setting.key, JSON.stringify(setting.value), now]));
+    }
   }
 
   batch.push(
