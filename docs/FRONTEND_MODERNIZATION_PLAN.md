@@ -559,3 +559,7 @@ This checkpoint supersedes earlier FM-01K notes that described the Next Worker a
 - No real financial records have been imported or synced. Production `main`, production Worker/D1, OAuth/Drive and the legacy app remain untouched.
 
 Detailed implementation and release gates: [FM-01K Workspace Sync Implementation](FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). Exact-head CI, live stable-origin browser verification, staging migration/deployment, iPhone acceptance, legacy mapping/import rehearsal, backup/reconciliation and rollback rehearsal remain separate gates. The source PR merges are complete. Migration 0007 and staging browser/iPhone acceptance remain separate gates. Separate approval remains required for production actions and real-data migration.
+
+## FM-01K atomic import protocol update — 27 December 2026
+
+The next migration slice is a read-only preflight and a documented all-or-nothing import protocol. It may only use one atomic D1 batch when the complete replacement fits the current 100-change and 256 KiB request limits; otherwise it must remain blocked pending a separate generation-staging/atomic-activation architecture. Do not chunk visible workspace mutations. PR #287 is still draft; PR #288 adds pure preflight logic/tests and documentation only. Import, D1 migration and production/legacy cutover remain disabled.
