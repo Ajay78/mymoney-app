@@ -18,7 +18,6 @@ export default function WorkspaceSyncPanel({ onRetry, onResolveConflict }: { onR
   const [state, setState] = useState<{ status: WorkspaceSyncStatus; message: string }>(initial);
   useEffect(() => subscribeWorkspaceSync((status, message) => setState({ status, message })), []);
   const healthy = state.status === "synced";
-  const attention = ["conflict", "needs-attention", "unavailable", "offline"].includes(state.status);
   return <section className="settings-card" aria-labelledby="workspace-sync-title">
     <div className="settings-card-heading">
       <span className="settings-card-icon" aria-hidden="true">⇄</span>
