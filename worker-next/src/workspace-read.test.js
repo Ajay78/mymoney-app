@@ -6,12 +6,16 @@ import { VERIFIED_PRINCIPAL_ISSUER } from "./workspace-access.js";
 import { readWorkspaceSnapshot } from "./workspace-read.js";
 
 const migration = await readFile(new URL("../migrations/0001_workspace_storage.sql", import.meta.url), "utf8");
+const migration2 = await readFile(new URL("../migrations/0002_atomic_record_updates.sql", import.meta.url), "utf8");
+const migration3 = await readFile(new URL("../migrations/0003_workspace_revision_guard.sql", import.meta.url), "utf8");
 const principal = { issuer: VERIFIED_PRINCIPAL_ISSUER, id: "principal-read-test" };
 
 function seed() {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(migration);
+  db.exec(migration2);
+  db.exec(migration3);
   db.prepare("INSERT INTO workspaces (id,name,created_at,updated_at) VALUES ('ws-read','Synthetic','t0','t0')").run();
   db.prepare("INSERT INTO workspace_memberships (workspace_id,principal_id,role,created_at) VALUES ('ws-read','principal-read-test','owner','t0')").run();
   db.prepare("INSERT INTO workspace_records (workspace_id,collection,record_id,payload_json,revision,created_at,updated_at) VALUES ('ws-read','accounts','account-1',?,2,'t0','t1')")
@@ -62,6 +66,7 @@ describe("consistent workspace snapshot reads", () => {
       const snapshot = await readWorkspaceSnapshot({ db: d1, principal, workspaceId: "ws-read" });
       assert.equal(d1.batches, 1);
       assert.equal(snapshot.role, "owner");
+      assert.equal(snapshot.workspaceRevision, 1);
       assert.equal(snapshot.collections.accounts.length, 1);
       assert.equal(snapshot.collections.transactions.length, 1);
       assert.equal(snapshot.settings.brokerCashAccountIds.length, 0);
