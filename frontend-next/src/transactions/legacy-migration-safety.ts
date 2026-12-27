@@ -146,6 +146,7 @@ export async function createVerifiedMigrationRollbackCheckpoint(args: {
  */
 export async function rollbackFromMigrationCheckpoint(args: {
   checkpointId: string;
+  expectedCheckpointSha256: string;
   scope: string;
   currentPayload: string;
   provider?: BackupProvider;
@@ -158,6 +159,9 @@ export async function rollbackFromMigrationCheckpoint(args: {
     throw new Error("The selected rollback checkpoint is missing or belongs to another workspace.");
   }
   recordCountFromEnvelope(checkpoint.payload);
+  if (!await verifyMigrationSourceFingerprint(checkpoint.payload, args.expectedCheckpointSha256)) {
+    throw new Error("The selected rollback checkpoint fingerprint does not match. Restore was blocked.");
+  }
   const guard = await createVerifiedMigrationRollbackCheckpoint({
     payload: args.currentPayload,
     scope: args.scope,
