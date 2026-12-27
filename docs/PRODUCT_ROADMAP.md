@@ -1326,3 +1326,20 @@ The Reports and Spending Analysis implementation has been reconciled onto the la
 
 ### FM-01I Reports delivery reconciliation — 27 December 2026
 The Reports and Spending Analysis implementation has been reconciled onto the latest `staging-next` baseline. Preserve Settings workspace changes and current documentation; verify Reports navigation, analytics calculations, CSV export, print/PDF layout, and mobile/theme presentation before merge. Production remains out of scope.
+
+
+### FM-01K — Interactive navigation icon refresh
+After FM-01I Reports and FM-01J Settings are integrated, standardise navigation icons across desktop and mobile tabs. Preserve current navigation structure and labels; add subtle interactive states without increasing tab-bar height or creating visual clutter. Validate on the isolated staging preview and iPhone before merge.
+
+
+### FM-01K More-menu icon consistency follow-up — 27 December 2026
+- Extended the shared outlined SVG icon system into all ten More-menu shortcuts, including Settings & Backups.
+- Added matching outlined icon containers and hover, focus, press/tap feedback; retained shortcut labels, descriptions, ordering, and existing navigation destinations.
+- Reused the same icon artwork in the generic module placeholder and retained reduced-motion support. Added a regression test covering all ten More shortcuts and Reports navigation.
+- Exact-head CI and a refreshed isolated Pages preview are required before iPhone acceptance. PR #259 remains open and unmerged; production remains untouched.
+
+
+### FM-01K More menu icon consistency (27 December 2026)
+- Extended the shared outlined SVG icon system to every shortcut card in More, including Settings & Backups, and the workspace identity icon.
+- Added matching hover, keyboard-focus, pressed/tap and reduced-motion behaviour without changing shortcut labels, descriptions, destinations or card layout.
+- Added regression coverage for all ten More shortcuts and navigation from a shortcut. Exact-head CI and a refreshed isolated staging preview are required before iPhone re-review; keep PR open until that review and explicit merge approval.

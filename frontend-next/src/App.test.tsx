@@ -77,7 +77,7 @@ describe("My Money Next staging Home", () => {
 
     navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
     const tabs = navigation.getAllByRole("button").map((button) => button.textContent?.trim());
-    expect(tabs).toEqual(["Home", "Activity", "Accounts", "↔Personal Lending", "More"]);
+    expect(tabs).toEqual(["Home", "Activity", "Accounts", "Personal Lending", "More"]);
     expect(navigation.getByRole("button", { name: /Personal Lending/ })).toHaveClass("active");
 
     fireEvent.click(navigation.getByRole("button", { name: "More" }));
@@ -157,6 +157,44 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByText("Total spending")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Back to More/ }));
     expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
+  });
+
+  it("uses the shared outlined interactive icons for every More shortcut", () => {
+    render(<App />);
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: "More" }));
+    const shortcuts = screen.getAllByRole("button").filter((button) => button.classList.contains("more-menu-card"));
+    expect(shortcuts).toHaveLength(10);
+    shortcuts.forEach((shortcut) => {
+      expect(shortcut.querySelector("svg.tab-icon")).toBeInTheDocument();
+      expect(shortcut.querySelector(".more-menu-icon")).toBeInTheDocument();
+    });
+    fireEvent.click(shortcuts.find((shortcut) => shortcut.textContent?.includes("Investments"))!);
+    expect(screen.getByRole("heading", { name: "Investments" })).toBeInTheDocument();
+  });
+
+  it("renders the shared outlined icons across desktop and mobile navigation", () => {
+    render(<App />);
+    const desktopNav = screen.getByRole("navigation", { name: "Workspace navigation" });
+    const mobileNav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(desktopNav.querySelectorAll("svg.tab-icon")).toHaveLength(4);
+    expect(mobileNav.querySelectorAll("svg.tab-icon")).toHaveLength(4);
+    expect(within(mobileNav).getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(within(mobileNav).getByRole("button", { name: "Activity" }));
+    expect(within(mobileNav).getByRole("button", { name: "Activity" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("uses the shared outlined interactive icons for every More shortcut", () => {
+    render(<App />);
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: "More" }));
+    const shortcuts = document.querySelectorAll("button.more-menu-card");
+    expect(shortcuts).toHaveLength(10);
+    shortcuts.forEach((shortcut) => {
+      expect(shortcut.querySelector("svg.tab-icon")).toBeInTheDocument();
+      expect(shortcut.querySelector(".more-menu-icon")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Reports/ }));
+    expect(screen.getByRole("heading", { name: "Reports" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Reporting month")).toBeInTheDocument();
   });
 
 });

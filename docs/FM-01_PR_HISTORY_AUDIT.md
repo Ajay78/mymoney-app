@@ -1159,3 +1159,22 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Reconciled the Reports implementation onto the current `staging-next` baseline, preserving the merged Settings workspace.
 - Preserved the current documentation baseline rather than replacing newer PR #256/#258 documentation with stale copies.
 - Reports modules, navigation, and app coverage are integrated as a staging-only change; merge is conditional on exact-head verification and preview deployment.
+
+
+## FM-01K — Interactive navigation icon refresh (27 December 2026)
+- Started after PRs #257 and #258 were merged into `staging-next`.
+- Scope: shared outlined SVG icons across desktop/mobile navigation, consistent active state, hover/focus/pressed interaction, accessible labels and reduced-motion handling.
+- Validation and isolated preview pending.
+
+
+### PR #259 — FM-01K More-menu icon consistency follow-up (27 December 2026)
+- Extended the shared `NavIcon` component to every More-menu shortcut, replacing mixed glyphs while preserving accessible button names and route behaviour.
+- Added matching icon-container hover/focus/pressed states and reduced-motion handling; reused the outlined icon in the generic module placeholder.
+- Added a regression test asserting all ten More shortcuts render outlined SVG icons and that Reports still opens correctly.
+- Updated roadmap and feature register. This is a follow-up to the existing open PR #259; no merge or production action is authorised by this change.
+
+
+### FM-01K More menu icon extension (27 December 2026)
+- Extended PR #259 to cover the ten More shortcut cards and module workspace identity icon using the shared NavIcon component.
+- Added compact outlined treatment and matching hover, focus-visible, pressed/tap and reduced-motion states. Existing labels, routes and layout preserved.
+- Added regression test for all ten More shortcuts and shortcut navigation. Updated staging preview and exact-head CI are pending; PR remains open and unmerged pending iPhone review and explicit merge approval.

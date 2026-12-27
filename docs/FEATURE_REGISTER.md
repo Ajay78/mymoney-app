@@ -1169,3 +1169,21 @@ Next currently routes More → Reports to the generic unimplemented-module place
 - Reports and Spending Analysis implementation is integrated onto the current `staging-next` baseline, preserving the merged Settings workspace and theme/gear behaviour.
 - Report projections remain read-only; no schema, Worker, D1, OAuth, Drive, or production changes.
 - Exact-head CI and isolated Cloudflare Pages preview are required before merge.
+
+
+### FM-01K — Interactive navigation icon refresh (27 December 2026)
+- Replace mixed text glyphs and one-off SVGs with a shared outlined icon system across desktop sidebar and mobile bottom navigation.
+- Add compact outlined active states, hover/focus feedback, pressed/tap response, and reduced-motion support while preserving existing tab labels, routes, and layout.
+- Stage and verify on iPhone before merge; production remains untouched.
+
+
+### FM-01K — More-menu icon consistency follow-up (27 December 2026)
+- All ten More shortcuts now use the shared outlined SVG icon component rather than mixed text glyphs.
+- Shortcut icon containers now share the navigation's subtle hover/focus/pressed treatment, with reduced-motion support and unchanged labels/routes.
+- Added automated coverage for all ten shortcut icons and a Reports navigation action. Exact-head verification and iPhone review remain pending.
+
+
+### FM-01K More menu icon consistency (27 December 2026)
+- All ten More menu shortcuts now use the same outlined SVG artwork as desktop/mobile navigation; text glyph icons are no longer shown in the shortcut tiles.
+- Interactive feedback includes hover/focus, pressed/tap and reduced-motion handling. Labels, descriptions and navigation destinations remain unchanged.
+- Workspace identity icon also uses the selected module's shared SVG. Staging validation and iPhone re-review pending.
