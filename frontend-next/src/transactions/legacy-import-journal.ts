@@ -28,7 +28,8 @@ export type ImportJournalRecord = Readonly<{
 
 export interface ImportJournalStore {
   get(scopeKey: string): Promise<ImportJournalRecord | null>;
-  put(record: ImportJournalRecord): Promise<void>;
+  /** Atomic compare-and-set: null means insert-only; otherwise require this current status. */
+  put(record: ImportJournalRecord, expectedStatus: ImportJournalStatus | null): Promise<boolean>;
 }
 
 const HEX_256 = /^[a-f0-9]{64}$/;
@@ -103,7 +104,16 @@ export class PersistentImportJournal {
       }
       return existing;
     }
-    await this.store.put(record);
+    const inserted = await this.store.put(record, null);
+    if (!inserted) {
+      const raced = await this.store.get(record.scopeKey);
+      if (!raced) throw new Error("The import journal could not be created.");
+      assertValid(raced);
+      if (raced.requestSha256 !== record.requestSha256 || raced.idempotencyKey !== record.idempotencyKey) {
+        throw new Error("An import journal already exists with different request identity.");
+      }
+      return raced;
+    }
     return record;
   }
 
@@ -167,7 +177,8 @@ export class PersistentImportJournal {
       ...stored, status, updatedAt: this.now(), ...(reason ? { reason } : {})
     };
     assertValid(updated);
-    await this.store.put(updated);
+    const saved = await this.store.put(updated, stored.status);
+    if (!saved) throw new Error("The import journal changed in another tab; reload its durable state before continuing.");
     return updated;
   }
 }
@@ -206,12 +217,25 @@ export class IndexedDbImportJournalStore implements ImportJournalStore {
     });
   }
 
-  async put(record: ImportJournalRecord): Promise<void> {
+  async put(record: ImportJournalRecord, expectedStatus: ImportJournalStatus | null): Promise<boolean> {
     const db = await this.open();
-    await new Promise<void>((resolve, reject) => {
+    return new Promise<boolean>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(record);
-      tx.oncomplete = () => resolve();
+      const store = tx.objectStore(STORE_NAME);
+      let applied = false;
+      const read = store.get(record.scopeKey);
+      read.onsuccess = () => {
+        const existing = read.result as ImportJournalRecord | undefined;
+        const canWrite = expectedStatus === null ? !existing : existing?.status === expectedStatus;
+        if (!canWrite) return;
+        if (existing && (existing.ownerId !== record.ownerId || existing.workspaceId !== record.workspaceId ||
+            existing.importId !== record.importId || existing.requestSha256 !== record.requestSha256 ||
+            existing.idempotencyKey !== record.idempotencyKey)) return;
+        if (expectedStatus === null) store.add(record);
+        else store.put(record);
+        applied = true;
+      };
+      tx.oncomplete = () => resolve(applied);
       tx.onerror = () => reject(tx.error ?? new Error("Could not persist import recovery journal."));
       tx.onabort = () => reject(tx.error ?? new Error("Import recovery journal write was aborted."));
     });
