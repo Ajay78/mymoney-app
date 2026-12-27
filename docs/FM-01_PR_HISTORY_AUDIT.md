@@ -1153,3 +1153,9 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Reconciled the Reports implementation onto the current `staging-next` baseline, preserving the merged Settings workspace.
 - Preserved the current documentation baseline rather than replacing newer PR #256/#258 documentation with stale copies.
 - Reports modules, navigation, and app coverage are integrated as a staging-only change; merge is conditional on exact-head verification and preview deployment.
+
+
+## PR #257 — Reports and Spending Analysis conflict reconciliation (27 December 2026)
+- Reconciled the Reports implementation onto the current `staging-next` baseline, preserving the merged Settings workspace.
+- Preserved the current documentation baseline rather than replacing newer PR #256/#258 documentation with stale copies.
+- Reports modules, navigation, and app coverage are integrated as a staging-only change; merge is conditional on exact-head verification and preview deployment.

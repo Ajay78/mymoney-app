@@ -1322,3 +1322,7 @@ Full Data Health/Audit/Corrections and backup/import parity remain FM-01J. Full 
 
 ### FM-01I Reports delivery reconciliation — 27 December 2026
 The Reports and Spending Analysis implementation has been reconciled onto the latest `staging-next` baseline. Preserve Settings workspace changes and current documentation; verify Reports navigation, analytics calculations, CSV export, print/PDF layout, and mobile/theme presentation before merge. Production remains out of scope.
+
+
+### FM-01I Reports delivery reconciliation — 27 December 2026
+The Reports and Spending Analysis implementation has been reconciled onto the latest `staging-next` baseline. Preserve Settings workspace changes and current documentation; verify Reports navigation, analytics calculations, CSV export, print/PDF layout, and mobile/theme presentation before merge. Production remains out of scope.

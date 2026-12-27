@@ -1163,3 +1163,9 @@ Next currently routes More → Reports to the generic unimplemented-module place
 - Reports and Spending Analysis implementation is integrated onto the current `staging-next` baseline, preserving the merged Settings workspace and theme/gear behaviour.
 - Report projections remain read-only; no schema, Worker, D1, OAuth, Drive, or production changes.
 - Exact-head CI and isolated Cloudflare Pages preview are required before merge.
+
+
+### FM-01I Reports implementation reconciliation — 27 December 2026
+- Reports and Spending Analysis implementation is integrated onto the current `staging-next` baseline, preserving the merged Settings workspace and theme/gear behaviour.
+- Report projections remain read-only; no schema, Worker, D1, OAuth, Drive, or production changes.
+- Exact-head CI and isolated Cloudflare Pages preview are required before merge.
