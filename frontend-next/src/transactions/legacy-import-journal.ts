@@ -36,7 +36,9 @@ const HEX_256 = /^[a-f0-9]{64}$/;
 const SAFE_ID = /^[A-Za-z0-9._:-]{1,200}$/;
 
 function assertValid(record: ImportJournalRecord): void {
-  if (record.schemaVersion !== 1 || !SAFE_ID.test(record.ownerId) ||
+  if (record.schemaVersion !== 1 || !["prepared", "submitted", "unknown", "committed", "not_committed", "needs_manual_recovery"].includes(record.status) ||
+      !record.expectedCollectionCounts || typeof record.expectedCollectionCounts !== "object" || Array.isArray(record.expectedCollectionCounts) ||
+      !SAFE_ID.test(record.ownerId) ||
       !SAFE_ID.test(record.workspaceId) || !SAFE_ID.test(record.importId) ||
       !SAFE_ID.test(record.checkpointId) || !SAFE_ID.test(record.idempotencyKey)) {
     throw new Error("Import journal identity is invalid.");
@@ -58,7 +60,7 @@ function assertValid(record: ImportJournalRecord): void {
 }
 
 export function importJournalScope(ownerId: string, workspaceId: string, importId: string): string {
-  return [ownerId, workspaceId, importId].join(":");
+  return JSON.stringify([ownerId, workspaceId, importId]);
 }
 
 export function createPreparedImportJournal(input: Omit<ImportJournalRecord,
@@ -99,6 +101,12 @@ export class PersistentImportJournal {
     if (existing) {
       assertValid(existing);
       if (existing.requestSha256 !== record.requestSha256 ||
+          existing.sourceSha256 !== record.sourceSha256 ||
+          existing.checkpointId !== record.checkpointId ||
+          existing.checkpointSha256 !== record.checkpointSha256 ||
+          existing.mapperVersion !== record.mapperVersion ||
+          existing.preImportRevision !== record.preImportRevision ||
+          JSON.stringify(existing.expectedCollectionCounts) !== JSON.stringify(record.expectedCollectionCounts) ||
           existing.idempotencyKey !== record.idempotencyKey) {
         throw new Error("An import journal already exists with different request identity.");
       }
@@ -109,7 +117,11 @@ export class PersistentImportJournal {
       const raced = await this.store.get(record.scopeKey);
       if (!raced) throw new Error("The import journal could not be created.");
       assertValid(raced);
-      if (raced.requestSha256 !== record.requestSha256 || raced.idempotencyKey !== record.idempotencyKey) {
+      if (raced.requestSha256 !== record.requestSha256 || raced.sourceSha256 !== record.sourceSha256 ||
+          raced.checkpointId !== record.checkpointId || raced.checkpointSha256 !== record.checkpointSha256 ||
+          raced.mapperVersion !== record.mapperVersion || raced.preImportRevision !== record.preImportRevision ||
+          JSON.stringify(raced.expectedCollectionCounts) !== JSON.stringify(record.expectedCollectionCounts) ||
+          raced.idempotencyKey !== record.idempotencyKey) {
         throw new Error("An import journal already exists with different request identity.");
       }
       return raced;
