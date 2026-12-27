@@ -1,0 +1,33 @@
+name: Next Worker verification
+
+on:
+  pull_request:
+    branches:
+      - staging-next
+    paths:
+      - "worker-next/**"
+      - ".github/workflows/worker-next-verify.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-next-verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Worker safety and D1 migration tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker-next
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Worker and D1 migration tests
+        run: npm test
