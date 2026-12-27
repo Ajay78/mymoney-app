@@ -249,6 +249,7 @@ export function deriveDataHealth(snapshot: Pick<WorkspaceSnapshot, "accounts" | 
     if (!validDate(item.date) || !nonNegative(Math.abs(Number(item.deltaPaise)))) add("Investments & Wealth", "check", "Invalid invested-basis adjustment", "Adjustment " + (index + 1) + " · Review its date and amount.", sectionTarget("investments"));
   });
   uniqueIds(liabilities, "Investments & Wealth", "Liability", "wealth");
+  uniqueIds(assets, "Investments & Wealth", "Manual asset", "wealth");
   liabilities.forEach((item, index) => {
     if (!nonNegative(item.outstandingPaise)) add("Investments & Wealth", "check", "Invalid liability balance", "Liability " + (index + 1) + " · Outstanding balance must be non-negative paise.", sectionTarget("wealth"));
     if (item.recurringTemplateId && !exists(recurringTemplates, item.recurringTemplateId)) add("Investments & Wealth", "review", "Liability payment link needs review", "Liability " + (index + 1) + " · Its linked recurring payment is unavailable.", sectionTarget("wealth"));
