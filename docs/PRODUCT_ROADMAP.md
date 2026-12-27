@@ -1337,3 +1337,9 @@ After FM-01I Reports and FM-01J Settings are integrated, standardise navigation 
 - Added matching outlined icon containers and hover, focus, press/tap feedback; retained shortcut labels, descriptions, ordering, and existing navigation destinations.
 - Reused the same icon artwork in the generic module placeholder and retained reduced-motion support. Added a regression test covering all ten More shortcuts and Reports navigation.
 - Exact-head CI and a refreshed isolated Pages preview are required before iPhone acceptance. PR #259 remains open and unmerged; production remains untouched.
+
+
+### FM-01K More menu icon consistency (27 December 2026)
+- Extended the shared outlined SVG icon system to every shortcut card in More, including Settings & Backups, and the workspace identity icon.
+- Added matching hover, keyboard-focus, pressed/tap and reduced-motion behaviour without changing shortcut labels, descriptions, destinations or card layout.
+- Added regression coverage for all ten More shortcuts and navigation from a shortcut. Exact-head CI and a refreshed isolated staging preview are required before iPhone re-review; keep PR open until that review and explicit merge approval.
