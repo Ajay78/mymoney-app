@@ -352,6 +352,16 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   checkReferenceList(source.recurringOccurrences, "recurringOccurrences", "transactionIds", "transactionId", transactionIds, issues);
   checkOccurrenceLinkAliases(source.recurringOccurrences, issues);
   checkReferences(source.paymentCommitments, "paymentCommitments", "transactionId", transactionIds, issues);
+  for (const commitment of source.paymentCommitments) {
+    if (commitment.status === "paid" && !validId(commitment.transactionId)) {
+      issue(issues, "error", "paymentCommitments", "missing-paid-commitment-transaction", "A paid commitment must retain a link to its existing payment transaction; no transaction will be created.", text(commitment.id) ?? undefined, "transactionId");
+    }
+  }
+  for (const occurrence of source.recurringOccurrences) {
+    if (occurrence.transactionId !== undefined && occurrence.transactionId !== null && occurrence.transactionId !== "" && !validId(occurrence.transactionId)) {
+      issue(issues, "error", "recurringOccurrences", "invalid-singular-transaction-link", "transactionId must be a non-empty string when supplied.", text(occurrence.id) ?? undefined, "transactionId");
+    }
+  }
   for (const tx of source.transactions) {
     if (tx.lendingLoanId || tx.lendingRepaymentId) {
       if (!validId(tx.lendingLoanId) || !validId(tx.lendingRepaymentId) || !loanIds.has(tx.lendingLoanId) || !repaymentLinks.has(`${tx.lendingLoanId}:${tx.lendingRepaymentId}`)) {
