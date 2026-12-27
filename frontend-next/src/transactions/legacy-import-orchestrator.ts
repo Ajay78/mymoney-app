@@ -59,8 +59,69 @@ export async function executeLegacyImportOnce(args: {
   };
 
   let current = await journal.prepare(record);
+  if (current.status === "submitted" || current.status === "unknown") {
+    await runtime.freezeWorkspace();
+    let checkpointVerified = false;
+    try { checkpointVerified = await runtime.verifyPreImportCheckpoint(current.checkpointId, current.checkpointSha256); }
+    catch { checkpointVerified = false; }
+    if (!checkpointVerified) {
+      const reason = "The saved pre-import checkpoint cannot be verified; recovery remains blocked.";
+      await runtime.keepWorkspaceBlocked(reason);
+      return { status: "blocked", journal: current, reason };
+    }
+    let lookup: Awaited<ReturnType<LegacyImportRuntime["lookupIdempotency"]>>;
+    try {
+      lookup = await runtime.lookupIdempotency({ workspaceId: current.workspaceId, idempotencyKey: current.idempotencyKey });
+    } catch { lookup = "unavailable"; }
+    let remote: ImportRemoteSnapshot;
+    try { remote = await runtime.readWorkspace(); }
+    catch {
+      if (current.status === "submitted") current = await journal.markUnknown(current);
+      const reason = "The interrupted import still has no fresh remote read-back; do not retry or resume editing.";
+      await runtime.keepWorkspaceBlocked(reason);
+      return { status: "blocked", journal: current, reason };
+    }
+    if (remote.workspaceId !== current.workspaceId) {
+      const reason = "The recovery read-back belongs to a different workspace.";
+      const blocked = await journal.requireManualRecovery(current, reason);
+      await runtime.keepWorkspaceBlocked(reason);
+      return { status: "blocked", journal: blocked, reason };
+    }
+    if (lookup === "committed" && Number.isSafeInteger(remote.revision) && remote.revision > current.preImportRevision) {
+      try {
+        const proof = await runtime.reconcile({ candidate: args.candidate, remote });
+        if (proof.matches && proof.auditEventPresent) {
+          current = await journal.markCommitted(current, {
+            idempotencyLookup: "committed", candidateReadBackMatches: true,
+            fullReconciliationPassed: true, auditEventPresent: true
+          });
+          await runtime.resumeWorkspace();
+          return { status: "committed", journal: current };
+        }
+      } catch { /* preserve the ambiguous state below */ }
+    }
+    if (lookup === "rejected") {
+      try {
+        const unchanged = await runtime.matchesPreImportSnapshot(remote);
+        const candidatePresent = await runtime.containsCandidateSnapshot(remote);
+        if (unchanged && !candidatePresent) {
+          current = await journal.markNotCommitted(current, {
+            terminalServerRejection: true, preImportReadBackMatches: true, candidateReadBackMatches: false
+          });
+          await runtime.resumeWorkspace();
+          return { status: "not_committed", journal: current };
+        }
+      } catch { /* preserve the ambiguous state below */ }
+    }
+    if (current.status === "submitted") current = await journal.markUnknown(current);
+    const reason = lookup === "not_found_now"
+      ? "No idempotency row is visible yet; the original request may still commit. No retry was made."
+      : "The interrupted import has no conclusive server and read-back evidence. Keep the workspace blocked.";
+    await runtime.keepWorkspaceBlocked(reason);
+    return { status: "blocked", journal: current, reason };
+  }
   if (current.status !== "prepared") {
-    const reason = "A prior submission or terminal recovery state already exists; this coordinator will not resubmit it.";
+    const reason = "This import already reached a terminal recovery state; it cannot be submitted again.";
     await runtime.keepWorkspaceBlocked(reason);
     return { status: "blocked", journal: current, reason };
   }
