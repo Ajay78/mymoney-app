@@ -181,15 +181,17 @@ async function readRemote(workspaceId: string, auditLog: WorkspaceSnapshot["audi
   return { snapshot, state: { workspaceRevision: response.workspaceRevision, revisions: response.revisions }, response };
 }
 
-export async function connectWorkspaceSync(
+async function performWorkspaceSyncConnect(
   getLocal: () => WorkspaceSnapshot,
   replaceLocal: (snapshot: WorkspaceSnapshot) => void
 ): Promise<void> {
+  if (draining) await draining.catch(() => undefined);
+  applyLocalSnapshot = replaceLocal;
   publish("checking", "Checking the passkey session.");
   try {
     const authenticated = await getPasskeySession();
     if (!authenticated) {
-      bootstrapped = true; activeWorkspaceId = ""; baseSnapshot = null; baseSettings = {}; workspaceState = null; latestLocal = null;
+      bootstrapped = true; activeWorkspaceId = ""; baseSnapshot = null; baseSettings = {}; workspaceState = null; latestLocal = null; conflictBase = null; conflictLocal = null;
       publish("signed-out", "No active passkey session. This device continues using its local workspace.");
       return;
     }
