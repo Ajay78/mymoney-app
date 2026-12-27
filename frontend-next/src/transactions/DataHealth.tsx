@@ -11,7 +11,9 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata",
 function targetLabel(target: DataHealthTarget | null) {
   if (!target) return "No linked record";
   if (target.type === "transaction") return "Activity transaction";
-  if (target.type === "loan") return "Personal Lending loan";\n  if (target.type === "repayment") return "Personal Lending repayment";\n  return "Related workspace";
+  if (target.type === "loan") return "Personal Lending loan";
+  if (target.type === "repayment") return "Personal Lending repayment";
+  return "Related workspace";
 }
 
 export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }: Props) {
@@ -29,7 +31,8 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
     if (!target) return;
     if (target.type === "transaction") onOpenTransaction(target.id);
     else if (target.type === "loan") onOpenLoan(target.id);
-    else if (target.type === "repayment") onOpenLoan(target.loanId, target.repaymentId);\n    else onNavigate?.(target.section);
+    else if (target.type === "repayment") onOpenLoan(target.loanId, target.repaymentId);
+    else onNavigate?.(target.section);
   }
   function reviewFinding(finding: DataHealthFinding, status: "expected" | "dismissed") {
     try {
