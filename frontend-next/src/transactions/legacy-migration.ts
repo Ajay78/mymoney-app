@@ -1,7 +1,7 @@
 import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyReconciliation, adaptLegacyTransaction } from "../domain/records";
 import { adaptLegacyBudget, adaptLegacyGoal, adaptLegacyPaymentCommitment, adaptLegacyRecurringOccurrence, adaptLegacyRecurringTemplate } from "../domain/planning-records";
-import { adaptLegacyLendingLoan, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolFund } from "../domain/lending-pool-postings";
-import { isDateOnly } from "../domain/dates";
+import { adaptLegacyLendingLoan, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolFund, deriveLendingPoolProjection } from "../domain/lending-pool-postings";
+import { isDateOnly, type DateOnly } from "../domain/dates";
 import { minorUnitsToRupeeNumber, rupeesToMinorUnits } from "../domain/money";
 import type { InvestmentHolding } from "../domain/investments";
 import type { LiabilityRecord, LiabilityType } from "../domain/liabilities";
@@ -176,7 +176,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   const issues: LegacyMigrationIssue[] = [];
   if (!isRecord(input)) {
     issue(issues, "error", "backup", "invalid-root", "Legacy backup root must be a JSON object.");
-    return { candidate: null, sourceArchive: {}, issues, counts: {}, canImport: false };
+    return { candidate: null, financialProjection: null, sourceArchive: {}, issues, counts: {}, canImport: false };
   }
   const root = clone(input);
   const keys = ["accounts","transactions","assets","liabilities","budgets","goals","investments","recurringTemplates","recurringOccurrences","paymentCommitments","lendingLoans","accountReconciliations","cashAdjustments","cashLegacyReviews","duplicateReviews","dataHealthReviews","auditLog","recurring","lendingPoolFunds","lendingPoolAdjustments"];
@@ -307,6 +307,35 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   for (const liability of liabilities) if (liability.recurringTemplateId && !templateIdSet.has(liability.recurringTemplateId)) issue(issues, "error", "liabilities", "missing-recurring-link", "Liability recurringTemplateId does not resolve.", liability.id);
   for (const template of templateRows) if (validId(template.liabilityId) && !source.liabilities.some(x => x.id === template.liabilityId)) issue(issues, "error", "recurringTemplates", "missing-liability-link", "Recurring template liabilityId does not resolve.", text(template.id) ?? undefined);
 
+  const projectionDates = [
+    ...transactionResults.map(x => x.value.effectiveDate),
+    ...cashResults.map(x => x.value.effectiveDate),
+    ...loanResults.flatMap(x => [x.value.effectiveDate, ...x.value.repayments.map(r => r.effectiveDate)]),
+    ...fundResults.map(x => x.value.effectiveDate),
+    ...poolAdjustmentResults.map(x => x.value.effectiveDate),
+  ].filter((value): value is DateOnly => value !== null).sort();
+  let financialProjection: LegacyFinancialProjection | null = null;
+  const projectionDate = projectionDates.at(-1);
+  if (projectionDate) {
+    const projection = deriveLendingPoolProjection({
+      accounts: accountResults.map(x => x.value),
+      transactions: transactionResults.map(x => x.value),
+      cashAdjustments: cashResults.map(x => x.value),
+      loans: loanResults.map(x => x.value),
+      poolFunds: fundResults.map(x => x.value),
+      poolAdjustments: poolAdjustmentResults.map(x => x.value),
+      asOfDate: projectionDate,
+    });
+    projection.issues.forEach(entry => issue(issues, "error", "financialProjection", entry.code, entry.message, entry.sourceRecordId));
+    financialProjection = {
+      asOfDate: projection.asOfDate,
+      accountPostingCount: projection.accountPostings.length,
+      poolPostingCount: projection.poolPostings.length,
+      poolBalanceMinor: projection.poolBalanceMinor,
+      issues: projection.issues.map(entry => entry.message),
+    };
+  }
+
   const candidate: WorkspaceSnapshot = {
     accounts: source.accounts.map((raw, i) => {
       const adapted = accountResults[i].value;
@@ -333,5 +362,5 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   checkReferences(source.cashLegacyReviews.filter(x => validId(x.walletId)), "cashLegacyReviews", "walletId", accountIds, issues);
   const countsOut = { ...counts, manualAssets: assets.length, mappedLiabilities: liabilities.length, investmentHoldings: holdings.length, mappedAuditEvents: auditLog.length, quarantinedAuditEvents: issues.filter(x => x.collection === "auditLog").length };
   const errors = issues.some(x => x.severity === "error");
-  return { candidate: errors ? null : candidate, sourceArchive: root, issues, counts: countsOut, canImport: false };
+  return { candidate: errors ? null : candidate, financialProjection, sourceArchive: root, issues, counts: countsOut, canImport: false };
 }
