@@ -1,6 +1,6 @@
 # My Money Next — Frontend Modernisation Programme
 
-**Status:** FM-01 foundation, design system, Dashboard, navigation and FM-01E slices #141–#151 are merged to `staging-next`. Latest feature-code merge: PR #151, `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; user reported the preview passed and the matching merged staging deployment succeeded. Documentation reconciliation PR #152 merged as `8d59dd7cb914ed200746953b727b36107949db57`. Full legacy parity and module acceptance remain in progress. No production `main` merge, backend integration or cutover is authorised. See `docs/FM-01_PR_HISTORY_AUDIT.md` for the complete PR #132–#151 ledger.  
+**Status:** FM-01 remains In Progress. FM-01E/F/G staging slices and FM-01H H1 Investments (PR #249) and H2 Loans & Liabilities (PR #250) are merged to `staging-next`; H1 and H2 user iPhone acceptance are recorded. H2 merged as `1fd54ba6f78a7c803e18b76321244b18d54466d6` and Pages deployment `78a66d78` succeeded. Active slice: H3 consolidated Wealth, PR #251, open/unmerged on `feat/fm01h-h3-wealth-consolidation`. Current H3 code head `70986bcf2a031a5246c5c67782fd662fb57943d5`; CI and preview verification are pending. Full legacy parity, cross-module regression and production release remain in progress. Production `main`, Worker/D1, OAuth, Drive and real financial data remain untouched.  
 
 **Priority:**
 **Priority:** Highest active product priority (user reprioritisation, 23 December 2026).  
@@ -501,3 +501,26 @@ The first Activity/Accounts parity foundation is being implemented on `feat/fm01
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## Modern product experience direction — 27 December 2026
+
+The user has directed a broader product-quality uplift inspired by modern fintech and productivity applications. This is a product-wide design principle, not permission to copy a competitor's branding or add features without a source-of-truth and safety review.
+
+- **Premium and calm:** strong typography, restrained colour, purposeful depth, consistent spacing and accessible contrast in both light and dark themes.
+- **Mobile-first clarity:** optimise iPhone Safari/Home Screen use first; avoid dense grids, oversized forms, hidden actions and unnecessary navigation destinations.
+- **Progressive disclosure:** show decision-useful summaries first, then reveal detail, history and advanced controls on demand.
+- **Useful visual intelligence:** use clear allocation, trends, comparisons and progress indicators only when supported by reliable canonical data.
+- **Friction reduction:** consistent form patterns, sensible defaults, clear empty states, search/filter patterns and contextual actions.
+- **Trust by design:** explain what is included/excluded, show valuation/source dates, surface incomplete projections and never imply estimates are confirmed facts.
+- **Financial integrity:** no changed calculations, automatic sync, market-price dependency, duplicate posting or data mutation from read-only screens without separate approval.
+
+Delivery remains incremental, staging-first, synthetic-data-only, with exact-head CI, isolated Pages previews, documentation reconciliation and iPhone acceptance before any staging merge. No production release is implied.
+
+
+### Wealth experience correction — 27 December 2026
+The first H3 screen was rejected by the user as complicated and documentation-like. Modernisation must produce an intuitive finance product experience, not merely expose every domain field.
+
+Wealth now uses a prominent net-worth hero, assets/liabilities context, compact asset allocation, four readable asset categories and a clear liabilities entry point. Manual asset maintenance and calculation explanations are secondary. Broker Cash and broker-account classification are removed from the user-facing experience. Investment-type account balances are not separately counted; manually recorded investment holdings remain the investment valuation source, preserving legacy Wealth logic and avoiding double counting. No data migration is performed; old classification fields remain inert for compatibility. Use INDmoney for consolidated Wealth hierarchy and Groww for investment presentation inspiration, not brand imitation.
+
+### Wealth parity refinement — 27 December 2026
+The unified Assets list now brings individual investment holdings and manual Property/Other records together, with direct actions into the existing management workspaces. A distinct next-month Upcoming commitments section restores unpaid one-time payments and active recurring Expense schedules while explicitly keeping planned cash flow outside net worth and liabilities. More → Wealth now opens the actual consolidated Wealth workspace. Keep both additions visually compact, responsive and theme-aware; do not duplicate payment/EMI sources or change valuation logic.

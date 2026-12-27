@@ -1,7 +1,7 @@
 # My Money — Product Roadmap & Direction
 
 **Document status:** Product direction and development guardrails  
-**Roadmap version:** 1.5  
+**Roadmap version:** 1.6  
 **Last reviewed:** 27 December 2026  
 **Repository:** `Ajay78/mymoney-app`
 
@@ -9,9 +9,9 @@ This document is the durable source of truth for the product direction discussed
 
 ## Read this first — current operating direction
 
-**Module-by-module execution rule — 27 December 2026:** FM-01H H1 Investments passed exact-head CI, isolated Pages staging and user iPhone acceptance, then merged to `staging-next` as `ccbfaa67586ecfff2464e3fc8965bed6b90649e0`. The active implementation slice is now **FM-01H H2 Loans & Liabilities**. H3 consolidated Wealth integration remains deferred until H2 is validated. Continue staging-first with synthetic data, exact-head CI/Pages checks, documentation reconciliation and explicit merge approval. A user saying “Passed” is device acceptance only; “Merge” is required to merge to `staging-next`. Never infer production `main` or backend permission.
+**Module-by-module execution rule — 27 December 2026:** FM-01H H1 Investments is merged and iPhone-accepted (`ccbfaa67586ecfff2464e3fc8965bed6b90649e0`). H2 Loans & Liabilities is now merged and iPhone-accepted via PR #250, merge commit `1fd54ba6f78a7c803e18b76321244b18d54466d6`. The active implementation slice is **H3 consolidated Wealth** on PR #251. Continue staging-first with synthetic data, exact-head CI/Pages checks, documentation reconciliation and explicit merge approval. “Passed” is device acceptance only; “Merge” is required to merge to `staging-next`. Never infer production `main` or backend permission.
 
-**Current operating state — 27 December 2026:** PR #248 (FM-01H audit/design) and PR #249 (H1 Investments) are merged to `staging-next`; H1 passed the merged staging deployment on iPhone. PR #250 remains open on `feat/fm01h-h2-liabilities-domain`, targeting `staging-next`. It now contains H2-01 payoff/date/link domain and H2-02 persisted Liability records, audited CRUD, manual balance observations with frozen first-observation baseline, Wealth → Loans & Liabilities UI, and synthetic linked/unlinked EMI examples. Exact-head Actions run `52043699476` passed TypeScript, ESLint, unit tests and production build at code head `51c8a179f5330074994690252a26d2989afc2674`. Exact-head Pages preview `https://c9d13540.mymoney-staging.pages.dev` deployed successfully. User iPhone acceptance and explicit merge are pending. H2-03 recurring integration and cross-surface regression remain. H3 consolidated Wealth UI remains deferred. Production `main`, production Pages, Worker/D1, OAuth, Drive and real financial data remain untouched.
+**Current operating state — 27 December 2026:** PRs #248, #249 and #250 are merged to `staging-next`. H2 merge commit `1fd54ba6f78a7c803e18b76321244b18d54466d6` deployed successfully as `https://78a66d78.mymoney-staging.pages.dev` and the stable staging alias; user iPhone acceptance passed. H2 includes the payoff/date/link domain, persisted liability records, audited CRUD, dated balance observations, baseline comparison, Wealth → Loans & Liabilities UI and synthetic linked/unlinked EMI examples. PR #251 (`feat/fm01h-h3-wealth-consolidation`) is open against `staging-next`; its current code head is `70986bcf2a031a5246c5c67782fd662fb57943d5`. H3 adds the consolidated read-only Wealth projection, manual Property/Other assets, audited asset CRUD and explicit broker-cash classification to avoid double counting. Exact-head CI and Pages deployment are in progress; user acceptance and merge remain pending. Production `main`, production Pages, Worker/D1, OAuth, Drive and real financial data remain untouched.
 
 **FM-01E D2 update — 24 December 2026:** D1 is closed (PR #162); D2's approved pure-domain scope is implemented by PRs #163–#165, merge documentation was reconciled by PR #166, and D2 closeout PR #167 is merged. See [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). D3's pure posting projection (PR #168) and pure DEC-050 assessment (PR #170) are merged. PR #171 merged the staging command/UI path as `7f673e87bd97aead7a70c5338bc31e50776792e3`; exact-head CI passed and the user confirmed the staging warning behaviour works. Remaining FM-01E work includes historical correction/import behaviour, linked-module integration and full legacy parity.
 
@@ -1254,3 +1254,38 @@ The detailed inventory, source map, Preserve/Improve/Enhance classifications, Ne
 PR #248's approved design defaults were implemented in H1 on PR #249. The domain layer and local workspace store now cover holdings, dated manual valuations, explicitly linked Investment contributions and independent non-cash invested-basis adjustments. The More → Investments route is no longer a placeholder: users can create/edit holdings, review invested/current/gain-loss totals, record valuations, correct invested basis and link an eligible existing Investment transaction without duplicate posting. Audit history captures investment record changes. Synthetic Mutual Fund, EPF/PPF and Stock holdings plus sample valuations and explicit links are available in the isolated `?testData=1` workspace.
 
 Exact-head Actions run `51983886829` passed TypeScript, ESLint, 376 unit tests and production build at commit `685c213610289d8a81dbf43962dcf76c3e482b14`. Pages preview build succeeded at `https://feat-fm01h-h1-investment-dom.mymoney-staging.pages.dev` (successful deployment commit `95f235fee3108c4d54e58dfb68e51341801d00a7`; same source tree as the later empty CI-trigger commit). The user iPhone acceptance and explicit PR merge remain pending. No Worker/D1/OAuth/Drive or production changes occurred. Continue H1 validation before H2/H3.
+
+
+## Product-wide modern experience uplift — 27 December 2026
+
+The user has asked for bulk improvements that make My Money more user-friendly, advanced and visually futuristic. Treat this as a cross-module experience direction: premium but calm visual language; mobile-first hierarchy; progressive disclosure; consistent forms, navigation and actions; useful charts and trends; accessible light/dark themes; clear source freshness and transparent data-quality states. Take inspiration from modern fintech/productivity apps without copying branding or adding unnecessary complexity. Preserve financial rules, canonical source records and all existing staging/production approval boundaries.
+
+### Current H3.1 Wealth polish batch
+- Correct Wealth completeness so canonical account/ledger projection issues mark the summary as partial, not only unclassified broker-cash accounts.
+- Add a compact asset-allocation visual and responsive legend using the same canonical Wealth totals; no new valuation or external market source.
+- Improve review-state contrast with theme-aware design tokens.
+- Next candidates for subsequent cohesive batches: legacy upcoming-commitment visibility (separate from net worth), source freshness cues, compact holdings/liabilities hierarchy, dashboard-wide visual consistency and form/search usability.
+- Historical net-worth trends must wait for reliable dated snapshots; never reconstruct or invent history.
+
+This is an implementation direction, not approval to alter calculations, connect providers, change persistence architecture, or touch production resources.
+
+
+### Wealth UX correction — 27 December 2026
+
+User feedback rejected the first H3 Wealth UI as overly complicated, plain and documentation-like. The next iteration must be a true modern finance overview, not an accounting report.
+
+- Remove Broker Cash as a visible Wealth category and remove any requirement for the user to classify an Investment account.
+- Follow the audited legacy source model: Bank/Cash + Investment holdings + Personal Lending receivable principal + Property/Other assets − liabilities. Investment-type account balances are excluded as a separate source; holdings in Investments are the source of investment value. This avoids double counting and preserves the legacy formula.
+- Keep stored broker-classification fields inert for compatibility; no data migration/deletion.
+- First screen: prominent net-worth hero, total assets/liabilities, compact allocation and four asset rows (Bank & Cash, Investments, Money lent, Property & other), concise liabilities entry point.
+- Move manual asset maintenance and calculation explanation into secondary/progressive-disclosure areas.
+- Visual target: premium mobile-first fintech product with strong typography, restrained colour, meaningful depth, responsive layouts and no fake performance/history charts.
+- Keep INDmoney as the consolidated-Wealth inspiration and Groww as the investment-holdings presentation inspiration; do not copy brand styling.
+
+### H3.3 Wealth legacy parity — implementation batch
+- Combined individual investment holdings and manual Property/Other assets into one Assets list with contextual management actions.
+- Restored next-month Upcoming commitments in two groups (one-time and recurring Expense), displaying unpaid remaining amounts and due dates without affecting net worth.
+- Corrected app routing so More → Wealth opens the consolidated overview, with direct navigation to Investments and Payments & Recurring.
+- Pending: exact-head validation and staging device acceptance. No merge or production release is implied.
+
+- Wealth action contrast refinement: strengthen Add asset, Manage and View details buttons/links in light and dark themes; ensure keyboard focus visibility.

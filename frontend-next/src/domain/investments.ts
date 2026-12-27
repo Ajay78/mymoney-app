@@ -137,30 +137,26 @@ export function createBasisAdjustment(
 export interface WealthAccountBalance { id: string; type: "Savings" | "Current" | "Cash" | "Investment"; balancePaise: MinorUnits; }
 export interface WealthTotals {
   bankAndCashPaise: MinorUnits;
-  brokerCashPaise: MinorUnits;
   holdingsPaise: MinorUnits;
   assetsPaise: MinorUnits;
   liabilitiesPaise: MinorUnits;
   netWorthPaise: MinorUnits;
   partial: boolean;
 }
-/** Investment account balances are broker cash only; securities enter only through holdings. */
+/** Wealth follows the legacy source model: bank/Cash balances plus recorded holdings. Investment-type account balances are excluded to avoid counting a portfolio twice. */
 export function calculateWealthTotals(
   accounts: readonly WealthAccountBalance[],
   holdingValuesPaise: readonly MinorUnits[],
   lendingReceivablesPaise: MinorUnits,
   manualAssetsPaise: readonly MinorUnits[],
   liabilitiesPaise: readonly MinorUnits[],
-  unclearInvestmentAccountIds: readonly string[] = [],
 ): WealthTotals {
   const bankAndCash = accounts.filter(a => a.type !== "Investment")
-    .reduce((sum,a)=>addMinorUnits(sum,safeAmount(a.balancePaise)),assertMinorUnits(0));
-  const brokerCash = accounts.filter(a => a.type === "Investment" && !unclearInvestmentAccountIds.includes(a.id))
     .reduce((sum,a)=>addMinorUnits(sum,safeAmount(a.balancePaise)),assertMinorUnits(0));
   const holdings = holdingValuesPaise.reduce((sum,v)=>addMinorUnits(sum,safeAmount(v)),assertMinorUnits(0));
   const manual = manualAssetsPaise.reduce((sum,v)=>addMinorUnits(sum,safeAmount(v)),assertMinorUnits(0));
   const lending = safeAmount(lendingReceivablesPaise);
-  const assets = [bankAndCash,brokerCash,holdings,manual,lending].reduce(addMinorUnits,assertMinorUnits(0));
+  const assets = [bankAndCash,holdings,manual,lending].reduce(addMinorUnits,assertMinorUnits(0));
   const liabilities = liabilitiesPaise.reduce((sum,v)=>addMinorUnits(sum,safeAmount(v)),assertMinorUnits(0));
-  return { bankAndCashPaise:bankAndCash, brokerCashPaise:brokerCash, holdingsPaise:holdings, assetsPaise:assets, liabilitiesPaise:liabilities, netWorthPaise:assertMinorUnits(assets-liabilities), partial:unclearInvestmentAccountIds.length>0 };
+  return { bankAndCashPaise:bankAndCash, holdingsPaise:holdings, assetsPaise:assets, liabilitiesPaise:liabilities, netWorthPaise:assertMinorUnits(assets-liabilities), partial:false };
 }

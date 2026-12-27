@@ -323,3 +323,72 @@ Please review the defaults above before runtime implementation, especially:
 5. One-to-one recurring EMI link cleanup on either-side deletion.
 
 No runtime code, schema, persisted data, financial rule, migration or production resource is changed by this addendum. H1 implementation remains gated on review; the next implementation PR, when authorised, must remain mock-only and staging-first.
+
+
+## 14. H3 consolidated Wealth implementation checkpoint — 27 December 2026
+
+H1 and H2 source contracts are now present on `staging-next`: H1 holdings/valuations/explicit contributions/basis adjustments, H2 liabilities/manual balance observations/reciprocal Expense reminder links, and existing FM-01E/F/G account, Cash, recurring and Personal Lending records. The first H3 batch is intentionally read-only for derived totals and adds only separately audited manual Property/Other asset records plus explicit Investment-account cash classification.
+
+The approved Wealth inclusion rules are:
+- Bank and Cash balances use the canonical account projection.
+- Investment holdings use their canonical position selector once; explicitly linked contributions only.
+- Investment-type account balances count only when explicitly classified as broker cash. Unclassified non-zero balances are excluded and make the result partial/needs-review.
+- Manual Property/Other assets are counted once from their own records.
+- Personal Lending contributes outstanding principal only. The Lending Pool is not a second asset.
+- Liability outstanding balances are subtracted once. EMI reminders, payoff estimates and upcoming commitments are not additional liabilities.
+- Wealth is a derived view, not a separately editable persisted total. Invalid source projections surface as issues rather than fabricated precision.
+
+PR #251 implements this first consolidated batch; broader dashboard/report parity, historical source review and desktop/Home Screen regression remain separate gates.
+
+
+## 15. Modern experience and H3.1 parity refinement — 27 December 2026
+
+The first H3 implementation has a follow-on refinement batch on the same open PR #251. The user has also directed broader product-wide UX modernisation inspired by current fintech and productivity apps.
+
+H3.1 changes in progress:
+- Wealth completeness now needs to incorporate canonical dashboard/account/ledger projection issues in addition to unclassified Investment account balances. Any issue must make the headline partial/needs-review.
+- Add an asset-allocation visual using the exact same asset components that reconcile to total assets; do not introduce new data sources or double count Personal Lending, broker cash or securities.
+- Keep mobile layout compact, accessible and usable in both themes. Use progressive disclosure rather than long dense sections.
+
+Parity items still to address in later cohesive batches: legacy upcoming commitments shown separately from liabilities/net worth; source/valuation freshness; clearer compact holding/liability detail; reliable historical net-worth snapshots; broader dashboard and cross-module design consistency. Upcoming commitments are planned cash flow only and must never be added to net worth. Historical trends require actual dated snapshots; do not infer past balances from current records.
+
+The user-facing design direction is premium, calm, futuristic and mobile-first, with purposeful visualisations, consistent forms/navigation, accessible contrast and transparent explanations. Inspiration is allowed; competitor branding and unapproved financial logic are not.
+
+
+## 16. Wealth UX correction — user feedback, 27 December 2026
+
+The first H3 screen was rejected as too complicated and visually plain/documentation-like. The explicit user-facing requirement is a modern, approachable household Wealth overview inspired by the clarity and visual hierarchy of leading apps such as INDmoney (consolidated wealth) and Groww (investment presentation), without copying their branding.
+
+### Superseding the broker-cash classification design
+
+This section supersedes the broker/investment-account classification proposal in Section 13.3 and all H3/H3.1 implementation notes that made broker cash a user-facing Wealth category or required the user to confirm an Investment account as cash.
+
+- Broker Cash is not a Wealth category or a user workflow.
+- Preserve the legacy net-worth source model: bank/Cash balances + recorded investment holding values + outstanding Personal Lending principal + manually recorded Property/Other assets − recorded liabilities.
+- Investment-type account balances are not added separately to Wealth. Investment values come from the holdings maintained in Investments. This avoids counting a portfolio account balance and its holdings twice, and matches the audited legacy formula.
+- No broker classification prompt, broker cash card, or broker-specific review state is shown.
+- Keep existing stored classification fields inert for backwards compatibility; do not migrate/delete user data as part of this UI correction.
+
+### New Wealth screen hierarchy
+
+1. Net worth hero, with total assets and total liabilities as supporting figures.
+2. One concise asset breakdown: Bank & Cash, Investments, Money lent, Property & other. Use a compact allocation indicator and clear values/percentages.
+3. A simple liabilities summary with a clear route to manage loans.
+4. Manual Property/Other asset management in a secondary, compact section.
+5. Calculation explanation collapsed by default; show review warnings only when real projection issues exist.
+
+The screen should feel like a polished finance product, not a report or documentation page. Use confident typography, restrained colour, depth, strong spacing, responsive rows and progressive disclosure. Do not add charts that imply historical movement when no reliable dated snapshots exist. Keep advanced detail available without making the first screen dense.
+
+## 17. H3.3 legacy parity implementation — 27 December 2026
+
+The two identified legacy Wealth parity gaps are now implemented in PR #251:
+
+1. **Unified Assets list:** the same list contains each active investment holding and each manual Property/Other asset. Holding rows surface investment type, invested basis and valuation date/value, with a Manage action into Investments. Manual rows surface category, valuation date and optional note, with audited Edit/Delete actions. The aggregate four-category overview and allocation remain unchanged.
+2. **Upcoming commitments:** a distinct next-calendar-month section groups unpaid/part-paid one-time commitments and active recurring Expense schedules. It shows due dates and remaining unpaid amounts; completed one-time payments, paid/missed occurrences, paused schedules, Income/Investment reminders and other months are excluded.
+
+These are planned cash-flow items only. They are not liabilities and do not change the net-worth formula, asset totals or liability totals. Recurring schedules are projected from their saved next-due date and frequency/end condition; occurrence history is consulted to retain partial balances and exclude completed/missed dates. Invalid legacy reminder rows are skipped rather than breaking Wealth.
+
+The More → Wealth route now opens WealthWorkspace (previously it rendered only the standalone liabilities view). Manage actions route to the existing Investments and Payments & Recurring workspaces. No new persistence schema, financial formula, market data, migration or production resource is introduced. Regression tests cover partial payments, completed/paused/non-expense exclusions, next-month boundaries and net-worth isolation. Exact-head CI, preview and iPhone acceptance remain pending.
+
+## 18. Wealth action contrast refinement
+The follow-up corrects low-contrast action labels identified during staging review. Add asset, Manage and View details now render as solid evergreen primary actions with white text and clear hover/active feedback. Secondary Edit/Delete and form actions use high-contrast text and stronger borders. Explicit focus-visible outlines are provided in both light and dark themes. This is a presentation-only change; no behavior or financial logic changes.

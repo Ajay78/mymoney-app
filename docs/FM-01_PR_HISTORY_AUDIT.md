@@ -1073,3 +1073,28 @@ PR #248 (`docs(fm01h): audit investments, liabilities and wealth`) is open again
 - Merge commit: `ccbfaa67586ecfff2464e3fc8965bed6b90649e0`.
 - Adds the canonical holding/valuation/explicit-contribution/basis-adjustment domain; backward-compatible workspace persistence and audit events; a visible More → Investments workspace; synthetic MF, EPF/PPF and Stock sample holdings; and domain/store/App regression tests.
 - H2 Loans & Liabilities and H3 consolidated Wealth UI remain deferred. Merged to `staging-next` only; no production `main`, Worker, D1, OAuth, Drive or real financial data changes.
+
+
+## PR #250 — FM-01H H2 Loans & Liabilities workspace — merged to staging-next
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/250
+- Final PR head: `eb0c978bebe977cd00886712ec6c770d6429c998`; exact-head Actions run `52043883695` passed TypeScript, ESLint, 388 tests, production build and lockfile artifact upload.
+- Merge commit: `1fd54ba6f78a7c803e18b76321244b18d54466d6`.
+- Merged Pages deployment `78a66d78` succeeded at `https://78a66d78.mymoney-staging.pages.dev`; user iPhone acceptance confirmed on 27 December 2026.
+- Delivers integer-paise liability payoff domain, dated balance history and frozen baseline, persisted/audited liability CRUD, Wealth → Loans & Liabilities UI, reciprocal one-to-one Expense reminder association and synthetic linked/unlinked EMI fixtures. No duplicate reminder/transaction or account/Cash posting.
+- Staging-only. Production remains untouched.
+
+## PR #251 — FM-01H H3 consolidated Wealth and H3.1 refinement — open, unmerged
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/251
+- Branch: `feat/fm01h-h3-wealth-consolidation`; base: `staging-next`.
+- Current head at this documentation update: `7c6f7ec9f2192a8741117d6e710ad255223f3904`.
+- H3 delivers the read-only net-worth selector across canonical bank/Cash, holdings, manual assets, Personal Lending principal and liabilities; audited Property/Other asset CRUD; explicit broker-cash classification; and double-count/partial-state regression coverage.
+- H3.1 adds projection-health completeness, a compact responsive asset-allocation visual and theme-aware review styling. Product-wide modern UX direction is recorded in the roadmap, modernisation plan and H3 design audit.
+- CI run `52045684397` exposed a test-fixture issue because the demo fixture intentionally includes legacy review rows; a minimal clean-source test fixture has since replaced that setup. Exact-head CI and Pages verification for the corrected head remain pending.
+- User iPhone acceptance and explicit merge approval remain pending.
+- No Worker/D1/OAuth/Drive, production `main` or real financial data changes.
+
+## PR #251 — user-directed Wealth redesign follow-up — 27 December 2026
+
+The first H3 Wealth presentation was rejected as complicated and visually plain/documentation-like. The follow-up redesign changes the screen hierarchy and removes Broker Cash from the visible experience. The audited legacy net-worth formula is restored as source-of-truth: Bank/Cash + recorded investment holdings + Personal Lending principal receivables + manual Property/Other assets − liabilities. Investment-type account balances are excluded separately to avoid double counting; no broker classification action or data migration remains. New UI uses a net-worth hero, compact allocation, four asset rows, liabilities summary and progressive disclosure for manual asset maintenance/calculation details. This remains part of open PR #251, staging-only. Exact code-head Actions run 52046752163 passed TypeScript, ESLint, all 392 tests and production build. Exact code-head Cloudflare Pages preview https://10553d44.mymoney-staging.pages.dev/?testData=1&section=wealth deployed successfully for commit f2c5490962d39bb29c13cc7ae3e03fa1c1d2c4d4. User iPhone acceptance and explicit staging merge approval remain pending; no production release is implied.

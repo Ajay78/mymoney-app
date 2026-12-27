@@ -1082,3 +1082,43 @@ The former FM-01F dependency is now integrated on staging: recurring templates, 
 - H3 consolidated Wealth UI integration is deferred until H1/H2 source contracts reconcile.
 - No live market prices, Worker, D1, OAuth, Drive, production `main`, production Pages or real financial data changes.
 - FM-01H cannot be marked Completed until the full agreed scope is merged to production `main` and its release/acceptance gates are met.
+
+
+## FM-01H — current delivery checkpoint — 27 December 2026
+
+**Programme status: In Progress. Active slice: H3 consolidated Wealth.** H1 Investments (PR #249) and H2 Loans & Liabilities (PR #250) are merged to `staging-next` and passed user iPhone staging acceptance. H2 merge commit is `1fd54ba6f78a7c803e18b76321244b18d54466d6`; merged Pages deployment `78a66d78` succeeded at `https://78a66d78.mymoney-staging.pages.dev`.
+
+### H3 implementation in PR #251
+- Consolidated read-only Wealth selector across bank/Cash account projections, canonical investment holdings, manual assets, Personal Lending principal receivables and liability balances.
+- Manual Property/Other assets with dated values and audited create/edit/delete.
+- Investment-type account balances excluded by default when non-zero and unclassified; user can explicitly confirm broker cash only. Unclear balances mark Wealth partial/needs-review.
+- Lending Pool and upcoming payment commitments remain excluded from net worth to prevent duplicate or conceptually incorrect totals.
+- Synthetic Property/Other asset fixtures and selector regression cases for inclusion, ambiguity and double-counting.
+
+PR #251 is open on `feat/fm01h-h3-wealth-consolidation`, targeting `staging-next`. Current code head `70986bcf2a031a5246c5c67782fd662fb57943d5`; exact-head CI and Pages deployment are still pending verification. No user acceptance or merge approval is recorded. Production `main`, Worker, D1, OAuth, Drive and real financial data remain untouched.
+
+FM-01H remains In Progress until H3 parity, cross-surface regression and staging acceptance gates are completed. Programme production release remains separate and unauthorised.
+
+
+### H3.1 modern Wealth refinement — 27 December 2026
+- The Wealth selector now includes canonical dashboard/account/ledger projection issues in its Partial / review-required state, in addition to unclassified broker cash.
+- Wealth overview adds a compact responsive asset-allocation bar and accessible percentage legend using the same reconciled asset totals.
+- Theme-aware review-state styling and product-wide modern UX principles are documented in the Frontend Modernisation Plan, Product Roadmap and FM-01H design audit.
+- PR #251 remains open/unmerged; exact-head validation and user iPhone acceptance are pending. Do not mark the programme complete or infer production release.
+
+
+### H3.2 Wealth UX correction — 27 December 2026
+- User rejected the first H3 Wealth screen as complicated and plain/documentation-like; redesign as a polished, concise finance overview with net-worth hero, compact allocation, four asset rows and a liabilities summary.
+- Broker Cash is removed from the visible Wealth experience. Investment-type account balances are excluded from Wealth; recorded holdings in Investments remain the sole investment valuation source, consistent with the audited legacy formula.
+- No broker classification workflow or migration. Stored legacy classification fields remain inert for compatibility.
+- Calculation explanation and manual asset maintenance use progressive disclosure. Do not fabricate historical performance or trend data.
+- PR #251 remains open/unmerged. Exact code-head CI passed TypeScript, ESLint, 392 tests and production build; exact code-head Pages preview deployed successfully. User iPhone acceptance and explicit merge approval remain pending.
+
+### H3.3 legacy Wealth parity completion batch — 27 December 2026
+- Restored one combined Assets list containing every active investment holding and every manually valued Property/Other asset. Investment rows show type, invested basis, latest valuation date/value and route to Investments for management; manual assets retain audited edit/delete actions.
+- Restored Upcoming commitments as a separate next-calendar-month cash-flow section: unpaid/part-paid one-time commitments and active Expense recurring schedules, with remaining amounts and due dates. Paid, missed, paused, non-Expense and out-of-month records are excluded.
+- Upcoming commitments remain planning-only and never affect net worth, assets or liabilities. Existing liability EMI links remain a single reminder source and are not double-counted.
+- Fixed Wealth navigation to open the consolidated WealthWorkspace rather than the standalone LiabilitiesWorkspace; asset and commitments actions route to Investments and Payments & Recurring.
+- Added selector regression coverage for partial payments, paid/paused/non-expense exclusions, next-month boundaries and net-worth isolation. Staging-only; PR #251 remains open pending exact-head CI, preview and iPhone acceptance.
+
+- Follow-up visual accessibility refinement: Wealth primary actions (Add asset, Manage, View details) now use solid high-contrast evergreen buttons with explicit hover/active states; secondary Edit/Delete/form actions use readable text and stronger borders. Focus-visible outlines are explicit in light and dark themes.

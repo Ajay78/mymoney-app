@@ -51,15 +51,14 @@ describe("FM-01H investment position rules", () => {
   });
 });
 describe("FM-01H Wealth anti-double-counting", () => {
-  it("counts broker cash separately from holding value and flags unclear broker balances", () => {
+  it("uses holdings as the investment source and ignores Investment account balances", () => {
     const result = calculateWealthTotals([
       {id:"bank",type:"Savings",balancePaise:assertMinorUnits(500000)},
-      {id:"broker",type:"Investment",balancePaise:assertMinorUnits(200000)},
-      {id:"unknown",type:"Investment",balancePaise:assertMinorUnits(900000)},
-    ],[assertMinorUnits(1200000)],assertMinorUnits(100000),[assertMinorUnits(300000)],[assertMinorUnits(400000)],["unknown"]);
-    expect(result.brokerCashPaise).toBe(200000);
-    expect(result.assetsPaise).toBe(2300000);
-    expect(result.netWorthPaise).toBe(1900000);
-    expect(result.partial).toBe(true);
+      {id:"investment-account",type:"Investment",balancePaise:assertMinorUnits(200000)},
+      {id:"second-investment-account",type:"Investment",balancePaise:assertMinorUnits(900000)},
+    ],[assertMinorUnits(1200000)],assertMinorUnits(100000),[assertMinorUnits(300000)],[assertMinorUnits(400000)]);
+    expect(result.assetsPaise).toBe(2100000);
+    expect(result.netWorthPaise).toBe(1700000);
+    expect(result.partial).toBe(false);
   });
 });
