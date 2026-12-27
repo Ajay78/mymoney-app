@@ -1539,3 +1539,12 @@ A stacked source-only branch now contains an update-only D1 transaction foundati
 A new source-only slice adds `worker-next/src/workspace-financial-effects.js` and synthetic tests. It validates paired transfer accounts, Account/Cash versus Lending Pool loan and repayment sources, exact linked interest Income identity/amount/date/destination, Pool funding and adjustment modes, non-negative aggregate Pool balance, investment contribution-to-transaction pairing, historical Cash treatment flags and strict paise precision. Reconciliation snapshots, recurring occurrences and pending commitments are explicitly non-posting observations.
 
 This is a pure diagnostic and is not wired to `updateWorkspaceRecord`, D1 or Worker routes. It cannot infer duplicate relationships from unlinked transactions by matching titles/amounts/dates. The next integration gate is a consistent full-workspace D1 snapshot plus cross-record revision protection so structural and financial validation and all resulting writes commit atomically. Worker remains HTTP 503 and undeployed; no migration apply, production/legacy change, OAuth/Drive, backup or real-data import.
+
+
+## FM-01K backend integration — validated atomic workspace mutations (27 December 2026)
+
+The open PR #278 now includes a source-only multi-record coordinator. It reads a consistent D1 workspace snapshot, checks the caller's expected workspace revision and each target record revision, applies insert/update/delete operations to a candidate copy, then runs both cross-collection structural and financial one-economic-effect validation before writing. Invalid candidates are rejected before durable writes.
+
+Migration `0004_atomic_workspace_mutations.sql` adds mutation-level database guards, applied markers for each changed record, guarded immutable audit events, a single workspace revision advance and idempotency completion. The coordinator commits all effects in one D1 batch. Synthetic tests cover multi-record commit, replay, invalid candidate rejection and a concurrent legitimate writer.
+
+This remains source-only and is not wired to HTTP routes. Migration 0004 is not applied. Cryptographically verified sessions and a trusted issuance path, route authorization/CSRF, broader edge-case verification and a Next-specific isolated Worker build remain open. The Worker stays fail-closed (HTTP 503); no production/legacy change, deployment or real-data import has occurred.
