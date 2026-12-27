@@ -278,6 +278,18 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.code === "invalid-lending-link")).toBe(true);
   });
 
+  it("blocks duplicate duplicate-review pairs even when pair order is reversed", () => {
+    const source = fixture();
+    source.transactions.push({ id: "t2", kind: "Expense", amount: 5, date: "2026-12-02", title: "Other", category: "Other", accountId: "a1" });
+    source.duplicateReviews = [
+      { id: "dup-a", pairKey: "t1|t2", status: "intentional", reviewedAt: "2026-12-03T00:00:00.000Z" },
+      { id: "dup-b", pairKey: "t2|t1", status: "intentional", reviewedAt: "2026-12-04T00:00:00.000Z" },
+    ] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "duplicate-review-pair")).toBe(true);
+  });
+
   it("blocks duplicate-review decisions when either transaction in the pair is missing", () => {
     const source = fixture();
     source.duplicateReviews = [{ id: "dup1", pairKey: "t1|missing-tx", status: "intentional", reviewedAt: "2026-12-01T00:00:00.000Z" }] as never;
