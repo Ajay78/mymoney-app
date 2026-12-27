@@ -18,7 +18,7 @@ Use consolidated Wealth as the visual reference: confident evergreen surfaces, r
 ## Delivery sequence
 1. Shared palette and component foundations.
 2. Loans & Liabilities as the first full module alignment after Wealth.
-3. Investments, Lending, Budgets, Goals, Payments & Recurring.
+3. Investments (visual alignment now implemented in this PR), followed by Lending, Budgets, Goals, Payments & Recurring.
 4. Activity, Accounts, Calendar, Analytics, Settings and remaining workspaces.
 5. Light/dark, mobile, accessibility and navigation regression audit.
 
@@ -26,11 +26,13 @@ Use consolidated Wealth as the visual reference: confident evergreen surfaces, r
 - Replaced pale-lime primary-action tokens with an evergreen palette to avoid low-contrast primary buttons.
 - Added shared-shell styling for page headings, fields, focus states and app canvas.
 - Refreshed Loans & Liabilities summary, cards, forms, buttons and notices; outstanding balance now has an evergreen hero treatment.
+- Aligned Investments summary hero, holding cards, selected states, action buttons, form surfaces and focus treatment to the shared evergreen system in light and dark themes.
+- Kept investment calculations, manual valuations, contribution linking, records and persistence behavior unchanged.
 - No module calculations, data, routes or persistence behavior changed.
 
 ## Validation gates
 - TypeScript, ESLint, unit tests and production build at exact PR head.
 - Isolated Cloudflare Pages preview with synthetic test data only.
-- Check Loans & Liabilities in light and dark mode on iPhone, including add/edit/balance forms and action contrast.
+- Check Loans & Liabilities and Investments in light and dark mode on iPhone, including add/edit forms, valuation and holding actions, and action contrast.
 - Expand the same shared primitives to remaining modules in subsequent reviewable slices.
 - User device acceptance and explicit merge approval are separate gates. No merge is implied.
