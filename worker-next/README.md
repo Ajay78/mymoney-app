@@ -69,3 +69,10 @@ PR #276 adds the pure validator in `src/workspace-domain.js` and synthetic tests
 ## Guarded atomic record update (source-only)
 
 The stacked FM-01K branch adds `src/workspace-write.js` and migration `0002_atomic_record_updates.sql` for one update-only D1 batch. It uses database triggers to recheck membership, idempotency and expected revision; append audit immutably; and complete idempotency only after the audit event exists. It is not wired to routes, and migration v2 has not been applied. It depends on the cross-collection validator in PR #276. Keep the Worker fail-closed until verified-session cryptography, full domain/one-effect validation and route-level tests are complete.
+
+
+## Financial one-economic-effect validation foundation
+
+The pure diagnostic in `src/workspace-financial-effects.js` and synthetic tests in `src/workspace-financial-effects.test.js` cover transfer pairing, Account/Cash versus Lending Pool loan and repayment sources, exact linked interest Income matching, Pool funding/adjustments and aggregate balance, investment contribution links, Cash include/exclude treatment and paise precision. Reconciliations, recurring occurrences and pending commitments are observations/reminders, not cash postings.
+
+This is not wired to D1 or HTTP routes. It cannot infer duplicates from unlinked transactions. The future write coordinator must validate a consistent workspace snapshot and protect all related record revisions in the same atomic transaction. Worker remains fail-closed (HTTP 503), undeployed; no migration v3 or D1 change is part of this slice.
