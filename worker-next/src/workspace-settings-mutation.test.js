@@ -64,7 +64,7 @@ describe("atomic workspace settings mutations", () => {
       ]};
       const result = await mutateWorkspace(args);
       assert.equal(result.response.workspaceRevision, 2);
-      assert.deepEqual(db.prepare("SELECT value_json FROM workspace_settings WHERE setting_key='brokerCashAccountIds'").get(), { value_json: "[]" });
+      assert.equal(db.prepare("SELECT value_json FROM workspace_settings WHERE setting_key='brokerCashAccountIds'").get().value_json, "[]");
       assert.equal(db.prepare("SELECT count(*) AS n FROM workspace_audit_events").get().n, 1);
       assert.equal(db.prepare("SELECT count(*) AS n FROM workspace_mutation_settings WHERE applied=1").get().n, 1);
       assert.equal(db.prepare("SELECT revision FROM workspaces WHERE id='ws-settings'").get().revision, 2);
