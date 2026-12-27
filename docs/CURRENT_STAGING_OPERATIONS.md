@@ -316,3 +316,7 @@ PR #287 is merged. The atomic import preflight changes are carried on reconciled
 ## FM-01K read-back reconciliation — updated staging base — 27 December 2026
 
 PR #287 is merged (612718d14f7b511b6242249134035e9427a9ae18); reconciled PR #290 is merged (a1b5fc1f60c5742fba0f316a0123cdcba0cbf2a0). Reconciled draft PR #291 carries read-only post-commit comparison logic and synthetic tests. It does not enable import or write to D1. The remote financial projection adapter remains unimplemented, so this is not import acceptance. Production and legacy remain untouched.
+
+## FM-01K financial projection and recovery update — 27 December 2026
+
+Current `staging-next` baseline before this batch is `c1a5acc4989402fc7579164d84bcac58c640d257`. The new implementation branch adds snapshot-based financial projection through canonical domain adapters/postings and a pure ambiguous import recovery state machine. It is synthetic-only and performs no network calls or D1 writes. Import remains disabled. Do not treat the recovery classifier as an implemented server idempotency lookup or as a rollback mechanism.
