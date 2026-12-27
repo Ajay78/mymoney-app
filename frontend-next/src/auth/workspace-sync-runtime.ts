@@ -202,7 +202,7 @@ function archiveLocalSnapshot(workspaceId: string, snapshot: WorkspaceSnapshot) 
   const key = "mymoney-next:pre-remote-hydration:" + workspaceId + ":" + archivedAt;
   try {
     localStorage.setItem(key, JSON.stringify({
-      schemaVersion: 1, archivedAt,
+      schemaVersion: 1, createdAt: archivedAt, updatedAt: archivedAt, archivedAt,
       reason: "Preserved before authenticated remote workspace hydration.",
       data: snapshot
     }));
