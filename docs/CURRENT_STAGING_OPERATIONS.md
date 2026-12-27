@@ -189,3 +189,31 @@ The canonical next workstream is Integration & Release. The new audit `FM-01K_IN
 - Fresh full frontend GitHub Actions verification on the merged SHA is still pending; workflow-dispatch was not available through the connected GitHub actions in this session.
 - Separate production Worker `mymoney-app` Workers Builds trigger failed because `npx wrangler preview` requires preview D1 configuration. Root `wrangler.jsonc` describes production resources. Do not copy a preview binding into this shared config or alter Worker triggers until a separate staging-only config and resource boundary are designed.
 - Legacy recovery principle: preserve the original legacy app and all data sources untouched; make and verify a separate complete copy before any redesign or conversion. Public previews must never receive real financial data or personal backup files.
+
+
+## 10. FM-01K staging integration update — 27 December 2026
+
+The dedicated Next staging integration has begun, with the following verified state:
+
+- Pages project `mymoney-next-staging` Preview configuration now has the `MY_MONEY_API` service binding targeting only `mymoney-next-staging-api`.
+- Preview-only variables are `MY_MONEY_API_ENV=staging` and `MY_MONEY_API_ORIGIN=https://staging-next.mymoney-next-staging.pages.dev`. Production deployment configuration remains unchanged and production deployments remain disabled.
+- Pages Preview redeployment `20c14793-701e-4bd6-a6e5-363c00c87dfd` for `staging-next` commit `1476a82ea8dc0eef6d52b2fc0d77adaed05f0b0c` completed successfully on 27 December.
+- The dedicated staging D1 `mymoney-staging-db` now has migrations 0001–0006 recorded in `d1_migrations`. Migrations 0002–0006 were applied only after verifying 0001 was already present. The resulting auth, rate-limit, workspace revision and mutation-guard tables were verified. No owner, credential, session, workspace, or personal financial records were provisioned.
+- PR #279 (`fm01k-staging-runtime-integration`) wires the passkey and workspace handlers into the dedicated Worker and adds a deployable staging bundle artifact. The PR remains open and unmerged pending exact-head verification.
+- Until PR #279's Worker bundle is deployed, the live Worker remains the original fail-closed 503 placeholder. The Pages service binding is configured but does not yet enable authentication or financial-data access.
+- No bootstrap secret, owner passkey, real financial data, legacy import, OAuth, Google Drive, production resource, or production cutover has been configured.
+
+Do not treat a successful Pages deployment or the presence of D1 schema tables as proof that the live API is ready. The Worker deployment, origin/rate-limit runtime checks, owner bootstrap, iPhone passkey enrolment, workspace initialization and remote persistence acceptance are separate gates.
+
+
+## 11. Passkey settings UI integration — 27 December 2026
+
+- Added `frontend-next/src/SecureAccessPanel.tsx` and mounted it in Settings.
+- The panel supports passkey session status, sign-in, first-owner enrolment using the one-time staging bootstrap secret, recovery-code based re-enrolment, sign-out, and display of the newly rotated recovery code.
+- The panel explicitly reports when the API is unavailable and states that local data remains on-device and remote sync is not active. It does not gate the local financial app or imply that local data has been synchronized.
+- The component uses the existing passkey client/API modules; no secret or recovery code is persisted by the app.
+- Exact-head frontend CI for `016a38d58951547e03b4aba75e5cca04be93a266` passed TypeScript typecheck, ESLint, unit tests and production build. Exact-head Worker CI also passed.
+- The verified Worker bundle artifact is available from successful Worker CI run `52108039793`, SHA-256 `2cae3f5702779738de7bafe5bbfd862f461ef178e4bd62af2eef9d5e3e7a2efc`.
+- The artifact has been retrieved for inspection but has not been deployed. The connected Cloudflare API action cannot consume the local downloaded archive as a multipart file, and no alternative deployment credential/path was configured. Therefore the live staging Worker remains the previous fail-closed placeholder.
+- The passkey UI is present in the PR preview source but cannot complete authentication until the dedicated Worker is deployed and a staging-only bootstrap secret and owner record are provisioned.
+- The frontend workspace still uses its local storage model. Remote snapshot hydration, atomic persistence, offline queue/reconciliation and legacy import remain separate unfinished work. Do not import personal financial data.

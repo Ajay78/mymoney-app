@@ -7,7 +7,8 @@
   "scripts": {
     "test": "node --test",
     "build:auth-check": "wrangler deploy --dry-run --config wrangler.auth-check.jsonc --outdir .wrangler/auth-check",
-    "verify": "npm test && npm run build:auth-check"
+    "build:staging": "wrangler deploy --dry-run --config wrangler.jsonc --outdir staging-bundle",
+    "verify": "npm test && npm run build:auth-check && npm run build:staging"
   },
   "dependencies": {
     "@simplewebauthn/server": "14.2.1"
