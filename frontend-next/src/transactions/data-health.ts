@@ -209,7 +209,7 @@ export function deriveDataHealth(snapshot: Pick<WorkspaceSnapshot, "accounts" | 
     if (occurrence.transactionId && !transactions.some(t => t.id === occurrence.transactionId)) add("Payments & Recurring", "review", "Payment occurrence transaction link needs review", "Occurrence " + (index + 1) + " · Its linked Activity transaction is unavailable.", sectionTarget("recurring"));
   });
   uniqueIds(commitments, "Payments & Recurring", "Payment commitment", "recurring");
-  commitments.forEach((item, index) => {
+  commitments.forEach((item) => {
     const name = String(item.name ?? "Payment");
     if (!validAmount(item.amount)) add("Payments & Recurring", "check", "Invalid one-time payment amount", name + " · Enter a positive amount.", sectionTarget("recurring"));
     if (!validDate(item.dueDate)) add("Payments & Recurring", "check", "Missing or invalid payment due date", name + " · Check the due date.", sectionTarget("recurring"));
@@ -222,7 +222,7 @@ export function deriveDataHealth(snapshot: Pick<WorkspaceSnapshot, "accounts" | 
       add("Payments & Recurring", "reminder", "Overdue one-time payment", name + " · Due " + String(item.dueDate) + ".", sectionTarget("recurring"));
     }
   });
-  recurringTemplates.forEach((item, index) => {
+  recurringTemplates.forEach((item) => {
     const name = String(item.name ?? "Recurring item");
     if (!validAmount(item.amount)) add("Payments & Recurring", "check", "Invalid recurring amount", name + " · Enter a positive amount.", sectionTarget("recurring"));
     if (!validDate(item.nextDue)) add("Payments & Recurring", "check", "Missing or invalid next due date", name + " · Check when this reminder is next due.", sectionTarget("recurring"));
