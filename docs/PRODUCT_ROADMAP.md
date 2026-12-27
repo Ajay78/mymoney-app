@@ -1377,3 +1377,12 @@ Status: implementation in progress; exact-head TypeScript, ESLint, unit tests, p
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+## FM-01K — provider-neutral remote backup design (27 December 2026)
+
+The user approved designing the Next remote-backup model now while deferring authentication and provider connection until legacy migration is complete and accepted. Design brief: [FM-01K Remote Backup Architecture](FM-01K_REMOTE_BACKUP_ARCHITECTURE.md).
+
+The accepted local recovery foundation in PR #262 remains device-local IndexedDB recovery plus manual JSON export/import. Remote backup is a separate future provider behind a provider-neutral coordinator. The proposed design covers versioned snapshots, checksums, debounced scheduling, durable retry state, status reporting, immutable Next-specific remote snapshots, validated restore, pre-restore export and migration sequencing.
+
+No Google OAuth/session handoff, Worker/D1/API change, Drive operation, cloud sync or production change is included. The legacy `MyMoneyBackup.json` identity and existing legacy app/services remain protected. Remote backup must not be enabled until migration acceptance and a separate connection/security review.
