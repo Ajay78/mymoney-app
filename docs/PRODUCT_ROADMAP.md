@@ -1517,3 +1517,8 @@ Next gates: exact-head CI, schema review, then a separately approved isolated st
 ### Staging D1 migration status — 27 December 2026
 
 The dedicated `mymoney-staging-db` (UUID `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3`) was verified empty of application tables before applying `0001_workspace_storage.sql`. Post-apply read-only verification found all six application tables, expected indexes, one migration-ledger entry and zero workspaces. The Next-only Wrangler binding is in PR #274; no Worker deployment or production/legacy change was made. Public staging remains synthetic-only. Next engineering work is the authenticated, workspace-scoped transactional data API with revision checks, cross-collection validation, audit and idempotency enforcement.
+
+
+## FM-01K — workspace access contract foundation (27 December 2026)
+
+PR #275 adds a pure, locally testable workspace security contract: verified-session principal provenance, workspace/principal membership matching, viewer/editor/owner capabilities, mandatory expected revisions, stable record identity and canonical SHA-256 idempotency request hashes. It is not wired to HTTP routes or D1; the verified-session resolver and transactional persistence remain future work. PR #274's isolated staging D1 binding is merged; the Worker remains HTTP 503 and is not deployed.
