@@ -56,7 +56,7 @@ function expectedAuditEvents(args: {
   const before = toRemoteCollections(args.before);
   const candidate = toRemoteCollections(args.candidate);
   const changes = buildWorkspaceChanges(before, candidate, args.revisions);
-  const expected = changes.map(change => ({
+  const expected: Array<{ entityType: string; entityId: string; action: "create" | "update" | "delete"; after: unknown }> = changes.map(change => ({
     entityType: change.collection,
     entityId: change.recordId,
     action: auditAction(change.operation),
