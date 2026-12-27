@@ -55,7 +55,7 @@ export function selectWealthModel(workspace: WorkspaceSnapshot, asOfDate: string
   const lendingReceivablesPaise = rupeesToMinorUnits(lendingReceivablesRupees);
   const liabilities = workspace.liabilities.map(item => ({ id: item.id, name: item.name, type: item.type, outstandingPaise: item.outstandingPaise }));
   const accountRows = dashboard.accounts.map(account => ({ id: account.id, type: account.type as "Savings" | "Current" | "Cash" | "Investment", balancePaise: account.balanceMinor }));
-  const totals = calculateWealthTotals(
+  const calculatedTotals = calculateWealthTotals(
     accountRows,
     holdings.map(item => item.valuePaise),
     lendingReceivablesPaise,
@@ -63,6 +63,12 @@ export function selectWealthModel(workspace: WorkspaceSnapshot, asOfDate: string
     liabilities.map(item => item.outstandingPaise),
     unclearIds,
   );
+  // Account/ledger projection problems affect completeness even when every broker
+  // account is classified. Never present a clean headline over an unhealthy source.
+  const totals = {
+    ...calculatedTotals,
+    partial: calculatedTotals.partial || dashboard.projectionIssueCount > 0,
+  };
   const bankCashPaise = totals.bankAndCashPaise;
   const brokerCashPaise = totals.brokerCashPaise;
   const holdingsPaise = totals.holdingsPaise;
