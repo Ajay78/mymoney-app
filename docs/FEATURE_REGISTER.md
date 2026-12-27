@@ -1255,3 +1255,11 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 - Remote backup architecture: provider-neutral snapshot coordinator, integrity checks, retry/status model and safe restore design are documented separately. No remote provider, Google OAuth, Worker/D1/API or Drive connection is implemented.
 - Legacy migration: selected source inventory, candidate collection mapping, high-risk semantic areas, dry-run report and atomic-import safeguards are documented separately. Exact field-level mapping and importer remain pending.
 - Preserve the legacy app, original backup file and production services. No personal financial data is committed or placed in public staging.
+
+
+## FM-01K — integrated backup and migration delivery (27 December 2026)
+
+- PR #265 merged to staging-next as 79b83fe8a6c8f924952392a72a0412f28cb47cca. It consolidates the iPhone-reviewed local IndexedDB recovery foundation, the remote-backup architecture design and the legacy-to-Next migration map.
+- Exact-head GitHub Actions run 52082170439 passed TypeScript typecheck, ESLint, unit tests and production build. Cloudflare Pages staging deployment succeeded at https://a897c972.mymoney-next-staging.pages.dev.
+- Original PRs #262, #263 and #264 were closed as superseded by #265; their distinct accepted work and documents are included in the merged integration.
+- Remote backup remains design-only. Legacy migration remains mapping-only; exact field-level mapping, deterministic fixtures and private dry-run reconciliation are next. No real-data import or Google/Worker/D1/Drive connection was introduced.
