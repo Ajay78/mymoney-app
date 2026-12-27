@@ -15,6 +15,7 @@ export interface WorkspaceSnapshotResponse {
 export interface WorkspaceMutationRequest {
   expectedWorkspaceRevision: number;
   changes: unknown[];
+  settings?: Array<{ key: "brokerCashAccountIds" | "lendingPoolOpeningBalance"; operation: "upsert" | "delete"; expectedPresent: boolean; expectedValue?: unknown; value?: unknown }>;
   idempotencyKey: string;
 }
 
@@ -62,8 +63,8 @@ export async function mutateWorkspace<T = unknown>(
   if (!Number.isSafeInteger(mutation.expectedWorkspaceRevision) || mutation.expectedWorkspaceRevision < 1) {
     throw new TypeError("A valid workspace revision is required.");
   }
-  if (!Array.isArray(mutation.changes) || !mutation.changes.length) {
-    throw new TypeError("At least one workspace change is required.");
+  if (!Array.isArray(mutation.changes) || !Array.isArray(mutation.settings ?? []) || mutation.changes.length + (mutation.settings?.length ?? 0) < 1 || mutation.changes.length + (mutation.settings?.length ?? 0) > 100) {
+    throw new TypeError("A workspace mutation must contain between 1 and 100 record and settings changes.");
   }
   if (typeof mutation.idempotencyKey !== "string" || !mutation.idempotencyKey.trim() || mutation.idempotencyKey.length > 200) {
     throw new TypeError("A valid idempotency key is required.");

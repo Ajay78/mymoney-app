@@ -102,6 +102,38 @@ export function fromRemoteSnapshot(
   } as WorkspaceSnapshot;
 }
 
+export type WorkspaceSettingChange = {
+  key: "brokerCashAccountIds" | "lendingPoolOpeningBalance";
+  operation: "upsert" | "delete";
+  expectedPresent: boolean;
+  expectedValue?: unknown;
+  value?: unknown;
+};
+
+const DEFAULT_WORKSPACE_SETTINGS: Record<string, unknown> = {
+  brokerCashAccountIds: [],
+  lendingPoolOpeningBalance: null
+};
+
+export function buildWorkspaceSettingsChanges(
+  before: Record<string, unknown>,
+  after: Record<string, unknown>
+): WorkspaceSettingChange[] {
+  const result: WorkspaceSettingChange[] = [];
+  for (const key of ["brokerCashAccountIds", "lendingPoolOpeningBalance"] as const) {
+    const expectedPresent = Object.hasOwn(before, key);
+    const current = expectedPresent ? before[key] : DEFAULT_WORKSPACE_SETTINGS[key];
+    const next = after[key] ?? DEFAULT_WORKSPACE_SETTINGS[key];
+    if (JSON.stringify(current) === JSON.stringify(next)) continue;
+    if (JSON.stringify(next) === JSON.stringify(DEFAULT_WORKSPACE_SETTINGS[key]) && expectedPresent) {
+      result.push({ key, operation: "delete", expectedPresent: true, expectedValue: current });
+    } else {
+      result.push({ key, operation: "upsert", expectedPresent, ...(expectedPresent ? { expectedValue: current } : {}), value: clone(next) });
+    }
+  }
+  return result;
+}
+
 export function buildWorkspaceChanges(
   before: Record<SyncCollection, unknown[]>,
   after: Record<SyncCollection, unknown[]>,
@@ -146,17 +178,19 @@ export function buildWorkspaceChanges(
 export function createWorkspaceMutation(
   state: WorkspaceSyncState,
   changes: WorkspaceChange[],
-  idempotencyKey: string = crypto.randomUUID()
+  idempotencyKey: string = crypto.randomUUID(),
+  settings: WorkspaceSettingChange[] = []
 ): WorkspaceMutationRequest {
   if (!Number.isSafeInteger(state.workspaceRevision) || state.workspaceRevision < 1) {
     throw new Error("A valid secure workspace revision is required.");
   }
-  if (!changes.length) throw new Error("There are no workspace changes to submit.");
-  if (changes.length > 100) throw new Error("A workspace mutation cannot exceed 100 records.");
+  if (!changes.length && !settings.length) throw new Error("There are no workspace changes to submit.");
+  if (changes.length + settings.length > 100) throw new Error("A workspace mutation cannot exceed 100 record and settings changes.");
   if (!idempotencyKey.trim() || idempotencyKey.length > 200) throw new Error("A valid idempotency key is required.");
   return {
     expectedWorkspaceRevision: state.workspaceRevision,
     changes: clone(changes),
+    ...(settings.length ? { settings: clone(settings) } : {}),
     idempotencyKey
   };
 }
