@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFile } from "node:fs/promises";
+import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
 import {
   createOwnerRegistrationOptions, verifyOwnerRegistration, createAuthenticationOptions, verifyAuthentication,
   assertTrustedOrigin, consumeRateLimit, resolveVerifiedSession, revokeSession,
@@ -83,6 +84,46 @@ const engine = {
     return { verified: true, authenticationInfo: { newCounter: 1, credentialDeviceType: "multiDevice", credentialBackedUp: true, userVerified: true } };
   }
 };
+
+function cborHead(major, value) {
+  if (value < 24) return Buffer.from([(major << 5) | value]);
+  if (value <= 0xff) return Buffer.from([(major << 5) | 24, value]);
+  if (value <= 0xffff) { const b = Buffer.alloc(3); b[0] = (major << 5) | 25; b.writeUInt16BE(value, 1); return b; }
+  const b = Buffer.alloc(5); b[0] = (major << 5) | 26; b.writeUInt32BE(value, 1); return b;
+}
+function encodeCbor(value) {
+  if (value instanceof Uint8Array || Buffer.isBuffer(value)) {
+    const bytes = Buffer.from(value); return Buffer.concat([cborHead(2, bytes.length), bytes]);
+  }
+  if (typeof value === "string") {
+    const bytes = Buffer.from(value, "utf8"); return Buffer.concat([cborHead(3, bytes.length), bytes]);
+  }
+  if (typeof value === "number") return value >= 0 ? cborHead(0, value) : cborHead(1, -1 - value);
+  const entries = value instanceof Map ? [...value.entries()] : Object.entries(value);
+  return Buffer.concat([cborHead(5, entries.length), ...entries.flatMap(([key, item]) => [encodeCbor(key), encodeCbor(item)])]);
+}
+function b64url(value) { return Buffer.from(value).toString("base64url"); }
+function clientDataBytes(challenge, type) {
+  return Buffer.from(JSON.stringify({ type, challenge, origin: env.AUTH_ORIGIN }));
+}
+function authenticatorData(flags, counter, extra = Buffer.alloc(0)) {
+  const rpHash = createHash("sha256").update(env.AUTH_RP_ID).digest();
+  const count = Buffer.alloc(4); count.writeUInt32BE(counter);
+  return Buffer.concat([rpHash, Buffer.from([flags]), count, extra]);
+}
+function createAuthenticatorKey() {
+  const pair = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+  const jwk = pair.publicKey.export({ format: "jwk" });
+  return {
+    privateKey: pair.privateKey,
+    cose: encodeCbor(new Map([
+      [1, 2], [3, -7], [-1, 1],
+      [-2, Buffer.from(jwk.x, "base64url")],
+      [-3, Buffer.from(jwk.y, "base64url")]
+    ]))
+  };
+}
+
 async function seedOwner(db) {
   db.prepare("INSERT INTO auth_owner (owner_id, bootstrap_verifier_hash, bootstrap_expires_at, created_at) VALUES (?, ?, ?, ?)")
     .run("owner-synthetic", await digest(bootstrapSecret), "2026-12-28T10:00:00.000Z", "2026-12-27T09:00:00.000Z");
@@ -254,6 +295,66 @@ describe("single-owner WebAuthn ceremony and session service", () => {
       await assert.rejects(verifyAuthentication({
         db: api, env, challengeId: options.challengeId, response: malformed, now
       }), error => error.code === "passkey_verification_failed" && error.status === 401);
+    } finally { db.close(); }
+  });
+
+
+  it("completes registration and assertion with the real WebAuthn verifier and a cryptographic authenticator fixture", async () => {
+    const db = newDb(); await seedOwner(db);
+    try {
+      const api = d1(db), key = createAuthenticatorKey(), credentialRawId = randomBytes(16);
+      const credentialId = b64url(credentialRawId);
+      const registrationOptions = await createOwnerRegistrationOptions({ db: api, env, bootstrapSecret, now });
+      const registrationClientData = clientDataBytes(registrationOptions.options.challenge, "webauthn.create");
+      const attestedCredentialData = Buffer.concat([
+        Buffer.alloc(16),
+        Buffer.from([credentialRawId.length >>> 8, credentialRawId.length & 0xff]),
+        credentialRawId,
+        key.cose
+      ]);
+      const registrationAuthData = authenticatorData(0x45, 0, attestedCredentialData);
+      const attestationObject = encodeCbor(new Map([
+        ["fmt", "none"], ["authData", registrationAuthData], ["attStmt", new Map()]
+      ]));
+      const registered = await verifyOwnerRegistration({
+        db: api, env, bootstrapSecret, challengeId: registrationOptions.challengeId, now,
+        response: {
+          id: credentialId, rawId: credentialId, type: "public-key",
+          response: {
+            clientDataJSON: b64url(registrationClientData),
+            attestationObject: b64url(attestationObject)
+          },
+          clientExtensionResults: {}, authenticatorAttachment: "platform"
+        }
+      });
+      assert.equal(registered.credentialId, credentialId);
+      assert.match(registered.recoveryCode, /^[A-Za-z0-9_-]{40,64}$/);
+
+      const loginOptions = await createAuthenticationOptions({ db: api, env, now });
+      const loginClientData = clientDataBytes(loginOptions.options.challenge, "webauthn.get");
+      const assertionAuthData = authenticatorData(0x05, 1);
+      const signedBytes = Buffer.concat([
+        assertionAuthData,
+        createHash("sha256").update(loginClientData).digest()
+      ]);
+      const assertionSignature = sign("sha256", signedBytes, key.privateKey);
+      const loggedIn = await verifyAuthentication({
+        db: api, env, challengeId: loginOptions.challengeId, now,
+        response: {
+          id: credentialId, rawId: credentialId, type: "public-key",
+          response: {
+            clientDataJSON: b64url(loginClientData),
+            authenticatorData: b64url(assertionAuthData),
+            signature: b64url(assertionSignature),
+            userHandle: null
+          },
+          clientExtensionResults: {}
+        }
+      });
+      assert.equal(loggedIn.credentialId, credentialId);
+      assert.equal(db.prepare("SELECT sign_count FROM passkey_credentials WHERE credential_id = ?").get(credentialId).sign_count, 1);
+      assert.deepEqual(await resolveVerifiedSession({ db: api, sessionToken: loggedIn.sessionToken, now }),
+        { issuer: "mymoney-next-verified-session", id: "owner-synthetic" });
     } finally { db.close(); }
   });
 
