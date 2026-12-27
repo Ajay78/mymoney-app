@@ -36,3 +36,16 @@ Before enabling any route:
 6. Keep Google OAuth and Drive backup disabled until a separate test integration is approved.
 
 The absence of Cloudflare Zero Trust is an intentional project choice. It does not make public previews private; this Worker remains inert until a safe access model is implemented.
+
+
+## D1 schema v1 — source-only migration contract
+
+The first reviewed schema migration is in worker-next/migrations/0001_workspace_storage.sql.
+
+- It defines workspace memberships, versioned JSON workspace records, workspace settings, audit events and idempotency keys.
+- Every current Next record collection is allowlisted. Records retain their full JSON payload and use stable IDs (Data Health reviews use their stable key).
+- The migration uses SQLite constraints for JSON validity, record identity, workspace scoping, unique keys and supported collection/role values.
+- Domain relationships spanning collections are intentionally not encoded as SQL foreign keys in this first persistence boundary. A future API must validate those relationships and the one-economic-effect rules inside the same D1 transaction as each write.
+- Local migration tests use Node's built-in node:sqlite module (Node >=22.13) and an in-memory database; run with npm test.
+
+Not enabled: no D1 binding is present in Wrangler config; this migration has not been applied to any Cloudflare database; Worker routes remain HTTP 503. Do not add production bindings or use the root legacy Wrangler config. A separately reviewed staging-only binding and migration-apply step is required before any database is changed.
