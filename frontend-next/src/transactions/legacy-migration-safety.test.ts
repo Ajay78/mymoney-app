@@ -26,7 +26,7 @@ class MemoryProvider implements BackupProvider {
   rows = new Map<string, LocalCheckpoint>();
   async save(checkpoint: LocalCheckpoint) { this.rows.set(checkpoint.id, structuredClone(checkpoint)); }
   async list(scope: string) {
-    return [...this.rows.values()].filter(row => row.scope === scope).map(({ payload: _payload, ...row }) => row);
+    return [...this.rows.values()].filter(row => row.scope === scope).map(row => ({ id: row.id, scope: row.scope, createdAt: row.createdAt, workspaceUpdatedAt: row.workspaceUpdatedAt, recordCount: row.recordCount }));
   }
   async read(id: string) { const value = this.rows.get(id); return value ? structuredClone(value) : null; }
 }
