@@ -4,7 +4,7 @@ import type { LendingSourceRecord, WorkspaceSnapshot } from "./store";
 export type DataHealthTarget =
   | { type: "transaction"; id: string }
   | { type: "loan"; id: string }
-  | { type: "repayment"; loanId: string; repaymentId: string }\n  | { type: "section"; section: "activity" | "accounts" | "budgets" | "goals" | "recurring" | "investments" | "wealth" | "datahealth" };
+  | { type: "repayment"; loanId: string; repaymentId: string }\n  | { type: "section"; section: "activity" | "accounts" | "lending" | "budgets" | "goals" | "recurring" | "investments" | "wealth" | "datahealth" };
 export type DataHealthFinding = {
   group: "Transactions" | "Personal Lending" | "Accounts" | "Planning" | "Payments & Recurring" | "Investments & Wealth" | "Audit History";
   severity: "check" | "review" | "reminder";
@@ -178,6 +178,8 @@ export function deriveDataHealth(snapshot: Pick<WorkspaceSnapshot, "accounts" | 
 
   const accountRows = accounts as unknown as Record<string, unknown>[];
   uniqueIds(accountRows, "Accounts", "Account", "accounts");
+  uniqueIds(transactions as unknown as Record<string, unknown>[], "Transactions", "Transaction", "activity");
+  uniqueIds(loans, "Personal Lending", "Loan", "lending");
 
   const budgets = rows(extended.budgets), goals = rows(extended.goals), goalEntries = rows(extended.goalEntries);
   const recurringTemplates = rows(extended.recurringTemplates), recurringOccurrences = rows(extended.recurringOccurrences);
@@ -235,6 +237,7 @@ export function deriveDataHealth(snapshot: Pick<WorkspaceSnapshot, "accounts" | 
     if (!validDate(item.effectiveDate)) add("Investments & Wealth", "check", "Invalid valuation date", "Valuation " + (index + 1) + " · Review its effective date.", sectionTarget("investments"));
     if (item.valuePaise !== undefined && !nonNegative(item.valuePaise)) add("Investments & Wealth", "check", "Invalid holding valuation", "Valuation " + (index + 1) + " · Value must be a non-negative whole number of paise.", sectionTarget("investments"));
   });
+  uniqueIds(contributions, "Investments & Wealth", "Investment contribution", "investments");
   contributions.forEach((item, index) => {
     if (!holdingIds.has(String(item.holdingId ?? ""))) add("Investments & Wealth", "check", "Contribution has no matching holding", "Contribution " + (index + 1) + " · Its investment holding is unavailable.", sectionTarget("investments"));
     if (!transactions.some(t => t.id === item.transactionId)) add("Investments & Wealth", "check", "Contribution transaction link needs review", "Contribution " + (index + 1) + " · Its linked Activity transaction is unavailable.", sectionTarget("investments"));

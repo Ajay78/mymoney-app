@@ -17,6 +17,7 @@ describe("FM-01E Data Health workspace", () => {
     fireEvent.click(within(finding).getByRole("button", { name: "Mark expected" }));
     expect(getWorkspaceSnapshot().dataHealthReviews).toMatchObject([{ key: expect.any(String), status: "expected", title: "Invalid transaction amount" }]);
     expect(getWorkspaceSnapshot().transactions.find(item => item.id === broken.id)).toMatchObject(broken);
+    expect(getWorkspaceSnapshot().auditLog.at(-1)).toMatchObject({ entityType: "data-health-review", label: "Invalid transaction amount" });
     expect(screen.getByText("Reviewed checks")).toBeInTheDocument();
   });
 
@@ -40,6 +41,7 @@ describe("FM-01E Data Health workspace", () => {
     const pair = screen.getByText(/Match .* confidence/).closest("article") as HTMLElement;
     fireEvent.click(within(pair).getByRole("button", { name: "Keep both" }));
     expect(getWorkspaceSnapshot().duplicateReviews).toHaveLength(1);
+    expect(getWorkspaceSnapshot().auditLog.at(-1)).toMatchObject({ entityType: "duplicate-review" });
     expect(getWorkspaceSnapshot().transactions.filter(item => item.id === a.id || item.id === b.id)).toEqual([a, b]);
   });
 

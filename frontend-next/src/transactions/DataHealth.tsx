@@ -81,7 +81,7 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
             <small>{targetLabel(finding.target)}</small>
           </div>
           <div className="data-health-actions">
-            {finding.target && <button type="button" className="ds-button ds-button--secondary" onClick={() => openTarget(finding.target)}>Open record</button>}
+            {finding.target && <button type="button" className="ds-button ds-button--secondary" onClick={() => openTarget(finding.target)}>{finding.target.type === "section" ? "Open workspace" : "Open record"}</button>}
             <button type="button" className="ds-button ds-button--secondary" onClick={() => reviewFinding(finding, "expected")}>Mark expected</button>
             <button type="button" className="ds-button ds-button--ghost" onClick={() => reviewFinding(finding, "dismissed")}>Dismiss</button>
           </div>
