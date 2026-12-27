@@ -110,7 +110,7 @@ async function rate(request, env, scope, maxAttempts, deps) {
   });
 }
 function authError(error) {
-  const status = Number.isInteger(error?.status) ? error.status : 400;
+  const status = Number.isInteger(error?.status) ? error.status : 500;
   const safe = new Set([
     "auth_not_configured", "owner_not_provisioned", "passkey_not_enrolled",
     "bootstrap_invalid", "bootstrap_consumed", "challenge_invalid",
