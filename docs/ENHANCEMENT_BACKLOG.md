@@ -13,6 +13,10 @@ Items are proposals, not commitments. They become active only when prioritised a
 
 Priorities are provisional; confirm dependencies and current implementation before scheduling.
 
+## Active safety work — FM-01K one-go migration closeout
+
+The remaining legacy-to-Next migration safety work is active delivery scope, not optional enhancement backlog. It is being consolidated into one substantial staging PR covering persistent recovery orchestration, a single atomic commit path for candidates within the existing 100-change/256-KiB limits, explicit rejection of larger candidates until isolated-generation activation is separately designed, complete read-back reconciliation, automated synthetic failure tests, and documentation. Import stays disabled until exact-head CI, staging deployment and all safety gates pass; real-data import still requires separate explicit user approval.
+
 ## Initial backlog
 
 | ID | Related feature | Enhancement idea | Rationale / expected value | Priority | Status |
