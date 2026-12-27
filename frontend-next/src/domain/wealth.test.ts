@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createFullTestSnapshot } from "../transactions/test-fixtures";
-import { selectWealthModel } from "./wealth";
+import { selectUpcomingCommitments, selectWealthModel } from "./wealth";
 
 describe("Wealth projection", () => {
   it("consolidates each canonical asset and liability source once", () => {
