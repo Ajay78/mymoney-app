@@ -365,6 +365,7 @@ function localToday(): string {
 }
 function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: string) {
   if (syncBootstrapPending) throw new Error("My Money is checking secure workspace access. Please wait a moment before making changes.");
+  if (isWorkspaceSyncConflict()) throw new Error("Workspace sync is paused because the server and device changed the same records. Choose which version to keep in Settings before editing.");
   if (storageError) throw new Error(storageError);
   const patch: Partial<Omit<WorkspaceSnapshot, "auditLog">> = { ...inputPatch };
   if (patch.goals && !patch.goalEntries) {
