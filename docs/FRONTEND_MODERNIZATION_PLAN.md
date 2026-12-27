@@ -579,3 +579,9 @@ The atomic import preflight is carried on reconciled draft PR #290, built from t
 ## FM-01K read-back reconciliation — updated staging base — 27 December 2026
 
 PR #287 migration safety and reconciled PR #290 atomic preflight are merged. Reconciled PR #291 adds pure read-back reconciliation only. It is not wired to an importer and cannot certify a real import until the remote financial projection adapter is independently implemented and verified. No mutation or compensation is performed.
+
+## FM-01K financial projection and recovery implementation — 27 December 2026
+
+The next migration batch independently recalculates account and Lending Pool projections from a workspace snapshot and adds a fail-closed state machine for ambiguous import outcomes. It does not connect to an importer, call an API, or persist recovery state. Remaining gates are authenticated idempotency lookup, exact request/checkpoint persistence, fresh remote read-back wiring, blocked recovery UX, and reviewed atomic import implementation. Keep import disabled and preserve staging/production isolation.
+
+A protected read-only idempotency lookup helper/route has been added in the source-only Worker module, not the live entry point. A missing row is not definitive non-commit evidence due to an in-flight request race. Keep migration blocked on ambiguity; do not retry with a new key or compensate automatically.

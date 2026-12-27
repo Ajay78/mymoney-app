@@ -1,6 +1,7 @@
 import { consumeRateLimit, PASSKEY_SESSION_COOKIE_NAME, resolveVerifiedSession, assertTrustedOrigin } from "./passkey-auth.js";
 import { readWorkspaceSnapshot, readWorkspaceAuditEvents } from "./workspace-read.js";
 import { mutateWorkspace } from "./workspace-mutation.js";
+import { readWorkspaceIdempotencyResult } from "./workspace-idempotency.js";
 
 const CSRF_COOKIE = "__Host-mymoney_csrf";
 const MAX_BODY_BYTES = 256 * 1024;
@@ -38,7 +39,7 @@ export async function handleWorkspaceRequest(request,env,deps={}){
    if(typeof row.workspace_id!=="string"||!Number.isSafeInteger(row.revision)||row.revision<1||row.role!=="owner")fail("workspace_unavailable","The owner workspace is not ready.",503);
    return reply({workspaceId:row.workspace_id,role:row.role,workspaceRevision:row.revision});
   }
-  const match=/^\/api\/workspaces\/([^/]+)(?:\/(mutations|audit))?$/.exec(url.pathname);
+  const match=/^\/api\/workspaces\/([^/]+)(?:\/(mutations|audit|idempotency\/([^/]+)))?$/.exec(url.pathname);
   if(!match)return reply({error:"not_found",message:"Not found."},404);
   let workspaceId;try{workspaceId=decodeURIComponent(match[1]);}catch{fail("invalid_workspace","A valid workspace identifier is required.",400);}
   if(method==="GET"&&!match[2]){
@@ -55,6 +56,13 @@ export async function handleWorkspaceRequest(request,env,deps={}){
    const auditLimit=Number.isSafeInteger(requested)?Math.min(200,Math.max(1,requested)):100;
    return reply(await(deps.readWorkspaceAuditEvents||readWorkspaceAuditEvents)({db:env.DB,principal,workspaceId,limit:auditLimit}));
   }
+  if(method==="GET"&&match[2]?.startsWith("idempotency/")){
+   readOrigin(request,env);await limit(request,env,deps,"workspace-idempotency-read",60);
+   const principal=await(deps.resolveVerifiedSession||resolveVerifiedSession)({db:env.DB,sessionToken:token(request)});
+   if(!principal)fail("authentication_required","A verified session is required.",401);
+   let idempotencyKey;try{idempotencyKey=decodeURIComponent(match[3]);}catch{fail("invalid_request","A valid idempotency key is required.",400);}
+   return reply(await(deps.readWorkspaceIdempotencyResult||readWorkspaceIdempotencyResult)({db:env.DB,principal,workspaceId,idempotencyKey}));
+  }
   if(method==="POST"&&match[2]==="mutations"){
    assertTrustedOrigin(request,env);csrf(request);await limit(request,env,deps,"workspace-mutate",30);
    const principal=await(deps.resolveVerifiedSession||resolveVerifiedSession)({db:env.DB,sessionToken:token(request)});
@@ -65,4 +73,4 @@ export async function handleWorkspaceRequest(request,env,deps={}){
   return reply({error:"method_or_route_not_allowed",message:"This workspace route is not available."},405);
  }catch(error){return errorResponse(error);}
 }
-export const WORKSPACE_ROUTE_POLICY=Object.freeze({maxBodyBytes:MAX_BODY_BYTES,csrfCookieName:CSRF_COOKIE,sessionCookieName:PASSKEY_SESSION_COOKIE_NAME,readRateLimitPerMinute:120,mutationRateLimitPerMinute:30});
+export const WORKSPACE_ROUTE_POLICY=Object.freeze({maxBodyBytes:MAX_BODY_BYTES,csrfCookieName:CSRF_COOKIE,sessionCookieName:PASSKEY_SESSION_COOKIE_NAME,readRateLimitPerMinute:120,idempotencyReadRateLimitPerMinute:60,mutationRateLimitPerMinute:30});

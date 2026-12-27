@@ -1474,3 +1474,9 @@ The atomic import preflight helper and protocol are now carried forward on recon
 ## FM-01K read-back reconciliation — updated staging base — 27 December 2026
 
 PR #287 migration safety and reconciled PR #290 atomic import preflight are merged. The read-only post-commit reconciliation helper is carried forward on reconciled draft PR #291. It compares all 23 synchronized collections by stable identity, reports missing/extra/changed IDs and SHA-256 hashes without record payloads, compares settings, and requires workspace identity/revision, commit audit evidence and independently calculated financial projections. It is not wired to an importer. The remote financial projection adapter remains a separate requirement; import stays disabled.
+
+## FM-01K financial projection and recovery — 27 December 2026
+
+Merged milestone work is being prepared on `fm01k-financial-projection-recovery`: the new adapter recalculates account and Lending Pool effects from a supplied workspace snapshot using the canonical domain posting engine, and the pure recovery state machine requires server idempotency evidence plus full read-back reconciliation before classifying a commit as complete. Synthetic tests cover changed financial effects and fail-closed ambiguity. This remains implementation groundwork only: no importer is wired or enabled, no idempotency lookup endpoint exists yet, and no remote write is performed.
+
+The same open implementation batch also adds a protected, read-only idempotency lookup helper and route to the isolated workspace route module. It returns only request hash/state/response metadata, scoped to the verified workspace member. The route module remains disconnected from the deployed Worker entry point. A `not_found_now` lookup is not definitive proof of non-commit because the original request may still commit. No live endpoint is enabled.
