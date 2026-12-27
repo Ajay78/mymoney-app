@@ -140,3 +140,6 @@ This handler is **not imported by `src/index.js`** and no route is enabled. The 
 - Reads require same-origin browser context; writes require exact Origin, double-submit CSRF, JSON content type, a bounded streamed body and per-IP rate limits. Responses are no-store and no CORS is enabled.
 - The isolated auth-check bundle imports the workspace route module to verify Worker bundling. Synthetic route-boundary tests cover origin/session/CSRF/body handling.
 - **Not enabled:** `src/index.js` remains HTTP 503 and does not import any route. No Worker deployment or D1 migration apply is part of this source change. Exact-head CI and Wrangler dry-run evidence must be recorded before any release decision.
+
+
+**Protected workspace API exact-head verification:** commit `ea762e187e4f9b6b433dd439ccbc4ae308262b30`, GitHub Actions run `52103008061`: **86 tests passed, 0 failed**. Wrangler 4.177.0 dry-run bundled the auth and workspace route modules (804.34 KiB / 150.55 KiB gzip), found no bindings and exited without deployment. This verifies synthetic route tests and bundling only; it does not establish real D1 staging behavior, browser/iPhone passkey UX, security review or route enablement. `src/index.js` remains HTTP 503.
