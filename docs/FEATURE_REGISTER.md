@@ -1380,3 +1380,12 @@ The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed 
 | FM-01K-API-01 | Workspace access and write preconditions | Reject unverified principals; enforce workspace membership and role capabilities; require optimistic revisions; validate record identity; canonicalize and hash idempotency requests. | In progress | PR #275; pure helpers and Node tests. Not wired to HTTP/D1; session verification, transactional writes, domain-reference validation and audit persistence remain open. Worker remains fail-closed. |
 
 Status reconciliation: PR #274 has since been merged as `29c69a012648185571d2705ad8524888b890159d`; the isolated staging D1 binding and previously verified migration are in `staging-next`. The Worker has not been deployed.
+
+
+## FM-01K backend foundation — current status (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-API-02 | Cross-collection write validation | Validate documented workspace references, stable identities, nested repayment ownership, duplicate linked repayment postings and reciprocal liability/recurring links before writes. | In progress | PR #276 adds pure `worker-next/src/workspace-domain.js` and synthetic tests. Not wired to D1 or HTTP routes; exact-head CI is pending. Full financial one-economic-effect validation remains open. |
+| FM-01K-API-01 | Workspace access and write preconditions | Verified principal provenance, membership/role, revision preconditions, stable record identity and canonical idempotency request hash. | Foundation merged; integration pending | PR #275 merged as `0e2476c1dbdebe777cd0739fca19ca70007a76e6`. Helpers are not an authentication resolver or transactional write service. |
+| FM-01K-DB-01 | Next D1 schema v1 and migration tests | Workspace-scoped records, memberships, settings, audit and idempotency schema; isolated staging binding/migration. | Staging foundation applied | PRs #273 and #274 merged; dedicated staging D1 migration applied and read-only verified. Worker remains undeployed. |
