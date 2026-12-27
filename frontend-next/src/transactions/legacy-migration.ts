@@ -179,7 +179,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   const root = clone(input);
   const keys = ["accounts","transactions","assets","liabilities","budgets","goals","investments","recurringTemplates","recurringOccurrences","paymentCommitments","lendingLoans","accountReconciliations","cashAdjustments","cashLegacyReviews","duplicateReviews","dataHealthReviews","auditLog","recurring","lendingPoolFunds","lendingPoolAdjustments"];
   const source: Record<string, Raw[]> = Object.fromEntries(keys.map(key => [key, list(root, key, issues)]));
-  for (const key of keys) checkIds(source[key], key, issues);
+  for (const key of keys.filter(key => !["recurring", "cashLegacyReviews", "dataHealthReviews"].includes(key))) checkIds(source[key], key, issues);
   const counts: Record<string, number> = Object.fromEntries(keys.map(key => [key, source[key].length]));
 
   const accountResults = source.accounts.map(item => adaptLegacyAccount(item));
@@ -308,11 +308,11 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   const candidate: WorkspaceSnapshot = {
     accounts: source.accounts.map((raw, i) => {
       const adapted = accountResults[i].value;
-      return { ...raw, id: adapted.id, name: adapted.name, institution: adapted.institution, type: adapted.accountType, openingBalance: raw.opening as number, openingDate: adapted.openingDate, purpose: adapted.purpose } as Account;
+      return { ...raw, id: adapted.id, name: adapted.name, institution: adapted.institution, type: adapted.accountType, openingBalance: minorUnitsToRupeeNumber(adapted.openingBalanceMinor!), openingDate: adapted.openingDate, purpose: adapted.purpose } as Account;
     }),
-    transactions: source.transactions.map((raw, i) => ({ ...raw, id: transactionResults[i].value.id, amount: raw.amount as number, date: transactionResults[i].value.effectiveDate ?? "", title: transactionResults[i].value.title, category: transactionResults[i].value.category } as Transaction)),
-    cashAdjustments: source.cashAdjustments.map((raw, i) => ({ ...raw, id: cashResults[i].value.id, accountId: cashResults[i].value.accountId, date: cashResults[i].value.effectiveDate ?? "", direction: cashResults[i].value.direction as "increase" | "decrease", amount: raw.amount as number, reason: cashResults[i].value.reason })),
-    reconciliations: source.accountReconciliations.map((raw, i) => ({ ...raw, id: reconciliationResults[i].value.id, accountId: reconciliationResults[i].value.accountId, date: reconciliationResults[i].value.statementDate ?? "", actualBalance: raw.actualBalance as number, appBalance: raw.appBalance as number, difference: raw.difference as number })),
+    transactions: source.transactions.map((raw, i) => ({ ...raw, id: transactionResults[i].value.id, amount: minorUnitsToRupeeNumber(transactionResults[i].value.amountMinor!), date: transactionResults[i].value.effectiveDate ?? "", title: transactionResults[i].value.title, category: transactionResults[i].value.category } as Transaction)),
+    cashAdjustments: source.cashAdjustments.map((raw, i) => ({ ...raw, id: cashResults[i].value.id, accountId: cashResults[i].value.accountId, date: cashResults[i].value.effectiveDate ?? "", direction: cashResults[i].value.direction as "increase" | "decrease", amount: minorUnitsToRupeeNumber(cashResults[i].value.amountMinor!), reason: cashResults[i].value.reason })),
+    reconciliations: source.accountReconciliations.map((raw, i) => ({ ...raw, id: reconciliationResults[i].value.id, accountId: reconciliationResults[i].value.accountId, date: reconciliationResults[i].value.statementDate ?? "", actualBalance: minorUnitsToRupeeNumber(reconciliationResults[i].value.actualBalanceMinor!), appBalance: minorUnitsToRupeeNumber(reconciliationResults[i].value.appBalanceMinor!), difference: minorUnitsToRupeeNumber(reconciliationResults[i].value.differenceMinor!) })),
     auditLog, cashLegacyReviews: cashReviews, dataHealthReviews, duplicateReviews,
     lendingLoans: source.lendingLoans as WorkspaceSnapshot["lendingLoans"],
     lendingPoolFunds: source.lendingPoolFunds as WorkspaceSnapshot["lendingPoolFunds"],
