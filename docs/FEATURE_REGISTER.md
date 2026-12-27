@@ -1220,3 +1220,10 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 - Kept all seven Data Health categories visible, including explicit no-issues states and per-category counts.
 - Clarified the local restore flow: choose a compatible JSON backup through the iOS Files picker; the validated record-count preview and Replace / Cancel actions appear after file selection. There is no in-app backup-file list.
 - Same consolidated PR #260; exact-head validation and refreshed preview pending. No merge or production action authorised.
+
+
+### FM-01J corrected Data Health preview — 27 December 2026
+- Latest code commit 3fbb6da6e371f5a649a044b80064341878b17b6e passed the dedicated Cloudflare Pages build and deployment: https://52226e3e.mymoney-next-staging.pages.dev (deployment 52226e3e-9c4a-4432-be3b-db4aebeeeb62).
+- The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
+- Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
+- iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
