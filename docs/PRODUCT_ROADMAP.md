@@ -1370,3 +1370,10 @@ Status: implementation in progress; exact-head TypeScript, ESLint, unit tests, p
 - All seven Data Health groups remain visible with explicit zero-item states, rather than disappearing when no findings are present.
 - Settings now explains that Choose backup file opens the iOS Files picker and that validation counts plus Replace / Cancel appear only after a compatible My Money JSON file is selected; it is not a list of saved backups.
 - The usability correction is on the same FM-01J branch/PR #260. Exact-head CI and the refreshed Pages preview are pending; no iPhone acceptance or merge is implied.
+
+
+### FM-01J corrected Data Health preview — 27 December 2026
+- Latest code commit 3fbb6da6e371f5a649a044b80064341878b17b6e passed the dedicated Cloudflare Pages build and deployment: https://52226e3e.mymoney-next-staging.pages.dev (deployment 52226e3e-9c4a-4432-be3b-db4aebeeeb62).
+- The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
+- Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
+- iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
