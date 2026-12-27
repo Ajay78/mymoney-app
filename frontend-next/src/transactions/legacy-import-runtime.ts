@@ -170,7 +170,7 @@ export function createLegacyImportWorkspaceRuntime(args: {
         candidate: args.candidate,
         remote: remote.snapshot,
         candidateSettings: toRemoteSettings(args.candidate),
-        remoteSettings: remote.response.settings ?? {}
+        remoteSettings: { ...toRemoteSettings(remote.snapshot), ...(remote.response.settings ?? {}) }
       });
       return { matches: result.reconciled, auditEventPresent: result.auditEventPresent };
     },
