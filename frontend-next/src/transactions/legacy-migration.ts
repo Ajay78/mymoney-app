@@ -315,13 +315,18 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   adapterIssues(goalResults, "goals", source.goals.map(x => text(x.id) ?? ""), issues);
   const templateRows = [...source.recurringTemplates];
   const templateIds = new Set(templateRows.map(x => text(x.id)).filter((x): x is string => !!x));
+  const sourceTemplateIds = new Set(templateIds);
+  const legacyRecurringIds = new Set<string>();
   for (const [index, legacy] of source.recurring.entries()) {
-    if (validId(legacy.id) && templateIds.has(legacy.id)) continue;
+    // A legacy row already represented by an explicit recurringTemplates ID is
+    // a compatibility duplicate. Repeated IDs within recurring itself are not.
+    if (validId(legacy.id) && sourceTemplateIds.has(legacy.id)) continue;
     const id = validId(legacy.id) ? legacy.id : `legacy-recurring-${index}`;
-    if (templateIds.has(id)) {
-      issue(issues, "error", "recurring", "duplicate-normalized-id", "Legacy recurring item ID collides with a template ID.", id);
+    if (templateIds.has(id) || legacyRecurringIds.has(id)) {
+      issue(issues, "error", "recurring", "duplicate-normalized-id", "Legacy recurring item ID collides with another normalized recurring record.", id);
       continue;
     }
+    legacyRecurringIds.add(id);
     templateIds.add(id);
     templateRows.push({
       ...legacy, id, name: legacy.title || legacy.name || "Recurring reminder",
