@@ -1532,3 +1532,10 @@ PR #273 (D1 schema v1), PR #274 (isolated Next staging D1 binding) and PR #275 (
 ## FM-01K atomic write slice — 27 December 2026
 
 A stacked source-only branch now contains an update-only D1 transaction foundation: one guarded D1 batch claims idempotency, rechecks membership and expected revision through migration-v2 triggers, updates one record, appends immutable audit, persists the exact response and clears the guard. It includes local SQLite tests for replay, authorization, concurrency and rollback. This depends on the open PR #276 cross-collection validator; it is not wired to routes, and migration v2 is not applied to Cloudflare D1. Cryptographic session resolution and complete transaction-wide financial validation remain outstanding.
+
+
+## FM-01K — financial one-economic-effect validation (27 December 2026)
+
+A new source-only slice adds `worker-next/src/workspace-financial-effects.js` and synthetic tests. It validates paired transfer accounts, Account/Cash versus Lending Pool loan and repayment sources, exact linked interest Income identity/amount/date/destination, Pool funding and adjustment modes, non-negative aggregate Pool balance, investment contribution-to-transaction pairing, historical Cash treatment flags and strict paise precision. Reconciliation snapshots, recurring occurrences and pending commitments are explicitly non-posting observations.
+
+This is a pure diagnostic and is not wired to `updateWorkspaceRecord`, D1 or Worker routes. It cannot infer duplicate relationships from unlinked transactions by matching titles/amounts/dates. The next integration gate is a consistent full-workspace D1 snapshot plus cross-record revision protection so structural and financial validation and all resulting writes commit atomically. Worker remains HTTP 503 and undeployed; no migration apply, production/legacy change, OAuth/Drive, backup or real-data import.
