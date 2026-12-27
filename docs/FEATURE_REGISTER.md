@@ -1370,11 +1370,13 @@ The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed 
 
 | Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
 |---|---|---|---|---|
-| FM-01K-DB-01 | Next D1 schema v1 and migration tests | Source-controlled workspace/membership/record/settings/audit/idempotency schema; preserve current Next record collections and stable identities; local SQLite migration tests; no live D1 apply or Worker enablement. | In progress | Branch fm01k-next-d1-schema-v1. Local Node 22.16 node --test: 6 schema migration tests passed. The migration is not applied to Cloudflare D1; no D1 binding or route is enabled. Cross-collection domain validation remains an API responsibility and must be transactional. |
+| FM-01K-DB-01 | Next D1 schema v1 and migration tests | Source-controlled workspace/membership/record/settings/audit/idempotency schema; preserve current Next record collections and stable identities; local SQLite migration tests; no live D1 apply or Worker enablement. | Staging schema applied | PR #273 merged as `eefaaa960b57154317223bba5c39cdb1701fa8d2`; exact-head GitHub Actions passed 9/9 Worker + schema tests. Applied `0001_workspace_storage.sql` to the dedicated empty `mymoney-staging-db`; read-only verification confirms six app tables, migration ledger entry and zero workspaces. Next-only Wrangler D1 binding is proposed in PR #274; Worker is not deployed. Cross-collection validation remains an API responsibility and must be transactional. |
 
 
 ## FM-01K backend foundation — workspace access contract (27 December 2026)
 
 | Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
 |---|---|---|---|---|
-| FM-01K-API-01 | Workspace access and write preconditions | Reject unverified principals; enforce workspace membership and role capabilities; require optimistic revisions; validate record identity; canonicalize and hash idempotency requests. | In progress | Branch `fm01k-workspace-access-contract`; pure helpers and Node tests. Not wired to HTTP/D1; session verification, transactional writes, domain-reference validation and audit persistence remain open. Worker remains fail-closed. |
+| FM-01K-API-01 | Workspace access and write preconditions | Reject unverified principals; enforce workspace membership and role capabilities; require optimistic revisions; validate record identity; canonicalize and hash idempotency requests. | In progress | PR #275; pure helpers and Node tests. Not wired to HTTP/D1; session verification, transactional writes, domain-reference validation and audit persistence remain open. Worker remains fail-closed. |
+
+Status reconciliation: PR #274 has since been merged as `29c69a012648185571d2705ad8524888b890159d`; the isolated staging D1 binding and previously verified migration are in `staging-next`. The Worker has not been deployed.

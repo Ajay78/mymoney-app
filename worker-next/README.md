@@ -51,6 +51,11 @@ The first reviewed schema migration is in worker-next/migrations/0001_workspace_
 Not enabled: no D1 binding is present in Wrangler config; this migration has not been applied to any Cloudflare database; Worker routes remain HTTP 503. Do not add production bindings or use the root legacy Wrangler config. A separately reviewed staging-only binding and migration-apply step is required before any database is changed.
 
 
+## Isolated Next staging D1 binding
+
+The Next-only Wrangler config now declares `DB` against the dedicated Cloudflare database `mymoney-staging-db` (UUID `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3`) and uses `migrations/` as its migration directory. This binding is not present in the root legacy Wrangler config. The Next Worker remains undeployed and fail-closed; adding a binding to source does not deploy it or enable API routes. Apply migrations only through a separately reviewed staging-only operation. Never use the root config for this Worker.
+
+
 ## Workspace access contract foundation
 
 The pure contract helpers and tests live in `src/workspace-access.js` and `src/workspace-access.test.js`. They are not route handlers and do not authenticate requests by themselves. The future session resolver must verify the session cryptographically and construct the trusted principal; never accept principal identity from request data. D1 membership checks and all write side effects must be performed in one transaction. The Worker remains fail-closed until those pieces and route-level tests are complete.
