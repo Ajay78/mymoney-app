@@ -32,6 +32,14 @@ The 100-change/256-KiB limits are implementation constraints, not promises that 
 - Mark import ineligible if there are mapper errors, unresolved warnings designated as blocking, unsupported source fields that affect money, missing target workspace state, a non-empty offline queue, an in-flight write, stale workspace revision, more than 100 changes, or a body over 256 KiB.
 - Display a privacy-minimised manifest: source fingerprint, mapper version, collection counts, change counts, diagnostic counts, and eligibility. Do not include record IDs, names, balances, transaction descriptions, borrower details, or amounts in a shareable/exported manifest.
 
+## Durable interruption journal
+
+Before a future submission, persist a device-local IndexedDB journal bound to the authenticated owner, workspace and import identity. Bind the exact idempotency key, request SHA-256, source SHA-256, verified pre-import checkpoint ID/fingerprint, mapper version, pre-import workspace revision and privacy-minimised collection counts. Persist `prepared` before network submission, then `submitted` before sending. If the response is lost or ambiguous, persist `unknown` and keep the workspace blocked.
+
+The journal is monotonic and must survive refresh/restart. A missing idempotency lookup is only `not_found_now`, never proof of non-commit. `committed` requires the server's committed idempotency result, candidate read-back, full 23-collection/settings/financial reconciliation and audit-event evidence. `not_committed` requires an explicit terminal server rejection plus unchanged pre-import read-back and no candidate read-back. Every other case remains `unknown` or moves to `needs_manual_recovery`. Never clear the journal, mint a replacement key, retry with a changed body, or compensate automatically.
+
+The current client journal is a tested storage primitive, not yet wired to an import UI or endpoint. Import remains disabled.
+
 ## Single-batch commit protocol (only for a candidate that fits)
 
 1. Freeze local financial edits and pause automatic sync.
