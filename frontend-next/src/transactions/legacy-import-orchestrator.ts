@@ -1,0 +1,165 @@
+import { sha256ImportRequest } from "./legacy-import-recovery";
+import { PersistentImportJournal, type ImportJournalRecord } from "./legacy-import-journal";
+
+export type ImportRemoteSnapshot = Readonly<{
+  workspaceId: string;
+  revision: number;
+  value: unknown;
+}>;
+
+export type ImportAttemptOutcome =
+  | Readonly<{ status: "committed"; journal: ImportJournalRecord }>
+  | Readonly<{ status: "not_committed"; journal: ImportJournalRecord }>
+  | Readonly<{ status: "blocked"; journal: ImportJournalRecord; reason: string }>;
+
+export interface LegacyImportRuntime {
+  freezeWorkspace(): Promise<void>;
+  resumeWorkspace(): Promise<void>;
+  keepWorkspaceBlocked(reason: string): Promise<void>;
+  verifyPreImportCheckpoint(checkpointId: string, expectedSha256: string): Promise<boolean>;
+  readWorkspace(): Promise<ImportRemoteSnapshot>;
+  submitAtomicMutation(input: {
+    workspaceId: string;
+    expectedRevision: number;
+    idempotencyKey: string;
+    exactRequestBody: string;
+  }): Promise<void>;
+  lookupIdempotency(input: {
+    workspaceId: string;
+    idempotencyKey: string;
+  }): Promise<"committed" | "not_found_now" | "expired" | "in_progress" | "rejected" | "unavailable">;
+  reconcile(input: {
+    candidate: unknown;
+    remote: ImportRemoteSnapshot;
+  }): Promise<{ matches: boolean; auditEventPresent: boolean }>;
+  matchesPreImportSnapshot(remote: ImportRemoteSnapshot): Promise<boolean>;
+  containsCandidateSnapshot(remote: ImportRemoteSnapshot): Promise<boolean>;
+}
+
+/**
+ * One-shot coordinator for the existing single-request/single-D1-batch import
+ * path. It never chunks, retries, changes idempotency keys, or compensates.
+ * Unknown outcomes deliberately leave editing/sync blocked.
+ */
+export async function executeLegacyImportOnce(args: {
+  journal: PersistentImportJournal;
+  record: ImportJournalRecord;
+  exactRequestBody: string;
+  changeCount: number;
+  candidate: unknown;
+  runtime: LegacyImportRuntime;
+}): Promise<ImportAttemptOutcome> {
+  const { journal, record, exactRequestBody, runtime } = args;
+  const failClosed = async (reason: string, current = record): Promise<ImportAttemptOutcome> => {
+    const blocked = current.status === "needs_manual_recovery"
+      ? current
+      : await journal.requireManualRecovery(current, reason);
+    await runtime.keepWorkspaceBlocked(reason);
+    return { status: "blocked", journal: blocked, reason };
+  };
+
+  if (!Number.isSafeInteger(args.changeCount) || args.changeCount < 0 || args.changeCount > 100) {
+    return failClosed("The complete import exceeds the single-batch 100-change limit; chunking is prohibited.");
+  }
+  const byteLength = new TextEncoder().encode(exactRequestBody).byteLength;
+  if (!byteLength || byteLength > 256 * 1024) {
+    return failClosed("The exact import request is empty or exceeds the 256 KiB request limit.");
+  }
+  if (await sha256ImportRequest(exactRequestBody) !== record.requestSha256) {
+    return failClosed("The request body fingerprint does not match the persisted import journal.");
+  }
+  if (record.workspaceId.trim() === "" || record.preImportRevision < 1) {
+    return failClosed("The import journal is not bound to a valid workspace revision.");
+  }
+
+  await runtime.freezeWorkspace();
+  let current = await journal.prepare(record);
+  const checkpointVerified = await runtime.verifyPreImportCheckpoint(record.checkpointId, record.checkpointSha256);
+  if (!checkpointVerified) return failClosed("The device-local pre-import checkpoint failed fingerprint verification.", current);
+
+  const before = await runtime.readWorkspace();
+  if (before.workspaceId !== record.workspaceId || before.revision !== record.preImportRevision ||
+      !(await runtime.matchesPreImportSnapshot(before))) {
+    return failClosed("The workspace changed after preflight; rebuild the candidate and checkpoint before any submission.", current);
+  }
+
+  current = await journal.markSubmitted(current);
+  try {
+    await runtime.submitAtomicMutation({
+      workspaceId: record.workspaceId,
+      expectedRevision: record.preImportRevision,
+      idempotencyKey: record.idempotencyKey,
+      exactRequestBody
+    });
+  } catch {
+    current = await journal.markUnknown(current);
+    const reason = "The submission response was lost or ambiguous. Do not retry, compensate, or resume editing.";
+    await runtime.keepWorkspaceBlocked(reason);
+    return { status: "blocked", journal: current, reason };
+  }
+
+  let lookup: Awaited<ReturnType<LegacyImportRuntime["lookupIdempotency"]>>;
+  try {
+    lookup = await runtime.lookupIdempotency({
+      workspaceId: record.workspaceId,
+      idempotencyKey: record.idempotencyKey
+    });
+  } catch {
+    lookup = "unavailable";
+  }
+
+  let remote: ImportRemoteSnapshot;
+  try {
+    remote = await runtime.readWorkspace();
+  } catch {
+    current = await journal.markUnknown(current);
+    const reason = "The post-submission workspace read-back is unavailable; preserve the checkpoint and wait for reviewed recovery.";
+    await runtime.keepWorkspaceBlocked(reason);
+    return { status: "blocked", journal: current, reason };
+  }
+  if (remote.workspaceId !== record.workspaceId) {
+    return failClosed("The fresh read-back belongs to a different workspace.", current);
+  }
+
+  if (lookup === "committed") {
+    let reconciliation: { matches: boolean; auditEventPresent: boolean };
+    try {
+      reconciliation = await runtime.reconcile({ candidate: args.candidate, remote });
+    } catch {
+      return failClosed("Full post-commit reconciliation could not be completed.", current);
+    }
+    if (!reconciliation.matches || !reconciliation.auditEventPresent) {
+      return failClosed("The server reports a commit but full read-back reconciliation or audit evidence does not match.", current);
+    }
+    current = await journal.markCommitted(current, {
+      idempotencyLookup: "committed",
+      candidateReadBackMatches: true,
+      fullReconciliationPassed: true,
+      auditEventPresent: true
+    });
+    await runtime.resumeWorkspace();
+    return { status: "committed", journal: current };
+  }
+
+  if (lookup === "rejected") {
+    const unchanged = await runtime.matchesPreImportSnapshot(remote);
+    const candidatePresent = await runtime.containsCandidateSnapshot(remote);
+    if (unchanged && !candidatePresent) {
+      current = await journal.markNotCommitted(current, {
+        terminalServerRejection: true,
+        preImportReadBackMatches: true,
+        candidateReadBackMatches: false
+      });
+      await runtime.resumeWorkspace();
+      return { status: "not_committed", journal: current };
+    }
+    return failClosed("A terminal rejection was reported but the remote workspace does not prove the unchanged pre-import state.", current);
+  }
+
+  current = await journal.markUnknown(current);
+  const reason = lookup === "not_found_now"
+    ? "No idempotency row is visible yet; that does not prove the original request cannot still commit."
+    : "The server has not provided terminal commit or rejection evidence.";
+  await runtime.keepWorkspaceBlocked(reason);
+  return { status: "blocked", journal: current, reason };
+}
