@@ -40,7 +40,7 @@ The Worker includes Node built-in test-runner coverage for:
 - non-GET methods remaining disabled;
 - non-cacheable responses and absence of environment detail.
 
-Run from `worker-next/` with `npm test`. CI/runtime execution has not yet been confirmed for this PR. Do not report tests as passed until a runner executes them.
+Run from `worker-next/` with `npm test`. Local execution with Node's built-in test runner completed successfully: 3 tests passed, 0 failed. The GitHub PR workflow list returned no workflow runs for this commit, so CI execution is not confirmed.
 
 ## Next gates
 
