@@ -1437,3 +1437,6 @@ Status reconciliation: PR #274 has since been merged as `29c69a012648185571d2705
 | Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
 |---|---|---|---|---|
 | FM-01K-API-08 | Same-origin workspace snapshot and atomic mutation client | Read workspace snapshot without caching; submit atomic multi-record changes with CSRF, workspace revision and idempotency; validate request envelope; preserve exact server response shape. | Source-only client passed CI; app/backend integration pending | Added frontend-next/src/auth/workspace-api.ts and tests. Exact code head ee354d8dc0d1cb684a010abe3402d7ca5054dacf passed frontend workflow 52105915257 (48 files / 470 tests) and Worker workflow 52105915218. Not wired to local store or UI; no live D1 API. |
+
+
+Read-only Cloudflare topology review (27 December 2026): the staging Worker remains non-public on workers.dev and no incoming Pages Service Binding was reported. The Pages project recognizes Functions, has production deployments disabled, previews enabled for all branches, and no configured environment variables in the project response. No Cloudflare configuration changed. Treat previews as public/synthetic-only until access protection is evidenced; proxy activation remains blocked pending explicit review.
