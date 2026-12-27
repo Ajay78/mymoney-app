@@ -1,0 +1,452 @@
+import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyReconciliation, adaptLegacyTransaction } from "../domain/records";
+import { adaptLegacyBudget, adaptLegacyGoal, adaptLegacyPaymentCommitment, adaptLegacyRecurringOccurrence, adaptLegacyRecurringTemplate } from "../domain/planning-records";
+import { adaptLegacyLendingLoan, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolFund, deriveLendingPoolProjection } from "../domain/lending-pool-postings";
+import { isDateOnly, type DateOnly } from "../domain/dates";
+import { minorUnitsToRupeeNumber, rupeesToMinorUnits } from "../domain/money";
+import type { InvestmentHolding } from "../domain/investments";
+import type { LiabilityRecord, LiabilityType } from "../domain/liabilities";
+import type { ManualAsset } from "../domain/wealth";
+import type { WorkspaceSnapshot, AuditEvent } from "./store";
+import type { Account, Transaction } from "./ledger";
+
+type Raw = Record<string, unknown>;
+export type LegacyMigrationIssue = Readonly<{
+  severity: "error" | "warning";
+  collection: string;
+  recordId?: string;
+  field?: string;
+  code: string;
+  message: string;
+}>;
+export type LegacyFinancialProjection = Readonly<{
+  asOfDate: string;
+  accountPostingCount: number;
+  poolPostingCount: number;
+  poolBalanceMinor: number | null;
+  accountBalances: readonly { accountId: string; name: string; calculatedMinor: number }[];
+  issues: readonly string[];
+}>;
+export type LegacyMigrationResult = Readonly<{
+  candidate: WorkspaceSnapshot | null;
+  financialProjection: LegacyFinancialProjection | null;
+  sourceArchive: Raw;
+  issues: readonly LegacyMigrationIssue[];
+  counts: Readonly<Record<string, number>>;
+  canImport: boolean;
+}>;
+
+const isRecord = (value: unknown): value is Raw => typeof value === "object" && value !== null && !Array.isArray(value);
+const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+const text = (value: unknown): string | null => typeof value === "string" ? value : null;
+const issue = (issues: LegacyMigrationIssue[], severity: LegacyMigrationIssue["severity"], collection: string, code: string, message: string, recordId?: string, field?: string) => {
+  issues.push({ severity, collection, code, message, ...(recordId ? { recordId } : {}), ...(field ? { field } : {}) });
+};
+function list(root: Raw, key: string, issues: LegacyMigrationIssue[]): Raw[] {
+  const value = root[key];
+  if (value === undefined || value === null) {
+    issue(issues, "warning", key, "missing-collection", "Collection is absent; an empty collection is used.");
+    return [];
+  }
+  if (!Array.isArray(value) || !value.every(isRecord)) {
+    issue(issues, "error", key, "invalid-collection", "Collection must be an array of record objects.");
+    return [];
+  }
+  return value.map(item => clone(item));
+}
+function amount(value: unknown, collection: string, id: string, field: string, issues: LegacyMigrationIssue[]) {
+  try {
+    if (typeof value !== "number" && typeof value !== "string") throw new TypeError();
+    return rupeesToMinorUnits(value);
+  } catch {
+    issue(issues, "error", collection, "invalid-money", "Amount is missing, malformed or has sub-paise precision; it was not rounded.", id, field);
+    return null;
+  }
+}
+function validId(value: unknown): value is string { return typeof value === "string" && value.trim().length > 0; }
+// Invalid source amounts produce a discarded candidate (candidate=null); zero is only a type-safe placeholder while assembling its diagnostic shape.
+function workspaceRupees(value: number | null): number { return value === null ? 0 : minorUnitsToRupeeNumber(value as never); }
+function checkIds(items: readonly Raw[], collection: string, issues: LegacyMigrationIssue[]) {
+  const seen = new Set<string>();
+  for (const item of items) {
+    const id = text(item.id);
+    if (!id) issue(issues, "error", collection, "missing-id", "Record needs a stable string ID.");
+    else if (seen.has(id)) issue(issues, "error", collection, "duplicate-id", "Duplicate IDs make record identity ambiguous.", id);
+    else seen.add(id);
+  }
+}
+function adapterIssues(items: readonly { issues: readonly { field: string; message: string; code: string }[] }[], collection: string, ids: readonly string[], issues: LegacyMigrationIssue[]) {
+  items.forEach((result, index) => result.issues.forEach(entry => issue(issues, "error", collection, entry.code, entry.message, ids[index], entry.field)));
+}
+function resolveReviewPair(pairKey: string): [string, string] | null {
+  // Legacy duplicate review keys are a pair of transaction IDs separated by a
+  // stable delimiter. Refuse opaque formats rather than treating them as valid.
+  for (const delimiter of ["::", "|", ":", ","]) {
+    const parts = pairKey.split(delimiter);
+    if (parts.length === 2 && validId(parts[0]) && validId(parts[1]) && parts[0] !== parts[1]) return [parts[0], parts[1]];
+  }
+  try {
+    const parsed: unknown = JSON.parse(pairKey);
+    if (Array.isArray(parsed) && parsed.length === 2 && validId(parsed[0]) && validId(parsed[1]) && parsed[0] !== parsed[1]) return [parsed[0], parsed[1]];
+    if (isRecord(parsed) && validId(parsed.leftId) && validId(parsed.rightId) && parsed.leftId !== parsed.rightId) return [parsed.leftId, parsed.rightId];
+  } catch { /* pairKey is not JSON */ }
+  return null;
+}
+function reviewTargetExists(target: unknown, ids: {
+  accounts: Set<string>; transactions: Set<string>; loans: Set<string>;
+  budgets: Set<string>; goals: Set<string>; templates: Set<string>;
+  occurrences: Set<string>; commitments: Set<string>; liabilities: Set<string>;
+  assets: Set<string>; investments: Set<string>;
+}): boolean {
+  if (target === null || target === undefined) return true;
+  if (!isRecord(target)) return false;
+  const collection = text(target.collection) ?? text(target.entityType) ?? text(target.type);
+  const id = text(target.recordId) ?? text(target.entityId) ?? text(target.id);
+  if (!collection || !id) return false;
+  const aliases: Record<string, Set<string>> = {
+    account: ids.accounts, accounts: ids.accounts,
+    transaction: ids.transactions, transactions: ids.transactions,
+    "lending-loan": ids.loans, lendingLoans: ids.loans, loan: ids.loans,
+    budget: ids.budgets, budgets: ids.budgets,
+    goal: ids.goals, goals: ids.goals,
+    "recurring-template": ids.templates, recurringTemplates: ids.templates,
+    "recurring-occurrence": ids.occurrences, recurringOccurrences: ids.occurrences,
+    "payment-commitment": ids.commitments, paymentCommitments: ids.commitments,
+    liability: ids.liabilities, liabilities: ids.liabilities,
+    "manual-asset": ids.assets, assets: ids.assets,
+    investment: ids.investments, investments: ids.investments,
+  };
+  return aliases[collection]?.has(id) ?? false;
+}
+function checkReferences(items: readonly Raw[], collection: string, field: string, valid: Set<string>, issues: LegacyMigrationIssue[], optional = true) {
+  for (const item of items) {
+    const value = item[field];
+    if (value === undefined || value === null || value === "") {
+      if (!optional) issue(issues, "error", collection, "missing-reference", `${field} is required.`, text(item.id) ?? undefined, field);
+      continue;
+    }
+    if (typeof value !== "string" || !valid.has(value)) issue(issues, "error", collection, "dangling-reference", `${field} does not resolve to a source record.`, text(item.id) ?? undefined, field);
+  }
+}
+function rateToBasisPoints(value: unknown, id: string, issues: LegacyMigrationIssue[]): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || !Number.isSafeInteger(value * 100)) {
+    issue(issues, "error", "liabilities", "invalid-rate", "Annual percentage rate must convert exactly to whole basis points.", id, "rate");
+    return null;
+  }
+  return value * 100;
+}
+const liabilityTypes: Record<string, LiabilityType> = {
+  "Home loan": "Home loan", "Personal loan": "Personal loan", "Vehicle loan": "Vehicle loan",
+  "Credit card": "Credit card", Other: "Other",
+};
+const holdingTypes: Record<string, InvestmentHolding["type"]> = {
+  "Mutual Fund": "Mutual Fund", "Mutual Funds": "Mutual Fund", "Stocks": "Stocks",
+  "EPF": "EPF/PPF", "PPF": "EPF/PPF", "EPF/PPF": "EPF/PPF", "Gold": "Gold", "Other": "Other",
+};
+const auditAliases: Record<string, AuditEvent["entityType"]> = {
+  account: "account", transaction: "transaction", cash_adjustment: "cash-adjustment",
+  account_reconciliation: "reconciliation", reconciliation: "reconciliation",
+  lending_loan: "lending-loan", lending_repayment: "lending-loan",
+  lending_pool_fund: "lending-pool-fund", lending_pool_adjustment: "lending-pool-adjustment",
+  lending_pool_opening: "lending-pool-opening", lending_pool_reconciliation: "lending-pool-reconciliation",
+  cash_legacy_review: "cash-legacy-review", budget: "budget", goal: "goal", goal_entry: "goal-entry",
+  recurring_template: "recurring-template", recurring_occurrence: "recurring-occurrence",
+  payment_commitment: "payment-commitment", investment: "investment-holding",
+  investment_holding: "investment-holding", investment_valuation: "investment-valuation",
+  investment_contribution: "investment-contribution", investment_sip: "investment-contribution",
+  investment_basis_adjustment: "investment-basis-adjustment", liability: "liability",
+  asset: "manual-asset", manual_asset: "manual-asset", wealth_account_classification: "wealth-account-classification",
+  workspace: "workspace", data_health_review: "data-health-review", duplicate_review: "duplicate-review",
+};
+function mapLiability(raw: Raw, issues: LegacyMigrationIssue[]): LiabilityRecord | null {
+  const id = text(raw.id) ?? "";
+  const type = liabilityTypes[String(raw.kind ?? "")];
+  if (!type) issue(issues, "error", "liabilities", "unsupported-liability-type", "Liability kind has no reviewed Next equivalent.", id, "kind");
+  const outstanding = amount(raw.amount, "liabilities", id, "amount", issues);
+  const emi = amount(raw.emi, "liabilities", id, "emi", issues);
+  const monthly = amount(raw.monthlyExtra ?? 0, "liabilities", id, "monthlyExtra", issues);
+  const annual = amount(raw.annualExtra ?? 0, "liabilities", id, "annualExtra", issues);
+  const rate = rateToBasisPoints(raw.rate ?? 0, id, issues);
+  const remaining = raw.remainingMonths ?? 0;
+  if (!Number.isSafeInteger(remaining) || Number(remaining) < 0) issue(issues, "error", "liabilities", "invalid-remaining-months", "remainingMonths must be a non-negative whole number.", id, "remainingMonths");
+  const history: LiabilityRecord["balanceHistory"] = [];
+  if (raw.balanceHistory !== undefined && !Array.isArray(raw.balanceHistory)) issue(issues, "error", "liabilities", "invalid-balance-history", "balanceHistory must be an array.", id, "balanceHistory");
+  for (const [index, row] of (Array.isArray(raw.balanceHistory) ? raw.balanceHistory : []).entries()) {
+    if (!isRecord(row) || !isDateOnly(row.date)) {
+      issue(issues, "error", "liabilities", "invalid-balance-snapshot", "Balance history needs a valid date and record shape.", id, `balanceHistory[${index}]`);
+      continue;
+    }
+    const value = amount(row.amount, "liabilities", id, `balanceHistory[${index}].amount`, issues);
+    if (value !== null) history.push({ id: validId(row.id) ? row.id : `legacy-liability-${id}-balance-${index}`, date: row.date, amountPaise: value });
+  }
+  let baseline: LiabilityRecord["baseline"];
+  if (raw.progressBaseline !== undefined && raw.progressBaseline !== null) {
+    if (!isRecord(raw.progressBaseline) || !isDateOnly(raw.progressBaseline.date)) issue(issues, "error", "liabilities", "invalid-progress-baseline", "progressBaseline needs a valid date.", id, "progressBaseline");
+    else {
+      const b = raw.progressBaseline;
+      const bAmount = amount(b.amount, "liabilities", id, "progressBaseline.amount", issues);
+      const bRate = rateToBasisPoints(b.rate ?? 0, id, issues);
+      const bEmi = amount(b.emi ?? 0, "liabilities", id, "progressBaseline.emi", issues);
+      const bMonthly = amount(b.monthlyExtra ?? 0, "liabilities", id, "progressBaseline.monthlyExtra", issues);
+      const bAnnual = amount(b.annualExtra ?? 0, "liabilities", id, "progressBaseline.annualExtra", issues);
+      if (bAmount !== null && bRate !== null && bEmi !== null && bMonthly !== null && bAnnual !== null) baseline = {
+        date: b.date as string, openingOutstandingPaise: bAmount,
+        terms: { outstandingPaise: bAmount, annualRateBasisPoints: bRate, emiPaise: bEmi, monthlyExtraPaise: bMonthly, annualExtraPaise: bAnnual },
+      };
+    }
+  }
+  if (!validId(raw.name)) issue(issues, "error", "liabilities", "missing-name", "Liability name is required.", id, "name");
+  if (outstanding === null || emi === null || monthly === null || annual === null || rate === null || !type) return null;
+  return {
+    id, name: String(raw.name), type, outstandingPaise: outstanding, annualRateBasisPoints: rate,
+    emiPaise: emi, monthlyExtraPaise: monthly, annualExtraPaise: annual,
+    remainingMonths: Number(remaining), ...(validId(raw.recurringTemplateId) ? { recurringTemplateId: raw.recurringTemplateId } : {}),
+    balanceHistory: history, ...(baseline ? { baseline } : {}),
+  };
+}
+function mapAsset(raw: Raw, issues: LegacyMigrationIssue[]): ManualAsset | null {
+  const id = text(raw.id) ?? "", category = raw.category === "Property" || raw.category === "Other" ? raw.category : null;
+  if (!category) issue(issues, "error", "assets", "unsupported-asset-category", "Asset category must be Property or Other; no category was guessed.", id, "category");
+  const value = amount(raw.value, "assets", id, "value", issues);
+  if (!validId(raw.name)) issue(issues, "error", "assets", "missing-name", "Asset name is required.", id, "name");
+  if (value === null || !category) return null;
+  return { id, name: String(raw.name), category, valuePaise: value, valuationDate: null };
+}
+function mapHolding(raw: Raw, issues: LegacyMigrationIssue[]): InvestmentHolding | null {
+  const id = text(raw.id) ?? "", type = holdingTypes[String(raw.type ?? "")];
+  if (!type) issue(issues, "error", "investments", "unsupported-investment-type", "Investment type has no reviewed Next equivalent; it was not guessed.", id, "type");
+  const invested = amount(raw.invested, "investments", id, "invested", issues);
+  const value = amount(raw.value, "investments", id, "value", issues);
+  if (!validId(raw.name)) issue(issues, "error", "investments", "missing-name", "Investment name is required.", id, "name");
+  if (invested === null || value === null || !type) return null;
+  return { id, name: String(raw.name), type, openingInvestedPaise: invested, openingValuePaise: value, openingValuationDate: null };
+}
+
+export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
+  const issues: LegacyMigrationIssue[] = [];
+  if (!isRecord(input)) {
+    issue(issues, "error", "backup", "invalid-root", "Legacy backup root must be a JSON object.");
+    return { candidate: null, financialProjection: null, sourceArchive: {}, issues, counts: {}, canImport: false };
+  }
+  const root = clone(input);
+  const keys = ["accounts","transactions","assets","liabilities","budgets","goals","investments","recurringTemplates","recurringOccurrences","paymentCommitments","lendingLoans","accountReconciliations","cashAdjustments","cashLegacyReviews","duplicateReviews","dataHealthReviews","auditLog","recurring","lendingPoolFunds","lendingPoolAdjustments"];
+  const source: Record<string, Raw[]> = Object.fromEntries(keys.map(key => [key, list(root, key, issues)]));
+  for (const key of keys.filter(key => !["recurring", "cashLegacyReviews", "dataHealthReviews"].includes(key))) checkIds(source[key], key, issues);
+  const counts: Record<string, number> = Object.fromEntries(keys.map(key => [key, source[key].length]));
+
+  const accountResults = source.accounts.map(item => adaptLegacyAccount(item));
+  adapterIssues(accountResults, "accounts", source.accounts.map(x => text(x.id) ?? ""), issues);
+  const transactionResults = source.transactions.map(item => adaptLegacyTransaction(item));
+  adapterIssues(transactionResults, "transactions", source.transactions.map(x => text(x.id) ?? ""), issues);
+  const cashResults = source.cashAdjustments.map(item => adaptLegacyCashAdjustment(item));
+  adapterIssues(cashResults, "cashAdjustments", source.cashAdjustments.map(x => text(x.id) ?? ""), issues);
+  const reconciliationResults = source.accountReconciliations.map(item => adaptLegacyReconciliation(item));
+  adapterIssues(reconciliationResults, "accountReconciliations", source.accountReconciliations.map(x => text(x.id) ?? ""), issues);
+
+  const budgetResults = source.budgets.map(item => adaptLegacyBudget(item));
+  adapterIssues(budgetResults, "budgets", source.budgets.map(x => text(x.id) ?? ""), issues);
+  const goalResults = source.goals.map(item => adaptLegacyGoal(item));
+  adapterIssues(goalResults, "goals", source.goals.map(x => text(x.id) ?? ""), issues);
+  const templateRows = [...source.recurringTemplates];
+  const templateIds = new Set(templateRows.map(x => text(x.id)).filter((x): x is string => !!x));
+  for (const [index, legacy] of source.recurring.entries()) {
+    if (validId(legacy.id) && templateIds.has(legacy.id)) continue;
+    const id = validId(legacy.id) ? legacy.id : `legacy-recurring-${index}`;
+    if (templateIds.has(id)) {
+      issue(issues, "error", "recurring", "duplicate-normalized-id", "Legacy recurring item ID collides with a template ID.", id);
+      continue;
+    }
+    templateIds.add(id);
+    templateRows.push({
+      ...legacy, id, name: legacy.title || legacy.name || "Recurring reminder",
+      title: legacy.title || legacy.name || "Recurring reminder", amount: legacy.amount,
+      kind: legacy.kind || "Expense", category: legacy.category || "Other",
+      accountId: legacy.accountId || "", frequency: legacy.frequency || "monthly",
+      nextDue: legacy.nextDate || legacy.nextDue || "", notes: legacy.notes || "",
+      lastAdded: legacy.lastAdded || "", active: legacy.active !== false,
+    });
+  }
+  const templateResults = templateRows.map(item => adaptLegacyRecurringTemplate(item));
+  adapterIssues(templateResults, "recurringTemplates", templateRows.map(x => text(x.id) ?? ""), issues);
+  counts.recurringTemplates = templateRows.length;
+  const occurrenceResults = source.recurringOccurrences.map(item => adaptLegacyRecurringOccurrence(item));
+  adapterIssues(occurrenceResults, "recurringOccurrences", source.recurringOccurrences.map(x => text(x.id) ?? ""), issues);
+  const commitmentResults = source.paymentCommitments.map(item => adaptLegacyPaymentCommitment(item));
+  adapterIssues(commitmentResults, "paymentCommitments", source.paymentCommitments.map(x => text(x.id) ?? ""), issues);
+  const loanResults = source.lendingLoans.map(item => adaptLegacyLendingLoan(item));
+  loanResults.forEach((r, i) => r.issues.forEach(x => issue(issues, "error", "lendingLoans", x.code, x.message, x.recordId || text(source.lendingLoans[i].id) || "", x.field)));
+  const fundResults = source.lendingPoolFunds.map(item => adaptLegacyLendingPoolFund(item));
+  fundResults.forEach((r, i) => r.issues.forEach(x => issue(issues, "error", "lendingPoolFunds", x.code, x.message, x.recordId || text(source.lendingPoolFunds[i].id) || "", x.field)));
+  const poolAdjustmentResults = source.lendingPoolAdjustments.map(item => adaptLegacyLendingPoolAdjustment(item));
+  poolAdjustmentResults.forEach((r, i) => r.issues.forEach(x => issue(issues, "error", "lendingPoolAdjustments", x.code, x.message, x.recordId || text(source.lendingPoolAdjustments[i].id) || "", x.field)));
+
+  const accountIds = new Set(source.accounts.map(x => String(x.id)));
+  const transactionIds = new Set(source.transactions.map(x => String(x.id)));
+  const templateIdSet = new Set(templateRows.map(x => String(x.id)));
+  const loanIds = new Set(source.lendingLoans.map(x => String(x.id)));
+  const repaymentLinks = new Set<string>();
+  const repaymentOwners = new Map<string, string>();
+  for (const loan of source.lendingLoans) {
+    for (const repayment of Array.isArray(loan.repayments) ? loan.repayments.filter(isRecord) : []) {
+      const repaymentId = text(repayment.id);
+      if (!repaymentId) continue;
+      const owner = repaymentOwners.get(repaymentId);
+      if (owner) issue(issues, "error", "lendingLoans", "duplicate-repayment-id", "Repayment IDs must be unique across all loans.", repaymentId);
+      else repaymentOwners.set(repaymentId, text(loan.id) ?? "");
+      repaymentLinks.add(`${String(loan.id)}:${repaymentId}`);
+    }
+  }
+  checkReferences(source.transactions, "transactions", "accountId", accountIds, issues);
+  checkReferences(source.transactions, "transactions", "toAccountId", accountIds, issues);
+  checkReferences(source.cashAdjustments, "cashAdjustments", "accountId", accountIds, issues, false);
+  checkReferences(source.accountReconciliations, "accountReconciliations", "accountId", accountIds, issues, false);
+  checkReferences(templateRows, "recurringTemplates", "accountId", accountIds, issues, false);
+  checkReferences(source.paymentCommitments, "paymentCommitments", "accountId", accountIds, issues, false);
+  checkReferences(source.lendingLoans, "lendingLoans", "accountId", accountIds, issues);
+  checkReferences(source.lendingPoolFunds, "lendingPoolFunds", "accountId", accountIds, issues);
+  checkReferences(source.recurringOccurrences, "recurringOccurrences", "templateId", templateIdSet, issues, false);
+  checkReferences(source.recurringOccurrences, "recurringOccurrences", "transactionId", transactionIds, issues);
+  checkReferences(source.paymentCommitments, "paymentCommitments", "transactionId", transactionIds, issues);
+  for (const tx of source.transactions) {
+    if (tx.lendingLoanId || tx.lendingRepaymentId) {
+      if (!validId(tx.lendingLoanId) || !validId(tx.lendingRepaymentId) || !loanIds.has(tx.lendingLoanId) || !repaymentLinks.has(`${tx.lendingLoanId}:${tx.lendingRepaymentId}`)) {
+        issue(issues, "error", "transactions", "invalid-lending-link", "Linked lending transaction must resolve to an existing loan and nested repayment.", text(tx.id) ?? undefined);
+      }
+    }
+  }
+  const linkedPairs = new Set<string>();
+  for (const tx of source.transactions) if (validId(tx.lendingLoanId) && validId(tx.lendingRepaymentId)) {
+    const pair = `${tx.lendingLoanId}:${tx.lendingRepaymentId}`;
+    if (linkedPairs.has(pair)) issue(issues, "error", "transactions", "duplicate-linked-interest", "More than one transaction references the same loan repayment; one-effect mapping is ambiguous.", text(tx.id) ?? undefined);
+    linkedPairs.add(pair);
+  }
+
+  const assets = source.assets.map(x => mapAsset(x, issues)).filter((x): x is ManualAsset => x !== null);
+  const liabilities = source.liabilities.map(x => mapLiability(x, issues)).filter((x): x is LiabilityRecord => x !== null);
+  const holdings = source.investments.map(x => mapHolding(x, issues)).filter((x): x is InvestmentHolding => x !== null);
+  const cashReviews = source.cashLegacyReviews.map(raw => {
+    const key = text(raw.key) ?? "";
+    const status = raw.status === "linked" || raw.status === "left_unlinked" ? raw.status : null;
+    const reviewedAt = text(raw.reviewedAt);
+    if (!key || !status || !reviewedAt || (raw.walletId !== undefined && !validId(raw.walletId)) || (raw.balanceTreatment !== undefined && raw.balanceTreatment !== "include" && raw.balanceTreatment !== "exclude")) {
+      issue(issues, "error", "cashLegacyReviews", "invalid-review", "Cash review needs a key, recognised status, timestamp and valid optional wallet/treatment.", text(raw.id) ?? undefined);
+      return null;
+    }
+    return { id: validId(raw.id) ? raw.id : `legacy-cash-review:${key}`, key, status: status as "linked" | "left_unlinked", ...(validId(raw.walletId) ? { walletId: raw.walletId } : {}), ...(raw.balanceTreatment ? { balanceTreatment: raw.balanceTreatment as "include" | "exclude" } : {}), reviewedAt };
+  }).filter((x): x is NonNullable<typeof x> => x !== null);
+  const duplicateReviews = source.duplicateReviews.map(raw => {
+    if (!validId(raw.id) || !validId(raw.pairKey) || raw.status !== "intentional" || !validId(raw.reviewedAt)) {
+      issue(issues, "error", "duplicateReviews", "invalid-review", "Duplicate review must contain ID, pair key, intentional status and timestamp.", text(raw.id) ?? undefined);
+      return null;
+    }
+    const pair = resolveReviewPair(raw.pairKey);
+    if (!pair || !transactionIds.has(pair[0]) || !transactionIds.has(pair[1])) {
+      issue(issues, "error", "duplicateReviews", "unresolved-review-pair", "Duplicate review pairKey must resolve to two distinct transactions present in this backup.", raw.id, "pairKey");
+      return null;
+    }
+    return { id: raw.id, pairKey: raw.pairKey, status: "intentional" as const, reviewedAt: raw.reviewedAt };
+  }).filter((x): x is NonNullable<typeof x> => x !== null);
+  const reviewTargetIds = {
+    accounts: accountIds, transactions: transactionIds, loans: loanIds,
+    budgets: new Set(source.budgets.map(x => text(x.id)).filter((x): x is string => !!x)),
+    goals: new Set(source.goals.map(x => text(x.id)).filter((x): x is string => !!x)),
+    templates: templateIdSet,
+    occurrences: new Set(source.recurringOccurrences.map(x => text(x.id)).filter((x): x is string => !!x)),
+    commitments: new Set(source.paymentCommitments.map(x => text(x.id)).filter((x): x is string => !!x)),
+    liabilities: new Set(source.liabilities.map(x => text(x.id)).filter((x): x is string => !!x)),
+    assets: new Set(source.assets.map(x => text(x.id)).filter((x): x is string => !!x)),
+    investments: new Set(source.investments.map(x => text(x.id)).filter((x): x is string => !!x)),
+  };
+  const dataHealthReviews = source.dataHealthReviews.map(raw => {
+    if (!validId(raw.key) || (raw.status !== "expected" && raw.status !== "dismissed") || !validId(raw.group) || !validId(raw.title) || typeof raw.detail !== "string" || !validId(raw.reviewedAt)) {
+      issue(issues, "error", "dataHealthReviews", "invalid-review", "Data Health review has an unsupported or missing field.", text(raw.key) ?? undefined);
+      return null;
+    }
+    if (raw.target !== undefined && raw.target !== null && !reviewTargetExists(raw.target, reviewTargetIds)) {
+      issue(issues, "error", "dataHealthReviews", "unresolved-review-target", "Data Health review target is malformed, unsupported or does not resolve to a migrated record.", raw.key, "target");
+      return null;
+    }
+    return { key: raw.key, status: raw.status as "expected" | "dismissed", group: raw.group, title: raw.title, detail: raw.detail, target: raw.target ?? null, reviewedAt: raw.reviewedAt };
+  }).filter((x): x is NonNullable<typeof x> => x !== null);
+
+  const auditLog: AuditEvent[] = [];
+  for (const raw of source.auditLog) {
+    const entityType = auditAliases[String(raw.entityType ?? "")];
+    if (!validId(raw.id) || !validId(raw.timestamp) || !["create","update","delete"].includes(String(raw.action)) || !validId(raw.entityId) || !validId(raw.label) || !entityType) {
+      issue(issues, "warning", "auditLog", "quarantined-audit-event", "Audit event is not representable by the current Next audit contract; it remains preserved in the source archive.", text(raw.id) ?? undefined);
+      continue;
+    }
+    auditLog.push({ id: raw.id, timestamp: raw.timestamp, action: raw.action as AuditEvent["action"], entityType, entityId: raw.entityId, label: raw.label, before: raw.before ?? null, after: raw.after ?? null, ...(typeof raw.reason === "string" ? { reason: raw.reason } : {}) });
+  }
+  if (auditLog.length > 250) {
+    issue(issues, "error", "auditLog", "audit-retention-limit", "Next workspace supports at most 250 audit events; source history is preserved but cannot be imported without an explicit retention policy.");
+  }
+  for (const loan of source.lendingLoans) {
+    const repaymentRows = Array.isArray(loan.repayments) ? loan.repayments.filter(isRecord) : [];
+    checkIds(repaymentRows, `lendingLoans/${String(loan.id)}/repayments`, issues);
+  }
+  for (const liability of liabilities) if (liability.recurringTemplateId && !templateIdSet.has(liability.recurringTemplateId)) issue(issues, "error", "liabilities", "missing-recurring-link", "Liability recurringTemplateId does not resolve.", liability.id);
+  for (const template of templateRows) if (validId(template.liabilityId) && !source.liabilities.some(x => x.id === template.liabilityId)) issue(issues, "error", "recurringTemplates", "missing-liability-link", "Recurring template liabilityId does not resolve.", text(template.id) ?? undefined);
+
+  const projectionDates = [
+    ...transactionResults.map(x => x.value.effectiveDate),
+    ...cashResults.map(x => x.value.effectiveDate),
+    ...loanResults.flatMap(x => [x.value.effectiveDate, ...x.value.repayments.map(r => r.effectiveDate)]),
+    ...fundResults.map(x => x.value.effectiveDate),
+    ...poolAdjustmentResults.map(x => x.value.effectiveDate),
+  ].filter((value): value is DateOnly => value !== null).sort();
+  let financialProjection: LegacyFinancialProjection | null = null;
+  const projectionDate = projectionDates.at(-1);
+  if (projectionDate) {
+    const projection = deriveLendingPoolProjection({
+      accounts: accountResults.map(x => x.value),
+      transactions: transactionResults.map(x => x.value),
+      cashAdjustments: cashResults.map(x => x.value),
+      loans: loanResults.map(x => x.value),
+      poolFunds: fundResults.map(x => x.value),
+      poolAdjustments: poolAdjustmentResults.map(x => x.value),
+      asOfDate: projectionDate,
+    });
+    projection.accountProjection.issues.forEach(entry => issue(issues, "error", "financialProjection", entry.code, entry.message, entry.sourceRecordId));
+    projection.issues.forEach(entry => issue(issues, "error", "financialProjection", entry.code, entry.message, entry.sourceRecordId));
+    financialProjection = {
+      asOfDate: projection.asOfDate,
+      accountPostingCount: projection.accountPostings.length,
+      poolPostingCount: projection.poolPostings.length,
+      poolBalanceMinor: projection.poolBalanceMinor,
+      accountBalances: projection.accountProjection.accounts.map(account => ({
+        accountId: account.accountId,
+        name: String(source.accounts.find(raw => raw.id === account.accountId)?.name ?? account.accountId),
+        calculatedMinor: account.breakdown.calculatedMinor,
+      })),
+      issues: projection.issues.map(entry => entry.message),
+    };
+  }
+
+  const candidate: WorkspaceSnapshot = {
+    accounts: source.accounts.map((raw, i) => {
+      const adapted = accountResults[i].value;
+      return { ...raw, id: adapted.id, name: adapted.name, institution: adapted.institution, type: adapted.accountType, openingBalance: workspaceRupees(adapted.openingBalanceMinor), openingDate: adapted.openingDate, purpose: adapted.purpose } as Account;
+    }),
+    transactions: source.transactions.map((raw, i) => ({ ...raw, id: transactionResults[i].value.id, amount: workspaceRupees(transactionResults[i].value.amountMinor), date: transactionResults[i].value.effectiveDate ?? "", title: transactionResults[i].value.title, category: transactionResults[i].value.category } as Transaction)),
+    cashAdjustments: source.cashAdjustments.map((raw, i) => ({ ...raw, id: cashResults[i].value.id, accountId: cashResults[i].value.accountId, date: cashResults[i].value.effectiveDate ?? "", direction: cashResults[i].value.direction as "increase" | "decrease", amount: workspaceRupees(cashResults[i].value.amountMinor), reason: cashResults[i].value.reason })),
+    reconciliations: source.accountReconciliations.map((raw, i) => ({ ...raw, id: reconciliationResults[i].value.id, accountId: reconciliationResults[i].value.accountId, date: reconciliationResults[i].value.statementDate ?? "", actualBalance: workspaceRupees(reconciliationResults[i].value.actualBalanceMinor), appBalance: workspaceRupees(reconciliationResults[i].value.appBalanceMinor), difference: workspaceRupees(reconciliationResults[i].value.differenceMinor) })),
+    auditLog, cashLegacyReviews: cashReviews, dataHealthReviews, duplicateReviews,
+    lendingLoans: source.lendingLoans as WorkspaceSnapshot["lendingLoans"],
+    lendingPoolFunds: source.lendingPoolFunds as WorkspaceSnapshot["lendingPoolFunds"],
+    lendingPoolAdjustments: source.lendingPoolAdjustments as WorkspaceSnapshot["lendingPoolAdjustments"],
+    lendingPoolOpeningBalance: null,
+    lendingPoolReconciliations: [],
+    budgets: budgetResults.map(x => x.value.raw as WorkspaceSnapshot["budgets"][number]),
+    goals: goalResults.map(x => x.value.raw as WorkspaceSnapshot["goals"][number]),
+    goalEntries: [],
+    recurringTemplates: templateResults.map(x => x.value.raw as WorkspaceSnapshot["recurringTemplates"][number]),
+    recurringOccurrences: occurrenceResults.map(x => x.value.raw as WorkspaceSnapshot["recurringOccurrences"][number]),
+    paymentCommitments: commitmentResults.map(x => x.value.raw as WorkspaceSnapshot["paymentCommitments"][number]),
+    investmentHoldings: holdings, investmentValuations: [], investmentContributions: [], investmentBasisAdjustments: [],
+    liabilities, manualAssets: assets, brokerCashAccountIds: [],
+  };
+  checkReferences(source.cashLegacyReviews.filter(x => validId(x.walletId)), "cashLegacyReviews", "walletId", accountIds, issues);
+  const countsOut = { ...counts, manualAssets: assets.length, mappedLiabilities: liabilities.length, investmentHoldings: holdings.length, mappedAuditEvents: auditLog.length, quarantinedAuditEvents: issues.filter(x => x.collection === "auditLog").length };
+  const errors = issues.some(x => x.severity === "error");
+  return { candidate: errors ? null : candidate, financialProjection, sourceArchive: root, issues, counts: countsOut, canImport: false };
+}

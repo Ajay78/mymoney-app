@@ -12,6 +12,7 @@ import InvestmentsWorkspace from "./transactions/InvestmentsWorkspace";
 import WealthWorkspace from "./transactions/WealthWorkspace";
 import ReportsWorkspace from "./transactions/ReportsWorkspace";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, WORKSPACE_STORAGE_KEY, type WorkspaceImportPreview } from "./transactions/store";
+import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
@@ -96,6 +97,8 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   ];
   const [importDraft, setImportDraft] = useState("");
   const [importPreview, setImportPreview] = useState<WorkspaceImportPreview | null>(null);
+  const [legacyPreview, setLegacyPreview] = useState<LegacyMigrationResult | null>(null);
+  const [legacyFileName, setLegacyFileName] = useState("");
   const [dataMessage, setDataMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [backupStatus, setBackupStatus] = useState<BackupStatus>(() => getLocalBackupStatus(WORKSPACE_STORAGE_KEY));
@@ -160,6 +163,22 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     } catch (error) { setDataMessage(error instanceof Error ? error.message : "Could not validate this file."); }
     finally { setBusy(false); }
   }
+  async function previewLegacyFile(file?: File) {
+    setLegacyPreview(null); setLegacyFileName("");
+    if (!file) return;
+    setBusy(true);
+    try {
+      const parsed: unknown = JSON.parse(await file.text());
+      const result = convertLegacyBackup(parsed);
+      setLegacyFileName(file.name);
+      setLegacyPreview(result);
+      setDataMessage(result.issues.some(item => item.severity === "error")
+        ? "Dry run finished. Review the blocking issues below; nothing was imported."
+        : "Dry run finished. The candidate is reviewable; nothing was imported.");
+    } catch (error) {
+      setDataMessage(error instanceof Error ? error.message : "Could not read this legacy backup file.");
+    } finally { setBusy(false); }
+  }
   function confirmImport() {
     if (!importDraft || !importPreview) return;
     setBusy(true);
@@ -198,6 +217,30 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
         <button type="button" className="ds-button ds-button--ghost" onClick={() => void restoreRecoveryPoint(item.id)}>Restore</button>
       </li>)}</ul> : <p className="settings-footnote">No local recovery points have been created yet.</p>}
       <p className="settings-footnote">Important: browser recovery points are not an off-device backup. Clearing website data, losing this device or browser storage eviction can remove them. Keep using Export local data for a portable copy. Remote backup is not connected.</p>
+    </section>
+    <section className="settings-card" aria-labelledby="settings-legacy-title">
+      <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">⌕</span><span><h2 id="settings-legacy-title">Legacy backup · dry run</h2><p>Check an older My Money backup before any migration decision.</p></span></div>
+      <p className="settings-footnote">Choose your legacy JSON file to run a read-only conversion check in this browser. The file is not uploaded, saved, or imported. Use synthetic data only in this public staging preview—do not select a personal financial backup here.</p>
+      <div className="settings-data-actions">
+        <label className="ds-button ds-button--secondary settings-import-label">Choose legacy backup<input type="file" accept="application/json,.json" disabled={busy} onChange={(event) => void previewLegacyFile(event.currentTarget.files?.[0])} /></label>
+        {legacyPreview && <button type="button" className="ds-button ds-button--ghost" onClick={() => { setLegacyPreview(null); setLegacyFileName(""); }}>Clear dry run</button>}
+      </div>
+      {legacyPreview && <div className="settings-import-preview" role="region" aria-label="Legacy migration dry-run results">
+        <strong>{legacyFileName} · {legacyPreview.candidate ? "Candidate checks passed" : "Review required"}</strong>
+        <p>{legacyPreview.candidate ? "A conversion candidate was built in memory. It has not changed this workspace." : "Blocking issues were found. No candidate can be used for import."} Import is disabled in this release.</p>
+        <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
+        {legacyPreview.financialProjection && <div className="settings-migration-projection">
+          <p><strong>Projected balances through {legacyPreview.financialProjection.asOfDate}</strong></p>
+          <p>{legacyPreview.financialProjection.accountPostingCount} account postings · {legacyPreview.financialProjection.poolPostingCount} Lending Pool postings</p>
+          <ul>{legacyPreview.financialProjection.accountBalances.map(account => <li key={account.accountId}>{account.name}: {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(account.calculatedMinor / 100)}</li>)}</ul>
+          {legacyPreview.financialProjection.poolBalanceMinor !== null && <p>Projected Lending Pool balance: {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(legacyPreview.financialProjection.poolBalanceMinor / 100)}</p>}
+          <p>These are calculated projections, not lender or bank statement reconciliations.</p>
+        </div>}
+        <p><strong>{legacyPreview.issues.filter(item => item.severity === "error").length} blocking issues · {legacyPreview.issues.filter(item => item.severity === "warning").length} warnings</strong></p>
+        {legacyPreview.issues.length > 0 && <ul>{legacyPreview.issues.slice(0, 30).map((item, index) => <li key={index}><strong>{item.collection}{item.field ? ` · ${item.field}` : ""}:</strong> {item.message}</li>)}</ul>}
+        {legacyPreview.issues.length > 30 && <p>Showing the first 30 issues. The complete source file remains unchanged.</p>}
+      </div>}
+      <p className="settings-footnote">This is a validation-only step. It does not import records, create recovery points, alter the current workspace, or connect to Google Drive.</p>
     </section>
     <section className="settings-card" aria-labelledby="settings-data-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Local data file</h2><p>Export a private copy or restore a validated file.</p></span></div>

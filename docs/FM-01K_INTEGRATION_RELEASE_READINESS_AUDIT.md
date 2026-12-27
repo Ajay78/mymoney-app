@@ -196,3 +196,20 @@ These open items do not block safe read-only baseline and isolation checks. They
 
 ### Stage 4 status
 **Source inventory: completed. Complete data copy and verification: pending.** The code-level map is established, but no personal localStorage or Google Drive financial payload has been copied or inspected. No real-data migration, conversion, restore, overwrite, deletion, Worker/D1 change or production action has occurred.
+
+
+## 11. Stage 4 — migration candidate and local dry-run UI update (27 December 2026)
+
+The open PR #267 now includes a pure deterministic converter and a Settings dry-run interface. The UI reads a user-selected JSON file locally in browser memory, displays source counts and diagnostic issues, and does not upload, persist, checkpoint, restore or import the file. Public staging remains synthetic-only; personal financial backups must not be selected in the public preview. The candidate's `canImport` remains false. Exact-head CI and Pages deployment for commit `348a023d0eea15fd3e2d6645a719e4fe076d7110` are pending. Full one-effect reconciliation and exhaustive fixtures remain incomplete; no production or legacy service has changed.
+
+### FM-01K — repayment ownership integrity gate (27 December 2026)
+
+Tightened linked repayment validation: a transaction's `lendingLoanId` and `lendingRepaymentId` must identify a repayment nested under that exact loan, not merely a repayment with a matching ID somewhere in the backup. Repayment IDs are also checked for uniqueness across loans. Added a synthetic wrong-parent regression fixture. This is a fail-closed migration diagnostic; no financial records are changed. Exact-head CI and Pages deployment are pending. Import remains disabled; production and legacy services remain untouched.
+
+
+### FM-01K historical review integrity follow-up (27 December 2026)
+- Duplicate-review pair keys are parsed only in explicitly supported two-ID forms and both transaction IDs must exist in the same source backup; opaque, malformed, self-pairs and dangling pairs block the candidate.
+- Data Health review targets are checked against the corresponding migrated collection. Null targets remain valid; malformed, unsupported collection aliases and dangling record IDs block the candidate rather than being silently retained.
+- Added synthetic regression tests for dangling duplicate pairs, dangling Data Health targets, and valid historical references.
+- Candidate remains non-importable (`canImport: false`). No upload, workspace write, import, cloud connection, legacy service or production resource is touched.
+- Exact-head CI and updated Pages deployment are pending.

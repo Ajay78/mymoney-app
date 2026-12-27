@@ -1397,3 +1397,40 @@ The local backup foundation, remote-backup architecture and legacy-to-Next migra
 ## FM-01K — integration closeout (27 December 2026)
 
 The consolidated backup/migration integration PR #265 is merged to staging-next as 79b83fe8a6c8f924952392a72a0412f28cb47cca. Exact-head verification passed TypeScript, ESLint, Vitest and production build (GitHub Actions run 52082170439); the dedicated Next Pages staging deployment also succeeded at https://a897c972.mymoney-next-staging.pages.dev. The previous PRs #262–#264 are closed as superseded, with their distinct code/design deliverables preserved in #265. The local recovery feature remains same-device only. Remote backup connection and legacy migration/import remain gated; no production main, legacy app, Worker, D1, OAuth, Drive or private financial data was changed.
+
+
+### FM-01K next gate — field-level schema mapping
+
+The next implementation gate is now specified in FM-01K_FIELD_LEVEL_SCHEMA_AUDIT.md. Existing typed legacy adapters cover accounts/transactions, planning records and lending/pool projections, but do not constitute a full import path. Remaining field adapters, raw metadata preservation, deterministic IDs, audit entity aliases and cross-collection one-effect checks must be implemented and tested with synthetic fixtures before a dry-run importer. No real-data import or cloud connection.
+
+
+### FM-01K — migration candidate implementation (27 December 2026)
+
+The existing field-level audit PR #267 now includes the first pure legacy-to-Next candidate converter and synthetic tests. It maps the principal workspace collections, validates exact money precision and selected cross-collection references, retains a source archive, and quarantines unsupported audit aliases. It does not write storage or import data; `canImport` remains false. Exact-head GitHub Actions run 52083543161 passed TypeScript, ESLint, 419 tests and production build. Staging preview: https://4df87e93.mymoney-next-staging.pages.dev. Further gates: exhaustive fixture coverage, account/Cash/Lending Pool one-effect reconciliation and local-only dry-run UI. Production and legacy services remain untouched.
+
+
+### FM-01K — local-only legacy dry-run preview (27 December 2026)
+
+The existing PR #267 now adds a Settings dry-run panel that reads a selected legacy JSON file in browser memory, invokes the pure converter, and displays collection counts plus blocking issues/warnings. It does not upload or persist the file, create a checkpoint, alter the current workspace, or import records. The public staging warning explicitly prohibits selecting personal financial data; use synthetic fixtures only. Exact-head CI and Pages deployment for commit 348a023d0eea15fd3e2d6645a719e4fe076d7110 are running. The broader one-effect reconciliation and exhaustive edge-case coverage remain a required gate; import remains disabled.
+
+## FM-01K — local-only migration dry run (27 December 2026)
+
+The single open migration PR #267 now includes a local-only Settings dry-run UI and a pure account/Lending Pool projection report. The selected file is read in browser memory only; no upload, storage mutation, checkpoint, import, Google connection or backend call is made. Exact-head Actions run 52084818001 passed TypeScript, ESLint, 421 tests and production build; Pages preview https://6400646f.mymoney-next-staging.pages.dev. The projection catches invalid/duplicate linked repayment interest but is not a bank/lender statement reconciliation. Remaining gates are expanded Pool/Cash source-pair fixtures and iPhone review with synthetic JSON only. Import remains disabled.
+
+
+### FM-01K — expanded synthetic reconciliation fixtures (27 December 2026)
+
+Added synthetic end-to-end dry-run fixtures for Lending Pool source pairing (account funding, principal lent, principal/interest repaid, Pool adjustments) and historical Cash include/exclude treatment around the Cash Wallet opening date. Expected balances are asserted in minor units, and the fixture verifies that the linked Pool interest Income is not posted a second time. Exact-head CI and Pages deployment for the new test commit are pending; no importer, real backup, cloud connection or production/legacy service change is included.
+
+
+### FM-01K — repayment ownership integrity gate (27 December 2026)
+
+Tightened linked repayment validation: a transaction's `lendingLoanId` and `lendingRepaymentId` must identify a repayment nested under that exact loan, not merely a repayment with a matching ID somewhere in the backup. Repayment IDs are also checked for uniqueness across loans. Added a synthetic wrong-parent regression fixture. This is a fail-closed migration diagnostic; no financial records are changed. Exact-head CI and Pages deployment are pending. Import remains disabled; production and legacy services remain untouched.
+
+
+### FM-01K historical review integrity follow-up (27 December 2026)
+- Duplicate-review pair keys are parsed only in explicitly supported two-ID forms and both transaction IDs must exist in the same source backup; opaque, malformed, self-pairs and dangling pairs block the candidate.
+- Data Health review targets are checked against the corresponding migrated collection. Null targets remain valid; malformed, unsupported collection aliases and dangling record IDs block the candidate rather than being silently retained.
+- Added synthetic regression tests for dangling duplicate pairs, dangling Data Health targets, and valid historical references.
+- Candidate remains non-importable (`canImport: false`). No upload, workspace write, import, cloud connection, legacy service or production resource is touched.
+- Exact-head CI and updated Pages deployment are pending.
