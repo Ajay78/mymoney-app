@@ -52,7 +52,7 @@ export function getWorkspaceSnapshot<T = WorkspaceSnapshotResponse>(workspaceId:
   });
 }
 
-export function mutateWorkspace<T = unknown>(
+export async function mutateWorkspace<T = unknown>(
   workspaceId: string,
   mutation: WorkspaceMutationRequest
 ): Promise<T> {
