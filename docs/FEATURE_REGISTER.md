@@ -1113,3 +1113,10 @@ FM-01H remains In Progress until H3 parity, cross-surface regression and staging
 - No broker classification workflow or migration. Stored legacy classification fields remain inert for compatibility.
 - Calculation explanation and manual asset maintenance use progressive disclosure. Do not fabricate historical performance or trend data.
 - PR #251 remains open/unmerged. Exact code-head CI passed TypeScript, ESLint, 392 tests and production build; exact code-head Pages preview deployed successfully. User iPhone acceptance and explicit merge approval remain pending.
+
+### H3.3 legacy Wealth parity completion batch — 27 December 2026
+- Restored one combined Assets list containing every active investment holding and every manually valued Property/Other asset. Investment rows show type, invested basis, latest valuation date/value and route to Investments for management; manual assets retain audited edit/delete actions.
+- Restored Upcoming commitments as a separate next-calendar-month cash-flow section: unpaid/part-paid one-time commitments and active Expense recurring schedules, with remaining amounts and due dates. Paid, missed, paused, non-Expense and out-of-month records are excluded.
+- Upcoming commitments remain planning-only and never affect net worth, assets or liabilities. Existing liability EMI links remain a single reminder source and are not double-counted.
+- Fixed Wealth navigation to open the consolidated WealthWorkspace rather than the standalone LiabilitiesWorkspace; asset and commitments actions route to Investments and Payments & Recurring.
+- Added selector regression coverage for partial payments, paid/paused/non-expense exclusions, next-month boundaries and net-worth isolation. Staging-only; PR #251 remains open pending exact-head CI, preview and iPhone acceptance.
