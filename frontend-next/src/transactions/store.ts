@@ -4,12 +4,13 @@ import { calculateGoalLedgerBalance, validateGoalLedger, type GoalActivityEntry 
 import { createFullTestSnapshot } from "./test-fixtures";
 import type { InvestmentHolding, ManualValuation, HoldingContribution, InvestedBasisAdjustment } from "../domain/investments";
 import { rupeesToMinorUnits } from "../domain/money";
+import { deleteLiabilityAndClearLink, deleteRecurringTemplateAndClearLink, setLiabilityRecurringLink, type LiabilityRecord, type RecurringExpenseTemplate } from "../domain/liabilities";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 export type AuditEvent = {
   id: string; timestamp: string; action: "create" | "update" | "delete";
-  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment" | "investment-holding" | "investment-valuation" | "investment-contribution" | "investment-basis-adjustment";
+  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment" | "investment-holding" | "investment-valuation" | "investment-contribution" | "investment-basis-adjustment" | "liability";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
@@ -28,6 +29,7 @@ export type WorkspaceSnapshot = {
   paymentCommitments: PlanningSourceRecord[];
   investmentHoldings: InvestmentHolding[]; investmentValuations: ManualValuation[];
   investmentContributions: HoldingContribution[]; investmentBasisAdjustments: InvestedBasisAdjustment[];
+  liabilities: LiabilityRecord[];
 };
 type WorkspaceEnvelope = { schemaVersion: 1; createdAt: string; updatedAt: string; data: WorkspaceSnapshot };
 
@@ -47,7 +49,7 @@ export const isTestWorkspaceEnabled = () => TEST_WORKSPACE_ACTIVE;
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
-  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [], goalEntries: [], investmentHoldings: [], investmentValuations: [], investmentContributions: [], investmentBasisAdjustments: [],
+  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [], goalEntries: [], investmentHoldings: [], investmentValuations: [], investmentContributions: [], investmentBasisAdjustments: [], liabilities: [],
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
@@ -87,7 +89,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   const validAudit = Array.isArray(data.auditLog) && data.auditLog.every((item) => isRecord(item)
     && typeof item.id === "string" && typeof item.timestamp === "string"
     && ["create", "update", "delete"].includes(String(item.action))
-    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment", "investment-holding", "investment-valuation", "investment-contribution", "investment-basis-adjustment"].includes(String(item.entityType))
+    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment", "investment-holding", "investment-valuation", "investment-contribution", "investment-basis-adjustment", "liability"].includes(String(item.entityType))
     && typeof item.entityId === "string" && typeof item.label === "string"
     && ("before" in item) && ("after" in item));
   if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
@@ -118,9 +120,37 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     investmentValuations: data.investmentValuations === undefined ? [] : data.investmentValuations,
     investmentContributions: data.investmentContributions === undefined ? [] : data.investmentContributions,
     investmentBasisAdjustments: data.investmentBasisAdjustments === undefined ? [] : data.investmentBasisAdjustments,
+    liabilities: data.liabilities === undefined ? [] : data.liabilities,
   };
   for (const key of ["investmentHoldings", "investmentValuations", "investmentContributions", "investmentBasisAdjustments"] as const) {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
+  }
+  if (!isArrayOfRecords(normalized.liabilities) || !normalized.liabilities.every(item =>
+    typeof item.id === "string" && typeof item.name === "string" && item.name.trim().length > 0
+    && ["Home loan", "Personal loan", "Vehicle loan", "Credit card", "Other"].includes(String(item.type))
+    && ["outstandingPaise", "emiPaise", "monthlyExtraPaise", "annualExtraPaise"].every(key => Number.isSafeInteger(item[key]) && Number(item[key]) >= 0)
+    && Number.isSafeInteger(item.annualRateBasisPoints) && Number(item.annualRateBasisPoints) >= 0
+    && Number.isSafeInteger(item.remainingMonths) && Number(item.remainingMonths) >= 0
+    && Array.isArray(item.balanceHistory) && item.balanceHistory.every(row => isRecord(row) && typeof row.id === "string" && typeof row.date === "string" && Number.isSafeInteger(row.amountPaise) && Number(row.amountPaise) >= 0)
+  )) throw new Error("Saved liabilities data is invalid. The original data has been preserved.");
+  if (!isArrayOfRecords(normalized.recurringTemplates)) throw new Error("Saved recurringTemplates data is invalid. The original data has been preserved.");
+  const liabilityIds = new Set((normalized.liabilities as Record<string, unknown>[]).map(item => String(item.id)));
+  const recurringById = new Map((normalized.recurringTemplates as Record<string, unknown>[]).map(item => [String(item.id), item]));
+  const linkedTemplateIds = new Set<string>();
+  for (const item of normalized.liabilities as Record<string, unknown>[]) {
+    if (typeof item.recurringTemplateId !== "string") continue;
+    const templateId = item.recurringTemplateId;
+    const template = recurringById.get(templateId);
+    if (!template || template.kind !== "Expense" || template.liabilityId !== item.id || linkedTemplateIds.has(templateId)) {
+      throw new Error("Saved liability recurring EMI links are inconsistent. The original data has been preserved.");
+    }
+    linkedTemplateIds.add(templateId);
+  }
+  for (const item of normalized.recurringTemplates as Record<string, unknown>[]) {
+    if (typeof item.liabilityId !== "string") continue;
+    if (!liabilityIds.has(item.liabilityId) || (normalized.liabilities as Record<string, unknown>[]).find(loan => loan.id === item.liabilityId)?.recurringTemplateId !== item.id) {
+      throw new Error("Saved recurring EMI link has no matching liability. The original data has been preserved.");
+    }
   }
   for (const key of ["lendingLoans", "lendingPoolFunds", "lendingPoolAdjustments", "lendingPoolReconciliations"] as const) {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
@@ -286,6 +316,7 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     ...(patch.investmentValuations ? auditDiff(snapshot.investmentValuations, patch.investmentValuations, "investment-valuation", item => `Valuation · ${item.effectiveDate}`, reason) : []),
     ...(patch.investmentContributions ? auditDiff(snapshot.investmentContributions, patch.investmentContributions, "investment-contribution", item => `Linked contribution · ${item.date}`, reason) : []),
     ...(patch.investmentBasisAdjustments ? auditDiff(snapshot.investmentBasisAdjustments, patch.investmentBasisAdjustments, "investment-basis-adjustment", item => `Basis correction · ${item.date}`, reason) : []),
+    ...(patch.liabilities ? auditDiff(snapshot.liabilities, patch.liabilities, "liability", item => item.name, reason) : []),
   ];
   if (!events.length && Object.keys(patch).length === 0) return;
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
@@ -307,7 +338,27 @@ export function setSharedReconciliations(value: Reconciliation[], reason?: strin
 export function setSharedLendingRecords(patch: Partial<Pick<WorkspaceSnapshot, "lendingLoans" | "lendingPoolFunds" | "lendingPoolAdjustments" | "lendingPoolOpeningBalance" | "lendingPoolReconciliations" | "transactions">>, reason?: string) { commit(patch, reason); }
 export function setSharedDataHealthReviews(value: DataHealthReview[]) { commit({ dataHealthReviews: value }); }
 export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }
-export function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "goalEntries" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) { commit(patch, reason); }
+export function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "goalEntries" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) {
+  if (!patch.recurringTemplates) { commit(patch, reason); return; }
+  let state: { liabilities: LiabilityRecord[]; recurringTemplates: RecurringExpenseTemplate[] } = { liabilities: clone(snapshot.liabilities), recurringTemplates: clone(snapshot.recurringTemplates) as unknown as RecurringExpenseTemplate[] };
+  const retained = new Set(patch.recurringTemplates.map(item => item.id));
+  for (const oldTemplate of snapshot.recurringTemplates) {
+    if (!retained.has(oldTemplate.id)) state = deleteRecurringTemplateAndClearLink(state, oldTemplate.id);
+  }
+  commit({ ...patch, liabilities: state.liabilities }, reason);
+}
+export function setSharedLiabilityRecords(value: LiabilityRecord[], reason?: string) {
+  let state: { liabilities: LiabilityRecord[]; recurringTemplates: RecurringExpenseTemplate[] } = { liabilities: clone(snapshot.liabilities), recurringTemplates: clone(snapshot.recurringTemplates) as unknown as RecurringExpenseTemplate[] };
+  const retained = new Set(value.map(item => item.id));
+  for (const oldLiability of snapshot.liabilities) {
+    if (!retained.has(oldLiability.id)) state = deleteLiabilityAndClearLink(state, oldLiability.id);
+  }
+  state.liabilities = clone(value);
+  for (const liability of value) {
+    state = setLiabilityRecurringLink(state, liability.id, liability.recurringTemplateId ?? null);
+  }
+  commit({ liabilities: state.liabilities, recurringTemplates: state.recurringTemplates as unknown as PlanningSourceRecord[] }, reason);
+}
 export function setSharedGoalEntries(value: PlanningSourceRecord[], reason?: string) { commit({ goalEntries: value }, reason); }
 export function setSharedInvestmentRecords(patch: Partial<Pick<WorkspaceSnapshot, "investmentHoldings" | "investmentValuations" | "investmentContributions" | "investmentBasisAdjustments">>, reason?: string) { commit(patch, reason); }
 

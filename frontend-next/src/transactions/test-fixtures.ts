@@ -125,9 +125,16 @@ export function createFullTestSnapshot(): WorkspaceSnapshot {
     ],
     goals: [{ id: "test-goal-emergency", name: "Emergency fund", target: 150000, saved: 45000, targetDate: "2027-12-31", monthlyContribution: 10000, planStartDate: "2026-12-01", planStartSaved: 45000 }],
     goalEntries: [],
-    recurringTemplates: [{ id: "test-recurring-electricity", name: "Electricity", title: "Electricity bill", amount: 1800, kind: "Expense", category: "Utilities", accountId: "test-acc-hdfc", frequency: "monthly", nextDue: "2027-01-08", startDate: "2026-12-08", endMode: "forever", active: true }],
+    recurringTemplates: [
+      { id: "test-recurring-electricity", name: "Electricity", title: "Electricity bill", amount: 1800, kind: "Expense", category: "Utilities", accountId: "test-acc-hdfc", frequency: "monthly", nextDue: "2027-01-08", startDate: "2026-12-08", endMode: "forever", active: true },
+      { id: "test-recurring-home-emi", name: "Home loan EMI", title: "Home loan EMI", amount: 38284, kind: "Expense", category: "Loan EMI", accountId: "test-acc-hdfc", frequency: "monthly", nextDue: "2027-01-05", startDate: "2026-01-05", endMode: "forever", active: true, liabilityId: "test-liability-home" },
+    ],
     recurringOccurrences: [],
     paymentCommitments: [{ id: "test-commitment-insurance", name: "Quarterly insurance", amount: 7300, dueDate: "2027-01-15", category: "Insurance", accountId: "test-acc-hdfc", status: "pending", notes: "Synthetic reminder only" }],
+    liabilities: [
+      { id: "test-liability-home", name: "Sample Home Loan", type: "Home loan", outstandingPaise: rupeesToMinorUnits(3450000), annualRateBasisPoints: 1085, emiPaise: rupeesToMinorUnits(38284), remainingMonths: 204, monthlyExtraPaise: rupeesToMinorUnits(0), annualExtraPaise: rupeesToMinorUnits(150000), recurringTemplateId: "test-recurring-home-emi", balanceHistory: [{ id: "test-liability-home-opening", date: "2026-12-01", amountPaise: rupeesToMinorUnits(3450000) }], baseline: { date: "2026-12-01", openingOutstandingPaise: rupeesToMinorUnits(3450000), terms: { outstandingPaise: rupeesToMinorUnits(3450000), annualRateBasisPoints: 1085, emiPaise: rupeesToMinorUnits(38284), monthlyExtraPaise: rupeesToMinorUnits(0), annualExtraPaise: rupeesToMinorUnits(150000) } } },
+      { id: "test-liability-personal", name: "Sample Personal Loan", type: "Personal loan", outstandingPaise: rupeesToMinorUnits(185000), annualRateBasisPoints: 1450, emiPaise: rupeesToMinorUnits(12500), remainingMonths: 18, monthlyExtraPaise: rupeesToMinorUnits(500), annualExtraPaise: rupeesToMinorUnits(0), balanceHistory: [] },
+    ],
     investmentHoldings: [
       { id: "test-holding-index", name: "Sample Nifty Index Fund", type: "Mutual Fund", openingInvestedPaise: rupeesToMinorUnits(150000), openingValuePaise: rupeesToMinorUnits(160000), openingValuationDate: "2026-01-01", openingValuationCreatedAt: "2026-01-01T00:00:00.000Z" },
       { id: "test-holding-ppf", name: "Sample PPF Account", type: "EPF/PPF", openingInvestedPaise: rupeesToMinorUnits(30000), openingValuePaise: rupeesToMinorUnits(32000), openingValuationDate: "2026-01-01", openingValuationCreatedAt: "2026-01-01T00:00:00.000Z" },
