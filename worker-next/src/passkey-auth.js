@@ -234,6 +234,7 @@ export async function consumeRateLimit({ db, scope, subject, maxAttempts, window
       !Number.isSafeInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 1000 ||
       !Number.isSafeInteger(windowMs) || windowMs < 1000 || windowMs > 86400000) throw new TypeError("Invalid rate-limit parameters.");
   const start = timestamp(now), end = new Date(Date.parse(start) + windowMs).toISOString(), bucket = await hash(scope + ":" + subject);
+  await db.prepare("DELETE FROM auth_rate_limits WHERE expires_at <= ?").bind(start).run();
   const row = await db.prepare("INSERT INTO auth_rate_limits (bucket_hash, window_started_at, attempt_count, expires_at) VALUES (?, ?, 1, ?) " +
     "ON CONFLICT(bucket_hash) DO UPDATE SET window_started_at = CASE WHEN auth_rate_limits.expires_at <= ? THEN excluded.window_started_at ELSE auth_rate_limits.window_started_at END, " +
     "attempt_count = CASE WHEN auth_rate_limits.expires_at <= ? THEN 1 ELSE auth_rate_limits.attempt_count + 1 END, " +
