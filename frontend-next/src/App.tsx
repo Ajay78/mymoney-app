@@ -71,7 +71,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     { value: "dark", label: "Dark", description: "A softer look for low-light use.", icon: "☾" },
     { value: "system", label: "System", description: "Follow your device appearance automatically.", icon: "◐" },
   ];
-  return <section className="section-workspace settings-workspace">
+  return <section id="settings-workspace" className="section-workspace settings-workspace">
     <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences, all in one place.</p></div>
     <section className="settings-card" aria-labelledby="settings-appearance-title">
       <details className="settings-appearance-disclosure">
