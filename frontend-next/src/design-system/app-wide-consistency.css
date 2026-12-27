@@ -218,3 +218,44 @@
 .app-shell .transactions-workspace .tw-account-detail-grid strong {
   color:var(--color-text) !important;
 }
+
+
+/* Calendar screenshot follow-up: make date labels legible in both themes. */
+.app-shell .planning-workspace .calendar-weekday {
+  color:var(--color-text-muted) !important;
+  opacity:1 !important;
+  font-weight:750;
+}
+.app-shell .planning-workspace .calendar-day {
+  color:var(--color-text) !important;
+  background:var(--color-surface-raised) !important;
+  border-color:var(--color-border-strong) !important;
+  opacity:1 !important;
+}
+.app-shell .planning-workspace .calendar-day-number {
+  color:var(--color-text) !important;
+  opacity:1 !important;
+  font-weight:750;
+}
+.app-shell .planning-workspace .calendar-day.outside-month {
+  color:var(--color-text-subtle) !important;
+  background:var(--color-surface-subtle) !important;
+}
+.app-shell .planning-workspace .calendar-day.outside-month .calendar-day-number {
+  color:var(--color-text-subtle) !important;
+}
+.app-shell .planning-workspace .calendar-day.selected,
+.app-shell .planning-workspace .calendar-day[aria-pressed="true"] {
+  color:var(--color-text) !important;
+  background:var(--color-primary-subtle) !important;
+  border-color:var(--color-primary) !important;
+}
+.app-shell .planning-workspace .calendar-day-details,
+.app-shell .planning-workspace .calendar-legend,
+.app-shell .planning-workspace .calendar-legend span {
+  color:var(--color-text-muted);
+}
+.app-shell .planning-workspace .calendar-day-details h2,
+.app-shell .planning-workspace .calendar-panel h2 {
+  color:var(--color-text);
+}
