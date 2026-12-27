@@ -56,3 +56,8 @@ Turn the existing Next backend foundations into a coherent, testable data layer 
 4. Connect the Next frontend and finish PWA/offline behaviour.
 5. Complete legacy mapping, pre-import export, atomic import, reconciliation and rollback rehearsal.
 6. Complete iPhone acceptance; request separate approval for production cutover.
+
+
+## Authentication decision — passkey model selected (27 December 2026)
+
+The owner selected a single-owner, iPhone-first WebAuthn passkey model; see DEC-070 and docs/FM-01K_PASSKEY_AUTH_DESIGN.md. The next gate is implementing and testing a maintained WebAuthn server library in the Cloudflare Worker runtime, one-time owner bootstrap, hashed opaque sessions, strict per-environment RP/origin configuration, CSRF/Origin protection, revocation and offline recovery. The Worker remains HTTP 503 until all cryptographic and route-security gates pass. No production auth origin, credential, D1 migration, Worker deployment or real-data import is authorised by this design decision.
