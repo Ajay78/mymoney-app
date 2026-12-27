@@ -27,7 +27,7 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.candidate?.transactions[0]).toMatchObject({ id: "t1", amount: 10.25, accountId: "a1" });
     expect(result.candidate?.manualAssets[0]).toMatchObject({ valuePaise: 10000000, valuationDate: null });
     expect(result.candidate?.liabilities[0]).toMatchObject({ annualRateBasisPoints: 1085, outstandingPaise: 50000000 });
-    expect(result.candidate?.investmentHoldings[0]).toMatchObject({ type: "Mutual Fund", openingInvestedPaise: 1000000, openingValuePaise: 1100000, openingValuationDate: null });\n    expect(result.financialProjection?.asOfDate).toBe("2026-12-01");\n    expect(result.financialProjection?.accountBalances).toEqual([{ accountId: "a1", calculatedMinor: 98975 }]);
+    expect(result.candidate?.investmentHoldings[0]).toMatchObject({ type: "Mutual Fund", openingInvestedPaise: 1000000, openingValuePaise: 1100000, openingValuationDate: null });\n    expect(result.financialProjection?.asOfDate).toBe("2026-12-01");\n    expect(result.financialProjection?.accountBalances).toEqual([{ accountId: "a1", name: "Main", calculatedMinor: 98975 }]);
     expect(result.candidate?.goalEntries).toEqual([]);
     expect(result.candidate?.investmentContributions).toEqual([]);
     expect(result.candidate?.investmentValuations).toEqual([]);

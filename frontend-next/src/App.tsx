@@ -229,6 +229,13 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
         <strong>{legacyFileName} · {legacyPreview.candidate ? "Candidate checks passed" : "Review required"}</strong>
         <p>{legacyPreview.candidate ? "A conversion candidate was built in memory. It has not changed this workspace." : "Blocking issues were found. No candidate can be used for import."} Import is disabled in this release.</p>
         <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
+        {legacyPreview.financialProjection && <div className="settings-migration-projection">
+          <p><strong>Projected balances through {legacyPreview.financialProjection.asOfDate}</strong></p>
+          <p>{legacyPreview.financialProjection.accountPostingCount} account postings · {legacyPreview.financialProjection.poolPostingCount} Lending Pool postings</p>
+          <ul>{legacyPreview.financialProjection.accountBalances.map(account => <li key={account.accountId}>{account.name}: {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(account.calculatedMinor / 100)}</li>)}</ul>
+          {legacyPreview.financialProjection.poolBalanceMinor !== null && <p>Projected Lending Pool balance: {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(legacyPreview.financialProjection.poolBalanceMinor / 100)}</p>}
+          <p>These are calculated projections, not lender or bank statement reconciliations.</p>
+        </div>}
         <p><strong>{legacyPreview.issues.filter(item => item.severity === "error").length} blocking issues · {legacyPreview.issues.filter(item => item.severity === "warning").length} warnings</strong></p>
         {legacyPreview.issues.length > 0 && <ul>{legacyPreview.issues.slice(0, 30).map((item, index) => <li key={index}><strong>{item.collection}{item.field ? ` · ${item.field}` : ""}:</strong> {item.message}</li>)}</ul>}
         {legacyPreview.issues.length > 30 && <p>Showing the first 30 issues. The complete source file remains unchanged.</p>}
