@@ -4,7 +4,7 @@ import type { LendingSourceRecord, WorkspaceSnapshot } from "./store";
 export type DataHealthTarget =
   | { type: "transaction"; id: string }
   | { type: "loan"; id: string }
-  | { type: "repayment"; loanId: string; repaymentId: string }\n  | { type: "section"; section: "accounts" | "budgets" | "goals" | "recurring" | "investments" | "wealth" | "datahealth" };
+  | { type: "repayment"; loanId: string; repaymentId: string }\n  | { type: "section"; section: "activity" | "accounts" | "budgets" | "goals" | "recurring" | "investments" | "wealth" | "datahealth" };
 export type DataHealthFinding = {
   group: "Transactions" | "Personal Lending" | "Accounts" | "Planning" | "Payments & Recurring" | "Investments & Wealth" | "Audit History";
   severity: "check" | "review";
@@ -196,7 +196,7 @@ export function deriveDataHealth(snapshot: Pick<WorkspaceSnapshot, "accounts" | 
     if (!entry.id) add("Planning", "check", "Missing goal activity ID", "Goal activity " + (index + 1) + " · The entry has no unique reference.", sectionTarget("goals"));
     if (!goalIds.has(String(entry.goalId ?? ""))) add("Planning", "check", "Goal activity has no matching goal", "Goal activity " + (index + 1) + " · Its linked savings goal is unavailable.", sectionTarget("goals"));
     if (entry.date !== undefined && !validDate(entry.date)) add("Planning", "check", "Invalid goal activity date", "Goal activity " + (index + 1) + " · Review its recorded date.", sectionTarget("goals"));
-    if (entry.transactionId && !transactions.some(t => t.id === entry.transactionId)) add("Planning", "review", "Goal activity transaction link needs review", "Goal activity " + (index + 1) + " · Its linked Activity transaction is unavailable.", ({ type: "section", section: "datahealth" } as DataHealthTarget));
+    if (entry.transactionId && !transactions.some(t => t.id === entry.transactionId)) add("Planning", "review", "Goal activity transaction link needs review", "Goal activity " + (index + 1) + " · Its linked Activity transaction is unavailable.", sectionTarget("activity"));
   });
 
   uniqueIds(recurringTemplates, "Payments & Recurring", "Recurring template", "recurring");

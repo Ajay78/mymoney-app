@@ -3,7 +3,7 @@ import { deriveDataHealth, type DataHealthFinding, type DataHealthTarget } from 
 import { getWorkspaceSnapshot, setSharedDataHealthReviews, setSharedDuplicateReviews, subscribeWorkspace } from "./store";
 import "./data-health.css";
 
-type Props = { onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void; onNavigate: (section: string) => void };
+type Props = { onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void; onNavigate?: (section: string) => void };
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number.isFinite(value) ? value : 0);
 const dateLabel = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Undated";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -28,7 +28,7 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
     if (!target) return;
     if (target.type === "transaction") onOpenTransaction(target.id);
     else if (target.type === "loan") onOpenLoan(target.id);
-    else if (target.type === "repayment") onOpenLoan(target.loanId, target.repaymentId);\n    else onNavigate(target.section);
+    else if (target.type === "repayment") onOpenLoan(target.loanId, target.repaymentId);\n    else onNavigate?.(target.section);
   }
   function reviewFinding(finding: DataHealthFinding, status: "expected" | "dismissed") {
     try {

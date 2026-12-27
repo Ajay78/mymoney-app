@@ -17,6 +17,33 @@ const snapshot = (patch: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot => 
 });
 
 describe("FM-01E Data Health analyzer", () => {
+  it("checks cross-module references across planning, recurring, investments, liabilities and audit history", () => {
+    const base = snapshot({
+      budgets: [{ id: "budget-1", month: "2026-13", category: "Food", amount: -10 }],
+      goals: [{ id: "goal-1", name: "Trip" }],
+      goalEntries: [{ id: "entry-1", goalId: "missing-goal", date: "bad-date", transactionId: "missing-tx" }],
+      recurringTemplates: [{ id: "template-1", title: "Rent" }],
+      recurringOccurrences: [{ id: "occurrence-1", templateId: "missing-template", transactionId: "missing-tx" }],
+      paymentCommitments: [{ id: "commitment-1", dueDate: "2026-02-30", amount: -1 }],
+      investmentHoldings: [{ id: "holding-1", name: "Fund", type: "Mutual Fund", openingInvestedPaise: 0, openingValuePaise: 0, openingValuationDate: null }],
+      investmentValuations: [{ id: "valuation-1", holdingId: "missing-holding", effectiveDate: "bad-date", createdAt: "2026-12-01T00:00:00Z", valuePaise: -1 }],
+      investmentContributions: [{ id: "contribution-1", holdingId: "missing-holding", transactionId: "missing-tx", date: "bad-date", createdAt: "2026-12-01T00:00:00Z", amountPaise: 100 }],
+      liabilities: [{ id: "liability-1", name: "Loan", outstandingPaise: -1, annualRateBasisPoints: 1000, emiPaise: 100, monthlyExtraPaise: 0, annualExtraPaise: 0, remainingMonths: 10, balanceHistory: [] }],
+      manualAssets: [{ id: "asset-1", name: "Property", category: "Property", valuePaise: -1, valuationDate: "bad-date" }],
+      auditLog: [{ id: "audit-1", timestamp: "bad-date", action: "unknown", entityType: "account", entityId: "" }],
+    });
+    const result = deriveDataHealth(base, "2026-12-25");
+    expect(result.findings.map(item => item.group)).toEqual(expect.arrayContaining([
+      "Planning", "Payments & Recurring", "Investments & Wealth", "Audit History",
+    ]));
+    expect(result.findings.map(item => item.title)).toEqual(expect.arrayContaining([
+      "Invalid budget month", "Goal activity has no matching goal", "Payment occurrence has no matching template",
+      "Invalid payment due date", "Valuation has no matching holding", "Contribution transaction link needs review",
+      "Invalid liability balance", "Invalid manual asset value", "Audit event timestamp is invalid",
+    ]));
+    expect(result.findings.every(item => item.target !== null)).toBe(true);
+  });
+
   it("flags malformed transaction amounts, dates and account references without changing records", () => {
     const bad = tx({ id: "bad", amount: 0, date: "2026-02-30", accountId: "missing" });
     const result = deriveDataHealth(snapshot({ transactions: [bad] }), "2026-12-25");
