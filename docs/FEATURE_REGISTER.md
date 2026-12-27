@@ -17,7 +17,7 @@ FM-01 is a UI/UX and technical modernisation of the existing product, not a feat
 
 ## Latest delivery checkpoint — 27 December 2026
 
-The active module is **FM-01H H1 Investments**, following FM-01E staging-scope reconciliation and FM-01G staging-scope closeout. PR #248 is merged to `staging-next`; PR #249's visible Investments workspace has passed user iPhone staging acceptance and is approved for merge to `staging-next`. Exact-head Actions run `52041467731` passed TypeScript, ESLint, unit tests and production build on head `fd8b844f2b3638c7cacad813b530edc15bc3794f`. Exact-head isolated Pages deployment `e33c32e7` succeeded at `https://e33c32e7.mymoney-staging.pages.dev` with synthetic test data available via `?testData=1`. PR #249 is being merged to `staging-next`; production remains untouched.
+The active module is **FM-01H H1 Investments**, following FM-01E staging-scope reconciliation and FM-01G staging-scope closeout. PR #248 is merged to `staging-next`; PR #249's visible Investments workspace passed user iPhone staging acceptance and merged to `staging-next` as `ccbfaa67586ecfff2464e3fc8965bed6b90649e0`. Exact-head Actions run `52041467731` passed TypeScript, ESLint, unit tests and production build on head `fd8b844f2b3638c7cacad813b530edc15bc3794f`. Exact-head isolated Pages deployment `e33c32e7` succeeded at `https://e33c32e7.mymoney-staging.pages.dev` with synthetic test data available via `?testData=1`. PR #249 is being merged to `staging-next`; production remains untouched.
 
 ## Active roadmap register
 
