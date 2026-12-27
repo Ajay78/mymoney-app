@@ -231,7 +231,7 @@ async function drainQueue(): Promise<void> {
         }
         await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: latestLocal, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
       } catch (error) {
-        if (error instanceof Error && /409|changed|revision|conflict/i.test(error.message)) {
+        if (error instanceof Error && ((error as Error & { status?: number }).status === 409 || /changed|revision|conflict/i.test(error.message))) {
           const fresh = await readRemote(activeWorkspaceId, localAtStart.auditLog);
           const conflicts = findConflicts(baseSnapshot, fresh.snapshot, latestLocal ?? localAtStart);
           if (conflicts.length) {
