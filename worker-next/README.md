@@ -76,3 +76,8 @@ The stacked FM-01K branch adds `src/workspace-write.js` and migration `0002_atom
 The pure diagnostic in `src/workspace-financial-effects.js` and synthetic tests in `src/workspace-financial-effects.test.js` cover transfer pairing, Account/Cash versus Lending Pool loan and repayment sources, exact linked interest Income matching, Pool funding/adjustments and aggregate balance, investment contribution links, Cash include/exclude treatment and paise precision. Reconciliations, recurring occurrences and pending commitments are observations/reminders, not cash postings.
 
 This is not wired to D1 or HTTP routes. It cannot infer duplicates from unlinked transactions. The future write coordinator must validate a consistent workspace snapshot and protect all related record revisions in the same atomic transaction. Worker remains fail-closed (HTTP 503), undeployed; no migration v3 or D1 change is part of this slice.
+
+
+## Single-owner passkey authentication decision
+
+The approved authentication model is one owner, iPhone-first WebAuthn passkeys with required user verification; no password login or multi-user sharing. See docs/FM-01K_PASSKEY_AUTH_DESIGN.md and DEC-070 for the complete threat model, origin isolation, bootstrap, session, CSRF and recovery requirements. No auth route is implemented or enabled by this decision. The Worker remains HTTP 503. Do not accept temporary preview origins, wildcard origins, caller-supplied principals or anonymous registration. Do not deploy or apply auth migrations until separately reviewed and tested.
