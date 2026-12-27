@@ -38,4 +38,15 @@ describe("Wealth projection", () => {
     expect(after.totals.assetsPaise).toBe(before.totals.assetsPaise);
     expect(after.totals.liabilitiesPaise).toBe(before.totals.liabilitiesPaise);
   });
+
+  it("marks Wealth partial when canonical account or ledger projections have issues", () => {
+    const workspace = createFullTestSnapshot();
+    workspace.accounts = workspace.accounts.filter(account => account.id !== "test-acc-no-date" && account.id !== "test-acc-delete-safe");
+    workspace.brokerCashAccountIds = ["test-acc-invest"];
+    workspace.accounts[0] = { ...workspace.accounts[0], openingBalance: "not-a-number" as never };
+    const model = selectWealthModel(workspace, "2026-12-27");
+    expect(model.issues.some(issue => issue.includes("projection issue"))).toBe(true);
+    expect(model.totals.partial).toBe(true);
+  });
+
 });
