@@ -87,6 +87,18 @@ describe("legacy migration safety manifest", () => {
       .rejects.toThrow("do not decode to the selected source text");
   });
 
+  it("counts only remotely synced collections and reports local audit history separately", async () => {
+    const source = JSON.stringify(validFixture());
+    const result = convertLegacyBackup(JSON.parse(source));
+    expect(result.candidate).not.toBeNull();
+    const manifest = await buildLegacyMigrationManifest(source, result, "2026-12-27T00:00:00.000Z");
+    expect(manifest.target.collectionCounts?.accounts).toBe(1);
+    expect(manifest.target.collectionCounts?.transactions).toBe(1);
+    expect(manifest.target.collectionCounts).not.toHaveProperty("auditLog");
+    expect(manifest.target.settingsCount).toBe(0);
+    expect(manifest.target.retainedLocalAuditCount).toBe(0);
+  });
+
   it("rejects malformed fingerprint inputs", async () => {
     expect(await verifyMigrationSourceFingerprint("{}", "not-a-hash")).toBe(false);
   });
