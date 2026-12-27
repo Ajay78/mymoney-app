@@ -1268,3 +1268,16 @@ The user has asked for bulk improvements that make My Money more user-friendly, 
 - Historical net-worth trends must wait for reliable dated snapshots; never reconstruct or invent history.
 
 This is an implementation direction, not approval to alter calculations, connect providers, change persistence architecture, or touch production resources.
+
+
+### Wealth UX correction — 27 December 2026
+
+User feedback rejected the first H3 Wealth UI as overly complicated, plain and documentation-like. The next iteration must be a true modern finance overview, not an accounting report.
+
+- Remove Broker Cash as a visible Wealth category and remove any requirement for the user to classify an Investment account.
+- Follow the audited legacy source model: Bank/Cash + Investment holdings + Personal Lending receivable principal + Property/Other assets − liabilities. Investment-type account balances are excluded as a separate source; holdings in Investments are the source of investment value. This avoids double counting and preserves the legacy formula.
+- Keep stored broker-classification fields inert for compatibility; no data migration/deletion.
+- First screen: prominent net-worth hero, total assets/liabilities, compact allocation and four asset rows (Bank & Cash, Investments, Money lent, Property & other), concise liabilities entry point.
+- Move manual asset maintenance and calculation explanation into secondary/progressive-disclosure areas.
+- Visual target: premium mobile-first fintech product with strong typography, restrained colour, meaningful depth, responsive layouts and no fake performance/history charts.
+- Keep INDmoney as the consolidated-Wealth inspiration and Groww as the investment-holdings presentation inspiration; do not copy brand styling.
