@@ -158,7 +158,8 @@ describe("one-shot legacy import coordinator", () => {
     expect(x.calls.submitted).toBe(0);
     expect(x.calls.resumed).toBe(0);
   });
-\n  it("refuses to submit again when a durable journal already records a prior attempt", async () => {
+
+  it("refuses to submit again when a durable journal already records a prior attempt", async () => {
     const x = await setup();
     const existing = await x.journal.prepare(x.record);
     await x.journal.markSubmitted(existing);
