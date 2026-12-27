@@ -101,6 +101,7 @@ describe("workspace financial one-economic-effect validation", () => {
 
   it("accepts a Pool repayment and linked interest record without an account posting", () => {
     const d = base();
+    d.lendingPoolFunds.push({ id: "fund", amount: 1000, date: "2026-10-01", sourceMode: "Cash", accountId: null });
     d.lendingLoans.push({ id: "loan", principal: 1000, date: "2026-11-01", paymentMode: "Lending Pool", accountId: null, repayments: [
       { id: "repay", principal: 100, interest: 10, date: "2026-12-01", paymentMode: "Lending Pool", accountId: null }
     ] });
