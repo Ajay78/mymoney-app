@@ -347,7 +347,7 @@ export function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, 
   commit({ ...patch, liabilities: state.liabilities }, reason);
 }
 export function setSharedLiabilityRecords(value: LiabilityRecord[], reason?: string) {
-  let state = { liabilities: clone(snapshot.liabilities), recurringTemplates: clone(snapshot.recurringTemplates) };
+  let state: { liabilities: LiabilityRecord[]; recurringTemplates: RecurringExpenseTemplate[] } = { liabilities: clone(snapshot.liabilities), recurringTemplates: clone(snapshot.recurringTemplates) as unknown as RecurringExpenseTemplate[] };
   const retained = new Set(value.map(item => item.id));
   for (const oldLiability of snapshot.liabilities) {
     if (!retained.has(oldLiability.id)) state = deleteLiabilityAndClearLink(state, oldLiability.id);
