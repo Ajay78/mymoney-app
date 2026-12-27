@@ -26,6 +26,7 @@ async function setup(status: "committed" | "rejected" | "not_found_now" | "in_pr
   const before: ImportRemoteSnapshot = { workspaceId: "workspace-test", revision: 3, value: { imported: false } };
   const after: ImportRemoteSnapshot = { workspaceId: "workspace-test", revision: status === "rejected" ? 3 : 4, value: status === "rejected" ? { imported: false } : { imported: true } };
   let reads = 0;
+  let snapshotChecks = 0;
   const calls = { submitted: 0, resumed: 0, blocked: 0 };
   const runtime: LegacyImportRuntime = {
     freezeWorkspace: async () => undefined,
@@ -36,7 +37,7 @@ async function setup(status: "committed" | "rejected" | "not_found_now" | "in_pr
     submitAtomicMutation: async () => { calls.submitted += 1; },
     lookupIdempotency: async () => status,
     reconcile: async () => ({ matches: true, auditEventPresent: true }),
-    matchesPreImportSnapshot: async () => status === "rejected",
+    matchesPreImportSnapshot: async () => { snapshotChecks += 1; return snapshotChecks === 1 || status === "rejected"; },
     containsCandidateSnapshot: async () => false
   };
   return { journal, record, runtime, calls };
