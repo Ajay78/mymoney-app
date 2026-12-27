@@ -1452,3 +1452,7 @@ Read-only Cloudflare topology review (27 December 2026): the staging Worker rema
 | FM-01K-MIG-01 | Legacy-to-Next financial data migration | Complete field mapping, pre-import export, duplicate/omission analysis, atomic import, reconciliation, recovery and rollback before any real-data import. | Not started / separately gated | No legacy data has been imported or synced. This implementation intentionally does not upload existing local data; it preserves a device-local archive before authenticated remote hydration. |
 
 No FM-01K integration feature is marked Completed. Production and legacy resources remain unchanged; real financial-data migration and production cutover are not authorised.
+
+## FM-01K read-back reconciliation update — 27 December 2026
+
+Added a read-only verifier in `frontend-next/src/transactions/legacy-import-reconciliation.ts` on draft PR #289. It compares all 23 synchronized collections by stable identity, reports missing/extra/changed IDs and SHA-256 hashes (not payloads), compares workspace settings, and requires matching workspace identity, committed revision, import audit event, and independently computed financial projections. Synthetic tests cover exact match and mismatch cases. This helper is not connected to an importer; import remains disabled. See [read-back reconciliation requirements](FM-01K_IMPORT_READBACK_RECONCILIATION.md).
