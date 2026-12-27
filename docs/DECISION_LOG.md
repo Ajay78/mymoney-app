@@ -820,3 +820,14 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
 - A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
 - No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
+
+
+### DEC-070 — Single-owner iPhone-first passkey authentication for My Money Next
+- **Date:** 27 December 2026
+- **Decision:** My Money will use a single-owner authentication model, designed primarily for the owner's iPhone, with WebAuthn passkeys and Face ID / Touch ID user verification where supported. No password login or multi-user sharing is planned.
+- **Security requirements:** Server-side cryptographic WebAuthn verification; one-time owner bootstrap (no public registration); exact per-environment origins and RP IDs; hashed opaque sessions in Secure/HttpOnly/SameSite cookies; CSRF and strict Origin checks; revocation, expiry, rate limits and auditable recovery.
+- **Environment boundary:** Staging and production use separate RP IDs/origins, credentials, owner identities and databases. Temporary preview URLs are not authentication origins. No wildcard origin or public credential registration.
+- **Recovery:** iCloud Keychain sync is useful but not assumed infallible. A one-time offline recovery kit and restricted audited re-enrolment flow must be implemented and tested before launch.
+- **Release boundary:** Worker remains fail-closed. No auth routes, production credentials, production D1 migration, Worker deployment, real-data import or production cutover until the complete cryptographic and route-security acceptance suite passes and the user separately approves the relevant deployment.
+- **Affected document:** docs/FM-01K_PASSKEY_AUTH_DESIGN.md.
+- **Approval reference:** User selected “Passkey” and confirmed “Both” (sole user and iPhone-only access) on 27 December 2026.
