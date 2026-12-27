@@ -361,6 +361,15 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.code === "missing-paid-commitment-transaction")).toBe(true);
   });
 
+  it("rejects malformed and dangling optional transaction and liability links", () => {
+    const source = fixture();
+    source.transactions[0] = { ...source.transactions[0], recurringTemplateId: 77 } as never;
+    source.liabilities[0] = { ...source.liabilities[0], recurringTemplateId: "missing-template" } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.filter(x => x.code === "dangling-reference").length).toBeGreaterThanOrEqual(2);
+  });
+
   it("blocks non-reciprocal liability and recurring-template links", () => {
     const source = fixture();
     source.liabilities[0] = { ...source.liabilities[0], recurringTemplateId: "rt1" } as never;
