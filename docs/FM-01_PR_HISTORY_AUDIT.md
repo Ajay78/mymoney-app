@@ -1357,3 +1357,14 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 ### Exact-head verification update — 27 December 2026
 
 The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed GitHub Actions run #1223: TypeScript, ESLint, **448 tests across 44 files**, production build and generated lockfile artifact review. The matching `mymoney-next-staging` Pages deployment is in progress; the preview URL is not considered ready until Cloudflare reports the deploy stage successful. This automated check does not replace iPhone review.
+
+
+## PR #278 — FM-01K Phase 2 passkey browser client and route gate (27 December 2026)
+
+- Added browser WebAuthn adapter, same-origin /auth/* API client, standalone passkey login/enrollment/recovery panel and focused API contract tests.
+- The panel remains source-only and is not mounted in the main app. The API client uses relative paths, same-origin credentials and no-store caching; no Pages-to-Worker route is configured.
+- Worker auth/workspace route modules remain disconnected. worker-next/src/index.js still returns HTTP 503 for every route. New tests cover auth/workspace route denial even when synthetic D1/auth environment bindings are passed; the test binding throws if touched.
+- Exact commit 7c24565c3dd1e87819301d1d5022644770f3d7b7 passed frontend workflow #52104482462 (typecheck, ESLint, tests, production build) and Worker workflow #52104482465 (Worker/D1 tests and no-binding Wrangler dry run).
+- Fail-closed regression test commit 0a5cd9c352d500dcc56f2cf4e0af0afa32c2022d was followed by documentation updates. Current PR head is e07c4920505e88ab124ba522fb473686cfb05a62; frontend workflow #52104825453 and Worker workflow #52104825444 are pending. Do not claim the current head verified until both pass.
+- No physical iPhone passkey ceremony, same-origin routing, staging privacy/access acceptance, D1 migration, bootstrap provisioning, Worker deployment or production change is claimed. The staging preview remains synthetic-only; no personal financial data should be entered.
+- Detailed status and gates: docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md.
