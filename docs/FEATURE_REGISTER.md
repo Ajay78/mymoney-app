@@ -1292,3 +1292,11 @@ Added synthetic end-to-end dry-run fixtures for Lending Pool source pairing (acc
 ### FM-01K — repayment ownership integrity gate (27 December 2026)
 
 Tightened linked repayment validation: a transaction's `lendingLoanId` and `lendingRepaymentId` must identify a repayment nested under that exact loan, not merely a repayment with a matching ID somewhere in the backup. Repayment IDs are also checked for uniqueness across loans. Added a synthetic wrong-parent regression fixture. This is a fail-closed migration diagnostic; no financial records are changed. Exact-head CI and Pages deployment are pending. Import remains disabled; production and legacy services remain untouched.
+
+
+### FM-01K historical review integrity follow-up (27 December 2026)
+- Duplicate-review pair keys are parsed only in explicitly supported two-ID forms and both transaction IDs must exist in the same source backup; opaque, malformed, self-pairs and dangling pairs block the candidate.
+- Data Health review targets are checked against the corresponding migrated collection. Null targets remain valid; malformed, unsupported collection aliases and dangling record IDs block the candidate rather than being silently retained.
+- Added synthetic regression tests for dangling duplicate pairs, dangling Data Health targets, and valid historical references.
+- Candidate remains non-importable (`canImport: false`). No upload, workspace write, import, cloud connection, legacy service or production resource is touched.
+- Exact-head CI and updated Pages deployment are pending.
