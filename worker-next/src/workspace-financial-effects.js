@@ -110,6 +110,7 @@ export function validateFinancialEffects(collections, options = {}) {
     }
     if (tx.cashBalanceTreatment !== undefined && tx.cashBalanceTreatment !== "include" && tx.cashBalanceTreatment !== "exclude") add("unknown_cash_treatment", "transactions", tx.id, "cashBalanceTreatment", "Historical Cash treatment must be include or exclude; no balance effect is inferred.");
     if (tx.kind === "Transfer") {
+      if (!dateOf(tx.date)) add("invalid_transfer_date", "transactions", tx.id, "date", "Transfer requires a valid YYYY-MM-DD date.");
       const source = accounts.get(tx.accountId), destination = accounts.get(tx.toAccountId);
       if (!source || !destination || tx.accountId === tx.toAccountId) {
         add("invalid_transfer_pair", "transactions", tx.id, "accountId/toAccountId", "Transfer must move value between two distinct existing accounts.");
@@ -117,6 +118,7 @@ export function validateFinancialEffects(collections, options = {}) {
       if (amountMinor(tx.amount) === null || amountMinor(tx.amount) <= 0) add("invalid_transfer_amount", "transactions", tx.id, "amount", "Transfer amount must be positive and have at most two decimal places.");
       if (hasLoan || hasRepayment || tx.linkedRecordType === "lending") add("transfer_lending_overlap", "transactions", tx.id, "linkedRecordType", "A transfer cannot also represent a lending repayment.");
     }
+    if (tx.kind !== "Transfer" && tx.accountId && !dateOf(tx.date)) add("invalid_transaction_date", "transactions", tx.id, "date", "Account-linked transaction requires a valid YYYY-MM-DD date.");
     if (tx.kind !== "Transfer" && tx.accountId && !accounts.has(tx.accountId)) {
       add("missing_transaction_account", "transactions", tx.id, "accountId", "Transaction references an account that does not exist.");
     }
