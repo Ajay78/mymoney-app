@@ -1317,3 +1317,8 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Adds reciprocal one-to-one liability/recurring-template reference checks and nested historical liability balance snapshot ID/non-negative amount validation.
 - Adds synthetic regression fixtures; no import, local workspace write, cloud or production/legacy service change.
 - Exact-head CI and Pages preview are required; iPhone review before merge.
+
+
+## PR #270 follow-up — payment link completeness (27 December 2026)
+- Rejects paid commitments without an existing transaction link and malformed singular recurring occurrence transaction IDs.
+- Adds synthetic regression coverage; dry-run only and import remains disabled.
