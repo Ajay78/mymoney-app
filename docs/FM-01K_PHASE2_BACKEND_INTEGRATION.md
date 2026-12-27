@@ -86,3 +86,10 @@ Build a secure and coherent backend before connecting the Next frontend:
 The Next Pages source now contains Pages Functions handlers for `/auth/*` and `/api/workspaces/*`, forwarding through a Service Binding named `MY_MONEY_API`. The shared proxy requires an exact configured HTTPS origin and explicit staging marker, rejects mismatched preview origins and cross-origin requests, and returns generic no-store 503 when the binding/configuration is missing or upstream fails. It never falls back to a public Worker URL or production target.
 
 Exact code head `79b0db0b11475166196663dfa27cc6b40e8481bd` passed frontend workflow `52105364870` and Worker workflow `52105364781`. The frontend TypeScript project includes and typechecks the Pages Functions routes. No Cloudflare Service Binding, environment variable, secret, route or deployment was configured. Live service-binding IP/rate-limit behaviour remains an end-to-end acceptance gate.
+
+
+## Protected workspace browser client foundation
+
+Added a typed browser client for consistent workspace snapshot reads and atomic mutation requests. It uses same-origin relative paths, no-store caching and same-origin credentials; mutation writes include the double-submit CSRF header and the expected workspace revision, changes and idempotency key. Client-side validation prevents malformed mutation envelopes before network access. It is not wired into the local store or UI.
+
+Exact code head `ee354d8dc0d1cb684a010abe3402d7ca5054dacf` passed frontend workflow `52105915257` (48 files / 470 tests, typecheck, lint and build) and Worker workflow `52105915218`. Live API and D1 remain disabled.
