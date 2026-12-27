@@ -995,3 +995,32 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
   :is(.planning-error) { color: var(--color-danger); }
 .app-shell[data-theme="dark"] :is(.budgets-workspace,.goals-v2-workspace,.payments-workspace)
   :is(.planning-notice) { color: var(--color-positive); }
+
+
+/* FM-01J Settings: shared top-bar shortcut and focused appearance controls. */
+.settings-quick-action { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--color-border, #e4ebe6); border-radius: 11px; background: var(--color-surface, #fff); color: var(--color-text-muted, #66766f); transition: background .16s ease, border-color .16s ease, color .16s ease; }
+.settings-quick-action svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+.settings-quick-action:hover, .settings-quick-action.active { color: var(--color-primary, #176e56); border-color: var(--color-border-strong, #a9bdb1); background: var(--color-surface-subtle, #f0f5f1); }
+.settings-quick-action:focus-visible, .settings-appearance-option:focus-visible { outline: 2px solid var(--color-primary, #176e56); outline-offset: 3px; }
+.settings-workspace { max-width: 820px; }
+.settings-card { margin-top: 18px; padding: 20px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); box-shadow: 0 5px 20px #173b2510; }
+.settings-card-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 17px; }
+.settings-card-icon { width: 38px; height: 38px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: var(--color-surface-subtle); color: var(--color-primary); font-size: 20px; }
+.settings-card-heading h2 { margin: 0 0 4px; color: var(--color-text); font-size: 16px; }
+.settings-card-heading p, .settings-footnote { margin: 0; color: var(--color-text-muted); font-size: 12px; line-height: 1.55; }
+.settings-appearance-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.settings-appearance-option { min-width: 0; min-height: 94px; display: flex; align-items: flex-start; gap: 9px; padding: 13px 11px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); color: var(--color-text); text-align: left; }
+.settings-appearance-option.selected { border-color: var(--color-primary); background: var(--color-positive-subtle); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.settings-choice-icon { width: 26px; height: 26px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 8px; background: var(--color-surface-subtle); color: var(--color-primary); }
+.settings-choice-copy { min-width: 0; flex: 1; }
+.settings-choice-copy strong, .settings-choice-copy small { display: block; }
+.settings-choice-copy strong { margin: 2px 0 5px; font-size: 13px; }
+.settings-choice-copy small { color: var(--color-text-muted); font-size: 10px; line-height: 1.45; }
+.settings-choice-check { color: var(--color-primary); font-weight: 800; }
+.settings-footnote { margin-top: 13px; }
+.settings-coming-soon { background: var(--color-surface-subtle); box-shadow: none; }
+@media (max-width: 560px) { .settings-card { padding: 16px; } .settings-appearance-options { grid-template-columns: 1fr; gap: 8px; } .settings-appearance-option { min-height: 68px; align-items: center; } .settings-choice-copy small { font-size: 11px; } .settings-quick-action { width: 36px; height: 36px; } }
+.app-shell[data-theme="dark"] .settings-card { border-color: var(--color-border); background: var(--color-surface); }
+.app-shell[data-theme="dark"] .settings-coming-soon { background: var(--color-surface-subtle); }
+.app-shell[data-theme="dark"] .settings-appearance-option { background: var(--color-surface); color: var(--color-text); }
+.app-shell[data-theme="dark"] .settings-appearance-option.selected { background: var(--color-positive-subtle); }
