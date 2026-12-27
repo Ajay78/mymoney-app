@@ -12,6 +12,11 @@ export type ImportAttemptOutcome =
   | Readonly<{ status: "not_committed"; journal: ImportJournalRecord }>
   | Readonly<{ status: "blocked"; journal: ImportJournalRecord; reason: string }>;
 
+export type ImportIdempotencyResult = Readonly<{
+  status: "committed" | "not_found_now" | "expired" | "in_progress" | "rejected" | "unavailable";
+  requestSha256?: string;
+}>;
+
 export interface LegacyImportRuntime {
   freezeWorkspace(): Promise<void>;
   resumeWorkspace(): Promise<void>;
@@ -27,7 +32,7 @@ export interface LegacyImportRuntime {
   lookupIdempotency(input: {
     workspaceId: string;
     idempotencyKey: string;
-  }): Promise<"committed" | "not_found_now" | "expired" | "in_progress" | "rejected" | "unavailable">;
+  }): Promise<ImportIdempotencyResult>;
   reconcile(input: {
     candidate: unknown;
     remote: ImportRemoteSnapshot;
@@ -60,7 +65,13 @@ export async function executeLegacyImportOnce(args: {
 
   let current = await journal.prepare(record);
   if (current.status === "submitted" || current.status === "unknown") {
-    await runtime.freezeWorkspace();
+    try { await runtime.freezeWorkspace(); }
+    catch {
+      const reason = "The workspace could not be frozen for interrupted-import recovery.";
+      if (current.status === "submitted") current = await journal.markUnknown(current);
+      await runtime.keepWorkspaceBlocked(reason);
+      return { status: "blocked", journal: current, reason };
+    }
     let checkpointVerified = false;
     try { checkpointVerified = await runtime.verifyPreImportCheckpoint(current.checkpointId, current.checkpointSha256); }
     catch { checkpointVerified = false; }
@@ -72,7 +83,13 @@ export async function executeLegacyImportOnce(args: {
     let lookup: Awaited<ReturnType<LegacyImportRuntime["lookupIdempotency"]>>;
     try {
       lookup = await runtime.lookupIdempotency({ workspaceId: current.workspaceId, idempotencyKey: current.idempotencyKey });
-    } catch { lookup = "unavailable"; }
+    } catch { lookup = { status: "unavailable" }; }
+    if (lookup.requestSha256 && lookup.requestSha256 !== current.requestSha256) {
+      const reason = "The server idempotency key is bound to a different request fingerprint.";
+      const blocked = await journal.requireManualRecovery(current, reason);
+      await runtime.keepWorkspaceBlocked(reason);
+      return { status: "blocked", journal: blocked, reason };
+    }
     let remote: ImportRemoteSnapshot;
     try { remote = await runtime.readWorkspace(); }
     catch {
@@ -87,7 +104,7 @@ export async function executeLegacyImportOnce(args: {
       await runtime.keepWorkspaceBlocked(reason);
       return { status: "blocked", journal: blocked, reason };
     }
-    if (lookup === "committed" && Number.isSafeInteger(remote.revision) && remote.revision > current.preImportRevision) {
+    if (lookup.status === "committed" && Number.isSafeInteger(remote.revision) && remote.revision > current.preImportRevision) {
       try {
         const proof = await runtime.reconcile({ candidate: args.candidate, remote });
         if (proof.matches && proof.auditEventPresent) {
@@ -100,7 +117,7 @@ export async function executeLegacyImportOnce(args: {
         }
       } catch { /* preserve the ambiguous state below */ }
     }
-    if (lookup === "rejected") {
+    if (lookup.status === "rejected") {
       try {
         const unchanged = await runtime.matchesPreImportSnapshot(remote);
         const candidatePresent = await runtime.containsCandidateSnapshot(remote);
@@ -114,7 +131,7 @@ export async function executeLegacyImportOnce(args: {
       } catch { /* preserve the ambiguous state below */ }
     }
     if (current.status === "submitted") current = await journal.markUnknown(current);
-    const reason = lookup === "not_found_now"
+    const reason = lookup.status === "not_found_now"
       ? "No idempotency row is visible yet; the original request may still commit. No retry was made."
       : "The interrupted import has no conclusive server and read-back evidence. Keep the workspace blocked.";
     await runtime.keepWorkspaceBlocked(reason);
@@ -133,14 +150,18 @@ export async function executeLegacyImportOnce(args: {
   if (!byteLength || byteLength > 256 * 1024) {
     return failClosed("The exact import request is empty or exceeds the 256 KiB request limit.", current);
   }
-  if (await sha256ImportRequest(exactRequestBody) !== record.requestSha256) {
+  let requestFingerprint: string;
+  try { requestFingerprint = await sha256ImportRequest(exactRequestBody); }
+  catch { return failClosed("Secure request fingerprinting is unavailable.", current); }
+  if (requestFingerprint !== record.requestSha256) {
     return failClosed("The request body fingerprint does not match the persisted import journal.", current);
   }
   if (record.workspaceId.trim() === "" || record.preImportRevision < 1) {
     return failClosed("The import journal is not bound to a valid workspace revision.", current);
   }
 
-  await runtime.freezeWorkspace();
+  try { await runtime.freezeWorkspace(); }
+  catch { return failClosed("The workspace could not be frozen before import submission.", current); }
   let checkpointVerified = false;
   try { checkpointVerified = await runtime.verifyPreImportCheckpoint(record.checkpointId, record.checkpointSha256); }
   catch { return failClosed("The device-local pre-import checkpoint could not be verified.", current); }
@@ -178,7 +199,10 @@ export async function executeLegacyImportOnce(args: {
       idempotencyKey: record.idempotencyKey
     });
   } catch {
-    lookup = "unavailable";
+    lookup = { status: "unavailable" };
+  }
+  if (lookup.requestSha256 && lookup.requestSha256 !== record.requestSha256) {
+    return failClosed("The server idempotency key is bound to a different request fingerprint.", current);
   }
 
   let remote: ImportRemoteSnapshot;
@@ -194,7 +218,7 @@ export async function executeLegacyImportOnce(args: {
     return failClosed("The fresh read-back belongs to a different workspace.", current);
   }
 
-  if (lookup === "committed") {
+  if (lookup.status === "committed") {
     if (!Number.isSafeInteger(remote.revision) || remote.revision <= record.preImportRevision) {
       return failClosed("The committed result has no newer, valid workspace revision in read-back.", current);
     }
@@ -217,7 +241,7 @@ export async function executeLegacyImportOnce(args: {
     return { status: "committed", journal: current };
   }
 
-  if (lookup === "rejected") {
+  if (lookup.status === "rejected") {
     let unchanged = false;
     let candidatePresent = true;
     try {
@@ -242,7 +266,7 @@ export async function executeLegacyImportOnce(args: {
   }
 
   current = await journal.markUnknown(current);
-  const reason = lookup === "not_found_now"
+  const reason = lookup.status === "not_found_now"
     ? "No idempotency row is visible yet; that does not prove the original request cannot still commit."
     : "The server has not provided terminal commit or rejection evidence.";
   await runtime.keepWorkspaceBlocked(reason);
