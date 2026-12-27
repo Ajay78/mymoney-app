@@ -177,7 +177,8 @@ export async function verifyOwnerRegistration({ db, env, bootstrapSecret, challe
       .bind(insertedAt, owner.owner_id, digest, owner.owner_id, credential.id)
   ]);
   if (!writes?.[0]?.results?.[0] || !writes?.[1]?.results?.[0]) fail("bootstrap_consumed", "Owner setup has already been completed.", 409);
-  return { ownerId: owner.owner_id, credentialId: credential.id, ...(await issueSession(db, owner.owner_id, now)) };
+  const recoveryCode = await createRecoveryKit({ db, ownerId: owner.owner_id, now });
+  return { ownerId: owner.owner_id, credentialId: credential.id, recoveryCode, ...(await issueSession(db, owner.owner_id, now)) };
 }
 
 export async function createAuthenticationOptions({ db, env, now = new Date(), engine = null }) {
@@ -269,3 +270,87 @@ export async function revokeSession({ db, sessionToken, now = new Date() }) {
 }
 export const PASSKEY_SESSION_COOKIE_NAME = COOKIE;
 export const PASSKEY_SESSION_POLICY = Object.freeze({ challengeTtlMs: CHALLENGE_TTL, idleTtlMs: IDLE_TTL, absoluteTtlMs: ABSOLUTE_TTL });
+
+
+const RECOVERY_TTL = 365 * 86400000;
+
+export async function createRecoveryKit({ db, ownerId, now = new Date() }) {
+  requireDb(db);
+  if (typeof ownerId !== "string" || !ownerId.length || ownerId.length > 200) throw new TypeError("A valid owner ID is required.");
+  const owner = await ownerRow(db);
+  if (owner.owner_id !== ownerId) fail("recovery_unavailable", "Recovery is unavailable.", 403);
+  const code = randomToken(), created = timestamp(now);
+  const expires = new Date(Date.parse(created) + RECOVERY_TTL).toISOString();
+  const verifierId = crypto.randomUUID(), verifierHash = await hash(code);
+  const writes = await db.batch([
+    db.prepare("UPDATE auth_recovery_verifiers SET used_at = ? WHERE owner_id = ? AND used_at IS NULL").bind(created, ownerId),
+    db.prepare("INSERT INTO auth_recovery_verifiers (verifier_id, owner_id, verifier_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)").bind(verifierId, ownerId, verifierHash, created, expires)
+  ]);
+  if (!writes?.[1]?.success) fail("recovery_unavailable", "Recovery is unavailable.", 503);
+  return code;
+}
+
+async function recoveryVerifier(db, code, now) {
+  if (typeof code !== "string" || !/^[A-Za-z0-9_-]{40,64}$/.test(code)) fail("recovery_invalid", "The recovery code is invalid or expired.", 401);
+  const owner = await ownerRow(db), verifierHash = await hash(code), current = timestamp(now);
+  const row = await db.prepare("SELECT verifier_id FROM auth_recovery_verifiers WHERE owner_id = ? AND verifier_hash = ? AND used_at IS NULL AND expires_at > ?")
+    .bind(owner.owner_id, verifierHash, current).first();
+  if (!row) fail("recovery_invalid", "The recovery code is invalid or expired.", 401);
+  return { owner, verifierId: row.verifier_id, verifierHash };
+}
+
+export async function createRecoveryRegistrationOptions({ db, env, recoveryCode, now = new Date(), engine = null }) {
+  requireDb(db);
+  const cfg = config(env);
+  const { owner } = await recoveryVerifier(db, recoveryCode, now);
+  const api = engine ?? { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse };
+  const options = await api.generateRegistrationOptions({
+    rpName: cfg.rpName, rpID: cfg.rpId, userID: new TextEncoder().encode(owner.owner_id),
+    userName: "owner", userDisplayName: "My Money owner", attestationType: "none", timeout: 60000,
+    supportedAlgorithmIDs: [-7, -257],
+    authenticatorSelection: { residentKey: "required", userVerification: "required", authenticatorAttachment: "platform" }
+  });
+  return saveChallenge(db, options, "recovery", cfg, now);
+}
+
+export async function verifyRecoveryRegistration({ db, env, recoveryCode, challengeId, response, now = new Date(), engine = null }) {
+  requireDb(db);
+  const cfg = config(env), current = timestamp(now);
+  const { owner, verifierId, verifierHash } = await recoveryVerifier(db, recoveryCode, current);
+  const expectedChallenge = await consumeChallenge(db, challengeId, response, "recovery", cfg, current);
+  const api = engine ?? { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse };
+  let result;
+  try {
+    result = await api.verifyRegistrationResponse({
+      response, expectedChallenge, expectedOrigin: cfg.origin, expectedRPID: cfg.rpId, requireUserVerification: true
+    });
+  } catch {
+    fail("passkey_verification_failed", "The replacement passkey could not be verified. Start again.", 401);
+  }
+  const info = result?.registrationInfo, credential = info?.credential;
+  if (!result?.verified || info.userVerified !== true || !credential || typeof credential.id !== "string" ||
+      !(credential.publicKey instanceof Uint8Array) || !Number.isSafeInteger(credential.counter) || credential.counter < 0) {
+    fail("passkey_verification_failed", "The replacement passkey could not be verified. Start again.", 401);
+  }
+  const transports = Array.isArray(credential.transports) ? credential.transports : [];
+  const deviceType = info.credentialDeviceType === "multiDevice" ? "multiDevice" : "singleDevice";
+  const replacementCode = randomToken(), replacementHash = await hash(replacementCode);
+  const expires = new Date(Date.parse(current) + RECOVERY_TTL).toISOString();
+  const writes = await db.batch([
+    db.prepare("UPDATE auth_recovery_verifiers SET used_at = ? WHERE verifier_id = ? AND owner_id = ? AND verifier_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING verifier_id")
+      .bind(current, verifierId, owner.owner_id, verifierHash, current),
+    db.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE owner_id = ? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING session_hash")
+      .bind(current, owner.owner_id, verifierId, current),
+    db.prepare("UPDATE passkey_credentials SET revoked_at = ? WHERE owner_id = ? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING credential_id")
+      .bind(current, owner.owner_id, verifierId, current),
+    db.prepare("INSERT INTO passkey_credentials (credential_id, owner_id, public_key, sign_count, transports_json, device_type, backed_up, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING credential_id")
+      .bind(credential.id, owner.owner_id, credential.publicKey, credential.counter, JSON.stringify(transports), deviceType,
+        info.credentialBackedUp === true ? 1 : 0, current, verifierId, current),
+    db.prepare("INSERT INTO auth_recovery_verifiers (verifier_id, owner_id, verifier_hash, created_at, expires_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING verifier_id")
+      .bind(crypto.randomUUID(), owner.owner_id, replacementHash, current, expires, verifierId, current)
+  ]);
+  if (!writes?.[0]?.results?.[0] || !writes?.[3]?.results?.[0] || !writes?.[4]?.results?.[0]) {
+    fail("recovery_invalid", "The recovery code is invalid or has already been used.", 401);
+  }
+  return { ownerId: owner.owner_id, credentialId: credential.id, recoveryCode: replacementCode, ...(await issueSession(db, owner.owner_id, now)) };
+}
