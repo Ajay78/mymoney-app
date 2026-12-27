@@ -1,4 +1,4 @@
-export type ImportLookupStatus = "committed" | "not_found" | "in_progress" | "rejected" | "unavailable";
+export type ImportLookupStatus = "committed" | "not_found_now" | "expired" | "in_progress" | "rejected" | "unavailable";
 export type ImportRecoveryClassification = "committed" | "not_committed" | "unknown" | "blocked";
 
 export type ImportRecoveryEvidence = Readonly<{
@@ -21,7 +21,7 @@ export function classifyAmbiguousImportOutcome(evidence: ImportRecoveryEvidence)
   if (evidence.lookup === "rejected") {
     return evidence.preImportReadBackMatches ? "not_committed" : "blocked";
   }
-  if (evidence.lookup === "not_found" && evidence.preImportReadBackMatches && !evidence.candidateReadBackMatches) {
+  if (evidence.lookup === "not_found_now" && evidence.preImportReadBackMatches && !evidence.candidateReadBackMatches) {
     return "not_committed";
   }
   return "unknown";
