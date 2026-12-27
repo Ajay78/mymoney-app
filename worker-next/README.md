@@ -114,3 +114,11 @@ This handler is **not imported by `src/index.js`** and no route is enabled. The 
 
 
 **Latest route-handler verification:** exact PR head `e7ea229089c6c3e90c5eaa8d962c8dd008d52070`; GitHub Actions run `52101303489` passed **78 tests, 0 failures**. Wrangler 4.177.0 dry-run bundled the auth service and route handler successfully (742.76 KiB; 137.68 KiB gzip), found no bindings and exited without deployment. `src/index.js` remains unchanged and HTTP 503.
+
+ 
+### Offline passkey recovery (source-only)
+- First-owner registration and successful recovery return a one-time 256-bit recovery code. Store it offline, separately from the iPhone; it is not shown again.
+- Only a SHA-256 verifier is stored in D1. New issuance invalidates prior unused codes; each code expires after one year.
+- Recovery requires a valid unused code plus a fresh WebAuthn platform passkey registration. Completion consumes the code, revokes all prior sessions and credentials, enrolls the replacement credential, rotates the recovery code and issues a new session.
+- The isolated handler exposes `POST /auth/recovery/options` and `POST /auth/recovery/verify`, both rate-limited and exact-origin protected. It is not wired to the Worker entry point.
+- Synthetic tests exercise recovery code hashing/rotation, expiry, replay, credential/session revocation and route response behavior. This is not yet browser/authenticator happy-path or iPhone UI acceptance.
