@@ -220,6 +220,42 @@ describe("single-owner WebAuthn ceremony and session service", () => {
     } finally { db.close(); }
   });
 
+  it("calls the real WebAuthn verifier and fails closed on malformed attestation", async () => {
+    const db = newDb(); await seedOwner(db);
+    try {
+      const api = d1(db);
+      const options = await createOwnerRegistrationOptions({ db: api, env, bootstrapSecret, now });
+      const malformed = {
+        id: "Y3JlZA", rawId: "Y3JlZA", type: "public-key",
+        response: { clientDataJSON: clientData(options.options.challenge, "webauthn.create"), attestationObject: "AA" },
+        clientExtensionResults: {}, authenticatorAttachment: "platform"
+      };
+      await assert.rejects(verifyOwnerRegistration({
+        db: api, env, bootstrapSecret, challengeId: options.challengeId, response: malformed, now
+      }), error => error.code === "passkey_verification_failed" && error.status === 401);
+      assert.equal(db.prepare("SELECT count(*) AS n FROM passkey_credentials").get().n, 0);
+    } finally { db.close(); }
+  });
+
+  it("calls the real WebAuthn assertion verifier and fails closed on an invalid signature", async () => {
+    const db = newDb(); await seedCredential(db);
+    try {
+      const api = d1(db);
+      const options = await createAuthenticationOptions({ db: api, env, now });
+      const malformed = {
+        id: "credential-synthetic-1", rawId: "credential-synthetic-1", type: "public-key",
+        response: {
+          clientDataJSON: clientData(options.options.challenge, "webauthn.get"),
+          authenticatorData: "AA", signature: "AA", userHandle: null
+        },
+        clientExtensionResults: {}
+      };
+      await assert.rejects(verifyAuthentication({
+        db: api, env, challengeId: options.challengeId, response: malformed, now
+      }), error => error.code === "passkey_verification_failed" && error.status === 401);
+    } finally { db.close(); }
+  });
+
   it("rejects wildcard RP origins and malformed session tokens", async () => {
     assert.throws(() => assertTrustedOrigin(new Request("https://evil.example", { headers: { Origin: "https://evil.example" } }), { ...env, AUTH_ORIGIN: "https://*.pages.dev" }), e => e.code === "auth_not_configured");
     const db = newDb();
