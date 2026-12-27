@@ -3,7 +3,7 @@
 **Date:** 27 December 2026  
 **Legacy reference:** `main` at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`  
 **Next reference:** `staging-next` after FM-01H H1 merge `ccbfaa67586ecfff2464e3fc8965bed6b90649e0`  
-**Status:** H2-01 domain and H2-02 persisted workspace/UI implemented on the PR branch; exact-head CI and staging preview pending; staging-only, synthetic data.
+**Status:** H2-01 domain and H2-02 persisted workspace/UI implemented; exact-head CI and isolated Pages preview passed; user device acceptance and merge pending; staging-only, synthetic data.
 
 ## 1. Verified legacy capabilities
 
