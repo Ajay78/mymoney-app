@@ -8,7 +8,7 @@ describe("protected workspace API client", () => {
   });
 
   it("reads a snapshot through the same-origin route without caching", async () => {
-    const payload = { workspaceId: "owner", role: "owner", workspaceRevision: 4, records: {} };
+    const payload = { workspaceId: "owner", role: "owner", workspaceRevision: 4, collections: {}, revisions: {} };
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
       status: 200,
@@ -37,7 +37,7 @@ describe("protected workspace API client", () => {
     vi.stubGlobal("fetch", fetchMock);
     const mutation = {
       expectedWorkspaceRevision: 4,
-      changes: [{ operation: "update", collection: "transactions", id: "txn-1", record: { id: "txn-1" }, expectedRevision: 2 }],
+      changes: [{ operation: "update", collection: "transactions", recordId: "txn-1", payload: { id: "txn-1" }, expectedRevision: 2 }],
       idempotencyKey: "mutation-key-000001"
     };
 
@@ -74,7 +74,7 @@ describe("protected workspace API client", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(mutateWorkspace("owner", {
-      expectedWorkspaceRevision: -1,
+      expectedWorkspaceRevision: 0,
       changes: [{ operation: "insert" }],
       idempotencyKey: "mutation-key-000001"
     })).rejects.toThrow(/revision/i);
