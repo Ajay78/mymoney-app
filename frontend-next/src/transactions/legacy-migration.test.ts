@@ -411,6 +411,19 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.code === "invalid-remaining-months")).toBe(true);
   });
 
+  it("rejects malformed lending rates and fractional interest months outside half-month steps", () => {
+    const source = fixture();
+    source.lendingLoans = [{
+      id: "loan-rate", borrower: "Synthetic", principal: 100, date: "2026-11-01",
+      monthlyInterestRate: -1, paymentMode: "Lending Pool",
+      repayments: [{ id: "rep-months", principal: 0, interest: 10, interestDue: 0, date: "2026-12-01", interestMonths: 1.25, paymentMode: "Lending Pool" }],
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "invalid-monthly-interest-rate")).toBe(true);
+    expect(result.issues.some(x => x.code === "invalid-interest-months")).toBe(true);
+  });
+
   it("rejects negative non-negative financial amounts across assets, liabilities, investments and plans", () => {
     const source = fixture();
     source.assets[0] = { ...source.assets[0], value: -1 } as never;
