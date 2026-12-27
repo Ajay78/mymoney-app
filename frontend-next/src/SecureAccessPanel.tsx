@@ -39,6 +39,7 @@ export default function SecureAccessPanel() {
         setMessage("Recovery completed. Save your replacement recovery code now.");
       }
       if (action === "sign-out") { await signOutPasskey(); setAuthenticated(false); setMessage("Signed out."); }
+      window.dispatchEvent(new Event("mymoney:passkey-session-changed"));
     } catch (error) { setMessage(error instanceof Error ? error.message : "The requested security action failed."); }
     finally { setBusy(false); }
   }
