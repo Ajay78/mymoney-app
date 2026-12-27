@@ -1616,3 +1616,7 @@ Continue FM-01K with read-only import preflight and a documented all-or-nothing 
 ## FM-01K read-back reconciliation — updated staging base — 27 December 2026
 
 PR #287 and reconciled PR #290 are merged. Reconciled draft PR #291 carries the strict read-back reconciliation helper on the updated staging base. It is read-only and not connected to an import action. A remote financial projection adapter remains outstanding before it can certify any import. Import, D1 migration and production/legacy cutover remain disabled.
+
+## FM-01K financial projection and ambiguous recovery — 27 December 2026
+
+Next implementation batch adds independent projection calculation over candidate and freshly-read remote snapshots using canonical account/Lending Pool posting logic, plus a fail-closed ambiguous-outcome state machine. Import remains disabled. Remaining work: authenticated idempotency lookup, persistent recovery metadata and checkpoint orchestration, blocked-state UI/controller, and only then a separately reviewed atomic commit path.
