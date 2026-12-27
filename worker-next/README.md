@@ -59,3 +59,8 @@ The Next-only Wrangler config now declares `DB` against the dedicated Cloudflare
 ## Workspace access contract foundation
 
 The pure contract helpers and tests live in `src/workspace-access.js` and `src/workspace-access.test.js`. They are not route handlers and do not authenticate requests by themselves. The future session resolver must verify the session cryptographically and construct the trusted principal; never accept principal identity from request data. D1 membership checks and all write side effects must be performed in one transaction. The Worker remains fail-closed until those pieces and route-level tests are complete.
+
+
+## Workspace cross-collection validation foundation
+
+PR #276 adds the pure validator in `src/workspace-domain.js` and synthetic tests in `src/workspace-domain.test.js`. It checks documented account, transaction, cash, lending/repayment, Lending Pool funding, recurring, commitment and liability/template references. It is not yet connected to D1 or HTTP routes and does not complete financial one-economic-effect validation. Keep the Worker fail-closed until verified sessions, transactional membership/revision checks, idempotency replay, append-only audit and route-level tests are complete.
