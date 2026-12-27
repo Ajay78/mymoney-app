@@ -126,3 +126,16 @@ The route module is deliberately **not wired to `src/index.js`**. It is imported
 
 
 **Latest route-handler verification:** exact implementation head `e7ea229089c6c3e90c5eaa8d962c8dd008d52070` passed GitHub Actions run `52101303489`: **78 tests, 0 failures**. Wrangler 4.177.0 dry-run bundled the auth service and route handler (742.76 KiB; 137.68 KiB gzip), reported no bindings and exited without deployment. Subsequent documentation-only commits preserve the same tested implementation. The Worker entry point remains HTTP 503.
+
+ 
+## Recovery service implementation (source-only, not enabled)
+
+The auth service now creates a 256-bit random offline recovery code after first-owner passkey enrollment and after every successful recovery. Only its SHA-256 verifier is stored in `auth_recovery_verifiers`; the plaintext code is returned once in the registration/recovery response. Issuing a replacement invalidates every previously unused recovery verifier. The code expires after one year and must be stored offline, separately from the iPhone.
+
+- `createRecoveryRegistrationOptions` accepts a valid unused code and creates a five-minute challenge bound to the exact staging RP ID and origin with platform authenticator and user verification required.
+- `verifyRecoveryRegistration` validates the WebAuthn create ceremony using the same server verifier, atomically consumes the one-time code, revokes every existing session and passkey, installs the replacement credential and rotates the recovery verifier. It then issues a new session.
+- A recovery code is not a login password and cannot create a normal session by itself. A valid new passkey registration is mandatory.
+- Routes `POST /auth/recovery/options` and `POST /auth/recovery/verify` are implemented and rate-limited. The new recovery code is exposed once in the successful registration/recovery response; the opaque session remains only in the HttpOnly cookie.
+- Synthetic tests cover verifier hashing, one-time rotation, expired/unknown codes, replacement credential enrollment, old credential/session revocation, challenge expiry and route response behavior.
+
+**Important:** This is source-only implementation. The route handler remains disconnected from the Worker entry point; no migration is applied and no live auth is enabled. The code is not yet surfaced through a finished iPhone UI with a deliberate offline-save/confirmation step. A valid browser/authenticator-generated WebAuthn happy-path fixture and independent security review remain release gates.
