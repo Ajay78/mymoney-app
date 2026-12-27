@@ -1387,3 +1387,6 @@ The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed 
 - Client snapshot types match the Worker response contract. The client is not wired to the browser-local store or app modules.
 - Exact code head ee354d8dc0d1cb684a010abe3402d7ca5054dacf passed frontend workflow #52105915257 (48 files / 470 tests, typecheck, ESLint, production build) and Worker workflow #52105915218.
 - No live D1 API, route enablement, migration application, secret provisioning or production change.
+
+
+Read-only Cloudflare topology review (27 December 2026): the staging Worker remains non-public on workers.dev and no incoming Pages Service Binding was reported. The Pages project recognizes Functions, has production deployments disabled, previews enabled for all branches, and no configured environment variables in the project response. No Cloudflare configuration changed. Treat previews as public/synthetic-only until access protection is evidenced; proxy activation remains blocked pending explicit review.
