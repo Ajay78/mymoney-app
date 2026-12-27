@@ -63,6 +63,7 @@ const categoryFields: Record<HoldingType, { key: string; label: string; placehol
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(minorUnitsToRupees(paise as never)));
+const moneyCompact = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", notation: "compact", compactDisplay: "short", maximumFractionDigits: 2 }).format(Number(minorUnitsToRupees(paise as never)));
 const amountInput = (paise: number) => minorUnitsToRupees(paise as never);
 const validDate = (value: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -171,9 +172,9 @@ export default function InvestmentsWorkspace() {
       <p className="welcome-copy">Track holdings, update valuations and reconcile invested amounts. No live market connection is used.</p>
     </div>
     <div className="investment-summary-grid">
-      <article className="investment-summary-card"><span>Current value</span><strong>{money(totals.value)}</strong><small>{holdings.length} active {holdings.length === 1 ? "holding" : "holdings"}</small></article>
-      <article className="investment-summary-card"><span>Invested amount</span><strong>{money(totals.invested)}</strong><small>Includes explicitly linked contributions and basis corrections</small></article>
-      <article className="investment-summary-card"><span>Overall gain / loss</span><strong className={totals.value >= totals.invested ? "positive" : "negative"}>{money(totals.value - totals.invested)}</strong><small>Based on your latest manual valuations</small></article>
+      <article className="investment-summary-card"><span>Current value</span><strong title={money(totals.value)}>{moneyCompact(totals.value)}</strong><small>{holdings.length} active {holdings.length === 1 ? "holding" : "holdings"}</small></article>
+      <article className="investment-summary-card"><span>Invested amount</span><strong title={money(totals.invested)}>{moneyCompact(totals.invested)}</strong><small>Includes explicitly linked contributions and basis corrections</small></article>
+      <article className="investment-summary-card"><span>Overall gain / loss</span><strong className={totals.value >= totals.invested ? "positive" : "negative"} title={money(totals.value - totals.invested)}>{moneyCompact(totals.value - totals.invested)}</strong><small>Based on your latest manual valuations</small></article>
     </div>
     <div className="investment-toolbar"><div><h2>Your holdings</h2><p>Each holding keeps its own valuation and activity history.</p></div><button type="button" className="investment-primary" onClick={startCreate}>＋ Add holding</button></div>
     {showHoldingForm && <form className="investment-form-panel" onSubmit={saveHolding}>
@@ -208,7 +209,7 @@ export default function InvestmentsWorkspace() {
             <span className="investment-holding-chevron">{active ? "−" : "+"}</span>
           </button>
           {active && <div className="investment-detail">
-            <div className="investment-detail-metrics"><div><span>Invested</span><strong>{money(position.investedPaise)}</strong></div><div><span>Gain / loss</span><strong className={position.currentValuePaise >= position.investedPaise ? "positive" : "negative"}>{money(position.currentValuePaise - position.investedPaise)}</strong></div><div><span>Latest valuation</span><strong>{latestDate}</strong></div></div>
+            <div className="investment-detail-metrics"><div><span>Invested</span><strong title={money(position.investedPaise)}>{moneyCompact(position.investedPaise)}</strong></div><div><span>Gain / loss</span><strong className={position.currentValuePaise >= position.investedPaise ? "positive" : "negative"} title={money(position.currentValuePaise - position.investedPaise)}>{moneyCompact(position.currentValuePaise - position.investedPaise)}</strong></div><div><span>Latest valuation</span><strong>{latestDate}</strong></div></div>
             {position.valuationIsUndated && <p className="investment-note">This holding's opening value has no reliable date. Add a dated valuation when you have one.</p>}
             <div className="investment-detail-actions"><button type="button" className="investment-secondary" onClick={() => startEdit(holding)}>Edit details</button></div>
             {holding.details && Object.entries(holding.details).some(([, value]) => value) && <div className="investment-category-details">{categoryFields[holding.type].filter(field => holding.details?.[field.key]).map(field => <div key={field.key}><span>{field.label}</span><strong>{holding.details?.[field.key]}</strong></div>)}</div>}
