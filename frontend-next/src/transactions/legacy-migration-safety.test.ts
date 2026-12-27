@@ -45,6 +45,9 @@ describe("legacy migration safety manifest", () => {
     expect(manifest.source.nestedRepaymentCount).toBe(1);
     expect(manifest.source.totalRecordCount).toBeGreaterThan(1);
     expect(manifest.importEligible).toBe(false);
+    expect(JSON.stringify(manifest)).not.toContain("t1");
+    expect(JSON.stringify(manifest)).not.toContain("loan-1");
+    expect(manifest.diagnostics.issues.every(issue => !("recordId" in issue))).toBe(true);
     expect(await verifyMigrationSourceFingerprint(source, manifest.source.sha256)).toBe(true);
     expect(await verifyMigrationSourceFingerprint(source + " ", manifest.source.sha256)).toBe(false);
   });
