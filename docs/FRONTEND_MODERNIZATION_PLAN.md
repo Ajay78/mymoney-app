@@ -515,3 +515,9 @@ The user has directed a broader product-quality uplift inspired by modern fintec
 - **Financial integrity:** no changed calculations, automatic sync, market-price dependency, duplicate posting or data mutation from read-only screens without separate approval.
 
 Delivery remains incremental, staging-first, synthetic-data-only, with exact-head CI, isolated Pages previews, documentation reconciliation and iPhone acceptance before any staging merge. No production release is implied.
+
+
+### Wealth experience correction — 27 December 2026
+The first H3 screen was rejected by the user as complicated and documentation-like. Modernisation must produce an intuitive finance product experience, not merely expose every domain field.
+
+Wealth now uses a prominent net-worth hero, assets/liabilities context, compact asset allocation, four readable asset categories and a clear liabilities entry point. Manual asset maintenance and calculation explanations are secondary. Broker Cash and broker-account classification are removed from the user-facing experience. Investment-type account balances are not separately counted; manually recorded investment holdings remain the investment valuation source, preserving legacy Wealth logic and avoiding double counting. No data migration is performed; old classification fields remain inert for compatibility. Use INDmoney for consolidated Wealth hierarchy and Groww for investment presentation inspiration, not brand imitation.
