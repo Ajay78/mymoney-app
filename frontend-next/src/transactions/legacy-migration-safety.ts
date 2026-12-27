@@ -135,7 +135,10 @@ export async function createVerifiedMigrationRollbackCheckpoint(args: {
     || verified.recordCount !== envelope.recordCount || await sha256(verified.payload) !== payloadSha256) {
     throw new Error("The pre-import rollback checkpoint could not be verified. Migration must not continue.");
   }
-  const { payload: _payload, ...metadata } = verified;
+  const metadata = {
+    id: verified.id, scope: verified.scope, createdAt: verified.createdAt,
+    workspaceUpdatedAt: verified.workspaceUpdatedAt, recordCount: verified.recordCount
+  };
   return { checkpoint: metadata, payloadSha256 };
 }
 
