@@ -38,7 +38,7 @@ describe("FM-01E Data Health analyzer", () => {
     ]));
     expect(result.findings.map(item => item.title)).toEqual(expect.arrayContaining([
       "Invalid budget month", "Goal activity has no matching goal", "Payment occurrence has no matching template",
-      "Invalid payment due date", "Valuation has no matching holding", "Contribution transaction link needs review",
+      "Missing or invalid payment due date", "Valuation has no matching holding", "Contribution transaction link needs review",
       "Invalid liability balance", "Invalid manual asset value", "Audit event timestamp is invalid",
     ]));
     expect(result.findings.every(item => item.target !== null)).toBe(true);
