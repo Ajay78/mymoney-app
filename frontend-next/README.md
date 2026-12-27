@@ -98,3 +98,8 @@ The binding and its environment variables are not configured in Cloudflare. The 
 ## Protected workspace API client — source-only
 
 The auth folder includes a typed workspace snapshot/mutation client. Snapshot reads use same-origin relative paths and no-store caching. Mutations include the CSRF cookie token, expected workspace revision, changes and idempotency key, with client-side request validation. This client is not connected to the browser-local store or app modules; live API routes remain disabled. Exact code head `ee354d8dc0d1cb684a010abe3402d7ca5054dacf` passed frontend workflow `52105915257` and Worker workflow `52105915218`.
+
+
+## Live staging topology note
+
+Read-only Cloudflare inspection on 27 December 2026 found the staging Worker still has workers.dev disabled and no incoming Pages Service Binding reported. The Pages project recognizes Functions, but no Pages environment variables were configured and no binding was reported on the Worker. Production deployments are disabled; preview deployments are enabled for all branches. Treat previews as public/synthetic-only until protection is evidenced. No Cloudflare configuration was changed.
