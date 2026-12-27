@@ -334,7 +334,8 @@ export async function verifyRecoveryRegistration({ db, env, recoveryCode, challe
   }
   const transports = Array.isArray(credential.transports) ? credential.transports : [];
   const deviceType = info.credentialDeviceType === "multiDevice" ? "multiDevice" : "singleDevice";
-  const replacementCode = randomToken(), replacementHash = await hash(replacementCode);\n  const consumptionMarker = current + ":" + crypto.randomUUID();
+  const replacementCode = randomToken(), replacementHash = await hash(replacementCode);
+  const consumptionMarker = current + ":" + crypto.randomUUID();
   const expires = new Date(Date.parse(current) + RECOVERY_TTL).toISOString();
   const writes = await db.batch([
     db.prepare("UPDATE auth_recovery_verifiers SET used_at = ? WHERE verifier_id = ? AND owner_id = ? AND verifier_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING verifier_id")
