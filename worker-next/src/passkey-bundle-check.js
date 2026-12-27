@@ -12,6 +12,7 @@ import {
   resolveVerifiedSession,
   consumeRateLimit
 } from "./passkey-auth.js";
+import { handlePasskeyRequest } from "./passkey-routes.js";
 
 const passkeyEngineReady = [
   generateRegistrationOptions,
@@ -23,7 +24,8 @@ const passkeyEngineReady = [
   createAuthenticationOptions,
   verifyAuthentication,
   resolveVerifiedSession,
-  consumeRateLimit
+  consumeRateLimit,
+  handlePasskeyRequest
 ].every(method => typeof method === "function");
 
 const BODY = JSON.stringify({
