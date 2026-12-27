@@ -45,7 +45,7 @@ function serializeResponse(credential: PublicKeyCredential): JsonRecord {
     type: credential.type,
     authenticatorAttachment: credential.authenticatorAttachment
   };
-  if (response instanceof AuthenticatorAttestationResponse) {
+  if ("attestationObject" in response) {
     return {
       ...common,
       response: {
@@ -56,7 +56,7 @@ function serializeResponse(credential: PublicKeyCredential): JsonRecord {
       clientExtensionResults: credential.getClientExtensionResults()
     };
   }
-  if (response instanceof AuthenticatorAssertionResponse) {
+  if ("authenticatorData" in response && "signature" in response) {
     return {
       ...common,
       response: {
@@ -82,8 +82,8 @@ export async function createPlatformPasskey(options: CreationOptions, api: Crede
     excludeCredentials: options.excludeCredentials?.map(binaryDescriptor)
   } as unknown as PublicKeyCredentialCreationOptions;
   const credential = await api.create({ publicKey });
-  if (!(credential instanceof PublicKeyCredential)) throw new Error("Passkey registration was cancelled or unavailable.");
-  return serializeResponse(credential);
+  if (!credential || typeof credential !== "object" || typeof credential.id !== "string" || !("rawId" in credential)) throw new Error("Passkey registration was cancelled or unavailable.");
+  return serializeResponse(credential as PublicKeyCredential);
 }
 
 export async function authenticateWithPlatformPasskey(options: RequestOptions, api: CredentialApi = credentialApi()): Promise<JsonRecord> {
@@ -94,8 +94,8 @@ export async function authenticateWithPlatformPasskey(options: RequestOptions, a
     allowCredentials: options.allowCredentials?.map(binaryDescriptor)
   } as unknown as PublicKeyCredentialRequestOptions;
   const credential = await api.get({ publicKey });
-  if (!(credential instanceof PublicKeyCredential)) throw new Error("Passkey login was cancelled or unavailable.");
-  return serializeResponse(credential);
+  if (!credential || typeof credential !== "object" || typeof credential.id !== "string" || !("rawId" in credential)) throw new Error("Passkey login was cancelled or unavailable.");
+  return serializeResponse(credential as PublicKeyCredential);
 }
 
 export const PASSKEY_CLIENT_POLICY = Object.freeze({ requiresSecureContext: true, usesPersistentBrowserStorage: false });
