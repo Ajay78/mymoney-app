@@ -18,8 +18,17 @@ export type LegacyMigrationIssue = Readonly<{
   code: string;
   message: string;
 }>;
+export type LegacyFinancialProjection = Readonly<{
+  asOfDate: string;
+  accountPostingCount: number;
+  poolPostingCount: number;
+  poolBalanceMinor: number | null;
+  accountBalances: readonly { accountId: string; name: string; calculatedMinor: number }[];
+  issues: readonly string[];
+}>;
 export type LegacyMigrationResult = Readonly<{
   candidate: WorkspaceSnapshot | null;
+  financialProjection: LegacyFinancialProjection | null;
   sourceArchive: Raw;
   issues: readonly LegacyMigrationIssue[];
   counts: Readonly<Record<string, number>>;
