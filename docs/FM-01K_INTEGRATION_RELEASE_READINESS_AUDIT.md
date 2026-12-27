@@ -131,3 +131,13 @@ These open items do not block safe read-only baseline and isolation checks. They
 - User decision confirmed: keep previews public and synthetic-only; no Cloudflare Access change.
 - Live Pages project configuration still reports `production_deployments_enabled: false`.
 - No Cloudflare settings, Worker code, D1 schema/data, production bindings, OAuth or Drive configuration was changed.
+
+
+### Stage 1 verification addendum — 27 December 2026
+- Rechecked the exact merged baseline: `staging-next` remains `8b7ee5db49237b93274aece5f8c9bfedfd71436a`.
+- The exact staging baseline has a successful Next Pages preview at `https://95fe25d2.mymoney-next-staging.pages.dev`. The latest PR #261 documentation-branch preview also completed all Pages stages successfully at `https://6666bc1b.mymoney-next-staging.pages.dev` (commit `34811051ece28fa9497285571fb78a3436bfb3c3`). That PR is documentation-only relative to its `staging-next` base, so the preview validates the same frontend source tree.
+- Pages runs `npm run build`, which executes `tsc -b && vite build`; the latest docs preview reports successful queue, initialization, clone, build and deploy stages. This is evidence for TypeScript compilation and production bundling, not for ESLint or Vitest.
+- A fresh GitHub Actions run is still unavailable: the workflow is configured for `pull_request` changes under `frontend-next/**` (or workflow-file changes) and `workflow_dispatch`. PR #261 changes documentation only, so it does not trigger that PR workflow; the connected GitHub tools expose no dispatch operation. No test/lint run is claimed.
+- Repository tree inventory contains 43 frontend test files covering app/navigation, dashboard, design system, domain calculations/references, transactions, lending, planning, payments, investments, audit history, Data Health and reports. This is coverage inventory only; execution results remain unverified.
+- The separate `mymoney-app` Workers Builds trigger on the docs branch is still failed/not deployed. It is not the Next Pages deployment and is excluded from the frontend Stage 1 build result; its safe configuration repair remains a separate gated infrastructure task.
+- **Stage 1 status: partially verified, not complete.** TypeScript/production build and staging Pages deployment are verified. ESLint, full Vitest suite, and consolidated cross-module browser/device regression remain outstanding. Do not close Stage 1 until those checks have actual passing evidence.
