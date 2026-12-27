@@ -23,6 +23,7 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
   const reviewed = workspace.dataHealthReviews.slice().sort((a, b) => b.reviewedAt.localeCompare(a.reviewedAt));
   const checks = active.filter(f => f.severity === "check").length;
   const suggestions = active.filter(f => f.severity === "review").length + result.duplicates.length;
+  const reminders = active.filter(f => f.severity === "reminder").length;
 
   function openTarget(target: DataHealthTarget | null) {
     if (!target) return;
@@ -65,6 +66,7 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
     <div className="data-health-stats">
       <div><small>DATA CHECKS</small><strong>{checks}</strong></div>
       <div><small>REVIEW SUGGESTIONS</small><strong>{suggestions}</strong></div>
+      <div><small>REMINDERS</small><strong>{reminders}</strong></div>
       <div><small>REVIEWED</small><strong>{reviewed.length}</strong></div>
     </div>
     <p className="data-health-note">These checks never edit, delete, restore or upload records. A finding can be marked expected or dismissed; the decision remains available under Reviewed checks.</p>

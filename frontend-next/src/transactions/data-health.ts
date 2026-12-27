@@ -7,7 +7,7 @@ export type DataHealthTarget =
   | { type: "repayment"; loanId: string; repaymentId: string }\n  | { type: "section"; section: "activity" | "accounts" | "budgets" | "goals" | "recurring" | "investments" | "wealth" | "datahealth" };
 export type DataHealthFinding = {
   group: "Transactions" | "Personal Lending" | "Accounts" | "Planning" | "Payments & Recurring" | "Investments & Wealth" | "Audit History";
-  severity: "check" | "review";
+  severity: "check" | "review" | "reminder";
   title: string;
   detail: string;
   target: DataHealthTarget | null;
@@ -92,7 +92,7 @@ export function buildTransactionDuplicateCandidates(
 }
 
 export function deriveDataHealth(snapshot: Pick<WorkspaceSnapshot, "accounts" | "transactions" | "lendingLoans" | "duplicateReviews">, today: string): DataHealthResult {
-  void today;
+
   const findings: DataHealthFinding[] = [];
   const accounts: Account[] = snapshot.accounts;
   const transactions: Transaction[] = snapshot.transactions;
@@ -207,10 +207,27 @@ export function deriveDataHealth(snapshot: Pick<WorkspaceSnapshot, "accounts" | 
   });
   uniqueIds(commitments, "Payments & Recurring", "Payment commitment", "recurring");
   commitments.forEach((item, index) => {
-    if (item.dueDate !== undefined && !validDate(item.dueDate)) add("Payments & Recurring", "check", "Invalid payment due date", "Commitment " + (index + 1) + " · Review the due date.", sectionTarget("recurring"));
-    if (item.amount !== undefined && (!Number.isFinite(Number(item.amount)) || Number(item.amount) < 0)) add("Payments & Recurring", "check", "Invalid payment amount", "Commitment " + (index + 1) + " · The amount must be non-negative.", sectionTarget("recurring"));
+    const name = String(item.name ?? "Payment");
+    if (!validAmount(item.amount)) add("Payments & Recurring", "check", "Invalid one-time payment amount", name + " · Enter a positive amount.", sectionTarget("recurring"));
+    if (!validDate(item.dueDate)) add("Payments & Recurring", "check", "Missing or invalid payment due date", name + " · Check the due date.", sectionTarget("recurring"));
+    if (!accountIds.has(String(item.accountId ?? ""))) add("Payments & Recurring", "check", "Payment account not found", name + " · The linked account is unavailable.", sectionTarget("recurring"));
+    if (item.status === "paid") {
+      const linked = transactions.find(t => t.id === item.transactionId);
+      if (!linked) add("Payments & Recurring", "check", "Paid payment has no linked transaction", name + " · Check its Activity entry.", sectionTarget("recurring"));
+      else if (linked.kind !== "Expense" || Math.abs(Number(linked.amount) - Number(item.amount)) > 0.009 || linked.accountId !== item.accountId) add("Payments & Recurring", "check", "Paid payment details do not match", name + " · Its linked Expense should match the reminder amount and payment account.", sectionTarget("recurring"));
+    } else if (validDate(item.dueDate) && validDate(today) && String(item.dueDate) < today) {
+      add("Payments & Recurring", "reminder", "Overdue one-time payment", name + " · Due " + String(item.dueDate) + ".", sectionTarget("recurring"));
+    }
   });
-
+  recurringTemplates.forEach((item, index) => {
+    const name = String(item.name ?? "Recurring item");
+    if (!validAmount(item.amount)) add("Payments & Recurring", "check", "Invalid recurring amount", name + " · Enter a positive amount.", sectionTarget("recurring"));
+    if (!validDate(item.nextDue)) add("Payments & Recurring", "check", "Missing or invalid next due date", name + " · Check when this reminder is next due.", sectionTarget("recurring"));
+    if (!item.frequency) add("Payments & Recurring", "check", "Recurring frequency missing", name + " · Choose a repeat frequency.", sectionTarget("recurring"));
+    if (!accountIds.has(String(item.accountId ?? ""))) add("Payments & Recurring", "check", "Recurring account not found", name + " · The linked account is unavailable.", sectionTarget("recurring"));
+    if (item.active === false) add("Payments & Recurring", "reminder", "Paused recurring reminder", name + " · This reminder is currently paused.", sectionTarget("recurring"));
+    else if (validDate(item.nextDue) && validDate(today) && String(item.nextDue) < today) add("Payments & Recurring", "reminder", "Recurring reminder is past due", name + " · Next due " + String(item.nextDue) + ". No transaction is created automatically.", sectionTarget("recurring"));
+  });
   uniqueIds(holdings, "Investments & Wealth", "Investment holding", "investments");
   const holdingIds = new Set(holdings.map(item => String(item.id)));
   valuations.forEach((item, index) => {

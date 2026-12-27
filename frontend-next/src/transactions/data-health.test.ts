@@ -44,6 +44,23 @@ describe("FM-01E Data Health analyzer", () => {
     expect(result.findings.every(item => item.target !== null)).toBe(true);
   });
 
+  it("preserves recurring and one-time payment health checks, including overdue and paused reminders", () => {
+    const base = snapshot({
+      paymentCommitments: [
+        { id: "payment-overdue", name: "Bill", amount: 100, dueDate: "2026-12-01", accountId: "bank-1", status: "pending" },
+        { id: "payment-paid", name: "Paid bill", amount: 100, dueDate: "2026-12-02", accountId: "bank-1", status: "paid", transactionId: "missing" },
+      ],
+      recurringTemplates: [
+        { id: "recurring-paused", name: "Subscription", amount: 50, nextDue: "2026-12-01", frequency: "monthly", accountId: "bank-1", active: false },
+      ],
+    });
+    const result = deriveDataHealth(base, "2026-12-25");
+    expect(result.findings.map(item => item.title)).toEqual(expect.arrayContaining([
+      "Overdue one-time payment", "Paid payment has no linked transaction", "Paused recurring reminder",
+    ]));
+    expect(result.findings.filter(item => item.severity === "reminder")).toHaveLength(2);
+  });
+
   it("flags malformed transaction amounts, dates and account references without changing records", () => {
     const bad = tx({ id: "bad", amount: 0, date: "2026-02-30", accountId: "missing" });
     const result = deriveDataHealth(snapshot({ transactions: [bad] }), "2026-12-25");
