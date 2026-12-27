@@ -277,7 +277,7 @@ All four PRs were merged successfully on 27 December 2026 in dependency order, u
 ### Current live D1 state and release gates
 
 - A read-only query of the dedicated staging D1 after the merges confirmed only migrations 0001–0006 are recorded. Migration 0007 is **not applied**.
-- Source merge is not equivalent to Worker deployment or schema migration. Do not assume the latest Worker is deployed until its live version is independently checked.
+- The dedicated Worker was automatically deployed after the #283 merge. Cloudflare's active deployment is `2c4572af-3da2-474a-b563-60b785f43ddf`, serving 100% on Worker version `ba658f7e-abc7-4504-a070-900c39165480` (version 5, created 27 Dec 2026 14:39:20Z). The version metadata confirms the exact stable staging origin/RP ID and only the dedicated staging D1 binding. This is a Worker deployment verification, not proof of end-to-end browser authentication/sync.
 - Next staging gate: explicitly apply migration 0007 to `mymoney-staging-db` only, verify migration history and schema, then deploy the dedicated `mymoney-next-staging-api` Worker and verify the stable Pages → Worker → D1 path.
 - After the live path passes, perform the concise iPhone sync acceptance checks. No legacy import or personal financial-data migration is included in this source merge.
 - The local pre-hydration archive remains downloadable from Settings. Do not delete local records or import them automatically.
