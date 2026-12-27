@@ -1073,3 +1073,22 @@ PR #248 (`docs(fm01h): audit investments, liabilities and wealth`) is open again
 - Merge commit: `ccbfaa67586ecfff2464e3fc8965bed6b90649e0`.
 - Adds the canonical holding/valuation/explicit-contribution/basis-adjustment domain; backward-compatible workspace persistence and audit events; a visible More → Investments workspace; synthetic MF, EPF/PPF and Stock sample holdings; and domain/store/App regression tests.
 - H2 Loans & Liabilities and H3 consolidated Wealth UI remain deferred. Merged to `staging-next` only; no production `main`, Worker, D1, OAuth, Drive or real financial data changes.
+
+
+## PR #250 — FM-01H H2 Loans & Liabilities workspace — merged to staging-next
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/250
+- Final PR head: `eb0c978bebe977cd00886712ec6c770d6429c998`; exact-head Actions run `52043883695` passed TypeScript, ESLint, 388 tests, production build and lockfile artifact upload.
+- Merge commit: `1fd54ba6f78a7c803e18b76321244b18d54466d6`.
+- Merged Pages deployment `78a66d78` succeeded at `https://78a66d78.mymoney-staging.pages.dev`; user iPhone acceptance confirmed on 27 December 2026.
+- Delivers integer-paise liability payoff domain, dated balance history and frozen baseline, persisted/audited liability CRUD, Wealth → Loans & Liabilities UI, reciprocal one-to-one Expense reminder association and synthetic linked/unlinked EMI fixtures. No duplicate reminder/transaction or account/Cash posting.
+- Staging-only. Production remains untouched.
+
+## PR #251 — FM-01H H3 consolidated Wealth — open, unmerged
+
+- PR: https://github.com/Ajay78/mymoney-app/pull/251
+- Branch: `feat/fm01h-h3-wealth-consolidation`; base: `staging-next`.
+- Current code head: `70986bcf2a031a5246c5c67782fd662fb57943d5`.
+- Adds a read-only net-worth selector across canonical bank/Cash, holdings, manual assets, Personal Lending principal and liability balances; manual Property/Other asset CRUD with audit history; explicit broker-cash classification; and tests for double-counting and partial/needs-review states.
+- Exact-head CI and isolated Pages preview are pending final verification; user iPhone acceptance and explicit merge approval are pending.
+- No Worker/D1/OAuth/Drive, production `main` or real financial data changes.

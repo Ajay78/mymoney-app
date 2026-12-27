@@ -323,3 +323,19 @@ Please review the defaults above before runtime implementation, especially:
 5. One-to-one recurring EMI link cleanup on either-side deletion.
 
 No runtime code, schema, persisted data, financial rule, migration or production resource is changed by this addendum. H1 implementation remains gated on review; the next implementation PR, when authorised, must remain mock-only and staging-first.
+
+
+## 14. H3 consolidated Wealth implementation checkpoint — 27 December 2026
+
+H1 and H2 source contracts are now present on `staging-next`: H1 holdings/valuations/explicit contributions/basis adjustments, H2 liabilities/manual balance observations/reciprocal Expense reminder links, and existing FM-01E/F/G account, Cash, recurring and Personal Lending records. The first H3 batch is intentionally read-only for derived totals and adds only separately audited manual Property/Other asset records plus explicit Investment-account cash classification.
+
+The approved Wealth inclusion rules are:
+- Bank and Cash balances use the canonical account projection.
+- Investment holdings use their canonical position selector once; explicitly linked contributions only.
+- Investment-type account balances count only when explicitly classified as broker cash. Unclassified non-zero balances are excluded and make the result partial/needs-review.
+- Manual Property/Other assets are counted once from their own records.
+- Personal Lending contributes outstanding principal only. The Lending Pool is not a second asset.
+- Liability outstanding balances are subtracted once. EMI reminders, payoff estimates and upcoming commitments are not additional liabilities.
+- Wealth is a derived view, not a separately editable persisted total. Invalid source projections surface as issues rather than fabricated precision.
+
+PR #251 implements this first consolidated batch; broader dashboard/report parity, historical source review and desktop/Home Screen regression remain separate gates.

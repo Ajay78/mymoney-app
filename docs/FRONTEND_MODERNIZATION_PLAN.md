@@ -1,6 +1,6 @@
 # My Money Next — Frontend Modernisation Programme
 
-**Status:** FM-01 foundation, design system, Dashboard, navigation and FM-01E slices #141–#151 are merged to `staging-next`. Latest feature-code merge: PR #151, `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; user reported the preview passed and the matching merged staging deployment succeeded. Documentation reconciliation PR #152 merged as `8d59dd7cb914ed200746953b727b36107949db57`. Full legacy parity and module acceptance remain in progress. No production `main` merge, backend integration or cutover is authorised. See `docs/FM-01_PR_HISTORY_AUDIT.md` for the complete PR #132–#151 ledger.  
+**Status:** FM-01 remains In Progress. FM-01E/F/G staging slices and FM-01H H1 Investments (PR #249) and H2 Loans & Liabilities (PR #250) are merged to `staging-next`; H1 and H2 user iPhone acceptance are recorded. H2 merged as `1fd54ba6f78a7c803e18b76321244b18d54466d6` and Pages deployment `78a66d78` succeeded. Active slice: H3 consolidated Wealth, PR #251, open/unmerged on `feat/fm01h-h3-wealth-consolidation`. Current H3 code head `70986bcf2a031a5246c5c67782fd662fb57943d5`; CI and preview verification are pending. Full legacy parity, cross-module regression and production release remain in progress. Production `main`, Worker/D1, OAuth, Drive and real financial data remain untouched.  
 
 **Priority:**
 **Priority:** Highest active product priority (user reprioritisation, 23 December 2026).  

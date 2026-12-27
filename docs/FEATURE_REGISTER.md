@@ -1082,3 +1082,19 @@ The former FM-01F dependency is now integrated on staging: recurring templates, 
 - H3 consolidated Wealth UI integration is deferred until H1/H2 source contracts reconcile.
 - No live market prices, Worker, D1, OAuth, Drive, production `main`, production Pages or real financial data changes.
 - FM-01H cannot be marked Completed until the full agreed scope is merged to production `main` and its release/acceptance gates are met.
+
+
+## FM-01H — current delivery checkpoint — 27 December 2026
+
+**Programme status: In Progress. Active slice: H3 consolidated Wealth.** H1 Investments (PR #249) and H2 Loans & Liabilities (PR #250) are merged to `staging-next` and passed user iPhone staging acceptance. H2 merge commit is `1fd54ba6f78a7c803e18b76321244b18d54466d6`; merged Pages deployment `78a66d78` succeeded at `https://78a66d78.mymoney-staging.pages.dev`.
+
+### H3 implementation in PR #251
+- Consolidated read-only Wealth selector across bank/Cash account projections, canonical investment holdings, manual assets, Personal Lending principal receivables and liability balances.
+- Manual Property/Other assets with dated values and audited create/edit/delete.
+- Investment-type account balances excluded by default when non-zero and unclassified; user can explicitly confirm broker cash only. Unclear balances mark Wealth partial/needs-review.
+- Lending Pool and upcoming payment commitments remain excluded from net worth to prevent duplicate or conceptually incorrect totals.
+- Synthetic Property/Other asset fixtures and selector regression cases for inclusion, ambiguity and double-counting.
+
+PR #251 is open on `feat/fm01h-h3-wealth-consolidation`, targeting `staging-next`. Current code head `70986bcf2a031a5246c5c67782fd662fb57943d5`; exact-head CI and Pages deployment are still pending verification. No user acceptance or merge approval is recorded. Production `main`, Worker, D1, OAuth, Drive and real financial data remain untouched.
+
+FM-01H remains In Progress until H3 parity, cross-surface regression and staging acceptance gates are completed. Programme production release remains separate and unauthorised.
