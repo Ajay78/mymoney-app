@@ -193,3 +193,9 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Migration import remains deliberately disabled (`canImport=false)); no atomic importer, pre-import export or rollback mechanism is being enabled by this PR.
 
 **Guardrails:** synthetic fixtures only; public staging only; no personal backup upload/restore, Google OAuth/Drive, Worker deployment, D1 changes, production merge or legacy service modification.
+
+
+### FM-01K — duplicate legacy recurring ID handling (27 December 2026)
+
+- Corrected normalization so an old recurring row that is already represented by a recurringTemplates ID is skipped as a compatibility duplicate, but repeated explicit IDs inside the legacy recurring collection itself now block the candidate instead of silently dropping the later row.
+- Added synthetic regression coverage. Import remains disabled.
