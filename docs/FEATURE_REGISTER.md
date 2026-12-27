@@ -1247,3 +1247,11 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 - Exact `staging-next` commit `8b7ee5db49237b93274aece5f8c9bfedfd71436a` has a successful Next Pages deployment. Fresh full frontend CI on that merged SHA remains pending.
 - Separate `mymoney-app` Workers Builds trigger failed because `npx wrangler preview` lacks preview D1 configuration; shared root `wrangler.jsonc` describes production resources. No configuration or resource was changed; resolve only through explicit staging/production separation.
 - Legacy-first backup strategy confirmed: preserve original app and data, create/verify a separate complete copy, and redesign UI independently. Import/conversion/overwrite remain on hold.
+
+
+## FM-01K — backup and migration integration checkpoint (27 December 2026)
+
+- Local recovery foundation: provider-neutral backup contract, rolling same-device IndexedDB checkpoints, debounced saves, checkpoint history and validated restore. User confirmed the iPhone preview worked. This is local recovery, not off-device backup.
+- Remote backup architecture: provider-neutral snapshot coordinator, integrity checks, retry/status model and safe restore design are documented separately. No remote provider, Google OAuth, Worker/D1/API or Drive connection is implemented.
+- Legacy migration: selected source inventory, candidate collection mapping, high-risk semantic areas, dry-run report and atomic-import safeguards are documented separately. Exact field-level mapping and importer remain pending.
+- Preserve the legacy app, original backup file and production services. No personal financial data is committed or placed in public staging.

@@ -1239,3 +1239,8 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - The independent `mymoney-app` Workers Builds run failed. Logs identify `npx wrangler preview` from the repository root and missing preview D1 config; shared `wrangler.jsonc` declares production resources. No suggested preview ID was copied, and no Worker/config/resource changed.
 - User confirmed legacy-first preservation: keep original legacy app/data untouched, create and verify a separate complete copy, redesign UI separately. Migration/overwrite remains gated.
 - PR #261 remains draft/open/unmerged; updated audit evidence is in `FM-01K_INTEGRATION_RELEASE_READINESS_AUDIT.md`.
+
+
+## FM-01K — backup and migration PR reconciliation (27 December 2026)
+
+PRs #262 (local backup foundation), #263 (remote backup architecture) and #264 (legacy-to-Next migration map) are being consolidated on integration/fm01k-backup-migration-reconcile against the post-#261 staging-next baseline. The integration preserves the local recovery implementation and all three distinct design documents while reconciling shared roadmap/register/history appendices. This checkpoint is not a merge or a claim that checks have passed. Remote backup remains design-only; migration remains mapping-only. No private source backup, production service, legacy Worker/D1/OAuth/Drive resource or production branch is changed.

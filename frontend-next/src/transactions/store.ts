@@ -5,6 +5,7 @@ import { createFullTestSnapshot } from "./test-fixtures";
 import type { InvestmentHolding, ManualValuation, HoldingContribution, InvestedBasisAdjustment } from "../domain/investments";
 import type { ManualAsset } from "../domain/wealth";
 import { rupeesToMinorUnits } from "../domain/money";
+import { scheduleLocalCheckpoint } from "../backup/backup-manager";
 import { deleteLiabilityAndClearLink, deleteRecurringTemplateAndClearLink, setLiabilityRecurringLink, type LiabilityRecord, type RecurringExpenseTemplate } from "../domain/liabilities";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
@@ -239,14 +240,17 @@ function loadWorkspace() {
       const initial = TEST_WORKSPACE_ACTIVE ? createFullTestSnapshot() : sampleSnapshot();
       const now = new Date().toISOString();
       const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt: now, updatedAt: now, data: initial };
-      window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(envelope));
+      const serialized = JSON.stringify(envelope);
+      window.localStorage.setItem(WORKSPACE_STORAGE_KEY, serialized);
       createdAt = now;
       publish(initial);
+      scheduleLocalCheckpoint(serialized, WORKSPACE_STORAGE_KEY);
       return;
     }
     const envelope = validateEnvelope(JSON.parse(raw) as unknown);
     createdAt = envelope.createdAt;
     publish(clone(envelope.data));
+    scheduleLocalCheckpoint(raw, WORKSPACE_STORAGE_KEY);
   } catch (error) {
     storageError = error instanceof SyntaxError ? "Saved staging data is malformed JSON. It has been preserved; do not clear site data." : error instanceof Error ? error.message : "Staging storage is unavailable. Changes cannot be saved.";
   }
@@ -300,6 +304,7 @@ export function restoreWorkspaceBackup(raw: string): WorkspaceImportPreview {
   createdAt = imported.createdAt;
   storageError = "";
   publish(clone(next));
+  scheduleLocalCheckpoint(JSON.stringify(envelope), WORKSPACE_STORAGE_KEY);
   const recordCounts: Record<string, number> = {};
   let totalRecords = 0;
   for (const [key, value] of Object.entries(imported.data)) {
@@ -415,13 +420,14 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
   const now = new Date().toISOString();
   const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt, updatedAt: now, data: next };
+  const serialized = JSON.stringify(envelope);
   try {
     if (typeof window === "undefined") throw new Error("Browser storage is unavailable. This change was not saved.");
-    const serialized = JSON.stringify(envelope);
     window.localStorage.setItem(WORKSPACE_STORAGE_KEY, serialized);
   } catch (error) {
     throw new Error(error instanceof Error ? `Could not save staging data: ${error.message}` : "Could not save staging data. The change was not committed.");
   }
+  scheduleLocalCheckpoint(serialized, WORKSPACE_STORAGE_KEY);
   publish(next);
 }
 export function setSharedAccounts(value: Account[], reason?: string) { commit({ accounts: value }, reason); }
@@ -690,7 +696,10 @@ export function resetTransactionWorkspaceStore() {
   if (typeof window !== "undefined") {
     try {
       const now = new Date().toISOString();
-      window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify({ schemaVersion: 1, createdAt: now, updatedAt: now, data: initial }));
+      const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt: now, updatedAt: now, data: initial };
+      const serialized = JSON.stringify(envelope);
+      window.localStorage.setItem(WORKSPACE_STORAGE_KEY, serialized);
+      scheduleLocalCheckpoint(serialized, WORKSPACE_STORAGE_KEY);
       createdAt = now;
       storageError = "";
     } catch { storageError = "Browser storage is unavailable. Changes cannot be saved."; }
@@ -706,7 +715,9 @@ function replaceTestWorkspaceWithFixture(): void {
   const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt: now, updatedAt: now, data: next };
   try {
     if (typeof window === "undefined") throw new Error("Browser storage is unavailable.");
-    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(envelope));
+    const serialized = JSON.stringify(envelope);
+    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, serialized);
+    scheduleLocalCheckpoint(serialized, WORKSPACE_STORAGE_KEY);
   } catch (error) {
     throw new Error(error instanceof Error ? `Could not save the isolated test workspace: ${error.message}` : "Could not save the isolated test workspace.");
   }
