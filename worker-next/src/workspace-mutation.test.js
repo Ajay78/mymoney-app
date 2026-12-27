@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFile } from "node:fs/promises";
 import { VERIFIED_PRINCIPAL_ISSUER } from "./workspace-access.js";
 import { mutateWorkspace } from "./workspace-mutation.js";
+import { updateWorkspaceRecord } from "./workspace-write.js";
 
 const migrations = await Promise.all([1,2,3,4].map(n =>
   readFile(new URL(`../migrations/000${n}_${[
@@ -33,7 +34,7 @@ function createD1(db, beforeBatch) {
       }};
     },
     async batch(items) {
-      beforeBatch?.(db);
+      await beforeBatch?.(db);
       db.exec("BEGIN IMMEDIATE");
       try {
         const result = items.map(item => item.isRead ? item.all() : item.run());
@@ -54,6 +55,8 @@ function seed(beforeBatch) {
   db.prepare("INSERT INTO workspace_memberships (workspace_id,principal_id,role,created_at) VALUES ('ws-mutation','principal-mutation-test','owner','t0')").run();
   db.prepare("INSERT INTO workspace_records (workspace_id,collection,record_id,payload_json,revision,created_at,updated_at) VALUES ('ws-mutation','accounts','account-1',?,1,'t0','t0')")
     .run(JSON.stringify({ id: "account-1", name: "Original" }));
+  db.prepare("INSERT INTO workspace_records (workspace_id,collection,record_id,payload_json,revision,created_at,updated_at) VALUES ('ws-mutation','accounts','account-2',?,1,'t0','t0')")
+    .run(JSON.stringify({ id: "account-2", name: "Second" }));
   db.exec(migrations[3]);
   return { db, d1: createD1(db, beforeBatch) };
 }
@@ -111,9 +114,17 @@ describe("atomic multi-record workspace mutation", () => {
 
   it("rejects a workspace revision race and rolls back every mutation effect", async () => {
     let batches = 0;
-    const { db, d1 } = seed(database => {
+    const { db, d1 } = seed(async database => {
       batches += 1;
-      if (batches === 2) database.prepare("UPDATE workspaces SET revision=revision+1 WHERE id='ws-mutation'").run();
+      if (batches === 2) {
+        await updateWorkspaceRecord({
+          db: createD1(database), principal, workspaceId: "ws-mutation",
+          collection: "accounts", recordId: "account-2",
+          payload: { id: "account-2", name: "Concurrent legitimate update" },
+          expectedRevision: 1, idempotencyKey: "race-other", eventId: "race-event",
+          now: "2026-12-27T10:00:01.000Z", expiresAt: "2026-12-28T10:00:01.000Z"
+        });
+      }
     });
     try {
       await assert.rejects(mutateWorkspace({ ...base, db: d1, changes: [
