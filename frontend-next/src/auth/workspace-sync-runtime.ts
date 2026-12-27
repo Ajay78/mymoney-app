@@ -239,7 +239,7 @@ async function drainQueue(): Promise<void> {
       }
       publish("syncing", "Saving " + (changes.length + settings.length) + " change(s) atomically.");
       try {
-        const baseBeforeWrite = baseSnapshot;
+        const baseAtStart = baseSnapshot;
         const request = createWorkspaceMutation(workspaceState, changes, crypto.randomUUID(), settings);
         await mutateWorkspace(activeWorkspaceId, request);
         const confirmed = await readRemote(activeWorkspaceId, localAtStart.auditLog);
