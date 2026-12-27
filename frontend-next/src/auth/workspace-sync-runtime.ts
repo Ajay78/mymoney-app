@@ -108,7 +108,7 @@ function identity(collection: string, value: unknown): string {
   const row = value as Record<string, unknown>;
   return String(collection === "dataHealthReviews" ? row.key ?? "" : row.id ?? "");
 }
-function mergeWorkspaceSnapshots(
+export function mergeWorkspaceSnapshots(
   base: WorkspaceSnapshot, remote: WorkspaceSnapshot, local: WorkspaceSnapshot
 ): { snapshot: WorkspaceSnapshot; conflicts: string[] } {
   const conflicts: string[] = [];
@@ -145,7 +145,7 @@ function mergeWorkspaceSnapshots(
   return {
     snapshot: {
       ...remote,
-      ...(mergedCollections as unknown as Pick<WorkspaceSnapshot, keyof typeof mergedCollections>),
+      ...(mergedCollections as unknown as Partial<WorkspaceSnapshot>),
       brokerCashAccountIds: (mergedSettings.brokerCashAccountIds ?? []) as string[],
       lendingPoolOpeningBalance: (mergedSettings.lendingPoolOpeningBalance ?? null) as WorkspaceSnapshot["lendingPoolOpeningBalance"],
       auditLog: local.auditLog
