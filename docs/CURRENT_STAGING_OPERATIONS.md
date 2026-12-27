@@ -320,3 +320,5 @@ PR #287 is merged (612718d14f7b511b6242249134035e9427a9ae18); reconciled PR #290
 ## FM-01K financial projection and recovery update — 27 December 2026
 
 Current `staging-next` baseline before this batch is `c1a5acc4989402fc7579164d84bcac58c640d257`. The new implementation branch adds snapshot-based financial projection through canonical domain adapters/postings and a pure ambiguous import recovery state machine. It is synthetic-only and performs no network calls or D1 writes. Import remains disabled. Do not treat the recovery classifier as an implemented server idempotency lookup or as a rollback mechanism.
+
+The open implementation batch adds a read-only idempotency lookup helper and protected route module, but does not wire that module to the live Worker entry point or deploy it. A lookup miss is a point-in-time `not_found_now` result only; the original mutation may still commit afterward. Do not activate or deploy this route until exact-head Worker tests pass and a separate review approves the wiring.
