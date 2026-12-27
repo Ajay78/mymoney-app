@@ -338,11 +338,11 @@ export async function verifyRecoveryRegistration({ db, env, recoveryCode, challe
   const expires = new Date(Date.parse(current) + RECOVERY_TTL).toISOString();
   const writes = await db.batch([
     db.prepare("UPDATE auth_recovery_verifiers SET used_at = ? WHERE verifier_id = ? AND owner_id = ? AND verifier_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING verifier_id")
-      .bind(current, verifierId, owner.owner_id, verifierHash, current),
+      .bind(consumptionMarker, verifierId, owner.owner_id, verifierHash, current),
     db.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE owner_id = ? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING session_hash")
-      .bind(current, owner.owner_id, verifierId, current),
+      .bind(current, owner.owner_id, verifierId, consumptionMarker),
     db.prepare("UPDATE passkey_credentials SET revoked_at = ? WHERE owner_id = ? AND revoked_at IS NULL AND EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING credential_id")
-      .bind(current, owner.owner_id, verifierId, current),
+      .bind(current, owner.owner_id, verifierId, consumptionMarker),
     db.prepare("INSERT INTO passkey_credentials (credential_id, owner_id, public_key, sign_count, transports_json, device_type, backed_up, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING credential_id")
       .bind(credential.id, owner.owner_id, credential.publicKey, credential.counter, JSON.stringify(transports), deviceType,
         info.credentialBackedUp === true ? 1 : 0, current, verifierId, current),
