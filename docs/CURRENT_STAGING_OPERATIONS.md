@@ -259,3 +259,27 @@ Required merge order: #280 → #281 → #282 → #283. Every PR requires its own
 - Apply migration 0007 only to the dedicated staging D1, then deploy only the dedicated staging Worker, and verify the stable-origin browser path before iPhone sync acceptance.
 - Preserve the local archive created before remote hydration. If archival or validation fails, hydration must fail closed.
 - A successful CI run or D1 row check is not live end-to-end acceptance. Production cutover and real-data migration require separate explicit approval.
+
+
+## 13. FM-01K source merge and post-merge staging state — 27 December 2026
+
+This section supersedes the earlier pending/open status in Sections 11–12. The authenticated workspace sync source chain is now merged to `staging-next`.
+
+| PR | Scope | Merge commit |
+|---|---|---|
+| #280 | Workspace snapshot adapter and revision-aware mutation builder | `0d0f7165b537afb72d59f7d7af95b12db86d7c38` |
+| #281 | Authenticated current-workspace discovery | `a304cab27cbc1237f01a4b83a10fdb131a0a63fc` |
+| #282 | Atomic workspace settings and migration 0007 source | `ea68ff4a9faa97101a9d81da1ce9559cae40730f` |
+| #283 | Authenticated hydration, atomic remote writes, encrypted offline queue and explicit conflict resolution | `37c7e2f13363ad64d12ce24bf0be1df9f724dff5` |
+
+All four PRs were merged successfully on 27 December 2026 in dependency order, using merge commits to preserve shared commit ancestry. GitHub reported all PRs closed/merged. No merge conflict remained at the point each PR was merged. Exact-head CI was green before merge: #280 frontend `52117418726`; #281 frontend `52112323614` and Worker `52112323665`; #282 frontend `52116077165` and Worker `52116077073`; #283 frontend `52118694457` and Worker `52118694604`.
+
+### Current live D1 state and release gates
+
+- A read-only query of the dedicated staging D1 after the merges confirmed only migrations 0001–0006 are recorded. Migration 0007 is **not applied**.
+- Source merge is not equivalent to Worker deployment or schema migration. Do not assume the latest Worker is deployed until its live version is independently checked.
+- Next staging gate: explicitly apply migration 0007 to `mymoney-staging-db` only, verify migration history and schema, then deploy the dedicated `mymoney-next-staging-api` Worker and verify the stable Pages → Worker → D1 path.
+- After the live path passes, perform the concise iPhone sync acceptance checks. No legacy import or personal financial-data migration is included in this source merge.
+- The local pre-hydration archive remains downloadable from Settings. Do not delete local records or import them automatically.
+- Public branch previews remain synthetic-only. Production `main`, production Pages/Worker/D1, OAuth/Drive and legacy services remain untouched. Production cutover requires separate explicit approval.
+
