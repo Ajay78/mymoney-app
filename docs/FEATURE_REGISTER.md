@@ -1308,3 +1308,12 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Recurring occurrence links now validate every entry in the supported `transactionIds` array (or the legacy singular `transactionId` form). Dangling and repeated transaction references block the candidate.
 - Added synthetic tests for valid array links, dangling array links, duplicate Cash review keys, duplicate explicit IDs and generated-ID collisions.
 - This remains a pure dry-run diagnostic. `canImport` remains false; no personal backup, workspace write, cloud connection, production or legacy service is involved. Exact-head CI and staging preview are pending.
+
+
+### FM-01K — Lending Pool observation and review identity audit (27 December 2026)
+
+- The legacy source includes a singular `lendingPoolOpeningBalance` record and a `lendingPoolReconciliations` collection. The converter now validates and preserves both instead of silently replacing them with `null` and an empty array.
+- The opening balance is supplied to the pure Pool projection and its effective date participates in the projection horizon. Reconciliation rows remain observations only and never create postings.
+- Added the exact legacy audit alias `lending_pool_opening_balance`.
+- Data Health review keys must be unique. Recurring occurrence records that provide both singular and plural transaction-link fields must express the same single link; conflicting aliases block the candidate.
+- Synthetic regression tests cover opening balance, reconciliation preservation, duplicate review keys, conflicting link aliases and the legacy audit alias. `canImport` remains false; no personal backup, workspace write, import, cloud connection, production or legacy service change is included.
