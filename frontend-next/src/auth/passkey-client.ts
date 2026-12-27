@@ -46,24 +46,26 @@ function serializeResponse(credential: PublicKeyCredential): JsonRecord {
     authenticatorAttachment: credential.authenticatorAttachment
   };
   if ("attestationObject" in response) {
+    const attestation = response as AuthenticatorAttestationResponse;
     return {
       ...common,
       response: {
-        clientDataJSON: encodeBase64Url(response.clientDataJSON),
-        attestationObject: encodeBase64Url(response.attestationObject),
-        transports: typeof response.getTransports === "function" ? response.getTransports() : []
+        clientDataJSON: encodeBase64Url(attestation.clientDataJSON),
+        attestationObject: encodeBase64Url(attestation.attestationObject),
+        transports: typeof attestation.getTransports === "function" ? attestation.getTransports() : []
       },
       clientExtensionResults: credential.getClientExtensionResults()
     };
   }
   if ("authenticatorData" in response && "signature" in response) {
+    const assertion = response as AuthenticatorAssertionResponse;
     return {
       ...common,
       response: {
-        clientDataJSON: encodeBase64Url(response.clientDataJSON),
-        authenticatorData: encodeBase64Url(response.authenticatorData),
-        signature: encodeBase64Url(response.signature),
-        userHandle: response.userHandle ? encodeBase64Url(response.userHandle) : null
+        clientDataJSON: encodeBase64Url(assertion.clientDataJSON),
+        authenticatorData: encodeBase64Url(assertion.authenticatorData),
+        signature: encodeBase64Url(assertion.signature),
+        userHandle: assertion.userHandle ? encodeBase64Url(assertion.userHandle) : null
       },
       clientExtensionResults: credential.getClientExtensionResults()
     };
