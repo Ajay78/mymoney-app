@@ -199,3 +199,9 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 
 - Corrected normalization so an old recurring row that is already represented by a recurringTemplates ID is skipped as a compatibility duplicate, but repeated explicit IDs inside the legacy recurring collection itself now block the candidate instead of silently dropping the later row.
 - Added synthetic regression coverage. Import remains disabled.
+
+
+### FM-01K — lending rate and elapsed-interest metadata validation (27 December 2026)
+
+- Added validation for optional loan monthly interest rates (finite, non-negative numbers) and repayment interestMonths (finite, non-negative half-month increments). Invalid metadata now blocks the candidate rather than being passed through to calculations.
+- Added synthetic regression coverage. Import remains disabled.
