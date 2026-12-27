@@ -59,6 +59,17 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
   }
 
   const groups: DataHealthFinding["group"][] = ["Transactions", "Accounts", "Personal Lending", "Planning", "Payments & Recurring", "Investments & Wealth", "Audit History"];
+  const groupRecordCount = (group: DataHealthFinding["group"]) => {
+    switch (group) {
+      case "Transactions": return workspace.transactions.length;
+      case "Accounts": return workspace.accounts.length;
+      case "Personal Lending": return workspace.lendingLoans.length + workspace.lendingLoans.reduce((sum, loan) => sum + (Array.isArray(loan.repayments) ? loan.repayments.length : 0), 0);
+      case "Planning": return workspace.budgets.length + workspace.goals.length + workspace.goalEntries.length;
+      case "Payments & Recurring": return workspace.recurringTemplates.length + workspace.recurringOccurrences.length + workspace.paymentCommitments.length;
+      case "Investments & Wealth": return workspace.investmentHoldings.length + workspace.investmentValuations.length + workspace.investmentContributions.length + workspace.investmentBasisAdjustments.length + workspace.liabilities.length + workspace.manualAssets.length;
+      case "Audit History": return workspace.auditLog.length;
+    }
+  };
   return <section className="data-health-workspace" aria-labelledby="data-health-title">
     <div className="section-heading">
       <p className="eyebrow">RECORD QUALITY CHECK</p>
@@ -76,8 +87,8 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
     {groups.map(group => {
       const rows = active.filter(finding => finding.group === group);
       return <section className="data-health-group" key={group}>
-        <h2>{group} <span className="data-health-count">{rows.length} {rows.length === 1 ? "item" : "items"}</span></h2>
-        {!rows.length ? <p className="data-health-empty">No issues flagged in this section by the available checks.</p> : rows.map(finding => <article className="data-health-finding" key={finding.key}>
+        <h2>{group} <span className="data-health-count">{groupRecordCount(group)} records · {rows.length} findings</span></h2>
+        {!rows.length ? <p className="data-health-empty">{groupRecordCount(group) === 0 ? "No records to check in this section yet. Load the synthetic test dataset above to explore the checks." : "No issues flagged across these records by the available checks."}</p> : rows.map(finding => <article className="data-health-finding" key={finding.key}>
           <div className="data-health-finding-copy">
             <strong>{finding.title}</strong>
             <span>{finding.detail}</span>
