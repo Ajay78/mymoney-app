@@ -168,3 +168,16 @@ The safe target is to transfer/adapt the proven OAuth and Drive integration into
 **Audit conclusion:** The backend capabilities are reusable, but not directly plug-and-play. OAuth redirect/origin configuration is legacy-specific; Next has no operational backend; the Next staging Worker is a placeholder; and the legacy Worker is still production-connected. The legacy D1 binding is not a ready-made Next financial-record database.
 
 **No implementation or production change was made by this audit.** No OAuth callback, CORS rule, secret, Worker, D1 binding, database schema, Drive file, Pages setting or deployment was changed. The migration/import gate remains closed, and the legacy app remains connected and untouched.
+
+
+### 7.7 Staging privacy and branch-control verification — 27 December 2026
+
+A further read-only check was performed against the Cloudflare account and GitHub repository:
+
+- Cloudflare Access API returned `access.api.error.not_enabled`; Access is not enabled for the account. No Access application or policy could be enumerated. Treat the Pages preview hostname and aliases as public.
+- The live `mymoney-next-staging` Pages project still has `production_branch: main`, with both Preview and Production `fail_open: true`. This is Pages deployment configuration, not an Access policy. It must not be described as authentication or privacy protection.
+- The dedicated `mymoney-staging-db` still reports zero tables. No database mutation was attempted.
+- The GitHub branch-protection API returned HTTP 403 `Resource not accessible by integration`. Branch protection status therefore remains unverified; this is a connector permission limitation, not evidence that protection is enabled or disabled.
+- No Pages setting, Access setting, GitHub branch rule, Worker, D1 database, secret, deployment or production resource was changed.
+
+**Gate result:** staging privacy and enforced branch controls are not accepted. Keep previews synthetic-data-only. Before any backend integration or private-data handling, Access must be enabled and configured for the exact staging hostnames with an owner-approved identity policy, and branch controls must be verified through an authorized read path. If identity details or an administrator permission are required, request only that specific input/approval; do not ask the user to perform unrelated manual setup.
