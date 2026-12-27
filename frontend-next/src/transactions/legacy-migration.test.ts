@@ -345,6 +345,22 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.code === "conflicting-transaction-link-aliases")).toBe(true);
   });
 
+  it("rejects malformed singular recurring occurrence transaction IDs", () => {
+    const source = fixture();
+    source.recurringOccurrences[0] = { ...source.recurringOccurrences[0], transactionId: 42 } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "invalid-singular-transaction-link")).toBe(true);
+  });
+
+  it("blocks paid commitments that lost their existing transaction link", () => {
+    const source = fixture();
+    source.paymentCommitments[0] = { ...source.paymentCommitments[0], status: "paid", transactionId: "" } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "missing-paid-commitment-transaction")).toBe(true);
+  });
+
   it("blocks non-reciprocal liability and recurring-template links", () => {
     const source = fixture();
     source.liabilities[0] = { ...source.liabilities[0], recurringTemplateId: "rt1" } as never;
