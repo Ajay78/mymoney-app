@@ -7,7 +7,7 @@ import type { ManualAsset } from "../domain/wealth";
 import { rupeesToMinorUnits } from "../domain/money";
 import { scheduleLocalCheckpoint } from "../backup/backup-manager";
 import { deleteLiabilityAndClearLink, deleteRecurringTemplateAndClearLink, setLiabilityRecurringLink, type LiabilityRecord, type RecurringExpenseTemplate } from "../domain/liabilities";
-import { queueWorkspaceSnapshot } from "../auth/workspace-sync-runtime";
+import { isWorkspaceSyncConflict, queueWorkspaceSnapshot } from "../auth/workspace-sync-runtime";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
