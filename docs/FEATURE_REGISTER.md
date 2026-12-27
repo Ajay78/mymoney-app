@@ -1122,3 +1122,24 @@ FM-01H remains In Progress until H3 parity, cross-surface regression and staging
 - Added selector regression coverage for partial payments, paid/paused/non-expense exclusions, next-month boundaries and net-worth isolation. Staging-only; PR #251 remains open pending exact-head CI, preview and iPhone acceptance.
 
 - Follow-up visual accessibility refinement: Wealth primary actions (Add asset, Manage, View details) now use solid high-contrast evergreen buttons with explicit hover/active states; secondary Edit/Delete/form actions use readable text and stronger borders. Focus-visible outlines are explicit in light and dark themes.
+
+
+## FM-01H staging reconciliation and FM-01I handoff — 27 December 2026
+
+**FM-01H staging implementation:** H1 Investments (PR #249), H2 Loans & Liabilities (PR #250) and H3 consolidated Wealth (PR #251) are merged into `staging-next`. H3 includes the unified Assets list, next-month Upcoming commitments, and More → Wealth routing. PR #252 adds the app-wide visual redesign of implemented workspaces. PRs #253–#255 deliver focused Calendar, Wealth and Investments theme/contrast refinements; the user reported iPhone acceptance for these three fixes before authorising the staging merges. All seven PRs target `staging-next`; none is a production release.
+
+- PR #249 merge: `ccbfaa67586ecfff2464e3fc8965bed6b90649e0`.
+- PR #250 merge: `1fd54ba6f78a7c803e18b76321244b18d54466d6`.
+- PR #251 merge: `50fae4191140955ebf228caab5b261d4d994586b`.
+- PR #252 merge: `ae8f9598aa634db5f420eb880a1461f810b8272d`.
+- PR #253 merge: `fd7e98c3dd67294ac04cf7a95c84311219ca303e`.
+- PR #254 merge: `c3aebc8bd3cbb1a459730dfeeac12e4bc7f29aa6`.
+- PR #255 merge: `1bb8b2186b3dfbb81099a93bffa6215f1747a2f4`.
+
+The current staging baseline is `1bb8b2186b3dfbb81099a93bffa6215f1747a2f4`; production `main` remains `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`. This is staging implementation progress only. Do not infer production deployment, data migration, Worker/API integration or programme completion.
+
+## FM-01I — Analytics & Reports — 27 December 2026
+
+**Status: In progress (source audit/design).** The legacy Reports and Spending Analysis source has been audited against the current Next staging baseline. The design brief is `docs/FM-01I_ANALYTICS_REPORTS_AUDIT_DESIGN.md`. It records the selected-month report, Income/Expense/Investment/Free Surplus metrics, smart monthly review, month-over-month insights, category and uncategorised spending, cash-flow and savings rates, six-month trends, recurring Expense estimate, spending drill-down/alerts, and monthly CSV/PDF exports.
+
+Next currently routes More → Reports to the generic unimplemented-module placeholder. FM-01I is the next canonical workstream because source modules FM-01E through FM-01H now have their staging collections/contracts. The immediate gate is user review of the audit/design and its open decisions; runtime implementation has not started. The approved direction remains read-only, synthetic-data-only and staging-first. Full Data Health/Audit/Corrections and backup/import parity remain deferred to FM-01J.
