@@ -1157,3 +1157,9 @@ Next currently routes More → Reports to the generic unimplemented-module place
 - Appearance is now collapsed by default and expands on demand; the selected Light/Dark/System choice remains visible in the collapsed row.
 - Refined the gear artwork, active state, rotation feedback, focus treatment and compact mobile sizing. No new bottom tab; More entry remains.
 - Validation of this refinement and its isolated preview is pending; prior intermediate preview is not the acceptance build.
+
+
+### FM-01I Reports implementation reconciliation — 27 December 2026
+- Reports and Spending Analysis implementation is integrated onto the current `staging-next` baseline, preserving the merged Settings workspace and theme/gear behaviour.
+- Report projections remain read-only; no schema, Worker, D1, OAuth, Drive, or production changes.
+- Exact-head CI and isolated Cloudflare Pages preview are required before merge.

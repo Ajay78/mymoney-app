@@ -10,7 +10,6 @@ import CalendarWorkspace from "./transactions/CalendarWorkspace";
 import DashboardPrototype from "./dashboard/DashboardPrototype";
 import InvestmentsWorkspace from "./transactions/InvestmentsWorkspace";
 import WealthWorkspace from "./transactions/WealthWorkspace";
-import ReportsWorkspace from "./transactions/ReportsWorkspace";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot } from "./transactions/store";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
@@ -108,7 +107,6 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
     <StagingTestDataTools />
     <div className="more-menu-grid">{moreNav.map((item) => <button type="button" className="more-menu-card" key={item.id} onClick={() => onNavigate(item.id as SectionId)}><span className="more-menu-icon" aria-hidden="true">{item.icon}</span><span className="more-menu-copy"><strong>{item.label}</strong><small>{item.description}</small></span><span className="more-menu-arrow" aria-hidden="true">›</span></button>)}</div>
   </section>;
-  if (section === "reports") return <ReportsWorkspace onOpenTransaction={onOpenTransaction} onBack={() => onNavigate("more")} />;
   if (section === "activity") return <TransactionsWorkspace mode="activity" focusTransactionId={focusTransactionId} onFocusHandled={onTransactionFocusHandled} />;
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
   if (section === "investments") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><InvestmentsWorkspace /></>;

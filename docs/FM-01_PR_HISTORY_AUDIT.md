@@ -1147,3 +1147,9 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Appearance is now collapsed by default and expands on demand; the selected Light/Dark/System choice remains visible in the collapsed row.
 - Refined the gear artwork, active state, rotation feedback, focus treatment and compact mobile sizing. No new bottom tab; More entry remains.
 - Validation of this refinement and its isolated preview is pending; prior intermediate preview is not the acceptance build.
+
+
+## PR #257 — Reports and Spending Analysis conflict reconciliation (27 December 2026)
+- Reconciled the Reports implementation onto the current `staging-next` baseline, preserving the merged Settings workspace.
+- Preserved the current documentation baseline rather than replacing newer PR #256/#258 documentation with stale copies.
+- Reports modules, navigation, and app coverage are integrated as a staging-only change; merge is conditional on exact-head verification and preview deployment.

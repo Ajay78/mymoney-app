@@ -1318,3 +1318,7 @@ Full Data Health/Audit/Corrections and backup/import parity remain FM-01J. Full 
 - Appearance is now collapsed by default and expands on demand; the selected Light/Dark/System choice remains visible in the collapsed row.
 - Refined the gear artwork, active state, rotation feedback, focus treatment and compact mobile sizing. No new bottom tab; More entry remains.
 - Validation of this refinement and its isolated preview is pending; prior intermediate preview is not the acceptance build.
+
+
+### FM-01I Reports delivery reconciliation — 27 December 2026
+The Reports and Spending Analysis implementation has been reconciled onto the latest `staging-next` baseline. Preserve Settings workspace changes and current documentation; verify Reports navigation, analytics calculations, CSV export, print/PDF layout, and mobile/theme presentation before merge. Production remains out of scope.
