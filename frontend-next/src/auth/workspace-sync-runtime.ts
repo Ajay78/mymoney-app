@@ -162,35 +162,39 @@ export function mergeWorkspaceSnapshots(
   };
 }
 export function hasPreSyncLocalArchive(): boolean {
-  if (typeof localStorage === "undefined") return false;
-  for (let index = 0; index < localStorage.length; index++) {
-    const key = localStorage.key(index);
-    if (key?.startsWith("mymoney-next:pre-remote-hydration:")) return true;
-  }
+  try {
+    if (typeof localStorage === "undefined") return false;
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index);
+      if (key?.startsWith("mymoney-next:pre-remote-hydration:")) return true;
+    }
+  } catch { return false; }
   return false;
 }
 export function downloadLatestPreSyncLocalArchive(): boolean {
-  if (typeof document === "undefined" || typeof URL === "undefined" || typeof Blob === "undefined") return false;
-  const prefix = "mymoney-next:pre-remote-hydration:";
-  let latestKey = "";
-  for (let index = 0; index < localStorage.length; index++) {
-    const key = localStorage.key(index) ?? "";
-    if (key.startsWith(prefix) && key > latestKey) latestKey = key;
-  }
-  if (!latestKey) return false;
-  const contents = localStorage.getItem(latestKey);
-  if (!contents) return false;
-  const blob = new Blob([contents], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "mymoney-preserved-local-workspace.json";
-  link.style.display = "none";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return true;
+  try {
+    if (typeof document === "undefined" || typeof URL === "undefined" || typeof Blob === "undefined") return false;
+    const prefix = "mymoney-next:pre-remote-hydration:";
+    let latestKey = "";
+    for (let index = 0; index < localStorage.length; index++) {
+      const key = localStorage.key(index) ?? "";
+      if (key.startsWith(prefix) && key > latestKey) latestKey = key;
+    }
+    if (!latestKey) return false;
+    const contents = localStorage.getItem(latestKey);
+    if (!contents) return false;
+    const blob = new Blob([contents], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "mymoney-preserved-local-workspace.json";
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
+  } catch { return false; }
 }
 
 function archiveLocalSnapshot(workspaceId: string, snapshot: WorkspaceSnapshot) {
