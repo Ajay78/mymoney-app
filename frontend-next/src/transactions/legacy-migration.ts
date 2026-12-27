@@ -77,6 +77,46 @@ function checkIds(items: readonly Raw[], collection: string, issues: LegacyMigra
 function adapterIssues(items: readonly { issues: readonly { field: string; message: string; code: string }[] }[], collection: string, ids: readonly string[], issues: LegacyMigrationIssue[]) {
   items.forEach((result, index) => result.issues.forEach(entry => issue(issues, "error", collection, entry.code, entry.message, ids[index], entry.field)));
 }
+function resolveReviewPair(pairKey: string): [string, string] | null {
+  // Legacy duplicate review keys are a pair of transaction IDs separated by a
+  // stable delimiter. Refuse opaque formats rather than treating them as valid.
+  for (const delimiter of ["::", "|", ":", ","]) {
+    const parts = pairKey.split(delimiter);
+    if (parts.length === 2 && validId(parts[0]) && validId(parts[1]) && parts[0] !== parts[1]) return [parts[0], parts[1]];
+  }
+  try {
+    const parsed: unknown = JSON.parse(pairKey);
+    if (Array.isArray(parsed) && parsed.length === 2 && validId(parsed[0]) && validId(parsed[1]) && parsed[0] !== parsed[1]) return [parsed[0], parsed[1]];
+    if (isRecord(parsed) && validId(parsed.leftId) && validId(parsed.rightId) && parsed.leftId !== parsed.rightId) return [parsed.leftId, parsed.rightId];
+  } catch { /* pairKey is not JSON */ }
+  return null;
+}
+function reviewTargetExists(target: unknown, ids: {
+  accounts: Set<string>; transactions: Set<string>; loans: Set<string>;
+  budgets: Set<string>; goals: Set<string>; templates: Set<string>;
+  occurrences: Set<string>; commitments: Set<string>; liabilities: Set<string>;
+  assets: Set<string>; investments: Set<string>;
+}): boolean {
+  if (target === null || target === undefined) return true;
+  if (!isRecord(target)) return false;
+  const collection = text(target.collection) ?? text(target.entityType) ?? text(target.type);
+  const id = text(target.recordId) ?? text(target.entityId) ?? text(target.id);
+  if (!collection || !id) return false;
+  const aliases: Record<string, Set<string>> = {
+    account: ids.accounts, accounts: ids.accounts,
+    transaction: ids.transactions, transactions: ids.transactions,
+    "lending-loan": ids.loans, lendingLoans: ids.loans, loan: ids.loans,
+    budget: ids.budgets, budgets: ids.budgets,
+    goal: ids.goals, goals: ids.goals,
+    "recurring-template": ids.templates, recurringTemplates: ids.templates,
+    "recurring-occurrence": ids.occurrences, recurringOccurrences: ids.occurrences,
+    "payment-commitment": ids.commitments, paymentCommitments: ids.commitments,
+    liability: ids.liabilities, liabilities: ids.liabilities,
+    "manual-asset": ids.assets, assets: ids.assets,
+    investment: ids.investments, investments: ids.investments,
+  };
+  return aliases[collection]?.has(id) ?? false;
+}
 function checkReferences(items: readonly Raw[], collection: string, field: string, valid: Set<string>, issues: LegacyMigrationIssue[], optional = true) {
   for (const item of items) {
     const value = item[field];
@@ -298,11 +338,31 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
       issue(issues, "error", "duplicateReviews", "invalid-review", "Duplicate review must contain ID, pair key, intentional status and timestamp.", text(raw.id) ?? undefined);
       return null;
     }
+    const pair = resolveReviewPair(raw.pairKey);
+    if (!pair || !transactionIds.has(pair[0]) || !transactionIds.has(pair[1])) {
+      issue(issues, "error", "duplicateReviews", "unresolved-review-pair", "Duplicate review pairKey must resolve to two distinct transactions present in this backup.", raw.id, "pairKey");
+      return null;
+    }
     return { id: raw.id, pairKey: raw.pairKey, status: "intentional" as const, reviewedAt: raw.reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
+  const reviewTargetIds = {
+    accounts: accountIds, transactions: transactionIds, loans: loanIds,
+    budgets: new Set(source.budgets.map(x => text(x.id)).filter((x): x is string => !!x)),
+    goals: new Set(source.goals.map(x => text(x.id)).filter((x): x is string => !!x)),
+    templates: templateIdSet,
+    occurrences: new Set(source.recurringOccurrences.map(x => text(x.id)).filter((x): x is string => !!x)),
+    commitments: new Set(source.paymentCommitments.map(x => text(x.id)).filter((x): x is string => !!x)),
+    liabilities: new Set(source.liabilities.map(x => text(x.id)).filter((x): x is string => !!x)),
+    assets: new Set(source.assets.map(x => text(x.id)).filter((x): x is string => !!x)),
+    investments: new Set(source.investments.map(x => text(x.id)).filter((x): x is string => !!x)),
+  };
   const dataHealthReviews = source.dataHealthReviews.map(raw => {
     if (!validId(raw.key) || (raw.status !== "expected" && raw.status !== "dismissed") || !validId(raw.group) || !validId(raw.title) || typeof raw.detail !== "string" || !validId(raw.reviewedAt)) {
       issue(issues, "error", "dataHealthReviews", "invalid-review", "Data Health review has an unsupported or missing field.", text(raw.key) ?? undefined);
+      return null;
+    }
+    if (raw.target !== undefined && raw.target !== null && !reviewTargetExists(raw.target, reviewTargetIds)) {
+      issue(issues, "error", "dataHealthReviews", "unresolved-review-target", "Data Health review target is malformed, unsupported or does not resolve to a migrated record.", raw.key, "target");
       return null;
     }
     return { key: raw.key, status: raw.status as "expected" | "dismissed", group: raw.group, title: raw.title, detail: raw.detail, target: raw.target ?? null, reviewedAt: raw.reviewedAt };
