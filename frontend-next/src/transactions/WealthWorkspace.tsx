@@ -1,6 +1,6 @@
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { minorUnitsToRupees, rupeesToMinorUnits } from "../domain/money";
-import { selectWealthModel } from "../domain/wealth";
+import { selectUpcomingCommitments, selectWealthModel } from "../domain/wealth";
 import { getWorkspaceSnapshot, setSharedManualAssets, subscribeWorkspace } from "./store";
 import LiabilitiesWorkspace from "./LiabilitiesWorkspace";
 import type { ManualAsset } from "../domain/wealth";
@@ -12,7 +12,7 @@ const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "curren
 
 type AssetRow = { key: string; label: string; description: string; value: number; icon: string; tone: string };
 
-export default function WealthWorkspace() {
+export default function WealthWorkspace({ onNavigate }: { onNavigate: (section: "investments" | "recurring") => void }) {
   const data = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
   const [view, setView] = useState<"overview" | "liabilities">("overview");
   const [editing, setEditing] = useState<string | null>(null);
@@ -25,6 +25,8 @@ export default function WealthWorkspace() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const model = useMemo(() => selectWealthModel(data, today()), [data]);
+  const upcoming = useMemo(() => selectUpcomingCommitments(data, today()), [data]);
+  const nextMonthLabel = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date(new Date(`${today()}T00:00:00+05:30`).getFullYear(), new Date(`${today()}T00:00:00+05:30`).getMonth() + 1, 1));
 
   const assetRows: AssetRow[] = [
     { key: "bank", label: "Bank & Cash", description: "Your bank accounts and cash wallet", value: model.bankCashPaise, icon: "▤", tone: "bank" },
@@ -96,7 +98,7 @@ export default function WealthWorkspace() {
     </section>
 
     <section className="wealth-manual-card">
-      <div className="wealth-card-heading"><div><h2>Property & other assets</h2><p>Keep track of assets you value yourself.</p></div><button type="button" className="wealth-add-button" onClick={() => { resetForm(); setShowForm(true); }}>＋ Add</button></div>
+      <div className="wealth-card-heading"><div><h2>All assets</h2><p>Every recorded holding and manually valued asset, in one place.</p></div><button type="button" className="wealth-add-button" onClick={() => { resetForm(); setShowForm(true); }}>＋ Add asset</button></div>
       {notice && <p className="wealth-notice" role="status">{notice}</p>}{error && <p className="wealth-error" role="alert">{error}</p>}
       {showForm && <form className="wealth-asset-form" onSubmit={saveAsset}>
         <h3>{editing ? "Edit asset" : "Add an asset"}</h3>
@@ -107,7 +109,31 @@ export default function WealthWorkspace() {
         <label>Note (optional)<input value={note} onChange={event => setNote(event.target.value)} placeholder="Source or valuation context" /></label>
         <div><button type="submit">Save asset</button><button type="button" onClick={resetForm}>Cancel</button></div>
       </form>}
-      {model.manualAssets.length === 0 ? <p className="wealth-inline-empty">No manually added assets yet.</p> : <div className="wealth-manual-list">{model.manualAssets.map(asset => <article key={asset.id}><div><strong>{asset.name}</strong><small>{asset.category}{asset.valuationDate ? ` · Valued ${asset.valuationDate}` : ""}</small></div><b>{money(asset.valuePaise)}</b><div className="wealth-record-actions"><button type="button" onClick={() => startEdit(asset)}>Edit</button><button type="button" onClick={() => deleteAsset(asset)}>Delete</button></div></article>)}</div>}
+      <div className="wealth-unified-list">
+        {model.holdings.map(holding => <article className="wealth-unified-row" key={`holding-${holding.id}`}>
+          <span className="wealth-unified-icon investment">↗</span><div className="wealth-unified-copy"><strong>{holding.name}</strong><small>{holding.type} · Invested {money(holding.investedPaise)}{holding.valuationDate ? ` · Valued ${holding.valuationDate}` : ""}</small></div>
+          <b>{money(holding.valuePaise)}</b><button type="button" onClick={() => onNavigate("investments")}>Manage</button>
+        </article>)}
+        {model.manualAssets.map(asset => <article className="wealth-unified-row" key={`manual-${asset.id}`}>
+          <span className="wealth-unified-icon manual">⌂</span><div className="wealth-unified-copy"><strong>{asset.name}</strong><small>{asset.category}{asset.valuationDate ? ` · Valued ${asset.valuationDate}` : ""}{asset.note ? ` · ${asset.note}` : ""}</small></div>
+          <b>{money(asset.valuePaise)}</b><span className="wealth-record-actions"><button type="button" onClick={() => startEdit(asset)}>Edit</button><button type="button" onClick={() => deleteAsset(asset)}>Delete</button></span>
+        </article>)}
+        {model.holdings.length === 0 && model.manualAssets.length === 0 && <p className="wealth-inline-empty">No investment holdings or manually added assets yet.</p>}
+      </div>
+    </section>
+
+    <section className="wealth-commitments-card">
+      <div className="wealth-card-heading"><div><h2>Upcoming commitments</h2><p>Planned payments for {nextMonthLabel}. Not included in net worth.</p></div><button type="button" className="wealth-add-button" onClick={() => onNavigate("recurring")}>Manage</button></div>
+      <div className="wealth-commitment-groups">
+        <div><div className="wealth-commitment-heading"><strong>One-time payments</strong><span>{upcoming.filter(item => item.source === "one-time").length}</span></div>
+          {upcoming.filter(item => item.source === "one-time").map(item => <article className="wealth-commitment-row" key={item.id}><div><strong>{item.name}</strong><small>{item.category} · Due {item.dueDate}</small></div><b>{money(rupeesToMinorUnits(item.remainingAmount))}</b></article>)}
+          {!upcoming.some(item => item.source === "one-time") && <p className="wealth-inline-empty">No unpaid one-time payments due next month.</p>}
+        </div>
+        <div><div className="wealth-commitment-heading"><strong>Recurring expenses</strong><span>{upcoming.filter(item => item.source === "recurring").length}</span></div>
+          {upcoming.filter(item => item.source === "recurring").map(item => <article className="wealth-commitment-row" key={item.id}><div><strong>{item.name}</strong><small>{item.category} · Due {item.dueDate}</small></div><b>{money(rupeesToMinorUnits(item.remainingAmount))}</b></article>)}
+          {!upcoming.some(item => item.source === "recurring") && <p className="wealth-inline-empty">No active recurring expenses due next month.</p>}
+        </div>
+      </div>
     </section>
 
     <details className="wealth-explain">
