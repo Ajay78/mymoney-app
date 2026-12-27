@@ -11,6 +11,7 @@ import {
 function fixture() {
   return {
     _backupUpdatedAt: "2026-12-16T07:59:37.414Z",
+    brokerCashAccountIds: ["a1"],
     accounts: [{ id: "a1", name: "Main", bank: "HDFC", type: "Savings", opening: 1000, openingDate: "2026-01-01", purpose: "Household" }],
     transactions: [{ id: "t1", kind: "Expense", amount: 10.25, date: "2026-12-01", title: "Groceries", category: "Food", accountId: "a1" }],
     assets: [], liabilities: [], budgets: [], goals: [], investments: [], recurringTemplates: [], recurringOccurrences: [],
@@ -95,7 +96,8 @@ describe("legacy migration safety manifest", () => {
     expect(manifest.target.collectionCounts?.accounts).toBe(1);
     expect(manifest.target.collectionCounts?.transactions).toBe(1);
     expect(manifest.target.collectionCounts).not.toHaveProperty("auditLog");
-    expect(manifest.target.settingsCount).toBe(0);
+    expect(manifest.source.settingsCount).toBe(1);
+    expect(manifest.target.settingsCount).toBe(1);
     expect(manifest.target.retainedLocalAuditCount).toBe(0);
   });
 
