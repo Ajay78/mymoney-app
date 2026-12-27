@@ -141,3 +141,58 @@ These open items do not block safe read-only baseline and isolation checks. They
 - Repository tree inventory contains 43 frontend test files covering app/navigation, dashboard, design system, domain calculations/references, transactions, lending, planning, payments, investments, audit history, Data Health and reports. This is coverage inventory only; execution results remain unverified.
 - The separate `mymoney-app` Workers Builds trigger on the docs branch is still failed/not deployed. It is not the Next Pages deployment and is excluded from the frontend Stage 1 build result; its safe configuration repair remains a separate gated infrastructure task.
 - **Stage 1 status: partially verified, not complete.** TypeScript/production build and staging Pages deployment are verified. ESLint, full Vitest suite, and consolidated cross-module browser/device regression remain outstanding. Do not close Stage 1 until those checks have actual passing evidence.
+
+
+## 9. Stage 1 administrative closeout — 27 December 2026
+
+**Status: Closed with verification exceptions.** This is an administrative workstream closeout, not a claim that every check passed.
+- Verified: exact staging baseline, successful Pages deployment, TypeScript compilation and production bundling.
+- Not independently verified on the merged baseline: ESLint and the complete Vitest suite.
+- Still outstanding: consolidated cross-module browser/device regression.
+- These exceptions remain visible follow-up items and must not be represented as passed.
+
+## 10. Stage 4 — legacy source and data-store inventory (read-only)
+
+### Frozen source copy
+- Confirmed branch: `legacy-preserved-2026-12-23`.
+- Current branch commit observed during this inventory: `ea9620092badf283cd3a29e5adaa54ef827ba202`.
+- The branch contains the legacy `index.html`, `manifest.webmanifest`, `sw.js`, `src/index.js`, `wrangler.jsonc`, bank logos and project documentation.
+- This is a source-code preservation point only. It does not include the user's browser localStorage contents or private Google Drive appData files.
+
+### Financial-record primary store
+- Legacy app source defines production browser key `mymoney_v1_data`; the app loads and saves its complete `db` object to browser `localStorage`.
+- The current record object includes accounts, transactions, assets, liabilities, budgets, goals, investments, recurring templates/occurrences, payment commitments, lending loans, reconciliations, cash adjustments/reviews, duplicate reviews, Data Health decisions and audit history.
+- The app also stores a revocable device backup session under `mymoney_backup_session_v1` and a last-successful-backup display timestamp under `mymoney_drive_last_successful_backup_v1`. These are connection/status metadata, not financial records.
+- On the legacy staging hostname or explicit test mode, a separate test key is used and Google Drive is disabled. Do not confuse test data with production records.
+
+### Google Drive backup
+- Legacy app source calls the existing Worker at `https://mymoney-app.aixenon7.workers.dev`.
+- Financial backup file name: `MyMoneyBackup.json`, stored in the private Google Drive `appDataFolder`.
+- Worker endpoints support backup read/write and a read-only inspection path that lists and validates available backup files. The Worker selects the newest matching file for ordinary restore/write flows; therefore a complete preservation exercise must inventory and retain all available backup versions, not assume the newest is the only useful copy.
+- No Google Drive file was opened, downloaded, restored, overwritten or deleted during this source inventory. The user's private backup content remains uninspected.
+
+### Worker and D1 role
+- The frozen legacy Worker code uses D1 tables for OAuth state, encrypted Google refresh credentials, short-lived OAuth handoffs and device sessions.
+- The inspected Worker code does not store transaction/account/asset/lending records in D1; the financial payload is the JSON file in Drive and the browser localStorage copy.
+- The legacy `wrangler.jsonc` names the production Worker `mymoney-app` and binds D1 database `mymoney-db`. No Worker, D1, OAuth or Drive resource was changed or queried for personal financial rows in this stage.
+
+### Preservation matrix and current status
+
+| Source | What it contains | Current status | Required preservation action |
+|---|---|---|---|
+| Frozen Git branch | Legacy app source/config/docs | Branch and commit verified | Keep branch immutable; retain commit SHA |
+| Safari/browser localStorage | Primary financial `db` object | Key and schema shape identified; actual device data not accessed | User-controlled export from the original app/browser; preserve original Safari website data |
+| Google Drive appDataFolder | JSON financial backup(s) | File naming/location and read-only inspection logic identified; actual files not inspected | Read-only inventory of every backup, then retain separate untouched copies |
+| Cloudflare Worker | OAuth/backup API | Source and endpoints inspected; no changes | Preserve existing Worker and its configuration |
+| Production D1 | OAuth/session metadata | Schema in source inspected; no financial record tables in Worker schema | Preserve unchanged; no migration needed for financial rows based on inspected code |
+
+### Safe next sequence
+1. Keep the frozen legacy branch and production app/services unchanged.
+2. Obtain an offline JSON export from the original app on the original device/browser without clearing site data or restoring an older backup.
+3. Separately inspect all Google Drive backup versions in read-only mode; compare timestamps, payload validity and record counts. Do not restore or upload during inspection.
+4. Store copies outside the public repository and public staging preview. Preserve the original export and every cloud backup file unchanged; compute checksums and record file sizes/timestamps.
+5. Reconcile browser export against each cloud backup by collection counts and stable record IDs, then investigate missing/extra/changed records. Counts alone do not prove record identity.
+6. Only after the copies are verified, define field mapping and a dry-run import into isolated synthetic/derived staging data. Never put the user's actual financial backup into the public preview.
+
+### Stage 4 status
+**Source inventory: completed. Complete data copy and verification: pending.** The code-level map is established, but no personal localStorage or Google Drive financial payload has been copied or inspected. No real-data migration, conversion, restore, overwrite, deletion, Worker/D1 change or production action has occurred.
