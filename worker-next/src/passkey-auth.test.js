@@ -7,7 +7,7 @@ import {
   createOwnerRegistrationOptions, verifyOwnerRegistration, createAuthenticationOptions, verifyAuthentication,
   assertTrustedOrigin, consumeRateLimit, resolveVerifiedSession, revokeSession,
   sessionCookie, clearSessionCookie, PASSKEY_SESSION_COOKIE_NAME, PASSKEY_SESSION_POLICY,
-  createRecoveryRegistrationOptions, verifyRecoveryRegistration
+  createRecoveryKit, createRecoveryRegistrationOptions, verifyRecoveryRegistration
 } from "./passkey-auth.js";
 
 const migration5 = await readFile(new URL("../migrations/0005_passkey_auth.sql", import.meta.url), "utf8");
@@ -239,6 +239,49 @@ describe("single-owner WebAuthn ceremony and session service", () => {
         response: { id: "credential-synthetic-1", response: { clientDataJSON: clientData(options.options.challenge, "webauthn.get") } },
         now, engine
       }), e => e.code === "challenge_invalid");
+    } finally { db.close(); }
+  });
+
+  it("uses recovery once, rotates the recovery verifier, and revokes every old credential and session", async () => {
+    const db = newDb(); await seedCredential(db);
+    try {
+      const api = d1(db);
+      const oldSession = "C".repeat(43);
+      db.prepare("INSERT INTO auth_sessions (session_hash, owner_id, created_at, last_seen_at, idle_expires_at, absolute_expires_at) VALUES (?, ?, ?, ?, ?, ?)")
+        .run(await digest(oldSession), "owner-synthetic", "2026-12-27T09:40:00.000Z", "2026-12-27T09:40:00.000Z", "2027-01-03T09:40:00.000Z", "2027-01-26T09:40:00.000Z");
+
+      const recoveryCode = await createRecoveryKit({ db: api, ownerId: "owner-synthetic", now });
+      const storedVerifier = db.prepare("SELECT verifier_hash, used_at FROM auth_recovery_verifiers").get();
+      assert.equal(storedVerifier.verifier_hash, await digest(recoveryCode));
+      assert.equal(storedVerifier.used_at, null);
+
+      const options = await createRecoveryRegistrationOptions({ db: api, env, recoveryCode, now, engine });
+      const result = await verifyRecoveryRegistration({
+        db: api, env, recoveryCode, challengeId: options.challengeId,
+        response: { id: "replacement-credential", response: { clientDataJSON: clientData(options.options.challenge, "webauthn.create") } },
+        now, engine
+      });
+
+      assert.equal(result.ownerId, "owner-synthetic");
+      assert.equal(result.credentialId, "replacement-credential");
+      assert.match(result.recoveryCode, /^[A-Za-z0-9_-]{40,64}$/);
+      assert.equal(db.prepare("SELECT revoked_at FROM passkey_credentials WHERE credential_id='credential-synthetic-1'").get().revoked_at, now.toISOString());
+      assert.equal(db.prepare("SELECT revoked_at FROM auth_sessions WHERE session_hash=?").get(await digest(oldSession)).revoked_at, now.toISOString());
+      assert.equal(await resolveVerifiedSession({ db: api, sessionToken: oldSession, now }), null);
+      assert.deepEqual(await resolveVerifiedSession({ db: api, sessionToken: result.sessionToken, now }),
+        { issuer: "mymoney-next-verified-session", id: "owner-synthetic" });
+
+      const verifiers = db.prepare("SELECT verifier_hash, used_at FROM auth_recovery_verifiers ORDER BY created_at").all();
+      assert.equal(verifiers.length, 2);
+      const consumed = db.prepare("SELECT used_at FROM auth_recovery_verifiers WHERE verifier_hash=?").get(await digest(recoveryCode));
+      const replacement = db.prepare("SELECT verifier_hash, used_at FROM auth_recovery_verifiers WHERE verifier_hash=?").get(await digest(result.recoveryCode));
+      assert.ok(consumed.used_at.startsWith(now.toISOString() + ":"));
+      assert.equal(replacement.used_at, null);
+      assert.notEqual(replacement.verifier_hash, result.recoveryCode);
+      await assert.rejects(createRecoveryRegistrationOptions({ db: api, env, recoveryCode, now, engine }),
+        error => error.code === "recovery_invalid");
+      const replacementOptions = await createRecoveryRegistrationOptions({ db: api, env, recoveryCode: result.recoveryCode, now, engine });
+      assert.ok(replacementOptions.challengeId);
     } finally { db.close(); }
   });
 
