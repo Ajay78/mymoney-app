@@ -1,6 +1,6 @@
 # FM-01K — Authenticated workspace sync implementation
 
-**Status:** Source implementation merged to `staging-next`; staging schema deployment and end-to-end acceptance remain pending. No production cutover approved.  
+**Status:** Source implementation merged to `staging-next`; the dedicated staging Worker is deployed. Staging schema migration and end-to-end acceptance remain pending. No production cutover approved.  
 **Date:** 27 December 2026  
 **Repository:** `Ajay78/mymoney-app`  
 **Scope:** My Money Next staging only.
@@ -67,6 +67,6 @@ Settings changes share the record mutation's idempotency key, workspace revision
 
 ## 6. Release safety
 
-The source PRs are merged. The live staging D1 was checked after merge and still reports migrations 0001–0006 only; migration 0007 is **not applied**. Applying 0007 and deploying the dedicated staging Worker are separate staging operations and have not been performed by this merge action. Next: explicitly approve/apply migration 0007, deploy the dedicated Worker if not automatically deployed, verify the stable-origin Pages → Worker → D1 browser path, then complete iPhone sync acceptance.
+The source PRs are merged. The dedicated staging Worker was automatically deployed after merge: active deployment `2c4572af-3da2-474a-b563-60b785f43ddf`, 100% on version `ba658f7e-abc7-4504-a070-900c39165480` (version 5). Its version metadata confirms the stable staging origin/RP ID and dedicated staging D1 binding. The live staging D1 was checked after merge and still reports migrations 0001–0006 only; migration 0007 is **not applied**. Next: explicitly approve/apply migration 0007 to the dedicated staging D1, verify the stable-origin Pages → Worker → D1 browser path, then complete iPhone sync acceptance.
 
 No real financial records have been imported or synced. No production or legacy resource has been modified. PR merge commits affect only `staging-next`. Production cutover requires a separate explicit approval after migration, backup, reconciliation, recovery and rollback acceptance.
