@@ -1368,3 +1368,13 @@ The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed 
 - Fail-closed regression test commit 0a5cd9c352d500dcc56f2cf4e0af0afa32c2022d was followed by documentation updates. Source/test tree d5cf4ed6cfa0c704ef5674d4e931ee16766a7064 passed frontend workflow #52104808075 and Worker workflow #52104808043. Subsequent commits through 1e063feff08b799d3d05b8e378478b133af7bced changed documentation only.
 - No physical iPhone passkey ceremony, same-origin routing, staging privacy/access acceptance, D1 migration, bootstrap provisioning, Worker deployment or production change is claimed. The staging preview remains synthetic-only; no personal financial data should be entered.
 - Detailed status and gates: docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md.
+
+
+## PR #278 — same-origin Pages Functions proxy foundation (27 December 2026)
+
+- Added Pages Functions routes for /auth/* and /api/workspaces/* and a shared Service Binding proxy named MY_MONEY_API.
+- Proxy is fail-closed unless the environment is explicitly staging, the configured stable HTTPS origin is exact and matches the request, and the service binding exists. It rejects cross-origin requests and preview hostname mismatches; no public Worker URL or production fallback exists.
+- Added tests for missing binding, environment/origin mismatch, cross-origin denial, malformed origin, route allowlisting, original Request forwarding and safe upstream failure. Pages Functions are included in frontend TypeScript checks.
+- Exact code head 79b0db0b11475166196663dfa27cc6b40e8481bd passed frontend workflow #52105364870 and Worker workflow #52105364781.
+- No Cloudflare binding, environment variable, secret, Worker route, D1 migration or deployment was configured. Live service-binding request/IP/rate-limit behaviour remains an acceptance gate; staging previews remain synthetic-only.
+- Detailed implementation and remaining gates: docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md.
