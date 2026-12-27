@@ -1227,3 +1227,16 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+## FM-01J staging acceptance and merge — 27 December 2026
+
+**Status: Staging implementation accepted and merged; overall modernisation remains in progress.** PR #260 squash-merged to `staging-next` as `8b7ee5db49237b93274aece5f8c9bfedfd71436a` after user iPhone acceptance. It adds read-only Data Health coverage across seven canonical groups, auditable review decisions, current-schema local JSON export and validated restore with explicit replacement. The review-discovered discoverability/empty-state issues were corrected in the same PR and accepted on iPhone. Legacy JSON migration, Google Drive/OAuth, automatic cloud backup and backend integration remain deferred. Production release is not implied.
+
+### FM-01K — Integration & Release readiness audit
+- **Status:** Audit drafted; user review/open decisions pending.
+- Live configuration confirms the dedicated Next Pages project has production deployments disabled and previews enabled for all branches, but Cloudflare Access is not enabled and previews are public. Synthetic data only.
+- The dedicated staging Worker remains a fail-closed HTTP 503 placeholder; staging D1 has zero tables; no frontend API integration exists.
+- Current-schema local JSON export/restore is available, but legacy migration and disaster-recovery readiness are not established.
+- PWA/offline behaviour, consolidated cross-module regression, accessibility, backup/rollback rehearsal and production cutover readiness remain unverified.
+- See `FM-01K_INTEGRATION_RELEASE_READINESS_AUDIT.md`. No production/infrastructure implementation is authorised.
