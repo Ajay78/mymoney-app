@@ -85,3 +85,27 @@ The route-denial test was added at `0a5cd9c352d500dcc56f2cf4e0af0afa32c2022d`. E
 7. Complete iPhone review, then proceed to the remaining PWA/offline and migration rehearsal milestones.
 
 **Release rule:** PR #278 stays open and unmerged until the user explicitly says “Merge”. No Worker deployment, D1 migration apply, secret provisioning, production/legacy change or real-data import is authorised by this document.
+
+
+## 8. Pages Functions same-origin proxy — source-only implementation
+
+The Next Pages project now contains two route handlers:
+- `functions/auth/[[path]].ts` proxies `/auth/*`.
+- `functions/api/workspaces/[[path]].ts` proxies `/api/workspaces/*`.
+
+Both call the shared `functions/_shared/staging-api-proxy.ts`. It uses a Pages Service Binding named `MY_MONEY_API` and forwards the original Request internally. It fails closed unless:
+- `MY_MONEY_API_ENV` is exactly `staging`;
+- `MY_MONEY_API_ORIGIN` is an exact HTTPS origin with no path, credentials, query or fragment;
+- the request origin exactly matches that configured stable origin;
+- the Service Binding exists; and
+- the browser request is same-origin.
+
+Missing configuration/binding and upstream exceptions return a generic non-cacheable HTTP 503. Cross-origin requests return 403. Requests outside the allowed path family are not forwarded. There is no public Worker URL fallback and no production target fallback.
+
+The frontend TypeScript project now includes the Pages Functions source so the proxy handlers are typechecked. Tests cover missing binding, non-staging environment, preview-host mismatch, cross-origin denial, malformed/insecure origin, path allowlisting, original Request forwarding and safe upstream failure.
+
+**Exact-head verification:** code head `79b0db0b11475166196663dfa27cc6b40e8481bd` passed frontend workflow `52105364870` (typecheck, ESLint, unit tests, production build and lockfile artifact) and Worker workflow `52105364781` (Worker/D1 tests and no-binding Wrangler dry-run bundle).
+
+**Not configured:** no Pages Service Binding, Pages environment variable, Worker environment variable, Worker route or secret has been added in Cloudflare. The proxy code is inert until the missing binding/configuration is deliberately supplied. Public preview hostnames are rejected when they differ from the exact configured origin.
+
+Before live activation, perform a synthetic end-to-end test that verifies the original browser IP/rate-limit behaviour through the Pages Service Binding; do not assume IP headers survive all same-zone/cross-zone service paths unchanged. Cloudflare documents that Worker subrequest `CF-Connecting-IP` behaviour depends on whether the call is same-zone or cross-zone: https://developers.cloudflare.com/fundamentals/reference/http-headers/.
