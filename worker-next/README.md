@@ -128,3 +128,6 @@ This handler is **not imported by `src/index.js`** and no route is enabled. The 
 
 
 **Real-verifier cryptographic fixture:** the auth tests now construct a synthetic P-256 authenticator credential, a CBOR `fmt=none` registration attestation and a signed WebAuthn assertion, then pass both through the real SimpleWebAuthn registration and authentication verifiers. Exact implementation head `323441db26e6e30a64e88cc7b3790400e93fcf39`, GitHub Actions run `52102002061`: **80 tests passed, 0 failed**. Wrangler 4.177.0 dry-run bundle succeeded (750.60 KiB; 138.45 KiB gzip), found no bindings and exited without deployment. This is valid cryptographic library integration coverage, not a browser or iPhone authenticator test.
+
+
+**Latest route hardening verification:** exact implementation head `609ecc1c7c55195bf0c8a6369b3c0f9bd0066169`, GitHub Actions run `52102210132`: **81 tests passed, 0 failed**. Per-IP plus per-bootstrap/recovery-code/per-credential rate limits and expired-bucket cleanup are covered; Wrangler 4.177.0 dry-run bundle succeeded (751.38 KiB; 138.58 KiB gzip), found no bindings and exited without deployment. This remains source-only; the Worker entry point returns HTTP 503.
