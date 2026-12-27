@@ -108,6 +108,8 @@ describe("consistent workspace snapshot reads", () => {
   it("fails closed on corrupt stored JSON", async () => {
     const db = seed();
     try {
+      // Bypass the schema CHECK only to simulate legacy/corrupt storage on disk.
+      db.exec("PRAGMA ignore_check_constraints = ON;");
       db.prepare("UPDATE workspace_records SET payload_json='not-json' WHERE record_id='account-1'").run();
       await assert.rejects(
         readWorkspaceSnapshot({ db: createD1(db), principal, workspaceId: "ws-read" }),
