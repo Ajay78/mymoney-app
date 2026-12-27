@@ -134,7 +134,10 @@ async function saveCheckpoint(payload: string, scope: string): Promise<void> {
     if (!parsed || typeof parsed.updatedAt !== "string" || !parsed.data || typeof parsed.data !== "object") {
       throw new Error("The saved workspace could not be packaged as a recovery point.");
     }
-    const recordCount = Object.values(parsed.data).reduce<number>((total, value) => total + (Array.isArray(value) ? value.length : value && typeof value === "object" ? 1 : 0), 0);
+    const recordCount = Object.values(parsed.data).reduce((total: number, value: unknown): number => {
+      if (Array.isArray(value)) return total + value.length;
+      return total + (value !== null && typeof value === "object" ? 1 : 0);
+    }, 0);
     const createdAt = new Date().toISOString();
     const checkpoint: LocalCheckpoint = {
       id: `${scope}:${createdAt}:${Math.random().toString(36).slice(2, 8)}`,
