@@ -23,21 +23,23 @@ async function setup(status: "committed" | "rejected" | "not_found_now" | "in_pr
     sourceSha256: "b".repeat(64), checkpointId: "checkpoint-test", checkpointSha256: "c".repeat(64),
     mapperVersion: "test-v1", preImportRevision: 3, expectedCollectionCounts: { accounts: 1 }
   }, "2026-12-27T10:00:00.000Z");
-  const remote: ImportRemoteSnapshot = { workspaceId: "workspace-test", revision: 4, value: { imported: true } };
+  const before: ImportRemoteSnapshot = { workspaceId: "workspace-test", revision: 3, value: { imported: false } };
+  const after: ImportRemoteSnapshot = { workspaceId: "workspace-test", revision: status === "rejected" ? 3 : 4, value: status === "rejected" ? { imported: false } : { imported: true } };
+  let reads = 0;
   const calls = { submitted: 0, resumed: 0, blocked: 0 };
   const runtime: LegacyImportRuntime = {
     freezeWorkspace: async () => undefined,
     resumeWorkspace: async () => { calls.resumed += 1; },
     keepWorkspaceBlocked: async () => { calls.blocked += 1; },
     verifyPreImportCheckpoint: async () => true,
-    readWorkspace: async () => remote,
+    readWorkspace: async () => { reads += 1; return reads === 1 ? before : after; },
     submitAtomicMutation: async () => { calls.submitted += 1; },
     lookupIdempotency: async () => status,
     reconcile: async () => ({ matches: true, auditEventPresent: true }),
     matchesPreImportSnapshot: async () => status === "rejected",
     containsCandidateSnapshot: async () => false
   };
-  return { journal, record, runtime, calls, remote };
+  return { journal, record, runtime, calls };
 }
 
 describe("one-shot legacy import coordinator", () => {
