@@ -389,6 +389,16 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.code === "duplicate-recurring-template-owner")).toBe(true);
   });
 
+  it("does not invent a zero liability rate or zero remaining term when source fields are absent", () => {
+    const source = fixture();
+    const { rate: _rate, remainingMonths: _months, ...liability } = source.liabilities[0];
+    source.liabilities[0] = liability as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "invalid-rate" && x.field === "rate")).toBe(true);
+    expect(result.issues.some(x => x.code === "invalid-remaining-months")).toBe(true);
+  });
+
   it("rejects negative non-negative financial amounts across assets, liabilities, investments and plans", () => {
     const source = fixture();
     source.assets[0] = { ...source.assets[0], value: -1 } as never;
