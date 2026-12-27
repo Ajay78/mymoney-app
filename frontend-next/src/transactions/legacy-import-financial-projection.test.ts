@@ -56,9 +56,14 @@ describe("ambiguous import recovery state machine", () => {
       lookup: "committed", candidateReadBackMatches: true, preImportReadBackMatches: false, fullReconciliationPassed: true,
     })).toBe("committed");
   });
-  it("marks not committed only with definitive server evidence and unchanged pre-import snapshot", () => {
+  it("keeps a missing lookup ambiguous because the original request may still commit", () => {
     expect(classifyAmbiguousImportOutcome({
       lookup: "not_found", candidateReadBackMatches: false, preImportReadBackMatches: true, fullReconciliationPassed: false,
+    })).toBe("unknown");
+  });
+  it("marks not committed only after explicit rejection and unchanged pre-import snapshot", () => {
+    expect(classifyAmbiguousImportOutcome({
+      lookup: "rejected", candidateReadBackMatches: false, preImportReadBackMatches: true, fullReconciliationPassed: false,
     })).toBe("not_committed");
   });
   it("blocks conflicting and unavailable evidence without permitting retry", () => {
