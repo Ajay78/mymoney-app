@@ -1,0 +1,170 @@
+import { localBackupProvider, type BackupProvider, type LocalCheckpoint } from "../backup/backup-manager";
+import type { LegacyMigrationResult } from "./legacy-migration";
+
+export const LEGACY_MIGRATION_MAPPER_VERSION = "fm01k-legacy-v1";
+export const MIGRATION_MANIFEST_VERSION = 1 as const;
+
+export type MigrationDryRunManifest = Readonly<{
+  manifestVersion: 1;
+  mapperVersion: string;
+  generatedAt: string;
+  source: {
+    sha256: string;
+    byteLength: number;
+    updatedAt: string | null;
+    collectionCounts: Record<string, number>;
+    nestedRepaymentCount: number;
+    totalRecordCount: number;
+  };
+  target: {
+    collectionCounts: Record<string, number> | null;
+    totalRecordCount: number | null;
+  };
+  diagnostics: {
+    blockingCount: number;
+    warningCount: number;
+    issues: LegacyMigrationResult["issues"];
+  };
+  importEligible: false;
+}>;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+function countArrays(value: Record<string, unknown>): Record<string, number> {
+  return Object.fromEntries(Object.entries(value)
+    .filter(([, item]) => Array.isArray(item))
+    .map(([key, item]) => [key, (item as unknown[]).length])
+    .sort(([a], [b]) => a.localeCompare(b)));
+}
+
+function total(counts: Record<string, number>): number {
+  return Object.values(counts).reduce((sum, count) => sum + count, 0);
+}
+
+async function sha256(text: string): Promise<string> {
+  if (!globalThis.crypto?.subtle) throw new Error("Secure SHA-256 fingerprinting is unavailable in this browser.");
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** Creates a privacy-minimised, deterministic dry-run manifest from the exact selected file text. */
+export async function buildLegacyMigrationManifest(
+  sourceText: string,
+  result: LegacyMigrationResult,
+  generatedAt = new Date().toISOString(),
+  mapperVersion = LEGACY_MIGRATION_MAPPER_VERSION
+): Promise<MigrationDryRunManifest> {
+  if (typeof sourceText !== "string" || !sourceText.length) throw new TypeError("A non-empty source backup is required.");
+  if (!isRecord(result.sourceArchive)) throw new TypeError("The migration result has no valid source archive.");
+  const sourceCounts = countArrays(result.sourceArchive);
+  const targetCounts = result.candidate ? countArrays(result.candidate as unknown as Record<string, unknown>) : null;
+  const nestedRepaymentCount = Array.isArray(result.sourceArchive.lendingLoans)
+    ? (result.sourceArchive.lendingLoans as unknown[]).reduce((sum, loan) =>
+      sum + (isRecord(loan) && Array.isArray(loan.repayments) ? loan.repayments.length : 0), 0)
+    : 0;
+  const sourceRecordCount = total(sourceCounts) + nestedRepaymentCount;
+  const targetRecordCount = targetCounts ? total(targetCounts) : null;
+  const blockingCount = result.issues.filter(item => item.severity === "error").length;
+  const warningCount = result.issues.filter(item => item.severity === "warning").length;
+  return {
+    manifestVersion: MIGRATION_MANIFEST_VERSION,
+    mapperVersion,
+    generatedAt,
+    source: {
+      sha256: await sha256(sourceText),
+      byteLength: new TextEncoder().encode(sourceText).byteLength,
+      updatedAt: typeof result.sourceArchive._backupUpdatedAt === "string" ? result.sourceArchive._backupUpdatedAt : null,
+      collectionCounts: sourceCounts,
+      nestedRepaymentCount,
+      totalRecordCount: sourceRecordCount
+    },
+    target: { collectionCounts: targetCounts, totalRecordCount: targetRecordCount },
+    diagnostics: { blockingCount, warningCount, issues: result.issues.map(item => ({ ...item })) },
+    // Deliberately hard-disabled until a separately reviewed atomic importer exists.
+    importEligible: false
+  };
+}
+
+/** Re-fingerprint the exact file immediately before any future migration action. */
+export async function verifyMigrationSourceFingerprint(sourceText: string, expectedSha256: string): Promise<boolean> {
+  if (!/^[a-f0-9]{64}$/.test(expectedSha256)) return false;
+  return (await sha256(sourceText)) === expectedSha256;
+}
+
+export type RollbackCheckpointResult = Readonly<{
+  checkpoint: Omit<LocalCheckpoint, "payload">;
+  payloadSha256: string;
+}>;
+
+function recordCountFromEnvelope(payload: string): { updatedAt: string; recordCount: number } {
+  let parsed: unknown;
+  try { parsed = JSON.parse(payload); } catch { throw new Error("The pre-import workspace export is not valid JSON."); }
+  if (!isRecord(parsed) || parsed.schemaVersion !== 1 || typeof parsed.updatedAt !== "string" || !isRecord(parsed.data)) {
+    throw new Error("A supported version 1 workspace export is required before migration.");
+  }
+  const count = Object.values(parsed.data).reduce((sum, item) =>
+    sum + (Array.isArray(item) ? item.length : item !== null && typeof item === "object" ? 1 : 0), 0);
+  return { updatedAt: parsed.updatedAt, recordCount: count };
+}
+
+/**
+ * Saves and reads back a verified same-device rollback checkpoint.
+ * This helper never uploads data and never modifies the active workspace.
+ */
+export async function createVerifiedMigrationRollbackCheckpoint(args: {
+  payload: string;
+  scope: string;
+  provider?: BackupProvider;
+  createdAt?: string;
+  id?: string;
+}): Promise<RollbackCheckpointResult> {
+  const { payload, scope, provider = localBackupProvider } = args;
+  if (!scope.trim()) throw new TypeError("A workspace-specific recovery scope is required.");
+  const envelope = recordCountFromEnvelope(payload);
+  const createdAt = args.createdAt ?? new Date().toISOString();
+  const id = args.id ?? `migration-rollback:${scope}:${createdAt}:${globalThis.crypto.randomUUID()}`;
+  const payloadSha256 = await sha256(payload);
+  const checkpoint: LocalCheckpoint = {
+    id, scope, createdAt, workspaceUpdatedAt: envelope.updatedAt,
+    recordCount: envelope.recordCount, payload
+  };
+  await provider.save(checkpoint);
+  const verified = await provider.read(id);
+  if (!verified || verified.scope !== scope || verified.payload !== payload
+    || verified.recordCount !== envelope.recordCount || await sha256(verified.payload) !== payloadSha256) {
+    throw new Error("The pre-import rollback checkpoint could not be verified. Migration must not continue.");
+  }
+  const { payload: _payload, ...metadata } = verified;
+  return { checkpoint: metadata, payloadSha256 };
+}
+
+/**
+ * Restores a verified checkpoint only after first saving a guard checkpoint
+ * for the current workspace. The restore callback must validate the payload
+ * and perform its own all-or-nothing replacement.
+ */
+export async function rollbackFromMigrationCheckpoint(args: {
+  checkpointId: string;
+  scope: string;
+  currentPayload: string;
+  provider?: BackupProvider;
+  restore: (payload: string) => void | Promise<void>;
+  createdAt?: string;
+}): Promise<RollbackCheckpointResult> {
+  const provider = args.provider ?? localBackupProvider;
+  const checkpoint = await provider.read(args.checkpointId);
+  if (!checkpoint || checkpoint.scope !== args.scope) {
+    throw new Error("The selected rollback checkpoint is missing or belongs to another workspace.");
+  }
+  recordCountFromEnvelope(checkpoint.payload);
+  const guard = await createVerifiedMigrationRollbackCheckpoint({
+    payload: args.currentPayload,
+    scope: args.scope,
+    provider,
+    createdAt: args.createdAt
+  });
+  // The caller's restore function is invoked only after the current state is safely checkpointed.
+  await args.restore(checkpoint.payload);
+  return guard;
+}
