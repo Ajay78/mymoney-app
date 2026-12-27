@@ -109,3 +109,16 @@ The frontend TypeScript project now includes the Pages Functions source so the p
 **Not configured:** no Pages Service Binding, Pages environment variable, Worker environment variable, Worker route or secret has been added in Cloudflare. The proxy code is inert until the missing binding/configuration is deliberately supplied. Public preview hostnames are rejected when they differ from the exact configured origin.
 
 Before live activation, perform a synthetic end-to-end test that verifies the original browser IP/rate-limit behaviour through the Pages Service Binding; do not assume IP headers survive all same-zone/cross-zone service paths unchanged. Cloudflare documents that Worker subrequest `CF-Connecting-IP` behaviour depends on whether the call is same-zone or cross-zone: https://developers.cloudflare.com/fundamentals/reference/http-headers/.
+
+
+## 9. Protected workspace browser client — source-only
+
+The frontend now has `src/auth/workspace-api.ts` with typed snapshot and atomic-mutation calls:
+- Snapshot reads use relative same-origin `/api/workspaces/:workspaceId`, same-origin credentials and no-store caching.
+- Mutations use `/api/workspaces/:workspaceId/mutations`, include the CSRF token from the host-only cookie, and send the expected workspace revision, changes and idempotency key.
+- Client-side checks reject invalid workspace IDs, non-positive revisions, empty change arrays and missing/invalid idempotency keys before sending.
+- The response contract matches the Worker snapshot shape: `collections`, `settings`, `revisions`, role, workspace revision and diagnostics.
+
+The client is not wired into the app's existing local store or any module. No authenticated D1 read/write is enabled.
+
+**Exact code head:** `ee354d8dc0d1cb684a010abe3402d7ca5054dacf` passed frontend workflow `52105915257` (TypeScript, ESLint, unit tests, production build and lockfile artifact) and Worker workflow `52105915218` (Worker/D1 tests and no-binding Wrangler dry-run bundle). Frontend tests: 48 files, 470 tests passed.
