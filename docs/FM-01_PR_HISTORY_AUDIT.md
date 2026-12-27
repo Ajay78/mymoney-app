@@ -1098,3 +1098,38 @@ PR #248 (`docs(fm01h): audit investments, liabilities and wealth`) is open again
 ## PR #251 — user-directed Wealth redesign follow-up — 27 December 2026
 
 The first H3 Wealth presentation was rejected as complicated and visually plain/documentation-like. The follow-up redesign changes the screen hierarchy and removes Broker Cash from the visible experience. The audited legacy net-worth formula is restored as source-of-truth: Bank/Cash + recorded investment holdings + Personal Lending principal receivables + manual Property/Other assets − liabilities. Investment-type account balances are excluded separately to avoid double counting; no broker classification action or data migration remains. New UI uses a net-worth hero, compact allocation, four asset rows, liabilities summary and progressive disclosure for manual asset maintenance/calculation details. This remains part of open PR #251, staging-only. Exact code-head Actions run 52046752163 passed TypeScript, ESLint, all 392 tests and production build. Exact code-head Cloudflare Pages preview https://10553d44.mymoney-staging.pages.dev/?testData=1&section=wealth deployed successfully for commit f2c5490962d39bb29c13cc7ae3e03fa1c1d2c4d4. User iPhone acceptance and explicit staging merge approval remain pending; no production release is implied.
+
+
+## PR #249 — FM-01H H1 Investments — merged to staging-next
+- Merge commit: `ccbfaa67586ecfff2464e3fc8965bed6b90649e0`; user iPhone staging acceptance recorded before merge.
+- Adds canonical holdings, dated manual valuations, explicitly linked contributions, invested-basis adjustments, local persistence/audit history and the Investments workspace.
+
+## PR #250 — FM-01H H2 Loans & Liabilities — merged to staging-next
+- Merge commit: `1fd54ba6f78a7c803e18b76321244b18d54466d6`; user iPhone staging acceptance recorded before merge.
+- Adds liabilities, payoff estimates, dated balance history and reciprocal recurring-EMI association with synthetic test coverage.
+
+## PR #251 — FM-01H H3 Wealth consolidation and legacy parity — merged to staging-next
+- Merge commit: `50fae4191140955ebf228caab5b261d4d994586b`.
+- Delivers consolidated net worth, combined Assets list for holdings and manual assets, next-month Upcoming commitments, and corrected Wealth routing. Upcoming commitments remain planning-only and excluded from net worth. No production release is implied.
+
+## PR #252 — app-wide implemented-workspace visual redesign — merged to staging-next
+- Merge commit: `ae8f9598aa634db5f420eb880a1461f810b8272d`.
+- Applies the cross-workspace design uplift to implemented workspaces; no change to financial source records or calculation contracts is recorded here.
+
+## PR #253 — Calendar dark-mode date readability — merged to staging-next
+- Merge commit: `fd7e98c3dd67294ac04cf7a95c84311219ca303e`; user iPhone acceptance recorded before merge.
+- Presentation-only contrast refinement.
+
+## PR #254 — Wealth dark-mode semantic contrast — merged to staging-next
+- Merge commit: `c3aebc8bd3cbb1a459730dfeeac12e4bc7f29aa6`; user iPhone acceptance recorded before merge.
+- Presentation-only warning/error contrast refinement.
+
+## PR #255 — Investments primary-action theme consistency — merged to staging-next
+- Merge commit: `1bb8b2186b3dfbb81099a93bffa6215f1747a2f4`; user iPhone acceptance recorded before merge.
+- Presentation-only shared primary-action theme-token refinement. A separate Cloudflare Worker build failure was reported for the PR head; the Pages preview and frontend verification are separate from Worker deployment. No Worker deployment success is claimed.
+
+## FM-01I — Analytics & Reports audit kickoff — 27 December 2026
+- Read-only source comparison: legacy `main` `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`; Next `staging-next` `1bb8b2186b3dfbb81099a93bffa6215f1747a2f4`.
+- Design brief: `docs/FM-01I_ANALYTICS_REPORTS_AUDIT_DESIGN.md`.
+- Reports remains a generic placeholder in Next. Legacy reports and spending analysis have been inventoried, including formulas, category/uncategorised views, six-month trends, alerts, monthly CSV/PDF exports and cross-module double-counting risks.
+- This is discovery/design only. No runtime code, financial formula, schema, persistence, backend or production change is included. Next step is user review of open decisions, then a separate implementation PR.

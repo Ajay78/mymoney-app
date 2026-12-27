@@ -1289,3 +1289,14 @@ User feedback rejected the first H3 Wealth UI as overly complicated, plain and d
 - Pending: exact-head validation and staging device acceptance. No merge or production release is implied.
 
 - Wealth action contrast refinement: strengthen Add asset, Manage and View details buttons/links in light and dark themes; ensure keyboard focus visibility.
+
+
+## FM-01H staging reconciliation and next legacy module — 27 December 2026
+
+PRs #249–#251 delivered the Investments, Loans & Liabilities and consolidated Wealth slices to `staging-next`. PR #252 then applied the app-wide visual redesign to implemented workspaces. PRs #253–#255 delivered targeted Calendar, Wealth and Investments visual/accessibility refinements; the user passed iPhone staging checks for those three fixes and authorised their merges. All are staging merges only. Current `staging-next` is `1bb8b2186b3dfbb81099a93bffa6215f1747a2f4`; production `main` remains `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`.
+
+H3.3 legacy Wealth parity is delivered in PR #251: one combined Assets list for investment holdings and manual Property/Other assets; next-month unpaid/part-paid one-time and active recurring Expense commitments; and corrected More → Wealth routing. Upcoming commitments remain planning-only and excluded from net worth. Broker Cash remains removed from the visible Wealth experience; no broker classification workflow or migration is introduced.
+
+**Next canonical legacy workstream: FM-01I — Analytics & Reports.** A read-only audit/design brief is being prepared in `docs/FM-01I_ANALYTICS_REPORTS_AUDIT_DESIGN.md`. The legacy report experience includes selected-month metrics, cash-flow and savings rates, month comparisons, spending categories/uncategorised review, six-month trends, recurring Expense estimate, category drill-down/alerts, and monthly CSV/PDF exports. The Next Reports route is still a generic placeholder. FM-01I must use canonical source records from FM-01E–FM-01H, prevent linked-record double counting, and remain synthetic-data-only. The immediate next step is review of the design and open decisions, followed by a focused pure-selector/test foundation before UI implementation.
+
+Full Data Health/Audit/Corrections and backup/import parity remain FM-01J. Full cross-module Reports PDF/CSV and analytics are FM-01I. No production `main`, Worker, D1, OAuth, Drive, real financial data or cutover changes are authorised.
