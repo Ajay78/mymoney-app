@@ -13,7 +13,7 @@ import WealthWorkspace from "./transactions/WealthWorkspace";
 import ReportsWorkspace from "./transactions/ReportsWorkspace";
 import SecureAccessPanel from "./SecureAccessPanel";
 import WorkspaceSyncPanel from "./WorkspaceSyncPanel";
-import { connectWorkspaceSync, retryWorkspaceSync } from "./auth/workspace-sync-runtime";
+import { connectWorkspaceSync } from "./auth/workspace-sync-runtime";
 import { getWorkspaceSnapshot, hydrateWorkspaceFromRemote, setWorkspaceSyncBootstrapPending } from "./transactions/store";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, WORKSPACE_STORAGE_KEY, type WorkspaceImportPreview } from "./transactions/store";
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
@@ -196,7 +196,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   return <section id="settings-workspace" className="section-workspace settings-workspace">
     <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences and local data tools.</p></div>
     <SecureAccessPanel />
-    <WorkspaceSyncPanel />
+    <WorkspaceSyncPanel onRetry={() => { void connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote); }} />
     <section className="settings-card" aria-labelledby="settings-appearance-title">
       <details className="settings-appearance-disclosure">
         <summary className="settings-appearance-summary">
@@ -327,7 +327,7 @@ function App() {
       }
     };
     const sessionChanged = () => { void connect(); };
-    const online = () => { void retryWorkspaceSync(); };
+    const online = () => { void connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote); };
     void connect();
     window.addEventListener("mymoney:passkey-session-changed", sessionChanged);
     window.addEventListener("online", online);
