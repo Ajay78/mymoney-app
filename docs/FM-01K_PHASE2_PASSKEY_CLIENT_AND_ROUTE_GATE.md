@@ -122,3 +122,16 @@ The frontend now has `src/auth/workspace-api.ts` with typed snapshot and atomic-
 The client is not wired into the app's existing local store or any module. No authenticated D1 read/write is enabled.
 
 **Exact code head:** `ee354d8dc0d1cb684a010abe3402d7ca5054dacf` passed frontend workflow `52105915257` (TypeScript, ESLint, unit tests, production build and lockfile artifact) and Worker workflow `52105915218` (Worker/D1 tests and no-binding Wrangler dry-run bundle). Frontend tests: 48 files, 470 tests passed.
+
+
+## 10. Read-only Cloudflare topology review — 27 December 2026
+
+A live read-only inventory was completed after the source-only proxy work:
+- The dedicated staging Worker remains deployed with workers.dev disabled. Its architecture inventory did not report an incoming Pages Service Binding.
+- The dedicated Pages project is `mymoney-next-staging`, with the stable project hostname `mymoney-next-staging.pages.dev`. Its Git integration points at this repository, production branch is `main`, production deployments are disabled, and preview deployments are enabled for all branches.
+- The Pages project reports `uses_functions=true`, so the new Functions routes are recognized by the project. The project response showed no configured environment variables. The current preview deployment for this branch was still in its build stage at the time of inspection.
+- The Worker inventory reports no public workers.dev endpoint and no incoming Service Binding. No Cloudflare configuration was changed during this review.
+
+This confirms that the new Pages proxy source is not connected to the staging Worker yet. The broad preview setting plus lack of evidenced Access protection means all PR previews must continue to be treated as public/synthetic-only. Do not provision owner credentials or enter personal financial data.
+
+Before enabling the proxy, separately review the exact Pages Service Binding target, Pages preview/production binding separation, stable-origin variables, Worker AUTH_ORIGIN/RP ID, D1 identity and client-IP/rate-limit behaviour. No production deployment, Worker route, binding, secret, D1 migration or Access change was made.
