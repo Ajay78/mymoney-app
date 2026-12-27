@@ -285,3 +285,26 @@ All four PRs were merged successfully on 27 December 2026 in dependency order, u
 - The local pre-hydration archive remains downloadable from Settings. Do not delete local records or import them automatically.
 - Public branch previews remain synthetic-only. Production `main`, production Pages/Worker/D1, OAuth/Drive and legacy services remain untouched. Production cutover requires separate explicit approval.
 
+
+
+
+## 14. Current verified state after PR #286 — 27 December 2026
+
+This section supersedes contradictory older status statements in Sections 11–13.
+
+### Source and staging
+- `staging-next` currently points to `09dd30badf9d8dd9d86b042b7008d584ce2ad979` (PR #286 merge). PR #286 adds authenticated, bounded, read-only server audit history. Worker safety/D1 tests and frontend typecheck/lint/unit/build all passed before merge.
+- Migration `0007_atomic_workspace_settings.sql` **has been applied to the dedicated staging D1**. A D1 time-travel bookmark was captured before schema changes. The latest verification found seven migrations and 10 triggers. This is staging-only.
+- The user completed iPhone staging acceptance: passkey sign-in, workspace sync, write and refresh persistence, offline expense queue and retry, edit and delete persistence, sign-out, fresh passkey login, app restart and private Safari sign-in. The synthetic test expense was deleted and its absence after refresh was verified.
+- Simultaneous multi-session conflict acceptance was not completed; the user asked to proceed without further manual testing. Automated conflict coverage is in PR #285 and does not substitute for that manual scenario.
+- No real financial records were imported. The legacy app, frozen legacy branch, legacy backup and Google Drive remain untouched.
+
+### Open work
+- PR #285 (`fm01k-recovery-conflict-hardening`) remains an open draft; exact-head Worker and frontend CI passed. Do not treat it as merged.
+- PR #287 (`fm01k-migration-safety`) adds local-only migration manifest and rollback primitives. Its import guard remains permanently false in this milestone; no source file upload, remote import or D1 write is included.
+- Public Pages previews remain synthetic-only. Never select the personal legacy backup in a public preview or include its values in GitHub, fixtures, logs or test output.
+- A verified local checkpoint protects only the local workspace. Any future remote import requires one atomic D1 transaction, a separate atomic remote compensation/rollback design, revision guards, audit and full post-commit reconciliation.
+
+### Isolation
+- Use only `mymoney-next-staging`, `mymoney-next-staging-api` and `mymoney-staging-db` for staging work.
+- Production `main`, production Pages/Worker/D1, legacy app, OAuth/Drive and credentials are outside scope and remain unchanged. Production cutover and real-data import require separate explicit approval.
