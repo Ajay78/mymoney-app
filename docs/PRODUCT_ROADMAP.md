@@ -1354,3 +1354,12 @@ Legacy parity was checked against `main` at `0bd19e7df9607ca3b06e550ae0e5fe7261d
 **Important scope boundary:** local JSON export/restore is implemented for the current versioned Next workspace only. Legacy-format conversion and Google Drive OAuth/automatic backup/Drive restore are not enabled in the public synthetic preview; they require a separate, field-mapped migration and independently verified backend isolation. No Worker, D1, API, OAuth, Drive credential, production data, production Pages or `main` changes are included.
 
 Status: implementation in progress; exact-head TypeScript, ESLint, unit tests, production build, isolated Pages preview and iPhone review remain pending. PR #260 is draft/open/unmerged. Production remains untouched.
+
+
+## FM-01J validation update — 27 December 2026
+
+- Frontend Next verification passed on application commit `a6ef3718420300044ed27bcb0e92ab83d63d38ca`, workflow run #1165: TypeScript, ESLint, **43 test files / 413 tests**, and production build all passed.
+- Dedicated Cloudflare Pages project `mymoney-next-staging` preview deployment `2584a76c-4ec3-4f6e-91ab-9585f482fef6` succeeded for the same application commit: https://2584a76c.mymoney-next-staging.pages.dev
+- iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
+- A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
+- No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.

@@ -811,3 +811,12 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Affected documents:** `PRODUCT_ROADMAP.md`, `FEATURE_REGISTER.md`, `FM-01_PR_HISTORY_AUDIT.md`, `CURRENT_STAGING_OPERATIONS.md`, `FRONTEND_MODERNIZATION_PLAN.md`, and `FM-01J_PLATFORM_DATA_SAFETY_AUDIT.md`.
 - **Approval reference:** User instruction on 27 December 2026: “Implement in bulk at same pr in one go.”
 - **Consequences:** PR #260 is the sole implementation PR. It must pass exact-head CI, isolated Pages preview and iPhone review before merge. Google Drive and legacy-format migration remain deferred until separately mapped and isolated.
+
+
+## FM-01J validation update — 27 December 2026
+
+- Frontend Next verification passed on application commit `a6ef3718420300044ed27bcb0e92ab83d63d38ca`, workflow run #1165: TypeScript, ESLint, **43 test files / 413 tests**, and production build all passed.
+- Dedicated Cloudflare Pages project `mymoney-next-staging` preview deployment `2584a76c-4ec3-4f6e-91ab-9585f482fef6` succeeded for the same application commit: https://2584a76c.mymoney-next-staging.pages.dev
+- iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
+- A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
+- No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
