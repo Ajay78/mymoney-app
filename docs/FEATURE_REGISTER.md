@@ -1282,3 +1282,8 @@ PR #267 adds a local-only legacy backup dry run in Settings. The browser parses 
 ## FM-01K — local dry-run and projection (27 December 2026)
 
 PR #267 now provides a browser-memory-only legacy JSON dry run in Settings. It reports collection counts, blocking issues/warnings, projected account balances and Lending Pool postings/balance using existing pure projection logic. No upload, storage write, recovery point, workspace restore or import occurs; `canImport` remains false. Linked repayment interest is checked against one loan/repayment identity and duplicate linked income is blocked. Remaining work is expanded Pool/Cash source-pair fixtures and iPhone review with synthetic JSON only. Exact-head Actions run 52084818001 passed TypeScript, ESLint, 421 tests across 44 files and production build; preview https://6400646f.mymoney-next-staging.pages.dev.
+
+
+### FM-01K — expanded synthetic reconciliation fixtures (27 December 2026)
+
+Added synthetic end-to-end dry-run fixtures for Lending Pool source pairing (account funding, principal lent, principal/interest repaid, Pool adjustments) and historical Cash include/exclude treatment around the Cash Wallet opening date. Expected balances are asserted in minor units, and the fixture verifies that the linked Pool interest Income is not posted a second time. Exact-head CI and Pages deployment for the new test commit are pending; no importer, real backup, cloud connection or production/legacy service change is included.
