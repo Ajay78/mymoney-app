@@ -3,6 +3,7 @@ import {
   SYNC_COLLECTIONS, buildWorkspaceChanges, createWorkspaceMutation,
   fromRemoteSnapshot, toRemoteCollections, toRemoteSettings
 } from "./workspace-sync";
+import type { SyncCollection } from "./workspace-sync";
 import type { WorkspaceSnapshot } from "../transactions/store";
 import type { SyncCollection } from "./workspace-sync";
 

@@ -77,3 +77,16 @@ export async function mutateWorkspace<T = unknown>(
     body: JSON.stringify(mutation)
   });
 }
+
+export interface CurrentWorkspaceResponse {
+  workspaceId: string;
+  role: "owner" | "editor" | "viewer";
+  workspaceRevision: number;
+}
+
+export function getCurrentWorkspace(): Promise<CurrentWorkspaceResponse> {
+  return request<CurrentWorkspaceResponse>("/api/workspaces/current", {
+    method: "GET",
+    headers: {}
+  });
+}
