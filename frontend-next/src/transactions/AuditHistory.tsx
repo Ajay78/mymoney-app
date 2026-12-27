@@ -17,7 +17,7 @@ const entityNames: Record<AuditEvent["entityType"], string> = {
   account: "Account", transaction: "Transaction", "cash-adjustment": "Cash adjustment",
   reconciliation: "Reconciliation", "lending-loan": "Lending loan", "lending-pool-fund": "Lending Pool funding", "lending-pool-adjustment": "Lending Pool adjustment", "lending-pool-opening": "Lending Pool opening balance", "lending-pool-reconciliation": "Lending Pool reconciliation", "cash-legacy-review": "Historical Cash review",
   budget: "Budget", goal: "Savings goal", "goal-entry": "Goal activity", "recurring-template": "Recurring template", "recurring-occurrence": "Recurring occurrence", "payment-commitment": "Payment commitment",
-  "investment-holding": "Investment holding", "investment-valuation": "Investment valuation", "investment-contribution": "Investment contribution", "investment-basis-adjustment": "Invested-basis correction", liability: "Loan / liability", "manual-asset": "Manual asset", "wealth-account-classification": "Broker cash classification",
+  "investment-holding": "Investment holding", "investment-valuation": "Investment valuation", "investment-contribution": "Investment contribution", "investment-basis-adjustment": "Invested-basis correction", liability: "Loan / liability", "manual-asset": "Manual asset", "wealth-account-classification": "Broker cash classification", workspace: "Workspace",
 };
 
 function record(value: unknown): Record<string, unknown> {
