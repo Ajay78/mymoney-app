@@ -170,4 +170,17 @@ describe("My Money Next staging Home", () => {
     expect(within(mobileNav).getByRole("button", { name: "Activity" })).toHaveAttribute("aria-current", "page");
   });
 
+  it("uses the shared outlined interactive icons for every More shortcut", () => {
+    render(<App />);
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: "More" }));
+    const shortcuts = document.querySelectorAll("button.more-menu-card");
+    expect(shortcuts).toHaveLength(10);
+    shortcuts.forEach((shortcut) => {
+      expect(shortcut.querySelector("svg.tab-icon")).toBeInTheDocument();
+      expect(shortcut.querySelector(".more-menu-icon")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Reports/ }));
+    expect(screen.getByRole("heading", { name: "Follow the details." })).toBeInTheDocument();
+  });
+
 });
