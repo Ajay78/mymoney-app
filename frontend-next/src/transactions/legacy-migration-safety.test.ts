@@ -92,6 +92,35 @@ describe("verified local migration rollback checkpoints", () => {
     expect((await provider.list("staging-workspace")).length).toBe(2);
   });
 
+  it("blocks rollback when the checkpoint fingerprint does not match", async () => {
+    const provider = new MemoryProvider();
+    await createVerifiedMigrationRollbackCheckpoint({
+      payload: envelope("before"), scope: "staging-workspace", provider, id: "checkpoint"
+    });
+    let invoked = false;
+    await expect(rollbackFromMigrationCheckpoint({
+      checkpointId: "checkpoint", expectedCheckpointSha256: "0".repeat(64),
+      scope: "staging-workspace", currentPayload: envelope("current"), provider,
+      restore: () => { invoked = true; }
+    })).rejects.toThrow("fingerprint does not match");
+    expect(invoked).toBe(false);
+    expect((await provider.list("staging-workspace")).length).toBe(1);
+  });
+
+  it("keeps the guard checkpoint when the restore callback fails", async () => {
+    const provider = new MemoryProvider();
+    const previous = await createVerifiedMigrationRollbackCheckpoint({
+      payload: envelope("before"), scope: "staging-workspace", provider, id: "previous"
+    });
+    await expect(rollbackFromMigrationCheckpoint({
+      checkpointId: "previous", expectedCheckpointSha256: previous.payloadSha256,
+      scope: "staging-workspace", currentPayload: envelope("current"), provider,
+      restore: () => { throw new Error("restore rejected"); },
+      createdAt: "2026-12-27T03:00:00.000Z"
+    })).rejects.toThrow("restore rejected");
+    expect((await provider.list("staging-workspace")).length).toBe(2);
+  });
+
   it("does not invoke restore if the checkpoint belongs to another workspace", async () => {
     const provider = new MemoryProvider();
     await createVerifiedMigrationRollbackCheckpoint({
