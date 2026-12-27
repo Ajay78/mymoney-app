@@ -60,7 +60,7 @@ The API-client test addition at commit `7c24565c3dd1e87819301d1d5022644770f3d7b7
 - Frontend workflow `52104482462`: typecheck, ESLint, unit tests and production build.
 - Worker workflow `52104482465`: Worker tests, D1 migration tests and no-binding Wrangler dry-run bundle.
 
-The current document/test follow-up commit is `0a5cd9c352d500dcc56f2cf4e0af0afa32c2022d`. Its exact-head CI must complete before the follow-up is called verified.
+The route-denial test was added at `0a5cd9c352d500dcc56f2cf4e0af0afa32c2022d`. Exact source/test tree at `d5cf4ed6cfa0c704ef5674d4e931ee16766a7064` passed frontend workflow `52104808075` (typecheck, ESLint, unit tests, production build and lockfile artifact) and Worker workflow `52104808043` (Worker/D1 tests and no-binding Wrangler dry run). Subsequent commits through `1e063feff08b799d3d05b8e378478b133af7bced` changed documentation only; no source files changed after the verified code tree.
 
 ## 6. Explicitly not complete
 
