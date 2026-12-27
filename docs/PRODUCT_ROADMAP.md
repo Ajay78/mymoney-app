@@ -1522,3 +1522,8 @@ The dedicated `mymoney-staging-db` (UUID `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3`)
 ## FM-01K — workspace access contract foundation (27 December 2026)
 
 PR #275 adds a pure, locally testable workspace security contract: verified-session principal provenance, workspace/principal membership matching, viewer/editor/owner capabilities, mandatory expected revisions, stable record identity and canonical SHA-256 idempotency request hashes. It is not wired to HTTP routes or D1; the verified-session resolver and transactional persistence remain future work. PR #274's isolated staging D1 binding is merged; the Worker remains HTTP 503 and is not deployed.
+
+
+## FM-01K backend progress reconciliation — 27 December 2026
+
+PR #273 (D1 schema v1), PR #274 (isolated Next staging D1 binding) and PR #275 (workspace access/write preconditions) are merged to `staging-next`. The dedicated staging D1 migration is applied and verified with zero workspaces. PR #276 adds a pure cross-collection validation foundation for account, transaction, lending/repayment, Lending Pool funding, recurring, liability, commitment and reconciliation references. It is open; exact-head CI is pending. The validator is not wired to D1 or routes. The Worker remains fail-closed (HTTP 503) and undeployed. Cryptographic session verification, atomic transactional CRUD, complete financial one-effect validation, durable idempotency replay and append-only audit enforcement remain open. No production or legacy resources have changed.
