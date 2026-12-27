@@ -4,8 +4,9 @@ import {
   fromRemoteSnapshot, toRemoteCollections, toRemoteSettings
 } from "./workspace-sync";
 import type { WorkspaceSnapshot } from "../transactions/store";
+import type { SyncCollection } from "./workspace-sync";
 
-const emptyCollections = () => Object.fromEntries(SYNC_COLLECTIONS.map(name => [name, []]));
+const emptyCollections = (): Record<SyncCollection, unknown[]> => Object.fromEntries(SYNC_COLLECTIONS.map(name => [name, []])) as Record<SyncCollection, unknown[]>;
 const localSnapshot = (overrides: Partial<WorkspaceSnapshot> = {}) => ({
   accounts: [], transactions: [], cashAdjustments: [], reconciliations: [], auditLog: [],
   cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [],
