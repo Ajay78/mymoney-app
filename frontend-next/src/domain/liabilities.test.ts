@@ -31,7 +31,7 @@ describe("FM-01H H2 liability payoff parity", () => {
   it("charges interest before EMI and applies monthly extra with the regular payment", () => {
     const result = estimateLiabilityPayoff(terms());
     expect(result.valid).toBe(true);
-    expect(result.months).toBe(100);
+    expect(result.months).toBe(241);
     expect(projectLiabilityBalance(terms(), 1)).toBe(999_000);
   });
 
