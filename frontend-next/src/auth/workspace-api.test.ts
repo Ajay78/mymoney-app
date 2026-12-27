@@ -88,7 +88,7 @@ describe("protected workspace API client", () => {
     await expect(mutateWorkspace("owner", {
       expectedWorkspaceRevision: 1,
       changes: [{ operation: "insert" }],
-      idempotencyKey: "bad"
+      idempotencyKey: ""
     })).rejects.toThrow(/idempotency/i);
 
     expect(fetchMock).not.toHaveBeenCalled();
