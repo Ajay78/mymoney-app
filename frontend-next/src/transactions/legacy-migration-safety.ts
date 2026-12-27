@@ -45,7 +45,9 @@ function total(counts: Record<string, number>): number {
 async function sha256(value: string | Uint8Array): Promise<string> {
   if (!globalThis.crypto?.subtle) throw new Error("Secure SHA-256 fingerprinting is unavailable in this browser.");
   const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
-  const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", buffer);
   return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
 }
 
