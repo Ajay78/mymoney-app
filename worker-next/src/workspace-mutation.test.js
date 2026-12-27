@@ -133,9 +133,11 @@ describe("atomic multi-record workspace mutation", () => {
       ]}));
       assert.equal(db.prepare("SELECT payload_json FROM workspace_records WHERE record_id='account-1'").get().payload_json,
         JSON.stringify({ id: "account-1", name: "Original" }));
-      assert.equal(count(db, "idempotency_keys"), 0);
-      assert.equal(count(db, "workspace_audit_events"), 0);
+      assert.equal(count(db, "idempotency_keys"), 1);
+      assert.equal(db.prepare("SELECT idempotency_key FROM idempotency_keys").get().idempotency_key, "race-other");
+      assert.equal(count(db, "workspace_audit_events"), 1);
       assert.equal(count(db, "workspace_mutation_guards"), 0);
+      assert.equal(db.prepare("SELECT revision FROM workspaces").get().revision, 2);
     } finally { db.close(); }
   });
 });
