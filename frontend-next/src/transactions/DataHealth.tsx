@@ -77,7 +77,7 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
       const rows = active.filter(finding => finding.group === group);
       return <section className="data-health-group" key={group}>
         <h2>{group}</h2>
-        {!rows.length ? <p className="data-health-empty">No active flags from these checks.</p> : rows.map(finding => <article className="data-health-finding" key={finding.key}>
+        {!rows.length ? null : rows.map(finding => <article className="data-health-finding" key={finding.key}>
           <div className="data-health-finding-copy">
             <strong>{finding.title}</strong>
             <span>{finding.detail}</span>

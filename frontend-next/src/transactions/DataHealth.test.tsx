@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DataHealth from "./DataHealth";
-import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedLendingRecords, setSharedTransactions } from "./store";
+import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedLendingRecords, setSharedPlanningRecords, setSharedTransactions } from "./store";
 
 describe("FM-01E Data Health workspace", () => {
   afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
@@ -54,4 +54,15 @@ describe("FM-01E Data Health workspace", () => {
     fireEvent.click(within(row).getByRole("button", { name: "Open record" }));
     expect(onOpenLoan).toHaveBeenCalledWith(loan.id, "health-repayment");
   });
+
+  it("opens the owning workspace for a cross-module finding", () => {
+    setSharedPlanningRecords({ budgets: [{ id: "health-budget", month: "2026-13", category: "Food", amount: 100 }] });
+    const onNavigate = vi.fn();
+    render(<DataHealth onOpenTransaction={vi.fn()} onOpenLoan={vi.fn()} onNavigate={onNavigate} />);
+    const finding = screen.getByText("Invalid budget month").closest("article") as HTMLElement;
+    fireEvent.click(within(finding).getByRole("button", { name: "Open workspace" }));
+    expect(onNavigate).toHaveBeenCalledWith("budgets");
+  });
+
+
 });
