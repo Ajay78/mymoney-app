@@ -58,7 +58,7 @@ describe("ambiguous import recovery state machine", () => {
   });
   it("keeps a missing lookup ambiguous because the original request may still commit", () => {
     expect(classifyAmbiguousImportOutcome({
-      lookup: "not_found", candidateReadBackMatches: false, preImportReadBackMatches: true, fullReconciliationPassed: false,
+      lookup: "not_found_now", candidateReadBackMatches: false, preImportReadBackMatches: true, fullReconciliationPassed: false,
     })).toBe("unknown");
   });
   it("marks not committed only after explicit rejection and unchanged pre-import snapshot", () => {
