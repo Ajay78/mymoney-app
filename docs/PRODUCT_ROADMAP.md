@@ -1581,3 +1581,18 @@ Exact code head ee354d8dc0d1cb684a010abe3402d7ca5054dacf passed frontend workflo
 
 
 Read-only Cloudflare topology review (27 December 2026): the staging Worker remains non-public on workers.dev and no incoming Pages Service Binding was reported. The Pages project recognizes Functions, has production deployments disabled, previews enabled for all branches, and no configured environment variables in the project response. No Cloudflare configuration changed. Treat previews as public/synthetic-only until access protection is evidenced; proxy activation remains blocked pending explicit review.
+
+
+## FM-01K authenticated workspace sync checkpoint — 27 December 2026
+
+The active Integration & Release workstream has advanced beyond the earlier source-only backend notes. The user approved a dedicated staging-only integration path. This approval does not extend to production, legacy resources, real financial-data migration or cutover.
+
+- PR #278 and #279 are merged to `staging-next`; the dedicated staging Worker is deployed, the Pages Preview Service Binding targets only that Worker, D1 migrations 0001–0006 are applied, and the staging owner/passkey enrolment state was verified.
+- PRs #280–#283 are open, draft and unmerged. They implement the frontend workspace adapter, authenticated workspace discovery, atomic settings persistence and the runtime sync connection. Required merge order: #280 → #281 → #282 → #283.
+- PR #283 latest code head `d606c9016300de2e4ee33c00038e00b476271cd1` has fresh exact-head checks in progress; its immediately preceding code head passed frontend typecheck, lint, unit tests and production build. Worker migration/safety and staging bundle checks passed on prior exact-head runs.
+- D1 migration 0007 for atomic settings is not yet applied. Live browser verification of the stable Pages → Worker → D1 path and iPhone acceptance of the sync runtime remain outstanding.
+- No legacy/local data is automatically imported. The existing local snapshot is archived before remote hydration; remote empty workspace remains authoritative after authenticated bootstrap. Offline queue payloads are encrypted at rest; batches over 100 effects are preserved and not split; same-record conflicts require an explicit server/device choice.
+- Remaining work includes server audit-history read/reconciliation, full PWA offline shell, legacy data mapping and pre-import export, atomic import/reconciliation, recovery and rollback rehearsal. These are not represented as completed.
+- Production `main`, production Pages/Worker/D1, OAuth/Drive backup and the legacy application remain untouched. No real financial records have been imported or synced.
+
+Detailed implementation, limitations and gates: [FM-01K Workspace Sync Implementation](FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). FM-01 remains In Progress; do not mark integration complete or proceed to production without exact-head checks, stable-origin live testing, iPhone acceptance, documented migration/rollback evidence and separate explicit approval.
