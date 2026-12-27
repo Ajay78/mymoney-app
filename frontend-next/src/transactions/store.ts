@@ -11,7 +11,7 @@ export type CashAdjustment = { id: string; accountId: string; date: string; dire
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 export type AuditEvent = {
   id: string; timestamp: string; action: "create" | "update" | "delete";
-  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment" | "investment-holding" | "investment-valuation" | "investment-contribution" | "investment-basis-adjustment" | "liability" | "manual-asset" | "wealth-account-classification" | "workspace";
+  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment" | "investment-holding" | "investment-valuation" | "investment-contribution" | "investment-basis-adjustment" | "liability" | "manual-asset" | "wealth-account-classification" | "workspace" | "data-health-review" | "duplicate-review";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
@@ -92,7 +92,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   const validAudit = Array.isArray(data.auditLog) && data.auditLog.every((item) => isRecord(item)
     && typeof item.id === "string" && typeof item.timestamp === "string"
     && ["create", "update", "delete"].includes(String(item.action))
-    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment", "investment-holding", "investment-valuation", "investment-contribution", "investment-basis-adjustment", "liability", "manual-asset", "wealth-account-classification", "workspace"].includes(String(item.entityType))
+    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment", "investment-holding", "investment-valuation", "investment-contribution", "investment-basis-adjustment", "liability", "manual-asset", "wealth-account-classification", "workspace", "data-health-review", "duplicate-review"].includes(String(item.entityType))
     && typeof item.entityId === "string" && typeof item.label === "string"
     && ("before" in item) && ("after" in item));
   if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
@@ -365,6 +365,8 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     ...(patch.lendingPoolOpeningBalance ? auditDiff(snapshot.lendingPoolOpeningBalance ? [snapshot.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}] : [], [patch.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}], "lending-pool-opening", () => "Lending Pool opening balance", reason) : []),
     ...(patch.lendingPoolReconciliations ? auditDiff(snapshot.lendingPoolReconciliations, patch.lendingPoolReconciliations, "lending-pool-reconciliation", (item) => `Pool reconciliation ${String(item.date ?? "")}`, reason) : []),
     ...(patch.cashLegacyReviews ? auditDiff(snapshot.cashLegacyReviews, patch.cashLegacyReviews, "cash-legacy-review", (item) => item.key, reason) : []),
+    ...(patch.dataHealthReviews ? auditDiff(snapshot.dataHealthReviews.map(item => ({ ...item, id: item.key })), patch.dataHealthReviews.map(item => ({ ...item, id: item.key })), "data-health-review", item => item.title, reason) : []),
+    ...(patch.duplicateReviews ? auditDiff(snapshot.duplicateReviews, patch.duplicateReviews, "duplicate-review", () => "Possible duplicate decision", reason) : []),
     ...(patch.budgets ? auditDiff(snapshot.budgets, patch.budgets, "budget", (item) => String(item.category ?? "Budget"), reason) : []),
     ...(patch.goals ? auditDiff(snapshot.goals, patch.goals, "goal", (item) => String(item.name ?? "Savings goal"), reason) : []),
     ...(patch.goalEntries ? auditDiff(snapshot.goalEntries, patch.goalEntries, "goal-entry", (item) => String(item.note ?? item.kind ?? "Goal activity"), reason) : []),

@@ -104,7 +104,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       const anchor = document.createElement("a");
       anchor.href = url;
       anchor.download = `my-money-local-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(anchor); anchor.click(); anchor.remove(); URL.revokeObjectURL(url);
+      document.body.appendChild(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setDataMessage("Local data file exported. Store it somewhere private and secure.");
     } catch (error) { setDataMessage(error instanceof Error ? error.message : "Could not export this workspace."); }
   }
