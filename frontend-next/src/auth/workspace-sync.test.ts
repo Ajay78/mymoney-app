@@ -5,7 +5,6 @@ import {
 } from "./workspace-sync";
 import type { SyncCollection } from "./workspace-sync";
 import type { WorkspaceSnapshot } from "../transactions/store";
-import type { SyncCollection } from "./workspace-sync";
 
 const emptyCollections = (): Record<SyncCollection, unknown[]> => Object.fromEntries(SYNC_COLLECTIONS.map(name => [name, []])) as unknown as Record<SyncCollection, unknown[]>;
 const localSnapshot = (overrides: Partial<WorkspaceSnapshot> = {}) => ({
