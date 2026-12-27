@@ -1494,3 +1494,8 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Duplicate-review decisions now require unique normalized transaction pairs; reversed pair order is treated as the same pair.
 - Loan monthly interest rates and repayment elapsed-interest metadata are validated before projection (non-negative finite rate; elapsed months in half-month increments).
 - Synthetic tests cover each case. The audit remains dry-run only and import remains disabled.
+
+
+### Exact-head verification update — 27 December 2026
+
+The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed GitHub Actions run #1223: TypeScript, ESLint, **448 tests across 44 files**, production build and generated lockfile artifact review. The matching `mymoney-next-staging` Pages deployment is in progress; the preview URL is not considered ready until Cloudflare reports the deploy stage successful. This automated check does not replace iPhone review.
