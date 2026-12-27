@@ -367,6 +367,16 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   const transactionIds = new Set(source.transactions.map(x => String(x.id)));
   const templateIdSet = new Set(templateRows.map(x => String(x.id)));
   const loanIds = new Set(source.lendingLoans.map(x => String(x.id)));
+  for (const loan of source.lendingLoans) {
+    if (loan.monthlyInterestRate !== undefined && (typeof loan.monthlyInterestRate !== "number" || !Number.isFinite(loan.monthlyInterestRate) || loan.monthlyInterestRate < 0)) {
+      issue(issues, "error", "lendingLoans", "invalid-monthly-interest-rate", "monthlyInterestRate must be a finite non-negative number when present.", text(loan.id) ?? undefined, "monthlyInterestRate");
+    }
+    for (const repayment of Array.isArray(loan.repayments) ? loan.repayments.filter(isRecord) : []) {
+      if (repayment.interestMonths !== undefined && (typeof repayment.interestMonths !== "number" || !Number.isFinite(repayment.interestMonths) || repayment.interestMonths < 0 || Math.round(repayment.interestMonths * 2) !== repayment.interestMonths * 2)) {
+        issue(issues, "error", "lendingLoans", "invalid-interest-months", "interestMonths must be a finite non-negative number in 0.5-month increments when present.", text(repayment.id) ?? text(loan.id) ?? undefined, "interestMonths");
+      }
+    }
+  }
   const repaymentLinks = new Set<string>();
   const repaymentOwners = new Map<string, string>();
   for (const loan of source.lendingLoans) {
