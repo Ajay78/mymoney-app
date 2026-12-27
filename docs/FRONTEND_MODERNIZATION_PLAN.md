@@ -585,3 +585,11 @@ PR #287 migration safety and reconciled PR #290 atomic preflight are merged. Rec
 The next migration batch independently recalculates account and Lending Pool projections from a workspace snapshot and adds a fail-closed state machine for ambiguous import outcomes. It does not connect to an importer, call an API, or persist recovery state. Remaining gates are authenticated idempotency lookup, exact request/checkpoint persistence, fresh remote read-back wiring, blocked recovery UX, and reviewed atomic import implementation. Keep import disabled and preserve staging/production isolation.
 
 A protected read-only idempotency lookup helper/route has been added in the source-only Worker module, not the live entry point. A missing row is not definitive non-commit evidence due to an in-flight request race. Keep migration blocked on ambiguity; do not retry with a new key or compensate automatically.
+
+
+## FM-01K reconciliation checkpoint — 27 December 2026
+
+- PR #285 recovery-rotation and sync-conflict coverage is merged to `staging-next` (squash `4034f7cae500f1b06cdf5442e8b9a09e07cd06bc`).
+- PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
+- Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
+- Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.
