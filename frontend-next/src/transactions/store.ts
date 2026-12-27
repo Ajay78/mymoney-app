@@ -28,7 +28,8 @@ export type WorkspaceSnapshot = {
   recurringTemplates: PlanningSourceRecord[]; recurringOccurrences: PlanningSourceRecord[];
   paymentCommitments: PlanningSourceRecord[];
   investmentHoldings: InvestmentHolding[]; investmentValuations: ManualValuation[];
-  investmentContributions: HoldingContribution[]; investmentBasisAdjustments: InvestedBasisAdjustment[];\n  liabilities: LiabilityRecord[];
+  investmentContributions: HoldingContribution[]; investmentBasisAdjustments: InvestedBasisAdjustment[];
+  liabilities: LiabilityRecord[];
 };
 type WorkspaceEnvelope = { schemaVersion: 1; createdAt: string; updatedAt: string; data: WorkspaceSnapshot };
 
@@ -118,7 +119,8 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     investmentHoldings: data.investmentHoldings === undefined ? [] : data.investmentHoldings,
     investmentValuations: data.investmentValuations === undefined ? [] : data.investmentValuations,
     investmentContributions: data.investmentContributions === undefined ? [] : data.investmentContributions,
-    investmentBasisAdjustments: data.investmentBasisAdjustments === undefined ? [] : data.investmentBasisAdjustments,\n    liabilities: data.liabilities === undefined ? [] : data.liabilities,
+    investmentBasisAdjustments: data.investmentBasisAdjustments === undefined ? [] : data.investmentBasisAdjustments,
+    liabilities: data.liabilities === undefined ? [] : data.liabilities,
   };
   for (const key of ["investmentHoldings", "investmentValuations", "investmentContributions", "investmentBasisAdjustments"] as const) {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
@@ -312,7 +314,8 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     ...(patch.investmentHoldings ? auditDiff(snapshot.investmentHoldings, patch.investmentHoldings, "investment-holding", item => item.name, reason) : []),
     ...(patch.investmentValuations ? auditDiff(snapshot.investmentValuations, patch.investmentValuations, "investment-valuation", item => `Valuation · ${item.effectiveDate}`, reason) : []),
     ...(patch.investmentContributions ? auditDiff(snapshot.investmentContributions, patch.investmentContributions, "investment-contribution", item => `Linked contribution · ${item.date}`, reason) : []),
-    ...(patch.investmentBasisAdjustments ? auditDiff(snapshot.investmentBasisAdjustments, patch.investmentBasisAdjustments, "investment-basis-adjustment", item => `Basis correction · ${item.date}`, reason) : []),\n    ...(patch.liabilities ? auditDiff(snapshot.liabilities, patch.liabilities, "liability", item => item.name, reason) : []),
+    ...(patch.investmentBasisAdjustments ? auditDiff(snapshot.investmentBasisAdjustments, patch.investmentBasisAdjustments, "investment-basis-adjustment", item => `Basis correction · ${item.date}`, reason) : []),
+    ...(patch.liabilities ? auditDiff(snapshot.liabilities, patch.liabilities, "liability", item => item.name, reason) : []),
   ];
   if (!events.length && Object.keys(patch).length === 0) return;
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
