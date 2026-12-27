@@ -53,8 +53,8 @@ export function selectWealthModel(workspace: WorkspaceSnapshot, asOfDate: string
     manualAssets.map(item => item.valuePaise),
     liabilities.map(item => item.outstandingPaise),
   );
-  // Account/ledger projection problems affect completeness even when every broker
-  // account is classified. Never present a clean headline over an unhealthy source.
+  // Account/ledger projection problems affect completeness. Never present a clean
+  // headline over an unhealthy canonical source.
   const totals = {
     ...calculatedTotals,
     partial: calculatedTotals.partial || dashboard.projectionIssueCount > 0,
