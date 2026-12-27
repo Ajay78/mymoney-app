@@ -1206,3 +1206,10 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Root cause: local restore is intentionally file-picker driven (preview is conditional on selecting a valid JSON file), while the detailed synthetic fixture loader was discoverable only from More; the baseline test workspace can legitimately have no findings.
 - Corrected in the same PR: surface the staging-only synthetic data loader in Data Health, keep all seven health groups visible with explicit per-group zero states/counts, and clarify the iOS Files restore flow and conditional preview.
 - Latest code commits: 17a2d7d722514bcf9b136bdacda846d3d12644bb and b4e85321d7b76d909cb1a968238caea96f3b5dbd. Exact-head CI and refreshed Pages deployment pending; device acceptance remains pending. PR #260 stays open/unmerged.
+
+
+### FM-01J corrected Data Health preview — 27 December 2026
+- Latest code commit 3fbb6da6e371f5a649a044b80064341878b17b6e passed the dedicated Cloudflare Pages build and deployment: https://52226e3e.mymoney-next-staging.pages.dev (deployment 52226e3e-9c4a-4432-be3b-db4aebeeeb62).
+- The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
+- Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
+- iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
