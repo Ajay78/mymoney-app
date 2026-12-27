@@ -1231,3 +1231,11 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Reviewed frontend entrypoint/build configuration: no service-worker registration or manifest link in the reviewed entrypoint; PWA/offline behaviour is not verified.
 - No infrastructure or application code changes, no release, and no production action.
 - User review is needed on public synthetic-preview exposure, whether backend integration stays deferred, PWA/offline requirement, and future legacy migration/Drive scope.
+
+
+### FM-01K Stage 1/2 follow-up — 27 December 2026
+- Confirmed user decision: public synthetic-only previews remain; no Cloudflare Access changes.
+- Exact merged staging SHA `8b7ee5db49237b93274aece5f8c9bfedfd71436a` has successful `mymoney-next-staging` Pages deployment (`95fe25d2`). The full GitHub Actions frontend suite was not freshly dispatched on this SHA; do not mark it passed.
+- The independent `mymoney-app` Workers Builds run failed. Logs identify `npx wrangler preview` from the repository root and missing preview D1 config; shared `wrangler.jsonc` declares production resources. No suggested preview ID was copied, and no Worker/config/resource changed.
+- User confirmed legacy-first preservation: keep original legacy app/data untouched, create and verify a separate complete copy, redesign UI separately. Migration/overwrite remains gated.
+- PR #261 remains draft/open/unmerged; updated audit evidence is in `FM-01K_INTEGRATION_RELEASE_READINESS_AUDIT.md`.
