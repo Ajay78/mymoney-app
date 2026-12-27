@@ -1377,3 +1377,10 @@ Status: implementation in progress; exact-head TypeScript, ESLint, unit tests, p
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+### FM-01K — Next backup foundation (27 December 2026)
+- Establish a provider-independent backup manager before remote connection work.
+- Initial local-only provider stores rolling IndexedDB recovery points, scoped separately for normal and staging test workspaces.
+- Keep current versioned JSON export/import as the portable recovery path.
+- Google Drive, authentication handoff, Worker/D1 changes and remote backup are deferred until legacy migration is accepted.

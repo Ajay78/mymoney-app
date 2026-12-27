@@ -11,7 +11,8 @@ import DashboardPrototype from "./dashboard/DashboardPrototype";
 import InvestmentsWorkspace from "./transactions/InvestmentsWorkspace";
 import WealthWorkspace from "./transactions/WealthWorkspace";
 import ReportsWorkspace from "./transactions/ReportsWorkspace";
-import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, type WorkspaceImportPreview } from "./transactions/store";
+import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, WORKSPACE_STORAGE_KEY, type WorkspaceImportPreview } from "./transactions/store";
+import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
 
@@ -97,6 +98,45 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   const [importPreview, setImportPreview] = useState<WorkspaceImportPreview | null>(null);
   const [dataMessage, setDataMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [backupStatus, setBackupStatus] = useState<BackupStatus>(() => getLocalBackupStatus(WORKSPACE_STORAGE_KEY));
+  const [checkpoints, setCheckpoints] = useState<Omit<LocalCheckpoint, "payload">[]>([]);
+  useEffect(() => {
+    let active = true;
+    const refresh = () => {
+      void listLocalCheckpoints(WORKSPACE_STORAGE_KEY).then(rows => {
+        if (!active) return;
+        setCheckpoints(rows);
+        const current = getLocalBackupStatus(WORKSPACE_STORAGE_KEY);
+        if (current.state === "idle" && rows.length) {
+          setBackupStatus({ ...current, lastSuccessAt: rows[0].createdAt, checkpointCount: rows.length, message: "Local recovery points are available on this device." });
+        } else {
+          setBackupStatus({ ...current, checkpointCount: rows.length });
+        }
+      }).catch(() => { if (active) setCheckpoints([]); });
+    };
+    refresh();
+    const unsubscribe = subscribeLocalBackupStatus((scope, status) => {
+      if (scope === WORKSPACE_STORAGE_KEY && active) { setBackupStatus(status); refresh(); }
+    });
+    return () => { active = false; unsubscribe(); };
+  }, []);
+  async function createRecoveryPoint() {
+    try {
+      await createLocalCheckpointNow(serializeWorkspaceBackup(), WORKSPACE_STORAGE_KEY);
+      setBackupStatus(getLocalBackupStatus(WORKSPACE_STORAGE_KEY));
+      setCheckpoints(await listLocalCheckpoints(WORKSPACE_STORAGE_KEY));
+    } catch (error) { setDataMessage(error instanceof Error ? error.message : "Could not create a local recovery point."); }
+  }
+  async function restoreRecoveryPoint(id: string) {
+    if (!window.confirm("Restore this recovery point? It will replace the current workspace on this device. Export your current data first if you may need it.")) return;
+    try {
+      const checkpoint = await readLocalCheckpoint(id);
+      if (!checkpoint) throw new Error("This recovery point is no longer available.");
+      const result = restoreWorkspaceBackup(checkpoint.payload);
+      setDataMessage(`Local recovery point restored. ${result.totalRecords} records loaded.`);
+      setCheckpoints(await listLocalCheckpoints(WORKSPACE_STORAGE_KEY));
+    } catch (error) { setDataMessage(error instanceof Error ? error.message : "Could not restore this recovery point."); }
+  }
   function exportBackup() {
     try {
       const blob = new Blob([serializeWorkspaceBackup()], { type: "application/json" });
@@ -145,6 +185,19 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
         </div>
         <p className="settings-footnote">Your choice is saved on this device and applies across all pages.</p>
       </details>
+    </section>
+    <section className="settings-card" aria-labelledby="settings-recovery-title">
+      <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">◷</span><span><h2 id="settings-recovery-title">Automatic local recovery</h2><p>Recent recovery points saved on this device.</p></span></div>
+      <p className="settings-footnote">After a change is saved, My Money queues a recovery point and stores it in this browser. The latest five points are retained for this workspace. These copies stay on this device and are not uploaded anywhere.</p>
+      <p className="settings-footnote" role="status" aria-live="polite"><strong>{backupStatus.state === "queued" ? "Queued" : backupStatus.state === "saving" ? "Saving" : backupStatus.state === "error" ? "Needs attention" : backupStatus.state === "saved" ? "Saved" : "Ready"}:</strong> {backupStatus.message}{backupStatus.lastSuccessAt ? ` Last saved ${new Date(backupStatus.lastSuccessAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}.` : ""}</p>
+      <div className="settings-data-actions">
+        <button type="button" className="ds-button ds-button--secondary" onClick={() => void createRecoveryPoint()}>Create recovery point now</button>
+      </div>
+      {checkpoints.length > 0 ? <ul className="settings-checkpoint-list">{checkpoints.map(item => <li key={item.id}>
+        <span><strong>{new Date(item.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</strong><small>{item.recordCount} records · on this device</small></span>
+        <button type="button" className="ds-button ds-button--ghost" onClick={() => void restoreRecoveryPoint(item.id)}>Restore</button>
+      </li>)}</ul> : <p className="settings-footnote">No local recovery points have been created yet.</p>}
+      <p className="settings-footnote">Important: browser recovery points are not an off-device backup. Clearing website data, losing this device or browser storage eviction can remove them. Keep using Export local data for a portable copy. Remote backup is not connected.</p>
     </section>
     <section className="settings-card" aria-labelledby="settings-data-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Local data file</h2><p>Export a private copy or restore a validated file.</p></span></div>

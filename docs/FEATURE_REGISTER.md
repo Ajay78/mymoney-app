@@ -1227,3 +1227,16 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+## FM-01K — Next Backup Foundation
+
+**Status: Initial implementation for staging review; remote provider deferred.**
+
+- Provider-independent backup contract with local IndexedDB recovery provider.
+- Debounced recovery checkpoint after successful workspace writes; retain five per storage scope.
+- Separate scope for normal workspace and isolated staging test workspace.
+- Settings displays local checkpoint status/history and supports validated checkpoint restore.
+- Existing manual JSON export/import remains the portable backup path.
+- No network requests, Google OAuth, Worker/D1, Drive files, cloud sync or production changes.
+- Local recovery points remain on the same device and may be removed with browser data; they are not a substitute for portable export.
