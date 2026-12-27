@@ -4,7 +4,7 @@ import { calculateGoalLedgerBalance, validateGoalLedger, type GoalActivityEntry 
 import { createFullTestSnapshot } from "./test-fixtures";
 import type { InvestmentHolding, ManualValuation, HoldingContribution, InvestedBasisAdjustment } from "../domain/investments";
 import { rupeesToMinorUnits } from "../domain/money";
-import { deleteLiabilityAndClearLink, deleteRecurringTemplateAndClearLink, setLiabilityRecurringLink, type LiabilityRecord } from "../domain/liabilities";
+import { deleteLiabilityAndClearLink, deleteRecurringTemplateAndClearLink, setLiabilityRecurringLink, type LiabilityRecord, type RecurringExpenseTemplate } from "../domain/liabilities";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
@@ -336,7 +336,7 @@ export function setSharedDataHealthReviews(value: DataHealthReview[]) { commit({
 export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }
 export function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "goalEntries" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) {
   if (!patch.recurringTemplates) { commit(patch, reason); return; }
-  let state = { liabilities: clone(snapshot.liabilities), recurringTemplates: clone(snapshot.recurringTemplates) };
+  let state: { liabilities: LiabilityRecord[]; recurringTemplates: RecurringExpenseTemplate[] } = { liabilities: clone(snapshot.liabilities), recurringTemplates: clone(snapshot.recurringTemplates) as unknown as RecurringExpenseTemplate[] };
   const retained = new Set(patch.recurringTemplates.map(item => item.id));
   for (const oldTemplate of snapshot.recurringTemplates) {
     if (!retained.has(oldTemplate.id)) state = deleteRecurringTemplateAndClearLink(state, oldTemplate.id);
@@ -353,7 +353,7 @@ export function setSharedLiabilityRecords(value: LiabilityRecord[], reason?: str
   for (const liability of value) {
     state = setLiabilityRecurringLink(state, liability.id, liability.recurringTemplateId ?? null);
   }
-  commit({ liabilities: state.liabilities, recurringTemplates: state.recurringTemplates }, reason);
+  commit({ liabilities: state.liabilities, recurringTemplates: state.recurringTemplates as unknown as PlanningSourceRecord[] }, reason);
 }
 export function setSharedGoalEntries(value: PlanningSourceRecord[], reason?: string) { commit({ goalEntries: value }, reason); }
 export function setSharedInvestmentRecords(patch: Partial<Pick<WorkspaceSnapshot, "investmentHoldings" | "investmentValuations" | "investmentContributions" | "investmentBasisAdjustments">>, reason?: string) { commit(patch, reason); }
