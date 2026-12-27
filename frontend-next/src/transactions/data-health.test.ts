@@ -28,9 +28,9 @@ describe("FM-01E Data Health analyzer", () => {
       investmentHoldings: [{ id: "holding-1", name: "Fund", type: "Mutual Fund", openingInvestedPaise: 0 as never, openingValuePaise: 0 as never, openingValuationDate: null }],
       investmentValuations: [{ id: "valuation-1", holdingId: "missing-holding", effectiveDate: "bad-date", createdAt: "2026-12-01T00:00:00Z", valuePaise: -1 as never }],
       investmentContributions: [{ id: "contribution-1", holdingId: "missing-holding", transactionId: "missing-tx", date: "bad-date", createdAt: "2026-12-01T00:00:00Z", amountPaise: 100 as never }],
-      liabilities: [{ id: "liability-1", name: "Loan", type: "Home loan" as const, outstandingPaise: -1 as never, annualRateBasisPoints: 1000, emiPaise: 100, monthlyExtraPaise: 0, annualExtraPaise: 0, remainingMonths: 10, balanceHistory: [] }],
+      liabilities: [{ id: "liability-1", name: "Loan", type: "Home loan" as const, outstandingPaise: -1 as never, annualRateBasisPoints: 1000, emiPaise: 100 as never, monthlyExtraPaise: 0 as never, annualExtraPaise: 0 as never, remainingMonths: 10, balanceHistory: [] }],
       manualAssets: [{ id: "asset-1", name: "Property", category: "Property", valuePaise: -1 as never, valuationDate: "bad-date" }],
-      auditLog: [{ id: "audit-1", timestamp: "bad-date", action: "unknown", entityType: "account", entityId: "" }],
+      auditLog: [{ id: "audit-1", timestamp: "bad-date", action: "unknown" as never, entityType: "account", entityId: "" }],
     });
     const result = deriveDataHealth(base, "2026-12-25");
     expect(result.findings.map(item => item.group)).toEqual(expect.arrayContaining([
