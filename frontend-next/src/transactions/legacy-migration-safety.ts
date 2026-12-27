@@ -29,6 +29,7 @@ export type MigrationDryRunManifest = Readonly<{
     blockingCount: number;
     warningCount: number;
     issues: LegacyMigrationResult["issues"];
+    unmappedSettings: string[];
   };
   importEligible: false;
 }>;
@@ -93,6 +94,13 @@ export async function buildLegacyMigrationManifest(
     ? Number(Array.isArray(targetSettings.brokerCashAccountIds) && targetSettings.brokerCashAccountIds.length > 0)
       + Number(targetSettings.lendingPoolOpeningBalance !== null)
     : null;
+  const unmappedSettings: string[] = [];
+  const sourceBrokerCashIds = Array.isArray(result.sourceArchive.brokerCashAccountIds) ? result.sourceArchive.brokerCashAccountIds : [];
+  const targetBrokerCashIds = Array.isArray(targetSettings?.brokerCashAccountIds) ? targetSettings.brokerCashAccountIds : [];
+  if (JSON.stringify(sourceBrokerCashIds) !== JSON.stringify(targetBrokerCashIds)) unmappedSettings.push("brokerCashAccountIds");
+  if (isRecord(result.sourceArchive.lendingPoolOpeningBalance) && targetSettings?.lendingPoolOpeningBalance === null) {
+    unmappedSettings.push("lendingPoolOpeningBalance");
+  }
   const nestedRepaymentCount = countNestedRepayments(result.sourceArchive.lendingLoans);
   const targetNestedRepaymentCount = remoteCollections ? countNestedRepayments(remoteCollections.lendingLoans) : 0;
   const retainedLocalAuditCount = result.candidate ? result.candidate.auditLog.length : null;
@@ -114,7 +122,11 @@ export async function buildLegacyMigrationManifest(
       totalRecordCount: sourceRecordCount
     },
     target: { collectionCounts: targetCounts, nestedRepaymentCount: targetNestedRepaymentCount, settingsCount: targetSettingsCount, retainedLocalAuditCount, totalRecordCount: targetRecordCount },
-    diagnostics: { blockingCount, warningCount, issues: result.issues.map(({ severity, collection, field, code, message }) => ({ severity, collection, ...(field ? { field } : {}), code, message })) },
+    diagnostics: {
+      blockingCount, warningCount,
+      issues: result.issues.map(({ severity, collection, field, code, message }) => ({ severity, collection, ...(field ? { field } : {}), code, message })),
+      unmappedSettings
+    },
     // Deliberately hard-disabled until a separately reviewed atomic importer exists.
     importEligible: false
   };
