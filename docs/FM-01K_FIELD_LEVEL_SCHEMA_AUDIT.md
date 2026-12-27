@@ -151,3 +151,10 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Historical liability balance snapshots require unique IDs within each liability. Deterministic IDs for ID-less snapshots are checked for collisions; negative snapshot balances are rejected.
 - Added synthetic regression coverage for non-reciprocal links, multiple liabilities pointing to one template, duplicate snapshot IDs and negative historical balances.
 - This is a fail-closed migration diagnostic only. canImport remains false; no real backup, workspace write, import, cloud connection, production or legacy service change is included.
+
+
+### FM-01K — paid commitment and singular occurrence-link validation (27 December 2026)
+
+- A commitment marked paid must retain a resolvable link to its existing transaction. The dry-run refuses a paid commitment with no transaction reference and never synthesizes a replacement expense.
+- A supplied singular recurring-occurrence transactionId must be a non-empty string; malformed values are no longer silently normalized to an empty link list.
+- Added synthetic regression coverage for both malformed cases. Import remains disabled; no personal backup, workspace write, cloud connection, production or legacy service change is included.
