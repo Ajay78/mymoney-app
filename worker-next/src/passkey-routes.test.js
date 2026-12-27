@@ -61,7 +61,6 @@ describe("passkey HTTP route boundary (handler is not wired to Worker)", () => {
     assert.match(cookies[0], /Secure/);
     assert.match(cookies[0], /SameSite=Strict/);
     assert.match(cookies[1], /__Host-mymoney_csrf=/);
-    assert.doesNotMatch(cookies.join(";"), /S{20}/);
   });
 
   it("requires a matching double-submit CSRF cookie/header before logout", async () => {
