@@ -195,13 +195,21 @@ function mapLiability(raw: Raw, issues: LegacyMigrationIssue[]): LiabilityRecord
   if (!Number.isSafeInteger(remaining) || Number(remaining) < 0) issue(issues, "error", "liabilities", "invalid-remaining-months", "remainingMonths must be a non-negative whole number.", id, "remainingMonths");
   const history: LiabilityRecord["balanceHistory"] = [];
   if (raw.balanceHistory !== undefined && !Array.isArray(raw.balanceHistory)) issue(issues, "error", "liabilities", "invalid-balance-history", "balanceHistory must be an array.", id, "balanceHistory");
+  const snapshotIds = new Set<string>();
   for (const [index, row] of (Array.isArray(raw.balanceHistory) ? raw.balanceHistory : []).entries()) {
     if (!isRecord(row) || !isDateOnly(row.date)) {
       issue(issues, "error", "liabilities", "invalid-balance-snapshot", "Balance history needs a valid date and record shape.", id, `balanceHistory[${index}]`);
       continue;
     }
+    const snapshotId = validId(row.id) ? row.id : `legacy-liability-${id}-balance-${index}`;
+    if (snapshotIds.has(snapshotId)) issue(issues, "error", "liabilities", "duplicate-balance-snapshot-id", "Balance snapshot IDs must be unique within a liability.", id, `balanceHistory[${index}].id`);
+    snapshotIds.add(snapshotId);
+    if (!validId(row.id) && (Array.isArray(raw.balanceHistory) ? raw.balanceHistory : []).some((other, otherIndex) => otherIndex !== index && isRecord(other) && other.id === snapshotId)) {
+      issue(issues, "error", "liabilities", "generated-balance-snapshot-id-collision", "Generated balance snapshot ID collides with an explicit snapshot ID.", id, `balanceHistory[${index}].id`);
+    }
     const value = amount(row.amount, "liabilities", id, `balanceHistory[${index}].amount`, issues);
-    if (value !== null) history.push({ id: validId(row.id) ? row.id : `legacy-liability-${id}-balance-${index}`, date: row.date, amountPaise: value });
+    if (value !== null && value < 0) issue(issues, "error", "liabilities", "negative-balance-snapshot", "Historical liability balance snapshots cannot be negative.", id, `balanceHistory[${index}].amount`);
+    if (value !== null && value >= 0) history.push({ id: snapshotId, date: row.date, amountPaise: value });
   }
   let baseline: LiabilityRecord["baseline"];
   if (raw.progressBaseline !== undefined && raw.progressBaseline !== null) {
@@ -434,8 +442,27 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     const repaymentRows = Array.isArray(loan.repayments) ? loan.repayments.filter(isRecord) : [];
     checkIds(repaymentRows, `lendingLoans/${String(loan.id)}/repayments`, issues);
   }
-  for (const liability of liabilities) if (liability.recurringTemplateId && !templateIdSet.has(liability.recurringTemplateId)) issue(issues, "error", "liabilities", "missing-recurring-link", "Liability recurringTemplateId does not resolve.", liability.id);
-  for (const template of templateRows) if (validId(template.liabilityId) && !source.liabilities.some(x => x.id === template.liabilityId)) issue(issues, "error", "recurringTemplates", "missing-liability-link", "Recurring template liabilityId does not resolve.", text(template.id) ?? undefined);
+  const liabilityById = new Map(liabilities.map(item => [item.id, item]));
+  const linkedTemplateOwners = new Map<string, string>();
+  for (const liability of liabilities) {
+    const templateId = liability.recurringTemplateId;
+    if (!templateId) continue;
+    const template = templateRows.find(item => item.id === templateId);
+    if (!template) {
+      issue(issues, "error", "liabilities", "missing-recurring-link", "Liability recurringTemplateId does not resolve.", liability.id, "recurringTemplateId");
+      continue;
+    }
+    const previousOwner = linkedTemplateOwners.get(templateId);
+    if (previousOwner) issue(issues, "error", "liabilities", "duplicate-recurring-template-owner", "A recurring template cannot be linked to more than one liability.", liability.id, "recurringTemplateId");
+    else linkedTemplateOwners.set(templateId, liability.id);
+    if (template.liabilityId !== liability.id) issue(issues, "error", "liabilities", "non-reciprocal-recurring-link", "Liability and recurring template must point to each other; the relationship is inconsistent.", liability.id, "recurringTemplateId");
+  }
+  for (const template of templateRows) {
+    if (!validId(template.liabilityId)) continue;
+    const liability = liabilityById.get(template.liabilityId);
+    if (!liability) issue(issues, "error", "recurringTemplates", "missing-liability-link", "Recurring template liabilityId does not resolve.", text(template.id) ?? undefined, "liabilityId");
+    else if (liability.recurringTemplateId !== template.id) issue(issues, "error", "recurringTemplates", "non-reciprocal-liability-link", "Recurring template and liability must point to each other; the relationship is inconsistent.", text(template.id) ?? undefined, "liabilityId");
+  }
 
   const projectionDates = [
     ...transactionResults.map(x => x.value.effectiveDate),
