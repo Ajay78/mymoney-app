@@ -1377,3 +1377,8 @@ Status: implementation in progress; exact-head TypeScript, ESLint, unit tests, p
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+## FM-01K — legacy-to-Next migration map (27 December 2026)
+
+The next work item is the legacy-to-Next data migration map, using the user's uploaded 27 December JSON as the selected migration source. The source file is not committed to the repository. The collection inventory, candidate target mappings, high-risk semantic transformations, dry-run report requirements and atomic-import safeguards are documented in [FM-01K Legacy to Next Data Migration Map](FM-01K_LEGACY_NEXT_MIGRATION_MAP.md). This is a mapping/design checkpoint only: no importer, real-data upload or workspace mutation has occurred. Preserve the original export and legacy app/backup unchanged. Remote backup connection remains deferred until migration acceptance.
