@@ -1486,3 +1486,11 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Migration import remains deliberately disabled (`canImport=false)); no atomic importer, pre-import export or rollback mechanism is being enabled by this PR.
 
 **Guardrails:** synthetic fixtures only; public staging only; no personal backup upload/restore, Google OAuth/Drive, Worker deployment, D1 changes, production merge or legacy service modification.
+
+
+### FM-01K audit additions — normalized identity and lending metadata (27 December 2026)
+
+- Repeated explicit IDs inside the legacy `recurring` collection now block conversion; a row already represented in `recurringTemplates` remains a deliberate compatibility skip.
+- Duplicate-review decisions now require unique normalized transaction pairs; reversed pair order is treated as the same pair.
+- Loan monthly interest rates and repayment elapsed-interest metadata are validated before projection (non-negative finite rate; elapsed months in half-month increments).
+- Synthetic tests cover each case. The audit remains dry-run only and import remains disabled.
