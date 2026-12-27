@@ -1,4 +1,5 @@
 import { localBackupProvider, type BackupProvider, type LocalCheckpoint } from "../backup/backup-manager";
+import { SYNC_COLLECTIONS, toRemoteCollections, toRemoteSettings } from "../auth/workspace-sync";
 import type { LegacyMigrationResult } from "./legacy-migration";
 
 export const LEGACY_MIGRATION_MAPPER_VERSION = "fm01k-legacy-v1";
@@ -14,11 +15,14 @@ export type MigrationDryRunManifest = Readonly<{
     updatedAt: string | null;
     collectionCounts: Record<string, number>;
     nestedRepaymentCount: number;
+    settingsCount: number;
     totalRecordCount: number;
   };
   target: {
     collectionCounts: Record<string, number> | null;
     nestedRepaymentCount: number;
+    settingsCount: number | null;
+    retainedLocalAuditCount: number | null;
     totalRecordCount: number | null;
   };
   diagnostics: {
@@ -77,14 +81,21 @@ export async function buildLegacyMigrationManifest(
     throw new Error("The source bytes do not decode to the selected source text.");
   }
   const sourceCounts = countArrays(result.sourceArchive);
-  if (isRecord(result.sourceArchive.lendingPoolOpeningBalance)) sourceCounts.lendingPoolOpeningBalance = 1;
-  const targetCounts = result.candidate ? countArrays(result.candidate as unknown as Record<string, unknown>) : null;
-  if (targetCounts) {
-    delete targetCounts.brokerCashAccountIds;
-    if (isRecord(result.candidate?.lendingPoolOpeningBalance)) targetCounts.lendingPoolOpeningBalance = 1;
-  }
+  delete sourceCounts.brokerCashAccountIds;
+  const sourceSettingsCount = Number(Array.isArray(result.sourceArchive.brokerCashAccountIds) && result.sourceArchive.brokerCashAccountIds.length > 0)
+    + Number(isRecord(result.sourceArchive.lendingPoolOpeningBalance));
+  const remoteCollections = result.candidate ? toRemoteCollections(result.candidate) : null;
+  const targetCounts = remoteCollections
+    ? Object.fromEntries(SYNC_COLLECTIONS.map(collection => [collection, remoteCollections[collection].length]))
+    : null;
+  const targetSettings = result.candidate ? toRemoteSettings(result.candidate) : null;
+  const targetSettingsCount = targetSettings
+    ? Number(Array.isArray(targetSettings.brokerCashAccountIds) && targetSettings.brokerCashAccountIds.length > 0)
+      + Number(targetSettings.lendingPoolOpeningBalance !== null)
+    : null;
   const nestedRepaymentCount = countNestedRepayments(result.sourceArchive.lendingLoans);
-  const targetNestedRepaymentCount = result.candidate ? countNestedRepayments(result.candidate.lendingLoans) : 0;
+  const targetNestedRepaymentCount = remoteCollections ? countNestedRepayments(remoteCollections.lendingLoans) : 0;
+  const retainedLocalAuditCount = result.candidate ? result.candidate.auditLog.length : null;
   const sourceRecordCount = total(sourceCounts) + nestedRepaymentCount;
   const targetRecordCount = targetCounts ? total(targetCounts) + targetNestedRepaymentCount : null;
   const blockingCount = result.issues.filter(item => item.severity === "error").length;
@@ -99,9 +110,10 @@ export async function buildLegacyMigrationManifest(
       updatedAt: typeof result.sourceArchive._backupUpdatedAt === "string" ? result.sourceArchive._backupUpdatedAt : null,
       collectionCounts: sourceCounts,
       nestedRepaymentCount,
+      settingsCount: sourceSettingsCount,
       totalRecordCount: sourceRecordCount
     },
-    target: { collectionCounts: targetCounts, nestedRepaymentCount: targetNestedRepaymentCount, totalRecordCount: targetRecordCount },
+    target: { collectionCounts: targetCounts, nestedRepaymentCount: targetNestedRepaymentCount, settingsCount: targetSettingsCount, retainedLocalAuditCount, totalRecordCount: targetRecordCount },
     diagnostics: { blockingCount, warningCount, issues: result.issues.map(({ severity, collection, field, code, message }) => ({ severity, collection, ...(field ? { field } : {}), code, message })) },
     // Deliberately hard-disabled until a separately reviewed atomic importer exists.
     importEligible: false
