@@ -1133,3 +1133,10 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Design brief: `docs/FM-01I_ANALYTICS_REPORTS_AUDIT_DESIGN.md`.
 - Reports remains a generic placeholder in Next. Legacy reports and spending analysis have been inventoried, including formulas, category/uncategorised views, six-month trends, alerts, monthly CSV/PDF exports and cross-module double-counting risks.
 - This is discovery/design only. No runtime code, financial formula, schema, persistence, backend or production change is included. Next step is user review of open decisions, then a separate implementation PR.
+
+
+## FM-01J — Settings & Platform — implementation branch opened
+- Branch: `feat/fm01j-settings-workspace`, based on current `staging-next`.
+- Adds shared topbar Settings gear, dedicated Settings workspace, Light/Dark/System preference and device-local persistence. Existing More → Settings & Backups remains.
+- Backup/restore controls and full Data Health/Audit/Corrections are not implemented in this slice; no destructive actions, backend integrations or production changes.
+- Exact-head checks, isolated Pages deployment and user iPhone acceptance are pending. Merge is not implied.
