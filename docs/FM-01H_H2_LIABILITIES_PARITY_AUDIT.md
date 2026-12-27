@@ -88,7 +88,15 @@ Legacy recurring-template deletion clears the liability-side reference. The gene
 
 Each implementation slice remains on `staging-next` through a PR. “Passed” is device acceptance only; “Merge” is separately required. Production release is not part of H2.
 
-## 6. H2-02 implementation notes\n\n- Liabilities persist in the existing version-1 workspace snapshot. Older snapshots without a `liabilities` collection normalize to an empty list; no destructive migration or storage-key change.\n- Liability create/update/delete operations produce audit events. The Audit History view identifies liability records and formats annual rates as percentages.\n- The first manually recorded balance observation captures the progress baseline and original payoff assumptions. Later observations remain separate; same-day updates replace that date, and dates earlier than the latest observation are rejected.\n- The Wealth navigation destination now opens the Loans & Liabilities workspace. The bottom navigation and More list are unchanged.\n- Synthetic test mode includes a sample home loan linked to one existing Expense EMI reminder and a separate unlinked personal loan. No payment transaction, reminder or account/Cash movement is created by liability operations.\n\n## 7. Deferred or unchanged
+## 6. H2-02 implementation notes
+
+- Liabilities persist in the existing version-1 workspace snapshot. Older snapshots without a `liabilities` collection normalize to an empty list; no destructive migration or storage-key change.
+- Liability create/update/delete operations produce audit events. The Audit History view identifies liability records and formats annual rates as percentages.
+- The first manually recorded balance observation captures the progress baseline and original payoff assumptions. Later observations remain separate; same-day updates replace that date, and dates earlier than the latest observation are rejected.
+- The Wealth navigation destination now opens the Loans & Liabilities workspace. The bottom navigation and More list are unchanged.
+- Synthetic test mode includes a sample home loan linked to one existing Expense EMI reminder and a separate unlinked personal loan. No payment transaction, reminder or account/Cash movement is created by liability operations.
+
+## 7. Deferred or unchanged
 
 - H3 consolidated Wealth totals remain deferred until H1/H2 source records and FM-01E/F/G contracts can be reconciled.
 - Credit-card minimum-payment formulas are not invented. The existing user-entered amount/rate remain visible; payoff estimates are shown only when assumptions produce a valid result.
