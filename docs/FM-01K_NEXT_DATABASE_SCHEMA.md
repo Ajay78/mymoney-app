@@ -70,3 +70,8 @@ Local verification on Node 22.16: 6 passed, 0 failed. Node currently emits an ex
 3. Apply this migration to the dedicated staging D1 only, then verify the D1 migration ledger and schema inventory read-only.
 4. Implement authenticated workspace membership enforcement and transactional, revision-checked/idempotent CRUD with cross-collection validation and audit tests.
 5. Keep backup/restore and legacy import disabled until separate versioned, atomic, pre-backup and rollback designs are accepted.
+
+
+## Dedicated staging D1 resource check (27 December 2026)
+
+The Cloudflare account lookup found exactly one database named `mymoney-staging-db`, UUID `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3`. A read-only `sqlite_master` query showed only Cloudflare's internal `_cf_KV` table before schema application; no application tables or financial records were present. The Next-only Wrangler config is being updated in a separate PR to bind `DB` to this exact database and set `migrations_dir` to `migrations`. No root/legacy Wrangler config is changed and no Worker deployment is included.
