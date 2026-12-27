@@ -122,3 +122,6 @@ This handler is **not imported by `src/index.js`** and no route is enabled. The 
 - Recovery requires a valid unused code plus a fresh WebAuthn platform passkey registration. Completion consumes the code, revokes all prior sessions and credentials, enrolls the replacement credential, rotates the recovery code and issues a new session.
 - The isolated handler exposes `POST /auth/recovery/options` and `POST /auth/recovery/verify`, both rate-limited and exact-origin protected. It is not wired to the Worker entry point.
 - Synthetic tests exercise recovery code hashing/rotation, expiry, replay, credential/session revocation and route response behavior. This is not yet browser/authenticator happy-path or iPhone UI acceptance.
+
+
+**Recovery milestone verification:** exact PR head `6c0af9728da0e14fee91faa814a21b3b8de715f8`, GitHub Actions run `52101835661`: **79 tests passed, 0 failed**. Wrangler 4.177.0 dry-run bundled the auth service and recovery routes successfully (750.60 KiB; 138.45 KiB gzip), found no bindings and exited without deployment. This verifies synthetic service/route tests and Worker bundling only; no real authenticator happy-path or iPhone acceptance is claimed.
