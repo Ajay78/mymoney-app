@@ -67,6 +67,9 @@ export async function buildLegacyMigrationManifest(
     throw new Error("The dry-run result does not match the selected source file. Re-run the preview before continuing.");
   }
   const exactSourceBytes = sourceBytes ?? new TextEncoder().encode(sourceText);
+  if (sourceBytes && new TextDecoder("utf-8", { fatal: true }).decode(sourceBytes) !== sourceText) {
+    throw new Error("The source bytes do not decode to the selected source text.");
+  }
   const sourceCounts = countArrays(result.sourceArchive);
   const targetCounts = result.candidate ? countArrays(result.candidate as unknown as Record<string, unknown>) : null;
   const nestedRepaymentCount = Array.isArray(result.sourceArchive.lendingLoans)
@@ -134,6 +137,7 @@ export async function createVerifiedMigrationRollbackCheckpoint(args: {
   const envelope = recordCountFromEnvelope(payload);
   const createdAt = args.createdAt ?? new Date().toISOString();
   const id = args.id ?? `migration-rollback:${scope}:${createdAt}:${globalThis.crypto.randomUUID()}`;
+  if (await provider.read(id)) throw new Error("A rollback checkpoint with this ID already exists; refusing to overwrite it.");
   const payloadSha256 = await sha256(payload);
   const checkpoint: LocalCheckpoint = {
     id, scope, createdAt, workspaceUpdatedAt: envelope.updatedAt,
@@ -167,6 +171,8 @@ export async function rollbackFromMigrationCheckpoint(args: {
   createdAt?: string;
 }): Promise<RollbackCheckpointResult> {
   const provider = args.provider ?? localBackupProvider;
+  if (!args.scope.trim()) throw new TypeError("A workspace-specific recovery scope is required.");
+  if (typeof args.restore !== "function") throw new TypeError("A validated restore callback is required.");
   const checkpoint = await provider.read(args.checkpointId);
   if (!checkpoint || checkpoint.scope !== args.scope) {
     throw new Error("The selected rollback checkpoint is missing or belongs to another workspace.");
