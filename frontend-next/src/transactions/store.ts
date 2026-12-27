@@ -265,7 +265,8 @@ export function setWorkspaceSyncBootstrapPending(value: boolean): void { syncBoo
 export function hydrateWorkspaceFromRemote(remote: WorkspaceSnapshot): void {
   const now = new Date().toISOString();
   const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt, updatedAt: now, data: clone(remote) };
-  const serialized = JSON.stringify(envelope);
+  const validated = validateEnvelope(envelope);
+  const serialized = JSON.stringify(validated);
   try {
     if (typeof window === "undefined") throw new Error("Browser storage is unavailable.");
     window.localStorage.setItem(WORKSPACE_STORAGE_KEY, serialized);
