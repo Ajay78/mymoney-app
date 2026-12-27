@@ -1213,3 +1213,10 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 - iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
 - A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
 - No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
+
+
+### FM-01J iPhone review usability correction — 27 December 2026
+- Added staging-only synthetic dataset controls directly to Data Health so reviewers can load the full multi-module fixture without navigating away to More.
+- Kept all seven Data Health categories visible, including explicit no-issues states and per-category counts.
+- Clarified the local restore flow: choose a compatible JSON backup through the iOS Files picker; the validated record-count preview and Replace / Cancel actions appear after file selection. There is no in-app backup-file list.
+- Same consolidated PR #260; exact-head validation and refreshed preview pending. No merge or production action authorised.
