@@ -93,6 +93,7 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
   onTransactionFocusHandled: () => void; onLoanFocusHandled: () => void;
 }) {
   const selected = moreNav.find((item) => item.id === section);
+  if (section === "settings") return <SettingsWorkspace appearance={appearance} onAppearanceChange={onAppearanceChange} />;
   if (section === "more") return <section className="section-workspace">
     <div className="section-heading"><p className="eyebrow">YOUR FINANCIAL TOOLKIT</p><h1>More</h1><p className="welcome-copy">Planning, reports and specialist tools, all easy to reach.</p></div>
     <StagingTestDataTools />
@@ -182,6 +183,7 @@ function App() {
           <div className="mobile-brand"><span className="brand-symbol">m</span><strong>my money<span className="brand-light">.</span></strong></div>
           <div className="breadcrumb">Workspace <span>/</span> <strong>{activeSection === "dashboard" ? "Home" : activeSection === "more" ? "More" : moreNav.find((item) => item.id === activeSection)?.label ?? (activeSection === "activity" ? "Activity" : "Accounts")}</strong></div>
           <div className="top-actions">
+            <button type="button" className={"settings-quick-action" + (activeSection === "settings" ? " active" : "")} onClick={() => navigateTo("settings")} aria-label="Open Settings" title="Settings" aria-current={activeSection === "settings" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.7 7.7 0 0 1-1.4.8l-.2 1.5h-3l-.3-1.5a7.7 7.7 0 0 1-1.5-.8l-1.3.5-1.5-2.6 1.1-.9a7 7 0 0 1 0-1.7l-1.1-.9 1.5-2.6 1.3.5a7.7 7.7 0 0 1 1.5-.8l.3-1.5h3l.2 1.5a7.7 7.7 0 0 1 1.4.8l1.4-.5 1.5 2.6-1.1.9a7 7 0 0 1 0 1.7Z"/></svg></button>
             <span className="avatar top-avatar" aria-label="Demo workspace">M</span>
           </div>
         </header>
