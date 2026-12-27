@@ -1343,3 +1343,14 @@ After FM-01I Reports and FM-01J Settings are integrated, standardise navigation 
 - Extended the shared outlined SVG icon system to every shortcut card in More, including Settings & Backups, and the workspace identity icon.
 - Added matching hover, keyboard-focus, pressed/tap and reduced-motion behaviour without changing shortcut labels, descriptions, destinations or card layout.
 - Added regression coverage for all ten More shortcuts and navigation from a shortcut. Exact-head CI and a refreshed isolated staging preview are required before iPhone re-review; keep PR open until that review and explicit merge approval.
+
+
+## FM-01J bulk implementation checkpoint — 27 December 2026
+
+The user requested the complete FM-01J Data Health, Audit and safe data portability work to be delivered together in one PR. PR #260 is the single consolidated draft against `staging-next` (branch `feat/fm01j-platform-data-safety-bulk`). It includes cross-module read-only Data Health checks, audited review decisions, local JSON export/validated restore with a record-count preview and explicit whole-workspace replacement. This does not create a series of follow-up PRs.
+
+Legacy parity was checked against `main` at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`, `index.html` Data Health and Settings sections. The new frontend also checks canonical Next-only collections where their records are available. Findings never silently repair, delete or deduplicate financial records.
+
+**Important scope boundary:** local JSON export/restore is implemented for the current versioned Next workspace only. Legacy-format conversion and Google Drive OAuth/automatic backup/Drive restore are not enabled in the public synthetic preview; they require a separate, field-mapped migration and independently verified backend isolation. No Worker, D1, API, OAuth, Drive credential, production data, production Pages or `main` changes are included.
+
+Status: implementation in progress; exact-head TypeScript, ESLint, unit tests, production build, isolated Pages preview and iPhone review remain pending. PR #260 is draft/open/unmerged. Production remains untouched.

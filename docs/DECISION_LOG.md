@@ -799,3 +799,15 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Decision:** User completed the short iPhone staging checklist for Budgets v2 and explicitly replied **Passed**.
 - **Acceptance boundary:** This records user-facing staging/device acceptance only. It is not merge approval. PR #238 remains open/draft/unmerged, targeting `staging-next`. Exact-head automated unit-test and lint verification remains outstanding; do not mark the milestone fully complete until that verification is recorded.
 - **Production:** No production `main`, Pages, Worker, D1, OAuth, Drive, configuration or real financial data changes.
+
+
+### DEC-069 — Consolidate FM-01J data safety work in one PR
+- **Date:** 27 December 2026
+- **Status:** Approved for implementation; staging review pending
+- **Decision:** Deliver the complete frontend-safe FM-01J Data Health, Audit and local data portability scope together in one consolidated PR against `staging-next`, rather than splitting it into several PRs.
+- **Scope:** Cross-module read-only integrity checks; reversible and audited review decisions; audit coverage for Data Health/duplicate decisions and workspace restore; versioned local JSON export and validated restore with preview and explicit replacement.
+- **Safety boundary:** Synthetic/mock browser-local data only. No automatic record repair, no destructive deduplication, no legacy-format migration, no Google Drive/OAuth/automatic cloud backup, no Worker/D1/API integration, no production credentials, production data, production Pages or `main` changes.
+- **Rationale:** One complete user review and staging acceptance unit, with data safety and existing financial semantics preserved.
+- **Affected documents:** `PRODUCT_ROADMAP.md`, `FEATURE_REGISTER.md`, `FM-01_PR_HISTORY_AUDIT.md`, `CURRENT_STAGING_OPERATIONS.md`, `FRONTEND_MODERNIZATION_PLAN.md`, and `FM-01J_PLATFORM_DATA_SAFETY_AUDIT.md`.
+- **Approval reference:** User instruction on 27 December 2026: “Implement in bulk at same pr in one go.”
+- **Consequences:** PR #260 is the sole implementation PR. It must pass exact-head CI, isolated Pages preview and iPhone review before merge. Google Drive and legacy-format migration remain deferred until separately mapped and isolated.

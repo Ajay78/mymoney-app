@@ -1178,3 +1178,15 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Extended PR #259 to cover the ten More shortcut cards and module workspace identity icon using the shared NavIcon component.
 - Added compact outlined treatment and matching hover, focus-visible, pressed/tap and reduced-motion states. Existing labels, routes and layout preserved.
 - Added regression test for all ten More shortcuts and shortcut navigation. Updated staging preview and exact-head CI are pending; PR remains open and unmerged pending iPhone review and explicit merge approval.
+
+
+## PR #260 — FM-01J consolidated Data Health, Audit and safe data portability (27 December 2026)
+
+- Opened as one draft PR against `staging-next` on branch `feat/fm01j-platform-data-safety-bulk`, based on staging commit `982cc83f8401b01e129dd69461fe173478f12308`.
+- Adds read-only integrity checks across canonical account, transaction, lending, planning, recurring/payment, investment, wealth and audit collections; restores legacy one-time/recurring payment reminder checks.
+- Review decisions (Data Health, duplicate pairs) and workspace restore are recorded in the existing audit stream. Findings navigate to their owning workspace; source financial records are not automatically changed.
+- Adds versioned local JSON export and schema/integrity-validated import preview, followed by explicit whole-workspace replacement. Valid restore can recover malformed local browser storage.
+- Keeps the existing Settings appearance selector and global gear. Public staging is synthetic-only.
+- Legacy source audit: `main` `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`, `index.html` lines 2203–2215 (Data Health/Settings), 3586–3684 (health checks/navigation), 3690–3692 (local JSON export/import), and 2235–2350 (Google Drive integration).
+- Google Drive integration, OAuth, Worker/D1/API, legacy JSON migration and production data are explicitly excluded pending independent isolation and migration approval.
+- Current validation: implementation underway; exact-head CI, Pages preview and iPhone review pending. Draft/open/unmerged; do not merge without the user's explicit approval.

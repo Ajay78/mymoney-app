@@ -1187,3 +1187,20 @@ Next currently routes More → Reports to the generic unimplemented-module place
 - All ten More menu shortcuts now use the same outlined SVG artwork as desktop/mobile navigation; text glyph icons are no longer shown in the shortcut tiles.
 - Interactive feedback includes hover/focus, pressed/tap and reduced-motion handling. Labels, descriptions and navigation destinations remain unchanged.
 - Workspace identity icon also uses the selected module's shared SVG. Staging validation and iPhone re-review pending.
+
+
+## FM-01J — Data Health, Audit & Safe Data Portability (27 December 2026)
+
+**Status: In progress — one consolidated PR #260.** User requested the full approved scope in one implementation/review unit, not multiple smaller PRs.
+
+Scope includes:
+- Read-only data-quality and cross-reference checks for Accounts, Transactions, Personal Lending, Planning, Payments & Recurring, Investments & Wealth, and Audit History.
+- Preserve legacy Data Health checks for transaction and lending integrity, paid/overdue one-time payments, recurring amount/date/frequency/account checks, paused reminders and overdue recurring reminders.
+- Keep review actions reversible and auditable: Open record/workspace, Mark expected, Dismiss, Show again and Keep both. No automatic correction or deletion.
+- Extend audit capture to Data Health/duplicate-review decisions and workspace restore.
+- Add current-schema local JSON export and a validated import preview with record counts and explicit whole-workspace replacement. A valid restore can recover a malformed local workspace and records a workspace-restore audit event.
+- Preserve Settings appearance preferences and global navigation.
+
+**Not included:** Google Drive sync/OAuth, automatic cloud backup, production backup credentials, legacy-format JSON migration, backend/API integration or real financial data. These remain gated by field-by-field migration mapping and proven staging isolation.
+
+PR #260 is the single draft/open PR against `staging-next`; no merge or production release is authorised. Validation and iPhone acceptance are pending.

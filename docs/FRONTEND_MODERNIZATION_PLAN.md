@@ -524,3 +524,12 @@ Wealth now uses a prominent net-worth hero, assets/liabilities context, compact 
 
 ### Wealth parity refinement — 27 December 2026
 The unified Assets list now brings individual investment holdings and manual Property/Other records together, with direct actions into the existing management workspaces. A distinct next-month Upcoming commitments section restores unpaid one-time payments and active recurring Expense schedules while explicitly keeping planned cash flow outside net worth and liabilities. More → Wealth now opens the actual consolidated Wealth workspace. Keep both additions visually compact, responsive and theme-aware; do not duplicate payment/EMI sources or change valuation logic.
+
+
+## Current programme checkpoint — 27 December 2026 (supersedes older handoff snapshots)
+
+- PR #259 is merged to `staging-next` as `982cc83f8401b01e129dd69461fe173478f12308`; all ten More shortcuts use the shared interactive icon system.
+- PR #260 is the single consolidated FM-01J draft implementation PR against `staging-next`, branch `feat/fm01j-platform-data-safety-bulk`.
+- PR #260 currently contains expanded read-only Data Health checks, audited review decisions and local JSON export/validated restore. Implementation and validation are still in progress.
+- Do not use older PR #257/#258/#259 pending-state notes in this document as current state; live GitHub is authoritative.
+- No merge approval, production deployment, Worker/D1/API integration, OAuth, Drive or real financial data is included.
