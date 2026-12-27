@@ -1548,3 +1548,8 @@ The open PR #278 now includes a source-only multi-record coordinator. It reads a
 Migration `0004_atomic_workspace_mutations.sql` adds mutation-level database guards, applied markers for each changed record, guarded immutable audit events, a single workspace revision advance and idempotency completion. The coordinator commits all effects in one D1 batch. Synthetic tests cover multi-record commit, replay, invalid candidate rejection and a concurrent legitimate writer.
 
 This remains source-only and is not wired to HTTP routes. Migration 0004 is not applied. Cryptographically verified sessions and a trusted issuance path, route authorization/CSRF, broader edge-case verification and a Next-specific isolated Worker build remain open. The Worker stays fail-closed (HTTP 503); no production/legacy change, deployment or real-data import has occurred.
+
+
+## FM-01K authentication milestone — passkey decision (27 December 2026)
+
+The user selected a single-owner, iPhone-first WebAuthn passkey model (Face ID / Touch ID user verification where supported). Password login and multi-user sharing are out of scope. The authentication design is recorded in docs/FM-01K_PASSKEY_AUTH_DESIGN.md and DEC-070. Next backend work is the cryptographic ceremony/session service, isolated origin/RP configuration, owner bootstrap and tested recovery. The Worker remains fail-closed; no route enablement, Worker deployment, production credential, D1 migration or real-data import is authorised by this decision.
