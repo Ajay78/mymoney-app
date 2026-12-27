@@ -1378,3 +1378,12 @@ The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed 
 - Exact code head 79b0db0b11475166196663dfa27cc6b40e8481bd passed frontend workflow #52105364870 and Worker workflow #52105364781.
 - No Cloudflare binding, environment variable, secret, Worker route, D1 migration or deployment was configured. Live service-binding request/IP/rate-limit behaviour remains an acceptance gate; staging previews remain synthetic-only.
 - Detailed implementation and remaining gates: docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md.
+
+
+## PR #278 — protected workspace browser client (27 December 2026)
+
+- Added a typed same-origin workspace snapshot and atomic-mutation client.
+- Reads use relative API paths, same-origin credentials and no-store caching. Mutations include the CSRF cookie token, expected workspace revision, changes and idempotency key; malformed requests are rejected client-side.
+- Client snapshot types match the Worker response contract. The client is not wired to the browser-local store or app modules.
+- Exact code head ee354d8dc0d1cb684a010abe3402d7ca5054dacf passed frontend workflow #52105915257 (48 files / 470 tests, typecheck, ESLint, production build) and Worker workflow #52105915218.
+- No live D1 API, route enablement, migration application, secret provisioning or production change.
