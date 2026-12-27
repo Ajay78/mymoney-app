@@ -54,6 +54,8 @@ function amount(value: unknown, collection: string, id: string, field: string, i
   }
 }
 function validId(value: unknown): value is string { return typeof value === "string" && value.trim().length > 0; }
+// Invalid source amounts produce a discarded candidate (candidate=null); zero is only a type-safe placeholder while assembling its diagnostic shape.
+function workspaceRupees(value: number | null): number { return value === null ? 0 : minorUnitsToRupeeNumber(value as never); }
 function checkIds(items: readonly Raw[], collection: string, issues: LegacyMigrationIssue[]) {
   const seen = new Set<string>();
   for (const item of items) {
@@ -308,11 +310,11 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   const candidate: WorkspaceSnapshot = {
     accounts: source.accounts.map((raw, i) => {
       const adapted = accountResults[i].value;
-      return { ...raw, id: adapted.id, name: adapted.name, institution: adapted.institution, type: adapted.accountType, openingBalance: minorUnitsToRupeeNumber(adapted.openingBalanceMinor!), openingDate: adapted.openingDate, purpose: adapted.purpose } as Account;
+      return { ...raw, id: adapted.id, name: adapted.name, institution: adapted.institution, type: adapted.accountType, openingBalance: workspaceRupees(adapted.openingBalanceMinor), openingDate: adapted.openingDate, purpose: adapted.purpose } as Account;
     }),
-    transactions: source.transactions.map((raw, i) => ({ ...raw, id: transactionResults[i].value.id, amount: minorUnitsToRupeeNumber(transactionResults[i].value.amountMinor!), date: transactionResults[i].value.effectiveDate ?? "", title: transactionResults[i].value.title, category: transactionResults[i].value.category } as Transaction)),
-    cashAdjustments: source.cashAdjustments.map((raw, i) => ({ ...raw, id: cashResults[i].value.id, accountId: cashResults[i].value.accountId, date: cashResults[i].value.effectiveDate ?? "", direction: cashResults[i].value.direction as "increase" | "decrease", amount: minorUnitsToRupeeNumber(cashResults[i].value.amountMinor!), reason: cashResults[i].value.reason })),
-    reconciliations: source.accountReconciliations.map((raw, i) => ({ ...raw, id: reconciliationResults[i].value.id, accountId: reconciliationResults[i].value.accountId, date: reconciliationResults[i].value.statementDate ?? "", actualBalance: minorUnitsToRupeeNumber(reconciliationResults[i].value.actualBalanceMinor!), appBalance: minorUnitsToRupeeNumber(reconciliationResults[i].value.appBalanceMinor!), difference: minorUnitsToRupeeNumber(reconciliationResults[i].value.differenceMinor!) })),
+    transactions: source.transactions.map((raw, i) => ({ ...raw, id: transactionResults[i].value.id, amount: workspaceRupees(transactionResults[i].value.amountMinor), date: transactionResults[i].value.effectiveDate ?? "", title: transactionResults[i].value.title, category: transactionResults[i].value.category } as Transaction)),
+    cashAdjustments: source.cashAdjustments.map((raw, i) => ({ ...raw, id: cashResults[i].value.id, accountId: cashResults[i].value.accountId, date: cashResults[i].value.effectiveDate ?? "", direction: cashResults[i].value.direction as "increase" | "decrease", amount: workspaceRupees(cashResults[i].value.amountMinor), reason: cashResults[i].value.reason })),
+    reconciliations: source.accountReconciliations.map((raw, i) => ({ ...raw, id: reconciliationResults[i].value.id, accountId: reconciliationResults[i].value.accountId, date: reconciliationResults[i].value.statementDate ?? "", actualBalance: workspaceRupees(reconciliationResults[i].value.actualBalanceMinor), appBalance: workspaceRupees(reconciliationResults[i].value.appBalanceMinor), difference: workspaceRupees(reconciliationResults[i].value.differenceMinor) })),
     auditLog, cashLegacyReviews: cashReviews, dataHealthReviews, duplicateReviews,
     lendingLoans: source.lendingLoans as WorkspaceSnapshot["lendingLoans"],
     lendingPoolFunds: source.lendingPoolFunds as WorkspaceSnapshot["lendingPoolFunds"],

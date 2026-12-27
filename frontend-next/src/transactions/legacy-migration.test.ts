@@ -35,7 +35,7 @@ describe("FM-01K deterministic legacy migration candidate", () => {
 
   it("uses stable IDs for old recurring rows and cash review decisions without IDs", () => {
     const source = fixture();
-    source.recurring = [{ title: "Old reminder", amount: 50, accountId: "a1" }] as never;
+    source.recurring = [{ title: "Old reminder", amount: 50, accountId: "a1", nextDate: "2027-01-05" }] as never;
     source.cashLegacyReviews = [{ key: "transaction:t-old", status: "linked", walletId: "a1", balanceTreatment: "exclude", reviewedAt: "2026-12-01T00:00:00.000Z" }] as never;
     const first = convertLegacyBackup(source);
     const second = convertLegacyBackup(source);
