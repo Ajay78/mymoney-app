@@ -1322,3 +1322,11 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 ## PR #270 follow-up — payment link completeness (27 December 2026)
 - Rejects paid commitments without an existing transaction link and malformed singular recurring occurrence transaction IDs.
 - Adds synthetic regression coverage; dry-run only and import remains disabled.
+
+
+### FM-01K consolidated audit follow-up (27 December 2026)
+
+- Added non-negative financial amount validation for asset, liability/baseline, investment, budget, goal, recurring, commitment, lending, Lending Pool and cash-adjustment fields. Legitimately signed reconciliation differences and transaction direction semantics are not rewritten.
+- Required source liability rate and remaining term; missing values are no longer silently converted to 0% and zero months. Optional extra-payment fields retain their documented zero default.
+- Validates optional transaction links to recurring templates, occurrences and commitments, plus both sides of liability/reminder links. Present malformed or dangling references block candidate acceptance.
+- Added synthetic regression tests. Import remains disabled; this is still a dry-run candidate only.
