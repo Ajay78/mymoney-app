@@ -1,5 +1,5 @@
 import { consumeRateLimit, PASSKEY_SESSION_COOKIE_NAME, resolveVerifiedSession, assertTrustedOrigin } from "./passkey-auth.js";
-import { readWorkspaceSnapshot } from "./workspace-read.js";
+import { readWorkspaceSnapshot, readWorkspaceAuditEvents } from "./workspace-read.js";
 import { mutateWorkspace } from "./workspace-mutation.js";
 
 const CSRF_COOKIE = "__Host-mymoney_csrf";
@@ -46,6 +46,14 @@ export async function handleWorkspaceRequest(request,env,deps={}){
    const principal=await(deps.resolveVerifiedSession||resolveVerifiedSession)({db:env.DB,sessionToken:token(request)});
    if(!principal)fail("authentication_required","A verified session is required.",401);
    return reply(await(deps.readWorkspaceSnapshot||readWorkspaceSnapshot)({db:env.DB,principal,workspaceId}));
+  }
+  if(method==="GET"&&match[2]==="audit"){
+   readOrigin(request,env);await limit(request,env,deps,"workspace-audit-read",60);
+   const principal=await(deps.resolveVerifiedSession||resolveVerifiedSession)({db:env.DB,sessionToken:token(request)});
+   if(!principal)fail("authentication_required","A verified session is required.",401);
+   const requested=Number(url.searchParams.get("limit")||100);
+   const auditLimit=Number.isSafeInteger(requested)?Math.min(200,Math.max(1,requested)):100;
+   return reply(await(deps.readWorkspaceAuditEvents||readWorkspaceAuditEvents)({db:env.DB,principal,workspaceId,limit:auditLimit}));
   }
   if(method==="POST"&&match[2]){
    assertTrustedOrigin(request,env);csrf(request);await limit(request,env,deps,"workspace-mutate",30);
