@@ -77,7 +77,7 @@ describe("My Money Next staging Home", () => {
 
     navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
     const tabs = navigation.getAllByRole("button").map((button) => button.textContent?.trim());
-    expect(tabs).toEqual(["Home", "Activity", "Accounts", "↔Personal Lending", "More"]);
+    expect(tabs).toEqual(["Home", "Activity", "Accounts", "Personal Lending", "More"]);
     expect(navigation.getByRole("button", { name: /Personal Lending/ })).toHaveClass("active");
 
     fireEvent.click(navigation.getByRole("button", { name: "More" }));
