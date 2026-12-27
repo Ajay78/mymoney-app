@@ -87,3 +87,28 @@
   .wealth-asset-form { grid-template-columns:1fr; }
   .wealth-asset-form h3,.wealth-asset-form > div { grid-column:1; }
 }
+
+.wealth-unified-list { display:grid; margin-top:8px; }
+.wealth-unified-row { display:grid; grid-template-columns:36px minmax(0,1fr) auto auto; align-items:center; gap:10px; min-height:66px; padding:11px 0; border-top:1px solid var(--color-border); }
+.wealth-unified-icon { display:grid; place-items:center; width:35px; height:35px; border-radius:11px; color:#fff; font-size:16px; font-weight:750; }
+.wealth-unified-icon.investment { background:#7887c7; }.wealth-unified-icon.manual { background:#9b7caf; }
+.wealth-unified-copy { display:grid; min-width:0; gap:4px; }.wealth-unified-copy strong { overflow:hidden; text-overflow:ellipsis; font-size:12px; font-weight:720; }.wealth-unified-copy small { color:var(--color-text-muted); font-size:10px; line-height:1.4; }
+.wealth-unified-row > b { font-size:12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.wealth-unified-row > button { padding:7px 9px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-surface); color:var(--color-primary); font-size:10px; font-weight:750; white-space:nowrap; }
+.wealth-unified-row .wealth-record-actions { grid-column:auto; display:flex; justify-content:flex-end; gap:5px; }
+.wealth-commitments-card { display:grid; gap:13px; padding:18px; border:1px solid var(--color-border); border-radius:18px; background:var(--color-surface); box-shadow:0 5px 18px rgba(20,45,35,.035); }
+.wealth-commitment-groups { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.wealth-commitment-groups > div { min-width:0; }
+.wealth-commitment-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; padding-bottom:8px; border-bottom:1px solid var(--color-border); }
+.wealth-commitment-heading strong { font-size:11px; }.wealth-commitment-heading span { display:grid; place-items:center; min-width:22px; height:22px; padding:0 6px; border-radius:99px; background:var(--color-canvas); color:var(--color-text-muted); font-size:10px; font-weight:750; }
+.wealth-commitment-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--color-border); }
+.wealth-commitment-row > div { display:grid; min-width:0; gap:4px; }.wealth-commitment-row strong { overflow:hidden; text-overflow:ellipsis; font-size:11px; }.wealth-commitment-row small { color:var(--color-text-muted); font-size:10px; }
+.wealth-commitment-row > b { font-size:11px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+@media(max-width:560px) {
+ .wealth-unified-row { grid-template-columns:32px minmax(0,1fr) auto; gap:8px; }
+ .wealth-unified-icon { width:32px; height:32px; }
+ .wealth-unified-row > b { grid-column:2; grid-row:2; justify-self:start; font-size:11px; }
+ .wealth-unified-row > button,.wealth-unified-row .wealth-record-actions { grid-column:3; grid-row:1/3; }
+ .wealth-commitments-card { padding:15px; }
+ .wealth-commitment-groups { grid-template-columns:1fr; gap:13px; }
+}
