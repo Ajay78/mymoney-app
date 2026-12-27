@@ -1227,3 +1227,12 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+## FM-01K backup and recovery status — 27 December 2026
+
+- **Local recovery foundation (PR #262):** user confirmed iPhone staging review passed. The PR remains open/unmerged pending explicit “Merge”. It provides provider-neutral local backup primitives, rolling same-device IndexedDB checkpoints and validated restore; manual JSON export/import remains the portable copy. Same-device recovery is not off-device backup.
+- **Remote backup architecture:** design-only scope is documented in [FM-01K Remote Backup Architecture](FM-01K_REMOTE_BACKUP_ARCHITECTURE.md). Status: design proposed; implementation and user review pending.
+- **Sequence:** finish and accept legacy migration first; only then approve authentication/provider connection and remote upload/restore.
+- **Protected boundaries:** no Google connection, OAuth/session handoff, Worker/D1/API or Drive changes; no writes to legacy `MyMoneyBackup.json`; no real financial data in public staging; no production deployment or `main` merge.
+- **Validation note:** the PR #262 Cloudflare Pages preview deployed successfully and was accepted on iPhone. A separate Cloudflare Worker build failed and was not deployed; this does not negate the Pages preview, but Worker build health remains a separate infrastructure issue. Do not claim a successful Worker build.
