@@ -89,6 +89,25 @@ describe("workspace financial one-economic-effect validation", () => {
     assert.ok(issueCodes(d).includes("pool_interest_double_posting"));
   });
 
+  it("rejects a Lending Pool loan or repayment that also names a bank/Cash account", () => {
+    const d = base();
+    d.lendingLoans.push({ id: "loan", principal: 1000, date: "2026-11-01", paymentMode: "Lending Pool", accountId: "bank", repayments: [
+      { id: "repay", principal: 100, interest: 10, date: "2026-12-01", paymentMode: "Lending Pool", accountId: "bank" }
+    ] });
+    const codes = issueCodes(d);
+    assert.ok(codes.includes("pool_loan_account_overlap"));
+    assert.ok(codes.includes("pool_repayment_account_overlap"));
+  });
+
+  it("accepts a Pool repayment and linked interest record without an account posting", () => {
+    const d = base();
+    d.lendingLoans.push({ id: "loan", principal: 1000, date: "2026-11-01", paymentMode: "Lending Pool", accountId: null, repayments: [
+      { id: "repay", principal: 100, interest: 10, date: "2026-12-01", paymentMode: "Lending Pool", accountId: null }
+    ] });
+    d.transactions.push({ id: "interest", kind: "Income", amount: 10, date: "2026-12-01", accountId: null, lendingLoanId: "loan", lendingRepaymentId: "repay" });
+    assert.deepEqual(validateFinancialEffects(d), []);
+  });
+
   it("accepts a Pool funding source as one paired bank-to-Pool movement", () => {
     const d = base();
     d.lendingPoolFunds.push({ id: "fund", amount: 5000, date: "2026-11-01", sourceMode: "Account", accountId: "bank", balanceAffecting: true });
