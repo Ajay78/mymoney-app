@@ -1392,3 +1392,8 @@ PR #260 was accepted by the user on iPhone and squash-merged to `staging-next` a
 ## FM-01K — consolidated backup and migration plan (27 December 2026)
 
 The local backup foundation, remote-backup architecture and legacy-to-Next migration map are being reconciled into one staging integration. The local IndexedDB recovery slice has already passed the user's iPhone review; it remains same-device recovery and does not replace a portable export. Remote backup stays disconnected until legacy migration is completed and accepted. The next engineering gate is exact field-level legacy/Next schema mapping, followed by deterministic synthetic fixtures and a private dry-run reconciliation. No real-data import, Google connection, Worker/D1 change, production deployment or main-branch merge is part of this integration.
+
+
+## FM-01K — integration closeout (27 December 2026)
+
+The consolidated backup/migration integration PR #265 is merged to staging-next as 79b83fe8a6c8f924952392a72a0412f28cb47cca. Exact-head verification passed TypeScript, ESLint, Vitest and production build (GitHub Actions run 52082170439); the dedicated Next Pages staging deployment also succeeded at https://a897c972.mymoney-next-staging.pages.dev. The previous PRs #262–#264 are closed as superseded, with their distinct code/design deliverables preserved in #265. The local recovery feature remains same-device only. Remote backup connection and legacy migration/import remain gated; no production main, legacy app, Worker, D1, OAuth, Drive or private financial data was changed.

@@ -1244,3 +1244,16 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 ## FM-01K — backup and migration PR reconciliation (27 December 2026)
 
 PRs #262 (local backup foundation), #263 (remote backup architecture) and #264 (legacy-to-Next migration map) are being consolidated on integration/fm01k-backup-migration-reconcile against the post-#261 staging-next baseline. The integration preserves the local recovery implementation and all three distinct design documents while reconciling shared roadmap/register/history appendices. This checkpoint is not a merge or a claim that checks have passed. Remote backup remains design-only; migration remains mapping-only. No private source backup, production service, legacy Worker/D1/OAuth/Drive resource or production branch is changed.
+
+
+## 10. FM-01K backup/migration integration closeout — 27 December 2026
+
+| PR | Final disposition | Detail |
+|---:|---|---|
+| #261 | Merged | Integration and release-readiness audit; merge commit c1f0ff33dd9592834cdc5a1dd07f60867844ccf2. |
+| #262 | Closed, superseded | Local IndexedDB recovery implementation and Settings UI were carried into #265 without changing their accepted behaviour. |
+| #263 | Closed, superseded | Remote backup architecture document preserved in #265; provider/authentication/Drive connection remain deferred. |
+| #264 | Closed, superseded | Legacy-to-Next migration map preserved in #265; no importer or real-data migration was implemented. |
+| #265 | Merged | Consolidated integration; merge commit 79b83fe8a6c8f924952392a72a0412f28cb47cca. |
+
+Exact-head GitHub Actions run 52082170439 passed TypeScript typecheck, ESLint, unit tests and production build. Cloudflare Pages deployment for the merged staging commit succeeded at https://a897c972.mymoney-next-staging.pages.dev. This is staging-only. Production main and all legacy backup services remain unchanged. The local checkpoint implementation is same-device recovery, not off-device backup. Next: exact field-level legacy/Next schema inventory, pure deterministic mapper, synthetic fixtures and private dry-run financial reconciliation before any import. Remote backup remains gated until migration acceptance.
