@@ -116,3 +116,8 @@ Added automated coverage for the Settings dry-run flow, account projection, a va
 3. Design atomic import only after the dry run and financial projection are accepted. Keep `canImport` false until a separately reviewed import flow with pre-import export and rollback exists.
 
 No personal backup was used. No cloud connection, production or legacy service change was made.
+
+
+### FM-01K — expanded synthetic reconciliation fixtures (27 December 2026)
+
+Added synthetic end-to-end dry-run fixtures for Lending Pool source pairing (account funding, principal lent, principal/interest repaid, Pool adjustments) and historical Cash include/exclude treatment around the Cash Wallet opening date. Expected balances are asserted in minor units, and the fixture verifies that the linked Pool interest Income is not posted a second time. Exact-head CI and Pages deployment for the new test commit are pending; no importer, real backup, cloud connection or production/legacy service change is included.
