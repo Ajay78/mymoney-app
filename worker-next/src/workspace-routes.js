@@ -52,7 +52,7 @@ export async function handleWorkspaceRequest(request,env,deps={}){
    const principal=await(deps.resolveVerifiedSession||resolveVerifiedSession)({db:env.DB,sessionToken:token(request)});
    if(!principal)fail("authentication_required","A verified session is required.",401);
    const input=await body(request);
-   return reply(await(deps.mutateWorkspace||mutateWorkspace)({db:env.DB,principal,workspaceId,expectedWorkspaceRevision:input.expectedWorkspaceRevision,changes:input.changes,idempotencyKey:input.idempotencyKey}));
+   return reply(await(deps.mutateWorkspace||mutateWorkspace)({db:env.DB,principal,workspaceId,expectedWorkspaceRevision:input.expectedWorkspaceRevision,changes:input.changes,settingsChanges:input.settings,idempotencyKey:input.idempotencyKey}));
   }
   return reply({error:"method_or_route_not_allowed",message:"This workspace route is not available."},405);
  }catch(error){return errorResponse(error);}
