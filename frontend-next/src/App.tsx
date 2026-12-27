@@ -65,6 +65,7 @@ function StagingTestDataTools() {
 type AppearancePreference = "light" | "dark" | "system";
 
 function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: AppearancePreference; onAppearanceChange: (value: AppearancePreference) => void }) {
+  const selectedChoice = appearance === "dark" ? "Dark" : appearance === "system" ? "System" : "Light";
   const choices: { value: AppearancePreference; label: string; description: string; icon: string }[] = [
     { value: "light", label: "Light", description: "A bright, clear workspace.", icon: "☀" },
     { value: "dark", label: "Dark", description: "A softer look for low-light use.", icon: "☾" },
@@ -73,11 +74,18 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   return <section className="section-workspace settings-workspace">
     <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences, all in one place.</p></div>
     <section className="settings-card" aria-labelledby="settings-appearance-title">
-      <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">◐</span><span><h2 id="settings-appearance-title">Appearance</h2><p>Choose how My Money looks on this device.</p></span></div>
-      <div className="settings-appearance-options" role="group" aria-label="Appearance preference">
-        {choices.map((choice) => <button type="button" key={choice.value} className={"settings-appearance-option" + (appearance === choice.value ? " selected" : "")} aria-pressed={appearance === choice.value} onClick={() => onAppearanceChange(choice.value)}><span className="settings-choice-icon" aria-hidden="true">{choice.icon}</span><span className="settings-choice-copy"><strong>{choice.label}</strong><small>{choice.description}</small></span><span className="settings-choice-check" aria-hidden="true">{appearance === choice.value ? "✓" : ""}</span></button>)}
-      </div>
-      <p className="settings-footnote">Your choice is saved on this device and applies across all pages.</p>
+      <details className="settings-appearance-disclosure">
+        <summary className="settings-appearance-summary">
+          <span className="settings-card-icon" aria-hidden="true">◐</span>
+          <span className="settings-appearance-summary-copy"><strong id="settings-appearance-title">Appearance</strong><small>Choose how My Money looks on this device.</small></span>
+          <span className="settings-current-choice">{selectedChoice}</span>
+          <svg className="settings-disclosure-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+        </summary>
+        <div className="settings-appearance-options" role="group" aria-label="Appearance preference">
+          {choices.map((choice) => <button type="button" key={choice.value} className={"settings-appearance-option" + (appearance === choice.value ? " selected" : "")} aria-pressed={appearance === choice.value} onClick={() => onAppearanceChange(choice.value)}><span className="settings-choice-icon" aria-hidden="true">{choice.icon}</span><span className="settings-choice-copy"><strong>{choice.label}</strong><small>{choice.description}</small></span><span className="settings-choice-check" aria-hidden="true">{appearance === choice.value ? "✓" : ""}</span></button>)}
+        </div>
+        <p className="settings-footnote">Your choice is saved on this device and applies across all pages.</p>
+      </details>
     </section>
     <section className="settings-card settings-coming-soon" aria-labelledby="settings-data-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Data & backups</h2><p>Export, restore and Google Drive backup controls.</p></span></div>
@@ -124,6 +132,7 @@ function App() {
     const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
     return requested && allowed.includes(requested as SectionId) ? requested as SectionId : "dashboard";
   });
+  const [settingsReturnSection, setSettingsReturnSection] = useState<SectionId>("dashboard");
   const [focusTransactionId, setFocusTransactionId] = useState<string | null>(null);
   const [focusLoan, setFocusLoan] = useState<LoanFocus>(null);
   const [contextualSection, setContextualSection] = useState<SectionId | null>(() => {
@@ -151,12 +160,14 @@ function App() {
     return () => window.removeEventListener("popstate", syncRoute);
   }, []);
   function navigateTo(section: SectionId) {
+    if (section === "settings" && activeSection !== "settings") setSettingsReturnSection(activeSection);
+    const destination = section === "settings" && activeSection === "settings" ? settingsReturnSection : section;
     const url = new URL(window.location.href);
-    if (section === "dashboard") url.searchParams.delete("section");
-    else url.searchParams.set("section", section);
-    window.history.pushState({ section }, "", url);
-    if (section !== "settings" && moreNav.some((item) => item.id === section)) setContextualSection(section);
-    setActiveSection(section);
+    if (destination === "dashboard") url.searchParams.delete("section");
+    else url.searchParams.set("section", destination);
+    window.history.pushState({ section: destination }, "", url);
+    if (destination !== "settings" && moreNav.some((item) => item.id === destination)) setContextualSection(destination);
+    setActiveSection(destination);
   }
 
   function openTransactionFromHealth(id: string) { setFocusTransactionId(id); setFocusLoan(null); navigateTo("activity"); }
@@ -183,7 +194,7 @@ function App() {
           <div className="mobile-brand"><span className="brand-symbol">m</span><strong>my money<span className="brand-light">.</span></strong></div>
           <div className="breadcrumb">Workspace <span>/</span> <strong>{activeSection === "dashboard" ? "Home" : activeSection === "more" ? "More" : activeSection === "settings" ? "Settings" : moreNav.find((item) => item.id === activeSection)?.label ?? (activeSection === "activity" ? "Activity" : "Accounts")}</strong></div>
           <div className="top-actions">
-            <button type="button" className={"settings-quick-action" + (activeSection === "settings" ? " active" : "")} onClick={() => navigateTo("settings")} aria-label="Open Settings" title="Settings" aria-current={activeSection === "settings" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.7 7.7 0 0 1-1.4.8l-.2 1.5h-3l-.3-1.5a7.7 7.7 0 0 1-1.5-.8l-1.3.5-1.5-2.6 1.1-.9a7 7 0 0 1 0-1.7l-1.1-.9 1.5-2.6 1.3.5a7.7 7.7 0 0 1 1.5-.8l.3-1.5h3l.2 1.5a7.7 7.7 0 0 1 1.4.8l1.4-.5 1.5 2.6-1.1.9a7 7 0 0 1 0 1.7Z"/></svg></button>
+            <button type="button" className={"settings-quick-action" + (activeSection === "settings" ? " active" : "")} onClick={() => navigateTo("settings")} aria-label={activeSection === "settings" ? "Close Settings" : "Open Settings"} title={activeSection === "settings" ? "Close Settings" : "Settings"} aria-expanded={activeSection === "settings"} aria-controls="settings-workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="M19.2 13.9a7.6 7.6 0 0 0 0-3.8l1.35-1.05-1.5-2.6-1.65.55a7.8 7.8 0 0 0-3.3-1.9L13.8 3.4h-3.6l-.3 1.7a7.8 7.8 0 0 0-3.3 1.9l-1.65-.55-1.5 2.6L4.8 10.1a7.6 7.6 0 0 0 0 3.8l-1.35 1.05 1.5 2.6 1.65-.55a7.8 7.8 0 0 0 3.3 1.9l.3 1.7h3.6l.3-1.7a7.8 7.8 0 0 0 3.3-1.9l1.65.55 1.5-2.6z"/></svg></button>
             <span className="avatar top-avatar" aria-label="Demo workspace">M</span>
           </div>
         </header>
