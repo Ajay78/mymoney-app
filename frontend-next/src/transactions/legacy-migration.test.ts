@@ -191,3 +191,5 @@ describe("FM-01K deterministic legacy migration candidate", () => {
   });
 
 });
+
+// All financial projection fixtures above use synthetic source records only.
