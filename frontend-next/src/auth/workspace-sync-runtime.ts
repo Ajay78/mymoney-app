@@ -1,0 +1,261 @@
+import { getCurrentWorkspace, getWorkspaceSnapshot, mutateWorkspace, type WorkspaceSnapshotResponse } from "./workspace-api";
+import { getPasskeySession } from "./passkey-api";
+import {
+  buildWorkspaceChanges, buildWorkspaceSettingsChanges, createWorkspaceMutation,
+  fromRemoteSnapshot, toRemoteCollections, toRemoteSettings, type WorkspaceSyncState
+} from "./workspace-sync";
+import type { WorkspaceSnapshot } from "../transactions/store";
+
+export type WorkspaceSyncStatus = "checking" | "signed-out" | "connecting" | "synced" | "syncing" | "offline" | "conflict" | "needs-attention" | "unavailable";
+type PendingQueue = { workspaceId: string; base: WorkspaceSnapshot; local: WorkspaceSnapshot; revision: number; revisions: Record<string, number> };
+type Listener = (status: WorkspaceSyncStatus, message: string) => void;
+
+const DB_NAME = "mymoney-next-secure-sync";
+const DB_VERSION = 1;
+const QUEUE_KEY = "pending-workspace-mutation";
+let status: WorkspaceSyncStatus = "checking";
+let message = "Checking passkey session before enabling workspace sync.";
+let listener: Listener | null = null;
+let activeWorkspaceId = "";
+let baseSnapshot: WorkspaceSnapshot | null = null;
+let workspaceState: WorkspaceSyncState | null = null;
+let latestLocal: WorkspaceSnapshot | null = null;
+let draining: Promise<void> | null = null;
+let bootstrapped = false;
+
+function publish(next: WorkspaceSyncStatus, detail: string) {
+  status = next; message = detail; listener?.(status, message);
+}
+export function getWorkspaceSyncStatus() { return { status, message }; }
+export function subscribeWorkspaceSync(next: Listener) { listener = next; next(status, message); return () => { if (listener === next) listener = null; }; }
+
+function openQueueDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") return reject(new Error("Secure offline queue storage is unavailable."));
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("keys")) db.createObjectStore("keys");
+      if (!db.objectStoreNames.contains("queue")) db.createObjectStore("queue");
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error ?? new Error("Could not open secure offline queue storage."));
+  });
+}
+async function storeValue(storeName: "keys" | "queue", key: string, value: unknown): Promise<void> {
+  const db = await openQueueDb();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).put(value, key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error("Could not save the secure offline queue."));
+      tx.onabort = () => reject(tx.error ?? new Error("Secure offline queue save was aborted."));
+    });
+  } finally { db.close(); }
+}
+async function readValue<T>(storeName: "keys" | "queue", key: string): Promise<T | null> {
+  const db = await openQueueDb();
+  try {
+    return await new Promise<T | null>((resolve, reject) => {
+      const tx = db.transaction(storeName, "readonly");
+      const request = tx.objectStore(storeName).get(key);
+      request.onsuccess = () => resolve((request.result as T | undefined) ?? null);
+      request.onerror = () => reject(request.error ?? new Error("Could not read the secure offline queue."));
+    });
+  } finally { db.close(); }
+}
+async function removeValue(storeName: "keys" | "queue", key: string): Promise<void> {
+  const db = await openQueueDb();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(storeName, "readwrite");
+      tx.objectStore(storeName).delete(key);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error ?? new Error("Could not clear the secure offline queue."));
+    });
+  } finally { db.close(); }
+}
+async function encryptionKey(): Promise<CryptoKey> {
+  const existing = await readValue<CryptoKey>("keys", "aes-gcm-v1");
+  if (existing) return existing;
+  const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  await storeValue("keys", "aes-gcm-v1", key);
+  return key;
+}
+async function persistQueue(queue: PendingQueue): Promise<void> {
+  const key = await encryptionKey();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const plaintext = new TextEncoder().encode(JSON.stringify(queue));
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
+  await storeValue("queue", QUEUE_KEY, { iv: Array.from(iv), ciphertext: Array.from(new Uint8Array(ciphertext)) });
+}
+async function loadQueue(): Promise<PendingQueue | null> {
+  const encrypted = await readValue<{ iv: number[]; ciphertext: number[] }>("queue", QUEUE_KEY);
+  if (!encrypted) return null;
+  const key = await encryptionKey();
+  const plaintext = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: new Uint8Array(encrypted.iv) }, key, new Uint8Array(encrypted.ciphertext)
+  );
+  return JSON.parse(new TextDecoder().decode(plaintext)) as PendingQueue;
+}
+async function clearQueue() { await removeValue("queue", QUEUE_KEY); }
+
+function identity(collection: string, value: unknown): string {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return "";
+  const row = value as Record<string, unknown>;
+  return String(collection === "dataHealthReviews" ? row.key ?? "" : row.id ?? "");
+}
+function changedKeys<T>(base: T, remote: T, local: T): string[] {
+  const keys = new Set<string>();
+  const b = base as Record<string, unknown>, r = remote as Record<string, unknown>, l = local as Record<string, unknown>;
+  for (const key of Object.keys(b)) keys.add(key);
+  for (const key of Object.keys(r)) keys.add(key);
+  for (const key of Object.keys(l)) keys.add(key);
+  return [...keys].filter(key => JSON.stringify(b[key]) !== JSON.stringify(r[key]) &&
+    JSON.stringify(b[key]) !== JSON.stringify(l[key]) && JSON.stringify(r[key]) !== JSON.stringify(l[key]));
+}
+function findConflicts(base: WorkspaceSnapshot, remote: WorkspaceSnapshot, local: WorkspaceSnapshot): string[] {
+  const conflicts: string[] = [];
+  const baseCollections = toRemoteCollections(base), remoteCollections = toRemoteCollections(remote), localCollections = toRemoteCollections(local);
+  for (const collection of Object.keys(baseCollections) as (keyof typeof baseCollections)[]) {
+    const maps = [baseCollections[collection], remoteCollections[collection], localCollections[collection]].map(rows =>
+      new Map(rows.map(row => [identity(collection, row), row])));
+    const ids = new Set([...maps[0].keys(), ...maps[1].keys(), ...maps[2].keys()]);
+    for (const id of ids) {
+      const b = maps[0].get(id), r = maps[1].get(id), l = maps[2].get(id);
+      if (JSON.stringify(b) !== JSON.stringify(r) && JSON.stringify(b) !== JSON.stringify(l) && JSON.stringify(r) !== JSON.stringify(l)) {
+        conflicts.push(collection + ":" + id);
+      }
+    }
+  }
+  conflicts.push(...changedKeys(toRemoteSettings(base), toRemoteSettings(remote), toRemoteSettings(local)).map(key => "settings:" + key));
+  return conflicts;
+}
+function archiveLocalSnapshot(workspaceId: string, snapshot: WorkspaceSnapshot) {
+  try {
+    const key = "mymoney-next:pre-remote-hydration:" + workspaceId;
+    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
+      schemaVersion: 1, archivedAt: new Date().toISOString(), reason: "Preserved before first authenticated remote workspace hydration.",
+      data: snapshot
+    }));
+  } catch { /* The original local workspace remains in the active store if archiving is unavailable. */ }
+}
+async function readRemote(workspaceId: string, auditLog: WorkspaceSnapshot["auditLog"]): Promise<{ snapshot: WorkspaceSnapshot; state: WorkspaceSyncState; response: WorkspaceSnapshotResponse }> {
+  const response = await getWorkspaceSnapshot<WorkspaceSnapshotResponse>(workspaceId);
+  const snapshot = fromRemoteSnapshot(response, auditLog);
+  return { snapshot, state: { workspaceRevision: response.workspaceRevision, revisions: response.revisions }, response };
+}
+
+export async function connectWorkspaceSync(
+  getLocal: () => WorkspaceSnapshot,
+  replaceLocal: (snapshot: WorkspaceSnapshot) => void
+): Promise<void> {
+  publish("checking", "Checking the passkey session.");
+  try {
+    const authenticated = await getPasskeySession();
+    if (!authenticated) {
+      bootstrapped = true; activeWorkspaceId = ""; baseSnapshot = null; workspaceState = null; latestLocal = null;
+      publish("signed-out", "No active passkey session. This device continues using its local workspace.");
+      return;
+    }
+    publish("connecting", "Loading the authenticated owner workspace before enabling sync.");
+    const current = await getCurrentWorkspace();
+    const remote = await readRemote(current.workspaceId, getLocal().auditLog);
+    const queued = await loadQueue().catch(() => null);
+    if (queued && queued.workspaceId === current.workspaceId) {
+      const conflicts = findConflicts(queued.base, remote.snapshot, queued.local);
+      if (conflicts.length) {
+        activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; workspaceState = remote.state; latestLocal = queued.local;
+        replaceLocal(queued.local);
+        bootstrapped = true;
+        publish("conflict", "Offline changes overlap newer server changes. Nothing was overwritten. Review the conflict list before syncing: " + conflicts.slice(0, 8).join(", "));
+        return;
+      }
+      activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; workspaceState = remote.state; latestLocal = queued.local;
+      replaceLocal(queued.local); bootstrapped = true;
+      publish("syncing", "Resuming encrypted offline changes.");
+      await drainQueue();
+      return;
+    }
+    archiveLocalSnapshot(current.workspaceId, getLocal());
+    activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; workspaceState = remote.state;
+    latestLocal = remote.snapshot; replaceLocal(remote.snapshot); bootstrapped = true;
+    publish("synced", "Authenticated workspace loaded. The server snapshot is now the source of truth; previous local data was preserved in a local archive.");
+  } catch (error) {
+    bootstrapped = true;
+    publish("unavailable", error instanceof Error ? error.message : "Secure workspace sync is unavailable. Local data remains available.");
+  }
+}
+
+export function queueWorkspaceSnapshot(snapshot: WorkspaceSnapshot): void {
+  if (!bootstrapped || !activeWorkspaceId || !baseSnapshot || !workspaceState) return;
+  latestLocal = snapshot;
+  const queue: PendingQueue = {
+    workspaceId: activeWorkspaceId, base: baseSnapshot, local: snapshot,
+    revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions
+  };
+  void persistQueue(queue).then(() => drainQueue()).catch(error => {
+    publish("needs-attention", error instanceof Error ? "Could not protect the offline queue: " + error.message : "Could not protect the offline queue.");
+  });
+}
+
+async function drainQueue(): Promise<void> {
+  if (draining) return draining;
+  draining = (async () => {
+    if (!activeWorkspaceId || !baseSnapshot || !workspaceState || !latestLocal) return;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const localAtStart = latestLocal;
+      const before = toRemoteCollections(baseSnapshot);
+      const after = toRemoteCollections(localAtStart);
+      const changes = buildWorkspaceChanges(before, after, workspaceState.revisions);
+      const settings = buildWorkspaceSettingsChanges(toRemoteSettings(baseSnapshot), toRemoteSettings(localAtStart));
+      if (!changes.length && !settings.length) {
+        await clearQueue(); publish("synced", "All financial records and workspace settings are synchronized."); return;
+      }
+      if (changes.length + settings.length > 100) {
+        publish("needs-attention", "This offline change set exceeds the 100-effect atomic limit. It has been preserved and will not be split."); return;
+      }
+      publish("syncing", "Saving " + (changes.length + settings.length) + " change(s) atomically.");
+      try {
+        const request = createWorkspaceMutation(workspaceState, changes, crypto.randomUUID(), settings);
+        await mutateWorkspace(activeWorkspaceId, request);
+        const confirmed = await readRemote(activeWorkspaceId, localAtStart.auditLog);
+        baseSnapshot = confirmed.snapshot; workspaceState = confirmed.state;
+        if (latestLocal === localAtStart) {
+          latestLocal = confirmed.snapshot;
+          await clearQueue();
+          publish("synced", "All financial records and workspace settings are synchronized.");
+          return;
+        }
+        await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, local: latestLocal, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
+      } catch (error) {
+        if (error instanceof Error && /409|changed|revision|conflict/i.test(error.message)) {
+          const fresh = await readRemote(activeWorkspaceId, localAtStart.auditLog);
+          const conflicts = findConflicts(baseSnapshot, fresh.snapshot, latestLocal ?? localAtStart);
+          if (conflicts.length) {
+            await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
+            publish("conflict", "Server and device changed the same records. No changes were overwritten: " + conflicts.slice(0, 8).join(", "));
+            return;
+          }
+          baseSnapshot = fresh.snapshot; workspaceState = fresh.state;
+          continue;
+        }
+        await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions }).catch(() => undefined);
+        publish("offline", "Changes are saved locally in an encrypted queue and will retry when the connection returns.");
+        return;
+      }
+    }
+    publish("needs-attention", "Workspace kept changing during sync. Local changes are preserved; retry when ready.");
+  })().finally(() => { draining = null; });
+  return draining;
+}
+
+export async function retryWorkspaceSync() {
+  if (!activeWorkspaceId) return connectWorkspaceSync(() => latestLocal as WorkspaceSnapshot, () => undefined);
+  await drainQueue();
+}
+export function stopWorkspaceSync() {
+  activeWorkspaceId = ""; baseSnapshot = null; workspaceState = null; latestLocal = null; bootstrapped = true;
+  publish("signed-out", "Signed out. Local workspace remains on this device.");
+}
