@@ -1377,3 +1377,10 @@ Status: implementation in progress; exact-head TypeScript, ESLint, unit tests, p
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+## FM-01J staging closeout and FM-01K handoff — 27 December 2026
+
+PR #260 was accepted by the user on iPhone and squash-merged to `staging-next` as `8b7ee5db49237b93274aece5f8c9bfedfd71436a`. It delivers cross-module read-only Data Health, auditable review decisions and current-schema local JSON export/validated restore. The initial iPhone review issue was corrected in the same PR: sample-data controls are visible directly in Data Health, all seven categories show record/finding counts and explicit empty states, and Settings explains the iOS Files restore flow. Production `main`, production Pages, Worker, D1, OAuth, Drive and real financial data remain untouched. The legacy-format migration and cloud backup remain deferred.
+
+**Next canonical workstream: FM-01K — Integration & Release.** A read-only readiness audit is drafted in `FM-01K_INTEGRATION_RELEASE_READINESS_AUDIT.md`. It finds the Next preview is still public/synthetic-only, Cloudflare Access is not enabled, the staging API Worker is a fail-closed 503 placeholder, staging D1 has zero tables, current-schema local JSON portability is not a disaster-recovery plan, and PWA/offline readiness is not verified. Keep FM-01K in audit/planning until the user reviews the open decisions. No infrastructure, backend, migration, cutover or production work is authorised.
