@@ -78,3 +78,23 @@ export function deriveWorkspaceFinancialProjection(snapshot: WorkspaceSnapshot):
     issues,
   };
 }
+
+import { reconcileLegacyImport, type LegacyImportReconciliation } from "./legacy-import-reconciliation";
+
+export type WorkspaceSnapshotReconciliationInput = Omit<
+  Parameters<typeof reconcileLegacyImport>[0],
+  "candidateFinancialProjection" | "remoteFinancialProjection"
+>;
+
+/** Calculates both sides from their own snapshots, then runs the full read-back verifier. */
+export async function reconcileWorkspaceSnapshots(
+  args: WorkspaceSnapshotReconciliationInput
+): Promise<LegacyImportReconciliation> {
+  const candidateFinancialProjection = deriveWorkspaceFinancialProjection(args.candidate);
+  const remoteFinancialProjection = deriveWorkspaceFinancialProjection(args.remote);
+  return reconcileLegacyImport({
+    ...args,
+    candidateFinancialProjection,
+    remoteFinancialProjection,
+  });
+}
