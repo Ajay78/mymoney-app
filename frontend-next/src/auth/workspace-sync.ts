@@ -146,7 +146,7 @@ export function buildWorkspaceChanges(
 export function createWorkspaceMutation(
   state: WorkspaceSyncState,
   changes: WorkspaceChange[],
-  idempotencyKey = crypto.randomUUID()
+  idempotencyKey: string = crypto.randomUUID()
 ): WorkspaceMutationRequest {
   if (!Number.isSafeInteger(state.workspaceRevision) || state.workspaceRevision < 1) {
     throw new Error("A valid secure workspace revision is required.");
