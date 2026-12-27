@@ -14,7 +14,7 @@
 - Mapper and manifest versions for reproducibility.
 - A permanent `importEligible: false` guard.
 
-Settings → Legacy backup · dry run now displays the source fingerprint, byte size, mapper version, source-record count, remote collection counts, settings count, locally retained audit-event count and diagnostic totals alongside the existing in-browser candidate report. The manifest contains no account balances, transaction amounts, borrower details, or other financial values. The original source text is not modified, uploaded, or persisted by this helper. A future import action must re-check the exact source fingerprint immediately before proceeding.
+Settings → Legacy backup · dry run now displays the source fingerprint, byte size, mapper version, source-record count, remote collection counts, settings count, unmapped legacy settings, locally retained audit-event count and diagnostic totals alongside the existing in-browser candidate report. The manifest contains no account balances, transaction amounts, borrower details, or other financial values. The original source text is not modified, uploaded, or persisted by this helper. A future import action must re-check the exact source fingerprint immediately before proceeding.
 
 ## Verified rollback checkpoint
 
