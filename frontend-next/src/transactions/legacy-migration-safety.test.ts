@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import type { BackupProvider, LocalCheckpoint } from "../backup/backup-manager";
+import { convertLegacyBackup } from "./legacy-migration";
+import {
+  buildLegacyMigrationManifest,
+  createVerifiedMigrationRollbackCheckpoint,
+  rollbackFromMigrationCheckpoint,
+  verifyMigrationSourceFingerprint
+} from "./legacy-migration-safety";
+
+function fixture() {
+  return {
+    _backupUpdatedAt: "2026-12-16T07:59:37.414Z",
+    accounts: [{ id: "a1", name: "Main", bank: "HDFC", type: "Savings", opening: 1000, openingDate: "2026-01-01", purpose: "Household" }],
+    transactions: [{ id: "t1", kind: "Expense", amount: 10.25, date: "2026-12-01", title: "Groceries", category: "Food", accountId: "a1" }],
+    assets: [], liabilities: [], budgets: [], goals: [], investments: [], recurringTemplates: [], recurringOccurrences: [],
+    paymentCommitments: [], lendingLoans: [{ id: "loan-1", repayments: [{ id: "repay-1" }] }],
+    accountReconciliations: [], cashAdjustments: [], cashLegacyReviews: [], duplicateReviews: [], dataHealthReviews: [], auditLog: [],
+    recurring: [], lendingPoolFunds: [], lendingPoolAdjustments: []
+  };
+}
+
+class MemoryProvider implements BackupProvider {
+  readonly id = "memory";
+  readonly label = "memory";
+  rows = new Map<string, LocalCheckpoint>();
+  async save(checkpoint: LocalCheckpoint) { this.rows.set(checkpoint.id, structuredClone(checkpoint)); }
+  async list(scope: string) {
+    return [...this.rows.values()].filter(row => row.scope === scope).map(({ payload: _payload, ...row }) => row);
+  }
+  async read(id: string) { const value = this.rows.get(id); return value ? structuredClone(value) : null; }
+}
+
+const envelope = (value: string) => JSON.stringify({
+  schemaVersion: 1, createdAt: "2026-12-27T00:00:00.000Z", updatedAt: "2026-12-27T00:00:00.000Z",
+  data: { accounts: [{ id: value }], transactions: [] }
+});
+
+describe("legacy migration safety manifest", () => {
+  it("fingerprints exact source bytes and never enables import", async () => {
+    const source = JSON.stringify(fixture());
+    const result = convertLegacyBackup(JSON.parse(source));
+    const manifest = await buildLegacyMigrationManifest(source, result, "2026-12-27T00:00:00.000Z");
+    expect(manifest.source.byteLength).toBe(new TextEncoder().encode(source).byteLength);
+    expect(manifest.source.nestedRepaymentCount).toBe(1);
+    expect(manifest.source.totalRecordCount).toBeGreaterThan(1);
+    expect(manifest.importEligible).toBe(false);
+    expect(await verifyMigrationSourceFingerprint(source, manifest.source.sha256)).toBe(true);
+    expect(await verifyMigrationSourceFingerprint(source + " ", manifest.source.sha256)).toBe(false);
+  });
+
+  it("rejects malformed fingerprint inputs", async () => {
+    expect(await verifyMigrationSourceFingerprint("{}", "not-a-hash")).toBe(false);
+  });
+});
+
+describe("verified local migration rollback checkpoints", () => {
+  it("writes and reads back a same-scope checkpoint without changing the current workspace", async () => {
+    const provider = new MemoryProvider();
+    const payload = envelope("current");
+    const result = await createVerifiedMigrationRollbackCheckpoint({
+      payload, scope: "staging-workspace", provider, createdAt: "2026-12-27T01:00:00.000Z", id: "rollback-1"
+    });
+    expect(result.checkpoint.id).toBe("rollback-1");
+    expect(result.checkpoint.recordCount).toBe(1);
+    expect(result.payloadSha256).toHaveLength(64);
+    expect((await provider.read("rollback-1"))?.payload).toBe(payload);
+  });
+
+  it("refuses invalid workspace envelopes before saving anything", async () => {
+    const provider = new MemoryProvider();
+    await expect(createVerifiedMigrationRollbackCheckpoint({
+      payload: "{bad", scope: "staging-workspace", provider
+    })).rejects.toThrow("valid JSON");
+    expect(provider.rows.size).toBe(0);
+  });
+
+  it("requires a same-scope checkpoint and saves a guard before rollback", async () => {
+    const provider = new MemoryProvider();
+    const oldPayload = envelope("before");
+    const currentPayload = envelope("after");
+    await createVerifiedMigrationRollbackCheckpoint({
+      payload: oldPayload, scope: "staging-workspace", provider, id: "old-checkpoint"
+    });
+    let restored = "";
+    const guard = await rollbackFromMigrationCheckpoint({
+      checkpointId: "old-checkpoint", scope: "staging-workspace", currentPayload, provider,
+      restore: payload => { restored = payload; }, createdAt: "2026-12-27T02:00:00.000Z"
+    });
+    expect(restored).toBe(oldPayload);
+    expect(guard.checkpoint.scope).toBe("staging-workspace");
+    expect((await provider.list("staging-workspace")).length).toBe(2);
+  });
+
+  it("does not invoke restore if the checkpoint belongs to another workspace", async () => {
+    const provider = new MemoryProvider();
+    await createVerifiedMigrationRollbackCheckpoint({
+      payload: envelope("other"), scope: "other-workspace", provider, id: "other-checkpoint"
+    });
+    let invoked = false;
+    await expect(rollbackFromMigrationCheckpoint({
+      checkpointId: "other-checkpoint", scope: "staging-workspace", currentPayload: envelope("current"),
+      provider, restore: () => { invoked = true; }
+    })).rejects.toThrow("another workspace");
+    expect(invoked).toBe(false);
+  });
+});
