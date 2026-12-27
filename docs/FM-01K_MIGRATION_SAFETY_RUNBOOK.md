@@ -1,0 +1,50 @@
+# FM-01K — Migration safety and rollback runbook
+
+**Status:** Safety primitives implemented for review; migration import remains disabled.
+**Scope:** `staging-next` application code and same-device recovery only. No public preview should receive personal financial files.
+
+## Dry-run manifest
+
+`buildLegacyMigrationManifest(sourceText, result)` produces a privacy-minimised manifest from the exact file text selected by the user:
+
+- SHA-256 of the exact UTF-8 source bytes and byte length.
+- Source collection counts, nested lending repayment count, and backup timestamp.
+- Candidate target collection counts when the mapper produced a candidate.
+- Blocking issue and warning counts, with field-level diagnostics.
+- Mapper and manifest versions for reproducibility.
+- A permanent `importEligible: false` guard.
+
+The manifest contains no account balances, transaction amounts, borrower details, or other financial values. The original source text is not modified, uploaded, or persisted by this helper. A future import action must re-check the exact source fingerprint immediately before proceeding.
+
+## Verified rollback checkpoint
+
+`createVerifiedMigrationRollbackCheckpoint`:
+
+1. Requires a version 1 workspace export and a non-empty workspace-specific scope.
+2. Writes a same-device IndexedDB checkpoint through the backup provider.
+3. Reads it back and verifies scope, payload equality, record count, and SHA-256.
+4. Fails closed if read-back verification fails.
+
+`rollbackFromMigrationCheckpoint`:
+
+1. Requires the exact workspace scope and an expected SHA-256 for the selected checkpoint.
+2. Verifies the checkpoint fingerprint before any restore callback can run.
+3. Saves and verifies a guard checkpoint of the current workspace.
+4. Only then calls the supplied restore function.
+
+These helpers do not upload, sync, mutate D1, or change the active workspace by themselves. The restore callback must use the application's validated all-or-nothing restore path. If restore fails, the guard checkpoint remains available.
+
+## Explicitly not implemented
+
+- No legacy importer or replacement action is enabled; `convertLegacyBackup` remains a read-only candidate builder and reports `canImport: false`.
+- No public Pages preview upload of a personal backup.
+- No bulk remote D1 import endpoint, no partial chunking of financial writes, and no automatic remote rollback.
+- No production/legacy app, Worker, D1, Drive, or credential changes.
+
+A future import milestone must add a reviewed atomic server-side import transaction or a private local-only importer with a tested transaction boundary. It must create and verify the pre-import export/checkpoint, validate the source fingerprint again, reject stale workspace revisions, commit all collections/settings/audit as one unit, reload the committed snapshot, and compare collection counts, IDs, references and financial projections. If any gate fails, the existing workspace must remain unchanged. Remote rollback must be a separate atomic compensating transaction; restoring only a local browser checkpoint is not sufficient to undo a committed remote import.
+
+## Verification gates
+
+- Unit tests cover exact-byte fingerprinting, tamper detection, manifest import lock, invalid export rejection, same-scope rollback, checkpoint hash mismatch and guard-before-restore ordering.
+- Synthetic fixtures only. The selected personal legacy backup must stay local and must not be used in public preview tests.
+- Do not clear or overwrite the legacy source, frozen legacy branch, or legacy Google Drive backup.
