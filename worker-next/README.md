@@ -125,3 +125,6 @@ This handler is **not imported by `src/index.js`** and no route is enabled. The 
 
 
 **Recovery milestone verification:** exact PR head `6c0af9728da0e14fee91faa814a21b3b8de715f8`, GitHub Actions run `52101835661`: **79 tests passed, 0 failed**. Wrangler 4.177.0 dry-run bundled the auth service and recovery routes successfully (750.60 KiB; 138.45 KiB gzip), found no bindings and exited without deployment. This verifies synthetic service/route tests and Worker bundling only; no real authenticator happy-path or iPhone acceptance is claimed.
+
+
+**Real-verifier cryptographic fixture:** the auth tests now construct a synthetic P-256 authenticator credential, a CBOR `fmt=none` registration attestation and a signed WebAuthn assertion, then pass both through the real SimpleWebAuthn registration and authentication verifiers. Exact implementation head `323441db26e6e30a64e88cc7b3790400e93fcf39`, GitHub Actions run `52102002061`: **80 tests passed, 0 failed**. Wrangler 4.177.0 dry-run bundle succeeded (750.60 KiB; 138.45 KiB gzip), found no bindings and exited without deployment. This is valid cryptographic library integration coverage, not a browser or iPhone authenticator test.
