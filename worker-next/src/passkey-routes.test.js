@@ -63,6 +63,37 @@ describe("passkey HTTP route boundary (handler is not wired to Worker)", () => {
     assert.match(cookies[1], /__Host-mymoney_csrf=/);
   });
 
+  it("returns a one-time recovery code and supports recovery route orchestration", async () => {
+    const registered = await handlePasskeyRequest(new Request(env.AUTH_ORIGIN + "/auth/register/verify", {
+      method: "POST", headers: { ...postHeaders, "Content-Type": "application/json", "X-MyMoney-Bootstrap": "B".repeat(40) },
+      body: JSON.stringify({ challengeId: "registration-challenge", response: { id: "synthetic" } })
+    }), env, {
+      consumeRateLimit: rate,
+      verifyOwnerRegistration: async () => ({ sessionToken: "S".repeat(43), recoveryCode: "R".repeat(43) })
+    });
+    assert.deepEqual(await registered.json(), { authenticated: true, recoveryCode: "R".repeat(43) });
+
+    const options = await handlePasskeyRequest(new Request(env.AUTH_ORIGIN + "/auth/recovery/options", {
+      method: "POST", headers: { ...postHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ recoveryCode: "R".repeat(43) })
+    }), env, {
+      consumeRateLimit: rate,
+      createRecoveryRegistrationOptions: async ({ recoveryCode }) => ({ challengeId: "recovery-challenge", accepted: recoveryCode === "R".repeat(43) })
+    });
+    assert.equal(options.status, 200);
+    assert.equal((await options.json()).accepted, true);
+
+    const recovered = await handlePasskeyRequest(new Request(env.AUTH_ORIGIN + "/auth/recovery/verify", {
+      method: "POST", headers: { ...postHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ recoveryCode: "R".repeat(43), challengeId: "recovery-challenge", response: { id: "replacement" } })
+    }), env, {
+      consumeRateLimit: rate,
+      verifyRecoveryRegistration: async () => ({ sessionToken: "N".repeat(43), recoveryCode: "Q".repeat(43) })
+    });
+    assert.deepEqual(await recovered.json(), { authenticated: true, recoveryCode: "Q".repeat(43) });
+    assert.equal(recovered.headers.getSetCookie().length, 2);
+  });
+
   it("requires a matching double-submit CSRF cookie/header before logout", async () => {
     let revoked = false;
     const token = "T".repeat(43), csrf = "C".repeat(43);
