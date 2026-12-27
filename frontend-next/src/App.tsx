@@ -196,7 +196,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   return <section id="settings-workspace" className="section-workspace settings-workspace">
     <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences and local data tools.</p></div>
     <SecureAccessPanel />
-    <WorkspaceSyncPanel onRetry={() => { void connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote); }} onResolveConflict={(preference) => { void resolveWorkspaceConflict(preference); }} />
+    <WorkspaceSyncPanel onRetry={() => { setWorkspaceSyncBootstrapPending(true); void connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote).finally(() => setWorkspaceSyncBootstrapPending(false)); }} onResolveConflict={(preference) => { void resolveWorkspaceConflict(preference); }} />
     <section className="settings-card" aria-labelledby="settings-appearance-title">
       <details className="settings-appearance-disclosure">
         <summary className="settings-appearance-summary">
@@ -318,16 +318,19 @@ function App() {
   useEffect(() => { try { localStorage.setItem("mymoney-appearance", appearance); } catch { /* Preference storage is optional. */ } }, [appearance]);
   useEffect(() => {
     let active = true;
+    let pendingConnections = 0;
     const connect = async () => {
+      pendingConnections += 1;
       setWorkspaceSyncBootstrapPending(true);
       try {
         await connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote);
       } finally {
-        if (active) setWorkspaceSyncBootstrapPending(false);
+        pendingConnections -= 1;
+        if (active && pendingConnections === 0) setWorkspaceSyncBootstrapPending(false);
       }
     };
     const sessionChanged = () => { void connect(); };
-    const online = () => { void connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote); };
+    const online = () => { void connect(); };
     void connect();
     window.addEventListener("mymoney:passkey-session-changed", sessionChanged);
     window.addEventListener("online", online);
