@@ -131,3 +131,12 @@ This handler is **not imported by `src/index.js`** and no route is enabled. The 
 
 
 **Latest route hardening verification:** exact implementation head `609ecc1c7c55195bf0c8a6369b3c0f9bd0066169`, GitHub Actions run `52102210132`: **81 tests passed, 0 failed**. Per-IP plus per-bootstrap/recovery-code/per-credential rate limits and expired-bucket cleanup are covered; Wrangler 4.177.0 dry-run bundle succeeded (751.38 KiB; 138.58 KiB gzip), found no bindings and exited without deployment. This remains source-only; the Worker entry point returns HTTP 503.
+
+
+## Protected workspace API boundary (source-only)
+
+- `src/workspace-routes.js` exposes a protected snapshot read (`GET /api/workspaces/:workspaceId`) and atomic multi-record mutation (`POST /api/workspaces/:workspaceId/mutations`).
+- Caller identity is resolved only from the verified passkey session cookie. Workspace membership and viewer/editor/owner capabilities are enforced by the existing snapshot/mutation services; client-supplied principal IDs are never accepted.
+- Reads require same-origin browser context; writes require exact Origin, double-submit CSRF, JSON content type, a bounded streamed body and per-IP rate limits. Responses are no-store and no CORS is enabled.
+- The isolated auth-check bundle imports the workspace route module to verify Worker bundling. Synthetic route-boundary tests cover origin/session/CSRF/body handling.
+- **Not enabled:** `src/index.js` remains HTTP 503 and does not import any route. No Worker deployment or D1 migration apply is part of this source change. Exact-head CI and Wrangler dry-run evidence must be recorded before any release decision.
