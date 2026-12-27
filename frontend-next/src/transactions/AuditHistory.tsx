@@ -25,6 +25,7 @@ function record(value: unknown): Record<string, unknown> {
 }
 function displayValue(key: string, value: unknown, accountNames: Map<string, string>): string {
   if (value === null || value === undefined || value === "") return "—";
+  if (key === "annualRateBasisPoints" && typeof value === "number") return `${(value / 100).toFixed(2)}%`;
   if (key === "accountId" || key === "toAccountId" || key === "walletId") return accountNames.get(String(value)) ?? "Account unavailable";
   if (typeof value === "boolean") return value ? "Yes" : "No";
   if (typeof value === "number" && key.endsWith("Paise")) {
