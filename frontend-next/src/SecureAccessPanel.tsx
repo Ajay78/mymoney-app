@@ -59,6 +59,6 @@ export default function SecureAccessPanel() {
     {service === "ready" && authenticated && <button type="button" className="ds-button ds-button--ghost" onClick={() => void run("sign-out")} disabled={busy}>Sign out</button>}
     {replacementCode && <div className="settings-subpanel"><strong>Save this recovery code securely</strong><code style={{ display: "block", overflowWrap: "anywhere", userSelect: "all" }}>{replacementCode}</code><button type="button" className="ds-button ds-button--ghost" onClick={() => { void navigator.clipboard?.writeText(replacementCode); }}>Copy recovery code</button><p className="settings-footnote">This code is shown once. Store it in a secure password manager, not in My Money.</p></div>}
     {message && <p className="settings-footnote" role="status">{message}</p>}
-    <p className="settings-footnote">Passkey sign-in is not yet connected to financial workspace sync. Until that separate integration is completed and tested, this app continues using its existing local workspace and recovery points.</p>
+    <p className="settings-footnote">Financial workspace sync status and conflict handling are shown below. Signing in loads the server workspace before enabling remote writes; signing out returns to local-only mode.</p>
   </section>;
 }
