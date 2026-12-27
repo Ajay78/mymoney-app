@@ -24,7 +24,7 @@ let latestLocal: WorkspaceSnapshot | null = null;
 let conflictBase: WorkspaceSnapshot | null = null;
 let conflictLocal: WorkspaceSnapshot | null = null;
 let applyLocalSnapshot: ((snapshot: WorkspaceSnapshot) => void) | null = null;
-let draining: Promise<void> | null = null;
+let draining: Promise<void> | null = null;\nlet queueWriteChain: Promise<void> = Promise.resolve();
 let bootstrapped = false;
 
 function publish(next: WorkspaceSyncStatus, detail: string) {
@@ -87,12 +87,16 @@ async function encryptionKey(): Promise<CryptoKey> {
   await storeValue("keys", "aes-gcm-v1", key);
   return key;
 }
-async function persistQueue(queue: PendingQueue): Promise<void> {
+async function writeEncryptedQueue(queue: PendingQueue): Promise<void> {
   const key = await encryptionKey();
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const plaintext = new TextEncoder().encode(JSON.stringify(queue));
   const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plaintext);
   await storeValue("queue", QUEUE_KEY, { iv: Array.from(iv), ciphertext: Array.from(new Uint8Array(ciphertext)) });
+}
+function persistQueue(queue: PendingQueue): Promise<void> {
+  queueWriteChain = queueWriteChain.catch(() => undefined).then(() => writeEncryptedQueue(queue));
+  return queueWriteChain;
 }
 async function loadQueue(): Promise<PendingQueue | null> {
   const encrypted = await readValue<{ iv: number[]; ciphertext: number[] }>("queue", QUEUE_KEY);
@@ -103,7 +107,7 @@ async function loadQueue(): Promise<PendingQueue | null> {
   );
   return JSON.parse(new TextDecoder().decode(plaintext)) as PendingQueue;
 }
-async function clearQueue() { await removeValue("queue", QUEUE_KEY); }
+async function clearQueue() { await queueWriteChain.catch(() => undefined); await removeValue("queue", QUEUE_KEY); }
 
 function identity(collection: string, value: unknown): string {
   if (!value || typeof value !== "object" || Array.isArray(value)) return "";
