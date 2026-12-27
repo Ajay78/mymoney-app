@@ -123,9 +123,9 @@ export class PersistentImportJournal {
 
   async markCommitted(record: ImportJournalRecord, evidence: {
     idempotencyLookup: "committed";
-    candidateReadBackMatches: true;
-    fullReconciliationPassed: true;
-    auditEventPresent: true;
+    candidateReadBackMatches: boolean;
+    fullReconciliationPassed: boolean;
+    auditEventPresent: boolean;
   }): Promise<ImportJournalRecord> {
     if (evidence.idempotencyLookup !== "committed" || !evidence.candidateReadBackMatches ||
         !evidence.fullReconciliationPassed || !evidence.auditEventPresent) {
@@ -135,9 +135,9 @@ export class PersistentImportJournal {
   }
 
   async markNotCommitted(record: ImportJournalRecord, evidence: {
-    terminalServerRejection: true;
-    preImportReadBackMatches: true;
-    candidateReadBackMatches: false;
+    terminalServerRejection: boolean;
+    preImportReadBackMatches: boolean;
+    candidateReadBackMatches: boolean;
   }): Promise<ImportJournalRecord> {
     if (!evidence.terminalServerRejection || !evidence.preImportReadBackMatches ||
         evidence.candidateReadBackMatches) {
