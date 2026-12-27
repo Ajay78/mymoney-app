@@ -247,7 +247,6 @@ export function previewWorkspaceImport(raw: string): WorkspaceImportPreview {
   return { schemaVersion: 1, recordCounts, totalRecords };
 }
 export function restoreWorkspaceBackup(raw: string): WorkspaceImportPreview {
-  if (storageError) throw new Error(storageError);
   let parsed: unknown;
   try { parsed = JSON.parse(raw) as unknown; }
   catch { throw new Error("This file is not valid JSON. Your current workspace has not been changed."); }

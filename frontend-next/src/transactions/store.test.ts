@@ -352,4 +352,21 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(() => store.restoreWorkspaceBackup(JSON.stringify({ schemaVersion: 99 }))).toThrow(/unsupported or invalid format/);
     expect(store.getWorkspaceSnapshot()).toEqual(before);
   });
+
+  it("allows a validated backup to recover a workspace whose saved browser JSON is malformed", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const source = await import("./store");
+    const backup = source.serializeWorkspaceBackup();
+    localStorage.setItem(source.WORKSPACE_STORAGE_KEY, "{broken");
+    vi.resetModules();
+    const damaged = await import("./store");
+    expect(damaged.getStorageError()).toMatch(/malformed JSON/);
+    const result = damaged.restoreWorkspaceBackup(backup);
+    expect(result.totalRecords).toBeGreaterThan(0);
+    expect(damaged.getStorageError()).toBe("");
+    expect(damaged.getSharedAccounts()).toHaveLength(2);
+    expect(damaged.getWorkspaceSnapshot().auditLog.at(-1)?.entityType).toBe("workspace");
+  });
+
 });
