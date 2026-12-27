@@ -145,7 +145,7 @@ function App() {
       const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
       const nextSection = requested && allowed.includes(requested) ? requested : "dashboard";
       setActiveSection(nextSection);
-      if (nextSection === "settings") setContextualSection(null);\n      else if (moreNav.some((item) => item.id === nextSection)) setContextualSection(nextSection);
+      if (nextSection !== "settings" && moreNav.some((item) => item.id === nextSection)) setContextualSection(nextSection);
     };
     window.addEventListener("popstate", syncRoute);
     return () => window.removeEventListener("popstate", syncRoute);
@@ -155,7 +155,7 @@ function App() {
     if (section === "dashboard") url.searchParams.delete("section");
     else url.searchParams.set("section", section);
     window.history.pushState({ section }, "", url);
-    if (section === "settings") setContextualSection(null);\n    else if (moreNav.some((item) => item.id === section)) setContextualSection(section);
+    if (section !== "settings" && moreNav.some((item) => item.id === section)) setContextualSection(section);
     setActiveSection(section);
   }
 
