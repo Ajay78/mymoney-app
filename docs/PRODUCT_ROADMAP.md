@@ -1300,3 +1300,21 @@ H3.3 legacy Wealth parity is delivered in PR #251: one combined Assets list for 
 **Next canonical legacy workstream: FM-01I — Analytics & Reports.** A read-only audit/design brief is being prepared in `docs/FM-01I_ANALYTICS_REPORTS_AUDIT_DESIGN.md`. The legacy report experience includes selected-month metrics, cash-flow and savings rates, month comparisons, spending categories/uncategorised review, six-month trends, recurring Expense estimate, category drill-down/alerts, and monthly CSV/PDF exports. The Next Reports route is still a generic placeholder. FM-01I must use canonical source records from FM-01E–FM-01H, prevent linked-record double counting, and remain synthetic-data-only. The immediate next step is review of the design and open decisions, followed by a focused pure-selector/test foundation before UI implementation.
 
 Full Data Health/Audit/Corrections and backup/import parity remain FM-01J. Full cross-module Reports PDF/CSV and analytics are FM-01I. No production `main`, Worker, D1, OAuth, Drive, real financial data or cutover changes are authorised.
+
+
+## FM-01J — Settings & Platform — implementation kickoff (27 December 2026)
+
+**Status: In progress; staging-only implementation branch.** The first Settings slice adds a persistent gear shortcut to the shared top header on every routed page and a dedicated Settings workspace. The existing More → Settings & Backups entry remains; no additional bottom tab is introduced.
+
+- Appearance preferences: Light, Dark and System. The choice is stored locally on the current device; System follows the device colour-scheme preference and updates when the OS setting changes.
+- Settings is reachable from the header gear and the existing More menu entry. The gear has an accessible name, visible focus treatment and a compact mobile layout.
+- Data & backups is shown as a clearly deferred area only. No export, restore, Google Drive, migration, reset or destructive data action is enabled in this slice.
+- Full Data Health/Audit/Corrections remains deferred until the applicable canonical modules and record families are ready. No persistence-contract, schema, backend, Worker, D1, OAuth, Drive or production changes are included.
+- Branch: `feat/fm01j-settings-workspace`, based on `staging-next`. Exact-head CI, isolated Pages preview and user iPhone acceptance remain pending. Do not merge until validation and explicit user approval.
+
+
+### FM-01J interaction refinement (27 December 2026)
+- Refined the header gear as a clear toggle: opens Settings from any page and closes it on a second tap, returning to the page from which Settings was opened.
+- Appearance is now collapsed by default and expands on demand; the selected Light/Dark/System choice remains visible in the collapsed row.
+- Refined the gear artwork, active state, rotation feedback, focus treatment and compact mobile sizing. No new bottom tab; More entry remains.
+- Validation of this refinement and its isolated preview is pending; prior intermediate preview is not the acceptance build.

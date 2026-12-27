@@ -62,13 +62,46 @@ function StagingTestDataTools() {
   </section>;
 }
 
+type AppearancePreference = "light" | "dark" | "system";
+
+function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: AppearancePreference; onAppearanceChange: (value: AppearancePreference) => void }) {
+  const selectedChoice = appearance === "dark" ? "Dark" : appearance === "system" ? "System" : "Light";
+  const choices: { value: AppearancePreference; label: string; description: string; icon: string }[] = [
+    { value: "light", label: "Light", description: "A bright, clear workspace.", icon: "☀" },
+    { value: "dark", label: "Dark", description: "A softer look for low-light use.", icon: "☾" },
+    { value: "system", label: "System", description: "Follow your device appearance automatically.", icon: "◐" },
+  ];
+  return <section id="settings-workspace" className="section-workspace settings-workspace">
+    <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences, all in one place.</p></div>
+    <section className="settings-card" aria-labelledby="settings-appearance-title">
+      <details className="settings-appearance-disclosure">
+        <summary className="settings-appearance-summary">
+          <span className="settings-card-icon" aria-hidden="true">◐</span>
+          <span className="settings-appearance-summary-copy"><strong id="settings-appearance-title">Appearance</strong><small>Choose how My Money looks on this device.</small></span>
+          <span className="settings-current-choice">{selectedChoice}</span>
+          <svg className="settings-disclosure-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
+        </summary>
+        <div className="settings-appearance-options" role="group" aria-label="Appearance preference">
+          {choices.map((choice) => <button type="button" key={choice.value} className={"settings-appearance-option" + (appearance === choice.value ? " selected" : "")} aria-pressed={appearance === choice.value} onClick={() => onAppearanceChange(choice.value)}><span className="settings-choice-icon" aria-hidden="true">{choice.icon}</span><span className="settings-choice-copy"><strong>{choice.label}</strong><small>{choice.description}</small></span><span className="settings-choice-check" aria-hidden="true">{appearance === choice.value ? "✓" : ""}</span></button>)}
+        </div>
+        <p className="settings-footnote">Your choice is saved on this device and applies across all pages.</p>
+      </details>
+    </section>
+    <section className="settings-card settings-coming-soon" aria-labelledby="settings-data-title">
+      <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Data & backups</h2><p>Export, restore and Google Drive backup controls.</p></span></div>
+      <p className="settings-footnote">Backup and restore controls will be added after the app’s data and recovery safeguards are fully aligned. No data is changed from this section.</p>
+    </section>
+  </section>;
+}
+
 type LoanFocus = { loanId: string; repaymentId?: string } | null;
-function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, onOpenTransaction, onOpenLoan, onTransactionFocusHandled, onLoanFocusHandled }: {
-  section: SectionId; onNavigate: (section: SectionId) => void; focusTransactionId: string | null; focusLoan: LoanFocus;
+function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, appearance, onAppearanceChange, onOpenTransaction, onOpenLoan, onTransactionFocusHandled, onLoanFocusHandled }: {
+  section: SectionId; onNavigate: (section: SectionId) => void; focusTransactionId: string | null; focusLoan: LoanFocus; appearance: AppearancePreference; onAppearanceChange: (value: AppearancePreference) => void;
   onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void;
   onTransactionFocusHandled: () => void; onLoanFocusHandled: () => void;
 }) {
   const selected = moreNav.find((item) => item.id === section);
+  if (section === "settings") return <SettingsWorkspace appearance={appearance} onAppearanceChange={onAppearanceChange} />;
   if (section === "more") return <section className="section-workspace">
     <div className="section-heading"><p className="eyebrow">YOUR FINANCIAL TOOLKIT</p><h1>More</h1><p className="welcome-copy">Planning, reports and specialist tools, all easy to reach.</p></div>
     <StagingTestDataTools />
@@ -91,37 +124,50 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
 }
 
 function App() {
-  const [theme, setTheme] = useState<"light" | "dark">(() => { try { return localStorage.getItem("mymoney-appearance") === "dark" ? "dark" : "light"; } catch { return "light"; } });
+  const [appearance, setAppearance] = useState<AppearancePreference>(() => { try { const saved = localStorage.getItem("mymoney-appearance"); return saved === "dark" || saved === "system" ? saved : "light"; } catch { return "light"; } });
+  const [systemDark, setSystemDark] = useState(() => typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)").matches : false);
+  const theme: "light" | "dark" = appearance === "system" ? (systemDark ? "dark" : "light") : appearance;
   const [activeSection, setActiveSection] = useState<SectionId>(() => {
     const requested = new URLSearchParams(window.location.search).get("section");
     const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
     return requested && allowed.includes(requested as SectionId) ? requested as SectionId : "dashboard";
   });
+  const [settingsReturnSection, setSettingsReturnSection] = useState<SectionId>("dashboard");
   const [focusTransactionId, setFocusTransactionId] = useState<string | null>(null);
   const [focusLoan, setFocusLoan] = useState<LoanFocus>(null);
   const [contextualSection, setContextualSection] = useState<SectionId | null>(() => {
     const requested = new URLSearchParams(window.location.search).get("section") as SectionId | null;
-    return requested && moreNav.some((item) => item.id === requested) ? requested : null;
+    return requested && requested !== "settings" && moreNav.some((item) => item.id === requested) ? requested : null;
   });
-  useEffect(() => { try { localStorage.setItem("mymoney-appearance", theme); } catch { /* Preference storage is optional. */ } }, [theme]);
+  useEffect(() => { try { localStorage.setItem("mymoney-appearance", appearance); } catch { /* Preference storage is optional. */ } }, [appearance]);
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const update = () => setSystemDark(media.matches);
+    update();
+    media.addEventListener?.("change", update);
+    return () => media.removeEventListener?.("change", update);
+  }, []);
   useEffect(() => {
     const syncRoute = () => {
       const requested = new URLSearchParams(window.location.search).get("section") as SectionId | null;
       const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
       const nextSection = requested && allowed.includes(requested) ? requested : "dashboard";
       setActiveSection(nextSection);
-      if (moreNav.some((item) => item.id === nextSection)) setContextualSection(nextSection);
+      if (nextSection !== "settings" && moreNav.some((item) => item.id === nextSection)) setContextualSection(nextSection);
     };
     window.addEventListener("popstate", syncRoute);
     return () => window.removeEventListener("popstate", syncRoute);
   }, []);
   function navigateTo(section: SectionId) {
+    if (section === "settings" && activeSection !== "settings") setSettingsReturnSection(activeSection);
+    const destination = section === "settings" && activeSection === "settings" ? settingsReturnSection : section;
     const url = new URL(window.location.href);
-    if (section === "dashboard") url.searchParams.delete("section");
-    else url.searchParams.set("section", section);
-    window.history.pushState({ section }, "", url);
-    if (moreNav.some((item) => item.id === section)) setContextualSection(section);
-    setActiveSection(section);
+    if (destination === "dashboard") url.searchParams.delete("section");
+    else url.searchParams.set("section", destination);
+    window.history.pushState({ section: destination }, "", url);
+    if (destination !== "settings" && moreNav.some((item) => item.id === destination)) setContextualSection(destination);
+    setActiveSection(destination);
   }
 
   function openTransactionFromHealth(id: string) { setFocusTransactionId(id); setFocusLoan(null); navigateTo("activity"); }
@@ -146,14 +192,15 @@ function App() {
       <section className="main-area" id="dashboard">
         <header className="topbar">
           <div className="mobile-brand"><span className="brand-symbol">m</span><strong>my money<span className="brand-light">.</span></strong></div>
-          <div className="breadcrumb">Workspace <span>/</span> <strong>{activeSection === "dashboard" ? "Home" : activeSection === "more" ? "More" : moreNav.find((item) => item.id === activeSection)?.label ?? (activeSection === "activity" ? "Activity" : "Accounts")}</strong></div>
+          <div className="breadcrumb">Workspace <span>/</span> <strong>{activeSection === "dashboard" ? "Home" : activeSection === "more" ? "More" : activeSection === "settings" ? "Settings" : moreNav.find((item) => item.id === activeSection)?.label ?? (activeSection === "activity" ? "Activity" : "Accounts")}</strong></div>
           <div className="top-actions">
+            <button type="button" className={"settings-quick-action" + (activeSection === "settings" ? " active" : "")} onClick={() => navigateTo("settings")} aria-label={activeSection === "settings" ? "Close Settings" : "Open Settings"} title={activeSection === "settings" ? "Close Settings" : "Settings"} aria-expanded={activeSection === "settings"} aria-controls="settings-workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="M19.2 13.9a7.6 7.6 0 0 0 0-3.8l1.35-1.05-1.5-2.6-1.65.55a7.8 7.8 0 0 0-3.3-1.9L13.8 3.4h-3.6l-.3 1.7a7.8 7.8 0 0 0-3.3 1.9l-1.65-.55-1.5 2.6L4.8 10.1a7.6 7.6 0 0 0 0 3.8l-1.35 1.05 1.5 2.6 1.65-.55a7.8 7.8 0 0 0 3.3 1.9l.3 1.7h3.6l.3-1.7a7.8 7.8 0 0 0 3.3-1.9l1.65.55 1.5-2.6z"/></svg></button>
             <span className="avatar top-avatar" aria-label="Demo workspace">M</span>
           </div>
         </header>
 
         <div className="content">
-          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} theme={theme} onThemeChange={setTheme} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
+          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} theme={theme} onThemeChange={(nextTheme) => setAppearance(nextTheme)} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} appearance={appearance} onAppearanceChange={setAppearance} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
         </div>
       </section>
       <nav className="mobile-tabs" aria-label="Main navigation">
