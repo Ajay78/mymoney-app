@@ -55,6 +55,38 @@ describe("protected workspace API client", () => {
     });
   });
 
+  it("looks up an idempotency result without mutating the workspace", async () => {
+    const payload = { workspaceId: "owner", status: "not_found_now", idempotencyKey: "idem-key" };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => payload });
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(getWorkspaceIdempotencyResult("owner/private", "idem/key")).resolves.toEqual(payload);
+    expect(fetchMock).toHaveBeenCalledWith("/api/workspaces/owner%2Fprivate/idempotency/idem%2Fkey", {
+      method: "GET", headers: {}, credentials: "same-origin", cache: "no-store"
+    });
+  });
+
+  it("posts the exact pre-fingerprinted JSON body without reserializing it", async () => {
+    vi.stubGlobal("document", { cookie: "__Host-mymoney_csrf=csrf-token" });
+    const exactBody = '{ "expectedWorkspaceRevision": 4, "changes": [{ "operation": "insert" }], "idempotencyKey": "same-key" }';
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ applied: true }) });
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(mutateWorkspaceExact("owner", exactBody)).resolves.toEqual({ applied: true });
+    expect(fetchMock).toHaveBeenCalledWith("/api/workspaces/owner/mutations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-MyMoney-CSRF": "csrf-token" },
+      body: exactBody, credentials: "same-origin", cache: "no-store"
+    });
+  });
+
+  it("rejects malformed or oversized exact mutation bodies before sending", async () => {
+    vi.stubGlobal("document", { cookie: "__Host-mymoney_csrf=csrf-token" });
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(mutateWorkspaceExact("owner", "{")).rejects.toThrow(/valid JSON/i);
+    await expect(mutateWorkspaceExact("owner", "x".repeat(256 * 1024 + 1))).rejects.toThrow(/too large/i);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("refuses mutations when the CSRF cookie is missing", async () => {
     vi.stubGlobal("document", { cookie: "" });
     const fetchMock = vi.fn();
