@@ -70,4 +70,31 @@ describe("Wealth projection", () => {
     expect(model.totals.partial).toBe(true);
   });
 
+
+  it("restores next-month one-time and recurring expense commitments without counting them in net worth", () => {
+    const workspace = createFullTestSnapshot();
+    workspace.paymentCommitments = [
+      { id: "due-next-month", name: "Insurance", amount: 7300, paidAmount: 2000, dueDate: "2027-01-15", status: "partial", category: "Insurance" },
+      { id: "already-paid", name: "Paid bill", amount: 1000, paidAmount: 1000, dueDate: "2027-01-10", status: "paid" },
+      { id: "outside-month", name: "February bill", amount: 1000, dueDate: "2027-02-01", status: "pending" },
+    ];
+    workspace.recurringTemplates = [
+      { id: "monthly-expense", name: "Electricity", amount: 1800, kind: "Expense", nextDueDate: "2027-01-08", frequency: "monthly", active: true, endMode: "forever" },
+      { id: "income-template", name: "Salary", amount: 50000, kind: "Income", nextDueDate: "2027-01-01", frequency: "monthly", active: true },
+      { id: "paused-expense", name: "Paused", amount: 900, kind: "Expense", nextDueDate: "2027-01-09", frequency: "monthly", active: false },
+    ];
+    workspace.recurringOccurrences = [
+      { id: "monthly-expense::2027-01-08", templateId: "monthly-expense", dueDate: "2027-01-08", amount: 1800, paidAmount: 500, status: "partial", transactionIds: [] },
+    ];
+    const items = selectUpcomingCommitments(workspace, "2026-12-27");
+    expect(items.map(item => [item.name, item.dueDate, item.remainingAmount, item.source])).toEqual([
+      ["Electricity", "2027-01-08", 1300, "recurring"],
+      ["Insurance", "2027-01-15", 5300, "one-time"],
+    ]);
+    const before = selectWealthModel(workspace, "2026-12-27");
+    workspace.paymentCommitments.push({ id: "large-plan", amount: 99999999, dueDate: "2027-01-20", status: "pending" });
+    const after = selectWealthModel(workspace, "2026-12-27");
+    expect(after.totals.netWorthPaise).toBe(before.totals.netWorthPaise);
+  });
+
 });
