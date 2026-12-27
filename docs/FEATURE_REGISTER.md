@@ -1175,3 +1175,9 @@ Next currently routes More → Reports to the generic unimplemented-module place
 - Replace mixed text glyphs and one-off SVGs with a shared outlined icon system across desktop sidebar and mobile bottom navigation.
 - Add compact outlined active states, hover/focus feedback, pressed/tap response, and reduced-motion support while preserving existing tab labels, routes, and layout.
 - Stage and verify on iPhone before merge; production remains untouched.
+
+
+### FM-01K — More-menu icon consistency follow-up (27 December 2026)
+- All ten More shortcuts now use the shared outlined SVG icon component rather than mixed text glyphs.
+- Shortcut icon containers now share the navigation's subtle hover/focus/pressed treatment, with reduced-motion support and unchanged labels/routes.
+- Added automated coverage for all ten shortcut icons and a Reports navigation action. Exact-head verification and iPhone review remain pending.
