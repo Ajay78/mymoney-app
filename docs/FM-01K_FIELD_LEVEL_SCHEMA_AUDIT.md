@@ -172,3 +172,10 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Added fail-closed validation for optional transaction links to recurring templates, recurring occurrences and payment commitments, plus both sides of liability/recurring-template references.
 - Present-but-malformed IDs and dangling IDs now block the candidate instead of being silently omitted from the typed projection. Missing optional links remain valid.
 - Added synthetic regression coverage. Import remains disabled.
+
+
+### FM-01K — required liability terms are not inferred (27 December 2026)
+
+- Removed silent 0% defaults for missing liability and progress-baseline rates.
+- Missing remainingMonths now blocks the candidate instead of silently treating the liability as having no remaining term.
+- Added a synthetic regression test. Optional monthly/annual extra payments continue to default to zero where absent; source raw data remains archived.
