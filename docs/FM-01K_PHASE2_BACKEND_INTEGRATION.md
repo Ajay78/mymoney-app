@@ -1,63 +1,81 @@
 # FM-01K Phase 2 — backend integration
 
-**Status:** In progress  
+**Status:** In progress; source-only backend and passkey foundations are implemented and exact-head CI is being maintained. Staging API integration is deliberately gated.  
 **Branch:** `fm01k-financial-one-effect-validation`  
 **Target:** `staging-next`  
 **Safety:** synthetic fixtures only; no Worker deployment, live D1 mutation, personal backup, OAuth/Drive, real-data import, production or legacy service change.
 
 ## Objective
 
-Turn the existing Next backend foundations into a coherent, testable data layer before connecting the frontend:
+Build a secure and coherent backend before connecting the Next frontend:
+- Read supported workspace collections/settings in one consistent D1 snapshot.
+- Enforce membership and role-based authorization.
+- Preserve per-record and workspace-wide revisions.
+- Validate structural references and financial one-economic-effect invariants against the same snapshot.
+- Commit multi-record mutations, audit events, idempotency and revision advancement atomically.
+- Derive identity only from a cryptographically verified server-side passkey session.
+- Keep the Worker fail-closed until the staging environment, origin and route boundary are independently accepted.
 
-- Read every supported workspace collection and setting in one D1 batch snapshot.
-- Enforce workspace membership and read capability before returning data.
-- Preserve per-record revisions and a workspace-wide optimistic revision alongside the decoded records.
-- Run structural reference validation and financial one-economic-effect validation against the same snapshot.
-- Return diagnostics without mutating data or silently repairing financial records.
-- Keep the Worker fail-closed until a real authentication/session issuer and route-level protections are implemented.
+## Delivered backend foundations
 
-## Delivered in this milestone branch
+- `readWorkspaceSnapshot` reads membership, records, settings and workspace revision in one D1 batch; validates supported collections, JSON, identity and revisions; returns role, record revisions and structural/financial diagnostics.
+- `mutateWorkspace` validates the complete candidate workspace and commits inserts/updates/deletes, per-record audit events, idempotency response and one workspace revision advance atomically.
+- Migrations `0002`–`0004` add guarded record updates, workspace revision protection and atomic multi-record mutation guards. They remain source-only and unapplied.
+- Structural cross-collection validation and financial one-economic-effect validation cover linked account/cash/lending/pool/investment effects and paise precision.
+- Synthetic SQLite tests cover snapshot shape, membership denial, corrupt storage, stale revisions, atomic writes, idempotent replay, validation rejection and rollback on a concurrent workspace revision.
 
-- Carries the financial one-economic-effect validator from the existing PR #278 work.
-- Adds `readWorkspaceSnapshot`, which reads membership, records, settings and the workspace revision in a single D1 batch.
-- Rejects unsupported collections, corrupt JSON, invalid record identity and invalid revisions.
-- Returns role, settings, per-record revisions, workspace revision, and separate structural/financial diagnostics.
-- Adds migration `0003_workspace_revision_guard.sql`; each guarded record update must match the workspace revision observed during preflight and advances that revision atomically with the record/audit/idempotency batch.
-- Adds a synthetic race test proving a write is rejected if the workspace revision changes after preflight, even when the target record itself is unchanged.
-- Adds `mutateWorkspace`, which checks per-record revisions, applies insert/update/delete changes to a candidate copy, validates structural references and financial one-economic-effect rules, then atomically commits every record change, per-record audit event, idempotency response and one workspace revision advance.
-- Adds migration `0004_atomic_workspace_mutations.sql` with mutation-level guards and per-record applied markers; the v4 triggers preserve the legacy single-record guarded-write path.
-- Adds synthetic tests for multi-record commit, idempotent replay, invalid candidate rejection and rollback when another legitimate writer advances the workspace between snapshot and commit.
-- Adds synthetic SQLite tests for snapshot shape, single-batch reads, diagnostics, non-member denial and corrupt storage.
+## Delivered passkey authentication foundation
 
-## Remaining Phase 2 acceptance gates
+- The owner selected a single-owner, iPhone-first WebAuthn passkey model with Face ID/Touch ID user verification; no password login or multi-user sharing.
+- `@simplewebauthn/server` is pinned and bundled in a no-binding Wrangler dry run.
+- `passkey-auth.js` implements server-side registration/authentication verification, one-time hashed challenges, exact RP/origin checks, opaque hashed sessions, expiry/revocation, rate limits and offline recovery-code rotation.
+- `passkey-routes.js` contains isolated owner enrollment, login, session, logout and recovery handlers with origin/CSRF/body/rate-limit protections.
+- Synthetic P-256 authenticator fixtures exercise real SimpleWebAuthn registration and assertion verifiers. This is cryptographic library integration coverage, not physical iPhone/browser authenticator acceptance.
+- `workspace-routes.js` contains protected workspace snapshot and atomic mutation handlers; identity derives from the verified passkey session, not client-supplied principal fields.
 
-1. **Verified sessions:** choose and implement the actual identity/session issuer. The existing principal marker is only an internal contract; it is not cryptographic authentication. Do not expose read/write routes while callers can construct a principal object.
-2. **Atomic financial writes:** `mutateWorkspace` now validates the complete candidate workspace and commits inserts/updates/deletes, per-record audit events, idempotency response and one workspace revision atomically. The older single-record helper remains for compatibility; the new coordinator is not wired to HTTP routes.
-3. **Route security:** derive principal only from the verified session; enforce membership and role inside the write transaction; apply CSRF protection to cookie-authenticated writes; add strict origin/CORS and request-size handling.
-4. **D1 migration:** test migration 0002 and any follow-up migrations locally first; apply only to the dedicated staging D1 after exact-head CI and explicit staging review. Never use the legacy production database.
-5. **Worker integration:** only configure a Next-specific build from `worker-next/`; do not run the legacy root Wrangler build trigger or deploy either Worker as part of this PR.
-6. **End-to-end tests:** prove read/write denial, stale revision, duplicate request replay, concurrent update, audit rollback, financial invariant rejection and workspace isolation against synthetic D1.
-7. **Documentation:** update feature register, roadmap and PR history when the milestone reaches acceptance.
+## Delivered browser passkey client
+
+- `frontend-next/src/auth/passkey-client.ts` provides the browser WebAuthn adapter.
+- `passkey-api.ts` uses relative same-origin `/auth/*` requests with same-origin credentials and no-store caching.
+- `passkey-api.test.ts` verifies session, login ceremony, one-time bootstrap enrollment, recovery-code rotation requirements and safe error handling.
+- `PasskeyAuthPanel.tsx` provides a standalone sign-in/enrollment/recovery screen and one-time recovery-code save confirmation.
+- The panel is not mounted in the main app. No browser API is connected to the Worker.
+
+## Critical security and staging gates
+
+1. **Staging isolation and privacy:** confirm Pages, Worker and D1 identities and effective bindings; public previews remain synthetic-only. Prior audit found Cloudflare Access unavailable/not enabled and branch protection unverified. Do not treat secret URLs or a hidden UI as privacy.
+2. **Stable same-origin routing:** frontend calls relative `/auth/*` and `/api/workspaces/*` paths. Define and verify the exact stable staging hostname and Pages-to-Worker path routing before route wiring. Temporary preview URLs must not be passkey origins.
+3. **Passkey environment:** configure exact staging `AUTH_ORIGIN` and `AUTH_RP_ID`; separate staging owner identity, bootstrap verifier, secrets, credentials and database from production. No wildcard or production fallback.
+4. **D1:** test migrations locally and apply only to the dedicated staging D1 after a separately approved staging operation. Never use the legacy production database.
+5. **Route enablement:** derive principals only from verified sessions; preserve CSRF, exact Origin, request bounds, rate limits, membership/role enforcement, idempotency, revision protection and atomic audit behaviour.
+6. **End-to-end tests:** prove read/write denial, stale revision, replay, concurrent update, audit rollback, financial invariant rejection and workspace isolation against synthetic D1.
+7. **Frontend integration:** mount the auth screen and connect workspace loading/mutations only after route and environment acceptance.
+8. **PWA/offline and migration:** complete PWA/cache scope and recovery design; then finish legacy mapping, pre-import export, atomic import, reconciliation and rollback rehearsal.
+9. **Documentation:** update feature register, roadmap and PR history when a milestone reaches acceptance.
 
 ## Explicitly not complete
 
-- The Worker remains HTTP 503 / fail-closed.
-- No login/session issuance or identity-provider integration exists yet.
-- No HTTP read/write routes are enabled.
-- No staging D1 migration beyond `0001_workspace_storage.sql` is applied by this work; migrations 0002, 0003 and 0004 remain source-only.
-- No frontend connection, PWA/offline integration, backup/restore or real-data migration is enabled.
-- The real-data import remains disabled until export, atomic import, reconciliation and rollback are independently rehearsed.
+- Worker entry point remains HTTP 503 and does not import auth/workspace route handlers.
+- No staging D1 migration beyond `0001_workspace_storage.sql` has been applied; migrations `0002`–`0006` remain source-only.
+- No staging bootstrap secret or owner credential is provisioned.
+- No same-origin Pages/Worker routing, live API, or authenticated D1 read/write is enabled.
+- No physical iPhone/browser enrollment, login, logout or recovery acceptance.
+- No main-app auth integration, PWA/service worker, offline financial data or remote backup.
+- No personal backup, Google OAuth/Drive, production/legacy change or real-data migration.
+
+## Verification record
+
+- At commit `7c24565c3dd1e87819301d1d5022644770f3d7b7`, frontend workflow `52104482462` passed typecheck, ESLint, unit tests and production build; Worker workflow `52104482465` passed Worker/D1 tests and no-binding Wrangler dry-run.
+- A further fail-closed Worker regression test and documentation follow-up are being added after that verified head. See [FM-01K Phase 2 passkey client and route gate](FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md) for exact-head status and current acceptance boundaries.
 
 ## Next milestone sequence
 
-1. Complete verified session lifecycle and route security.
-2. Complete workspace-wide atomic write coordinator and concurrency tests.
-3. Wire read/write APIs while retaining fail-closed defaults.
-4. Connect the Next frontend and finish PWA/offline behaviour.
-5. Complete legacy mapping, pre-import export, atomic import, reconciliation and rollback rehearsal.
-6. Complete iPhone acceptance; request separate approval for production cutover.
+1. Complete exact-head CI for the latest fail-closed regression tests.
+2. Complete read-only staging topology/privacy review and document evidence.
+3. Prepare same-origin Pages/Worker routing and configuration proposal; keep routes disconnected.
+4. After isolation acceptance and separate explicit staging enablement, wire the API and run synthetic D1 end-to-end tests.
+5. Integrate the frontend and complete iPhone acceptance.
+6. Finish PWA/offline, migration/import/reconciliation and rollback rehearsals.
+7. Request separate explicit approval for any production cutover.
 
-
-## Authentication decision — passkey model selected (27 December 2026)
-
-The owner selected a single-owner, iPhone-first WebAuthn passkey model; see DEC-070 and docs/FM-01K_PASSKEY_AUTH_DESIGN.md. The next gate is implementing and testing a maintained WebAuthn server library in the Cloudflare Worker runtime, one-time owner bootstrap, hashed opaque sessions, strict per-environment RP/origin configuration, CSRF/Origin protection, revocation and offline recovery. The Worker remains HTTP 503 until all cryptographic and route-security gates pass. No production auth origin, credential, D1 migration, Worker deployment or real-data import is authorised by this design decision.
+**Release boundary:** PR #278 remains open/unmerged until the user explicitly says “Merge”. No Worker deployment, D1 migration apply, secret provisioning, production/legacy changes or real-data import are authorised by this document.
