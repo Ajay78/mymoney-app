@@ -4,12 +4,26 @@ import {
   generateAuthenticationOptions,
   verifyAuthenticationResponse
 } from "@simplewebauthn/server";
+import {
+  createOwnerRegistrationOptions,
+  verifyOwnerRegistration,
+  createAuthenticationOptions,
+  verifyAuthentication,
+  resolveVerifiedSession,
+  consumeRateLimit
+} from "./passkey-auth.js";
 
 const passkeyEngineReady = [
   generateRegistrationOptions,
   verifyRegistrationResponse,
   generateAuthenticationOptions,
-  verifyAuthenticationResponse
+  verifyAuthenticationResponse,
+  createOwnerRegistrationOptions,
+  verifyOwnerRegistration,
+  createAuthenticationOptions,
+  verifyAuthentication,
+  resolveVerifiedSession,
+  consumeRateLimit
 ].every(method => typeof method === "function");
 
 const BODY = JSON.stringify({
