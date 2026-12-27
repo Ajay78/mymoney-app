@@ -75,10 +75,9 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
     <p className="data-health-note">These checks never edit, delete, restore or upload records. A finding can be marked expected or dismissed; the decision remains available under Reviewed checks.</p>
     {groups.map(group => {
       const rows = active.filter(finding => finding.group === group);
-      if (!rows.length) return null;
       return <section className="data-health-group" key={group}>
-        <h2>{group}</h2>
-        {rows.map(finding => <article className="data-health-finding" key={finding.key}>
+        <h2>{group} <span className="data-health-count">{rows.length} {rows.length === 1 ? "item" : "items"}</span></h2>
+        {!rows.length ? <p className="data-health-empty">No issues flagged in this section by the available checks.</p> : rows.map(finding => <article className="data-health-finding" key={finding.key}>
           <div className="data-health-finding-copy">
             <strong>{finding.title}</strong>
             <span>{finding.detail}</span>
