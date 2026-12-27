@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  SYNC_COLLECTIONS, buildWorkspaceChanges, createWorkspaceMutation,
+  SYNC_COLLECTIONS, buildWorkspaceChanges, buildWorkspaceSettingsChanges, createWorkspaceMutation,
   fromRemoteSnapshot, toRemoteCollections, toRemoteSettings
 } from "./workspace-sync";
 import type { SyncCollection } from "./workspace-sync";
@@ -65,6 +65,34 @@ describe("workspace sync adapter", () => {
     const changes = [{ collection: "accounts", recordId: "a1", operation: "insert", expectedRevision: 0, payload: { id: "a1" } }] as const;
     expect(createWorkspaceMutation({ workspaceRevision: 7, revisions: {} }, [...changes], "request-1")).toEqual({
       expectedWorkspaceRevision: 7, changes: [...changes], idempotencyKey: "request-1"
+    });
+  });
+
+  it("builds guarded setting updates and omits unchanged defaults", () => {
+    expect(buildWorkspaceSettingsChanges({}, {
+      brokerCashAccountIds: ["broker-1"], lendingPoolOpeningBalance: null
+    })).toEqual([{
+      key: "brokerCashAccountIds", operation: "upsert", expectedPresent: false, value: ["broker-1"]
+    }]);
+    expect(buildWorkspaceSettingsChanges({
+      brokerCashAccountIds: ["broker-1"], lendingPoolOpeningBalance: null
+    }, {
+      brokerCashAccountIds: [], lendingPoolOpeningBalance: null
+    })).toEqual([{
+      key: "brokerCashAccountIds", operation: "delete", expectedPresent: true, expectedValue: ["broker-1"]
+    }]);
+  });
+
+  it("includes settings in the same bounded idempotent workspace mutation", () => {
+    const settings = buildWorkspaceSettingsChanges({}, { brokerCashAccountIds: ["broker-1"] });
+    const mutation = createWorkspaceMutation(
+      { workspaceRevision: 7, revisions: {} }, [], "settings-request-1", settings
+    );
+    expect(mutation).toEqual({
+      expectedWorkspaceRevision: 7,
+      changes: [],
+      settings,
+      idempotencyKey: "settings-request-1"
     });
   });
 
