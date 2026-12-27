@@ -264,7 +264,8 @@ async function drainQueue(): Promise<void> {
           continue;
         }
         await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions }).catch(() => undefined);
-        publish("offline", "Changes are saved locally in an encrypted queue and will retry when the connection returns.");
+        const statusCode = error instanceof Error ? (error as Error & { status?: number }).status : undefined;
+        publish(statusCode === 401 || statusCode === 403 ? "unavailable" : "offline", statusCode === 401 ? "Your passkey session expired. The encrypted queue is preserved; sign in again to resume sync." : statusCode === 403 ? "The secure write was rejected. The encrypted queue is preserved; refresh your session before retrying." : "Changes are saved locally in an encrypted queue and will retry when the connection returns.");
         return;
       }
     }
