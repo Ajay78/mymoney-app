@@ -96,3 +96,23 @@ Exact-head verification: GitHub Actions run 52083543161 passed TypeScript, ESLin
 4. Only after the dry-run is accepted, design atomic import with a pre-import export and rollback. Keep `canImport` false until that separately reviewed flow exists.
 
 No real-data import, public staging upload, source-file mutation, Google OAuth, Worker, D1 or Drive connection is included.
+
+
+## Implementation checkpoint — local dry run and financial projection (27 December 2026)
+
+The existing PR #267 now also includes a Settings-only, local dry-run interface:
+- A selected JSON file is read with the browser File API and parsed in memory. There is no upload, network request, localStorage/IndexedDB write, recovery checkpoint, workspace restore or import.
+- The preview shows collection counts, blocking errors, warnings and the first 30 diagnostics. It explicitly tells users that import is disabled and that public staging is synthetic-only.
+- The converter now invokes the existing pure account/Lending Pool projection engine using the latest valid source event/opening date. It reports projected account balances, account-side lending postings, Pool postings and Pool balance where available.
+- Account projection issues and Lending Pool issues block candidate creation. A linked repayment interest Income is admitted only when its loan/repayment identity, amount, date, destination and Cash treatment match. Duplicate linked income is blocked.
+- The projection is not a statement reconciliation: it does not compare to external bank/lender statements. Legacy Pool fund/transaction source-level duplication and all historical cash treatment edge cases still need expanded fixtures and review.
+
+Added automated coverage for the Settings dry-run flow, account projection, a valid linked-interest event counted once, and duplicate linked-interest blocking. Exact-head GitHub Actions run 52084818001 passed TypeScript, ESLint, 421 tests across 44 files and production build. Cloudflare Pages staging deployment succeeded at https://6400646f.mymoney-next-staging.pages.dev for commit 04948aa5093a1fcac248b700f6427bbdd2d4069d.
+
+## Remaining gates
+
+1. Expand synthetic fixtures for Pool funding/repayment/adjustment source pairing, Cash include/exclude semantics, duplicate review keys, all audit aliases and source-only metadata.
+2. Review the dry-run panel on iPhone using synthetic JSON only. Do not select a personal financial backup in public staging.
+3. Design atomic import only after the dry run and financial projection are accepted. Keep `canImport` false until a separately reviewed import flow with pre-import export and rollback exists.
+
+No personal backup was used. No cloud connection, production or legacy service change was made.

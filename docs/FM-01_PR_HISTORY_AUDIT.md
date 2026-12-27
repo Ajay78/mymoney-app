@@ -1272,3 +1272,7 @@ PR #267 now contains the first pure legacy-to-Next migration candidate converter
 ### FM-01K — local-only dry-run UI checkpoint (27 December 2026)
 
 The existing PR #267 was extended (no new PR) with a Settings panel for local-only legacy JSON dry runs. It reads the chosen file in browser memory, shows source collection counts and conversion issues, and clears the result on request. It does not upload, persist, checkpoint, restore, or import. The staging warning says synthetic data only; personal financial backups must not be selected in the public preview. Exact-head CI and Pages deployment for `348a023d0eea15fd3e2d6645a719e4fe076d7110` are pending. Import remains disabled.
+
+## FM-01K — local dry-run and one-effect projection (27 December 2026)
+
+PR #267 adds the first Settings local-only legacy JSON dry run, plus projected account and Lending Pool balances from the existing pure projection engine. The file is parsed in browser memory; no upload, persistence, recovery checkpoint, workspace mutation, restore or import occurs. Linked repayment interest must match exactly one nested repayment and duplicate linked income is blocked. Exact-head Actions run 52084818001 passed TypeScript, ESLint, 421 tests across 44 files and production build. Pages preview succeeded at https://6400646f.mymoney-next-staging.pages.dev (commit 04948aa5093a1fcac248b700f6427bbdd2d4069d). This remains a projection, not an external statement reconciliation. Further Pool/Cash source-pair fixtures and iPhone review remain before merge. No production or legacy service changed.

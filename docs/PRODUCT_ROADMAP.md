@@ -1412,3 +1412,7 @@ The existing field-level audit PR #267 now includes the first pure legacy-to-Nex
 ### FM-01K — local-only legacy dry-run preview (27 December 2026)
 
 The existing PR #267 now adds a Settings dry-run panel that reads a selected legacy JSON file in browser memory, invokes the pure converter, and displays collection counts plus blocking issues/warnings. It does not upload or persist the file, create a checkpoint, alter the current workspace, or import records. The public staging warning explicitly prohibits selecting personal financial data; use synthetic fixtures only. Exact-head CI and Pages deployment for commit 348a023d0eea15fd3e2d6645a719e4fe076d7110 are running. The broader one-effect reconciliation and exhaustive edge-case coverage remain a required gate; import remains disabled.
+
+## FM-01K — local-only migration dry run (27 December 2026)
+
+The single open migration PR #267 now includes a local-only Settings dry-run UI and a pure account/Lending Pool projection report. The selected file is read in browser memory only; no upload, storage mutation, checkpoint, import, Google connection or backend call is made. Exact-head Actions run 52084818001 passed TypeScript, ESLint, 421 tests and production build; Pages preview https://6400646f.mymoney-next-staging.pages.dev. The projection catches invalid/duplicate linked repayment interest but is not a bank/lender statement reconciliation. Remaining gates are expanded Pool/Cash source-pair fixtures and iPhone review with synthetic JSON only. Import remains disabled.
