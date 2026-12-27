@@ -24,6 +24,9 @@ Turn the existing Next backend foundations into a coherent, testable data layer 
 - Returns role, settings, per-record revisions, workspace revision, and separate structural/financial diagnostics.
 - Adds migration `0003_workspace_revision_guard.sql`; each guarded record update must match the workspace revision observed during preflight and advances that revision atomically with the record/audit/idempotency batch.
 - Adds a synthetic race test proving a write is rejected if the workspace revision changes after preflight, even when the target record itself is unchanged.
+- Adds `mutateWorkspace`, which checks per-record revisions, applies insert/update/delete changes to a candidate copy, validates structural references and financial one-economic-effect rules, then atomically commits every record change, per-record audit event, idempotency response and one workspace revision advance.
+- Adds migration `0004_atomic_workspace_mutations.sql` with mutation-level guards and per-record applied markers; the v4 triggers preserve the legacy single-record guarded-write path.
+- Adds synthetic tests for multi-record commit, idempotent replay, invalid candidate rejection and rollback when another legitimate writer advances the workspace between snapshot and commit.
 - Adds synthetic SQLite tests for snapshot shape, single-batch reads, diagnostics, non-member denial and corrupt storage.
 
 ## Remaining Phase 2 acceptance gates
