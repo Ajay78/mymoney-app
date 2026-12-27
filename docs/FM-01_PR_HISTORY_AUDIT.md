@@ -1390,3 +1390,19 @@ The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed 
 
 
 Read-only Cloudflare topology review (27 December 2026): the staging Worker remains non-public on workers.dev and no incoming Pages Service Binding was reported. The Pages project recognizes Functions, has production deployments disabled, previews enabled for all branches, and no configured environment variables in the project response. No Cloudflare configuration changed. Treat previews as public/synthetic-only until access protection is evidenced; proxy activation remains blocked pending explicit review.
+
+
+## FM-01K workspace sync PR merge reconciliation — 27 December 2026
+
+The four authenticated workspace sync PRs have now been merged to `staging-next` in dependency order. Merge commits were used (not squash) so each stacked branch retained its original ancestry and shared changes were not replayed as duplicate patches.
+
+| PR | Scope | Exact source head | Merge commit | Pre-merge verification |
+|---|---|---|---|---|
+| #280 | Frontend workspace snapshot adapter and revision-aware mutation builder | `3e312a61f06abea8b54a484d85390ec62a0670dd` | `0d0f7165b537afb72d59f7d7af95b12db86d7c38` | Frontend run `52117418726` passed |
+| #281 | Authenticated workspace discovery endpoint/client | `4f4d361d7faadbc8bfbf4130b3684c55db7d7a3d` | `a304cab27cbc1237f01a4b83a10fdb131a0a63fc` | Frontend `52112323614`, Worker `52112323665` passed |
+| #282 | Atomic workspace settings and D1 migration 0007 | `6c83ad978616a2284f77c8a1fa6ba82f9e0145dc` | `ea68ff4a9faa97101a9d81da1ce9559cae40730f` | Frontend `52116077165`, Worker `52116077073` passed |
+| #283 | Connected authenticated hydration, atomic sync, encrypted offline queue and conflict resolution | `20357c60936b2ae96d74bde91664a21a28e36145` | `37c7e2f13363ad64d12ce24bf0be1df9f724dff5` | Frontend `52118694457`, Worker `52118694604` passed |
+
+All four GitHub PR records were verified closed/merged after the sequence. No unresolved review threads were present before merge. The exact-head CI included TypeScript, ESLint, unit tests, production build, Worker safety/D1 migration tests and staging dry-run bundles.
+
+**Post-merge boundary:** The source code is merged; this does not assert that migration 0007 or a new Worker deployment has happened. A read-only check of the dedicated staging D1 still showed only migrations 0001–0006. Migration 0007, live stable-origin browser verification, iPhone sync acceptance, PWA shell, legacy import/reconciliation and rollback rehearsal remain open. No real financial records were imported; production and legacy remain untouched.
