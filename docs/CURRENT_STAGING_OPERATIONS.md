@@ -308,3 +308,7 @@ This section supersedes contradictory older status statements in Sections 11–1
 ### Isolation
 - Use only `mymoney-next-staging`, `mymoney-next-staging-api` and `mymoney-staging-db` for staging work.
 - Production `main`, production Pages/Worker/D1, legacy app, OAuth/Drive and credentials are outside scope and remain unchanged. Production cutover and real-data import require separate explicit approval.
+
+## FM-01K atomic import preflight reconciliation — 27 December 2026
+
+PR #287 is merged. The atomic import preflight changes are carried on reconciled draft PR #290, built on the updated staging base to avoid documentation conflicts. This is read-only code and documentation only; import remains disabled, no personal financial data has been imported, and no D1 mutation is involved. See [atomic import protocol](FM-01K_ATOMIC_IMPORT_PROTOCOL.md).

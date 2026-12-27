@@ -1608,3 +1608,7 @@ Detailed implementation, limitations and gates: [FM-01K Workspace Sync Implement
 - PR #287 is the staging-first migration safety milestone: exact-source fingerprinting, privacy-minimised dry-run manifest and verified local rollback/guard checkpoints. Import remains disabled; no personal source backup may be selected in public Pages previews.
 - Next migration gate is a private/local rehearsal and a reviewed atomic import transaction. Do not chunk a financial import into multiple writes. A local browser checkpoint is not a rollback for a committed remote D1 transaction.
 - Production `main`, production Pages/Worker/D1, legacy app, Google Drive and real financial-data migration remain untouched. Separate explicit approval is required for any real-data import or production cutover.
+
+## FM-01K atomic import preflight reconciliation — 27 December 2026
+
+Continue FM-01K with read-only import preflight and a documented all-or-nothing protocol (reconciled draft PR #290). The current API limits are 100 combined record/settings changes and 256 KiB per request; candidates outside either limit must remain blocked, not chunked into visible writes. Import remains disabled; production and legacy remain untouched.
