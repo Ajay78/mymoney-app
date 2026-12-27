@@ -76,7 +76,7 @@ describe("atomic multi-record workspace mutation", () => {
       assert.equal(result.response.workspaceRevision, 2);
       assert.equal(db.prepare("SELECT revision FROM workspaces WHERE id='ws-mutation'").get().revision, 2);
       assert.equal(db.prepare("SELECT revision FROM workspace_records WHERE record_id='account-1'").get().revision, 2);
-      assert.equal(db.prepare("undefined").get().revision, 1);
+      assert.equal(db.prepare("SELECT revision FROM workspace_records WHERE record_id='account-3'").get().revision, 1);
       assert.equal(count(db, "workspace_audit_events"), 2);
       assert.equal(db.prepare("SELECT state FROM idempotency_keys").get().state, "completed");
       assert.equal(count(db, "workspace_mutation_guards"), 0);
