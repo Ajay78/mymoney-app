@@ -39,4 +39,19 @@ describe("protected workspace HTTP boundary",()=>{
   const large=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{"Content-Length":String(WORKSPACE_ROUTE_POLICY.maxBodyBytes+1),...headers},body:"x".repeat(WORKSPACE_ROUTE_POLICY.maxBodyBytes+1)}),env,deps);assert.equal(large.status,413);
   const malformed=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers,body:"{"}),env,deps);assert.equal(malformed.status,400);
  });
+
+ it("serves authenticated read-only idempotency lookup without accepting mutation methods",async()=>{
+  let args;
+  const result=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/idempotency/import-key-123",{headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"}}),env,{
+   ...deps,readWorkspaceIdempotencyResult:async value=>{args=value;return {workspaceId:value.workspaceId,status:"committed",idempotencyKey:value.idempotencyKey,requestSha256:"a".repeat(64),response:{workspaceRevision:9}};}
+  });
+  assert.equal(result.status,200);
+  assert.equal(args.workspaceId,"ws-1");
+  assert.equal(args.idempotencyKey,"import-key-123");
+  assert.deepEqual(await result.json(),{workspaceId:"ws-1",status:"committed",idempotencyKey:"import-key-123",requestSha256:"a".repeat(64),response:{workspaceRevision:9}});
+  const denied=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/idempotency/import-key-123",{headers:{Origin:env.AUTH_ORIGIN,"CF-Connecting-IP":"192.0.2.1"}}),env,deps);
+  assert.equal(denied.status,401);
+  const write=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/idempotency/import-key-123",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"}}),env,deps);
+  assert.equal(write.status,405);
+ });
 });
