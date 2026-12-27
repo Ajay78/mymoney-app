@@ -79,12 +79,12 @@ describe("verified local migration rollback checkpoints", () => {
     const provider = new MemoryProvider();
     const oldPayload = envelope("before");
     const currentPayload = envelope("after");
-    await createVerifiedMigrationRollbackCheckpoint({
+    const oldCheckpoint = await createVerifiedMigrationRollbackCheckpoint({
       payload: oldPayload, scope: "staging-workspace", provider, id: "old-checkpoint"
     });
     let restored = "";
     const guard = await rollbackFromMigrationCheckpoint({
-      checkpointId: "old-checkpoint", expectedCheckpointSha256: (await createVerifiedMigrationRollbackCheckpoint({ payload: oldPayload, scope: "staging-workspace", provider, id: "old-checkpoint-verify" })).payloadSha256, scope: "staging-workspace", currentPayload, provider,
+      checkpointId: "old-checkpoint", expectedCheckpointSha256: oldCheckpoint.payloadSha256, scope: "staging-workspace", currentPayload, provider,
       restore: payload => { restored = payload; }, createdAt: "2026-12-27T02:00:00.000Z"
     });
     expect(restored).toBe(oldPayload);
