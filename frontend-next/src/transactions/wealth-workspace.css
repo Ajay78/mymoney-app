@@ -35,3 +35,21 @@
 .wealth-error { color:#a83232; font-weight:600; }
 .wealth-disclaimer { color:var(--muted,#64748b); font-size:12px; line-height:1.5; }
 @media(max-width:520px) { .wealth-breakdown-grid { grid-template-columns:1fr; } .wealth-asset-form { grid-template-columns:1fr; } .wealth-asset-form h3,.wealth-asset-form > div { grid-column:1; } .wealth-section-heading { align-items:flex-start; flex-direction:column; } .wealth-record-list article { grid-template-columns:minmax(0,1fr) auto; } }
+
+
+.wealth-mix-section { padding:16px; border:1px solid var(--border,#e5e7eb); border-radius:16px; background:var(--surface,#fff); }
+.wealth-mix-bar { display:flex; width:100%; height:12px; overflow:hidden; border-radius:999px; background:var(--surface-muted,#eef2f0); }
+.wealth-mix-segment { display:block; min-width:2px; }
+.wealth-mix-bank-cash { background:#287b61; }
+.wealth-mix-broker-cash { background:#4c91a8; }
+.wealth-mix-investments { background:#7b78bd; }
+.wealth-mix-personal-lending { background:#c18b4b; }
+.wealth-mix-property-other { background:#9b718c; }
+.wealth-mix-legend { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 16px; margin-top:14px; }
+.wealth-mix-legend > div,.wealth-mix-legend > div > span { display:flex; align-items:center; gap:8px; min-width:0; }
+.wealth-mix-legend > div { justify-content:space-between; color:var(--muted,#64748b); font-size:12px; }
+.wealth-mix-legend > div > span { overflow-wrap:anywhere; }
+.wealth-mix-legend strong { color:var(--text,#172b36); font-variant-numeric:tabular-nums; }
+.wealth-mix-dot { width:9px; height:9px; flex:0 0 9px; border-radius:50%; }
+.wealth-review-note { border-color:var(--status-warning-border,#d6a84b); background:var(--status-warning-bg,#fff8e8); color:var(--status-warning-text,#684b13); }
+@media(max-width:520px) { .wealth-mix-legend { grid-template-columns:1fr; } }
