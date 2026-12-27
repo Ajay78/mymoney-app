@@ -16,7 +16,7 @@ on:
       - ".github/workflows/worker-next-verify.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: worker-next-verify-${{ github.event.pull_request.number || github.ref }}
@@ -37,7 +37,12 @@ jobs:
         with:
           node-version: 22
       - name: Install pinned Worker dependencies
-        run: npm install --no-audit --no-fund
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
       - name: Run Worker and D1 migration tests
         run: npm test
       - name: Bundle the passkey engine for Cloudflare Workers (dry run only)
@@ -49,3 +54,21 @@ jobs:
           path: worker-next/package-lock.json
           if-no-files-found: error
           retention-days: 3
+
+      - name: Commit first generated lockfile to same-repository PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          cp package-lock.json /tmp/mymoney-worker-package-lock.json
+          cd ..
+          git fetch origin "$GITHUB_HEAD_REF"
+          git checkout --detach FETCH_HEAD
+          cp /tmp/mymoney-worker-package-lock.json worker-next/package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add worker-next/package-lock.json
+          if git diff --cached --quiet; then
+            echo "Dependency lockfile is already committed."
+            exit 0
+          fi
+          git commit -m "chore(worker-next): commit pinned dependency lockfile"
+          git push origin "HEAD:$GITHUB_HEAD_REF"
