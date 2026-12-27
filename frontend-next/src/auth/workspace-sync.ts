@@ -68,6 +68,9 @@ export function fromRemoteSnapshot(
   if (!remote || !remote.workspaceId || !Number.isSafeInteger(remote.workspaceRevision) || remote.workspaceRevision < 1) {
     throw new Error("The secure workspace returned an invalid snapshot.");
   }
+  if (remote.diagnostics?.valid === false || (remote.diagnostics?.structural?.length ?? 0) > 0 || (remote.diagnostics?.financial?.length ?? 0) > 0) {
+    throw new Error("The secure workspace has validation issues. Resolve them before loading or syncing financial data.");
+  }
   const collections = remote.collections;
   if (!isRecord(collections)) throw new Error("The secure workspace collections are missing.");
   const values = {} as Record<SyncCollection, unknown[]>;
