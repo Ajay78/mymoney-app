@@ -46,11 +46,11 @@ CREATE TABLE workspace_settings (
   workspace_id TEXT NOT NULL,
   setting_key TEXT NOT NULL CHECK (setting_key IN ('brokerCashAccountIds', 'lendingPoolOpeningBalance')),
   value_json TEXT NOT NULL CHECK (json_valid(value_json)),
+  updated_at TEXT NOT NULL,
   CHECK (
     (setting_key = 'brokerCashAccountIds' AND json_type(value_json) = 'array') OR
     (setting_key = 'lendingPoolOpeningBalance' AND json_type(value_json) IN ('object', 'null'))
   ),
-  updated_at TEXT NOT NULL,
   PRIMARY KEY (workspace_id, setting_key),
   FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE
 ) STRICT;
