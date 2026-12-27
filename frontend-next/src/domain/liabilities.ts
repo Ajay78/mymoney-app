@@ -115,9 +115,9 @@ export function projectLiabilityBalance(terms: LiabilityTerms, months: number): 
     const interest = calculateMonthlyInterestPaise(balance, terms.annualRateBasisPoints);
     balance = addMinorUnits(balance, interest);
     const regularPayment = addMinorUnits(terms.emiPaise, terms.monthlyExtraPaise);
-    balance = Math.max(0, balance - Math.min(balance, regularPayment));
+    balance = assertMinorUnits(Math.max(0, balance - Math.min(balance, regularPayment)));
     if (month % 12 === 0 && terms.annualExtraPaise > 0) {
-      balance = Math.max(0, balance - Math.min(balance, terms.annualExtraPaise));
+      balance = assertMinorUnits(Math.max(0, balance - Math.min(balance, terms.annualExtraPaise)));
     }
   }
   return assertMinorUnits(balance);
