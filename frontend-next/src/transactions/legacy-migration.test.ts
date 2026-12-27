@@ -345,6 +345,40 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.code === "conflicting-transaction-link-aliases")).toBe(true);
   });
 
+  it("blocks non-reciprocal liability and recurring-template links", () => {
+    const source = fixture();
+    source.liabilities[0] = { ...source.liabilities[0], recurringTemplateId: "rt1" } as never;
+    source.recurringTemplates[0] = { ...source.recurringTemplates[0], liabilityId: "another-liability" } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "non-reciprocal-recurring-link")).toBe(true);
+  });
+
+  it("blocks a recurring template linked from multiple liabilities", () => {
+    const source = fixture();
+    source.liabilities.push({ ...source.liabilities[0], id: "l2", recurringTemplateId: "rt1" } as never);
+    source.liabilities[0] = { ...source.liabilities[0], recurringTemplateId: "rt1" } as never;
+    source.recurringTemplates[0] = { ...source.recurringTemplates[0], liabilityId: "l1" } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "duplicate-recurring-template-owner")).toBe(true);
+  });
+
+  it("rejects negative and duplicate historical liability balance snapshots", () => {
+    const source = fixture();
+    source.liabilities[0] = {
+      ...source.liabilities[0],
+      balanceHistory: [
+        { id: "same", date: "2026-11-01", amount: 100 },
+        { id: "same", date: "2026-12-01", amount: -1 },
+      ],
+    } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "duplicate-balance-snapshot-id")).toBe(true);
+    expect(result.issues.some(x => x.code === "negative-balance-snapshot")).toBe(true);
+  });
+
   it("recognises the legacy Lending Pool opening balance audit entity alias", () => {
     const source = fixture();
     source.auditLog = [{
