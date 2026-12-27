@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { sha256ImportRequest } from "./legacy-import-recovery";
 import { createPreparedImportJournal, PersistentImportJournal, type ImportJournalRecord, type ImportJournalStore } from "./legacy-import-journal";
 import { executeLegacyImportOnce, type ImportRemoteSnapshot, type LegacyImportRuntime } from "./legacy-import-orchestrator";
@@ -32,7 +32,7 @@ async function setup(status: "committed" | "rejected" | "not_found_now" | "in_pr
     matchesPreImportSnapshot: async () => status === "rejected",
     containsCandidateSnapshot: async () => false
   };
-  return { journal, record, runtime, calls, remote, setRemote(value: ImportRemoteSnapshot) { remote.workspaceId = value.workspaceId; remote.revision = value.revision; remote.value = value.value; } };
+  return { journal, record, runtime, calls, remote };
 }
 
 describe("one-shot legacy import coordinator", () => {
