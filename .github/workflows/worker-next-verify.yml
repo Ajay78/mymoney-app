@@ -48,7 +48,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: mymoney-next-staging-worker-bundle
-          path: .wrangler/staging-bundle/
+          path: worker-next/staging-bundle/
           if-no-files-found: error
           retention-days: 3
           include-hidden-files: true
