@@ -25,7 +25,7 @@ Account names are intentionally excluded from the numeric projection comparison.
 
 The companion `legacy-import-journal.ts` persists the import identity and recovery evidence envelope in device-local IndexedDB. It stores hashes, counts, revision and checkpoint metadata only. Its monotonic transitions prevent an ambiguous request from being reset or retried. A successful reconciliation is necessary but not sufficient by itself: the journal also requires a committed server idempotency result and audit-event evidence before marking the import complete.
 
-The journal is currently a tested primitive; no import endpoint or UI invokes it yet. Therefore this code does not certify or enable a real import.
+The journal and coordinator now have a `legacy-import-runtime.ts` adapter for the authenticated workspace APIs. It reconstructs the remote snapshot, checks the exact expected audit effects after the journal creation time, and invokes `reconcileWorkspaceSnapshots` so candidate and remote account/Lending Pool projections are calculated independently. The UI-level freeze/resume controls remain an injected dependency. No import screen currently invokes the adapter; this code does not enable a real-data import.
 
 ## Failure handling
 
