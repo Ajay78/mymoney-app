@@ -30,10 +30,11 @@ Use consolidated Wealth as the visual reference: confident evergreen surfaces, r
 - Aligned Investments summary hero, holding cards, selected states, action buttons, form surfaces and focus treatment to the shared evergreen system in light and dark themes.
 - Used compact rupee notation in portfolio summary and holding metrics on narrow screens, with the full exact amount available on hover; holding header and history continue to show exact values.
 - Corrected screenshot-found contrast regressions: Lending Pool's light inset card now uses dark readable text and a visible action; Accounts breakdown and account balances use accessible foreground colours.
+- Wealth follow-up: liability/review indicators and validation errors now use semantic theme colours in dark mode.
 - Kept investment calculations, manual valuations, contribution linking, records and persistence behavior unchanged.
 - Extended the shared visual system across Lending, Budgets, Savings Goals, Payments & Recurring, Calendar, Activity, Accounts, More and the dashboard shell, with dark-mode and mobile-safe-area refinements.
 - Reports and Settings are currently navigation placeholders in the app; this presentation pass does not pretend to implement missing product functionality.
-- Wealth consolidation remains in sibling PR #251 and must be reviewed together with this rollout; its route is not considered complete until that PR is accepted and merged to staging-next.
+- Wealth consolidation from PR #251 is now part of staging-next; follow-up dark-mode warning and validation colours are handled separately in PR #254.
 - No module calculations, data, routes or persistence behavior changed.
 
 ## Validation gates
