@@ -2,7 +2,8 @@ import {
   createOwnerRegistrationOptions, verifyOwnerRegistration,
   createAuthenticationOptions, verifyAuthentication,
   assertTrustedOrigin, consumeRateLimit, resolveVerifiedSession, revokeSession,
-  sessionCookie, clearSessionCookie, PASSKEY_SESSION_COOKIE_NAME
+  sessionCookie, clearSessionCookie, PASSKEY_SESSION_COOKIE_NAME,
+  createRecoveryRegistrationOptions, verifyRecoveryRegistration
 } from "./passkey-auth.js";
 
 const CSRF_COOKIE = "__Host-mymoney_csrf";
@@ -113,7 +114,7 @@ function authError(error) {
   const status = Number.isInteger(error?.status) ? error.status : 500;
   const safe = new Set([
     "auth_not_configured", "owner_not_provisioned", "passkey_not_enrolled",
-    "bootstrap_invalid", "bootstrap_consumed", "challenge_invalid",
+    "bootstrap_invalid", "bootstrap_consumed", "recovery_invalid", "recovery_unavailable", "challenge_invalid",
     "passkey_verification_failed", "rate_limited", "rate_limit_unavailable",
     "origin_forbidden", "csrf_forbidden", "body_too_large", "invalid_json",
     "client_ip_unavailable"
@@ -174,7 +175,26 @@ export async function handlePasskeyRequest(request, env, deps = {}) {
           challengeId: body.challengeId, response: body.response
         });
         const csrf = randomToken();
-        return response({ authenticated: true }, 200, {
+        return response({ authenticated: true, recoveryCode: result.recoveryCode }, 200, {
+          "Set-Cookie": [sessionCookie(result.sessionToken), csrfCookie(csrf)]
+        });
+      }
+      if (path === "/auth/recovery/options") {
+        await rate(request, env, "recovery-options", 5, deps);
+        const body = await readJson(request);
+        const result = await (deps.createRecoveryRegistrationOptions || createRecoveryRegistrationOptions)({
+          db, env, recoveryCode: body.recoveryCode
+        });
+        return response(result);
+      }
+      if (path === "/auth/recovery/verify") {
+        await rate(request, env, "recovery-verify", 5, deps);
+        const body = await readJson(request);
+        const result = await (deps.verifyRecoveryRegistration || verifyRecoveryRegistration)({
+          db, env, recoveryCode: body.recoveryCode, challengeId: body.challengeId, response: body.response
+        });
+        const csrf = randomToken();
+        return response({ authenticated: true, recoveryCode: result.recoveryCode }, 200, {
           "Set-Cookie": [sessionCookie(result.sessionToken), csrfCookie(csrf)]
         });
       }
