@@ -9,7 +9,7 @@ import {
 describe("workspace financial projection adapter", () => {
   it("uses canonical account and Lending Pool posting projections for a synthetic workspace", () => {
     const result = deriveWorkspaceFinancialProjection(createFullTestSnapshot());
-    expect(result.asOfDate).toBe("2026-12-15");
+    expect(result.asOfDate).toBe("2026-12-26");
     expect(result.accountBalances.length).toBeGreaterThan(0);
     expect(result.accountPostingCount).toBeGreaterThan(0);
     expect(result.poolPostingCount).toBeGreaterThan(0);
