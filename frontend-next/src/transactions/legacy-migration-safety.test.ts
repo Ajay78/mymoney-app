@@ -49,6 +49,14 @@ describe("legacy migration safety manifest", () => {
     expect(await verifyMigrationSourceFingerprint(source + " ", manifest.source.sha256)).toBe(false);
   });
 
+  it("produces identical manifests for the same source, mapper and timestamp", async () => {
+    const source = JSON.stringify(fixture());
+    const result = convertLegacyBackup(JSON.parse(source));
+    const first = await buildLegacyMigrationManifest(source, result, "2026-12-27T00:00:00.000Z");
+    const second = await buildLegacyMigrationManifest(source, result, "2026-12-27T00:00:00.000Z");
+    expect(second).toEqual(first);
+  });
+
   it("rejects malformed fingerprint inputs", async () => {
     expect(await verifyMigrationSourceFingerprint("{}", "not-a-hash")).toBe(false);
   });
