@@ -3,7 +3,7 @@ import { deriveDataHealth, type DataHealthFinding, type DataHealthTarget } from 
 import { getWorkspaceSnapshot, setSharedDataHealthReviews, setSharedDuplicateReviews, subscribeWorkspace } from "./store";
 import "./data-health.css";
 
-type Props = { onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void };
+type Props = { onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void; onNavigate: (section: string) => void };
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number.isFinite(value) ? value : 0);
 const dateLabel = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Undated";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -11,10 +11,10 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata",
 function targetLabel(target: DataHealthTarget | null) {
   if (!target) return "No linked record";
   if (target.type === "transaction") return "Activity transaction";
-  return target.type === "loan" ? "Personal Lending loan" : "Personal Lending repayment";
+  if (target.type === "loan") return "Personal Lending loan";\n  if (target.type === "repayment") return "Personal Lending repayment";\n  return "Related workspace";
 }
 
-export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
+export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }: Props) {
   const workspace = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
   const [message, setMessage] = useState("");
   const result = useMemo(() => deriveDataHealth(workspace, today()), [workspace]);
@@ -28,7 +28,7 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
     if (!target) return;
     if (target.type === "transaction") onOpenTransaction(target.id);
     else if (target.type === "loan") onOpenLoan(target.id);
-    else onOpenLoan(target.loanId, target.repaymentId);
+    else if (target.type === "repayment") onOpenLoan(target.loanId, target.repaymentId);\n    else onNavigate(target.section);
   }
   function reviewFinding(finding: DataHealthFinding, status: "expected" | "dismissed") {
     try {
@@ -54,7 +54,7 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save this decision."); }
   }
 
-  const groups: DataHealthFinding["group"][] = ["Transactions", "Personal Lending"];
+  const groups: DataHealthFinding["group"][] = ["Transactions", "Accounts", "Personal Lending", "Planning", "Payments & Recurring", "Investments & Wealth", "Audit History"];
   return <section className="data-health-workspace" aria-labelledby="data-health-title">
     <div className="section-heading">
       <p className="eyebrow">RECORD QUALITY CHECK</p>
@@ -113,6 +113,6 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
         <button type="button" className="ds-button ds-button--secondary" onClick={() => showAgain(item.key)}>Show again</button>
       </article>)}
     </details>}
-    <p className="data-health-footnote">Possible duplicates are suggestions, not proof. Compare both entries before editing or deleting. “Keep both” records that the pair is intentional and does not change either transaction. Payment commitments and recurring-template checks will be connected when those canonical modules are implemented; they are not inferred from unavailable collections.</p>
+    <p className="data-health-footnote">Possible duplicates are suggestions, not proof. Compare both entries before editing or deleting. “Keep both” records that the pair is intentional and does not change either transaction. Checks cover the available canonical workspace collections. Open the owning module to review a finding; no source record is changed automatically.</p>
   </section>;
 }
