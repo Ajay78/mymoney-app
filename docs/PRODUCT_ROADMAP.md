@@ -1512,3 +1512,8 @@ PRs #271 (post-merge readiness documentation) and #272 (fail-closed Next Worker 
 - No D1 binding, migration apply, Worker route, deployment, OAuth/Drive integration, real-data import, production or legacy resource change is included. Existing Worker requests continue returning HTTP 503.
 
 Next gates: exact-head CI, schema review, then a separately approved isolated staging D1 binding/migration application. Authentication, membership enforcement, transactional CRUD, backup integration and import remain separate work.
+
+
+## FM-01K — workspace access contract foundation (27 December 2026)
+
+A pure, locally testable workspace security contract is now being developed on branch `fm01k-workspace-access-contract`. It defines verified-session principal provenance, workspace/principal membership matching, viewer/editor/owner capabilities, mandatory expected revisions, stable record identity and canonical SHA-256 idempotency request hashes. It is not wired to HTTP routes or D1; the verified-session resolver and transactional persistence remain future work. The Worker remains HTTP 503 and is not deployed. PR #274 (isolated staging D1 binding) remains a separate open, unmerged change.
