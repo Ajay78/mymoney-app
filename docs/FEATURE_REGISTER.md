@@ -1401,3 +1401,10 @@ Status reconciliation: PR #274 has since been merged as `29c69a012648185571d2705
 | Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
 |---|---|---|---|---|
 | FM-01K-API-04 | Financial one-economic-effect validation | Transfers, account/Cash lending, Lending Pool funding/loans/repayments, linked interest and investment contributions must not create duplicate or contradictory balance effects; preserve historical Cash include/exclude treatment; strict paise precision; reconciliations/reminders remain non-posting observations. | Pure diagnostic implemented; verification pending | `worker-next/src/workspace-financial-effects.js` plus synthetic Node tests. Not wired to D1 or HTTP routes. Explicitly linked lending interest and investment contributions are checked; unlinked historical transactions are not heuristically matched. Worker remains fail-closed. |
+
+
+## FM-01K backend integration — atomic workspace mutation coordinator (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-API-05 | Validated atomic multi-record workspace mutation | Validate a complete candidate workspace against structural and financial one-effect rules; check per-record and workspace revisions; atomically persist inserts/updates/deletes, immutable per-record audit events, idempotency response and one workspace revision advance. | Source-only; exact-head verification pending | PR #278 adds `worker-next/src/workspace-mutation.js`, migration `0004_atomic_workspace_mutations.sql` and synthetic SQLite tests for multi-record commit, replay, invalid candidate rejection and concurrent-writer rollback. Not wired to HTTP routes; migration unapplied. Worker remains fail-closed. |
