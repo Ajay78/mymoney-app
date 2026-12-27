@@ -1213,3 +1213,8 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+## FM-01K — legacy-to-Next migration mapping (27 December 2026)
+
+A documentation-only migration map is proposed in [FM-01K Legacy to Next Data Migration Map](FM-01K_LEGACY_NEXT_MIGRATION_MAP.md). It records the selected JSON's collection inventory, target Next collections, semantic mapping risks (Cash Wallet, investments, lending, recurring links and audit history), dry-run report, and atomic import/rollback gates. No migration code or real-data import is included. The uploaded personal backup is deliberately excluded from GitHub and public staging. Exact field mapping and importer implementation remain pending.
