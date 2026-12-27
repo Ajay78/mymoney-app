@@ -6,7 +6,12 @@ import { executeLegacyImportOnce, type ImportRemoteSnapshot, type LegacyImportRu
 class MemoryStore implements ImportJournalStore {
   rows = new Map<string, ImportJournalRecord>();
   async get(key: string) { return this.rows.get(key) ?? null; }
-  async put(record: ImportJournalRecord) { this.rows.set(record.scopeKey, record); }
+  async put(record: ImportJournalRecord, expectedStatus: ImportJournalRecord["status"] | null) {
+    const existing = this.rows.get(record.scopeKey);
+    if (expectedStatus === null ? Boolean(existing) : existing?.status !== expectedStatus) return false;
+    this.rows.set(record.scopeKey, record);
+    return true;
+  }
 }
 const body = JSON.stringify({ workspaceRevision: 3, changes: [{ collection: "accounts", id: "synthetic", operation: "upsert" }] });
 async function setup(status: "committed" | "rejected" | "not_found_now" | "in_progress" | "unavailable" = "committed") {
