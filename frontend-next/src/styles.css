@@ -1143,3 +1143,16 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .settings-import-preview ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 18px; margin: 10px 0 14px; padding-left: 18px; color: var(--color-text-muted); font-size: 12px; }
 .settings-import-preview .ds-button { margin: 4px 7px 0 0; }
 @media (max-width: 560px) { .settings-data-actions { display: grid; grid-template-columns: 1fr; } .settings-data-actions .ds-button { width: 100%; } .settings-import-preview ul { grid-template-columns: 1fr; } }
+
+
+/* FM-01K local recovery point history */
+.settings-checkpoint-list { list-style: none; display: grid; gap: 8px; margin: 12px 0 4px; padding: 0; }
+.settings-checkpoint-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 12px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface-subtle); }
+.settings-checkpoint-list li > span { display: grid; min-width: 0; gap: 3px; }
+.settings-checkpoint-list li strong { color: var(--color-text); font-size: 13px; font-weight: 650; }
+.settings-checkpoint-list li small { color: var(--color-text-muted); font-size: 11px; }
+.settings-checkpoint-list .ds-button { flex: 0 0 auto; }
+@media (max-width: 420px) {
+  .settings-checkpoint-list li { align-items: flex-start; }
+  .settings-checkpoint-list .ds-button { padding-inline: 10px; }
+}

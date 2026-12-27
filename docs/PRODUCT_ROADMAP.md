@@ -1387,3 +1387,8 @@ PR #260 was accepted by the user on iPhone and squash-merged to `staging-next` a
 
 
 **FM-01K follow-up — Stage 1/2 evidence (27 Dec 2026):** User confirmed public, synthetic-only previews; no Cloudflare Access changes. The exact `staging-next` SHA `8b7ee5db49237b93274aece5f8c9bfedfd71436a` has successful Next Pages deployment (`95fe25d2`) and the latest docs-branch preview (`35165e45`). Fresh full GitHub Actions verification on the merged SHA remains pending because no workflow-dispatch action was available in this session. The separate `mymoney-app` Workers Builds trigger failed: its `wrangler preview` command lacks a preview D1 configuration and the shared root Wrangler config describes production resources. Do not add a preview binding to that shared config or change the trigger until staging/production config separation is designed. Legacy strategy confirmed: preserve original legacy app/data untouched, create and verify a separate complete copy, then redesign UI independently; no migration or overwrite yet.
+
+
+## FM-01K — consolidated backup and migration plan (27 December 2026)
+
+The local backup foundation, remote-backup architecture and legacy-to-Next migration map are being reconciled into one staging integration. The local IndexedDB recovery slice has already passed the user's iPhone review; it remains same-device recovery and does not replace a portable export. Remote backup stays disconnected until legacy migration is completed and accepted. The next engineering gate is exact field-level legacy/Next schema mapping, followed by deterministic synthetic fixtures and a private dry-run reconciliation. No real-data import, Google connection, Worker/D1 change, production deployment or main-branch merge is part of this integration.
