@@ -48,11 +48,12 @@ function createD1(db, beforeBatch) {
 function seed(beforeBatch) {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys=ON;");
-  for (const migration of migrations) db.exec(migration);
+  for (const migration of migrations.slice(0, 3)) db.exec(migration);
   db.prepare("INSERT INTO workspaces (id,name,created_at,updated_at) VALUES ('ws-mutation','Synthetic','t0','t0')").run();
   db.prepare("INSERT INTO workspace_memberships (workspace_id,principal_id,role,created_at) VALUES ('ws-mutation','principal-mutation-test','owner','t0')").run();
   db.prepare("INSERT INTO workspace_records (workspace_id,collection,record_id,payload_json,revision,created_at,updated_at) VALUES ('ws-mutation','accounts','account-1',?,1,'t0','t0')")
     .run(JSON.stringify({ id: "account-1", name: "Original" }));
+  db.exec(migrations[3]);
   return { db, d1: createD1(db, beforeBatch) };
 }
 const count = (db, table) => db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n;
