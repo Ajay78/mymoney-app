@@ -174,7 +174,7 @@ export async function handlePasskeyRequest(request, env, deps = {}) {
           challengeId: body.challengeId, response: body.response
         });
         const csrf = randomToken();
-        return response({ authenticated: true, ownerId: result.ownerId }, 200, {
+        return response({ authenticated: true }, 200, {
           "Set-Cookie": [sessionCookie(result.sessionToken), csrfCookie(csrf)]
         });
       }
