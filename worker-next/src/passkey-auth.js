@@ -334,7 +334,7 @@ export async function verifyRecoveryRegistration({ db, env, recoveryCode, challe
   }
   const transports = Array.isArray(credential.transports) ? credential.transports : [];
   const deviceType = info.credentialDeviceType === "multiDevice" ? "multiDevice" : "singleDevice";
-  const replacementCode = randomToken(), replacementHash = await hash(replacementCode);
+  const replacementCode = randomToken(), replacementHash = await hash(replacementCode);\n  const consumptionMarker = current + ":" + crypto.randomUUID();
   const expires = new Date(Date.parse(current) + RECOVERY_TTL).toISOString();
   const writes = await db.batch([
     db.prepare("UPDATE auth_recovery_verifiers SET used_at = ? WHERE verifier_id = ? AND owner_id = ? AND verifier_hash = ? AND used_at IS NULL AND expires_at > ? RETURNING verifier_id")
@@ -347,7 +347,7 @@ export async function verifyRecoveryRegistration({ db, env, recoveryCode, challe
       .bind(credential.id, owner.owner_id, credential.publicKey, credential.counter, JSON.stringify(transports), deviceType,
         info.credentialBackedUp === true ? 1 : 0, current, verifierId, current),
     db.prepare("INSERT INTO auth_recovery_verifiers (verifier_id, owner_id, verifier_hash, created_at, expires_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING verifier_id")
-      .bind(crypto.randomUUID(), owner.owner_id, replacementHash, current, expires, verifierId, current)
+      .bind(crypto.randomUUID(), owner.owner_id, replacementHash, current, expires, verifierId, consumptionMarker)
   ]);
   if (!writes?.[0]?.results?.[0] || !writes?.[3]?.results?.[0] || !writes?.[4]?.results?.[0]) {
     fail("recovery_invalid", "The recovery code is invalid or has already been used.", 401);
