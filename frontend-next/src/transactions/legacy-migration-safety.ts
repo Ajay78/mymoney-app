@@ -32,9 +32,9 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 function countArrays(value: Record<string, unknown>): Record<string, number> {
-  return Object.fromEntries(Object.entries(value)
+  return Object.fromEntries((Object.entries(value) as [string, unknown][])
     .filter(([, item]) => Array.isArray(item))
-    .map(([key, item]) => [key, (item as unknown[]).length])
+    .map(([key, item]) => [key, (item as unknown[]).length] as [string, number])
     .sort(([a], [b]) => a.localeCompare(b)));
 }
 
@@ -60,7 +60,7 @@ export async function buildLegacyMigrationManifest(
   const sourceCounts = countArrays(result.sourceArchive);
   const targetCounts = result.candidate ? countArrays(result.candidate as unknown as Record<string, unknown>) : null;
   const nestedRepaymentCount = Array.isArray(result.sourceArchive.lendingLoans)
-    ? (result.sourceArchive.lendingLoans as unknown[]).reduce((sum, loan) =>
+    ? (result.sourceArchive.lendingLoans as unknown[]).reduce<number>((sum, loan) =>
       sum + (isRecord(loan) && Array.isArray(loan.repayments) ? loan.repayments.length : 0), 0)
     : 0;
   const sourceRecordCount = total(sourceCounts) + nestedRepaymentCount;
@@ -103,7 +103,7 @@ function recordCountFromEnvelope(payload: string): { updatedAt: string; recordCo
   if (!isRecord(parsed) || parsed.schemaVersion !== 1 || typeof parsed.updatedAt !== "string" || !isRecord(parsed.data)) {
     throw new Error("A supported version 1 workspace export is required before migration.");
   }
-  const count = Object.values(parsed.data).reduce((sum, item) =>
+  const count = Object.values(parsed.data).reduce<number>((sum, item) =>
     sum + (Array.isArray(item) ? item.length : item !== null && typeof item === "object" ? 1 : 0), 0);
   return { updatedAt: parsed.updatedAt, recordCount: count };
 }
