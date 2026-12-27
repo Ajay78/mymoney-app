@@ -1,6 +1,7 @@
 # Current My Money Next staging operations
 
-**Verified:** 23 December 2026  
+**Initial operations baseline:** 23 December 2026  
+**Latest staging integration checkpoint:** 27 December 2026  
 **Repository:** `Ajay78/mymoney-app`  
 **Purpose:** The current operational source of truth for testing My Money Next changes. This document supersedes earlier planning-stage statements in older notes that said the new Pages project was disconnected or had not deployed. Historical audit observations remain historical; do not rewrite them as if they were never true.
 
