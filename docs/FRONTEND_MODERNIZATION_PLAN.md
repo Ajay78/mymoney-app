@@ -501,3 +501,17 @@ The first Activity/Accounts parity foundation is being implemented on `feat/fm01
 
  
 **Exact-head verification update:** PR #192 head `dce16283c5b764e71f98044323a92c9822e663eb` passed the GitHub Actions “Frontend Next verification” workflow (run `51576644618`) on 24 December 2026: TypeScript typecheck, ESLint, unit tests and production build all passed. This confirms automated checks only; it is not a mobile visual acceptance or a merge.
+
+## Modern product experience direction — 27 December 2026
+
+The user has directed a broader product-quality uplift inspired by modern fintech and productivity applications. This is a product-wide design principle, not permission to copy a competitor's branding or add features without a source-of-truth and safety review.
+
+- **Premium and calm:** strong typography, restrained colour, purposeful depth, consistent spacing and accessible contrast in both light and dark themes.
+- **Mobile-first clarity:** optimise iPhone Safari/Home Screen use first; avoid dense grids, oversized forms, hidden actions and unnecessary navigation destinations.
+- **Progressive disclosure:** show decision-useful summaries first, then reveal detail, history and advanced controls on demand.
+- **Useful visual intelligence:** use clear allocation, trends, comparisons and progress indicators only when supported by reliable canonical data.
+- **Friction reduction:** consistent form patterns, sensible defaults, clear empty states, search/filter patterns and contextual actions.
+- **Trust by design:** explain what is included/excluded, show valuation/source dates, surface incomplete projections and never imply estimates are confirmed facts.
+- **Financial integrity:** no changed calculations, automatic sync, market-price dependency, duplicate posting or data mutation from read-only screens without separate approval.
+
+Delivery remains incremental, staging-first, synthetic-data-only, with exact-head CI, isolated Pages previews, documentation reconciliation and iPhone acceptance before any staging merge. No production release is implied.
