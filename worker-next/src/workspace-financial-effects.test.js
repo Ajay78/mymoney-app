@@ -149,7 +149,12 @@ describe("workspace financial one-economic-effect validation", () => {
     assert.deepEqual(validateFinancialEffects(d), []);
   });
 
-  it("rejects impossible calendar dates", () => {\n    const d = base();\n    d.transactions.push({ id: "bad-date", kind: "Expense", amount: 10, date: "2026-02-30", accountId: "bank" });\n    assert.ok(issueCodes(d).includes("invalid_transaction_date"));\n  });\n\n  it("rejects malformed money precision instead of rounding", () => {
+  it("rejects impossible calendar dates", () => {
+    const d = base();
+    d.transactions.push({ id: "bad-date", kind: "Expense", amount: 10, date: "2026-02-30", accountId: "bank" });
+    assert.ok(issueCodes(d).includes("invalid_transaction_date"));
+  });
+
     const d = base();
     d.transactions.push({ id: "fraction", kind: "Expense", amount: 10.001, date: "2026-12-01", accountId: "bank" });
     assert.ok(issueCodes(d).includes("invalid_transaction_amount"));
