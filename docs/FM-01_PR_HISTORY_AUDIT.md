@@ -1199,3 +1199,10 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
 - A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
 - No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
+
+
+### PR #260 — iPhone review usability correction — 27 December 2026
+- User reported that Settings showed only Export local data and Choose backup file, and Data Health appeared empty.
+- Root cause: local restore is intentionally file-picker driven (preview is conditional on selecting a valid JSON file), while the detailed synthetic fixture loader was discoverable only from More; the baseline test workspace can legitimately have no findings.
+- Corrected in the same PR: surface the staging-only synthetic data loader in Data Health, keep all seven health groups visible with explicit per-group zero states/counts, and clarify the iOS Files restore flow and conditional preview.
+- Latest code commits: 17a2d7d722514bcf9b136bdacda846d3d12644bb and b4e85321d7b76d909cb1a968238caea96f3b5dbd. Exact-head CI and refreshed Pages deployment pending; device acceptance remains pending. PR #260 stays open/unmerged.
