@@ -1,0 +1,50 @@
+name: Deploy My Money Next staging Worker
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - staging-next
+    paths:
+      - "worker-next/**"
+      - ".github/workflows/deploy-next-staging-worker.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mymoney-next-staging-worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Verify and deploy dedicated staging Worker
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Check out staging source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker-next/package-lock.json
+      - name: Install pinned dependencies
+        working-directory: worker-next
+        run: npm ci --no-audit --no-fund
+      - name: Run Worker and D1 migration tests
+        working-directory: worker-next
+        run: npm test
+      - name: Build staging Worker bundle
+        working-directory: worker-next
+        run: npm run build:staging
+      - name: Deploy only the dedicated staging Worker
+        working-directory: worker-next
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          npx wrangler deploy --config wrangler.jsonc --outdir staging-bundle
