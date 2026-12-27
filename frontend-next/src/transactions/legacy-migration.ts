@@ -1,6 +1,6 @@
 import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyReconciliation, adaptLegacyTransaction } from "../domain/records";
 import { adaptLegacyBudget, adaptLegacyGoal, adaptLegacyPaymentCommitment, adaptLegacyRecurringOccurrence, adaptLegacyRecurringTemplate } from "../domain/planning-records";
-import { adaptLegacyLendingLoan, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolFund, deriveLendingPoolProjection } from "../domain/lending-pool-postings";
+import { adaptLegacyLendingLoan, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolFund, adaptLegacyLendingPoolOpening, adaptLegacyLendingPoolReconciliation, deriveLendingPoolProjection } from "../domain/lending-pool-postings";
 import { isDateOnly, type DateOnly } from "../domain/dates";
 import { minorUnitsToRupeeNumber, rupeesToMinorUnits } from "../domain/money";
 import type { InvestmentHolding } from "../domain/investments";
@@ -142,6 +142,16 @@ function checkReferenceList(items: readonly Raw[], collection: string, pluralFie
     }
   }
 }
+function checkOccurrenceLinkAliases(items: readonly Raw[], issues: LegacyMigrationIssue[]) {
+  for (const item of items) {
+    if (item.transactionIds === undefined || item.transactionId === undefined || item.transactionId === null || item.transactionId === "") continue;
+    const plural = Array.isArray(item.transactionIds) ? item.transactionIds : null;
+    const singular = item.transactionId;
+    if (!plural || typeof singular !== "string" || plural.length !== 1 || plural[0] !== singular) {
+      issue(issues, "error", "recurringOccurrences", "conflicting-transaction-link-aliases", "transactionId and transactionIds are both present but do not express the same single transaction; the link is ambiguous.", text(item.id) ?? undefined, "transactionIds");
+    }
+  }
+}
 function rateToBasisPoints(value: unknown, id: string, issues: LegacyMigrationIssue[]): number | null {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0 || !Number.isSafeInteger(value * 100)) {
     issue(issues, "error", "liabilities", "invalid-rate", "Annual percentage rate must convert exactly to whole basis points.", id, "rate");
@@ -162,7 +172,7 @@ const auditAliases: Record<string, AuditEvent["entityType"]> = {
   account_reconciliation: "reconciliation", reconciliation: "reconciliation",
   lending_loan: "lending-loan", lending_repayment: "lending-loan",
   lending_pool_fund: "lending-pool-fund", lending_pool_adjustment: "lending-pool-adjustment",
-  lending_pool_opening: "lending-pool-opening", lending_pool_reconciliation: "lending-pool-reconciliation",
+  lending_pool_opening: "lending-pool-opening", lending_pool_opening_balance: "lending-pool-opening", lending_pool_reconciliation: "lending-pool-reconciliation",
   cash_legacy_review: "cash-legacy-review", budget: "budget", goal: "goal", goal_entry: "goal-entry",
   recurring_template: "recurring-template", recurring_occurrence: "recurring-occurrence",
   payment_commitment: "payment-commitment", investment: "investment-holding",
@@ -243,7 +253,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     return { candidate: null, financialProjection: null, sourceArchive: {}, issues, counts: {}, canImport: false };
   }
   const root = clone(input);
-  const keys = ["accounts","transactions","assets","liabilities","budgets","goals","investments","recurringTemplates","recurringOccurrences","paymentCommitments","lendingLoans","accountReconciliations","cashAdjustments","cashLegacyReviews","duplicateReviews","dataHealthReviews","auditLog","recurring","lendingPoolFunds","lendingPoolAdjustments"];
+  const keys = ["accounts","transactions","assets","liabilities","budgets","goals","investments","recurringTemplates","recurringOccurrences","paymentCommitments","lendingLoans","accountReconciliations","cashAdjustments","cashLegacyReviews","duplicateReviews","dataHealthReviews","auditLog","recurring","lendingPoolFunds","lendingPoolAdjustments","lendingPoolReconciliations"];
   const source: Record<string, Raw[]> = Object.fromEntries(keys.map(key => [key, list(root, key, issues)]));
   for (const key of keys.filter(key => !["recurring", "cashLegacyReviews", "dataHealthReviews"].includes(key))) checkIds(source[key], key, issues);
   const counts: Record<string, number> = Object.fromEntries(keys.map(key => [key, source[key].length]));
@@ -293,6 +303,18 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   fundResults.forEach((r, i) => r.issues.forEach(x => issue(issues, "error", "lendingPoolFunds", x.code, x.message, x.recordId || text(source.lendingPoolFunds[i].id) || "", x.field)));
   const poolAdjustmentResults = source.lendingPoolAdjustments.map(item => adaptLegacyLendingPoolAdjustment(item));
   poolAdjustmentResults.forEach((r, i) => r.issues.forEach(x => issue(issues, "error", "lendingPoolAdjustments", x.code, x.message, x.recordId || text(source.lendingPoolAdjustments[i].id) || "", x.field)));
+  const poolReconciliationResults = source.lendingPoolReconciliations.map(item => adaptLegacyLendingPoolReconciliation(item));
+  poolReconciliationResults.forEach((r, i) => r.issues.forEach(x => issue(issues, "error", "lendingPoolReconciliations", x.code, x.message, text(source.lendingPoolReconciliations[i].id) ?? "", x.field)));
+  let poolOpeningResult: ReturnType<typeof adaptLegacyLendingPoolOpening> | null = null;
+  if (root.lendingPoolOpeningBalance !== undefined && root.lendingPoolOpeningBalance !== null) {
+    if (!isRecord(root.lendingPoolOpeningBalance)) issue(issues, "error", "lendingPoolOpeningBalance", "invalid-opening-record", "Lending Pool opening balance must be a record object.");
+    else {
+      poolOpeningResult = adaptLegacyLendingPoolOpening(root.lendingPoolOpeningBalance);
+      poolOpeningResult.issues.forEach(x => issue(issues, "error", "lendingPoolOpeningBalance", x.code, x.message, "opening", x.field));
+      if (!validId(root.lendingPoolOpeningBalance.id)) issue(issues, "error", "lendingPoolOpeningBalance", "missing-id", "Lending Pool opening balance needs a stable string ID.", "opening", "id");
+      if (poolOpeningResult.value.amountMinor !== null && poolOpeningResult.value.amountMinor < 0) issue(issues, "error", "lendingPoolOpeningBalance", "negative-opening-balance", "Lending Pool opening balance cannot be negative.", "opening", "amount");
+    }
+  }
 
   const accountIds = new Set(source.accounts.map(x => String(x.id)));
   const transactionIds = new Set(source.transactions.map(x => String(x.id)));
@@ -320,6 +342,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   checkReferences(source.lendingPoolFunds, "lendingPoolFunds", "accountId", accountIds, issues);
   checkReferences(source.recurringOccurrences, "recurringOccurrences", "templateId", templateIdSet, issues, false);
   checkReferenceList(source.recurringOccurrences, "recurringOccurrences", "transactionIds", "transactionId", transactionIds, issues);
+  checkOccurrenceLinkAliases(source.recurringOccurrences, issues);
   checkReferences(source.paymentCommitments, "paymentCommitments", "transactionId", transactionIds, issues);
   for (const tx of source.transactions) {
     if (tx.lendingLoanId || tx.lendingRepaymentId) {
@@ -380,11 +403,14 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     assets: new Set(source.assets.map(x => text(x.id)).filter((x): x is string => !!x)),
     investments: new Set(source.investments.map(x => text(x.id)).filter((x): x is string => !!x)),
   };
+  const dataHealthReviewKeys = new Set<string>();
   const dataHealthReviews = source.dataHealthReviews.map(raw => {
     if (!validId(raw.key) || (raw.status !== "expected" && raw.status !== "dismissed") || !validId(raw.group) || !validId(raw.title) || typeof raw.detail !== "string" || !validId(raw.reviewedAt)) {
       issue(issues, "error", "dataHealthReviews", "invalid-review", "Data Health review has an unsupported or missing field.", text(raw.key) ?? undefined);
       return null;
     }
+    if (dataHealthReviewKeys.has(raw.key)) issue(issues, "error", "dataHealthReviews", "duplicate-review-key", "Data Health review keys must be unique; duplicate decisions are ambiguous.", raw.key, "key");
+    dataHealthReviewKeys.add(raw.key);
     if (raw.target !== undefined && raw.target !== null && !reviewTargetExists(raw.target, reviewTargetIds)) {
       issue(issues, "error", "dataHealthReviews", "unresolved-review-target", "Data Health review target is malformed, unsupported or does not resolve to a migrated record.", raw.key, "target");
       return null;
@@ -417,6 +443,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     ...loanResults.flatMap(x => [x.value.effectiveDate, ...x.value.repayments.map(r => r.effectiveDate)]),
     ...fundResults.map(x => x.value.effectiveDate),
     ...poolAdjustmentResults.map(x => x.value.effectiveDate),
+    ...(poolOpeningResult ? [poolOpeningResult.value.effectiveDate] : []),
   ].filter((value): value is DateOnly => value !== null).sort();
   let financialProjection: LegacyFinancialProjection | null = null;
   const projectionDate = projectionDates.at(-1);
@@ -428,6 +455,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
       loans: loanResults.map(x => x.value),
       poolFunds: fundResults.map(x => x.value),
       poolAdjustments: poolAdjustmentResults.map(x => x.value),
+      poolOpening: poolOpeningResult?.value ?? null,
       asOfDate: projectionDate,
     });
     projection.accountProjection.issues.forEach(entry => issue(issues, "error", "financialProjection", entry.code, entry.message, entry.sourceRecordId));
@@ -458,8 +486,8 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     lendingLoans: source.lendingLoans as WorkspaceSnapshot["lendingLoans"],
     lendingPoolFunds: source.lendingPoolFunds as WorkspaceSnapshot["lendingPoolFunds"],
     lendingPoolAdjustments: source.lendingPoolAdjustments as WorkspaceSnapshot["lendingPoolAdjustments"],
-    lendingPoolOpeningBalance: null,
-    lendingPoolReconciliations: [],
+    lendingPoolOpeningBalance: poolOpeningResult ? poolOpeningResult.value.raw as WorkspaceSnapshot["lendingPoolOpeningBalance"] : null,
+    lendingPoolReconciliations: poolReconciliationResults.map(x => x.value.raw as WorkspaceSnapshot["lendingPoolReconciliations"][number]),
     budgets: budgetResults.map(x => x.value.raw as WorkspaceSnapshot["budgets"][number]),
     goals: goalResults.map(x => x.value.raw as WorkspaceSnapshot["goals"][number]),
     goalEntries: [],
@@ -470,7 +498,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     liabilities, manualAssets: assets, brokerCashAccountIds: [],
   };
   checkReferences(source.cashLegacyReviews.filter(x => validId(x.walletId)), "cashLegacyReviews", "walletId", accountIds, issues);
-  const countsOut = { ...counts, manualAssets: assets.length, mappedLiabilities: liabilities.length, investmentHoldings: holdings.length, mappedAuditEvents: auditLog.length, quarantinedAuditEvents: issues.filter(x => x.collection === "auditLog").length };
+  const countsOut = { ...counts, lendingPoolOpeningBalance: poolOpeningResult ? 1 : 0, manualAssets: assets.length, mappedLiabilities: liabilities.length, investmentHoldings: holdings.length, mappedAuditEvents: auditLog.length, quarantinedAuditEvents: issues.filter(x => x.collection === "auditLog").length };
   const errors = issues.some(x => x.severity === "error");
   return { candidate: errors ? null : candidate, financialProjection, sourceArchive: root, issues, counts: countsOut, canImport: false };
 }
