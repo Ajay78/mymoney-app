@@ -10,7 +10,7 @@ The adapter is intended to be run twice: once against the exact mapped candidate
 
 ## Ambiguous network recovery
 
-`legacy-import-recovery.ts` adds a pure state machine for prepared → submitted → ambiguous → committed/not-committed/blocked. A commit is classified as complete only when server idempotency lookup says committed, the candidate read-back matches, and full reconciliation passes. A definitive not-found result is considered not committed only when the fresh remote snapshot still matches the pre-import snapshot. Conflicting, incomplete, in-progress or unavailable evidence stays blocked.
+`legacy-import-recovery.ts` adds a pure state machine for prepared → submitted → ambiguous → committed/not-committed/blocked. A commit is classified as complete only when server idempotency lookup says committed, the candidate read-back matches, and full reconciliation passes. A missing idempotency row is only a point-in-time observation: the original request may still commit after the lookup, so `not_found_now` remains ambiguous even when the remote snapshot still matches the pre-import state. Only an explicit terminal rejection plus an unchanged pre-import snapshot can classify the attempt as not committed. Conflicting, incomplete, in-progress or unavailable evidence stays blocked.
 
 The state machine does not issue requests, retry, compensate, unlock editing or persist a checkpoint. It deliberately has no automatic retry transition. A later transport adapter must retain the exact request body and idempotency key, and any permitted retry must reuse both unchanged after definitive proof that no commit occurred.
 
@@ -25,3 +25,7 @@ Synthetic tests cover account and pool projection changes, empty-date rejection,
 - Wire fresh remote snapshot projection and full reconciliation into a blocked migration controller.
 - Add server-side atomic import validation/commit only after the above and existing 100-change/256-KiB constraints are enforced.
 - Keep import disabled until explicit user approval.
+
+## Protected idempotency lookup foundation
+
+The Worker source now includes a read-only lookup helper and GET route under the existing protected workspace route module. It scopes lookup by authenticated principal, workspace and exact key, validates stored metadata, returns only the mutation response metadata (never the original financial payload), is no-store and rate-limited. The route module is still not wired to the live Worker entry point, so no live route has been enabled. A missing row is explicitly named `not_found_now`, not a definitive no-commit result; this avoids a race where the original request commits after the lookup.
