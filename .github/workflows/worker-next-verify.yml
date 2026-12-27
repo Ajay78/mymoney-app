@@ -1,6 +1,12 @@
 name: Next Worker verification
 
 on:
+  push:
+    branches:
+      - fm01k-next-d1-schema-v1
+    paths:
+      - "worker-next/**"
+      - ".github/workflows/worker-next-verify.yml"
   pull_request:
     branches:
       - staging-next
