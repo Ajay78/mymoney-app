@@ -67,18 +67,6 @@ OR (NEW.operation IN ('update','delete') AND NOT EXISTS (
 ))
 BEGIN SELECT RAISE(ABORT, 'workspace mutation item precondition failed'); END;
 
-CREATE TRIGGER workspace_records_mutation_update_guard
-BEFORE UPDATE ON workspace_records
-WHEN NOT EXISTS (
-  SELECT 1 FROM workspace_mutation_items i
-  JOIN workspace_mutation_guards g USING (workspace_id,principal_id,idempotency_key)
-  WHERE i.workspace_id=OLD.workspace_id AND i.collection=OLD.collection
-    AND i.record_id=OLD.record_id AND i.operation='update'
-    AND i.expected_revision=OLD.revision AND i.applied=0
-    AND g.expected_workspace_revision=(SELECT revision FROM workspaces WHERE id=OLD.workspace_id)
-)
-BEGIN SELECT RAISE(ABORT, 'workspace record update requires a mutation guard'); END;
-
 CREATE TRIGGER workspace_records_mutation_insert_guard
 BEFORE INSERT ON workspace_records
 WHEN NOT EXISTS (
