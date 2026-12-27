@@ -122,3 +122,39 @@ export async function readWorkspaceSnapshot({ db, principal, workspaceId }) {
     }
   };
 }
+
+
+/** Read-only, bounded server audit history for the verified workspace owner. */
+export async function readWorkspaceAuditEvents({ db, principal, workspaceId, limit = 100 }) {
+  if (!db || typeof db.prepare !== "function") {
+    throw new TypeError("A Cloudflare D1-compatible database binding is required.");
+  }
+  const verified = requireVerifiedPrincipal(principal);
+  requireWorkspaceId(workspaceId);
+  const boundedLimit = Number.isSafeInteger(limit) ? Math.min(200, Math.max(1, limit)) : 100;
+  const membershipResult = await db.prepare(
+    "SELECT workspace_id, principal_id, role FROM workspace_memberships WHERE workspace_id=? AND principal_id=?"
+  ).bind(workspaceId, verified.id).first();
+  const access = authorizeWorkspaceAction({
+    principal, workspaceId, membership: membershipResult ?? null, action: "read"
+  });
+  const result = await db.prepare(
+    "SELECT event_id, event_json, created_at FROM workspace_audit_events WHERE workspace_id=? ORDER BY created_at DESC, event_id DESC LIMIT ?"
+  ).bind(access.workspaceId, boundedLimit).all();
+  if (!result || result.success === false || !Array.isArray(result.results)) {
+    fail("storage_read_failed", "Could not read workspace audit history.", 500);
+  }
+  return {
+    workspaceId: access.workspaceId,
+    events: result.results.map(row => {
+      const event = parseJson(row.event_json, "audit event");
+      if (!event || typeof event !== "object" || Array.isArray(event)
+        || event.id !== row.event_id || typeof event.timestamp !== "string"
+        || !["create", "update", "delete"].includes(event.action)
+        || typeof event.entityType !== "string") {
+        fail("storage_corrupt", "A stored audit event is invalid.", 500);
+      }
+      return event;
+    })
+  };
+}
