@@ -322,21 +322,25 @@ async function drainQueue(): Promise<void> {
 }
 
 export async function resolveWorkspaceConflict(preference: "server" | "device"): Promise<void> {
-  if (status !== "conflict" || !conflictBase || !conflictLocal || !baseSnapshot || !workspaceState || !activeWorkspaceId) {
-    throw new Error("There is no active workspace conflict to resolve.");
+  try {
+    if (status !== "conflict" || !conflictBase || !conflictLocal || !baseSnapshot || !workspaceState || !activeWorkspaceId) {
+      throw new Error("There is no active workspace conflict to resolve.");
+    }
+    const merged = mergeWorkspaceSnapshots(conflictBase, baseSnapshot, conflictLocal, preference === "device");
+    latestLocal = merged.snapshot;
+    applyLocalSnapshot?.(merged.snapshot);
+    conflictBase = null; conflictLocal = null;
+    await persistQueue({
+      workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: merged.snapshot,
+      revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions
+    });
+    publish("syncing", preference === "device"
+      ? "You chose to keep the device version for conflicting records. Saving the resolved workspace atomically."
+      : "You chose the server version for conflicting records. Saving the remaining disjoint device changes atomically.");
+    await drainQueue();
+  } catch (error) {
+    publish("needs-attention", error instanceof Error ? error.message : "Workspace conflict resolution could not be saved. Both copies remain available.");
   }
-  const merged = mergeWorkspaceSnapshots(conflictBase, baseSnapshot, conflictLocal, preference === "device");
-  latestLocal = merged.snapshot;
-  applyLocalSnapshot?.(merged.snapshot);
-  conflictBase = null; conflictLocal = null;
-  await persistQueue({
-    workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: merged.snapshot,
-    revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions
-  });
-  publish("syncing", preference === "device"
-    ? "You chose to keep the device version for conflicting records. Saving the resolved workspace atomically."
-    : "You chose the server version for conflicting records. Saving the remaining disjoint device changes atomically.");
-  await drainQueue();
 }
 export function isWorkspaceSyncConflict(): boolean { return status === "conflict"; }
 
