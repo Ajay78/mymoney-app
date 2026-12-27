@@ -1,0 +1,79 @@
+export interface WorkspaceSnapshotResponse {
+  workspaceId: string;
+  role: "owner" | "editor" | "viewer";
+  workspaceRevision: number;
+  collections: Record<string, unknown[]>;
+  revisions: Record<string, number>;
+  settings?: Record<string, unknown>;
+  diagnostics?: {
+    valid?: boolean;
+    structural?: unknown[];
+    financial?: unknown[];
+  };
+}
+
+export interface WorkspaceMutationRequest {
+  expectedWorkspaceRevision: number;
+  changes: unknown[];
+  idempotencyKey: string;
+}
+
+function csrfToken(): string {
+  const prefix = "__Host-mymoney_csrf=";
+  const value = document.cookie.split(";").map(part => part.trim())
+    .find(part => part.startsWith(prefix))?.slice(prefix.length);
+  if (!value) throw new Error("The security token is missing. Refresh and try again.");
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    throw new Error("The security token is invalid. Refresh and try again.");
+  }
+}
+
+async function request<T>(path: string, init: RequestInit): Promise<T> {
+  const response = await fetch(path, {
+    ...init,
+    credentials: "same-origin",
+    cache: "no-store"
+  });
+  const payload = await response.json().catch(() => ({})) as Record<string, unknown>;
+  if (!response.ok) {
+    const message = typeof payload.message === "string"
+      ? payload.message
+      : "The secure workspace service is unavailable.";
+    throw new Error(message);
+  }
+  return payload as T;
+}
+
+export function getWorkspaceSnapshot<T = WorkspaceSnapshotResponse>(workspaceId: string): Promise<T> {
+  if (!workspaceId || workspaceId.length > 200) throw new TypeError("A valid workspace ID is required.");
+  return request<T>(`/api/workspaces/${encodeURIComponent(workspaceId)}`, {
+    method: "GET",
+    headers: {}
+  });
+}
+
+export async function mutateWorkspace<T = unknown>(
+  workspaceId: string,
+  mutation: WorkspaceMutationRequest
+): Promise<T> {
+  if (!workspaceId || workspaceId.length > 200) throw new TypeError("A valid workspace ID is required.");
+  if (!Number.isSafeInteger(mutation.expectedWorkspaceRevision) || mutation.expectedWorkspaceRevision < 1) {
+    throw new TypeError("A valid workspace revision is required.");
+  }
+  if (!Array.isArray(mutation.changes) || !mutation.changes.length) {
+    throw new TypeError("At least one workspace change is required.");
+  }
+  if (typeof mutation.idempotencyKey !== "string" || !mutation.idempotencyKey.trim() || mutation.idempotencyKey.length > 200) {
+    throw new TypeError("A valid idempotency key is required.");
+  }
+  return request<T>(`/api/workspaces/${encodeURIComponent(workspaceId)}/mutations`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-MyMoney-CSRF": csrfToken()
+    },
+    body: JSON.stringify(mutation)
+  });
+}

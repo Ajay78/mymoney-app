@@ -1394,3 +1394,49 @@ Status reconciliation: PR #274 has since been merged as `29c69a012648185571d2705
 | Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
 |---|---|---|---|---|
 | FM-01K-API-03 | Atomic D1 record update | One D1 batch must claim idempotency, recheck membership/revision, update record, append immutable audit and persist exact response or roll back all effects. | Source-only foundation; stacked PR pending | `worker-next/src/workspace-write.js` and migration `0002_atomic_record_updates.sql`; local SQLite tests cover replay, access denial, races and rollback. Depends on PR #276. Not routed or deployed; migration v2 unapplied. |
+
+
+## FM-01K backend foundation — financial one-economic-effect validation (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-API-04 | Financial one-economic-effect validation | Transfers, account/Cash lending, Lending Pool funding/loans/repayments, linked interest and investment contributions must not create duplicate or contradictory balance effects; preserve historical Cash include/exclude treatment; strict paise precision; reconciliations/reminders remain non-posting observations. | Pure diagnostic implemented; verification pending | `worker-next/src/workspace-financial-effects.js` plus synthetic Node tests. Not wired to D1 or HTTP routes. Explicitly linked lending interest and investment contributions are checked; unlinked historical transactions are not heuristically matched. Worker remains fail-closed. |
+
+
+## FM-01K backend integration — atomic workspace mutation coordinator (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-API-05 | Validated atomic multi-record workspace mutation | Validate a complete candidate workspace against structural and financial one-effect rules; check per-record and workspace revisions; atomically persist inserts/updates/deletes, immutable per-record audit events, idempotency response and one workspace revision advance. | Source-only; exact-head verification pending | PR #278 adds `worker-next/src/workspace-mutation.js`, migration `0004_atomic_workspace_mutations.sql` and synthetic SQLite tests for multi-record commit, replay, invalid candidate rejection and concurrent-writer rollback. Not wired to HTTP routes; migration unapplied. Worker remains fail-closed. |
+
+
+## FM-01K authentication decision — single-owner passkeys (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-AUTH-01 | Single-owner iPhone-first passkey authentication | Cryptographically verify WebAuthn registration/assertion; one immutable owner; staging/production origin isolation; secure revocable sessions; CSRF/Origin protection; audited recovery and passkey re-enrolment. No password or multi-user sharing. | In progress | User approved DEC-070. Design: docs/FM-01K_PASSKEY_AUTH_DESIGN.md. No authentication code/routes enabled yet; Worker remains HTTP 503. Must pass cryptographic, route, recovery and iPhone staging acceptance before any route enablement. |
+
+
+## FM-01K Phase 2 — passkey service, browser client and fail-closed route gate (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-AUTH-01 | Single-owner iPhone-first passkey authentication | Cryptographic WebAuthn verification; one immutable owner; exact staging/production origin isolation; secure revocable sessions; CSRF/Origin protection; one-time offline recovery and re-enrolment; no password or multi-user sharing. | In progress — routes deliberately disabled | PR #278 now contains SimpleWebAuthn-backed service/route modules, hashed one-time challenges/sessions/recovery verifiers, browser WebAuthn adapter, same-origin API client, standalone auth panel and API contract tests. Synthetic P-256 registration/assertion fixtures are accepted by the real SimpleWebAuthn verifiers. The panel is not mounted in App; route modules are not imported by the Worker entry point, which remains HTTP 503. No live iPhone flow is claimed. |
+| FM-01K-API-06 | Passkey browser API contract and fail-closed entry-point regression | Test same-origin browser ceremony contracts and prove auth/workspace routes cannot activate merely because bindings exist. | In progress — exact-head CI pending | Commit 7c24565c3dd1e87819301d1d5022644770f3d7b7 passed frontend workflow 52104482462 and Worker workflow 52104482465. Follow-up commit 0a5cd9c352d500dcc56f2cf4e0af0afa32c2022d adds route-denial regression coverage; documentation follow-ups culminate at e07c4920505e88ab124ba522fb473686cfb05a62, whose source/test tree at d5cf4ed6cfa0c704ef5674d4e931ee16766a7064 passed frontend workflow 52104808075 and Worker workflow 52104808043. Later commits were documentation-only. See FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md. |
+
+
+## FM-01K same-origin API proxy foundation (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-API-07 | Fail-closed Pages-to-Worker same-origin proxy | Proxy only auth and protected workspace API paths through a dedicated staging Service Binding; require exact HTTPS origin and explicit staging marker; reject preview/cross-origin requests; never fall back to production or a public Worker URL. | Source-only foundation passed CI; Cloudflare binding not configured | Pages Functions routes and shared proxy are in frontend-next/functions. Exact code head 79b0db0b11475166196663dfa27cc6b40e8481bd passed frontend workflow 52105364870 and Worker workflow 52105364781. No Pages/Worker environment variables, Service Binding, route, secret or deployment was changed. Live binding/IP/rate-limit acceptance remains open. |
+
+
+## FM-01K protected workspace browser client (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-API-08 | Same-origin workspace snapshot and atomic mutation client | Read workspace snapshot without caching; submit atomic multi-record changes with CSRF, workspace revision and idempotency; validate request envelope; preserve exact server response shape. | Source-only client passed CI; app/backend integration pending | Added frontend-next/src/auth/workspace-api.ts and tests. Exact code head ee354d8dc0d1cb684a010abe3402d7ca5054dacf passed frontend workflow 52105915257 (48 files / 470 tests) and Worker workflow 52105915218. Not wired to local store or UI; no live D1 API. |
+
+
+Read-only Cloudflare topology review (27 December 2026): the staging Worker remains non-public on workers.dev and no incoming Pages Service Binding was reported. The Pages project recognizes Functions, has production deployments disabled, previews enabled for all branches, and no configured environment variables in the project response. No Cloudflare configuration changed. Treat previews as public/synthetic-only until access protection is evidenced; proxy activation remains blocked pending explicit review.

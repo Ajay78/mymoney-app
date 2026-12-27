@@ -7,6 +7,7 @@ import { updateWorkspaceRecord } from "./workspace-write.js";
 
 const migration1 = await readFile(new URL("../migrations/0001_workspace_storage.sql", import.meta.url), "utf8");
 const migration2 = await readFile(new URL("../migrations/0002_atomic_record_updates.sql", import.meta.url), "utf8");
+const migration3 = await readFile(new URL("../migrations/0003_workspace_revision_guard.sql", import.meta.url), "utf8");
 const principal = { issuer: VERIFIED_PRINCIPAL_ISSUER, id: "principal-test" };
 const request = (overrides = {}) => ({
   db: null,
@@ -55,6 +56,7 @@ function seed() {
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(migration1);
   db.exec(migration2);
+  db.exec(migration3);
   db.prepare("INSERT INTO workspaces (id,name,created_at,updated_at) VALUES ('ws-test','Synthetic','t0','t0')").run();
   db.prepare("INSERT INTO workspace_memberships (workspace_id,principal_id,role,created_at) VALUES ('ws-test','principal-test','owner','t0')").run();
   db.prepare("INSERT INTO workspace_records (workspace_id,collection,record_id,payload_json,revision,created_at,updated_at) VALUES ('ws-test','accounts','account-1',?,1,'t0','t0')")
@@ -70,6 +72,8 @@ describe("atomic D1 workspace record update", () => {
       const result = await updateWorkspaceRecord(request({ db: createD1(db) }));
       assert.equal(result.replayed, false);
       assert.equal(result.response.revision, 2);
+      assert.equal(result.response.workspaceRevision, 2);
+      assert.equal(db.prepare("SELECT revision FROM workspaces WHERE id='ws-test'").get().revision, 2);
       assert.equal(db.prepare("SELECT revision FROM workspace_records WHERE record_id='account-1'").get().revision, 2);
       assert.equal(JSON.parse(db.prepare("SELECT payload_json FROM workspace_records WHERE record_id='account-1'").get().payload_json).name, "Updated account");
       assert.equal(count(db, "workspace_audit_events"), 1);
@@ -169,6 +173,21 @@ describe("atomic D1 workspace record update", () => {
       await updateWorkspaceRecord(request({ db: createD1(db) }));
       assert.throws(() => db.prepare("UPDATE workspace_audit_events SET event_json='{}' WHERE event_id='event-1'").run(), /append-only/);
       assert.throws(() => db.prepare("DELETE FROM workspace_audit_events WHERE event_id='event-1'").run(), /append-only/);
+    } finally { db.close(); }
+  });
+
+  it("rejects a write when another change advances the workspace after preflight", async () => {
+    const db = seed();
+    try {
+      const d1 = createD1(db, database => {
+        database.prepare("UPDATE workspaces SET revision = revision + 1 WHERE id='ws-test'").run();
+      });
+      await assert.rejects(updateWorkspaceRecord(request({ db: d1 })), /workspace write precondition failed/);
+      assert.equal(db.prepare("SELECT revision FROM workspace_records").get().revision, 1);
+      assert.equal(db.prepare("SELECT revision FROM workspaces WHERE id='ws-test'").get().revision, 2);
+      assert.equal(count(db, "idempotency_keys"), 0);
+      assert.equal(count(db, "workspace_audit_events"), 0);
+      assert.equal(count(db, "workspace_write_guards"), 0);
     } finally { db.close(); }
   });
 

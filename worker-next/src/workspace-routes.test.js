@@ -1,0 +1,26 @@
+import {describe,it} from "node:test";
+import assert from "node:assert/strict";
+import {VERIFIED_PRINCIPAL_ISSUER} from "./workspace-access.js";
+import {handleWorkspaceRequest,WORKSPACE_ROUTE_POLICY} from "./workspace-routes.js";
+const principal=Object.freeze({issuer:VERIFIED_PRINCIPAL_ISSUER,id:"owner-1"});
+const env={DB:{},AUTH_ORIGIN:"https://staging.example.test",AUTH_RP_ID:"staging.example.test"};
+const session="A".repeat(43),sessionCookie="__Host-mymoney_session="+session,csrfCookie="__Host-mymoney_csrf=token-123";
+const deps={resolveVerifiedSession:async({sessionToken})=>sessionToken===session?principal:null,consumeRateLimit:async()=>({allowed:true}),readWorkspaceSnapshot:async({principal:p,workspaceId})=>({principalId:p.id,workspaceId}),mutateWorkspace:async a=>({principalId:a.principal.id,workspaceId:a.workspaceId,expectedWorkspaceRevision:a.expectedWorkspaceRevision,changes:a.changes})};
+describe("protected workspace HTTP boundary",()=>{
+ it("keeps bounded, no-store policy",()=>{assert.equal(WORKSPACE_ROUTE_POLICY.maxBodyBytes,256*1024);assert.equal(WORKSPACE_ROUTE_POLICY.sessionCookieName,"__Host-mymoney_session");});
+ it("requires same-origin context and verified session for reads",async()=>{
+  const cross=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1",{headers:{"Sec-Fetch-Site":"cross-site",Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"}}),env,deps);assert.equal(cross.status,403);
+  const anon=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1",{headers:{Origin:env.AUTH_ORIGIN,"CF-Connecting-IP":"192.0.2.1"}}),env,deps);assert.equal(anon.status,401);
+  const ok=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1",{headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"}}),env,deps);assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{principalId:"owner-1",workspaceId:"ws-1"});assert.equal(ok.headers.get("Access-Control-Allow-Origin"),null);assert.equal(ok.headers.get("Cache-Control"),"no-store, max-age=0");
+ });
+ it("requires exact origin and double-submit CSRF before mutation",async()=>{
+  const missing=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"},body:"{}"}),env,deps);assert.equal(missing.status,403);
+  const ok=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie+"; "+csrfCookie,"X-MyMoney-CSRF":"token-123","CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"},body:JSON.stringify({expectedWorkspaceRevision:4,idempotencyKey:"idem-1",changes:[{operation:"insert",collection:"accounts",recordId:"a-1",expectedRevision:0,payload:{id:"a-1"}}]})}),env,deps);assert.equal(ok.status,200);const value=await ok.json();assert.equal(value.principalId,"owner-1");assert.equal(value.expectedWorkspaceRevision,4);assert.equal(value.changes[0].recordId,"a-1");
+ });
+ it("rejects cross-origin writes before resolving sessions",async()=>{let calls=0;const result=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{Origin:"https://evil.example",Cookie:sessionCookie+"; "+csrfCookie,"X-MyMoney-CSRF":"token-123","CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"},body:"{}"}),env,{...deps,resolveVerifiedSession:async()=>{calls++;return principal;}});assert.equal(result.status,403);assert.equal(calls,0);});
+ it("rejects oversized and malformed JSON bodies",async()=>{
+  const headers={Origin:env.AUTH_ORIGIN,Cookie:sessionCookie+"; "+csrfCookie,"X-MyMoney-CSRF":"token-123","CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"};
+  const large=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{"Content-Length":String(WORKSPACE_ROUTE_POLICY.maxBodyBytes+1),...headers},body:"x".repeat(WORKSPACE_ROUTE_POLICY.maxBodyBytes+1)}),env,deps);assert.equal(large.status,413);
+  const malformed=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers,body:"{"}),env,deps);assert.equal(malformed.status,400);
+ });
+});

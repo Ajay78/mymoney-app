@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   verify:
-    name: Worker safety and D1 migration tests
+    name: Worker safety, D1 migration and passkey bundle tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -36,5 +36,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install pinned Worker dependencies
+        run: npm ci --no-audit --no-fund
       - name: Run Worker and D1 migration tests
         run: npm test
+      - name: Bundle the passkey engine for Cloudflare Workers (dry run only)
+        run: npm run build:auth-check

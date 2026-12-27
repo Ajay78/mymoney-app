@@ -90,6 +90,13 @@ export async function updateWorkspaceRecord({
     fail("idempotency_in_progress", "A request with this idempotency key is already in progress. Retry shortly.", 409);
   }
 
+  const workspaceState = await statement(db,
+    "SELECT revision FROM workspaces WHERE id = ?",
+    [workspaceId]).first();
+  if (!workspaceState || !Number.isSafeInteger(workspaceState.revision) || workspaceState.revision < 1) {
+    fail("workspace_not_found", "The workspace does not exist or its revision is invalid.", 404);
+  }
+
   const existingRecord = await statement(db,
     "SELECT payload_json, revision FROM workspace_records WHERE workspace_id = ? AND collection = ? AND record_id = ?",
     [workspaceId, collection, recordId]).first();
@@ -99,7 +106,12 @@ export async function updateWorkspaceRecord({
   }
 
   const before = parseStoredJson(existingRecord.payload_json, "workspace record");
-  const response = { workspaceId, collection, recordId, revision: expectedRevision + 1, payload };
+  const response = {
+    workspaceId, collection, recordId,
+    revision: expectedRevision + 1,
+    workspaceRevision: workspaceState.revision + 1,
+    payload
+  };
   const auditEvent = {
     id: eventId,
     timestamp: now,
@@ -124,9 +136,9 @@ export async function updateWorkspaceRecord({
       [workspaceId, access.principalId, idempotencyKey, OPERATION, requestHash, now, expiresAt, workspaceId, access.principalId]),
     statement(db,
       `INSERT INTO workspace_write_guards
-        (workspace_id, principal_id, idempotency_key, request_hash, collection, record_id, expected_revision, event_id, valid, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)`,
-      [workspaceId, access.principalId, idempotencyKey, requestHash, collection, recordId, expectedRevision, eventId, now]),
+        (workspace_id, principal_id, idempotency_key, request_hash, collection, record_id, expected_revision, event_id, valid, created_at, expected_workspace_revision)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+      [workspaceId, access.principalId, idempotencyKey, requestHash, collection, recordId, expectedRevision, eventId, now, workspaceState.revision]),
     statement(db,
       `UPDATE workspace_records
        SET payload_json = ?, revision = revision + 1, updated_at = ?

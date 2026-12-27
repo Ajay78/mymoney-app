@@ -1532,3 +1532,52 @@ PR #273 (D1 schema v1), PR #274 (isolated Next staging D1 binding) and PR #275 (
 ## FM-01K atomic write slice — 27 December 2026
 
 A stacked source-only branch now contains an update-only D1 transaction foundation: one guarded D1 batch claims idempotency, rechecks membership and expected revision through migration-v2 triggers, updates one record, appends immutable audit, persists the exact response and clears the guard. It includes local SQLite tests for replay, authorization, concurrency and rollback. This depends on the open PR #276 cross-collection validator; it is not wired to routes, and migration v2 is not applied to Cloudflare D1. Cryptographic session resolution and complete transaction-wide financial validation remain outstanding.
+
+
+## FM-01K — financial one-economic-effect validation (27 December 2026)
+
+A new source-only slice adds `worker-next/src/workspace-financial-effects.js` and synthetic tests. It validates paired transfer accounts, Account/Cash versus Lending Pool loan and repayment sources, exact linked interest Income identity/amount/date/destination, Pool funding and adjustment modes, non-negative aggregate Pool balance, investment contribution-to-transaction pairing, historical Cash treatment flags and strict paise precision. Reconciliation snapshots, recurring occurrences and pending commitments are explicitly non-posting observations.
+
+This is a pure diagnostic and is not wired to `updateWorkspaceRecord`, D1 or Worker routes. It cannot infer duplicate relationships from unlinked transactions by matching titles/amounts/dates. The next integration gate is a consistent full-workspace D1 snapshot plus cross-record revision protection so structural and financial validation and all resulting writes commit atomically. Worker remains HTTP 503 and undeployed; no migration apply, production/legacy change, OAuth/Drive, backup or real-data import.
+
+
+## FM-01K backend integration — validated atomic workspace mutations (27 December 2026)
+
+The open PR #278 now includes a source-only multi-record coordinator. It reads a consistent D1 workspace snapshot, checks the caller's expected workspace revision and each target record revision, applies insert/update/delete operations to a candidate copy, then runs both cross-collection structural and financial one-economic-effect validation before writing. Invalid candidates are rejected before durable writes.
+
+Migration `0004_atomic_workspace_mutations.sql` adds mutation-level database guards, applied markers for each changed record, guarded immutable audit events, a single workspace revision advance and idempotency completion. The coordinator commits all effects in one D1 batch. Synthetic tests cover multi-record commit, replay, invalid candidate rejection and a concurrent legitimate writer.
+
+This remains source-only and is not wired to HTTP routes. Migration 0004 is not applied. Cryptographically verified sessions and a trusted issuance path, route authorization/CSRF, broader edge-case verification and a Next-specific isolated Worker build remain open. The Worker stays fail-closed (HTTP 503); no production/legacy change, deployment or real-data import has occurred.
+
+
+## FM-01K authentication milestone — passkey decision (27 December 2026)
+
+The user selected a single-owner, iPhone-first WebAuthn passkey model (Face ID / Touch ID user verification where supported). Password login and multi-user sharing are out of scope. The authentication design is recorded in docs/FM-01K_PASSKEY_AUTH_DESIGN.md and DEC-070. Next backend work is the cryptographic ceremony/session service, isolated origin/RP configuration, owner bootstrap and tested recovery. The Worker remains fail-closed; no route enablement, Worker deployment, production credential, D1 migration or real-data import is authorised by this decision.
+
+
+## FM-01K Phase 2 — passkey browser client and route isolation gate (27 December 2026)
+
+The passkey implementation has advanced from design to source-only service and browser client foundations. Server modules now use SimpleWebAuthn for registration/assertion verification, opaque hashed sessions, ceremony-bound challenges, one-time owner bootstrap, expiry/revocation, rate limits and offline recovery-code rotation. Protected workspace snapshot/mutation handlers derive identity only from a verified session. The frontend has a WebAuthn browser adapter, a relative same-origin API client, focused contract tests and a standalone enrollment/login/recovery panel.
+
+**Important boundary:** the panel is not mounted in the main app; the Worker entry point remains HTTP 503 and does not import the auth/workspace route handlers. New regression coverage proves that auth/workspace endpoints remain unavailable even when synthetic D1/auth bindings are passed to the Worker. The browser's relative /auth/* paths are an API contract only; no Pages-to-Worker routing is connected.
+
+At commit 7c24565c3dd1e87819301d1d5022644770f3d7b7, frontend workflow 52104482462 and Worker workflow 52104482465 passed. A follow-up route-denial test and documentation commits are at current branch head e07c4920505e88ab124ba522fb473686cfb05a62; exact source/test tree d5cf4ed6cfa0c704ef5674d4e931ee16766a7064 passed frontend workflow 52104808075 and Worker workflow 52104808043. Later commits through 1e063feff08b799d3d05b8e378478b133af7bced were documentation-only.
+
+**Next sequence:** finish exact-head CI; complete authorised read-only staging resource/privacy review; define exact stable same-origin routing and passkey origin/RP values; only after isolation acceptance and separate explicit staging enablement, connect the Worker routes and run synthetic D1 end-to-end tests. Then integrate the auth panel into the app, complete iPhone acceptance, PWA/offline work and migration rehearsal. No deployment, D1 migration, secret provisioning, OAuth/Drive, real-data import or production/legacy change is authorised.
+
+
+## FM-01K same-origin Pages-to-Worker proxy foundation (27 December 2026)
+
+A source-only Pages Functions proxy now reserves the frontend's same-origin /auth/* and /api/workspaces/* paths and forwards through a future Service Binding named MY_MONEY_API. It requires an explicit staging marker and exact HTTPS origin match, rejects preview-origin mismatch and cross-origin requests, and fails closed when the binding/configuration is missing or upstream fails. No public Worker URL or production fallback exists.
+
+Exact code head 79b0db0b11475166196663dfa27cc6b40e8481bd passed frontend workflow 52105364870 and Worker workflow 52105364781. This is source and automated-test evidence only: no Cloudflare Service Binding, environment variables, secrets, route or deployment was configured. Before enabling, verify the Pages/Worker resource identities and exercise the real service-binding request/IP/rate-limit behaviour with synthetic data. Staging privacy/access remains unresolved; previews remain synthetic-only.
+
+
+## FM-01K protected workspace browser client (27 December 2026)
+
+A typed same-origin client now covers workspace snapshot reads and atomic mutation writes. Reads are no-store and same-origin. Writes include the CSRF token, expected workspace revision, changes and idempotency key; client-side validation rejects invalid request envelopes before network access. The client response shape matches the Worker snapshot contract. It remains disconnected from the local store and app modules.
+
+Exact code head ee354d8dc0d1cb684a010abe3402d7ca5054dacf passed frontend workflow 52105915257 (48 files / 470 tests) and Worker workflow 52105915218. No API route is enabled, no D1 migration has been applied, and no real financial data is connected.
+
+
+Read-only Cloudflare topology review (27 December 2026): the staging Worker remains non-public on workers.dev and no incoming Pages Service Binding was reported. The Pages project recognizes Functions, has production deployments disabled, previews enabled for all branches, and no configured environment variables in the project response. No Cloudflare configuration changed. Treat previews as public/synthetic-only until access protection is evidenced; proxy activation remains blocked pending explicit review.

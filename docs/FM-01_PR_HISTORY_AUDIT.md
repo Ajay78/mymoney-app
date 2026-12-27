@@ -1357,3 +1357,36 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 ### Exact-head verification update — 27 December 2026
 
 The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed GitHub Actions run #1223: TypeScript, ESLint, **448 tests across 44 files**, production build and generated lockfile artifact review. The matching `mymoney-next-staging` Pages deployment is in progress; the preview URL is not considered ready until Cloudflare reports the deploy stage successful. This automated check does not replace iPhone review.
+
+
+## PR #278 — FM-01K Phase 2 passkey browser client and route gate (27 December 2026)
+
+- Added browser WebAuthn adapter, same-origin /auth/* API client, standalone passkey login/enrollment/recovery panel and focused API contract tests.
+- The panel remains source-only and is not mounted in the main app. The API client uses relative paths, same-origin credentials and no-store caching; no Pages-to-Worker route is configured.
+- Worker auth/workspace route modules remain disconnected. worker-next/src/index.js still returns HTTP 503 for every route. New tests cover auth/workspace route denial even when synthetic D1/auth environment bindings are passed; the test binding throws if touched.
+- Exact commit 7c24565c3dd1e87819301d1d5022644770f3d7b7 passed frontend workflow #52104482462 (typecheck, ESLint, tests, production build) and Worker workflow #52104482465 (Worker/D1 tests and no-binding Wrangler dry run).
+- Fail-closed regression test commit 0a5cd9c352d500dcc56f2cf4e0af0afa32c2022d was followed by documentation updates. Source/test tree d5cf4ed6cfa0c704ef5674d4e931ee16766a7064 passed frontend workflow #52104808075 and Worker workflow #52104808043. Subsequent commits through 1e063feff08b799d3d05b8e378478b133af7bced changed documentation only.
+- No physical iPhone passkey ceremony, same-origin routing, staging privacy/access acceptance, D1 migration, bootstrap provisioning, Worker deployment or production change is claimed. The staging preview remains synthetic-only; no personal financial data should be entered.
+- Detailed status and gates: docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md.
+
+
+## PR #278 — same-origin Pages Functions proxy foundation (27 December 2026)
+
+- Added Pages Functions routes for /auth/* and /api/workspaces/* and a shared Service Binding proxy named MY_MONEY_API.
+- Proxy is fail-closed unless the environment is explicitly staging, the configured stable HTTPS origin is exact and matches the request, and the service binding exists. It rejects cross-origin requests and preview hostname mismatches; no public Worker URL or production fallback exists.
+- Added tests for missing binding, environment/origin mismatch, cross-origin denial, malformed origin, route allowlisting, original Request forwarding and safe upstream failure. Pages Functions are included in frontend TypeScript checks.
+- Exact code head 79b0db0b11475166196663dfa27cc6b40e8481bd passed frontend workflow #52105364870 and Worker workflow #52105364781.
+- No Cloudflare binding, environment variable, secret, Worker route, D1 migration or deployment was configured. Live service-binding request/IP/rate-limit behaviour remains an acceptance gate; staging previews remain synthetic-only.
+- Detailed implementation and remaining gates: docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md.
+
+
+## PR #278 — protected workspace browser client (27 December 2026)
+
+- Added a typed same-origin workspace snapshot and atomic-mutation client.
+- Reads use relative API paths, same-origin credentials and no-store caching. Mutations include the CSRF cookie token, expected workspace revision, changes and idempotency key; malformed requests are rejected client-side.
+- Client snapshot types match the Worker response contract. The client is not wired to the browser-local store or app modules.
+- Exact code head ee354d8dc0d1cb684a010abe3402d7ca5054dacf passed frontend workflow #52105915257 (48 files / 470 tests, typecheck, ESLint, production build) and Worker workflow #52105915218.
+- No live D1 API, route enablement, migration application, secret provisioning or production change.
+
+
+Read-only Cloudflare topology review (27 December 2026): the staging Worker remains non-public on workers.dev and no incoming Pages Service Binding was reported. The Pages project recognizes Functions, has production deployments disabled, previews enabled for all branches, and no configured environment variables in the project response. No Cloudflare configuration changed. Treat previews as public/synthetic-only until access protection is evidenced; proxy activation remains blocked pending explicit review.
