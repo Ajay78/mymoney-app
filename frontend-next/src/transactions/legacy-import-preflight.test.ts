@@ -56,6 +56,28 @@ describe("legacy atomic import preflight", () => {
     expect(result.blockers.join(" ")).toContain("No chunked import is allowed");
   });
 
+  it("includes workspace settings in the same atomic change count", () => {
+    const input = base();
+    const candidate = { ...input.candidate, brokerCashAccountIds: ["test-acc-hdfc"] };
+    const result = buildLegacyImportPreflight({ ...input, candidate });
+    expect(result.eligible).toBe(true);
+    expect(result.changes.settings).toBe(1);
+    expect(result.changes.total).toBe(2);
+  });
+
+  it("rejects a request over 256 KiB even when the change count fits", () => {
+    const input = base();
+    const snapshot = input.candidate;
+    const oversizedAccount = { ...snapshot.accounts[0], name: "x".repeat(270_000) };
+    const result = buildLegacyImportPreflight({
+      ...input, candidate: { ...snapshot, accounts: [oversizedAccount] }
+    });
+    expect(result.eligible).toBe(false);
+    expect(result.changes.total).toBe(1);
+    expect(result.requestByteLength).toBeGreaterThan(result.limits.maxRequestBytes);
+    expect(result.blockers.join(" ")).toContain("HTTP limit");
+  });
+
   it("blocks an unverified source, mapper errors, pending queue and in-flight mutation", () => {
     const result = buildLegacyImportPreflight({
       ...base(), sourceFingerprintVerified: false, mapperErrorCount: 1,
