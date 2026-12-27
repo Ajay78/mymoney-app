@@ -285,3 +285,14 @@ All four PRs were merged successfully on 27 December 2026 in dependency order, u
 - The local pre-hydration archive remains downloadable from Settings. Do not delete local records or import them automatically.
 - Public branch previews remain synthetic-only. Production `main`, production Pages/Worker/D1, OAuth/Drive and legacy services remain untouched. Production cutover requires separate explicit approval.
 
+## 13. Current verified checkpoint — 27 December 2026
+
+This addendum supersedes earlier status statements in this file that say migration 0007 is unapplied, the live browser path is unverified, or iPhone sync acceptance is outstanding.
+
+- Dedicated staging D1 `mymoney-staging-db` has migration history through `0007_atomic_workspace_settings.sql`; its settings guards and audit/revision triggers were verified after application.
+- Dedicated staging Worker `mymoney-next-staging-api` is deployed and bound only to the dedicated staging D1. The Pages Preview Service Binding targets this Worker; the latest Pages deployment `bfc8b13f-4234-4d6e-a444-a77e011f9174` completed build and deploy successfully and updated the stable alias.
+- User confirmed the stable-origin iPhone Secure Access and workspace-sync checks passed. Treat this as user acceptance of the current authentication/workspace sync flow, not as a complete offline, replacement-device recovery, legacy import or production-readiness certification.
+- Staging workspace remains synthetic/empty: no personal financial records imported. Production app, production Worker/D1, legacy app and backup services remain untouched.
+- PR #284 (`fm01k-atomic-passkey-recovery`) is open/draft. Exact-head Worker verification run `52126322148` passed. It hardens atomicity of initial enrolment and replacement-device recovery; it is not merged or deployed.
+- Remaining gates: device-level offline/reconnect/retry and conflict rehearsal; replacement-device recovery acceptance; complete legacy dry-run review; pre-import export, atomic local import, reconciliation and rollback design. Do not enable import or use personal backup files in public staging previews.
+
