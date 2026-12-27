@@ -571,3 +571,7 @@ Detailed implementation and release gates: [FM-01K Workspace Sync Implementation
 - PR #287 implements local-only migration safety primitives: exact-source SHA-256 manifest, source/target count and diagnostic summaries, verified local rollback checkpoint, checkpoint fingerprint verification, and guard checkpoint before restore. It does not implement or enable import.
 - Preserve the public-preview synthetic-only boundary and private source backup. The migration import stays disabled until atomic import, reconciliation, private rehearsal and remote rollback are separately reviewed.
 - Production/legacy resources and Google Drive remain untouched.
+
+## FM-01K atomic import preflight reconciliation — 27 December 2026
+
+The atomic import preflight is carried on reconciled draft PR #290, built from the current staging head after PR #287 merged. It remains a pure read-only eligibility check and does not enable import. Current all-or-nothing limits are 100 combined changes and 256 KiB; larger candidates require separate isolated generation staging and atomic activation.
