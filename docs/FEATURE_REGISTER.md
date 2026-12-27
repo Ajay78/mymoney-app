@@ -1408,3 +1408,10 @@ Status reconciliation: PR #274 has since been merged as `29c69a012648185571d2705
 | Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
 |---|---|---|---|---|
 | FM-01K-API-05 | Validated atomic multi-record workspace mutation | Validate a complete candidate workspace against structural and financial one-effect rules; check per-record and workspace revisions; atomically persist inserts/updates/deletes, immutable per-record audit events, idempotency response and one workspace revision advance. | Source-only; exact-head verification pending | PR #278 adds `worker-next/src/workspace-mutation.js`, migration `0004_atomic_workspace_mutations.sql` and synthetic SQLite tests for multi-record commit, replay, invalid candidate rejection and concurrent-writer rollback. Not wired to HTTP routes; migration unapplied. Worker remains fail-closed. |
+
+
+## FM-01K authentication decision — single-owner passkeys (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-AUTH-01 | Single-owner iPhone-first passkey authentication | Cryptographically verify WebAuthn registration/assertion; one immutable owner; staging/production origin isolation; secure revocable sessions; CSRF/Origin protection; audited recovery and passkey re-enrolment. No password or multi-user sharing. | In progress | User approved DEC-070. Design: docs/FM-01K_PASSKEY_AUTH_DESIGN.md. No authentication code/routes enabled yet; Worker remains HTTP 503. Must pass cryptographic, route, recovery and iPhone staging acceptance before any route enablement. |
