@@ -263,9 +263,9 @@ async function drainQueue(): Promise<void> {
       } catch (error) {
         if (error instanceof Error && ((error as Error & { status?: number }).status === 409 || /changed|revision|conflict/i.test(error.message))) {
           const fresh = await readRemote(activeWorkspaceId, localAtStart.auditLog);
-          const merged = mergeWorkspaceSnapshots(baseSnapshot, fresh.snapshot, latestLocal ?? localAtStart);
+          const merged = mergeWorkspaceSnapshots(baseAtStart, fresh.snapshot, latestLocal ?? localAtStart);
           if (merged.conflicts.length) {
-            await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
+            await persistQueue({ workspaceId: activeWorkspaceId, base: baseAtStart, baseSettings, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
             publish("conflict", "Server and device changed the same records. Both copies were preserved: " + merged.conflicts.slice(0, 8).join(", "));
             return;
           }
