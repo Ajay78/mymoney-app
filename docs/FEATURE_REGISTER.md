@@ -1143,3 +1143,10 @@ The current staging baseline is `1bb8b2186b3dfbb81099a93bffa6215f1747a2f4`; prod
 **Status: In progress (source audit/design).** The legacy Reports and Spending Analysis source has been audited against the current Next staging baseline. The design brief is `docs/FM-01I_ANALYTICS_REPORTS_AUDIT_DESIGN.md`. It records the selected-month report, Income/Expense/Investment/Free Surplus metrics, smart monthly review, month-over-month insights, category and uncategorised spending, cash-flow and savings rates, six-month trends, recurring Expense estimate, spending drill-down/alerts, and monthly CSV/PDF exports.
 
 Next currently routes More → Reports to the generic unimplemented-module placeholder. FM-01I is the next canonical workstream because source modules FM-01E through FM-01H now have their staging collections/contracts. The immediate gate is user review of the audit/design and its open decisions; runtime implementation has not started. The approved direction remains read-only, synthetic-data-only and staging-first. Full Data Health/Audit/Corrections and backup/import parity remain deferred to FM-01J.
+
+
+## FM-01J — Settings & Platform — 27 December 2026
+- Added a Settings workspace reachable from a persistent top-header gear on every page and from the existing More → Settings & Backups entry; no new bottom tab.
+- Added Light, Dark and System appearance choices with local-device persistence and live system-theme following.
+- Backup/restore actions remain deferred and are not enabled; Full Data Health/Audit/Corrections remains gated on canonical module readiness.
+- Staging branch `feat/fm01j-settings-workspace`; exact-head validation, isolated preview and device review pending. No production or backend changes.
