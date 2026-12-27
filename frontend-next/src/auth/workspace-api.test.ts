@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getWorkspaceSnapshot, mutateWorkspace } from "./workspace-api";
+import { getWorkspaceIdempotencyResult, getWorkspaceSnapshot, mutateWorkspace, mutateWorkspaceExact } from "./workspace-api";
 
 describe("protected workspace API client", () => {
   afterEach(() => {
