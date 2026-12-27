@@ -70,3 +70,29 @@ These are typed domain/oracle adapters that retain a raw source copy and report 
 5. Only after those checks, design a private/local-only atomic import flow with pre-import export and rollback.
 
 No real-data import, public staging upload, source-file mutation or cloud connection is part of this audit.
+
+
+## Implementation checkpoint — PR #267 (27 December 2026)
+
+The first pure migration-candidate slice is implemented in `frontend-next/src/transactions/legacy-migration.ts`.
+
+- Converts a legacy root object into a Next `WorkspaceSnapshot` candidate without touching browser storage, IndexedDB, network or any account connection.
+- Uses existing typed adapters for account/transaction, planning and lending/pool source records; adds explicit candidate mappings for manual assets, liabilities, investments, historical Cash review decisions, duplicate/Data Health reviews and supported audit entity aliases.
+- Converts monetary values through exact rupee-to-paise parsing. Sub-paise values are errors; no rounding is performed.
+- Generates deterministic IDs only for legacy recurring reminders and Cash review decisions that lack IDs.
+- Checks duplicate IDs, selected account/transaction/template/loan references and duplicate transaction links to a single loan repayment.
+- Retains a deep-cloned `sourceArchive` in the returned result. Unsupported audit event aliases are reported as quarantined and remain in that archive.
+- Candidate is returned only when there are no error-severity issues. `canImport` is deliberately always false: this is not an import path.
+
+Synthetic coverage currently exercises core mappings, undated legacy asset/investment values, rate basis-point conversion, deterministic IDs, dangling references, unsupported categories, sub-paise rejection and audit quarantine. This is an initial fixture set, not yet exhaustive across every collection or every financial one-effect scenario.
+
+Exact-head verification: GitHub Actions run 52083543161 passed TypeScript, ESLint, all 419 unit tests and production build. Cloudflare Pages staging preview deployed successfully at https://4df87e93.mymoney-next-staging.pages.dev for commit 559e474c6d0e4220bc1107a884607f71624cb8ce.
+
+## Remaining gates
+
+1. Expand synthetic fixtures for all lending/pool and cash-treatment paths, nested repayment ownership, reciprocal liability/reminder links, review-key collisions and audit aliases.
+2. Add explicit one-effect financial reconciliation for account/cash and Lending Pool movements, with observations kept separate from postings.
+3. Build a local-only dry-run file preview that shows counts, warnings, errors and financial differences without writing workspace data.
+4. Only after the dry-run is accepted, design atomic import with a pre-import export and rollback. Keep `canImport` false until that separately reviewed flow exists.
+
+No real-data import, public staging upload, source-file mutation, Google OAuth, Worker, D1 or Drive connection is included.

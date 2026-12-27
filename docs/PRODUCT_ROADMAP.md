@@ -1402,3 +1402,8 @@ The consolidated backup/migration integration PR #265 is merged to staging-next 
 ### FM-01K next gate — field-level schema mapping
 
 The next implementation gate is now specified in FM-01K_FIELD_LEVEL_SCHEMA_AUDIT.md. Existing typed legacy adapters cover accounts/transactions, planning records and lending/pool projections, but do not constitute a full import path. Remaining field adapters, raw metadata preservation, deterministic IDs, audit entity aliases and cross-collection one-effect checks must be implemented and tested with synthetic fixtures before a dry-run importer. No real-data import or cloud connection.
+
+
+### FM-01K — migration candidate implementation (27 December 2026)
+
+The existing field-level audit PR #267 now includes the first pure legacy-to-Next candidate converter and synthetic tests. It maps the principal workspace collections, validates exact money precision and selected cross-collection references, retains a source archive, and quarantines unsupported audit aliases. It does not write storage or import data; `canImport` remains false. Exact-head GitHub Actions run 52083543161 passed TypeScript, ESLint, 419 tests and production build. Staging preview: https://4df87e93.mymoney-next-staging.pages.dev. Further gates: exhaustive fixture coverage, account/Cash/Lending Pool one-effect reconciliation and local-only dry-run UI. Production and legacy services remain untouched.

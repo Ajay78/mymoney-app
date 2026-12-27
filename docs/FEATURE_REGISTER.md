@@ -1268,3 +1268,8 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 ## FM-01K — field-level migration schema audit (27 December 2026)
 
 The legacy source and current Next domain contracts have now been inspected field by field. Existing account/transaction, planning and lending adapters are documented as typed/oracle adapters, not as a complete importer. Remaining unmapped areas include liabilities, assets, investments, review decisions and audit entity aliases. See FM-01K_FIELD_LEVEL_SCHEMA_AUDIT.md. No importer or real-data import has been implemented.
+
+
+## FM-01K — deterministic migration candidate (27 December 2026)
+
+PR #267 extends the field-level audit with a pure legacy-to-Next candidate converter and synthetic tests. It preserves the source archive, rejects malformed or sub-paise amounts without rounding, uses deterministic IDs only for legacy records that lack IDs, and reports unresolved references/unsupported types. The candidate is diagnostic only: `canImport` remains false and there is no local or cloud import path. Exact-head verification run 52083543161 passed TypeScript, ESLint, 419 tests and production build; Pages preview https://4df87e93.mymoney-next-staging.pages.dev. Next gates are exhaustive lending/cash one-effect reconciliation and a local-only dry-run preview.

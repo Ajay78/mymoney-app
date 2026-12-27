@@ -1262,3 +1262,8 @@ Exact-head GitHub Actions run 52082170439 passed TypeScript typecheck, ESLint, u
 ## FM-01K — field-level schema audit checkpoint (27 December 2026)
 
 Added FM-01K_FIELD_LEVEL_SCHEMA_AUDIT.md after inspecting the frozen legacy index.html model and current Next domain/store contracts. It records exact source fields, target fields, existing typed adapters, unsupported metadata, unresolved audit entity aliases and one-effect dependencies. This is a documentation checkpoint only. The current Next workspace restore remains Next-schema-only; no legacy importer or personal-data import is implemented.
+
+
+## FM-01K — deterministic migration candidate (27 December 2026)
+
+PR #267 now contains the first pure legacy-to-Next migration candidate converter, supporting synthetic fixtures and field validation. It preserves the original source object in a returned archive, rejects sub-paise values and unsupported mappings, and keeps `canImport` disabled. Exact-head Actions run 52083543161 passed TypeScript, ESLint, 419 tests and production build. Pages preview succeeded at https://4df87e93.mymoney-next-staging.pages.dev (commit 559e474c6d0e4220bc1107a884607f71624cb8ce). This remains staging-only; no private backup was used, no import occurred and no production/legacy service was modified.
