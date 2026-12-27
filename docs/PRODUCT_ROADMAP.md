@@ -1564,3 +1564,10 @@ The passkey implementation has advanced from design to source-only service and b
 At commit 7c24565c3dd1e87819301d1d5022644770f3d7b7, frontend workflow 52104482462 and Worker workflow 52104482465 passed. A follow-up route-denial test and documentation commits are at current branch head e07c4920505e88ab124ba522fb473686cfb05a62; exact source/test tree d5cf4ed6cfa0c704ef5674d4e931ee16766a7064 passed frontend workflow 52104808075 and Worker workflow 52104808043. Later commits through 1e063feff08b799d3d05b8e378478b133af7bced were documentation-only.
 
 **Next sequence:** finish exact-head CI; complete authorised read-only staging resource/privacy review; define exact stable same-origin routing and passkey origin/RP values; only after isolation acceptance and separate explicit staging enablement, connect the Worker routes and run synthetic D1 end-to-end tests. Then integrate the auth panel into the app, complete iPhone acceptance, PWA/offline work and migration rehearsal. No deployment, D1 migration, secret provisioning, OAuth/Drive, real-data import or production/legacy change is authorised.
+
+
+## FM-01K same-origin Pages-to-Worker proxy foundation (27 December 2026)
+
+A source-only Pages Functions proxy now reserves the frontend's same-origin /auth/* and /api/workspaces/* paths and forwards through a future Service Binding named MY_MONEY_API. It requires an explicit staging marker and exact HTTPS origin match, rejects preview-origin mismatch and cross-origin requests, and fails closed when the binding/configuration is missing or upstream fails. No public Worker URL or production fallback exists.
+
+Exact code head 79b0db0b11475166196663dfa27cc6b40e8481bd passed frontend workflow 52105364870 and Worker workflow 52105364781. This is source and automated-test evidence only: no Cloudflare Service Binding, environment variables, secrets, route or deployment was configured. Before enabling, verify the Pages/Worker resource identities and exercise the real service-binding request/IP/rate-limit behaviour with synthetic data. Staging privacy/access remains unresolved; previews remain synthetic-only.
