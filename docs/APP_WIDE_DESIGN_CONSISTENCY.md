@@ -44,3 +44,8 @@ Use consolidated Wealth as the visual reference: confident evergreen surfaces, r
 - Check forms, dialogs, filters, tabs, empty states, summary cards, action contrast, safe-area navigation and large currency values.
 - Review Wealth from PR #251 as part of the same staging acceptance; keep both PRs unmerged until the complete experience is reviewed.
 - User device acceptance and explicit merge approval are separate gates. No merge is implied.
+
+
+## Investments primary-action consistency audit — 27 December 2026
+
+The coordinated audit found the Investments workspace still defined its light-theme primary action with the superseded pale-lime colour, while the shared design system and dark-theme override use semantic primary tokens. The primary action now uses `--color-primary` and `--color-on-primary` in both themes. This is presentation-only; holding values, valuation history, contribution linking, basis corrections, account postings and persistence are unchanged. Exact-head CI, isolated Pages preview and iPhone review are required before acceptance.

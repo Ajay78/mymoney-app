@@ -9,7 +9,7 @@
 .investment-toolbar h2 { margin:0 0 4px; font-size:19px; }
 .investment-toolbar p { margin:0; color:var(--color-text-muted,#68777c); font-size:13px; }
 .investment-primary,.investment-secondary { border:1px solid transparent; border-radius:10px; padding:10px 14px; font:inherit; font-weight:700; cursor:pointer; }
-.investment-primary { background:#c7f36b; color:#172b36; }
+.investment-primary { background:var(--color-primary); border-color:var(--color-primary); color:var(--color-on-primary); }
 .investment-secondary { background:var(--color-surface-raised,#f4f7f5); border-color:var(--color-border-strong,#d7dfdc); color:var(--color-text,#172b36); }
 .investment-primary:disabled,.investment-secondary:disabled { opacity:.45; cursor:not-allowed; }
 .investment-holdings-list { display:grid; gap:12px; }
