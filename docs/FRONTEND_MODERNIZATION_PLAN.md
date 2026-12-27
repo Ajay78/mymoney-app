@@ -559,3 +559,10 @@ This checkpoint supersedes earlier FM-01K notes that described the Next Worker a
 - No real financial records have been imported or synced. Production `main`, production Worker/D1, OAuth/Drive and the legacy app remain untouched.
 
 Detailed implementation and release gates: [FM-01K Workspace Sync Implementation](FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). Exact-head CI, live stable-origin browser verification, staging migration/deployment, iPhone acceptance, legacy mapping/import rehearsal, backup/reconciliation and rollback rehearsal remain separate gates. The source PR merges are complete. Migration 0007 and staging browser/iPhone acceptance remain separate gates. Separate approval remains required for production actions and real-data migration.
+
+## 13. FM-01K current staging acceptance — 27 December 2026
+
+PRs #278–#283 are merged to `staging-next`. Migration 0007 is applied to the dedicated staging D1. The user confirmed the stable staging iPhone Secure Access and workspace-sync acceptance checks passed. This confirms the current authentication/workspace-sync path only; offline reconnect/conflict rehearsal, replacement-device recovery, legacy import, full rollback and production release remain separate gates.
+
+PR #284 (`fm01k-atomic-passkey-recovery`) is open/draft/unmerged. It makes initial passkey enrolment and recovery credential/session/recovery-code rotation atomic and adds rollback and one-time recovery tests. Exact-head Worker verification run `52126322148` passed. Merge requires separate explicit approval. No real financial data import or production/legacy changes are authorised.
+
