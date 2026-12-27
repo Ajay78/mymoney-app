@@ -1240,3 +1240,10 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 - Current-schema local JSON export/restore is available, but legacy migration and disaster-recovery readiness are not established.
 - PWA/offline behaviour, consolidated cross-module regression, accessibility, backup/rollback rehearsal and production cutover readiness remain unverified.
 - See `FM-01K_INTEGRATION_RELEASE_READINESS_AUDIT.md`. No production/infrastructure implementation is authorised.
+
+
+### FM-01K follow-up — baseline and confirmed decisions (27 December 2026)
+- Public preview + synthetic-only decision is confirmed; no Cloudflare Access changes.
+- Exact `staging-next` commit `8b7ee5db49237b93274aece5f8c9bfedfd71436a` has a successful Next Pages deployment. Fresh full frontend CI on that merged SHA remains pending.
+- Separate `mymoney-app` Workers Builds trigger failed because `npx wrangler preview` lacks preview D1 configuration; shared root `wrangler.jsonc` describes production resources. No configuration or resource was changed; resolve only through explicit staging/production separation.
+- Legacy-first backup strategy confirmed: preserve original app and data, create/verify a separate complete copy, and redesign UI independently. Import/conversion/overwrite remain on hold.
