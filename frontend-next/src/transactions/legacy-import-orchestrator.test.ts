@@ -35,7 +35,7 @@ async function setup(status: "committed" | "rejected" | "not_found_now" | "in_pr
     verifyPreImportCheckpoint: async () => true,
     readWorkspace: async () => { reads += 1; return reads === 1 ? before : after; },
     submitAtomicMutation: async () => { calls.submitted += 1; },
-    lookupIdempotency: async () => status,
+    lookupIdempotency: async () => ({ status, requestSha256: record.requestSha256 }),
     reconcile: async () => ({ matches: true, auditEventPresent: true }),
     matchesPreImportSnapshot: async () => { snapshotChecks += 1; return snapshotChecks === 1 || status === "rejected"; },
     containsCandidateSnapshot: async () => false
@@ -114,7 +114,51 @@ describe("one-shot legacy import coordinator", () => {
     expect(x.calls.submitted).toBe(0);
   });
 
-  it("refuses to submit again when a durable journal already records a prior attempt", async () => {
+
+  it("recovers a committed interrupted import after refresh without submitting again", async () => {
+    const x = await setup("committed");
+    const prepared = await x.journal.prepare(x.record);
+    await x.journal.markUnknown(await x.journal.markSubmitted(prepared));
+    x.runtime.readWorkspace = async () => x.after;
+    const result = await executeLegacyImportOnce({
+      journal: x.journal, record: x.record, exactRequestBody: body, changeCount: 1,
+      candidate: { synthetic: true }, runtime: x.runtime
+    });
+    expect(result.status).toBe("committed");
+    expect(result.journal.status).toBe("committed");
+    expect(x.calls.submitted).toBe(0);
+    expect(x.calls.resumed).toBe(1);
+  });
+
+  it("recovers a terminally rejected interrupted import only with unchanged snapshot", async () => {
+    const x = await setup("rejected");
+    const prepared = await x.journal.prepare(x.record);
+    await x.journal.markUnknown(await x.journal.markSubmitted(prepared));
+    x.runtime.readWorkspace = async () => x.after;
+    const result = await executeLegacyImportOnce({
+      journal: x.journal, record: x.record, exactRequestBody: body, changeCount: 1,
+      candidate: {}, runtime: x.runtime
+    });
+    expect(result.status).toBe("not_committed");
+    expect(result.journal.status).toBe("not_committed");
+    expect(x.calls.submitted).toBe(0);
+  });
+
+  it("keeps an interrupted import unknown when the idempotency lookup is missing", async () => {
+    const x = await setup("not_found_now");
+    const prepared = await x.journal.prepare(x.record);
+    await x.journal.markUnknown(await x.journal.markSubmitted(prepared));
+    x.runtime.readWorkspace = async () => x.after;
+    const result = await executeLegacyImportOnce({
+      journal: x.journal, record: x.record, exactRequestBody: body, changeCount: 1,
+      candidate: {}, runtime: x.runtime
+    });
+    expect(result.status).toBe("blocked");
+    expect(result.journal.status).toBe("unknown");
+    expect(x.calls.submitted).toBe(0);
+    expect(x.calls.resumed).toBe(0);
+  });
+\n  it("refuses to submit again when a durable journal already records a prior attempt", async () => {
     const x = await setup();
     const existing = await x.journal.prepare(x.record);
     await x.journal.markSubmitted(existing);
