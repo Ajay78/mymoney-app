@@ -5,7 +5,8 @@ import { readFile } from "node:fs/promises";
 import {
   createOwnerRegistrationOptions, verifyOwnerRegistration, createAuthenticationOptions, verifyAuthentication,
   assertTrustedOrigin, consumeRateLimit, resolveVerifiedSession, revokeSession,
-  sessionCookie, clearSessionCookie, PASSKEY_SESSION_COOKIE_NAME, PASSKEY_SESSION_POLICY
+  sessionCookie, clearSessionCookie, PASSKEY_SESSION_COOKIE_NAME, PASSKEY_SESSION_POLICY,
+  createRecoveryRegistrationOptions, verifyRecoveryRegistration
 } from "./passkey-auth.js";
 
 const migration5 = await readFile(new URL("../migrations/0005_passkey_auth.sql", import.meta.url), "utf8");
