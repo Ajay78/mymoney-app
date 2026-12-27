@@ -1,6 +1,6 @@
 # FM-01K — Authenticated workspace sync implementation
 
-**Status:** Implementation in review; no merge or production cutover approved.  
+**Status:** Source implementation merged to `staging-next`; staging schema deployment and end-to-end acceptance remain pending. No production cutover approved.  
 **Date:** 27 December 2026  
 **Repository:** `Ajay78/mymoney-app`  
 **Scope:** My Money Next staging only.
@@ -25,12 +25,12 @@ Staging and production retain separate origins, RP IDs, credentials, owner ident
 |---|---|---|
 | #278 | Protected workspace snapshot/mutation routes, atomic multi-record D1 coordinator, passkey service and recovery foundation | Merged to `staging-next` |
 | #279 | Worker dispatcher, stable staging origin/RP configuration, Pages-to-Worker binding contract and Secure Access panel | Merged to `staging-next`; staging Worker deployment and owner enrolment completed |
-| #280 | Frontend snapshot/collection/settings adapter, revision-aware diff and atomic mutation builder | Open, draft, unmerged |
-| #281 | Authenticated current-workspace discovery endpoint and client | Open, draft, unmerged |
-| #282 | Atomic guarded workspace settings persistence, D1 migration 0007, audit/idempotency integration and tests | Open, draft, unmerged |
-| #283 | Runtime hydration, local-first remote writes, encrypted offline queue, retries, three-way merge, explicit conflict resolution and Settings status panel | Open, draft, unmerged |
+| #280 | Frontend snapshot/collection/settings adapter, revision-aware diff and atomic mutation builder | Merged 27 Dec 2026 — `0d0f7165b537afb72d59f7d7af95b12db86d7c38` |
+| #281 | Authenticated current-workspace discovery endpoint and client | Merged 27 Dec 2026 — `a304cab27cbc1237f01a4b83a10fdb131a0a63fc` |
+| #282 | Atomic guarded workspace settings persistence, D1 migration 0007, audit/idempotency integration and tests | Merged 27 Dec 2026 — `ea68ff4a9faa97101a9d81da1ce9559cae40730f` |
+| #283 | Runtime hydration, local-first remote writes, encrypted offline queue, retries, three-way merge, explicit conflict resolution and Settings status panel | Merged 27 Dec 2026 — `37c7e2f13363ad64d12ce24bf0be1df9f724dff5` |
 
-Merge order is #280 → #281 → #282 → #283. Each PR still requires its own explicit merge approval.
+The dependency chain was merged in order #280 → #281 → #282 → #283 using merge commits, preserving shared commit ancestry. GitHub reported each merge successful; all four PRs are now closed as merged.
 
 ## 3. Runtime behaviour implemented in PR #283
 
@@ -56,8 +56,7 @@ Settings changes share the record mutation's idempotency key, workspace revision
 
 ## 5. Validation evidence and remaining gates
 
-- PR #280 exact head `3e312a61f06abea8b54a484d85390ec62a0670dd` passed frontend workflow run `52117418726` (TypeScript, ESLint, unit tests and production build). PR #281 exact head `4f4d361d7faadbc8bfbf4130b3684c55db7d7a3d` passed frontend workflow run `52112323614` and Worker workflow run `52112323665`. PR #282 exact head `6c83ad978616a2284f77c8a1fa6ba82f9e0145dc` passed frontend workflow run `52116077165` and Worker workflow run `52116077073`.
-- PR #280 exact head `3e312a61f06abea8b54a484d85390ec62a0670dd` passed frontend workflow run `52117418726`. PR #281 exact head `4f4d361d7faadbc8bfbf4130b3684c55db7d7a3d` passed frontend workflow run `52112323614` and Worker workflow run `52112323665`. PR #282 exact head `6c83ad978616a2284f77c8a1fa6ba82f9e0145dc` passed frontend workflow run `52116077165` and Worker workflow run `52116077073`. PR #283 exact branch head `6b4f8ff886d44db8bd3dd5926a3e6e734f8fef0a` (documentation follow-ups over application code head `d606c9016300de2e4ee33c00038e00b476271cd1`) passed frontend workflow run `52117793354` and Worker workflow run `52117793324`. TypeScript, ESLint, the complete unit suite, production build, Worker safety/D1 migration tests and both staging dry-run bundles passed.
+- Exact-head CI passed for every PR before merge. PR #280: frontend run `52117418726`; PR #281: frontend `52112323614` and Worker `52112323665`; PR #282: frontend `52116077165` and Worker `52116077073`; PR #283 head `20357c60936b2ae96d74bde91664a21a28e36145`: frontend `52118694457` and Worker `52118694604`. Coverage includes TypeScript, ESLint, full unit tests, production build, Worker safety/D1 migration tests and staging dry-run bundles.
 
 - D1 migrations 0001–0006 are applied. Migration 0007 (atomic settings guards) is source-controlled and covered by local SQLite tests, but has **not** yet been applied to the live staging D1.
 - Live browser verification of the deployed Pages → Worker → D1 API path remains outstanding. D1 credential/session rows alone do not prove the browser ceremony or sync path.
@@ -68,6 +67,6 @@ Settings changes share the record mutation's idempotency key, workspace revision
 
 ## 6. Release safety
 
-Do not merge these PRs without exact-head CI and user approval for each PR. After the source PRs are merged, apply migration 0007 to the dedicated staging D1 through the staging-scoped Cloudflare connection, deploy only the dedicated staging Worker, and verify the stable-origin browser path before iPhone sync acceptance.
+The source PRs are merged. The live staging D1 was checked after merge and still reports migrations 0001–0006 only; migration 0007 is **not applied**. Applying 0007 and deploying the dedicated staging Worker are separate staging operations and have not been performed by this merge action. Next: explicitly approve/apply migration 0007, deploy the dedicated Worker if not automatically deployed, verify the stable-origin Pages → Worker → D1 browser path, then complete iPhone sync acceptance.
 
-No real financial records have been imported or synced. No production or legacy resource has been modified. Production cutover requires a separate explicit approval after migration, backup, reconciliation, recovery and rollback acceptance.
+No real financial records have been imported or synced. No production or legacy resource has been modified. PR merge commits affect only `staging-next`. Production cutover requires a separate explicit approval after migration, backup, reconciliation, recovery and rollback acceptance.
