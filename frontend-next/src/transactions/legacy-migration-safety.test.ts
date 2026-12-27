@@ -75,6 +75,14 @@ describe("legacy migration safety manifest", () => {
     await expect(buildLegacyMigrationManifest(second, result)).rejects.toThrow("does not match the selected source file");
   });
 
+  it("rejects source bytes that do not decode to the mapped source text", async () => {
+    const source = JSON.stringify(fixture());
+    const result = convertLegacyBackup(JSON.parse(source));
+    const otherBytes = new TextEncoder().encode(source + " ");
+    await expect(buildLegacyMigrationManifest(source, result, undefined, undefined, otherBytes))
+      .rejects.toThrow("do not decode to the selected source text");
+  });
+
   it("rejects malformed fingerprint inputs", async () => {
     expect(await verifyMigrationSourceFingerprint("{}", "not-a-hash")).toBe(false);
   });
@@ -91,6 +99,17 @@ describe("verified local migration rollback checkpoints", () => {
     expect(result.checkpoint.recordCount).toBe(1);
     expect(result.payloadSha256).toHaveLength(64);
     expect((await provider.read("rollback-1"))?.payload).toBe(payload);
+  });
+
+  it("never overwrites an existing rollback checkpoint ID", async () => {
+    const provider = new MemoryProvider();
+    await createVerifiedMigrationRollbackCheckpoint({
+      payload: envelope("original"), scope: "staging-workspace", provider, id: "fixed-id"
+    });
+    await expect(createVerifiedMigrationRollbackCheckpoint({
+      payload: envelope("replacement"), scope: "staging-workspace", provider, id: "fixed-id"
+    })).rejects.toThrow("refusing to overwrite");
+    expect((await provider.read("fixed-id"))?.payload).toBe(envelope("original"));
   });
 
   it("refuses invalid workspace envelopes before saving anything", async () => {
