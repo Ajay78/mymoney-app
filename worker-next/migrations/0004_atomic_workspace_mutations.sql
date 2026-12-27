@@ -216,3 +216,36 @@ WHEN NOT EXISTS (
     AND w.revision=OLD.expected_workspace_revision+1
 )
 BEGIN SELECT RAISE(ABORT, 'mutation guard can only clear after successful completion'); END;
+
+-- Replace the v2 update guard so either the legacy single-record coordinator
+-- or this v4 multi-record coordinator can authorize an update.
+DROP TRIGGER workspace_records_guarded_update;
+CREATE TRIGGER workspace_records_guarded_update
+BEFORE UPDATE ON workspace_records
+WHEN NEW.workspace_id != OLD.workspace_id
+  OR NEW.collection != OLD.collection
+  OR NEW.record_id != OLD.record_id
+  OR NEW.revision != OLD.revision + 1
+  OR NOT (
+    EXISTS (
+      SELECT 1 FROM workspace_write_guards g
+      JOIN workspace_memberships m
+        ON m.workspace_id=g.workspace_id AND m.principal_id=g.principal_id
+      WHERE g.workspace_id=OLD.workspace_id AND g.collection=OLD.collection
+        AND g.record_id=OLD.record_id AND g.expected_revision=OLD.revision
+        AND m.role IN ('owner','editor')
+    )
+    OR EXISTS (
+      SELECT 1 FROM workspace_mutation_items i
+      JOIN workspace_mutation_guards g USING (workspace_id,principal_id,idempotency_key)
+      JOIN workspace_memberships m
+        ON m.workspace_id=g.workspace_id AND m.principal_id=g.principal_id
+      WHERE i.workspace_id=OLD.workspace_id AND i.collection=OLD.collection
+        AND i.record_id=OLD.record_id AND i.operation='update'
+        AND i.expected_revision=OLD.revision AND i.applied=0
+        AND g.expected_workspace_revision=(SELECT revision FROM workspaces WHERE id=OLD.workspace_id)
+        AND m.role IN ('owner','editor')
+    )
+  )
+BEGIN SELECT RAISE(ABORT, 'workspace record update requires a matching mutation guard'); END;
+
