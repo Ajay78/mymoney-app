@@ -1094,3 +1094,7 @@ PR #248 (`docs(fm01h): audit investments, liabilities and wealth`) is open again
 - CI run `52045684397` exposed a test-fixture issue because the demo fixture intentionally includes legacy review rows; a minimal clean-source test fixture has since replaced that setup. Exact-head CI and Pages verification for the corrected head remain pending.
 - User iPhone acceptance and explicit merge approval remain pending.
 - No Worker/D1/OAuth/Drive, production `main` or real financial data changes.
+
+## PR #251 — user-directed Wealth redesign follow-up — 27 December 2026
+
+The first H3 Wealth presentation was rejected as complicated and visually plain/documentation-like. The follow-up redesign changes the screen hierarchy and removes Broker Cash from the visible experience. The audited legacy net-worth formula is restored as source-of-truth: Bank/Cash + recorded investment holdings + Personal Lending principal receivables + manual Property/Other assets − liabilities. Investment-type account balances are excluded separately to avoid double counting; no broker classification action or data migration remains. New UI uses a net-worth hero, compact allocation, four asset rows, liabilities summary and progressive disclosure for manual asset maintenance/calculation details. This remains part of open PR #251, staging-only. Exact-head checks and user iPhone acceptance are required; no merge or production release is implied.
