@@ -104,3 +104,10 @@ The CI job generates `worker-next/package-lock.json` from the exact direct depen
 **Current verification:** exact PR head `4fc4eedc07f6d46153434ab7004c9f744df990d3`; GitHub Actions run 52100406387 passed **72 tests, 0 failures**. Wrangler 4.177.0 bundled the service successfully (732.23 KiB, 135.22 KiB gzip); dry run reported no bindings and exited without deployment.
 
 **Still incomplete:** no valid hardware/browser-generated attestation or assertion happy-path fixture yet (success orchestration tests use an injected verifier; real-library malformed-attestation and invalid-signature rejection tests are present); no HTTP route wiring, CSRF token layer, bootstrap provisioning workflow, recovery-kit/re-enrolment flow, credential-management UI or iPhone login review. `src/index.js` remains HTTP 503. Migration v5/v6 are unapplied. No Worker deployment, secret provisioning, production/legacy changes or real-data import.
+
+
+## Passkey route handler foundation (source-only)
+
+`src/passkey-routes.js` adds an isolated request handler for first-owner registration, discoverable login, minimal session status and logout. It applies exact-origin checks, a bounded streamed JSON body reader, per-IP hashed rate limits, host-only Secure cookies, a double-submit CSRF cookie/header on logout, generic error responses and no CORS. `src/passkey-routes.test.js` covers the route boundary, origin/IP rejection, body limits, cookie handling, token non-disclosure, CSRF and session status.
+
+This handler is **not imported by `src/index.js`** and no route is enabled. The auth-check bundle imports it only to verify Worker compatibility. The handler currently covers first-owner registration and login/logout; recovery, additional credential management, verified-browser happy-path fixtures and workspace authorization remain pending. Do not deploy, provision secrets or apply migrations as part of this source-only work.
