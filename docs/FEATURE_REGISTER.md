@@ -1150,3 +1150,10 @@ Next currently routes More → Reports to the generic unimplemented-module place
 - Added Light, Dark and System appearance choices with local-device persistence and live system-theme following.
 - Backup/restore actions remain deferred and are not enabled; Full Data Health/Audit/Corrections remains gated on canonical module readiness.
 - Staging branch `feat/fm01j-settings-workspace`; exact-head Cloudflare Pages build (TypeScript + Vite production build) passed and isolated preview deployed at `https://98ba1c8b.mymoney-next-staging.pages.dev/?section=settings&testData=1`. ESLint/unit tests were not run; device review pending. No production or backend changes.
+
+
+### FM-01J interaction refinement (27 December 2026)
+- Refined the header gear as a clear toggle: opens Settings from any page and closes it on a second tap, returning to the page from which Settings was opened.
+- Appearance is now collapsed by default and expands on demand; the selected Light/Dark/System choice remains visible in the collapsed row.
+- Refined the gear artwork, active state, rotation feedback, focus treatment and compact mobile sizing. No new bottom tab; More entry remains.
+- Validation of this refinement and its isolated preview is pending; prior intermediate preview is not the acceptance build.
