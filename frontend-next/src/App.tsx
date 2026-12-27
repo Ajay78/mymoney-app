@@ -13,7 +13,7 @@ import WealthWorkspace from "./transactions/WealthWorkspace";
 import ReportsWorkspace from "./transactions/ReportsWorkspace";
 import SecureAccessPanel from "./SecureAccessPanel";
 import WorkspaceSyncPanel from "./WorkspaceSyncPanel";
-import { connectWorkspaceSync, resolveWorkspaceConflict } from "./auth/workspace-sync-runtime";
+import { connectWorkspaceSync, resolveWorkspaceConflict, stopWorkspaceSync } from "./auth/workspace-sync-runtime";
 import { getWorkspaceSnapshot, hydrateWorkspaceFromRemote, setWorkspaceSyncBootstrapPending } from "./transactions/store";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, WORKSPACE_STORAGE_KEY, type WorkspaceImportPreview } from "./transactions/store";
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
@@ -317,6 +317,7 @@ function App() {
   });
   useEffect(() => { try { localStorage.setItem("mymoney-appearance", appearance); } catch { /* Preference storage is optional. */ } }, [appearance]);
   useEffect(() => {
+    if (isTestWorkspaceEnabled()) { stopWorkspaceSync(); setWorkspaceSyncBootstrapPending(false); return; }
     let active = true;
     let pendingConnections = 0;
     const connect = async () => {
