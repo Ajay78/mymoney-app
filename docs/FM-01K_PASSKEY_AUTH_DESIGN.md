@@ -1,7 +1,7 @@
 # FM-01K — My Money single-owner passkey authentication design
 
 **Decision date:** 27 December 2026  
-**Status:** Approved design; source-only persistence migrations 0005–0006 and WebAuthn/session service implemented; route wiring, cryptographic happy-path fixtures, recovery and iPhone acceptance pending  
+**Status:** Approved design; source-only WebAuthn/session/recovery service, isolated route handlers, browser client and Pages proxy foundation implemented; live route wiring/configuration, staging isolation, browser/iPhone acceptance and independent security review pending  
 **Target:** `staging-next`  
 **Owner model:** One person, one private financial workspace, iPhone-first  
 **Authentication:** WebAuthn passkeys; no password login
@@ -148,3 +148,17 @@ The auth service now creates a 256-bit random offline recovery code after first-
 
 
 **Latest rate-limit hardening verification:** exact implementation head `609ecc1c7c55195bf0c8a6369b3c0f9bd0066169`, GitHub Actions run `52102210132`: **81 tests passed, 0 failed**. Auth route limits are scoped separately to client IP and the bootstrap secret, recovery verifier or credential identifier; expired buckets are pruned. Wrangler 4.177.0 dry-run bundle 751.38 KiB / 138.58 KiB gzip, no bindings. No routes are enabled and the Worker entry point remains HTTP 503.
+
+
+## Implementation status update — 27 December 2026
+
+The design has advanced to source-only implementation:
+- Server-side SimpleWebAuthn registration and assertion verification is implemented, with synthetic P-256 authenticator registration/assertion fixtures accepted by the real verifiers.
+- Owner bootstrap, exact RP/origin binding, hashed single-use challenges, opaque hashed sessions, expiry/revocation, rate limits and one-time offline recovery-code rotation are implemented in source.
+- Isolated route handlers cover owner enrollment, login, session status, logout and recovery. Protected workspace route modules derive identity only from the verified session.
+- The frontend has a WebAuthn browser adapter, relative same-origin API client and standalone passkey panel. The panel is not mounted in the main app.
+- Pages Functions source now provides a fail-closed same-origin proxy through a future Service Binding. It requires an explicit staging marker and exact HTTPS origin; no Cloudflare binding/configuration is set.
+
+The Worker entry point remains HTTP 503 and does not import the route modules. No D1 migration has been applied, no bootstrap secret or live owner credential has been provisioned, and no browser/iPhone authenticator ceremony has been accepted. The staging preview is public unless access protection is verified; keep it synthetic-only. No production/legacy changes or deployment have occurred.
+
+Exact source/test code head `79b0db0b11475166196663dfa27cc6b40e8481bd` passed frontend workflow `52105364870` and Worker workflow `52105364781`. See `FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md` for implementation detail and the remaining gates.
