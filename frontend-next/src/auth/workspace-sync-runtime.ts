@@ -183,7 +183,7 @@ export async function connectWorkspaceSync(
     publish("connecting", "Loading the authenticated owner workspace before enabling sync.");
     const current = await getCurrentWorkspace();
     const remote = await readRemote(current.workspaceId, getLocal().auditLog);
-    const queued = await loadQueue().catch(() => null);
+    const queued = await loadQueue();
     if (queued && queued.workspaceId === current.workspaceId) {
       const merged = mergeWorkspaceSnapshots(queued.base, remote.snapshot, queued.local);
       if (merged.conflicts.length) {
@@ -239,16 +239,26 @@ async function drainQueue(): Promise<void> {
       }
       publish("syncing", "Saving " + (changes.length + settings.length) + " change(s) atomically.");
       try {
+        const baseBeforeWrite = baseSnapshot;
         const request = createWorkspaceMutation(workspaceState, changes, crypto.randomUUID(), settings);
         await mutateWorkspace(activeWorkspaceId, request);
         const confirmed = await readRemote(activeWorkspaceId, localAtStart.auditLog);
         baseSnapshot = confirmed.snapshot; baseSettings = confirmed.response.settings ?? {}; workspaceState = confirmed.state;
         if (latestLocal === localAtStart) {
           latestLocal = confirmed.snapshot;
+          applyLocalSnapshot?.(confirmed.snapshot);
           await clearQueue();
           publish("synced", "All financial records and workspace settings are synchronized.");
           return;
         }
+        const mergedAfterWrite = mergeWorkspaceSnapshots(localAtStart, confirmed.snapshot, latestLocal);
+        if (mergedAfterWrite.conflicts.length) {
+          await persistQueue({ workspaceId: activeWorkspaceId, base: localAtStart, baseSettings, local: latestLocal, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
+          publish("conflict", "A server change overlapped a newer device edit: " + mergedAfterWrite.conflicts.slice(0, 8).join(", "));
+          return;
+        }
+        latestLocal = mergedAfterWrite.snapshot;
+        applyLocalSnapshot?.(mergedAfterWrite.snapshot);
         await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: latestLocal, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
       } catch (error) {
         if (error instanceof Error && ((error as Error & { status?: number }).status === 409 || /changed|revision|conflict/i.test(error.message))) {
@@ -263,7 +273,7 @@ async function drainQueue(): Promise<void> {
           latestLocal = merged.snapshot;
           continue;
         }
-        await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions }).catch(() => undefined);
+        await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions }).catch(() => undefined);
         const statusCode = error instanceof Error ? (error as Error & { status?: number }).status : undefined;
         publish(statusCode === 401 || statusCode === 403 ? "unavailable" : "offline", statusCode === 401 ? "Your passkey session expired. The encrypted queue is preserved; sign in again to resume sync." : statusCode === 403 ? "The secure write was rejected. The encrypted queue is preserved; refresh your session before retrying." : "Changes are saved locally in an encrypted queue and will retry when the connection returns.");
         return;
