@@ -124,8 +124,11 @@ async function issueSession(db, ownerId, now) {
   const created = timestamp(now), idle = new Date(Date.parse(created) + IDLE_TTL).toISOString();
   const absolute = new Date(Date.parse(created) + ABSOLUTE_TTL).toISOString();
   const token = randomToken(), digest = await hash(token);
-  await db.prepare("INSERT INTO auth_sessions (session_hash, owner_id, created_at, last_seen_at, idle_expires_at, absolute_expires_at) VALUES (?, ?, ?, ?, ?, ?)")
-    .bind(digest, ownerId, created, created, idle, absolute).run();
+  await db.batch([
+    db.prepare("UPDATE auth_sessions SET revoked_at = ? WHERE owner_id = ? AND revoked_at IS NULL").bind(created, ownerId),
+    db.prepare("INSERT INTO auth_sessions (session_hash, owner_id, created_at, last_seen_at, idle_expires_at, absolute_expires_at) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(digest, ownerId, created, created, idle, absolute)
+  ]);
   return { sessionToken: token, idleExpiresAt: idle, absoluteExpiresAt: absolute };
 }
 
@@ -155,7 +158,7 @@ export async function verifyOwnerRegistration({ db, env, bootstrapSecret, challe
     fail("passkey_verification_failed", "The passkey could not be verified. Start again.", 401);
   }
   const info = result?.registrationInfo, credential = info?.credential;
-  if (!result?.verified || !credential || typeof credential.id !== "string" ||
+  if (!result?.verified || info.userVerified !== true || !credential || typeof credential.id !== "string" ||
       !(credential.publicKey instanceof Uint8Array) || !Number.isSafeInteger(credential.counter) || credential.counter < 0) {
     fail("passkey_verification_failed", "The passkey could not be verified. Start again.", 401);
   }
@@ -209,7 +212,7 @@ export async function verifyAuthentication({ db, env, challengeId, response, now
     fail("passkey_verification_failed", "The passkey could not be verified.", 401);
   }
   const info = result?.authenticationInfo;
-  if (!result?.verified || !info || !Number.isSafeInteger(info.newCounter) || info.newCounter < 0) fail("passkey_verification_failed", "The passkey could not be verified.", 401);
+  if (!result?.verified || !info || info.userVerified !== true || !Number.isSafeInteger(info.newCounter) || info.newCounter < 0) fail("passkey_verification_failed", "The passkey could not be verified.", 401);
   const updated = await db.prepare("UPDATE passkey_credentials SET sign_count = ?, device_type = ?, backed_up = ?, last_used_at = ? WHERE credential_id = ? AND owner_id = ? AND revoked_at IS NULL RETURNING credential_id")
     .bind(info.newCounter, info.credentialDeviceType === "multiDevice" ? "multiDevice" : "singleDevice",
       info.credentialBackedUp === true ? 1 : 0, timestamp(now), stored.credential_id, owner.owner_id).first();

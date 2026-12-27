@@ -68,7 +68,7 @@ const engine = {
     assert.equal(args.requireUserVerification, true);
     return { verified: true, registrationInfo: {
       credential: { id: args.response.id, publicKey: new Uint8Array([1, 2, 3]), counter: 0, transports: ["internal"] },
-      credentialDeviceType: "multiDevice", credentialBackedUp: true
+      credentialDeviceType: "multiDevice", credentialBackedUp: true, userVerified: true
     } };
   },
   async generateAuthenticationOptions(args) {
@@ -79,7 +79,7 @@ const engine = {
     assert.equal(args.expectedChallenge, "authentication-challenge-0123456789");
     assert.equal(args.requireUserVerification, true);
     assert.deepEqual([...args.credential.publicKey], [1, 2, 3]);
-    return { verified: true, authenticationInfo: { newCounter: 1, credentialDeviceType: "multiDevice", credentialBackedUp: true } };
+    return { verified: true, authenticationInfo: { newCounter: 1, credentialDeviceType: "multiDevice", credentialBackedUp: true, userVerified: true } };
   }
 };
 async function seedOwner(db) {
@@ -176,6 +176,9 @@ describe("single-owner WebAuthn ceremony and session service", () => {
     const db = newDb(); await seedCredential(db);
     try {
       const api = d1(db);
+      const oldToken = "B".repeat(43);
+      db.prepare("INSERT INTO auth_sessions (session_hash, owner_id, created_at, last_seen_at, idle_expires_at, absolute_expires_at) VALUES (?, ?, ?, ?, ?, ?)")
+        .run(await digest(oldToken), "owner-synthetic", "2026-12-27T09:40:00.000Z", "2026-12-27T09:40:00.000Z", "2027-01-03T09:40:00.000Z", "2027-01-26T09:40:00.000Z");
       const options = await createAuthenticationOptions({ db: api, env, now, engine });
       const login = await verifyAuthentication({
         db: api, env, challengeId: options.challengeId,
@@ -183,6 +186,8 @@ describe("single-owner WebAuthn ceremony and session service", () => {
         now, engine
       });
       assert.equal(db.prepare("SELECT sign_count FROM passkey_credentials").get().sign_count, 1);
+      assert.equal(db.prepare("SELECT revoked_at FROM auth_sessions WHERE session_hash = ?").get(await digest(oldToken)).revoked_at, now.toISOString());
+      assert.equal(await resolveVerifiedSession({ db: api, sessionToken: oldToken, now }), null);
       assert.deepEqual(await resolveVerifiedSession({ db: api, sessionToken: login.sessionToken, now }),
         { issuer: "mymoney-next-verified-session", id: "owner-synthetic" });
       assert.equal(await revokeSession({ db: api, sessionToken: login.sessionToken, now }), true);
