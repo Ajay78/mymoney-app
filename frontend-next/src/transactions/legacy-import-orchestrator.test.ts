@@ -123,7 +123,8 @@ describe("one-shot legacy import coordinator", () => {
       candidate: {}, runtime: x.runtime
     });
     expect(result.status).toBe("blocked");
-    expect(result.journal.status).toBe("submitted");
+    expect(result.journal.status).toBe("unknown");
     expect(x.calls.submitted).toBe(0);
+    expect(x.calls.resumed).toBe(0);
   });
 });
