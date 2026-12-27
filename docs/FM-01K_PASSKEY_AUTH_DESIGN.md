@@ -63,7 +63,11 @@ iCloud Keychain passkey synchronisation may help restore access on a replacement
 
 Use STRICT tables, unique constraints, owner foreign keys, bounded expiry and immutable audit events where appropriate. Store no raw bootstrap or recovery secrets. Schema changes remain unapplied until a separate staging migration review.
 
-## Persistence implementation status (source-only)\n\nMigration `worker-next/migrations/0005_passkey_auth.sql` now defines the single-owner row, passkey public-key records, ceremony-bound challenge records, hashed opaque sessions and hashed one-time recovery verifiers. Constraints enforce a single immutable owner identity, immutable credential public keys, revocation rather than hard deletion, bounded expiry and challenge consumption. The schema is not applied to any D1 database. Synthetic SQLite tests are in `worker-next/src/passkey-schema.test.js`. This migration does not verify WebAuthn assertions, issue sessions, implement recovery or enable any HTTP route.\n\n## Routes to implement and test
+## Persistence implementation status (source-only)
+
+Migration `worker-next/migrations/0005_passkey_auth.sql` now defines the single-owner row, passkey public-key records, ceremony-bound challenge records, hashed opaque sessions and hashed one-time recovery verifiers. Constraints enforce a single immutable owner identity, immutable credential public keys, revocation rather than hard deletion, bounded expiry and challenge consumption. The schema is not applied to any D1 database. Synthetic SQLite tests are in `worker-next/src/passkey-schema.test.js`. This migration does not verify WebAuthn assertions, issue sessions, implement recovery or enable any HTTP route.
+
+## Routes to implement and test
 
 1. `POST /auth/register/options` and `POST /auth/register/verify` — owner-bootstrap-gated first credential and authenticated additional credentials.
 2. `POST /auth/login/options` and `POST /auth/login/verify` — discoverable passkey login and session issuance.
