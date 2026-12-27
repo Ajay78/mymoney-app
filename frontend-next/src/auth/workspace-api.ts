@@ -2,9 +2,11 @@ export interface WorkspaceSnapshotResponse {
   workspaceId: string;
   role: "owner" | "editor" | "viewer";
   workspaceRevision: number;
-  records: Record<string, unknown[]>;
+  collections: Record<string, unknown[]>;
+  revisions: Record<string, number>;
   settings?: Record<string, unknown>;
   diagnostics?: {
+    valid?: boolean;
     structural?: unknown[];
     financial?: unknown[];
   };
@@ -57,13 +59,13 @@ export async function mutateWorkspace<T = unknown>(
   mutation: WorkspaceMutationRequest
 ): Promise<T> {
   if (!workspaceId || workspaceId.length > 200) throw new TypeError("A valid workspace ID is required.");
-  if (!Number.isSafeInteger(mutation.expectedWorkspaceRevision) || mutation.expectedWorkspaceRevision < 0) {
+  if (!Number.isSafeInteger(mutation.expectedWorkspaceRevision) || mutation.expectedWorkspaceRevision < 1) {
     throw new TypeError("A valid workspace revision is required.");
   }
   if (!Array.isArray(mutation.changes) || !mutation.changes.length) {
     throw new TypeError("At least one workspace change is required.");
   }
-  if (!/^[A-Za-z0-9_-]{16,128}$/.test(mutation.idempotencyKey)) {
+  if (typeof mutation.idempotencyKey !== "string" || !mutation.idempotencyKey.trim() || mutation.idempotencyKey.length > 200) {
     throw new TypeError("A valid idempotency key is required.");
   }
   return request<T>(`/api/workspaces/${encodeURIComponent(workspaceId)}/mutations`, {
