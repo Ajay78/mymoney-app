@@ -420,9 +420,9 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
   const now = new Date().toISOString();
   const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt, updatedAt: now, data: next };
+  const serialized = JSON.stringify(envelope);
   try {
     if (typeof window === "undefined") throw new Error("Browser storage is unavailable. This change was not saved.");
-    const serialized = JSON.stringify(envelope);
     window.localStorage.setItem(WORKSPACE_STORAGE_KEY, serialized);
   } catch (error) {
     throw new Error(error instanceof Error ? `Could not save staging data: ${error.message}` : "Could not save staging data. The change was not committed.");
