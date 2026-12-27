@@ -49,3 +49,12 @@ A future import milestone must add a reviewed atomic server-side import transact
 - Unit tests cover exact-byte/BOM fingerprinting, source-text binding, tamper detection, manifest import lock, invalid export rejection, checkpoint overwrite protection, same-scope rollback, checkpoint hash mismatch and guard-before-restore ordering.
 - Synthetic fixtures only. The selected personal legacy backup must stay local and must not be used in public preview tests.
 - Do not clear or overwrite the legacy source, frozen legacy branch, or legacy Google Drive backup.
+
+
+## Durable import recovery journal (staging code; not wired to import)
+
+`frontend-next/src/transactions/legacy-import-journal.ts` adds an IndexedDB-backed, device-local journal keyed by owner, workspace and import identity. It persists only source/request/checkpoint SHA-256 fingerprints, mapper version, pre-import revision, collection counts, idempotency key and monotonic status; it never stores transaction or account payloads. The journal survives refresh and browser restarts on the same device. It is not a cross-device backup and must not replace the verified source archive.
+
+Allowed states are `prepared → submitted → unknown → committed | not_committed | needs_manual_recovery` (a submitted request may also reach a terminal state when proof is complete). Unknown outcomes cannot be reset or blindly resubmitted. `committed` requires a committed idempotency lookup, matching candidate read-back, complete reconciliation and audit-event evidence. `not_committed` requires an explicit terminal server rejection plus a fresh unchanged pre-import read-back and no candidate read-back. Conflicting or incomplete evidence remains blocked for manual recovery.
+
+The companion `legacy-import-orchestrator.ts` composes the journal with an injected runtime adapter. It enforces the 100-change and 256-KiB limits, one exact request body/key, checkpoint verification, pre-import revision recheck, server idempotency lookup, fresh remote read-back, full reconciliation and fail-closed recovery. It never chunks or retries. The `legacy-import-runtime.ts` adapter binds the coordinator to the authenticated workspace API and device-local checkpoint store, including exact-body submission, idempotency lookup and audit-history checks. It requires explicit app-level freeze/resume controls. The coordinator, journal and adapter use synthetic test fixtures only; no import screen currently invokes them and real-data import remains disabled. No D1 migration or personal backup is used.

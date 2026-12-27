@@ -79,6 +79,55 @@ export async function mutateWorkspace<T = unknown>(
   });
 }
 
+
+export interface WorkspaceIdempotencyResponse {
+  workspaceId: string;
+  status: "not_found_now" | "expired" | "in_progress" | "committed";
+  idempotencyKey: string;
+  requestSha256?: string;
+  expiresAt?: string;
+  response?: unknown;
+}
+
+export function getWorkspaceIdempotencyResult(
+  workspaceId: string,
+  idempotencyKey: string
+): Promise<WorkspaceIdempotencyResponse> {
+  if (!workspaceId || workspaceId.length > 200) throw new TypeError("A valid workspace ID is required.");
+  if (!idempotencyKey || idempotencyKey.length > 200) throw new TypeError("A valid idempotency key is required.");
+  return request<WorkspaceIdempotencyResponse>(
+    `/api/workspaces/${encodeURIComponent(workspaceId)}/idempotency/${encodeURIComponent(idempotencyKey)}`,
+    { method: "GET", headers: {} }
+  );
+}
+
+/** Sends an already fingerprinted mutation body byte-for-byte without reserializing it. */
+export async function mutateWorkspaceExact(workspaceId: string, exactRequestBody: string): Promise<unknown> {
+  if (!workspaceId || workspaceId.length > 200) throw new TypeError("A valid workspace ID is required.");
+  const byteLength = new TextEncoder().encode(exactRequestBody).byteLength;
+  if (!byteLength || byteLength > 256 * 1024) throw new TypeError("The exact workspace mutation body is empty or too large.");
+  let mutation: unknown;
+  try { mutation = JSON.parse(exactRequestBody); } catch { throw new TypeError("The exact workspace mutation body must be valid JSON."); }
+  if (!mutation || typeof mutation !== "object" || Array.isArray(mutation)) throw new TypeError("A workspace mutation object is required.");
+  const value = mutation as Record<string, unknown>;
+  const changes = value.changes;
+  const settings = value.settings ?? [];
+  if (!Number.isSafeInteger(value.expectedWorkspaceRevision) || Number(value.expectedWorkspaceRevision) < 1) {
+    throw new TypeError("A valid workspace revision is required.");
+  }
+  if (!Array.isArray(changes) || !Array.isArray(settings) || changes.length + settings.length < 1 || changes.length + settings.length > 100) {
+    throw new TypeError("A workspace mutation must contain between 1 and 100 record and settings changes.");
+  }
+  if (typeof value.idempotencyKey !== "string" || !value.idempotencyKey.trim() || value.idempotencyKey.length > 200) {
+    throw new TypeError("A valid idempotency key is required.");
+  }
+  return request<unknown>(`/api/workspaces/${encodeURIComponent(workspaceId)}/mutations`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-MyMoney-CSRF": csrfToken() },
+    body: exactRequestBody
+  });
+}
+
 export interface CurrentWorkspaceResponse {
   workspaceId: string;
   role: "owner" | "editor" | "viewer";
