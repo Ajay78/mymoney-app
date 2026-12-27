@@ -110,7 +110,7 @@ async function consumeChallenge(db, id, response, ceremony, cfg, now) {
     fail("challenge_invalid", "The passkey challenge is invalid or expired.");
   }
   const client = decodeClientData(response?.response?.clientDataJSON);
-  const expectedType = ceremony === "registration" ? "webauthn.create" : "webauthn.get";
+  const expectedType = ceremony === "authentication" ? "webauthn.get" : "webauthn.create";
   if (client.type !== expectedType || client.origin !== cfg.origin || client.crossOrigin === true ||
       typeof client.challenge !== "string" || !equal(await hash(client.challenge), row.challenge_hash)) {
     fail("challenge_invalid", "The passkey challenge is invalid or expired.");
@@ -213,7 +213,7 @@ export async function verifyAuthentication({ db, env, challengeId, response, now
     fail("passkey_verification_failed", "The passkey could not be verified.", 401);
   }
   const info = result?.authenticationInfo;
-  if (!result?.verified || !info || info.userVerified !== true || !Number.isSafeInteger(info.newCounter) || info.newCounter < 0) fail("passkey_verification_failed", "The passkey could not be verified.", 401);
+  if (!result?.verified || !info || info.userVerified !== true || (info.credentialID && info.credentialID !== stored.credential_id) || !Number.isSafeInteger(info.newCounter) || info.newCounter < 0) fail("passkey_verification_failed", "The passkey could not be verified.", 401);
   const updated = await db.prepare("UPDATE passkey_credentials SET sign_count = ?, device_type = ?, backed_up = ?, last_used_at = ? WHERE credential_id = ? AND owner_id = ? AND revoked_at IS NULL RETURNING credential_id")
     .bind(info.newCounter, info.credentialDeviceType === "multiDevice" ? "multiDevice" : "singleDevice",
       info.credentialBackedUp === true ? 1 : 0, timestamp(now), stored.credential_id, owner.owner_id).first();
