@@ -85,7 +85,7 @@ describe("verified local migration rollback checkpoints", () => {
     let restored = "";
     const guard = await rollbackFromMigrationCheckpoint({
       checkpointId: "old-checkpoint", expectedCheckpointSha256: oldCheckpoint.payloadSha256, scope: "staging-workspace", currentPayload, provider,
-      restore: payload => { restored = payload; }, createdAt: "2026-12-27T02:00:00.000Z"
+      restore: async payload => { restored = payload; expect((await provider.list("staging-workspace")).length).toBe(2); }, createdAt: "2026-12-27T02:00:00.000Z"
     });
     expect(restored).toBe(oldPayload);
     expect(guard.checkpoint.scope).toBe("staging-workspace");
