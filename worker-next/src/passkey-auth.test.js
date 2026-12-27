@@ -273,9 +273,11 @@ describe("single-owner WebAuthn ceremony and session service", () => {
 
       const verifiers = db.prepare("SELECT verifier_hash, used_at FROM auth_recovery_verifiers ORDER BY created_at").all();
       assert.equal(verifiers.length, 2);
-      assert.equal(verifiers[0].used_at, now.toISOString() + ":" + verifiers[0].used_at.split(":").slice(1).join(":"));
-      assert.equal(verifiers[1].verifier_hash, await digest(result.recoveryCode));
-      assert.notEqual(verifiers[1].verifier_hash, result.recoveryCode);
+      const consumed = db.prepare("SELECT used_at FROM auth_recovery_verifiers WHERE verifier_hash=?").get(await digest(recoveryCode));
+      const replacement = db.prepare("SELECT verifier_hash, used_at FROM auth_recovery_verifiers WHERE verifier_hash=?").get(await digest(result.recoveryCode));
+      assert.ok(consumed.used_at.startsWith(now.toISOString() + ":"));
+      assert.equal(replacement.used_at, null);
+      assert.notEqual(replacement.verifier_hash, result.recoveryCode);
       await assert.rejects(createRecoveryRegistrationOptions({ db: api, env, recoveryCode, now, engine }),
         error => error.code === "recovery_invalid");
       const replacementOptions = await createRecoveryRegistrationOptions({ db: api, env, recoveryCode: result.recoveryCode, now, engine });
