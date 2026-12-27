@@ -24,13 +24,13 @@ export interface LiabilityBalanceSnapshot {
   amountPaise: MinorUnits;
 }
 
-export interface LiabilityRecord extends LiabilityTerms {
+export interface LiabilityBaseline {\n  date: string;\n  openingOutstandingPaise: MinorUnits;\n  terms: LiabilityTerms;\n}\n\nexport interface LiabilityRecord extends LiabilityTerms {
   id: string;
   name: string;
   type: LiabilityType;
   remainingMonths: number;
   recurringTemplateId?: string;
-  balanceHistory: LiabilityBalanceSnapshot[];
+  balanceHistory: LiabilityBalanceSnapshot[];\n  baseline?: LiabilityBaseline;
 }
 
 export interface RecurringExpenseTemplate {
