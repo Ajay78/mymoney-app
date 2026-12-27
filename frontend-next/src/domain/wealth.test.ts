@@ -6,6 +6,9 @@ describe("Wealth projection", () => {
   it("consolidates each canonical asset and liability source once", () => {
     const workspace = createFullTestSnapshot();
     workspace.accounts = workspace.accounts.filter(account => account.id !== "test-acc-no-date" && account.id !== "test-acc-delete-safe");
+    // Keep this a clean-source reconciliation case; the full fixture intentionally
+    // includes legacy rows that should trigger the review banner.
+    workspace.transactions = workspace.transactions.filter(transaction => !["test-tx-null-link", "test-tx-unknown-kind"].includes(transaction.id));
     workspace.brokerCashAccountIds = ["test-acc-invest"];
     const model = selectWealthModel(workspace, "2026-12-27");
     expect(model.holdingsPaise).toBeGreaterThan(0);
