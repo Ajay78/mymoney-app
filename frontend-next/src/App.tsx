@@ -11,7 +11,7 @@ import DashboardPrototype from "./dashboard/DashboardPrototype";
 import InvestmentsWorkspace from "./transactions/InvestmentsWorkspace";
 import WealthWorkspace from "./transactions/WealthWorkspace";
 import ReportsWorkspace from "./transactions/ReportsWorkspace";
-import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot } from "./transactions/store";
+import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, type WorkspaceImportPreview } from "./transactions/store";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
 
@@ -41,7 +41,7 @@ const primaryNav: { id: SectionId; label: string; icon: string }[] = [
   { id: "accounts", label: "Accounts", icon: "▤" },
   { id: "more", label: "More", icon: "•••" },
 ];
-const moreNav = [{"id":"investments","label":"Investments","icon":"₹","description":"Portfolio value and returns"},{"id":"lending","label":"Personal Lending","icon":"↔","description":"Money lent, repayments and interest"},{"id":"recurring","label":"Payments & Recurring","icon":"↻","description":"One-time payments and regular reminders"},{"id":"reports","label":"Reports","icon":"▥","description":"Cash flow, spending and monthly trends"},{"id":"budgets","label":"Budgets","icon":"◷","description":"Monthly limits and alerts"},{"id":"goals","label":"Savings Goals","icon":"◎","description":"Targets and progress"},{"id":"calendar","label":"Calendar","icon":"▦","description":"Daily transaction timeline"},{"id":"wealth","label":"Wealth","icon":"◈","description":"Assets and liabilities"},{"id":"datahealth","label":"Data Health","icon":"✓","description":"Review possible record inconsistencies"},{"id":"settings","label":"Settings & Backups","icon":"⚙","description":"Export, restore and Google Drive"}];
+const moreNav = [{"id":"investments","label":"Investments","icon":"₹","description":"Portfolio value and returns"},{"id":"lending","label":"Personal Lending","icon":"↔","description":"Money lent, repayments and interest"},{"id":"recurring","label":"Payments & Recurring","icon":"↻","description":"One-time payments and regular reminders"},{"id":"reports","label":"Reports","icon":"▥","description":"Cash flow, spending and monthly trends"},{"id":"budgets","label":"Budgets","icon":"◷","description":"Monthly limits and alerts"},{"id":"goals","label":"Savings Goals","icon":"◎","description":"Targets and progress"},{"id":"calendar","label":"Calendar","icon":"▦","description":"Daily transaction timeline"},{"id":"wealth","label":"Wealth","icon":"◈","description":"Assets and liabilities"},{"id":"datahealth","label":"Data Health","icon":"✓","description":"Review possible record inconsistencies"},{"id":"settings","label":"Settings & Backups","icon":"⚙","description":"Appearance and local data tools"}];
 const sectionDescriptions: Record<string, string> = {
   activity: "Income, expenses, investments and transfers in one clear timeline.",
   accounts: "Your bank accounts and separate cash wallet, together in one place.",
@@ -54,7 +54,7 @@ const sectionDescriptions: Record<string, string> = {
   calendar: "Explore money movements by day and month.",
   wealth: "See assets, liabilities and your estimated overall financial position.",
   datahealth: "Review data-quality checks and possible record inconsistencies.",
-  settings: "Manage exports, backups and app preferences.",
+  settings: "Manage local data files and app preferences.",
 };
 function StagingTestDataTools() {
   const [notice, setNotice] = useState("");
@@ -93,8 +93,45 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     { value: "dark", label: "Dark", description: "A softer look for low-light use.", icon: "☾" },
     { value: "system", label: "System", description: "Follow your device appearance automatically.", icon: "◐" },
   ];
+  const [importDraft, setImportDraft] = useState("");
+  const [importPreview, setImportPreview] = useState<WorkspaceImportPreview | null>(null);
+  const [dataMessage, setDataMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  function exportBackup() {
+    try {
+      const blob = new Blob([serializeWorkspaceBackup()], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `my-money-local-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setDataMessage("Local data file exported. Store it somewhere private and secure.");
+    } catch (error) { setDataMessage(error instanceof Error ? error.message : "Could not export this workspace."); }
+  }
+  async function selectImport(file?: File) {
+    setImportDraft(""); setImportPreview(null); setDataMessage("");
+    if (!file) return;
+    setBusy(true);
+    try {
+      const raw = await file.text();
+      const preview = previewWorkspaceImport(raw);
+      setImportDraft(raw); setImportPreview(preview);
+      setDataMessage("File validated. Review the record counts before replacing this workspace.");
+    } catch (error) { setDataMessage(error instanceof Error ? error.message : "Could not validate this file."); }
+    finally { setBusy(false); }
+  }
+  function confirmImport() {
+    if (!importDraft || !importPreview) return;
+    setBusy(true);
+    try {
+      const result = restoreWorkspaceBackup(importDraft);
+      setImportDraft(""); setImportPreview(null);
+      setDataMessage(`Workspace restored successfully. ${result.totalRecords} records loaded; a restore event was added to Audit History.`);
+    } catch (error) { setDataMessage(error instanceof Error ? error.message : "Restore failed. Your current workspace remains active."); }
+    finally { setBusy(false); }
+  }
   return <section id="settings-workspace" className="section-workspace settings-workspace">
-    <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences, all in one place.</p></div>
+    <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences and local data tools.</p></div>
     <section className="settings-card" aria-labelledby="settings-appearance-title">
       <details className="settings-appearance-disclosure">
         <summary className="settings-appearance-summary">
@@ -109,9 +146,23 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
         <p className="settings-footnote">Your choice is saved on this device and applies across all pages.</p>
       </details>
     </section>
-    <section className="settings-card settings-coming-soon" aria-labelledby="settings-data-title">
-      <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Data & backups</h2><p>Export, restore and Google Drive backup controls.</p></span></div>
-      <p className="settings-footnote">Backup and restore controls will be added after the app’s data and recovery safeguards are fully aligned. No data is changed from this section.</p>
+    <section className="settings-card" aria-labelledby="settings-data-title">
+      <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Local data file</h2><p>Export a private copy or restore a validated file.</p></span></div>
+      <p className="settings-footnote">This is a device-local JSON file, not cloud backup or sync. Files contain financial records: keep them private. The current public staging preview is for synthetic test data only—never import personal financial data here.</p>
+      <div className="settings-data-actions">
+        <button type="button" className="ds-button ds-button--primary" onClick={exportBackup}>Export local data</button>
+        <label className="ds-button ds-button--secondary settings-import-label">Choose backup file<input type="file" accept="application/json,.json" disabled={busy} onChange={(event) => void selectImport(event.currentTarget.files?.[0])} /></label>
+      </div>
+      <p className="settings-footnote">To restore, tap <strong>Choose backup file</strong> and select a My Money JSON backup from the iPhone Files picker. The validation summary and Replace / Cancel actions appear only after a compatible file is selected. There is no in-app list of saved backup files.</p>
+      {importPreview && <div className="settings-import-preview" role="region" aria-label="Import preview">
+        <strong>Validated file · {importPreview.totalRecords} records</strong>
+        <p>Restoring will replace all records in this local workspace. The current workspace will not be merged.</p>
+        <ul>{Object.entries(importPreview.recordCounts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
+        <button type="button" className="ds-button ds-button--primary" disabled={busy} onClick={confirmImport}>Replace local workspace</button>
+        <button type="button" className="ds-button ds-button--ghost" disabled={busy} onClick={() => { setImportDraft(""); setImportPreview(null); }}>Cancel</button>
+      </div>}
+      {dataMessage && <p className="settings-footnote" role="status">{dataMessage}</p>}
+      <p className="settings-footnote">Import accepts the current versioned format only. Invalid, incomplete or incompatible files are rejected without changing the current workspace. Google Drive sync and production backup integration remain unavailable in this preview.</p>
     </section>
   </section>;
 }
@@ -134,7 +185,7 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
   if (section === "investments") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><InvestmentsWorkspace /></>;
   if (section === "wealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><WealthWorkspace onNavigate={onNavigate} /></>;
-  if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><DataHealth onOpenTransaction={onOpenTransaction} onOpenLoan={onOpenLoan} /><CashLegacyReview /><AuditHistory onBack={() => onNavigate("more")} /></>;
+  if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><StagingTestDataTools /><DataHealth onOpenTransaction={onOpenTransaction} onOpenLoan={onOpenLoan} onNavigate={(section) => onNavigate(section as SectionId)} /><CashLegacyReview /><AuditHistory onBack={() => onNavigate("more")} /></>;
   if (section === "lending") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><LendingWorkspace focusLoanId={focusLoan?.loanId ?? null} focusRepaymentId={focusLoan?.repaymentId ?? null} onFocusHandled={onLoanFocusHandled} /></>;
   if (section === "budgets" || section === "goals") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><PlanningWorkspace mode={section} onOpenTransaction={onOpenTransaction} /></>;
   if (section === "recurring") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><PaymentsWorkspace /></>;

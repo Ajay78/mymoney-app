@@ -17,6 +17,50 @@ const snapshot = (patch: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot => 
 });
 
 describe("FM-01E Data Health analyzer", () => {
+  it("checks cross-module references across planning, recurring, investments, liabilities and audit history", () => {
+    const base = snapshot({
+      budgets: [{ id: "budget-1", month: "2026-13", category: "Food", amount: -10 }],
+      goals: [{ id: "goal-1", name: "Trip" }],
+      goalEntries: [{ id: "entry-1", goalId: "missing-goal", date: "bad-date", transactionId: "missing-tx" }],
+      recurringTemplates: [{ id: "template-1", title: "Rent" }],
+      recurringOccurrences: [{ id: "occurrence-1", templateId: "missing-template", transactionId: "missing-tx" }],
+      paymentCommitments: [{ id: "commitment-1", dueDate: "2026-02-30", amount: -1 }],
+      investmentHoldings: [{ id: "holding-1", name: "Fund", type: "Mutual Fund", openingInvestedPaise: 0 as never, openingValuePaise: 0 as never, openingValuationDate: null }],
+      investmentValuations: [{ id: "valuation-1", holdingId: "missing-holding", effectiveDate: "bad-date", createdAt: "2026-12-01T00:00:00Z", valuePaise: -1 as never }],
+      investmentContributions: [{ id: "contribution-1", holdingId: "missing-holding", transactionId: "missing-tx", date: "bad-date", createdAt: "2026-12-01T00:00:00Z", amountPaise: 100 as never }],
+      liabilities: [{ id: "liability-1", name: "Loan", type: "Home loan" as const, outstandingPaise: -1 as never, annualRateBasisPoints: 1000, emiPaise: 100 as never, monthlyExtraPaise: 0 as never, annualExtraPaise: 0 as never, remainingMonths: 10, balanceHistory: [] }],
+      manualAssets: [{ id: "asset-1", name: "Property", category: "Property", valuePaise: -1 as never, valuationDate: "bad-date" }],
+      auditLog: [{ id: "audit-1", timestamp: "bad-date", action: "unknown" as never, entityType: "account", entityId: "", label: "Broken audit", before: null, after: null }],
+    });
+    const result = deriveDataHealth(base, "2026-12-25");
+    expect(result.findings.map(item => item.group)).toEqual(expect.arrayContaining([
+      "Planning", "Payments & Recurring", "Investments & Wealth", "Audit History",
+    ]));
+    expect(result.findings.map(item => item.title)).toEqual(expect.arrayContaining([
+      "Invalid budget month", "Goal activity has no matching goal", "Payment occurrence has no matching template",
+      "Missing or invalid payment due date", "Valuation has no matching holding", "Contribution transaction link needs review",
+      "Invalid liability balance", "Invalid manual asset value", "Audit event timestamp is invalid",
+    ]));
+    expect(result.findings.every(item => item.target !== null)).toBe(true);
+  });
+
+  it("preserves recurring and one-time payment health checks, including overdue and paused reminders", () => {
+    const base = snapshot({
+      paymentCommitments: [
+        { id: "payment-overdue", name: "Bill", amount: 100, dueDate: "2026-12-01", accountId: "bank-1", status: "pending" },
+        { id: "payment-paid", name: "Paid bill", amount: 100, dueDate: "2026-12-02", accountId: "bank-1", status: "paid", transactionId: "missing" },
+      ],
+      recurringTemplates: [
+        { id: "recurring-paused", name: "Subscription", amount: 50, nextDue: "2026-12-01", frequency: "monthly", accountId: "bank-1", active: false },
+      ],
+    });
+    const result = deriveDataHealth(base, "2026-12-25");
+    expect(result.findings.map(item => item.title)).toEqual(expect.arrayContaining([
+      "Overdue one-time payment", "Paid payment has no linked transaction", "Paused recurring reminder",
+    ]));
+    expect(result.findings.filter(item => item.severity === "reminder")).toHaveLength(2);
+  });
+
   it("flags malformed transaction amounts, dates and account references without changing records", () => {
     const bad = tx({ id: "bad", amount: 0, date: "2026-02-30", accountId: "missing" });
     const result = deriveDataHealth(snapshot({ transactions: [bad] }), "2026-12-25");

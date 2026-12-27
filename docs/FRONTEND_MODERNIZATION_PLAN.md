@@ -524,3 +524,21 @@ Wealth now uses a prominent net-worth hero, assets/liabilities context, compact 
 
 ### Wealth parity refinement — 27 December 2026
 The unified Assets list now brings individual investment holdings and manual Property/Other records together, with direct actions into the existing management workspaces. A distinct next-month Upcoming commitments section restores unpaid one-time payments and active recurring Expense schedules while explicitly keeping planned cash flow outside net worth and liabilities. More → Wealth now opens the actual consolidated Wealth workspace. Keep both additions visually compact, responsive and theme-aware; do not duplicate payment/EMI sources or change valuation logic.
+
+
+## Current programme checkpoint — 27 December 2026 (supersedes older handoff snapshots)
+
+- PR #259 is merged to `staging-next` as `982cc83f8401b01e129dd69461fe173478f12308`; all ten More shortcuts use the shared interactive icon system.
+- PR #260 is the single consolidated FM-01J draft implementation PR against `staging-next`, branch `feat/fm01j-platform-data-safety-bulk`.
+- PR #260 currently contains expanded read-only Data Health checks, audited review decisions and local JSON export/validated restore. Implementation and validation are still in progress.
+- Do not use older PR #257/#258/#259 pending-state notes in this document as current state; live GitHub is authoritative.
+- No merge approval, production deployment, Worker/D1/API integration, OAuth, Drive or real financial data is included.
+
+
+## FM-01J validation update — 27 December 2026
+
+- Frontend Next verification passed on application commit `a6ef3718420300044ed27bcb0e92ab83d63d38ca`, workflow run #1165: TypeScript, ESLint, **43 test files / 413 tests**, and production build all passed.
+- Dedicated Cloudflare Pages project `mymoney-next-staging` preview deployment `2584a76c-4ec3-4f6e-91ab-9585f482fef6` succeeded for the same application commit: https://2584a76c.mymoney-next-staging.pages.dev
+- iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
+- A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
+- No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.

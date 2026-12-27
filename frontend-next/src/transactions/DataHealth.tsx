@@ -3,7 +3,7 @@ import { deriveDataHealth, type DataHealthFinding, type DataHealthTarget } from 
 import { getWorkspaceSnapshot, setSharedDataHealthReviews, setSharedDuplicateReviews, subscribeWorkspace } from "./store";
 import "./data-health.css";
 
-type Props = { onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void };
+type Props = { onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void; onNavigate?: (section: string) => void };
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number.isFinite(value) ? value : 0);
 const dateLabel = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(value + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Undated";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -11,10 +11,12 @@ const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata",
 function targetLabel(target: DataHealthTarget | null) {
   if (!target) return "No linked record";
   if (target.type === "transaction") return "Activity transaction";
-  return target.type === "loan" ? "Personal Lending loan" : "Personal Lending repayment";
+  if (target.type === "loan") return "Personal Lending loan";
+  if (target.type === "repayment") return "Personal Lending repayment";
+  return "Related workspace";
 }
 
-export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
+export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }: Props) {
   const workspace = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
   const [message, setMessage] = useState("");
   const result = useMemo(() => deriveDataHealth(workspace, today()), [workspace]);
@@ -23,12 +25,14 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
   const reviewed = workspace.dataHealthReviews.slice().sort((a, b) => b.reviewedAt.localeCompare(a.reviewedAt));
   const checks = active.filter(f => f.severity === "check").length;
   const suggestions = active.filter(f => f.severity === "review").length + result.duplicates.length;
+  const reminders = active.filter(f => f.severity === "reminder").length;
 
   function openTarget(target: DataHealthTarget | null) {
     if (!target) return;
     if (target.type === "transaction") onOpenTransaction(target.id);
     else if (target.type === "loan") onOpenLoan(target.id);
-    else onOpenLoan(target.loanId, target.repaymentId);
+    else if (target.type === "repayment") onOpenLoan(target.loanId, target.repaymentId);
+    else onNavigate?.(target.section);
   }
   function reviewFinding(finding: DataHealthFinding, status: "expected" | "dismissed") {
     try {
@@ -54,7 +58,18 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
     } catch (error) { setMessage(error instanceof Error ? error.message : "Could not save this decision."); }
   }
 
-  const groups: DataHealthFinding["group"][] = ["Transactions", "Personal Lending"];
+  const groups: DataHealthFinding["group"][] = ["Transactions", "Accounts", "Personal Lending", "Planning", "Payments & Recurring", "Investments & Wealth", "Audit History"];
+  const groupRecordCount = (group: DataHealthFinding["group"]) => {
+    switch (group) {
+      case "Transactions": return workspace.transactions.length;
+      case "Accounts": return workspace.accounts.length;
+      case "Personal Lending": return workspace.lendingLoans.length + workspace.lendingLoans.reduce((sum, loan) => sum + (Array.isArray(loan.repayments) ? loan.repayments.length : 0), 0);
+      case "Planning": return workspace.budgets.length + workspace.goals.length + workspace.goalEntries.length;
+      case "Payments & Recurring": return workspace.recurringTemplates.length + workspace.recurringOccurrences.length + workspace.paymentCommitments.length;
+      case "Investments & Wealth": return workspace.investmentHoldings.length + workspace.investmentValuations.length + workspace.investmentContributions.length + workspace.investmentBasisAdjustments.length + workspace.liabilities.length + workspace.manualAssets.length;
+      case "Audit History": return workspace.auditLog.length;
+    }
+  };
   return <section className="data-health-workspace" aria-labelledby="data-health-title">
     <div className="section-heading">
       <p className="eyebrow">RECORD QUALITY CHECK</p>
@@ -65,27 +80,29 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
     <div className="data-health-stats">
       <div><small>DATA CHECKS</small><strong>{checks}</strong></div>
       <div><small>REVIEW SUGGESTIONS</small><strong>{suggestions}</strong></div>
+      <div><small>REMINDERS</small><strong>{reminders}</strong></div>
       <div><small>REVIEWED</small><strong>{reviewed.length}</strong></div>
     </div>
     <p className="data-health-note">These checks never edit, delete, restore or upload records. A finding can be marked expected or dismissed; the decision remains available under Reviewed checks.</p>
     {groups.map(group => {
       const rows = active.filter(finding => finding.group === group);
       return <section className="data-health-group" key={group}>
-        <h2>{group}</h2>
-        {!rows.length ? <p className="data-health-empty">No active flags from these checks.</p> : rows.map(finding => <article className="data-health-finding" key={finding.key}>
+        <h2>{group} <span className="data-health-count">{groupRecordCount(group)} records · {rows.length} findings</span></h2>
+        {!rows.length ? <p className="data-health-empty">{groupRecordCount(group) === 0 ? "No records to check in this section yet. Load the synthetic test dataset above to explore the checks." : "No issues flagged across these records by the available checks."}</p> : rows.map(finding => <article className="data-health-finding" key={finding.key}>
           <div className="data-health-finding-copy">
             <strong>{finding.title}</strong>
             <span>{finding.detail}</span>
             <small>{targetLabel(finding.target)}</small>
           </div>
           <div className="data-health-actions">
-            {finding.target && <button type="button" className="ds-button ds-button--secondary" onClick={() => openTarget(finding.target)}>Open record</button>}
+            {finding.target && <button type="button" className="ds-button ds-button--secondary" onClick={() => openTarget(finding.target)}>{finding.target.type === "section" ? "Open workspace" : "Open record"}</button>}
             <button type="button" className="ds-button ds-button--secondary" onClick={() => reviewFinding(finding, "expected")}>Mark expected</button>
             <button type="button" className="ds-button ds-button--ghost" onClick={() => reviewFinding(finding, "dismissed")}>Dismiss</button>
           </div>
         </article>)}
       </section>;
     })}
+    {active.length === 0 && result.duplicates.length === 0 && <p className="data-health-empty">No active issues flagged. Your records passed the available checks or the findings have been reviewed.</p>}
     <section className="data-health-group">
       <h2>Possible duplicate transactions <span className="data-health-count">{result.duplicates.length} to review</span></h2>
       {!result.duplicates.length ? <p className="data-health-empty">No possible duplicate pairs detected.</p> : result.duplicates.map((pair, index) => {
@@ -113,6 +130,6 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan }: Props) {
         <button type="button" className="ds-button ds-button--secondary" onClick={() => showAgain(item.key)}>Show again</button>
       </article>)}
     </details>}
-    <p className="data-health-footnote">Possible duplicates are suggestions, not proof. Compare both entries before editing or deleting. “Keep both” records that the pair is intentional and does not change either transaction. Payment commitments and recurring-template checks will be connected when those canonical modules are implemented; they are not inferred from unavailable collections.</p>
+    <p className="data-health-footnote">Possible duplicates are suggestions, not proof. Compare both entries before editing or deleting. “Keep both” records that the pair is intentional and does not change either transaction. Checks cover the available canonical workspace collections. Open the owning module to review a finding; no source record is changed automatically.</p>
   </section>;
 }

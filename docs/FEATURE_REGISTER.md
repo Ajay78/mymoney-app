@@ -1187,3 +1187,43 @@ Next currently routes More → Reports to the generic unimplemented-module place
 - All ten More menu shortcuts now use the same outlined SVG artwork as desktop/mobile navigation; text glyph icons are no longer shown in the shortcut tiles.
 - Interactive feedback includes hover/focus, pressed/tap and reduced-motion handling. Labels, descriptions and navigation destinations remain unchanged.
 - Workspace identity icon also uses the selected module's shared SVG. Staging validation and iPhone re-review pending.
+
+
+## FM-01J — Data Health, Audit & Safe Data Portability (27 December 2026)
+
+**Status: In progress — one consolidated PR #260.** User requested the full approved scope in one implementation/review unit, not multiple smaller PRs.
+
+Scope includes:
+- Read-only data-quality and cross-reference checks for Accounts, Transactions, Personal Lending, Planning, Payments & Recurring, Investments & Wealth, and Audit History.
+- Preserve legacy Data Health checks for transaction and lending integrity, paid/overdue one-time payments, recurring amount/date/frequency/account checks, paused reminders and overdue recurring reminders.
+- Keep review actions reversible and auditable: Open record/workspace, Mark expected, Dismiss, Show again and Keep both. No automatic correction or deletion.
+- Extend audit capture to Data Health/duplicate-review decisions and workspace restore.
+- Add current-schema local JSON export and a validated import preview with record counts and explicit whole-workspace replacement. A valid restore can recover a malformed local workspace and records a workspace-restore audit event.
+- Preserve Settings appearance preferences and global navigation.
+
+**Not included:** Google Drive sync/OAuth, automatic cloud backup, production backup credentials, legacy-format JSON migration, backend/API integration or real financial data. These remain gated by field-by-field migration mapping and proven staging isolation.
+
+PR #260 is the single draft/open PR against `staging-next`; no merge or production release is authorised. Validation and iPhone acceptance are pending.
+
+
+## FM-01J validation update — 27 December 2026
+
+- Frontend Next verification passed on application commit `a6ef3718420300044ed27bcb0e92ab83d63d38ca`, workflow run #1165: TypeScript, ESLint, **43 test files / 413 tests**, and production build all passed.
+- Dedicated Cloudflare Pages project `mymoney-next-staging` preview deployment `2584a76c-4ec3-4f6e-91ab-9585f482fef6` succeeded for the same application commit: https://2584a76c.mymoney-next-staging.pages.dev
+- iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
+- A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
+- No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
+
+
+### FM-01J iPhone review usability correction — 27 December 2026
+- Added staging-only synthetic dataset controls directly to Data Health so reviewers can load the full multi-module fixture without navigating away to More.
+- Kept all seven Data Health categories visible, including explicit no-issues states and per-category counts.
+- Clarified the local restore flow: choose a compatible JSON backup through the iOS Files picker; the validated record-count preview and Replace / Cancel actions appear after file selection. There is no in-app backup-file list.
+- Same consolidated PR #260; exact-head validation and refreshed preview pending. No merge or production action authorised.
+
+
+### FM-01J corrected Data Health preview — 27 December 2026
+- Latest code commit 3fbb6da6e371f5a649a044b80064341878b17b6e passed the dedicated Cloudflare Pages build and deployment: https://52226e3e.mymoney-next-staging.pages.dev (deployment 52226e3e-9c4a-4432-be3b-db4aebeeeb62).
+- The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
+- Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
+- iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.

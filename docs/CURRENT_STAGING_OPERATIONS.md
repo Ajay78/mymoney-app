@@ -153,3 +153,21 @@ For every deployed frontend feature preview presented to the user, provide a **s
 - Ask the user to report **Passed** or describe the issue. Treat acceptance as applying to the reviewed deployed feature only.
 
 Keep comprehensive automated tests and developer-side regression verification in CI/PR work. They are separate from the user's concise manual acceptance checklist. Do not reduce automated coverage merely to keep the user-facing checklist short.
+
+
+## FM-01J consolidated implementation — 27 December 2026
+
+PR #260 is the single draft implementation PR for FM-01J, targeting `staging-next`. It is not merged. The branch is `feat/fm01j-platform-data-safety-bulk`.
+
+The implementation adds read-only cross-module Data Health findings, legacy payment/recurring reminders, auditable review decisions, and current-schema local JSON export/restore with validation and explicit replacement. The PR remains in progress; exact-head automated checks and Pages deployment have not yet been verified.
+
+The staging Preview remains synthetic-only. Do not enter personal financial data. Google Drive/OAuth, Worker/D1/API integration, legacy-format conversion and production resources remain untouched.
+
+
+## FM-01J validation update — 27 December 2026
+
+- Frontend Next verification passed on application commit `a6ef3718420300044ed27bcb0e92ab83d63d38ca`, workflow run #1165: TypeScript, ESLint, **43 test files / 413 tests**, and production build all passed.
+- Dedicated Cloudflare Pages project `mymoney-next-staging` preview deployment `2584a76c-4ec3-4f6e-91ab-9585f482fef6` succeeded for the same application commit: https://2584a76c.mymoney-next-staging.pages.dev
+- iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
+- A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
+- No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.

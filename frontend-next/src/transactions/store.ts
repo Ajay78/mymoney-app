@@ -11,7 +11,7 @@ export type CashAdjustment = { id: string; accountId: string; date: string; dire
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 export type AuditEvent = {
   id: string; timestamp: string; action: "create" | "update" | "delete";
-  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment" | "investment-holding" | "investment-valuation" | "investment-contribution" | "investment-basis-adjustment" | "liability" | "manual-asset" | "wealth-account-classification";
+  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment" | "investment-holding" | "investment-valuation" | "investment-contribution" | "investment-basis-adjustment" | "liability" | "manual-asset" | "wealth-account-classification" | "workspace" | "data-health-review" | "duplicate-review";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
@@ -65,6 +65,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isArrayOfRecords(value: unknown): value is Record<string, unknown>[] {
   return Array.isArray(value) && value.every(isRecord);
 }
+function validateCurrentWorkspaceEnvelope(value: unknown): WorkspaceEnvelope {
+  if (!isRecord(value) || value.schemaVersion !== 1 || !isRecord(value.data)) {
+    throw new Error("This backup is not a supported My Money Next workspace file. Nothing was changed.");
+  }
+  const data = value.data;
+  const recordCollections = [
+    "cashAdjustments", "reconciliations", "cashLegacyReviews", "duplicateReviews",
+    "lendingLoans", "lendingPoolFunds", "lendingPoolAdjustments", "lendingPoolReconciliations",
+    "budgets", "goals", "goalEntries", "recurringTemplates", "recurringOccurrences", "paymentCommitments",
+    "investmentHoldings", "investmentValuations", "investmentContributions", "investmentBasisAdjustments",
+    "liabilities", "manualAssets",
+  ];
+  for (const key of recordCollections) {
+    const collection = data[key];
+    if (!Array.isArray(collection) || !collection.every((item) => isRecord(item) && typeof item.id === "string" && item.id.length > 0)) {
+      throw new Error("The backup is incomplete or has invalid " + key + " records. Your current workspace was not changed.");
+    }
+  }
+  if (!Array.isArray(data.dataHealthReviews) || !data.dataHealthReviews.every((item) => isRecord(item) && typeof item.key === "string" && ["expected", "dismissed"].includes(String(item.status)))) {
+    throw new Error("The backup contains invalid Data Health review decisions. Your current workspace was not changed.");
+  }
+  if (!Array.isArray(data.brokerCashAccountIds) || !data.brokerCashAccountIds.every((item) => typeof item === "string")) {
+    throw new Error("The backup contains invalid account classifications. Your current workspace was not changed.");
+  }
+  if (data.lendingPoolOpeningBalance !== null && !isRecord(data.lendingPoolOpeningBalance)) {
+    throw new Error("The backup contains an invalid Lending Pool opening balance. Your current workspace was not changed.");
+  }
+  return validateEnvelope(value);
+}
 function validateEnvelope(value: unknown): WorkspaceEnvelope {
   if (!isRecord(value) || value.schemaVersion !== 1 || !isRecord(value.data)
     || typeof value.createdAt !== "string" || typeof value.updatedAt !== "string") {
@@ -92,7 +121,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   const validAudit = Array.isArray(data.auditLog) && data.auditLog.every((item) => isRecord(item)
     && typeof item.id === "string" && typeof item.timestamp === "string"
     && ["create", "update", "delete"].includes(String(item.action))
-    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment", "investment-holding", "investment-valuation", "investment-contribution", "investment-basis-adjustment", "liability", "manual-asset", "wealth-account-classification"].includes(String(item.entityType))
+    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment", "investment-holding", "investment-valuation", "investment-contribution", "investment-basis-adjustment", "liability", "manual-asset", "wealth-account-classification", "workspace", "data-health-review", "duplicate-review"].includes(String(item.entityType))
     && typeof item.entityId === "string" && typeof item.label === "string"
     && ("before" in item) && ("after" in item));
   if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
@@ -227,6 +256,59 @@ loadWorkspace();
 export function getWorkspaceSnapshot(): WorkspaceSnapshot { return snapshot; }
 export function getStorageError(): string { return storageError; }
 export function subscribeWorkspace(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); }
+export type WorkspaceImportPreview = { schemaVersion: 1; recordCounts: Record<string, number>; totalRecords: number };
+export function serializeWorkspaceBackup(): string {
+  if (storageError) throw new Error(storageError);
+  const now = new Date().toISOString();
+  return JSON.stringify({ schemaVersion: 1, createdAt, updatedAt: now, data: clone(snapshot) }, null, 2);
+}
+export function previewWorkspaceImport(raw: string): WorkspaceImportPreview {
+  if (raw.length > 10 * 1024 * 1024) throw new Error("Backup files must be 10 MB or smaller. Your current workspace was not changed.");
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw) as unknown; }
+  catch { throw new Error("This file is not valid JSON. Your current workspace has not been changed."); }
+  const envelope = validateCurrentWorkspaceEnvelope(parsed);
+  const recordCounts: Record<string, number> = {};
+  let totalRecords = 0;
+  for (const [key, value] of Object.entries(envelope.data)) {
+    const amount = Array.isArray(value) ? value.length : value && typeof value === "object" ? 1 : 0;
+    if (amount) { recordCounts[key] = amount; totalRecords += amount; }
+  }
+  return { schemaVersion: 1, recordCounts, totalRecords };
+}
+export function restoreWorkspaceBackup(raw: string): WorkspaceImportPreview {
+  if (raw.length > 10 * 1024 * 1024) throw new Error("Backup files must be 10 MB or smaller. Your current workspace was not changed.");
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw) as unknown; }
+  catch { throw new Error("This file is not valid JSON. Your current workspace has not been changed."); }
+  const imported = validateCurrentWorkspaceEnvelope(parsed);
+  const now = new Date().toISOString();
+  const count = (value: unknown) => Array.isArray(value) ? value.length : value && typeof value === "object" ? 1 : 0;
+  const before = Object.fromEntries(Object.entries(snapshot).map(([key, value]) => [key, count(value)]));
+  const after = Object.fromEntries(Object.entries(imported.data).map(([key, value]) => [key, count(value)]));
+  const restoreEvent = makeEvent("update", "workspace", "workspace", "Workspace restored from local file", before, after,
+    "Full local workspace replacement after schema and integrity validation.");
+  const next = { ...clone(imported.data), auditLog: [...imported.data.auditLog, restoreEvent].slice(-250) };
+  const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt: imported.createdAt, updatedAt: now, data: next };
+  try {
+    if (typeof window === "undefined") throw new Error("Browser storage is unavailable.");
+    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(envelope));
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "storage error";
+    throw new Error(`Could not restore local data: ${detail}. Your current workspace remains active.`);
+  }
+  createdAt = imported.createdAt;
+  storageError = "";
+  publish(clone(next));
+  const recordCounts: Record<string, number> = {};
+  let totalRecords = 0;
+  for (const [key, value] of Object.entries(imported.data)) {
+    const amount = count(value);
+    if (amount) { recordCounts[key] = amount; totalRecords += amount; }
+  }
+  return { schemaVersion: 1, recordCounts, totalRecords };
+}
+
 export const getSharedAccounts = () => snapshot.accounts;
 export const getSharedTransactions = () => snapshot.transactions;
 export const getSharedCashAdjustments = () => snapshot.cashAdjustments;
@@ -310,9 +392,11 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     ...(patch.lendingLoans ? auditDiff(snapshot.lendingLoans, patch.lendingLoans, "lending-loan", (item) => String(item.borrower ?? "Borrower"), reason) : []),
     ...(patch.lendingPoolFunds ? auditDiff(snapshot.lendingPoolFunds, patch.lendingPoolFunds, "lending-pool-fund", () => "Lending Pool funding", reason) : []),
     ...(patch.lendingPoolAdjustments ? auditDiff(snapshot.lendingPoolAdjustments, patch.lendingPoolAdjustments, "lending-pool-adjustment", () => "Lending Pool adjustment", reason) : []),
-    ...(patch.lendingPoolOpeningBalance ? auditDiff(snapshot.lendingPoolOpeningBalance ? [snapshot.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}] : [], [patch.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}], "lending-pool-opening", () => "Lending Pool opening balance", reason) : []),
+    ...(patch.lendingPoolOpeningBalance !== undefined ? auditDiff(snapshot.lendingPoolOpeningBalance ? [snapshot.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}] : [], patch.lendingPoolOpeningBalance ? [patch.lendingPoolOpeningBalance as Record<string, unknown> & {id:string}] : [], "lending-pool-opening", () => "Lending Pool opening balance", reason) : []),
     ...(patch.lendingPoolReconciliations ? auditDiff(snapshot.lendingPoolReconciliations, patch.lendingPoolReconciliations, "lending-pool-reconciliation", (item) => `Pool reconciliation ${String(item.date ?? "")}`, reason) : []),
     ...(patch.cashLegacyReviews ? auditDiff(snapshot.cashLegacyReviews, patch.cashLegacyReviews, "cash-legacy-review", (item) => item.key, reason) : []),
+    ...(patch.dataHealthReviews ? auditDiff(snapshot.dataHealthReviews.map(item => ({ ...item, id: item.key })), patch.dataHealthReviews.map(item => ({ ...item, id: item.key })), "data-health-review", item => item.title, reason) : []),
+    ...(patch.duplicateReviews ? auditDiff(snapshot.duplicateReviews, patch.duplicateReviews, "duplicate-review", () => "Possible duplicate decision", reason) : []),
     ...(patch.budgets ? auditDiff(snapshot.budgets, patch.budgets, "budget", (item) => String(item.category ?? "Budget"), reason) : []),
     ...(patch.goals ? auditDiff(snapshot.goals, patch.goals, "goal", (item) => String(item.name ?? "Savings goal"), reason) : []),
     ...(patch.goalEntries ? auditDiff(snapshot.goalEntries, patch.goalEntries, "goal-entry", (item) => String(item.note ?? item.kind ?? "Goal activity"), reason) : []),

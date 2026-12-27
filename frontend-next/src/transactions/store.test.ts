@@ -322,4 +322,52 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(store.getWorkspaceSnapshot().liabilities[0]?.recurringTemplateId).toBeUndefined();
     expect(store.getWorkspaceSnapshot().recurringTemplates).toHaveLength(0);
   });
+  it("exports a versioned workspace, previews it without mutation, and restores only after explicit confirmation", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const before = store.getWorkspaceSnapshot();
+    const backup = store.serializeWorkspaceBackup();
+    const preview = store.previewWorkspaceImport(backup);
+    expect(preview.schemaVersion).toBe(1);
+    expect(preview.recordCounts.accounts).toBe(before.accounts.length);
+    expect(store.getWorkspaceSnapshot()).toEqual(before);
+    store.setSharedAccounts([...before.accounts, { ...before.accounts[0], id: "restore-added", name: "Temporary" }]);
+    expect(store.getSharedAccounts()).toHaveLength(before.accounts.length + 1);
+    const restored = store.restoreWorkspaceBackup(backup);
+    expect(restored.totalRecords).toBeGreaterThan(0);
+    expect(store.getSharedAccounts()).toEqual(before.accounts);
+    expect(store.getWorkspaceSnapshot().auditLog.at(-1)).toMatchObject({
+      entityType: "workspace", entityId: "workspace", label: "Workspace restored from local file",
+    });
+  });
+
+  it("rejects invalid backup files without changing the active workspace", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const before = store.getWorkspaceSnapshot();
+    expect(() => store.previewWorkspaceImport("{bad")).toThrow(/not valid JSON/);
+    expect(() => store.restoreWorkspaceBackup(JSON.stringify({ schemaVersion: 99 }))).toThrow(/supported My Money Next workspace file/);
+    const incomplete = JSON.parse(store.serializeWorkspaceBackup()); delete incomplete.data.investmentHoldings;
+    expect(() => store.previewWorkspaceImport(JSON.stringify(incomplete))).toThrow(/invalid investmentHoldings records/);
+    expect(store.getWorkspaceSnapshot()).toEqual(before);
+  });
+
+  it("allows a validated backup to recover a workspace whose saved browser JSON is malformed", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const source = await import("./store");
+    const backup = source.serializeWorkspaceBackup();
+    localStorage.setItem(source.WORKSPACE_STORAGE_KEY, "{broken");
+    vi.resetModules();
+    const damaged = await import("./store");
+    expect(damaged.getStorageError()).toMatch(/malformed JSON/);
+    const result = damaged.restoreWorkspaceBackup(backup);
+    expect(result.totalRecords).toBeGreaterThan(0);
+    expect(damaged.getStorageError()).toBe("");
+    expect(damaged.getSharedAccounts()).toHaveLength(2);
+    expect(damaged.getWorkspaceSnapshot().auditLog.at(-1)?.entityType).toBe("workspace");
+  });
+
 });

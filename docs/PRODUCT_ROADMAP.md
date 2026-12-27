@@ -1343,3 +1343,37 @@ After FM-01I Reports and FM-01J Settings are integrated, standardise navigation 
 - Extended the shared outlined SVG icon system to every shortcut card in More, including Settings & Backups, and the workspace identity icon.
 - Added matching hover, keyboard-focus, pressed/tap and reduced-motion behaviour without changing shortcut labels, descriptions, destinations or card layout.
 - Added regression coverage for all ten More shortcuts and navigation from a shortcut. Exact-head CI and a refreshed isolated staging preview are required before iPhone re-review; keep PR open until that review and explicit merge approval.
+
+
+## FM-01J bulk implementation checkpoint — 27 December 2026
+
+The user requested the complete FM-01J Data Health, Audit and safe data portability work to be delivered together in one PR. PR #260 is the single consolidated draft against `staging-next` (branch `feat/fm01j-platform-data-safety-bulk`). It includes cross-module read-only Data Health checks, audited review decisions, local JSON export/validated restore with a record-count preview and explicit whole-workspace replacement. This does not create a series of follow-up PRs.
+
+Legacy parity was checked against `main` at `0bd19e7df9607ca3b06e550ae0e5fe7261de3a37`, `index.html` Data Health and Settings sections. The new frontend also checks canonical Next-only collections where their records are available. Findings never silently repair, delete or deduplicate financial records.
+
+**Important scope boundary:** local JSON export/restore is implemented for the current versioned Next workspace only. Legacy-format conversion and Google Drive OAuth/automatic backup/Drive restore are not enabled in the public synthetic preview; they require a separate, field-mapped migration and independently verified backend isolation. No Worker, D1, API, OAuth, Drive credential, production data, production Pages or `main` changes are included.
+
+Status: implementation in progress; exact-head TypeScript, ESLint, unit tests, production build, isolated Pages preview and iPhone review remain pending. PR #260 is draft/open/unmerged. Production remains untouched.
+
+
+## FM-01J validation update — 27 December 2026
+
+- Frontend Next verification passed on application commit `a6ef3718420300044ed27bcb0e92ab83d63d38ca`, workflow run #1165: TypeScript, ESLint, **43 test files / 413 tests**, and production build all passed.
+- Dedicated Cloudflare Pages project `mymoney-next-staging` preview deployment `2584a76c-4ec3-4f6e-91ab-9585f482fef6` succeeded for the same application commit: https://2584a76c.mymoney-next-staging.pages.dev
+- iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
+- A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
+- No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
+
+
+### FM-01J iPhone review usability correction — 27 December 2026
+- The first iPhone review found that Data Health appeared empty because the detailed synthetic dataset loader was only reachable from More, while the direct Data Health entry initially used the small baseline workspace. The isolated staging-only Load sample data / Reset sample data controls are now also visible at the top of Data Health.
+- All seven Data Health groups remain visible with explicit zero-item states, rather than disappearing when no findings are present.
+- Settings now explains that Choose backup file opens the iOS Files picker and that validation counts plus Replace / Cancel appear only after a compatible My Money JSON file is selected; it is not a list of saved backups.
+- The usability correction is on the same FM-01J branch/PR #260. Exact-head CI and the refreshed Pages preview are pending; no iPhone acceptance or merge is implied.
+
+
+### FM-01J corrected Data Health preview — 27 December 2026
+- Latest code commit 3fbb6da6e371f5a649a044b80064341878b17b6e passed the dedicated Cloudflare Pages build and deployment: https://52226e3e.mymoney-next-staging.pages.dev (deployment 52226e3e-9c4a-4432-be3b-db4aebeeeb62).
+- The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
+- Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
+- iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.

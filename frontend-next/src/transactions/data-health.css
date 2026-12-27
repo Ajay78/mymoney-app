@@ -1,5 +1,5 @@
 .data-health-workspace{display:grid;gap:16px}
-.data-health-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.data-health-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .data-health-stats>div{display:grid;gap:5px;padding:13px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface)}
 .data-health-stats small{color:var(--color-text-muted);font-size:10px;font-weight:750;letter-spacing:.06em}
 .data-health-stats strong{font-size:23px;font-variant-numeric:tabular-nums}
@@ -24,4 +24,4 @@
 .data-health-reviewed-item strong{font-size:12px}
 .data-health-reviewed-item span,.data-health-reviewed-item small{font-size:11px;color:var(--color-text-muted);line-height:1.4}
 .data-health-reviewed-item .ds-button{flex:0 0 auto;min-height:34px;font-size:11px}
-@media(max-width:380px){.data-health-stats{gap:6px}.data-health-stats>div{padding:10px}.data-health-stats strong{font-size:20px}.data-health-reviewed-item{flex-direction:column}.data-health-actions .ds-button{flex:1 1 auto}}
+@media(max-width:560px){.data-health-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}\n@media(max-width:380px){.data-health-stats{gap:6px}.data-health-stats>div{padding:10px}.data-health-stats strong{font-size:20px}.data-health-reviewed-item{flex-direction:column}.data-health-actions .ds-button{flex:1 1 auto}}

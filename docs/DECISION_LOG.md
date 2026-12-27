@@ -799,3 +799,24 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Decision:** User completed the short iPhone staging checklist for Budgets v2 and explicitly replied **Passed**.
 - **Acceptance boundary:** This records user-facing staging/device acceptance only. It is not merge approval. PR #238 remains open/draft/unmerged, targeting `staging-next`. Exact-head automated unit-test and lint verification remains outstanding; do not mark the milestone fully complete until that verification is recorded.
 - **Production:** No production `main`, Pages, Worker, D1, OAuth, Drive, configuration or real financial data changes.
+
+
+### DEC-069 — Consolidate FM-01J data safety work in one PR
+- **Date:** 27 December 2026
+- **Status:** Approved for implementation; staging review pending
+- **Decision:** Deliver the complete frontend-safe FM-01J Data Health, Audit and local data portability scope together in one consolidated PR against `staging-next`, rather than splitting it into several PRs.
+- **Scope:** Cross-module read-only integrity checks; reversible and audited review decisions; audit coverage for Data Health/duplicate decisions and workspace restore; versioned local JSON export and validated restore with preview and explicit replacement.
+- **Safety boundary:** Synthetic/mock browser-local data only. No automatic record repair, no destructive deduplication, no legacy-format migration, no Google Drive/OAuth/automatic cloud backup, no Worker/D1/API integration, no production credentials, production data, production Pages or `main` changes.
+- **Rationale:** One complete user review and staging acceptance unit, with data safety and existing financial semantics preserved.
+- **Affected documents:** `PRODUCT_ROADMAP.md`, `FEATURE_REGISTER.md`, `FM-01_PR_HISTORY_AUDIT.md`, `CURRENT_STAGING_OPERATIONS.md`, `FRONTEND_MODERNIZATION_PLAN.md`, and `FM-01J_PLATFORM_DATA_SAFETY_AUDIT.md`.
+- **Approval reference:** User instruction on 27 December 2026: “Implement in bulk at same pr in one go.”
+- **Consequences:** PR #260 is the sole implementation PR. It must pass exact-head CI, isolated Pages preview and iPhone review before merge. Google Drive and legacy-format migration remain deferred until separately mapped and isolated.
+
+
+## FM-01J validation update — 27 December 2026
+
+- Frontend Next verification passed on application commit `a6ef3718420300044ed27bcb0e92ab83d63d38ca`, workflow run #1165: TypeScript, ESLint, **43 test files / 413 tests**, and production build all passed.
+- Dedicated Cloudflare Pages project `mymoney-next-staging` preview deployment `2584a76c-4ec3-4f6e-91ab-9585f482fef6` succeeded for the same application commit: https://2584a76c.mymoney-next-staging.pages.dev
+- iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
+- A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
+- No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
