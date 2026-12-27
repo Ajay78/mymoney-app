@@ -203,22 +203,24 @@ async function performWorkspaceSyncConnect(
     if (queued && queued.workspaceId === current.workspaceId) {
       const merged = mergeWorkspaceSnapshots(queued.base, remote.snapshot, queued.local);
       if (merged.conflicts.length) {
+        replaceLocal(queued.local);
         activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = queued.local;
         conflictBase = queued.base; conflictLocal = queued.local;
-        replaceLocal(queued.local);
         bootstrapped = true;
         publish("conflict", "Offline changes overlap newer server changes. Both copies were preserved; sync is paused: " + merged.conflicts.slice(0, 8).join(", "));
         return;
       }
+      replaceLocal(merged.snapshot);
       activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = merged.snapshot;
-      replaceLocal(merged.snapshot); bootstrapped = true;
+      bootstrapped = true;
       publish("syncing", "Resuming encrypted offline changes.");
       await drainQueue();
       return;
     }
     archiveLocalSnapshot(current.workspaceId, getLocal());
-    activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; workspaceState = remote.state;
-    latestLocal = remote.snapshot; replaceLocal(remote.snapshot); bootstrapped = true;
+    replaceLocal(remote.snapshot);
+    activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state;
+    latestLocal = remote.snapshot; bootstrapped = true;
     publish("synced", "Authenticated workspace loaded. The server snapshot is now the source of truth; previous local data was preserved in a local archive.");
   } catch (error) {
     bootstrapped = true;
