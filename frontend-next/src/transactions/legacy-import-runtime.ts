@@ -7,7 +7,6 @@ import { localBackupProvider, type BackupProvider } from "../backup/backup-manag
 import { reconcileWorkspaceSnapshots } from "./legacy-import-financial-projection";
 import type { WorkspaceSnapshot } from "./store";
 import type { ImportIdempotencyResult, ImportRemoteSnapshot, LegacyImportRuntime } from "./legacy-import-orchestrator";
-import type { ImportJournalRecord } from "./legacy-import-journal";
 
 type RemoteValue = Readonly<{
   snapshot: WorkspaceSnapshot;
@@ -201,7 +200,7 @@ export function buildLegacyImportMutationBody(args: {
   revisions: Record<string, number>;
   settingsBefore: Record<string, unknown>;
   idempotencyKey: string;
-}): { body: string; changeCount: number; requestSha256Input: string } {
+}): { body: string; changeCount: number } {
   if (!args.workspaceId || !Number.isSafeInteger(args.preImportRevision) || args.preImportRevision < 1) {
     throw new TypeError("A valid workspace and pre-import revision are required.");
   }
