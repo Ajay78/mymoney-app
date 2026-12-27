@@ -1466,3 +1466,7 @@ No FM-01K integration feature is marked Completed. Production and legacy resourc
 | FM-01K-MIG-01 | Legacy-to-Next financial data migration | In progress; import disabled | Source mapping remains read-only. New PR #287 adds exact-source SHA-256 manifest generation, privacy-minimised count/diagnostic reporting, verified same-device rollback checkpoints and guard-before-restore. It does not import or upload financial data. |
 
 Production, legacy app, production Worker/D1, Google Drive and real-data import remain untouched and separately gated.
+
+## FM-01K atomic import preflight reconciliation — 27 December 2026
+
+The atomic import preflight helper and protocol are now carried forward on reconciled draft PR #290, based on the current staging head after PR #287 merged. The helper counts inserts, updates, deletes and settings together, calculates exact serialized request size, and blocks when source fingerprint, mapper, queue, in-flight mutation, revision, 100-change, or 256 KiB limits fail. Oversized candidates are rejected rather than split. Import remains disabled; no source upload or D1 write is introduced. See [atomic import protocol](FM-01K_ATOMIC_IMPORT_PROTOCOL.md).
