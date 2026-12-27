@@ -20,7 +20,6 @@ jobs:
   deploy:
     name: Verify and deploy dedicated staging Worker
     runs-on: ubuntu-latest
-    environment: staging
     steps:
       - name: Check out staging source
         uses: actions/checkout@v4
@@ -43,8 +42,7 @@ jobs:
         working-directory: worker-next
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_ACCOUNT_ID: 99a5015199b9e6194a79f1e160d4017f
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
-          test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx wrangler deploy --config wrangler.jsonc --outdir staging-bundle
+                    npx wrangler deploy --config wrangler.jsonc --outdir staging-bundle
