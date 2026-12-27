@@ -93,3 +93,10 @@ Exact code head `79b0db0b11475166196663dfa27cc6b40e8481bd` passed frontend workf
 Added a typed browser client for consistent workspace snapshot reads and atomic mutation requests. It uses same-origin relative paths, no-store caching and same-origin credentials; mutation writes include the double-submit CSRF header and the expected workspace revision, changes and idempotency key. Client-side validation prevents malformed mutation envelopes before network access. It is not wired into the local store or UI.
 
 Exact code head `ee354d8dc0d1cb684a010abe3402d7ca5054dacf` passed frontend workflow `52105915257` (48 files / 470 tests, typecheck, lint and build) and Worker workflow `52105915218`. Live API and D1 remain disabled.
+
+
+## Live staging topology checkpoint (read-only, 27 December 2026)
+
+The live Cloudflare inventory confirms that the staging Worker still has workers.dev disabled and no incoming Pages Service Binding reported. The Pages project is the dedicated mymoney-next-staging project; production deployments are disabled while preview deployments are enabled for all branches. Pages reports Functions support enabled, but no environment variables were configured in the project response. The branch preview was in its build stage during inspection. No Cloudflare configuration was changed.
+
+Treat PR previews as public/synthetic-only until access protection is evidenced. The Pages proxy remains unconnected. Exact service-binding target, environment separation, stable origin/RP ID, D1 identity and client-IP/rate-limit behaviour remain pre-enable gates.
