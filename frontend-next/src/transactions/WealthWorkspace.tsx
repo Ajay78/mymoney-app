@@ -23,6 +23,14 @@ export default function WealthWorkspace() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const model = useMemo(() => selectWealthModel(data, today()), [data]);
+  const assetMix = [
+    { label: "Bank & Cash", value: model.bankCashPaise },
+    { label: "Broker cash", value: model.brokerCashPaise },
+    { label: "Investments", value: model.holdingsPaise },
+    { label: "Personal Lending", value: model.lendingReceivablesPaise },
+    { label: "Property & Other", value: model.manualAssetsPaise },
+  ].filter(item => item.value > 0);
+  const assetMixTotal = assetMix.reduce((sum, item) => sum + item.value, 0);
 
   function resetForm() { setShowForm(false); setEditing(null); setName(""); setCategory("Property"); setValue(""); setValuationDate(today()); setNote(""); setError(""); }
   function startEdit(asset: ManualAsset) { setEditing(asset.id); setName(asset.name); setCategory(asset.category); setValue(String(minorUnitsToRupees(asset.valuePaise))); setValuationDate(asset.valuationDate ?? today()); setNote(asset.note ?? ""); setShowForm(true); setError(""); }
@@ -60,6 +68,15 @@ export default function WealthWorkspace() {
       <article><span>Total assets</span><strong>{money(model.totals.assetsPaise)}</strong></article>
       <article><span>Total liabilities</span><strong>{money(model.liabilitiesPaise)}</strong></article>
     </div>
+    <section className="wealth-section wealth-mix-section">
+      <div className="wealth-section-heading"><div><h2>Asset allocation</h2><p>Where your recorded assets are held.</p></div></div>
+      {assetMix.length === 0 ? <p className="wealth-empty">Add balances or holdings to see your asset mix.</p> : <>
+        <div className="wealth-mix-bar" role="img" aria-label={assetMix.map(item => `${item.label} ${Math.round(item.value / assetMixTotal * 100)} percent`).join(", ")}>
+          {assetMix.map(item => <span key={item.label} className={`wealth-mix-segment wealth-mix-${item.label.toLowerCase().replace(/[^a-z]+/g, "-")}`} style={{ width: `${item.value / assetMixTotal * 100}%` }} />)}
+        </div>
+        <div className="wealth-mix-legend">{assetMix.map(item => <div key={item.label}><span><i className={`wealth-mix-dot wealth-mix-${item.label.toLowerCase().replace(/[^a-z]+/g, "-")}`} />{item.label}</span><strong>{Math.round(item.value / assetMixTotal * 100)}%</strong></div>)}</div>
+      </>}
+    </section>
     <div className="wealth-breakdown-grid">
       <article className="wealth-breakdown-card"><div><span>Bank &amp; Cash</span><strong>{money(model.bankCashPaise)}</strong></div><small>Calculated account balances and Cash Wallet · counted once</small></article>
       <article className="wealth-breakdown-card"><div><span>Investment holdings</span><strong>{money(model.holdingsPaise)}</strong></div><small>Latest manual valuations plus explicitly linked later contributions</small></article>
