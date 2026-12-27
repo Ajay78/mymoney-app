@@ -17,6 +17,7 @@ import { connectWorkspaceSync, resolveWorkspaceConflict, stopWorkspaceSync } fro
 import { getWorkspaceSnapshot, hydrateWorkspaceFromRemote, setWorkspaceSyncBootstrapPending } from "./transactions/store";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, WORKSPACE_STORAGE_KEY, type WorkspaceImportPreview } from "./transactions/store";
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
+import { buildLegacyMigrationManifest, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
@@ -102,6 +103,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   const [importDraft, setImportDraft] = useState("");
   const [importPreview, setImportPreview] = useState<WorkspaceImportPreview | null>(null);
   const [legacyPreview, setLegacyPreview] = useState<LegacyMigrationResult | null>(null);
+  const [legacyManifest, setLegacyManifest] = useState<MigrationDryRunManifest | null>(null);
   const [legacyFileName, setLegacyFileName] = useState("");
   const [dataMessage, setDataMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -168,14 +170,17 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     finally { setBusy(false); }
   }
   async function previewLegacyFile(file?: File) {
-    setLegacyPreview(null); setLegacyFileName("");
+    setLegacyPreview(null); setLegacyManifest(null); setLegacyFileName("");
     if (!file) return;
     setBusy(true);
     try {
-      const parsed: unknown = JSON.parse(await file.text());
+      const sourceText = await file.text();
+      const parsed: unknown = JSON.parse(sourceText);
       const result = convertLegacyBackup(parsed);
+      const manifest = await buildLegacyMigrationManifest(sourceText, result);
       setLegacyFileName(file.name);
       setLegacyPreview(result);
+      setLegacyManifest(manifest);
       setDataMessage(result.issues.some(item => item.severity === "error")
         ? "Dry run finished. Review the blocking issues below; nothing was imported."
         : "Dry run finished. The candidate is reviewable; nothing was imported.");
@@ -229,11 +234,13 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       <p className="settings-footnote">Choose your legacy JSON file to run a read-only conversion check in this browser. The file is not uploaded, saved, or imported. Use synthetic data only in this public staging preview—do not select a personal financial backup here.</p>
       <div className="settings-data-actions">
         <label className="ds-button ds-button--secondary settings-import-label">Choose legacy backup<input type="file" accept="application/json,.json" disabled={busy} onChange={(event) => void previewLegacyFile(event.currentTarget.files?.[0])} /></label>
-        {legacyPreview && <button type="button" className="ds-button ds-button--ghost" onClick={() => { setLegacyPreview(null); setLegacyFileName(""); }}>Clear dry run</button>}
+        {legacyPreview && <button type="button" className="ds-button ds-button--ghost" onClick={() => { setLegacyPreview(null); setLegacyManifest(null); setLegacyFileName(""); }}>Clear dry run</button>}
       </div>
       {legacyPreview && <div className="settings-import-preview" role="region" aria-label="Legacy migration dry-run results">
         <strong>{legacyFileName} · {legacyPreview.candidate ? "Candidate checks passed" : "Review required"}</strong>
-        <p>{legacyPreview.candidate ? "A conversion candidate was built in memory. It has not changed this workspace." : "Blocking issues were found. No candidate can be used for import."} Import is disabled in this release.</p>
+        {legacyManifest && <p><strong>Source SHA-256:</strong> <code>{legacyManifest.source.sha256}</code><br />{legacyManifest.source.byteLength.toLocaleString("en-IN")} bytes · mapper {legacyManifest.mapperVersion} · {legacyManifest.source.totalRecordCount} source records including {legacyManifest.source.nestedRepaymentCount} nested repayments.</p>}
+        <p>{legacyPreview.candidate ? "A conversion candidate was built in memory. It has not changed this workspace." : "Blocking issues were found. No candidate can be used for import."} Import is disabled in this release. The manifest is a local dry-run summary only; no source file is uploaded or changed.</p>
+        {legacyManifest && <p>{legacyManifest.diagnostics.blockingCount} blocking issues · {legacyManifest.diagnostics.warningCount} warnings · import eligible: {String(legacyManifest.importEligible)}.</p>}
         <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
         {legacyPreview.financialProjection && <div className="settings-migration-projection">
           <p><strong>Projected balances through {legacyPreview.financialProjection.asOfDate}</strong></p>
