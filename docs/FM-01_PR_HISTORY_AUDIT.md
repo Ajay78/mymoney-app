@@ -1414,3 +1414,19 @@ All four GitHub PR records were verified closed/merged after the sequence. No un
 - Removed the duplicate import in staging commit `891b3ef23b46da6f0a821c7d40286eb75ad71fdd`.
 - Cloudflare Pages Preview deployment `c1f392d5-cdb3-4a3a-9da6-bfe9d2885a6a` completed both build and deploy successfully for that exact commit and updated the stable staging alias.
 - This is frontend build verification only. D1 migration 0007 remains unapplied; live browser API and iPhone sync acceptance remain open.
+
+
+
+## FM-01K follow-up PR reconciliation — 27 December 2026
+
+| PR | Scope | Exact head | State / evidence |
+|---|---|---|---|
+| #285 | Recovery-code rotation and sync conflict regression tests | `0060f2fe06417588b2d02e8ccb5be3ea392bed75` | Open draft; Worker run `52127893983` and frontend run `52127894093` passed. Not merged. |
+| #286 | Protected server audit-history read API and Audit History integration | `dd29650dc787cff26a22dcae511a53d0c9035aaa` | Merged to `staging-next` as `09dd30badf9d8dd9d86b042b7008d584ce2ad979`; Worker run `52129404772` and frontend run `52129404783` passed. |
+| #287 | Migration dry-run manifest, source fingerprint and verified local rollback checkpoints | Branch `fm01k-migration-safety` | Implementation in progress; staging-only source changes; CI pending at PR creation. |
+
+PR #286 does not change schema or D1 data; audit reads are bounded, same-origin and session-protected. The Cloudflare preview comment for the old shared legacy Worker reported a failed, not-deployed build; it did not deploy to production. The dedicated Next staging Worker is managed only by its staging workflow.
+
+Migration 0007 was subsequently applied to the dedicated staging D1 (not production), with a pre-migration time-travel bookmark; seven migrations and 10 triggers were verified. User iPhone sync acceptance passed for the listed session, online/offline, refresh, edit/delete and private Safari cases. Competing multi-session conflict remains unverified.
+
+PR #287 is deliberately a dry-run/recovery-safety milestone only. It does not enable legacy import, remote D1 bulk writes, production changes or use of the personal legacy backup in public preview.

@@ -1596,3 +1596,15 @@ The active Integration & Release workstream has advanced beyond the earlier sour
 - Production `main`, production Pages/Worker/D1, OAuth/Drive backup and the legacy application remain untouched. No real financial records have been imported or synced.
 
 Detailed implementation, limitations and gates: [FM-01K Workspace Sync Implementation](FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). FM-01 remains In Progress; do not mark integration complete or proceed to production without exact-head checks, stable-origin live testing, iPhone acceptance, documented migration/rollback evidence and separate explicit approval.
+
+
+
+## FM-01K current checkpoint — 27 December 2026 (supersedes older pending-state notes)
+
+- PRs #280–#283 remain merged to `staging-next`; migration 0007 has since been applied to the dedicated staging D1. A pre-migration time-travel bookmark was captured; seven migrations and 10 triggers were verified. The staging workspace contains no imported personal financial records.
+- The user completed the iPhone staging acceptance for passkey/session, sync, refresh persistence, offline save/retry, edit/delete persistence, sign-out, fresh login, restart and private Safari sign-in. Simultaneous multi-session conflict remains unverified; do not claim that manual scenario passed.
+- PR #286 adds protected server audit-history reads and is merged as `09dd30badf9d8dd9d86b042b7008d584ce2ad979` after Worker/frontend CI passed.
+- PR #285 is still an open draft for automated recovery-code rotation and conflict regression coverage; exact-head Worker/frontend CI passed. It has not been merged.
+- PR #287 is the staging-first migration safety milestone: exact-source fingerprinting, privacy-minimised dry-run manifest and verified local rollback/guard checkpoints. Import remains disabled; no personal source backup may be selected in public Pages previews.
+- Next migration gate is a private/local rehearsal and a reviewed atomic import transaction. Do not chunk a financial import into multiple writes. A local browser checkpoint is not a rollback for a committed remote D1 transaction.
+- Production `main`, production Pages/Worker/D1, legacy app, Google Drive and real financial-data migration remain untouched. Separate explicit approval is required for any real-data import or production cutover.

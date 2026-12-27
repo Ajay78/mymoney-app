@@ -559,3 +559,15 @@ This checkpoint supersedes earlier FM-01K notes that described the Next Worker a
 - No real financial records have been imported or synced. Production `main`, production Worker/D1, OAuth/Drive and the legacy app remain untouched.
 
 Detailed implementation and release gates: [FM-01K Workspace Sync Implementation](FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). Exact-head CI, live stable-origin browser verification, staging migration/deployment, iPhone acceptance, legacy mapping/import rehearsal, backup/reconciliation and rollback rehearsal remain separate gates. The source PR merges are complete. Migration 0007 and staging browser/iPhone acceptance remain separate gates. Separate approval remains required for production actions and real-data migration.
+
+
+
+## FM-01K current staging checkpoint — 27 December 2026 (supersedes older status snapshots)
+
+- PRs #280–#283 are merged. Migration 0007 is applied to staging D1; a pre-migration bookmark was captured and seven migrations / 10 triggers verified.
+- User-verified iPhone acceptance passed for passkey login, sync, refresh persistence, offline queue/retry, edit/delete, sign-out, fresh login, restart and private Safari login. Multi-session competing-edit acceptance remains unverified; no more manual testing is requested.
+- PR #286 merged as `09dd30badf9d8dd9d86b042b7008d584ce2ad979`; protected server audit history is integrated. Exact-head Worker and frontend CI passed.
+- PR #285 remains open draft with automated recovery rotation and conflict tests; exact-head CI passed, not merged.
+- PR #287 implements local-only migration safety primitives: exact-source SHA-256 manifest, source/target count and diagnostic summaries, verified local rollback checkpoint, checkpoint fingerprint verification, and guard checkpoint before restore. It does not implement or enable import.
+- Preserve the public-preview synthetic-only boundary and private source backup. The migration import stays disabled until atomic import, reconciliation, private rehearsal and remote rollback are separately reviewed.
+- Production/legacy resources and Google Drive remain untouched.

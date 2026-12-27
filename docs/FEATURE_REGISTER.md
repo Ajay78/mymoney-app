@@ -1452,3 +1452,17 @@ Read-only Cloudflare topology review (27 December 2026): the staging Worker rema
 | FM-01K-MIG-01 | Legacy-to-Next financial data migration | Complete field mapping, pre-import export, duplicate/omission analysis, atomic import, reconciliation, recovery and rollback before any real-data import. | Not started / separately gated | No legacy data has been imported or synced. This implementation intentionally does not upload existing local data; it preserves a device-local archive before authenticated remote hydration. |
 
 No FM-01K integration feature is marked Completed. Production and legacy resources remain unchanged; real financial-data migration and production cutover are not authorised.
+
+
+
+## FM-01K current verified status — 27 December 2026 (supersedes older rows above)
+
+| Feature ID | Feature | Status | Current evidence / limits |
+|---|---|---|---|
+| FM-01K-AUTH-02 | Dedicated staging Worker and owner passkey provisioning | Staging provisioned and iPhone-verified | Dedicated staging Worker/D1 and owner passkey remain isolated from production. Migration 0007 is applied to staging; all seven migrations and 10 triggers were verified, with a pre-migration time-travel bookmark. |
+| FM-01K-API-09 | Authenticated workspace sync | Implemented; user-verified staging acceptance passed | iPhone tests confirmed passkey login, synced writes, refresh persistence, offline queue/retry, edit/delete persistence, sign-out, fresh login, app restart and private Safari sign-in. Simultaneous multi-session conflict remains unverified; automated reconciliation tests are separate evidence. |
+| FM-01K-API-11 | Protected server audit history | Merged; CI passed | PR #286 merged to `staging-next` as `09dd30badf9d8dd9d86b042b7008d584ce2ad979`. Worker and frontend exact-head CI passed. |
+| FM-01K-REC-01 | Recovery rotation and conflict regression coverage | Open draft PR | PR #285 exact head `0060f2fe06417588b2d02e8ccb5be3ea392bed75`; Worker and frontend CI passed. Not merged. |
+| FM-01K-MIG-01 | Legacy-to-Next financial data migration | In progress; import disabled | Source mapping remains read-only. New PR #287 adds exact-source SHA-256 manifest generation, privacy-minimised count/diagnostic reporting, verified same-device rollback checkpoints and guard-before-restore. It does not import or upload financial data. |
+
+Production, legacy app, production Worker/D1, Google Drive and real-data import remain untouched and separately gated.
