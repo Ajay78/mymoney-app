@@ -1317,3 +1317,8 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Added the exact legacy audit alias `lending_pool_opening_balance`.
 - Data Health review keys must be unique. Recurring occurrence records that provide both singular and plural transaction-link fields must express the same single link; conflicting aliases block the candidate.
 - Synthetic regression tests cover opening balance, reconciliation preservation, duplicate review keys, conflicting link aliases and the legacy audit alias. `canImport` remains false; no personal backup, workspace write, import, cloud connection, production or legacy service change is included.
+
+
+### FM-01K — liability migration integrity (27 December 2026)
+- Reciprocal liability/reminder relationship validation and nested balance-history ID/value checks are included in the deterministic legacy candidate audit.
+- Candidate remains dry-run only (canImport: false); real-data import and production release are not enabled.
