@@ -75,9 +75,10 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
     <p className="data-health-note">These checks never edit, delete, restore or upload records. A finding can be marked expected or dismissed; the decision remains available under Reviewed checks.</p>
     {groups.map(group => {
       const rows = active.filter(finding => finding.group === group);
+      if (!rows.length) return null;
       return <section className="data-health-group" key={group}>
         <h2>{group}</h2>
-        {!rows.length ? null : rows.map(finding => <article className="data-health-finding" key={finding.key}>
+        {rows.map(finding => <article className="data-health-finding" key={finding.key}>
           <div className="data-health-finding-copy">
             <strong>{finding.title}</strong>
             <span>{finding.detail}</span>
@@ -91,6 +92,7 @@ export default function DataHealth({ onOpenTransaction, onOpenLoan, onNavigate }
         </article>)}
       </section>;
     })}
+    {active.length === 0 && result.duplicates.length === 0 && <p className="data-health-empty">No active issues flagged. Your records passed the available checks or the findings have been reviewed.</p>}
     <section className="data-health-group">
       <h2>Possible duplicate transactions <span className="data-health-count">{result.duplicates.length} to review</span></h2>
       {!result.duplicates.length ? <p className="data-health-empty">No possible duplicate pairs detected.</p> : result.duplicates.map((pair, index) => {
