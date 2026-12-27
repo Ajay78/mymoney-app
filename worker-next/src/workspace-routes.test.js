@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {VERIFIED_PRINCIPAL_ISSUER} from "./workspace-access.js";
 import {handleWorkspaceRequest,WORKSPACE_ROUTE_POLICY} from "./workspace-routes.js";
 const principal=Object.freeze({issuer:VERIFIED_PRINCIPAL_ISSUER,id:"owner-1"});
-const env={DB:{},AUTH_ORIGIN:"https://staging.example.test"};
+const env={DB:{},AUTH_ORIGIN:"https://staging.example.test",AUTH_RP_ID:"staging.example.test"};
 const session="A".repeat(43),sessionCookie="__Host-mymoney_session="+session,csrfCookie="__Host-mymoney_csrf=token-123";
 const deps={resolveVerifiedSession:async({sessionToken})=>sessionToken===session?principal:null,consumeRateLimit:async()=>({allowed:true}),readWorkspaceSnapshot:async({principal:p,workspaceId})=>({principalId:p.id,workspaceId}),mutateWorkspace:async a=>({principalId:a.principal.id,workspaceId:a.workspaceId,expectedWorkspaceRevision:a.expectedWorkspaceRevision,changes:a.changes})};
 describe("protected workspace HTTP boundary",()=>{
