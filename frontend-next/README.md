@@ -93,3 +93,8 @@ Do not enter real financial data or provision a passkey in the public preview. P
 Pages Functions now reserve the same-origin routes `/auth/*` and `/api/workspaces/*`. They forward only through a future Service Binding named `MY_MONEY_API`, only when the Pages Function environment is explicitly marked staging and the request origin matches the exact configured stable HTTPS origin. Missing bindings/configuration, preview-origin mismatches and upstream errors fail closed. There is no public Worker URL or production fallback.
 
 The binding and its environment variables are not configured in Cloudflare. The Worker entry point remains HTTP 503, and its auth/workspace route modules remain disconnected. See [FM-01K Phase 2 passkey client and route gate](../docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md). Exact code head `79b0db0b11475166196663dfa27cc6b40e8481bd` passed frontend workflow `52105364870` and Worker workflow `52105364781`.
+
+
+## Protected workspace API client — source-only
+
+The auth folder includes a typed workspace snapshot/mutation client. Snapshot reads use same-origin relative paths and no-store caching. Mutations include the CSRF cookie token, expected workspace revision, changes and idempotency key, with client-side request validation. This client is not connected to the browser-local store or app modules; live API routes remain disabled. Exact code head `ee354d8dc0d1cb684a010abe3402d7ca5054dacf` passed frontend workflow `52105915257` and Worker workflow `52105915218`.
