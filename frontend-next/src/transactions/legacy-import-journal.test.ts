@@ -12,8 +12,11 @@ class MemoryJournalStore implements ImportJournalStore {
     const value = this.rows.get(key);
     return value ? structuredClone(value) : null;
   }
-  async put(record: ImportJournalRecord) {
+  async put(record: ImportJournalRecord, expectedStatus: ImportJournalRecord["status"] | null) {
+    const existing = this.rows.get(record.scopeKey);
+    if (expectedStatus === null ? Boolean(existing) : existing?.status !== expectedStatus) return false;
     this.rows.set(record.scopeKey, structuredClone(record));
+    return true;
   }
 }
 
