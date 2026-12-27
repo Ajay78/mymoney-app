@@ -1499,3 +1499,16 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 ### Exact-head verification update — 27 December 2026
 
 The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed GitHub Actions run #1223: TypeScript, ESLint, **448 tests across 44 files**, production build and generated lockfile artifact review. The matching `mymoney-next-staging` Pages deployment is in progress; the preview URL is not considered ready until Cloudflare reports the deploy stage successful. This automated check does not replace iPhone review.
+
+
+## FM-01K — Next D1 schema v1 design (27 December 2026)
+
+PRs #271 (post-merge readiness documentation) and #272 (fail-closed Next Worker source foundation) are merged to staging-next. The next backend engineering slice is the source-controlled D1 schema migration and local SQLite migration tests.
+
+- Schema v1 defines workspace ownership/membership, a versioned JSON record store for every current record collection, workspace-level settings for the singleton Lending Pool opening balance and broker-cash classifications, audit-event storage, and scoped idempotency keys.
+- Record payloads remain JSON objects with stable collection/ID identity; Data Health review rows use their stable key. SQL does not round or reinterpret money values.
+- The generic record store is an initial persistence boundary, not a claim that all domain foreign-key relationships are enforced by SQL. The future API must validate cross-collection references and financial one-effect rules transactionally before writes.
+- Six local Node node:sqlite tests exercise the SQL migration in an in-memory SQLite database. Node >=22.13 is required for this test runner.
+- No D1 binding, migration apply, Worker route, deployment, OAuth/Drive integration, real-data import, production or legacy resource change is included. Existing Worker requests continue returning HTTP 503.
+
+Next gates: exact-head CI, schema review, then a separately approved isolated staging D1 binding/migration application. Authentication, membership enforcement, transactional CRUD, backup integration and import remain separate work.
