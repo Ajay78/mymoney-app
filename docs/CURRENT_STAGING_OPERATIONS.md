@@ -171,3 +171,12 @@ The staging Preview remains synthetic-only. Do not enter personal financial data
 - iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
 - A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
 - No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
+
+
+## FM-01J merge closeout — 27 December 2026
+
+PR #260 was accepted on iPhone and squash-merged to `staging-next` as `8b7ee5db49237b93274aece5f8c9bfedfd71436a`. The latest corrected FM-01J Pages preview was `https://52226e3e.mymoney-next-staging.pages.dev`; its exact code commit passed the Pages build/deploy stages. The preceding full GitHub Actions verification passed on commit `b4e85321d7b76d909cb1a968238caea96f3b5dbd` (TypeScript, ESLint, unit tests and production build). A separate Actions run for the final record-count refinement was not exposed. Do not overstate this as an exact-head full CI pass.
+
+## FM-01K audit kickoff — 27 December 2026
+
+The canonical next workstream is Integration & Release. The new audit `FM-01K_INTEGRATION_RELEASE_READINESS_AUDIT.md` records live Pages, Access, Worker and D1 observations. The Next Pages project keeps production deployments disabled and preview deployments enabled; Access is not enabled, so previews are public and synthetic-only. The staging Worker remains HTTP 503 and staging D1 has zero tables. Frontend entrypoint review did not find a manifest link or service-worker registration; PWA/offline readiness is unverified. Backend integration, migration, cutover and production deployment remain separately gated and unauthorised.
