@@ -339,3 +339,17 @@ The approved Wealth inclusion rules are:
 - Wealth is a derived view, not a separately editable persisted total. Invalid source projections surface as issues rather than fabricated precision.
 
 PR #251 implements this first consolidated batch; broader dashboard/report parity, historical source review and desktop/Home Screen regression remain separate gates.
+
+
+## 15. Modern experience and H3.1 parity refinement — 27 December 2026
+
+The first H3 implementation has a follow-on refinement batch on the same open PR #251. The user has also directed broader product-wide UX modernisation inspired by current fintech and productivity apps.
+
+H3.1 changes in progress:
+- Wealth completeness now needs to incorporate canonical dashboard/account/ledger projection issues in addition to unclassified Investment account balances. Any issue must make the headline partial/needs-review.
+- Add an asset-allocation visual using the exact same asset components that reconcile to total assets; do not introduce new data sources or double count Personal Lending, broker cash or securities.
+- Keep mobile layout compact, accessible and usable in both themes. Use progressive disclosure rather than long dense sections.
+
+Parity items still to address in later cohesive batches: legacy upcoming commitments shown separately from liabilities/net worth; source/valuation freshness; clearer compact holding/liability detail; reliable historical net-worth snapshots; broader dashboard and cross-module design consistency. Upcoming commitments are planned cash flow only and must never be added to net worth. Historical trends require actual dated snapshots; do not infer past balances from current records.
+
+The user-facing design direction is premium, calm, futuristic and mobile-first, with purposeful visualisations, consistent forms/navigation, accessible contrast and transparent explanations. Inspiration is allowed; competitor branding and unapproved financial logic are not.
