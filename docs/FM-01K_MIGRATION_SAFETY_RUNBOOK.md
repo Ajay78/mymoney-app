@@ -14,7 +14,7 @@
 - Mapper and manifest versions for reproducibility.
 - A permanent `importEligible: false` guard.
 
-The manifest contains no account balances, transaction amounts, borrower details, or other financial values. The original source text is not modified, uploaded, or persisted by this helper. A future import action must re-check the exact source fingerprint immediately before proceeding.
+Settings → Legacy backup · dry run now displays the source fingerprint, byte size, mapper version, source-record count and diagnostic totals alongside the existing in-browser candidate report. The manifest contains no account balances, transaction amounts, borrower details, or other financial values. The original source text is not modified, uploaded, or persisted by this helper. A future import action must re-check the exact source fingerprint immediately before proceeding.
 
 ## Verified rollback checkpoint
 
