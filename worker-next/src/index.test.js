@@ -8,6 +8,7 @@ const env = {
   AUTH_RP_ID: "staging-next.mymoney-next-staging.pages.dev",
   AUTH_RP_NAME: "My Money",
   DB: {
+    batch() { return []; },
     prepare() {
       return { first: async () => null };
     }
