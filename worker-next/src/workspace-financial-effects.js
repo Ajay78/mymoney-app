@@ -6,7 +6,11 @@ const amountMinor = value => {
   if (!Number.isSafeInteger(Math.round(scaled)) || Math.abs(scaled - Math.round(scaled)) > 1e-7) return null;
   return Math.round(scaled);
 };
-const dateOf = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+const dateOf = value => {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return null;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value ? value : null;
+};
 const active = row => row?.balanceAffecting !== false;
 const accountType = account => account?.accountType ?? account?.type ?? null;
 
