@@ -25,6 +25,8 @@ describe("My Money Next D1 schema migration 0001", () => {
       const names = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map(row => row.name);
       assert.deepEqual(names, ["idempotency_keys", "workspace_audit_events", "workspace_memberships", "workspace_records", "workspace_settings", "workspaces"]);
       assert.equal(db.prepare("SELECT schema_version FROM workspaces WHERE id = ?").get("missing"), undefined);
+      seedWorkspace(db);
+      assert.doesNotThrow(() => db.prepare("UPDATE workspaces SET schema_version = 2 WHERE id = 'ws-test'").run());
     } finally { db.close(); }
   });
 
@@ -70,8 +72,10 @@ describe("My Money Next D1 schema migration 0001", () => {
     const db = createDatabase();
     try {
       seedWorkspace(db);
-      db.prepare("INSERT INTO workspace_settings (workspace_id, setting_key, value_json, updated_at) VALUES (?, ?, ?, ?)")
-        .run("ws-test", "brokerCashAccountIds", JSON.stringify(["account-1"]), "t0");
+      const settingInsert = db.prepare("INSERT INTO workspace_settings (workspace_id, setting_key, value_json, updated_at) VALUES (?, ?, ?, ?)");
+      settingInsert.run("ws-test", "brokerCashAccountIds", JSON.stringify(["account-1"]), "t0");
+      assert.throws(() => settingInsert.run("ws-test", "brokerCashAccountIds", JSON.stringify({ invalid: true }), "t0"));
+      assert.throws(() => settingInsert.run("ws-test", "lendingPoolOpeningBalance", JSON.stringify(["invalid"]), "t0"));
       db.prepare("INSERT INTO workspace_audit_events (workspace_id, event_id, actor_principal_id, event_json, created_at) VALUES (?, ?, ?, ?, ?)")
         .run("ws-test", "event-1", "principal-test", JSON.stringify({ action: "create", entityType: "account" }), "t0");
       db.prepare("INSERT INTO idempotency_keys (workspace_id, principal_id, idempotency_key, operation, request_hash, state, response_json, created_at, expires_at) VALUES (?, ?, ?, ?, ?, 'completed', ?, ?, ?)")
