@@ -13,7 +13,7 @@ const projection: LegacyFinancialProjection = {
   ],
   issues: []
 };
-const base = () => {
+const base = (): Parameters<typeof reconcileLegacyImport>[0] => {
   const candidate = createFullTestSnapshot();
   return {
     expectedWorkspaceId: "workspace-staging-test",
@@ -92,7 +92,9 @@ describe("legacy import read-back reconciliation", () => {
 
   it("uses the stable key identity for data health reviews", async () => {
     const input = base();
-    input.remote.dataHealthReviews[0] = { ...input.remote.dataHealthReviews[0], key: "different-review-key" };
+    const review = { key: "review-key", status: "expected" as const, group: "synthetic", title: "Synthetic review", detail: "Test-only review", target: null, reviewedAt: "2026-12-27T00:00:00.000Z" };
+    input.candidate.dataHealthReviews.push(review);
+    input.remote.dataHealthReviews.push({ ...review, key: "different-review-key" });
     const result = await reconcileLegacyImport(input);
     const reviews = result.collections.find(item => item.collection === "dataHealthReviews");
     expect(reviews?.missingIds.length).toBe(1);
