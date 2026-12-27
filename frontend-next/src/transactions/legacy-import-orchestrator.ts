@@ -80,12 +80,18 @@ export async function executeLegacyImportOnce(args: {
   }
 
   await runtime.freezeWorkspace();
-  const checkpointVerified = await runtime.verifyPreImportCheckpoint(record.checkpointId, record.checkpointSha256);
+  let checkpointVerified = false;
+  try { checkpointVerified = await runtime.verifyPreImportCheckpoint(record.checkpointId, record.checkpointSha256); }
+  catch { return failClosed("The device-local pre-import checkpoint could not be verified.", current); }
   if (!checkpointVerified) return failClosed("The device-local pre-import checkpoint failed fingerprint verification.", current);
 
-  const before = await runtime.readWorkspace();
-  if (before.workspaceId !== record.workspaceId || before.revision !== record.preImportRevision ||
-      !(await runtime.matchesPreImportSnapshot(before))) {
+  let before: ImportRemoteSnapshot;
+  try { before = await runtime.readWorkspace(); }
+  catch { return failClosed("The fresh pre-import workspace snapshot could not be read.", current); }
+  let unchangedBefore = false;
+  try { unchangedBefore = await runtime.matchesPreImportSnapshot(before); }
+  catch { return failClosed("The pre-import snapshot could not be verified against its checkpoint.", current); }
+  if (before.workspaceId !== record.workspaceId || before.revision !== record.preImportRevision || !unchangedBefore) {
     return failClosed("The workspace changed after preflight; rebuild the candidate and checkpoint before any submission.", current);
   }
 
@@ -151,8 +157,17 @@ export async function executeLegacyImportOnce(args: {
   }
 
   if (lookup === "rejected") {
-    const unchanged = await runtime.matchesPreImportSnapshot(remote);
-    const candidatePresent = await runtime.containsCandidateSnapshot(remote);
+    let unchanged = false;
+    let candidatePresent = true;
+    try {
+      unchanged = await runtime.matchesPreImportSnapshot(remote);
+      candidatePresent = await runtime.containsCandidateSnapshot(remote);
+    } catch {
+      current = await journal.markUnknown(current);
+      const reason = "The terminal rejection could not be verified against fresh remote state; keep the workspace blocked.";
+      await runtime.keepWorkspaceBlocked(reason);
+      return { status: "blocked", journal: current, reason };
+    }
     if (unchanged && !candidatePresent) {
       current = await journal.markNotCommitted(current, {
         terminalServerRejection: true,
