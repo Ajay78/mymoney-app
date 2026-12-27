@@ -239,7 +239,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       </div>
       {legacyPreview && <div className="settings-import-preview" role="region" aria-label="Legacy migration dry-run results">
         <strong>{legacyFileName} · {legacyPreview.candidate ? "Candidate checks passed" : "Review required"}</strong>
-        {legacyManifest && <p><strong>Source SHA-256:</strong> <code>{legacyManifest.source.sha256}</code><br />{legacyManifest.source.byteLength.toLocaleString("en-IN")} bytes · mapper {legacyManifest.mapperVersion} · {legacyManifest.source.totalRecordCount} source records including {legacyManifest.source.nestedRepaymentCount} nested repayments.</p>}
+        {legacyManifest && <p><strong>Source SHA-256:</strong> <code style={{ overflowWrap: "anywhere" }}>{legacyManifest.source.sha256}</code><br />{legacyManifest.source.byteLength.toLocaleString("en-IN")} bytes · mapper {legacyManifest.mapperVersion} · {legacyManifest.source.totalRecordCount} source records including {legacyManifest.source.nestedRepaymentCount} nested repayments.</p>}
         <p>{legacyPreview.candidate ? "A conversion candidate was built in memory. It has not changed this workspace." : "Blocking issues were found. No candidate can be used for import."} Import is disabled in this release. The manifest is a local dry-run summary only; no source file is uploaded or changed.</p>
         {legacyManifest && <p>{legacyManifest.diagnostics.blockingCount} blocking issues · {legacyManifest.diagnostics.warningCount} warnings · import eligible: {String(legacyManifest.importEligible)}.</p>}
         <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
