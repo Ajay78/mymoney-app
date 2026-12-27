@@ -187,23 +187,29 @@ BEGIN SELECT RAISE(ABORT, 'idempotency completion requires all guarded mutation 
 CREATE TRIGGER workspace_revision_mutation_guard
 BEFORE UPDATE OF revision ON workspaces
 WHEN NEW.revision != OLD.revision + 1
-  OR NOT EXISTS (
-    SELECT 1 FROM workspace_mutation_guards g
-    WHERE g.workspace_id=OLD.id AND g.expected_workspace_revision=OLD.revision
-      AND g.valid=1
-      AND (SELECT count(*) FROM workspace_mutation_items i
-           WHERE i.workspace_id=g.workspace_id AND i.principal_id=g.principal_id
-             AND i.idempotency_key=g.idempotency_key AND i.applied=1)
-          = (SELECT count(*) FROM workspace_mutation_items i
+  OR NOT (
+    EXISTS (
+      SELECT 1 FROM workspace_mutation_guards g
+      WHERE g.workspace_id=OLD.id AND g.expected_workspace_revision=OLD.revision
+        AND g.valid=1
+        AND (SELECT count(*) FROM workspace_mutation_items i
+             WHERE i.workspace_id=g.workspace_id AND i.principal_id=g.principal_id
+               AND i.idempotency_key=g.idempotency_key AND i.applied=1)
+            = (SELECT count(*) FROM workspace_mutation_items i
+               WHERE i.workspace_id=g.workspace_id AND i.principal_id=g.principal_id
+                 AND i.idempotency_key=g.idempotency_key)
+        AND (SELECT count(*) FROM workspace_audit_events e
+             JOIN workspace_mutation_items i ON i.workspace_id=e.workspace_id AND i.event_id=e.event_id
              WHERE i.workspace_id=g.workspace_id AND i.principal_id=g.principal_id
                AND i.idempotency_key=g.idempotency_key)
-      AND (SELECT count(*) FROM workspace_audit_events e
-           JOIN workspace_mutation_items i ON i.workspace_id=e.workspace_id AND i.event_id=e.event_id
-           WHERE i.workspace_id=g.workspace_id AND i.principal_id=g.principal_id
-             AND i.idempotency_key=g.idempotency_key)
-          = (SELECT count(*) FROM workspace_mutation_items i
-             WHERE i.workspace_id=g.workspace_id AND i.principal_id=g.principal_id
-               AND i.idempotency_key=g.idempotency_key)
+            = (SELECT count(*) FROM workspace_mutation_items i
+               WHERE i.workspace_id=g.workspace_id AND i.principal_id=g.principal_id
+                 AND i.idempotency_key=g.idempotency_key)
+    )
+    OR EXISTS (
+      SELECT 1 FROM workspace_write_guards g
+      WHERE g.workspace_id=OLD.id AND g.expected_workspace_revision=OLD.revision
+    )
   )
 BEGIN SELECT RAISE(ABORT, 'workspace revision requires a complete guarded mutation'); END;
 
