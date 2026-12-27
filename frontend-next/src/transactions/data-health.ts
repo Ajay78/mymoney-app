@@ -4,7 +4,8 @@ import type { LendingSourceRecord, WorkspaceSnapshot } from "./store";
 export type DataHealthTarget =
   | { type: "transaction"; id: string }
   | { type: "loan"; id: string }
-  | { type: "repayment"; loanId: string; repaymentId: string }\n  | { type: "section"; section: "activity" | "accounts" | "lending" | "budgets" | "goals" | "recurring" | "investments" | "wealth" | "datahealth" };
+  | { type: "repayment"; loanId: string; repaymentId: string }
+  | { type: "section"; section: "activity" | "accounts" | "lending" | "budgets" | "goals" | "recurring" | "investments" | "wealth" | "datahealth" };
 export type DataHealthFinding = {
   group: "Transactions" | "Personal Lending" | "Accounts" | "Planning" | "Payments & Recurring" | "Investments & Wealth" | "Audit History";
   severity: "check" | "review" | "reminder";

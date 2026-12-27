@@ -322,7 +322,6 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(store.getWorkspaceSnapshot().liabilities[0]?.recurringTemplateId).toBeUndefined();
     expect(store.getWorkspaceSnapshot().recurringTemplates).toHaveLength(0);
   });
-}
   it("exports a versioned workspace, previews it without mutation, and restores only after explicit confirmation", async () => {
     vi.resetModules();
     localStorage.clear();
