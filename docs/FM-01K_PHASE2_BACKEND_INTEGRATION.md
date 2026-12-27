@@ -79,3 +79,10 @@ Build a secure and coherent backend before connecting the Next frontend:
 7. Request separate explicit approval for any production cutover.
 
 **Release boundary:** PR #278 remains open/unmerged until the user explicitly says “Merge”. No Worker deployment, D1 migration apply, secret provisioning, production/legacy changes or real-data import are authorised by this document.
+
+
+## Same-origin Pages-to-Worker proxy foundation (source-only)
+
+The Next Pages source now contains Pages Functions handlers for `/auth/*` and `/api/workspaces/*`, forwarding through a Service Binding named `MY_MONEY_API`. The shared proxy requires an exact configured HTTPS origin and explicit staging marker, rejects mismatched preview origins and cross-origin requests, and returns generic no-store 503 when the binding/configuration is missing or upstream fails. It never falls back to a public Worker URL or production target.
+
+Exact code head `79b0db0b11475166196663dfa27cc6b40e8481bd` passed frontend workflow `52105364870` and Worker workflow `52105364781`. The frontend TypeScript project includes and typechecks the Pages Functions routes. No Cloudflare Service Binding, environment variable, secret, route or deployment was configured. Live service-binding IP/rate-limit behaviour remains an end-to-end acceptance gate.
