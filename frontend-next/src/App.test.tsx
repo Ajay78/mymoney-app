@@ -180,7 +180,8 @@ describe("My Money Next staging Home", () => {
       expect(shortcut.querySelector(".more-menu-icon")).toBeInTheDocument();
     });
     fireEvent.click(screen.getByRole("button", { name: /Reports/ }));
-    expect(screen.getByRole("heading", { name: "Follow the details." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Reports" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Reporting month")).toBeInTheDocument();
   });
 
 });
