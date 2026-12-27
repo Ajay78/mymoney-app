@@ -15,8 +15,13 @@ const jsonHeaders = {
   "Referrer-Policy": "no-referrer"
 };
 
-function response(payload, status = 200, headers = {}) {
-  return new Response(JSON.stringify(payload), { status, headers: { ...jsonHeaders, ...headers } });
+function response(payload, status = 200, extraHeaders = {}) {
+  const headers = new Headers(jsonHeaders);
+  for (const [name, value] of Object.entries(extraHeaders)) {
+    if (Array.isArray(value)) for (const item of value) headers.append(name, item);
+    else headers.set(name, value);
+  }
+  return new Response(JSON.stringify(payload), { status, headers });
 }
 function cookieValue(request, name) {
   const header = request.headers.get("Cookie") || "";
@@ -130,7 +135,13 @@ export async function handlePasskeyRequest(request, env, deps = {}) {
     if (!db) return response({ error: "backend_not_ready", message: "Authentication is not configured." }, 503);
 
     if (method === "GET" && path === "/auth/session") {
-      assertTrustedOrigin(request, env);
+      const origin = request.headers.get("Origin");
+      const site = request.headers.get("Sec-Fetch-Site");
+      if ((origin && origin !== env.AUTH_ORIGIN) || (!origin && site !== "same-origin") ||
+          new URL(request.url).origin !== env.AUTH_ORIGIN) {
+        const error = new Error("This request origin is not allowed.");
+        error.code = "origin_forbidden"; error.status = 403; throw error;
+      }
       const principal = await (deps.resolveVerifiedSession || resolveVerifiedSession)({
         db, sessionToken: sessionToken(request)
       });
