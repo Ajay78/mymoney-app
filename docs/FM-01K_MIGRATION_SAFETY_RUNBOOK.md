@@ -7,7 +7,7 @@
 
 `buildLegacyMigrationManifest(sourceText, result)` produces a privacy-minimised manifest from the exact file text selected by the user:
 
-- SHA-256 of the exact UTF-8 source bytes and byte length.
+- SHA-256 of the exact original UTF-8 file bytes (including a BOM, if present) and byte length; the bytes are checked against the decoded text and the mapper result is bound to that same parsed source.
 - Source collection counts, nested lending repayment count, and backup timestamp.
 - Candidate target collection counts when the mapper produced a candidate.
 - Blocking issue and warning counts, with field-level diagnostics.
@@ -22,8 +22,9 @@ Settings → Legacy backup · dry run now displays the source fingerprint, byte 
 
 1. Requires a version 1 workspace export and a non-empty workspace-specific scope.
 2. Writes a same-device IndexedDB checkpoint through the backup provider.
-3. Reads it back and verifies scope, payload equality, record count, and SHA-256.
-4. Fails closed if read-back verification fails.
+3. Refuses to overwrite an existing checkpoint ID.
+4. Reads it back and verifies scope, payload equality, record count, and SHA-256.
+5. Fails closed if read-back verification fails.
 
 `rollbackFromMigrationCheckpoint`:
 
@@ -45,6 +46,6 @@ A future import milestone must add a reviewed atomic server-side import transact
 
 ## Verification gates
 
-- Unit tests cover exact-byte fingerprinting, tamper detection, manifest import lock, invalid export rejection, same-scope rollback, checkpoint hash mismatch and guard-before-restore ordering.
+- Unit tests cover exact-byte/BOM fingerprinting, source-text binding, tamper detection, manifest import lock, invalid export rejection, checkpoint overwrite protection, same-scope rollback, checkpoint hash mismatch and guard-before-restore ordering.
 - Synthetic fixtures only. The selected personal legacy backup must stay local and must not be used in public preview tests.
 - Do not clear or overwrite the legacy source, frozen legacy branch, or legacy Google Drive backup.
