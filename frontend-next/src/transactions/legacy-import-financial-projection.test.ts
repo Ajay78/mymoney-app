@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createFullTestSnapshot } from "./test-fixtures";
-import { deriveWorkspaceFinancialProjection } from "./legacy-import-financial-projection";
+import { deriveWorkspaceFinancialProjection, reconcileWorkspaceSnapshots } from "./legacy-import-financial-projection";
 import {
   applyImportRecoveryEvidence, classifyAmbiguousImportOutcome,
   markImportAmbiguous, markImportSubmitted, type ImportRecoveryState,
@@ -73,5 +73,37 @@ describe("ambiguous import recovery state machine", () => {
     expect(classifyAmbiguousImportOutcome({
       lookup: "committed", candidateReadBackMatches: true, preImportReadBackMatches: false, fullReconciliationPassed: false,
     })).toBe("blocked");
+  });
+});
+
+describe("snapshot-to-readback reconciliation wiring", () => {
+  it("calculates candidate and remote projections independently before reconciliation", async () => {
+    const candidate = createFullTestSnapshot();
+    const result = await reconcileWorkspaceSnapshots({
+      expectedWorkspaceId: "synthetic-workspace",
+      remoteWorkspaceId: "synthetic-workspace",
+      remoteWorkspaceRevision: 4,
+      commitAuditEventPresent: true,
+      candidate,
+      remote: structuredClone(candidate),
+    });
+    expect(result.reconciled).toBe(true);
+    expect(result.financialProjectionMatches).toBe(true);
+  });
+
+  it("blocks when the remote financial projection differs even if projection values were never supplied by the caller", async () => {
+    const candidate = createFullTestSnapshot();
+    const remote = structuredClone(candidate);
+    remote.transactions[0].amount += 1;
+    const result = await reconcileWorkspaceSnapshots({
+      expectedWorkspaceId: "synthetic-workspace",
+      remoteWorkspaceId: "synthetic-workspace",
+      remoteWorkspaceRevision: 4,
+      commitAuditEventPresent: true,
+      candidate,
+      remote,
+    });
+    expect(result.reconciled).toBe(false);
+    expect(result.financialProjectionMatches).toBe(false);
   });
 });
