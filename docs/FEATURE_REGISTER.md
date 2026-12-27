@@ -1470,3 +1470,7 @@ Production, legacy app, production Worker/D1, Google Drive and real-data import 
 ## FM-01K atomic import preflight reconciliation — 27 December 2026
 
 The atomic import preflight helper and protocol are now carried forward on reconciled draft PR #290, based on the current staging head after PR #287 merged. The helper counts inserts, updates, deletes and settings together, calculates exact serialized request size, and blocks when source fingerprint, mapper, queue, in-flight mutation, revision, 100-change, or 256 KiB limits fail. Oversized candidates are rejected rather than split. Import remains disabled; no source upload or D1 write is introduced. See [atomic import protocol](FM-01K_ATOMIC_IMPORT_PROTOCOL.md).
+
+## FM-01K read-back reconciliation — updated staging base — 27 December 2026
+
+PR #287 migration safety and reconciled PR #290 atomic import preflight are merged. The read-only post-commit reconciliation helper is carried forward on reconciled draft PR #291. It compares all 23 synchronized collections by stable identity, reports missing/extra/changed IDs and SHA-256 hashes without record payloads, compares settings, and requires workspace identity/revision, commit audit evidence and independently calculated financial projections. It is not wired to an importer. The remote financial projection adapter remains a separate requirement; import stays disabled.

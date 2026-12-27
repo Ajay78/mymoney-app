@@ -575,3 +575,7 @@ Detailed implementation and release gates: [FM-01K Workspace Sync Implementation
 ## FM-01K atomic import preflight reconciliation — 27 December 2026
 
 The atomic import preflight is carried on reconciled draft PR #290, built from the current staging head after PR #287 merged. It remains a pure read-only eligibility check and does not enable import. Current all-or-nothing limits are 100 combined changes and 256 KiB; larger candidates require separate isolated generation staging and atomic activation.
+
+## FM-01K read-back reconciliation — updated staging base — 27 December 2026
+
+PR #287 migration safety and reconciled PR #290 atomic preflight are merged. Reconciled PR #291 adds pure read-back reconciliation only. It is not wired to an importer and cannot certify a real import until the remote financial projection adapter is independently implemented and verified. No mutation or compensation is performed.

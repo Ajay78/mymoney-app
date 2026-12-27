@@ -1612,3 +1612,7 @@ Detailed implementation, limitations and gates: [FM-01K Workspace Sync Implement
 ## FM-01K atomic import preflight reconciliation — 27 December 2026
 
 Continue FM-01K with read-only import preflight and a documented all-or-nothing protocol (reconciled draft PR #290). The current API limits are 100 combined record/settings changes and 256 KiB per request; candidates outside either limit must remain blocked, not chunked into visible writes. Import remains disabled; production and legacy remain untouched.
+
+## FM-01K read-back reconciliation — updated staging base — 27 December 2026
+
+PR #287 and reconciled PR #290 are merged. Reconciled draft PR #291 carries the strict read-back reconciliation helper on the updated staging base. It is read-only and not connected to an import action. A remote financial projection adapter remains outstanding before it can certify any import. Import, D1 migration and production/legacy cutover remain disabled.
