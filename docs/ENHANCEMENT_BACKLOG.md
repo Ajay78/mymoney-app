@@ -15,7 +15,7 @@ Priorities are provisional; confirm dependencies and current implementation befo
 
 ## Active safety work — FM-01K one-go migration closeout
 
-The remaining legacy-to-Next migration safety work is active delivery scope, not optional enhancement backlog. It is being consolidated into one substantial staging PR covering persistent recovery orchestration, a single atomic commit path for candidates within the existing 100-change/256-KiB limits, explicit rejection of larger candidates until isolated-generation activation is separately designed, complete read-back reconciliation, automated synthetic failure tests, and documentation. Import stays disabled until exact-head CI, staging deployment and all safety gates pass; real-data import still requires separate explicit user approval.
+The consolidated safety foundation is merged to `staging-next` in PR #294 (`87c53b7e9c01fc864901653015598e11704a945a`): persistent device-local journal, restart-safe no-resubmit recovery, exact-body mutation/idempotency API, checkpoint verification, single-request 100-change/256-KiB bounds, runtime adapter, audit checks, full read-back reconciliation and synthetic tests. Exact-head frontend CI and dedicated Next Pages staging deployment passed. Remaining active work is UI/runtime integration: connect the existing legacy dry-run screen to the adapter, implement app-level sync freeze/resume controls, and run a synthetic end-to-end import/restart/recovery drill. The import UI remains disabled; no real financial data is eligible for import without a separate explicit approval.
 
 ## Initial backlog
 
