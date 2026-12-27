@@ -146,4 +146,17 @@ describe("My Money Next staging Home", () => {
     fireEvent.popState(window);
     expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
   });
+  it("opens Reports from More and switches into the functional Spending Analysis view", () => {
+    window.history.pushState({}, "", "/?section=reports");
+    render(<App />);
+    expect(screen.getByRole("heading", { name: "Reports" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Reporting month")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /CSV/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Spending analysis" }));
+    expect(screen.getByRole("heading", { name: "Follow the details." })).toBeInTheDocument();
+    expect(screen.getByText("Total spending")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Back to More/ }));
+    expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
+  });
+
 });
