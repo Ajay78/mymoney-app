@@ -1311,3 +1311,10 @@ Full Data Health/Audit/Corrections and backup/import parity remain FM-01J. Full 
 - Data & backups is shown as a clearly deferred area only. No export, restore, Google Drive, migration, reset or destructive data action is enabled in this slice.
 - Full Data Health/Audit/Corrections remains deferred until the applicable canonical modules and record families are ready. No persistence-contract, schema, backend, Worker, D1, OAuth, Drive or production changes are included.
 - Branch: `feat/fm01j-settings-workspace`, based on `staging-next`. Exact-head CI, isolated Pages preview and user iPhone acceptance remain pending. Do not merge until validation and explicit user approval.
+
+
+### FM-01J interaction refinement (27 December 2026)
+- Refined the header gear as a clear toggle: opens Settings from any page and closes it on a second tap, returning to the page from which Settings was opened.
+- Appearance is now collapsed by default and expands on demand; the selected Light/Dark/System choice remains visible in the collapsed row.
+- Refined the gear artwork, active state, rotation feedback, focus treatment and compact mobile sizing. No new bottom tab; More entry remains.
+- Validation of this refinement and its isolated preview is pending; prior intermediate preview is not the acceptance build.
