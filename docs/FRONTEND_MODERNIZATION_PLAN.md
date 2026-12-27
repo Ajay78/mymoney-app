@@ -1,6 +1,6 @@
 # My Money Next — Frontend Modernisation Programme
 
-**Status:** FM-01 remains In Progress. FM-01E/F/G staging slices and FM-01H H1 Investments (PR #249) and H2 Loans & Liabilities (PR #250) are merged to `staging-next`; H1 and H2 user iPhone acceptance are recorded. H2 merged as `1fd54ba6f78a7c803e18b76321244b18d54466d6` and Pages deployment `78a66d78` succeeded. Active slice: H3 consolidated Wealth, PR #251, open/unmerged on `feat/fm01h-h3-wealth-consolidation`. Current H3 code head `70986bcf2a031a5246c5c67782fd662fb57943d5`; CI and preview verification are pending. Full legacy parity, cross-module regression and production release remain in progress. Production `main`, Worker/D1, OAuth, Drive and real financial data remain untouched.  
+**Status:** FM-01 remains In Progress. FM-01E/F/G and FM-01H H1/H2 staging slices are merged and user-accepted. The active workstream is FM-01K Integration & Release: PRs #278/#279 (passkey/Worker integration) are merged; PRs #280–#283 (workspace adapter, discovery, atomic settings, connected sync runtime) are open/draft/unmerged in dependency order #280 → #281 → #282 → #283. PR #283 code head `d606c9016300de2e4ee33c00038e00b476271cd1` plus documentation follow-up branch head `6b4f8ff886d44db8bd3dd5926a3e6e734f8fef0a` passed frontend workflow run `52118476136` and Worker workflow run `52118476143`. Full legacy parity, live browser/iPhone sync acceptance, PWA/offline shell, migration/reconciliation and rollback remain open. Production `main`, production Worker/D1, OAuth, Drive and real financial data remain untouched.  
 
 **Priority:**
 **Priority:** Highest active product priority (user reprioritisation, 23 December 2026).  
@@ -542,3 +542,20 @@ The unified Assets list now brings individual investment holdings and manual Pro
 - iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
 - A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
 - No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
+
+
+## FM-01K authenticated workspace sync implementation checkpoint — 27 December 2026
+
+This checkpoint supersedes earlier FM-01K notes that described the Next Worker as a 503 placeholder or backend integration as unauthorised. The user separately approved a staging-only backend integration path; this does not authorise production integration, real financial-data migration or cutover.
+
+- PRs #278 and #279 are merged to `staging-next`: protected workspace/passkey Worker routes, staging dispatcher/configuration, Pages Service Binding and Secure Access UI.
+- The dedicated staging Worker is deployed; D1 migrations 0001–0006 are applied. The one-time staging owner bootstrap was consumed and the iPhone passkey credential/session state was verified in D1.
+- PR #280 adds the frontend remote snapshot adapter and revision-aware diff; PR #281 adds authenticated workspace discovery; PR #282 adds atomic workspace settings persistence and migration 0007; PR #283 connects the local store to authenticated hydration, atomic remote writes, encrypted offline queuing, retry, three-way reconciliation and explicit conflict resolution. These PRs remain open/draft/unmerged and must merge in dependency order #280 → #281 → #282 → #283.
+- PR #283 code head `d606c9016300de2e4ee33c00038e00b476271cd1` plus documentation follow-up branch head `6b4f8ff886d44db8bd3dd5926a3e6e734f8fef0a` passed frontend workflow run `52118476136` and Worker workflow run `52118476143` (typecheck, ESLint, full unit suite, production build, Worker safety/D1 migration tests and both staging dry-run bundles).
+- Migration 0007 has not yet been applied to staging D1. Live browser verification of the Pages → Worker → D1 path and iPhone acceptance of the new sync runtime remain outstanding.
+- The frontend archives the current local snapshot before first remote hydration and fails closed if preservation/validation fails. An empty authenticated remote workspace is the source of truth; no local or legacy records are automatically imported.
+- Offline mutations are encrypted in IndexedDB, bounded to one atomic batch of at most 100 combined record/settings effects and never split. Disjoint changes can be reconciled; same-record conflicts pause writes and require an explicit server/device choice.
+- The current local workspace storage format is not thereby fully encrypted, the PWA service-worker/offline shell is not complete, and server audit history is not yet read into the local audit UI.
+- No real financial records have been imported or synced. Production `main`, production Worker/D1, OAuth/Drive and the legacy app remain untouched.
+
+Detailed implementation and release gates: [FM-01K Workspace Sync Implementation](FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). Exact-head CI, live stable-origin browser verification, staging migration/deployment, iPhone acceptance, legacy mapping/import rehearsal, backup/reconciliation and rollback rehearsal remain separate gates. Explicit approval is still required for each PR merge and any production action.

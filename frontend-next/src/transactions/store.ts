@@ -7,6 +7,7 @@ import type { ManualAsset } from "../domain/wealth";
 import { rupeesToMinorUnits } from "../domain/money";
 import { scheduleLocalCheckpoint } from "../backup/backup-manager";
 import { deleteLiabilityAndClearLink, deleteRecurringTemplateAndClearLink, setLiabilityRecurringLink, type LiabilityRecord, type RecurringExpenseTemplate } from "../domain/liabilities";
+import { isWorkspaceSyncConflict, queueWorkspaceSnapshot } from "../auth/workspace-sync-runtime";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
@@ -57,6 +58,7 @@ const sampleSnapshot = (): WorkspaceSnapshot => ({
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
+let syncBootstrapPending = typeof window !== "undefined" && window.location.hostname === "staging-next.mymoney-next-staging.pages.dev" && import.meta.env.MODE !== "test" && !TEST_WORKSPACE_ACTIVE;
 let createdAt = new Date().toISOString();
 const listeners = new Set<() => void>();
 
@@ -259,6 +261,23 @@ loadWorkspace();
 
 export function getWorkspaceSnapshot(): WorkspaceSnapshot { return snapshot; }
 export function getStorageError(): string { return storageError; }
+export function setWorkspaceSyncBootstrapPending(value: boolean): void { syncBootstrapPending = value; }
+export function hydrateWorkspaceFromRemote(remote: WorkspaceSnapshot): void {
+  const now = new Date().toISOString();
+  const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt, updatedAt: now, data: clone(remote) };
+  const validated = validateEnvelope(envelope);
+  const serialized = JSON.stringify(validated);
+  try {
+    if (typeof window === "undefined") throw new Error("Browser storage is unavailable.");
+    window.localStorage.setItem(WORKSPACE_STORAGE_KEY, serialized);
+  } catch (error) {
+    throw new Error(error instanceof Error ? "Remote workspace could not be safely saved on this device: " + error.message : "Remote workspace could not be saved on this device.");
+  }
+  storageError = "";
+  scheduleLocalCheckpoint(serialized, WORKSPACE_STORAGE_KEY);
+  publish(clone(remote));
+}
+
 export function subscribeWorkspace(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); }
 export type WorkspaceImportPreview = { schemaVersion: 1; recordCounts: Record<string, number>; totalRecords: number };
 export function serializeWorkspaceBackup(): string {
@@ -345,6 +364,8 @@ function localToday(): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: string) {
+  if (syncBootstrapPending) throw new Error("My Money is checking secure workspace access. Please wait a moment before making changes.");
+  if (isWorkspaceSyncConflict()) throw new Error("Workspace sync is paused because the server and device changed the same records. Choose which version to keep in Settings before editing.");
   if (storageError) throw new Error(storageError);
   const patch: Partial<Omit<WorkspaceSnapshot, "auditLog">> = { ...inputPatch };
   if (patch.goals && !patch.goalEntries) {
@@ -429,6 +450,7 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
   }
   scheduleLocalCheckpoint(serialized, WORKSPACE_STORAGE_KEY);
   publish(next);
+  queueWorkspaceSnapshot(next);
 }
 export function setSharedAccounts(value: Account[], reason?: string) { commit({ accounts: value }, reason); }
 export function setSharedTransactions(value: Transaction[], reason?: string) { commit({ transactions: value }, reason); }

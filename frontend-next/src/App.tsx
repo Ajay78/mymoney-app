@@ -12,6 +12,9 @@ import InvestmentsWorkspace from "./transactions/InvestmentsWorkspace";
 import WealthWorkspace from "./transactions/WealthWorkspace";
 import ReportsWorkspace from "./transactions/ReportsWorkspace";
 import SecureAccessPanel from "./SecureAccessPanel";
+import WorkspaceSyncPanel from "./WorkspaceSyncPanel";
+import { connectWorkspaceSync, resolveWorkspaceConflict, stopWorkspaceSync } from "./auth/workspace-sync-runtime";
+import { getWorkspaceSnapshot, hydrateWorkspaceFromRemote, setWorkspaceSyncBootstrapPending } from "./transactions/store";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, WORKSPACE_STORAGE_KEY, type WorkspaceImportPreview } from "./transactions/store";
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
@@ -193,6 +196,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   return <section id="settings-workspace" className="section-workspace settings-workspace">
     <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences and local data tools.</p></div>
     <SecureAccessPanel />
+    <WorkspaceSyncPanel onRetry={() => { setWorkspaceSyncBootstrapPending(true); void connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote).finally(() => setWorkspaceSyncBootstrapPending(false)); }} onResolveConflict={(preference) => { void resolveWorkspaceConflict(preference); }} />
     <section className="settings-card" aria-labelledby="settings-appearance-title">
       <details className="settings-appearance-disclosure">
         <summary className="settings-appearance-summary">
@@ -312,6 +316,32 @@ function App() {
     return requested && requested !== "settings" && moreNav.some((item) => item.id === requested) ? requested : null;
   });
   useEffect(() => { try { localStorage.setItem("mymoney-appearance", appearance); } catch { /* Preference storage is optional. */ } }, [appearance]);
+  useEffect(() => {
+    if (import.meta.env.MODE === "test" || isTestWorkspaceEnabled()) { stopWorkspaceSync(); setWorkspaceSyncBootstrapPending(false); return; }
+    let active = true;
+    let pendingConnections = 0;
+    const connect = async () => {
+      pendingConnections += 1;
+      setWorkspaceSyncBootstrapPending(true);
+      try {
+        await connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote);
+      } finally {
+        pendingConnections -= 1;
+        if (active && pendingConnections === 0) setWorkspaceSyncBootstrapPending(false);
+      }
+    };
+    const sessionChanged = () => { void connect(); };
+    const online = () => { void connect(); };
+    void connect();
+    window.addEventListener("mymoney:passkey-session-changed", sessionChanged);
+    window.addEventListener("online", online);
+    return () => {
+      active = false;
+      window.removeEventListener("mymoney:passkey-session-changed", sessionChanged);
+      window.removeEventListener("online", online);
+    };
+  }, []);
+
   useEffect(() => {
     if (!window.matchMedia) return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");
