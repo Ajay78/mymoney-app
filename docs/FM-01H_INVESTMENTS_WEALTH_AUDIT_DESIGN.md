@@ -353,3 +353,28 @@ H3.1 changes in progress:
 Parity items still to address in later cohesive batches: legacy upcoming commitments shown separately from liabilities/net worth; source/valuation freshness; clearer compact holding/liability detail; reliable historical net-worth snapshots; broader dashboard and cross-module design consistency. Upcoming commitments are planned cash flow only and must never be added to net worth. Historical trends require actual dated snapshots; do not infer past balances from current records.
 
 The user-facing design direction is premium, calm, futuristic and mobile-first, with purposeful visualisations, consistent forms/navigation, accessible contrast and transparent explanations. Inspiration is allowed; competitor branding and unapproved financial logic are not.
+
+
+## 16. Wealth UX correction — user feedback, 27 December 2026
+
+The first H3 screen was rejected as too complicated and visually plain/documentation-like. The explicit user-facing requirement is a modern, approachable household Wealth overview inspired by the clarity and visual hierarchy of leading apps such as INDmoney (consolidated wealth) and Groww (investment presentation), without copying their branding.
+
+### Superseding the broker-cash classification design
+
+This section supersedes the broker/investment-account classification proposal in Section 13.3 and all H3/H3.1 implementation notes that made broker cash a user-facing Wealth category or required the user to confirm an Investment account as cash.
+
+- Broker Cash is not a Wealth category or a user workflow.
+- Preserve the legacy net-worth source model: bank/Cash balances + recorded investment holding values + outstanding Personal Lending principal + manually recorded Property/Other assets − recorded liabilities.
+- Investment-type account balances are not added separately to Wealth. Investment values come from the holdings maintained in Investments. This avoids counting a portfolio account balance and its holdings twice, and matches the audited legacy formula.
+- No broker classification prompt, broker cash card, or broker-specific review state is shown.
+- Keep existing stored classification fields inert for backwards compatibility; do not migrate/delete user data as part of this UI correction.
+
+### New Wealth screen hierarchy
+
+1. Net worth hero, with total assets and total liabilities as supporting figures.
+2. One concise asset breakdown: Bank & Cash, Investments, Money lent, Property & other. Use a compact allocation indicator and clear values/percentages.
+3. A simple liabilities summary with a clear route to manage loans.
+4. Manual Property/Other asset management in a secondary, compact section.
+5. Calculation explanation collapsed by default; show review warnings only when real projection issues exist.
+
+The screen should feel like a polished finance product, not a report or documentation page. Use confident typography, restrained colour, depth, strong spacing, responsive rows and progressive disclosure. Do not add charts that imply historical movement when no reliable dated snapshots exist. Keep advanced detail available without making the first screen dense.
