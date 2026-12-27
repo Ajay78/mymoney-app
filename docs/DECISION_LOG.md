@@ -843,3 +843,15 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Affected documents:** AGENTS.md, docs/CURRENT_STAGING_OPERATIONS.md, docs/FRONTEND_MODERNIZATION_PLAN.md, docs/PRODUCT_ROADMAP.md, docs/FEATURE_REGISTER.md, docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md.
 - **Approval reference:** User approved staging-only infrastructure configuration on 27 December 2026 and then instructed “Proceed” / “Proceed Do it in one go” for the staging passkey, backend and workspace sync implementation.
 - **Consequences / follow-up:** PR #278 and #279 are merged to staging-next; PRs #280–#283 remain open/draft/unmerged and must merge in dependency order #280 → #281 → #282 → #283, with separate explicit approval for each. Migration 0007, live browser verification, iPhone sync acceptance, legacy import rehearsal and rollback remain open. Production cutover requires a new explicit decision.
+
+### DEC-072 — Merge the completed FM-01K workspace sync source chain
+
+- **Date:** 27 December 2026
+- **Status:** Executed — staging source merges complete
+- **Decision:** User explicitly instructed: “Merge all reconcile and resolve conflicts.” Merge PRs #280, #281, #282 and #283 to `staging-next` in their dependency order.
+- **Merge method:** Use merge commits rather than squash so the stacked branch ancestry is retained and shared changes are not replayed as duplicate patches. Refresh GitHub mergeability after each merge and stop if a real conflict or failing exact-head check appears.
+- **Result:** All four PRs merged successfully: #280 `0d0f7165b537afb72d59f7d7af95b12db86d7c38`; #281 `a304cab27cbc1237f01a4b83a10fdb131a0a63fc`; #282 `ea68ff4a9faa97101a9d81da1ce9559cae40730f`; #283 `37c7e2f13363ad64d12ce24bf0be1df9f724dff5`. All exact-head frontend/Worker checks passed before merge. No unresolved review threads were present.
+- **Scope boundary:** This authorises source merges to `staging-next) only. It does not authorise applying D1 migration 0007, deploying a new Worker, importing local/legacy financial data, production changes or cutover.
+- **Post-merge observation:** A read-only query of the dedicated staging D1 confirmed migration history still ends at 0006. The remaining staging steps are migration 0007, live stable-origin API verification, iPhone sync acceptance, PWA/offline shell, legacy mapping/import/reconciliation and rollback rehearsal.
+- **Affected documents:** `AGENTS.md`, `docs/CURRENT_STAGING_OPERATIONS.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md`, `docs/FM-01_PR_HISTORY_AUDIT.md`.
+- **Approval reference:** User instruction on 27 December 2026: “Merge all reconcile and resolve conflicts.”
