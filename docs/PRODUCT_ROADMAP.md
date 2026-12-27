@@ -1457,3 +1457,10 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Validate liability/recurring-template links in both directions and enforce one-to-one ownership before a migration candidate can be accepted.
 - Validate nested historical liability balance snapshot identity and non-negative balances, including deterministic ID collision checks.
 - Synthetic-only diagnostics; import remains disabled pending a separately reviewed atomic import design.
+
+
+### FM-01K — paid commitment and singular occurrence-link validation (27 December 2026)
+
+- A commitment marked paid must retain a resolvable link to its existing transaction. The dry-run refuses a paid commitment with no transaction reference and never synthesizes a replacement expense.
+- A supplied singular recurring-occurrence transactionId must be a non-empty string; malformed values are no longer silently normalized to an empty link list.
+- Added synthetic regression coverage for both malformed cases. Import remains disabled; no personal backup, workspace write, cloud connection, production or legacy service change is included.
