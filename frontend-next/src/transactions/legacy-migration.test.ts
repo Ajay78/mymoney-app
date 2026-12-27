@@ -380,6 +380,29 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.code === "duplicate-recurring-template-owner")).toBe(true);
   });
 
+  it("rejects negative non-negative financial amounts across assets, liabilities, investments and plans", () => {
+    const source = fixture();
+    source.assets[0] = { ...source.assets[0], value: -1 } as never;
+    source.liabilities[0] = { ...source.liabilities[0], amount: -1 } as never;
+    source.investments[0] = { ...source.investments[0], invested: -1 } as never;
+    source.goals[0] = { ...source.goals[0], saved: -1 } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.filter(x => x.code === "negative-money").length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("rejects negative nested repayment and Pool movement amounts", () => {
+    const source = fixture();
+    source.lendingLoans[0] = {
+      ...source.lendingLoans[0],
+      repayments: [{ id: "rep-negative", principal: -1, interest: -1, interestDue: 0, date: "2026-12-01", paymentMode: "Lending Pool" }],
+    } as never;
+    source.lendingPoolFunds[0] = { ...source.lendingPoolFunds[0], amount: -1 } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.filter(x => x.code === "negative-money").length).toBeGreaterThanOrEqual(3);
+  });
+
   it("rejects negative and duplicate historical liability balance snapshots", () => {
     const source = fixture();
     source.liabilities[0] = {
