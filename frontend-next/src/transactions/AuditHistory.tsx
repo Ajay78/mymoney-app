@@ -1,4 +1,5 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { getCurrentWorkspace, getWorkspaceAuditEvents } from "../auth/workspace-api";
 import { getWorkspaceSnapshot, subscribeWorkspace, type AuditEvent } from "./store";
 import "./audit-history.css";
 
@@ -111,8 +112,39 @@ function exportAuditCsv(events: AuditEvent[], accountNames: Map<string, string>,
 export default function AuditHistory({ onBack }: { onBack: () => void }) {
   const workspace = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
   const [visibleCount, setVisibleCount] = useState(30);
+  const [remoteEvents, setRemoteEvents] = useState<AuditEvent[] | null>(null);
+  useEffect(() => {
+    let active = true;
+    void getCurrentWorkspace()
+      .then(current => getWorkspaceAuditEvents(current.workspaceId, 200))
+      .then(result => {
+        if (!active) return;
+        const types: Record<string, AuditEvent["entityType"]> = {
+          accounts: "account", transactions: "transaction", cashAdjustments: "cash-adjustment",
+          reconciliations: "reconciliation", lendingLoans: "lending-loan", lendingPoolFunds: "lending-pool-fund",
+          lendingPoolAdjustments: "lending-pool-adjustment", lendingPoolReconciliations: "lending-pool-reconciliation",
+          cashLegacyReviews: "cash-legacy-review", dataHealthReviews: "data-health-review", duplicateReviews: "duplicate-review",
+          budgets: "budget", goals: "goal", goalEntries: "goal-entry", recurringTemplates: "recurring-template",
+          recurringOccurrences: "recurring-occurrence", paymentCommitments: "payment-commitment",
+          investmentHoldings: "investment-holding", investmentValuations: "investment-valuation",
+          investmentContributions: "investment-contribution", investmentBasisAdjustments: "investment-basis-adjustment",
+          liabilities: "liability", manualAssets: "manual-asset", "workspace-setting": "workspace"
+        };
+        setRemoteEvents(result.events.flatMap(event => {
+          const entityType = types[event.entityType];
+          if (!entityType || !["create", "update", "delete"].includes(event.action)) return [];
+          return [{
+            id: event.id, timestamp: event.timestamp, action: event.action,
+            entityType, entityId: event.entityId, label: event.entityId,
+            before: event.before, after: event.after
+          } as AuditEvent];
+        }));
+      })
+      .catch(() => { if (active) setRemoteEvents(null); });
+    return () => { active = false; };
+  }, []);
   const accountNames = useMemo(() => new Map(workspace.accounts.map((account) => [account.id, account.name] as const)), [workspace.accounts]);
-  const events = useMemo(() => workspace.auditLog.slice().sort((a, b) => b.timestamp.localeCompare(a.timestamp)), [workspace.auditLog]);
+  const events = useMemo(() => (remoteEvents ?? workspace.auditLog).slice().sort((a, b) => b.timestamp.localeCompare(a.timestamp)), [remoteEvents, workspace.auditLog]);
   return <section className="section-workspace audit-workspace">
     <button type="button" className="workspace-back-link" onClick={onBack}>← Back to More</button>
     <div className="section-heading">
@@ -146,6 +178,6 @@ export default function AuditHistory({ onBack }: { onBack: () => void }) {
         </article>;
       })}</div>}
     {events.length > visibleCount && <button type="button" className="ds-button ds-button--secondary audit-load-more" onClick={() => setVisibleCount((count) => count + 30)}>Load 30 more events</button>}
-    <p className="tw-disclaimer">Audit history is read-only and does not affect account balances. This staging workspace is stored locally in this browser only; it is not encrypted, backed up or synced. Use synthetic data only.</p>
+    <p className="tw-disclaimer">Audit history is read-only and does not affect account balances. When signed in, this view loads the protected server audit history; otherwise it shows locally retained device history. Use synthetic data only in staging.</p>
   </section>;
 }

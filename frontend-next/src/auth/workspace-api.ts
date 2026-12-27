@@ -91,3 +91,25 @@ export function getCurrentWorkspace(): Promise<CurrentWorkspaceResponse> {
     headers: {}
   });
 }
+
+export interface WorkspaceAuditEvent {
+  id: string;
+  timestamp: string;
+  action: "create" | "update" | "delete";
+  entityType: string;
+  entityId: string;
+  before: unknown | null;
+  after: unknown | null;
+}
+export interface WorkspaceAuditResponse {
+  workspaceId: string;
+  events: WorkspaceAuditEvent[];
+}
+export function getWorkspaceAuditEvents(workspaceId: string, limit = 100): Promise<WorkspaceAuditResponse> {
+  if (!workspaceId || workspaceId.length > 200) throw new TypeError("A valid workspace ID is required.");
+  if (!Number.isSafeInteger(limit) || limit < 1 || limit > 200) throw new TypeError("Audit history limit must be between 1 and 200.");
+  return request<WorkspaceAuditResponse>(`/api/workspaces/${encodeURIComponent(workspaceId)}/audit?limit=${limit}`, {
+    method: "GET",
+    headers: {}
+  });
+}

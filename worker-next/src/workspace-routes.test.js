@@ -13,6 +13,22 @@ describe("protected workspace HTTP boundary",()=>{
   const anon=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1",{headers:{Origin:env.AUTH_ORIGIN,"CF-Connecting-IP":"192.0.2.1"}}),env,deps);assert.equal(anon.status,401);
   const ok=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1",{headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"}}),env,deps);assert.equal(ok.status,200);assert.deepEqual(await ok.json(),{principalId:"owner-1",workspaceId:"ws-1"});assert.equal(ok.headers.get("Access-Control-Allow-Origin"),null);assert.equal(ok.headers.get("Cache-Control"),"no-store, max-age=0");
  });
+ it("serves bounded read-only audit history only to a verified same-origin session",async()=>{
+  let args;
+  const result=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/audit?limit=25",{headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"}}),env,{
+   ...deps,readWorkspaceAuditEvents:async value=>{args=value;return {workspaceId:value.workspaceId,events:[{id:"event-1",action:"create"}]};}
+  });
+  assert.equal(result.status,200);
+  assert.equal(args.limit,25);
+  assert.equal(args.principal.id,"owner-1");
+  assert.deepEqual(await result.json(),{workspaceId:"ws-1",events:[{id:"event-1",action:"create"}]});
+  const denied=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/audit",{headers:{Origin:env.AUTH_ORIGIN,"CF-Connecting-IP":"192.0.2.1"}}),env,deps);
+  assert.equal(denied.status,401);
+ });
+ it("does not route audit POST requests into financial mutations",async()=>{
+  const result=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/audit",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie+"; "+csrfCookie,"X-MyMoney-CSRF":"token-123","CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"},body:"{}"}),env,deps);
+  assert.equal(result.status,405);
+ });
  it("requires exact origin and double-submit CSRF before mutation",async()=>{
   const missing=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"},body:"{}"}),env,deps);assert.equal(missing.status,403);
   const ok=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie+"; "+csrfCookie,"X-MyMoney-CSRF":"token-123","CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"},body:JSON.stringify({expectedWorkspaceRevision:4,idempotencyKey:"idem-1",changes:[{operation:"insert",collection:"accounts",recordId:"a-1",expectedRevision:0,payload:{id:"a-1"}}]})}),env,deps);assert.equal(ok.status,200);const value=await ok.json();assert.equal(value.principalId,"owner-1");assert.equal(value.expectedWorkspaceRevision,4);assert.equal(value.changes[0].recordId,"a-1");
