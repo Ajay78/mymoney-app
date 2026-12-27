@@ -18,6 +18,7 @@ export type MigrationDryRunManifest = Readonly<{
   };
   target: {
     collectionCounts: Record<string, number> | null;
+    nestedRepaymentCount: number;
     totalRecordCount: number | null;
   };
   diagnostics: {
@@ -40,6 +41,11 @@ function countArrays(value: Record<string, unknown>): Record<string, number> {
 
 function total(counts: Record<string, number>): number {
   return Object.values(counts).reduce((sum, count) => sum + count, 0);
+}
+
+function countNestedRepayments(loans: unknown): number {
+  return Array.isArray(loans) ? loans.reduce<number>((sum, loan) =>
+    sum + (isRecord(loan) && Array.isArray(loan.repayments) ? loan.repayments.length : 0), 0) : 0;
 }
 
 async function sha256(value: string | Uint8Array): Promise<string> {
@@ -71,13 +77,16 @@ export async function buildLegacyMigrationManifest(
     throw new Error("The source bytes do not decode to the selected source text.");
   }
   const sourceCounts = countArrays(result.sourceArchive);
+  if (isRecord(result.sourceArchive.lendingPoolOpeningBalance)) sourceCounts.lendingPoolOpeningBalance = 1;
   const targetCounts = result.candidate ? countArrays(result.candidate as unknown as Record<string, unknown>) : null;
-  const nestedRepaymentCount = Array.isArray(result.sourceArchive.lendingLoans)
-    ? (result.sourceArchive.lendingLoans as unknown[]).reduce<number>((sum, loan) =>
-      sum + (isRecord(loan) && Array.isArray(loan.repayments) ? loan.repayments.length : 0), 0)
-    : 0;
+  if (targetCounts) {
+    delete targetCounts.brokerCashAccountIds;
+    if (isRecord(result.candidate?.lendingPoolOpeningBalance)) targetCounts.lendingPoolOpeningBalance = 1;
+  }
+  const nestedRepaymentCount = countNestedRepayments(result.sourceArchive.lendingLoans);
+  const targetNestedRepaymentCount = result.candidate ? countNestedRepayments(result.candidate.lendingLoans) : 0;
   const sourceRecordCount = total(sourceCounts) + nestedRepaymentCount;
-  const targetRecordCount = targetCounts ? total(targetCounts) : null;
+  const targetRecordCount = targetCounts ? total(targetCounts) + targetNestedRepaymentCount : null;
   const blockingCount = result.issues.filter(item => item.severity === "error").length;
   const warningCount = result.issues.filter(item => item.severity === "warning").length;
   return {
@@ -92,7 +101,7 @@ export async function buildLegacyMigrationManifest(
       nestedRepaymentCount,
       totalRecordCount: sourceRecordCount
     },
-    target: { collectionCounts: targetCounts, totalRecordCount: targetRecordCount },
+    target: { collectionCounts: targetCounts, nestedRepaymentCount: targetNestedRepaymentCount, totalRecordCount: targetRecordCount },
     diagnostics: { blockingCount, warningCount, issues: result.issues.map(item => ({ ...item })) },
     // Deliberately hard-disabled until a separately reviewed atomic importer exists.
     importEligible: false
