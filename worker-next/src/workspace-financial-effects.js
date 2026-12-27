@@ -43,9 +43,12 @@ export function validateFinancialEffects(collections, options = {}) {
   }
   const repaymentByKey = new Map();
   const repaymentIds = new Map();
+  const loanIds = new Set();
   for (const loan of rows("lendingLoans")) {
     if (!isRecord(loan)) continue;
     if (!hasText(loan.id)) { add("missing_loan_identity", "lendingLoans", null, "id", "Loan requires a stable id."); continue; }
+    if (loanIds.has(loan.id)) add("duplicate_loan_identity", "lendingLoans", loan.id, "id", "Loan identity is duplicated.");
+    loanIds.add(loan.id);
     if (!Array.isArray(loan.repayments ?? [])) {
       add("invalid_repayments", "lendingLoans", loan.id, "repayments", "Loan repayments must be an array.");
       continue;
@@ -59,7 +62,8 @@ export function validateFinancialEffects(collections, options = {}) {
         if (!account) add("missing_loan_account", "lendingLoans", loan.id, "accountId", "Account/Cash-funded loan must reference an existing account.");
         else if (mode === "Cash" && accountType(account) !== "Cash") add("loan_cash_account_mismatch", "lendingLoans", loan.id, "accountId", "Cash-funded loan must use the Cash Wallet account.");
         else if (mode === "Account" && accountType(account) === "Cash") add("loan_account_mode_mismatch", "lendingLoans", loan.id, "paymentMode", "Account-funded loan cannot use the Cash Wallet; select Cash mode.");
-      } else if (mode !== "Lending Pool") add("unknown_loan_payment_mode", "lendingLoans", loan.id, "paymentMode", "Loan payment mode is unsupported; no source is inferred.");
+      } else if (mode === "Lending Pool" && loan.accountId) add("pool_loan_account_overlap", "lendingLoans", loan.id, "accountId", "A Lending Pool-funded loan must not also debit a bank/Cash account.");
+      else if (mode !== "Lending Pool") add("unknown_loan_payment_mode", "lendingLoans", loan.id, "paymentMode", "Loan payment mode is unsupported; no source is inferred.");
       if (!dateOf(loan.date)) add("invalid_loan_date", "lendingLoans", loan.id, "date", "Balance-affecting loan requires a valid YYYY-MM-DD date.");
     }
     for (const repayment of loan.repayments ?? []) {
@@ -82,7 +86,9 @@ export function validateFinancialEffects(collections, options = {}) {
         if (!account) add("missing_repayment_account", "lendingLoans", repayment.id, "accountId", "Account/Cash repayment must reference an existing receiving account.");
         else if (repaymentMode === "Cash" && accountType(account) !== "Cash") add("repayment_cash_account_mismatch", "lendingLoans", repayment.id, "accountId", "Cash repayment must use the Cash Wallet account.");
         else if (repaymentMode === "Account" && accountType(account) === "Cash") add("repayment_account_mode_mismatch", "lendingLoans", repayment.id, "paymentMode", "Account repayment cannot use the Cash Wallet; select Cash mode.");
-      } else if (repaymentMode !== "Lending Pool") add("unknown_repayment_payment_mode", "lendingLoans", repayment.id, "paymentMode", "Repayment payment mode is unsupported; no destination is inferred.");
+      } else if (repaymentMode === "Lending Pool" && repayment.accountId) add("pool_repayment_account_overlap", "lendingLoans", repayment.id, "accountId", "A Lending Pool repayment must not also credit a bank/Cash account.");
+      else if (repaymentMode !== "Lending Pool") add("unknown_repayment_payment_mode", "lendingLoans", repayment.id, "paymentMode", "Repayment payment mode is unsupported; no destination is inferred.");
+      if (repayment.cashBalanceTreatment !== undefined && repayment.cashBalanceTreatment !== "include" && repayment.cashBalanceTreatment !== "exclude") add("unknown_cash_treatment", "lendingLoans", repayment.id, "cashBalanceTreatment", "Historical Cash treatment must be include or exclude; no balance effect is inferred.");
       const repaymentDate = dateOf(repayment.date);
       if (!repaymentDate) add("invalid_repayment_date", "lendingLoans", repayment.id, "date", "Balance-affecting repayment requires a valid YYYY-MM-DD date.");
       else if (dateOf(loan.date) && repaymentDate < loan.date) add("repayment_before_loan", "lendingLoans", repayment.id, "date", "Repayment cannot precede its loan date.");
@@ -102,6 +108,7 @@ export function validateFinancialEffects(collections, options = {}) {
       const key = `${tx.lendingLoanId}\u0000${tx.lendingRepaymentId}`;
       linked.set(key, [...(linked.get(key) ?? []), tx]);
     }
+    if (tx.cashBalanceTreatment !== undefined && tx.cashBalanceTreatment !== "include" && tx.cashBalanceTreatment !== "exclude") add("unknown_cash_treatment", "transactions", tx.id, "cashBalanceTreatment", "Historical Cash treatment must be include or exclude; no balance effect is inferred.");
     if (tx.kind === "Transfer") {
       const source = accounts.get(tx.accountId), destination = accounts.get(tx.toAccountId);
       if (!source || !destination || tx.accountId === tx.toAccountId) {
