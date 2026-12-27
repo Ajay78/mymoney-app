@@ -190,6 +190,34 @@ describe("FM-01K deterministic legacy migration candidate", () => {
       .toEqual({ accountId: "cash1", name: "Cash Wallet", calculatedMinor: 52500 });
   });
 
+
+  it("rejects a repayment linked through the wrong parent loan", () => {
+    const source = fixture();
+    source.lendingLoans = [
+      {
+        id: "loan-a", borrower: "Synthetic A", principal: 1000, date: "2026-11-01",
+        paymentMode: "Lending Pool", balanceAffecting: true,
+        repayments: [],
+      },
+      {
+        id: "loan-b", borrower: "Synthetic B", principal: 1000, date: "2026-11-01",
+        paymentMode: "Lending Pool", balanceAffecting: true,
+        repayments: [{
+          id: "rep-b", principal: 0, interest: 20, interestDue: 0, date: "2026-12-01",
+          paymentMode: "Lending Pool", balanceAffecting: true,
+        }],
+      },
+    ] as never;
+    source.transactions.push({
+      id: "wrong-parent-link", kind: "Income", amount: 20, date: "2026-12-01",
+      title: "Synthetic linked interest", category: "Lending",
+      lendingLoanId: "loan-a", lendingRepaymentId: "rep-b",
+    } as never);
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "invalid-lending-link")).toBe(true);
+  });
+
 });
 
 // All financial projection fixtures above use synthetic source records only.
