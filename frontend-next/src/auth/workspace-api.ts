@@ -42,7 +42,7 @@ async function request<T>(path: string, init: RequestInit): Promise<T> {
     const message = typeof payload.message === "string"
       ? payload.message
       : "The secure workspace service is unavailable.";
-    throw new Error(message);
+    throw Object.assign(new Error(message), { status: response.status, code: payload.error });
   }
   return payload as T;
 }
