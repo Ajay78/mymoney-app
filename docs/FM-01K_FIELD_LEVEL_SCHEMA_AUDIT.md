@@ -205,3 +205,9 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 
 - Added validation for optional loan monthly interest rates (finite, non-negative numbers) and repayment interestMonths (finite, non-negative half-month increments). Invalid metadata now blocks the candidate rather than being passed through to calculations.
 - Added synthetic regression coverage. Import remains disabled.
+
+
+### FM-01K — duplicate transaction-pair review identity (27 December 2026)
+
+- Duplicate-review decisions now require one unique normalized transaction pair. Reversed pair order is treated as the same pair and blocks the candidate instead of retaining conflicting duplicate decisions.
+- Added synthetic regression coverage. Import remains disabled.
