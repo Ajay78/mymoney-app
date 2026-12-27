@@ -1,7 +1,7 @@
 # FM-01K — My Money single-owner passkey authentication design
 
 **Decision date:** 27 December 2026  
-**Status:** Approved design; persistence schema added as source-only migration 0005; ceremony/session implementation and security verification pending  
+**Status:** Approved design; source-only persistence migrations 0005–0006 and WebAuthn/session service implemented; route wiring, cryptographic happy-path fixtures, recovery and iPhone acceptance pending  
 **Target:** `staging-next`  
 **Owner model:** One person, one private financial workspace, iPhone-first  
 **Authentication:** WebAuthn passkeys; no password login
@@ -66,6 +66,20 @@ Use STRICT tables, unique constraints, owner foreign keys, bounded expiry and im
 ## Persistence implementation status (source-only)
 
 Migration `worker-next/migrations/0005_passkey_auth.sql` now defines the single-owner row, passkey public-key records, ceremony-bound challenge records, hashed opaque sessions and hashed one-time recovery verifiers. Constraints enforce a single immutable owner identity, immutable credential public keys, revocation rather than hard deletion, bounded expiry and challenge consumption. The schema is not applied to any D1 database. Synthetic SQLite tests are in `worker-next/src/passkey-schema.test.js`. This migration does not verify WebAuthn assertions, issue sessions, implement recovery or enable any HTTP route.
+
+## WebAuthn and session service implementation status (source-only)
+
+Implementation lives in `worker-next/src/passkey-auth.js` and synthetic orchestration tests in `worker-next/src/passkey-auth.test.js`.
+
+- `@simplewebauthn/server` 14.2.1 provides the server-side registration and assertion verification; Wrangler 4.177.0 is pinned for Cloudflare Workers bundling. The generated `package-lock.json` is committed and CI uses `npm ci`.
+- First registration is gated by a high-entropy bootstrap secret that must match both a Worker secret and the one-time hash provisioned in `auth_owner`. First credential insert and bootstrap consumption are committed in one D1 batch.
+- Registration prefers a platform authenticator, discoverable credential and required user verification. Login uses discoverable credentials without disclosing credential IDs in options.
+- Challenges are five-minute, single-use records bound to ceremony, exact RP ID and origin. The server extracts the client challenge, matches its hash and consumes the challenge before calling the library verifier.
+- Session tokens contain 256 bits of randomness; only SHA-256 hashes are persisted. A new successful login revokes the previous active session in the same D1 batch. Sessions use seven-day idle and 30-day absolute expiry. Cookie helpers emit Secure, HttpOnly, SameSite=Strict, Path=/ host-only cookies.
+- Exact-Origin and hashed fixed-window rate-limit helpers are implemented. Migration `0006_auth_rate_limits.sql` stores only hashed buckets.
+- CI exact head `4fc4eedc07f6d46153434ab7004c9f744df990d3`, run `52100406387`: **72 tests passed, 0 failed**. The Wrangler 4.177.0 dry-run bundled the auth service successfully (732.23 KiB; 135.22 KiB gzip), found no bindings in the isolated build-check config and exited without deployment.
+
+**Important limits:** service helpers are not wired to HTTP routes. Orchestration success tests use an injected verifier; tests also exercise real SimpleWebAuthn rejection of malformed attestation and invalid assertion data, but a valid browser/authenticator-generated registration and assertion fixture remains pending. Recovery-kit generation and re-enrolment, bootstrap provisioning, explicit CSRF token design, route-level rate-limit enforcement, and iPhone acceptance remain release gates. The Worker entry point still returns HTTP 503. Migrations 0005 and 0006 are source-only and unapplied.
 
 ## Routes to implement and test
 

@@ -6,7 +6,7 @@ This is the source-controlled safety shell for the separate My Money Next Worker
 
 - Every request returns HTTP 503 with a stable `backend_not_ready` response.
 - Responses are explicitly non-cacheable.
-- No D1, KV, R2, secrets, OAuth, Google Drive, production URL or other binding is declared.
+- The Next-only Wrangler config declares only the dedicated staging D1 binding; this shell does not read or write it. No KV, R2, auth secrets, OAuth, Google Drive or production binding is configured.
 - No request body is read or persisted.
 - No CORS allowlist is configured because no browser API is enabled.
 - No financial records, sessions, tokens or backup data are served.
@@ -90,3 +90,17 @@ The Worker package pins `@simplewebauthn/server` at 14.2.1 and Wrangler at 4.177
 The auth-check entry point imports the four server-side WebAuthn ceremony functions so the actual package is bundled for the Cloudflare Workers runtime. It is a separate no-binding configuration and is never deployed. It returns HTTP 503 by design. This is build-compatibility evidence only; it is not an authentication endpoint and does not change the fail-closed `src/index.js` Worker.
 
 The CI job generates `worker-next/package-lock.json` from the exact direct dependency versions and uploads it as a short-lived artifact for review. The lockfile must be reviewed and committed before authentication implementation proceeds. No Worker deployment, D1 migration, secret provisioning, or route enablement is part of this build setup.
+
+
+## Passkey service foundation (source-only)
+
+- `src/passkey-auth.js` uses `@simplewebauthn/server` for platform-first owner registration and discoverable-credential login, with user verification required.
+- Registration is gated by a deployment bootstrap secret plus its one-time D1 hash; the bootstrap is consumed with the first credential insert.
+- Challenges are stored as SHA-256 hashes, expire after five minutes and are consumed once. Their ceremony, RP ID and exact HTTPS origin are checked before the library verifies the attestation/assertion.
+- Successful verification issues a random 256-bit opaque session. Only its SHA-256 hash is stored. Session reauthentication revokes the previous active session; sessions have a seven-day idle and 30-day absolute lifetime. Cookie helpers produce a Secure, HttpOnly, SameSite=Strict `__Host-` cookie.
+- Exact-Origin and hashed fixed-window rate-limit helpers are implemented. Migration `0006_auth_rate_limits.sql` is source-only.
+- Dependencies are pinned in `package.json` and `package-lock.json`. CI uses `npm ci`, runs the synthetic Node/SQLite suite and bundles the complete auth service using Wrangler dry-run config `wrangler.auth-check.jsonc`.
+
+**Current verification:** exact PR head `4fc4eedc07f6d46153434ab7004c9f744df990d3`; GitHub Actions run 52100406387 passed **72 tests, 0 failures**. Wrangler 4.177.0 bundled the service successfully (732.23 KiB, 135.22 KiB gzip); dry run reported no bindings and exited without deployment.
+
+**Still incomplete:** no valid hardware/browser-generated attestation or assertion happy-path fixture yet (success orchestration tests use an injected verifier; real-library malformed-attestation and invalid-signature rejection tests are present); no HTTP route wiring, CSRF token layer, bootstrap provisioning workflow, recovery-kit/re-enrolment flow, credential-management UI or iPhone login review. `src/index.js` remains HTTP 503. Migration v5/v6 are unapplied. No Worker deployment, secret provisioning, production/legacy changes or real-data import.
