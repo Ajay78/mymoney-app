@@ -1169,3 +1169,9 @@ Next currently routes More → Reports to the generic unimplemented-module place
 - Reports and Spending Analysis implementation is integrated onto the current `staging-next` baseline, preserving the merged Settings workspace and theme/gear behaviour.
 - Report projections remain read-only; no schema, Worker, D1, OAuth, Drive, or production changes.
 - Exact-head CI and isolated Cloudflare Pages preview are required before merge.
+
+
+### FM-01K — Interactive navigation icon refresh (27 December 2026)
+- Replace mixed text glyphs and one-off SVGs with a shared outlined icon system across desktop sidebar and mobile bottom navigation.
+- Add compact outlined active states, hover/focus feedback, pressed/tap response, and reduced-motion support while preserving existing tab labels, routes, and layout.
+- Stage and verify on iPhone before merge; production remains untouched.

@@ -159,4 +159,15 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("heading", { name: "More" })).toBeInTheDocument();
   });
 
+  it("renders the shared outlined icons across desktop and mobile navigation", () => {
+    render(<App />);
+    const desktopNav = screen.getByRole("navigation", { name: "Workspace navigation" });
+    const mobileNav = screen.getByRole("navigation", { name: "Main navigation" });
+    expect(desktopNav.querySelectorAll("svg.tab-icon")).toHaveLength(4);
+    expect(mobileNav.querySelectorAll("svg.tab-icon")).toHaveLength(4);
+    expect(within(mobileNav).getByRole("button", { name: "Home" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(within(mobileNav).getByRole("button", { name: "Activity" }));
+    expect(within(mobileNav).getByRole("button", { name: "Activity" })).toHaveAttribute("aria-current", "page");
+  });
+
 });

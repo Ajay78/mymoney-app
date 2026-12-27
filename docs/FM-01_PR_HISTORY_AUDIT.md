@@ -1159,3 +1159,9 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Reconciled the Reports implementation onto the current `staging-next` baseline, preserving the merged Settings workspace.
 - Preserved the current documentation baseline rather than replacing newer PR #256/#258 documentation with stale copies.
 - Reports modules, navigation, and app coverage are integrated as a staging-only change; merge is conditional on exact-head verification and preview deployment.
+
+
+## FM-01K — Interactive navigation icon refresh (27 December 2026)
+- Started after PRs #257 and #258 were merged into `staging-next`.
+- Scope: shared outlined SVG icons across desktop/mobile navigation, consistent active state, hover/focus/pressed interaction, accessible labels and reduced-motion handling.
+- Validation and isolated preview pending.

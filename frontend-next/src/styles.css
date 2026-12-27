@@ -1044,3 +1044,59 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .settings-appearance-disclosure .settings-appearance-options { margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--color-border); }
 .settings-appearance-summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; border-radius: 8px; }
 @media (max-width: 560px) { .settings-quick-action { width: 38px; height: 38px; } .settings-appearance-summary { gap: 9px; } .settings-current-choice { padding: 5px 8px; } }
+
+
+/* FM-01K: consistent outlined, interactive navigation icons across desktop and mobile. */
+.side-nav .nav-icon,
+.mobile-tabs .nav-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 34px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: var(--color-text-muted);
+  transition: transform .18s ease, color .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.nav-icon .tab-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .18s ease;
+}
+.side-nav .nav-link:hover .nav-icon,
+.mobile-tabs button:hover .nav-icon {
+  color: var(--color-primary);
+  border-color: var(--color-border);
+  background: var(--color-surface-subtle);
+  transform: translateY(-1px);
+}
+.side-nav .nav-link:active .nav-icon,
+.mobile-tabs button:active .nav-icon {
+  transform: scale(.9);
+}
+.side-nav .nav-link.active .nav-icon,
+.mobile-tabs button.active .nav-icon {
+  color: var(--color-primary);
+  border-color: var(--color-border-strong);
+  background: var(--color-positive-subtle);
+  box-shadow: 0 2px 6px rgba(25, 60, 43, .06);
+}
+.side-nav .nav-link.active .tab-icon,
+.mobile-tabs button.active .tab-icon {
+  transform: scale(1.04);
+}
+@media (max-width: 760px) {
+  .mobile-tabs .nav-icon { width: 36px; height: 30px; }
+  .mobile-tabs .nav-icon .tab-icon { width: 20px; height: 20px; }
+  .mobile-tabs button.active { background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-nav .nav-icon, .mobile-tabs .nav-icon, .nav-icon .tab-icon { transition: none; }
+}

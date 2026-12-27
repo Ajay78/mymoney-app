@@ -1326,3 +1326,7 @@ The Reports and Spending Analysis implementation has been reconciled onto the la
 
 ### FM-01I Reports delivery reconciliation — 27 December 2026
 The Reports and Spending Analysis implementation has been reconciled onto the latest `staging-next` baseline. Preserve Settings workspace changes and current documentation; verify Reports navigation, analytics calculations, CSV export, print/PDF layout, and mobile/theme presentation before merge. Production remains out of scope.
+
+
+### FM-01K — Interactive navigation icon refresh
+After FM-01I Reports and FM-01J Settings are integrated, standardise navigation icons across desktop and mobile tabs. Preserve current navigation structure and labels; add subtle interactive states without increasing tab-bar height or creating visual clutter. Validate on the isolated staging preview and iPhone before merge.
