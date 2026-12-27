@@ -18,11 +18,11 @@ export function classifyAmbiguousImportOutcome(evidence: ImportRecoveryEvidence)
     if (evidence.fullReconciliationPassed || evidence.candidateReadBackMatches) return "blocked";
     return "unknown";
   }
+  // A transiently missing idempotency row and an unchanged snapshot do not
+  // prove that the original request cannot still commit. Only an explicit,
+  // terminal server rejection plus unchanged pre-import state is conclusive.
   if (evidence.lookup === "rejected") {
-    return evidence.preImportReadBackMatches ? "not_committed" : "blocked";
-  }
-  if (evidence.lookup === "not_found_now" && evidence.preImportReadBackMatches && !evidence.candidateReadBackMatches) {
-    return "not_committed";
+    return evidence.preImportReadBackMatches && !evidence.candidateReadBackMatches ? "not_committed" : "blocked";
   }
   return "unknown";
 }
