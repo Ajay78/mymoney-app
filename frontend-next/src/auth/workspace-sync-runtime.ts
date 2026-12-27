@@ -26,7 +26,7 @@ let conflictLocal: WorkspaceSnapshot | null = null;
 let applyLocalSnapshot: ((snapshot: WorkspaceSnapshot) => void) | null = null;
 let draining: Promise<void> | null = null;
 let queueWriteChain: Promise<void> = Promise.resolve();
-let bootstrapped = false;
+let bootstrapped = false;\nlet connecting: Promise<void> | null = null;
 
 function publish(next: WorkspaceSyncStatus, detail: string) {
   status = next; message = detail; listener?.(status, message);
@@ -221,6 +221,23 @@ export async function connectWorkspaceSync(
     bootstrapped = true;
     publish("unavailable", error instanceof Error ? error.message : "Secure workspace sync is unavailable. Local data remains available.");
   }
+}
+
+export function connectWorkspaceSync(
+  getLocal: () => WorkspaceSnapshot,
+  replaceLocal: (snapshot: WorkspaceSnapshot) => void
+): Promise<void> {
+  if (connecting) {
+    const previous = connecting;
+    const next = previous.catch(() => undefined).then(() => performWorkspaceSyncConnect(getLocal, replaceLocal));
+    const tracked = next.finally(() => { if (connecting === tracked) connecting = null; });
+    connecting = tracked;
+    return tracked;
+  }
+  const next = performWorkspaceSyncConnect(getLocal, replaceLocal);
+  const tracked = next.finally(() => { if (connecting === tracked) connecting = null; });
+  connecting = tracked;
+  return tracked;
 }
 
 export function queueWorkspaceSnapshot(snapshot: WorkspaceSnapshot): void {
