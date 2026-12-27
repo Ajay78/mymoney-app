@@ -1120,3 +1120,5 @@ FM-01H remains In Progress until H3 parity, cross-surface regression and staging
 - Upcoming commitments remain planning-only and never affect net worth, assets or liabilities. Existing liability EMI links remain a single reminder source and are not double-counted.
 - Fixed Wealth navigation to open the consolidated WealthWorkspace rather than the standalone LiabilitiesWorkspace; asset and commitments actions route to Investments and Payments & Recurring.
 - Added selector regression coverage for partial payments, paid/paused/non-expense exclusions, next-month boundaries and net-worth isolation. Staging-only; PR #251 remains open pending exact-head CI, preview and iPhone acceptance.
+
+- Follow-up visual accessibility refinement: Wealth primary actions (Add asset, Manage, View details) now use solid high-contrast evergreen buttons with explicit hover/active states; secondary Edit/Delete/form actions use readable text and stronger borders. Focus-visible outlines are explicit in light and dark themes.
