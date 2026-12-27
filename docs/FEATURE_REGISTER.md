@@ -1430,3 +1430,10 @@ Status reconciliation: PR #274 has since been merged as `29c69a012648185571d2705
 | Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
 |---|---|---|---|---|
 | FM-01K-API-07 | Fail-closed Pages-to-Worker same-origin proxy | Proxy only auth and protected workspace API paths through a dedicated staging Service Binding; require exact HTTPS origin and explicit staging marker; reject preview/cross-origin requests; never fall back to production or a public Worker URL. | Source-only foundation passed CI; Cloudflare binding not configured | Pages Functions routes and shared proxy are in frontend-next/functions. Exact code head 79b0db0b11475166196663dfa27cc6b40e8481bd passed frontend workflow 52105364870 and Worker workflow 52105364781. No Pages/Worker environment variables, Service Binding, route, secret or deployment was changed. Live binding/IP/rate-limit acceptance remains open. |
+
+
+## FM-01K protected workspace browser client (27 December 2026)
+
+| Feature ID | Feature | Core scope / acceptance criteria | Status | Implementation / validation |
+|---|---|---|---|---|
+| FM-01K-API-08 | Same-origin workspace snapshot and atomic mutation client | Read workspace snapshot without caching; submit atomic multi-record changes with CSRF, workspace revision and idempotency; validate request envelope; preserve exact server response shape. | Source-only client passed CI; app/backend integration pending | Added frontend-next/src/auth/workspace-api.ts and tests. Exact code head ee354d8dc0d1cb684a010abe3402d7ca5054dacf passed frontend workflow 52105915257 (48 files / 470 tests) and Worker workflow 52105915218. Not wired to local store or UI; no live D1 API. |
