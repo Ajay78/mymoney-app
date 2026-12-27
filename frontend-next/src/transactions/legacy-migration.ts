@@ -3,7 +3,7 @@ import { adaptLegacyBudget, adaptLegacyGoal, adaptLegacyPaymentCommitment, adapt
 import { adaptLegacyLendingLoan, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolFund } from "../domain/lending-pool-postings";
 import { isDateOnly } from "../domain/dates";
 import { minorUnitsToRupeeNumber, rupeesToMinorUnits } from "../domain/money";
-import type { InvestmentHolding, ManualValuation } from "../domain/investments";
+import type { InvestmentHolding } from "../domain/investments";
 import type { LiabilityRecord, LiabilityType } from "../domain/liabilities";
 import type { ManualAsset } from "../domain/wealth";
 import type { WorkspaceSnapshot, AuditEvent } from "./store";
@@ -138,7 +138,7 @@ function mapLiability(raw: Raw, issues: LegacyMigrationIssue[]): LiabilityRecord
       const bMonthly = amount(b.monthlyExtra ?? 0, "liabilities", id, "progressBaseline.monthlyExtra", issues);
       const bAnnual = amount(b.annualExtra ?? 0, "liabilities", id, "progressBaseline.annualExtra", issues);
       if (bAmount !== null && bRate !== null && bEmi !== null && bMonthly !== null && bAnnual !== null) baseline = {
-        date: b.date, openingOutstandingPaise: bAmount,
+        date: b.date as string, openingOutstandingPaise: bAmount,
         terms: { outstandingPaise: bAmount, annualRateBasisPoints: bRate, emiPaise: bEmi, monthlyExtraPaise: bMonthly, annualExtraPaise: bAnnual },
       };
     }
@@ -269,7 +269,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
       issue(issues, "error", "cashLegacyReviews", "invalid-review", "Cash review needs a key, recognised status, timestamp and valid optional wallet/treatment.", text(raw.id) ?? undefined);
       return null;
     }
-    return { id: validId(raw.id) ? raw.id : `legacy-cash-review:${key}`, key, status, ...(validId(raw.walletId) ? { walletId: raw.walletId } : {}), ...(raw.balanceTreatment ? { balanceTreatment: raw.balanceTreatment as "include" | "exclude" } : {}), reviewedAt };
+    return { id: validId(raw.id) ? raw.id : `legacy-cash-review:${key}`, key, status: status as "linked" | "left_unlinked", ...(validId(raw.walletId) ? { walletId: raw.walletId } : {}), ...(raw.balanceTreatment ? { balanceTreatment: raw.balanceTreatment as "include" | "exclude" } : {}), reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
   const duplicateReviews = source.duplicateReviews.map(raw => {
     if (!validId(raw.id) || !validId(raw.pairKey) || raw.status !== "intentional" || !validId(raw.reviewedAt)) {
@@ -283,7 +283,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
       issue(issues, "error", "dataHealthReviews", "invalid-review", "Data Health review has an unsupported or missing field.", text(raw.key) ?? undefined);
       return null;
     }
-    return { key: raw.key, status: raw.status, group: raw.group, title: raw.title, detail: raw.detail, target: raw.target ?? null, reviewedAt: raw.reviewedAt };
+    return { key: raw.key, status: raw.status as "expected" | "dismissed", group: raw.group, title: raw.title, detail: raw.detail, target: raw.target ?? null, reviewedAt: raw.reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
 
   const auditLog: AuditEvent[] = [];
