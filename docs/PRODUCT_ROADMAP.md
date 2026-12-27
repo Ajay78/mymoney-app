@@ -1571,3 +1571,10 @@ At commit 7c24565c3dd1e87819301d1d5022644770f3d7b7, frontend workflow 5210448246
 A source-only Pages Functions proxy now reserves the frontend's same-origin /auth/* and /api/workspaces/* paths and forwards through a future Service Binding named MY_MONEY_API. It requires an explicit staging marker and exact HTTPS origin match, rejects preview-origin mismatch and cross-origin requests, and fails closed when the binding/configuration is missing or upstream fails. No public Worker URL or production fallback exists.
 
 Exact code head 79b0db0b11475166196663dfa27cc6b40e8481bd passed frontend workflow 52105364870 and Worker workflow 52105364781. This is source and automated-test evidence only: no Cloudflare Service Binding, environment variables, secrets, route or deployment was configured. Before enabling, verify the Pages/Worker resource identities and exercise the real service-binding request/IP/rate-limit behaviour with synthetic data. Staging privacy/access remains unresolved; previews remain synthetic-only.
+
+
+## FM-01K protected workspace browser client (27 December 2026)
+
+A typed same-origin client now covers workspace snapshot reads and atomic mutation writes. Reads are no-store and same-origin. Writes include the CSRF token, expected workspace revision, changes and idempotency key; client-side validation rejects invalid request envelopes before network access. The client response shape matches the Worker snapshot contract. It remains disconnected from the local store and app modules.
+
+Exact code head ee354d8dc0d1cb684a010abe3402d7ca5054dacf passed frontend workflow 52105915257 (48 files / 470 tests) and Worker workflow 52105915218. No API route is enabled, no D1 migration has been applied, and no real financial data is connected.
