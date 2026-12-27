@@ -1084,11 +1084,13 @@ PR #248 (`docs(fm01h): audit investments, liabilities and wealth`) is open again
 - Delivers integer-paise liability payoff domain, dated balance history and frozen baseline, persisted/audited liability CRUD, Wealth → Loans & Liabilities UI, reciprocal one-to-one Expense reminder association and synthetic linked/unlinked EMI fixtures. No duplicate reminder/transaction or account/Cash posting.
 - Staging-only. Production remains untouched.
 
-## PR #251 — FM-01H H3 consolidated Wealth — open, unmerged
+## PR #251 — FM-01H H3 consolidated Wealth and H3.1 refinement — open, unmerged
 
 - PR: https://github.com/Ajay78/mymoney-app/pull/251
 - Branch: `feat/fm01h-h3-wealth-consolidation`; base: `staging-next`.
-- Current code head: `70986bcf2a031a5246c5c67782fd662fb57943d5`.
-- Adds a read-only net-worth selector across canonical bank/Cash, holdings, manual assets, Personal Lending principal and liability balances; manual Property/Other asset CRUD with audit history; explicit broker-cash classification; and tests for double-counting and partial/needs-review states.
-- Exact-head CI and isolated Pages preview are pending final verification; user iPhone acceptance and explicit merge approval are pending.
+- Current head at this documentation update: `7c6f7ec9f2192a8741117d6e710ad255223f3904`.
+- H3 delivers the read-only net-worth selector across canonical bank/Cash, holdings, manual assets, Personal Lending principal and liabilities; audited Property/Other asset CRUD; explicit broker-cash classification; and double-count/partial-state regression coverage.
+- H3.1 adds projection-health completeness, a compact responsive asset-allocation visual and theme-aware review styling. Product-wide modern UX direction is recorded in the roadmap, modernisation plan and H3 design audit.
+- CI run `52045684397` exposed a test-fixture issue because the demo fixture intentionally includes legacy review rows; a minimal clean-source test fixture has since replaced that setup. Exact-head CI and Pages verification for the corrected head remain pending.
+- User iPhone acceptance and explicit merge approval remain pending.
 - No Worker/D1/OAuth/Drive, production `main` or real financial data changes.
