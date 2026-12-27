@@ -109,10 +109,18 @@ describe("FM-01E accounts and activity workspace", () => {
   });
 
   it("supports quick Activity date ranges", () => {
+    const today = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+    }).format(new Date());
+    const yesterdayDate = new Date(`${today}T00:00:00+05:30`);
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    const yesterday = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+    }).format(yesterdayDate);
     setSharedTransactions([
       ...getSharedTransactions(),
-      { id: "quick-today", kind: "Expense", amount: 321, date: "2026-12-26", title: "Today quick filter", category: "Shopping", accountId: "acc-bank-1" },
-      { id: "quick-yesterday", kind: "Expense", amount: 123, date: "2026-12-25", title: "Yesterday quick filter", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "quick-today", kind: "Expense", amount: 321, date: today, title: "Today quick filter", category: "Shopping", accountId: "acc-bank-1" },
+      { id: "quick-yesterday", kind: "Expense", amount: 123, date: yesterday, title: "Yesterday quick filter", category: "Shopping", accountId: "acc-bank-1" },
     ]);
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: "This week" }));

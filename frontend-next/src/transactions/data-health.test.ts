@@ -13,7 +13,7 @@ const tx = (patch: Partial<Transaction> = {}): Transaction => ({
 const snapshot = (patch: Partial<WorkspaceSnapshot> = {}): WorkspaceSnapshot => ({
   accounts, transactions: [], cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [],
   duplicateReviews: [], dataHealthReviews: [], lendingLoans: [], lendingPoolFunds: [],
-  lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], goalEntries: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [], ...patch,
+  lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], goalEntries: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [], investmentHoldings: [], investmentValuations: [], investmentContributions: [], investmentBasisAdjustments: [], ...patch,
 });
 
 describe("FM-01E Data Health analyzer", () => {

@@ -2,12 +2,14 @@ import { createTransaction, sampleAccounts, sampleTransactions, type Account, ty
 import { recurringOccurrencePaymentState } from "../domain/planning";
 import { calculateGoalLedgerBalance, validateGoalLedger, type GoalActivityEntry } from "../domain/goal-ledger";
 import { createFullTestSnapshot } from "./test-fixtures";
+import type { InvestmentHolding, ManualValuation, HoldingContribution, InvestedBasisAdjustment } from "../domain/investments";
+import { rupeesToMinorUnits } from "../domain/money";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 export type AuditEvent = {
   id: string; timestamp: string; action: "create" | "update" | "delete";
-  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment";
+  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment" | "investment-holding" | "investment-valuation" | "investment-contribution" | "investment-basis-adjustment";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
@@ -24,6 +26,8 @@ export type WorkspaceSnapshot = {
   budgets: PlanningSourceRecord[]; goals: PlanningSourceRecord[]; goalEntries: PlanningSourceRecord[];
   recurringTemplates: PlanningSourceRecord[]; recurringOccurrences: PlanningSourceRecord[];
   paymentCommitments: PlanningSourceRecord[];
+  investmentHoldings: InvestmentHolding[]; investmentValuations: ManualValuation[];
+  investmentContributions: HoldingContribution[]; investmentBasisAdjustments: InvestedBasisAdjustment[];
 };
 type WorkspaceEnvelope = { schemaVersion: 1; createdAt: string; updatedAt: string; data: WorkspaceSnapshot };
 
@@ -43,7 +47,7 @@ export const isTestWorkspaceEnabled = () => TEST_WORKSPACE_ACTIVE;
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
-  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [], goalEntries: [],
+  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [], goalEntries: [], investmentHoldings: [], investmentValuations: [], investmentContributions: [], investmentBasisAdjustments: [],
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
@@ -83,7 +87,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   const validAudit = Array.isArray(data.auditLog) && data.auditLog.every((item) => isRecord(item)
     && typeof item.id === "string" && typeof item.timestamp === "string"
     && ["create", "update", "delete"].includes(String(item.action))
-    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment"].includes(String(item.entityType))
+    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment", "investment-holding", "investment-valuation", "investment-contribution", "investment-basis-adjustment"].includes(String(item.entityType))
     && typeof item.entityId === "string" && typeof item.label === "string"
     && ("before" in item) && ("after" in item));
   if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
@@ -110,7 +114,14 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     recurringTemplates: data.recurringTemplates === undefined ? [] : data.recurringTemplates,
     recurringOccurrences: data.recurringOccurrences === undefined ? [] : data.recurringOccurrences,
     paymentCommitments: data.paymentCommitments === undefined ? [] : data.paymentCommitments,
+    investmentHoldings: data.investmentHoldings === undefined ? [] : data.investmentHoldings,
+    investmentValuations: data.investmentValuations === undefined ? [] : data.investmentValuations,
+    investmentContributions: data.investmentContributions === undefined ? [] : data.investmentContributions,
+    investmentBasisAdjustments: data.investmentBasisAdjustments === undefined ? [] : data.investmentBasisAdjustments,
   };
+  for (const key of ["investmentHoldings", "investmentValuations", "investmentContributions", "investmentBasisAdjustments"] as const) {
+    if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
+  }
   for (const key of ["lendingLoans", "lendingPoolFunds", "lendingPoolAdjustments", "lendingPoolReconciliations"] as const) {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
   }
@@ -271,6 +282,10 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     ...(patch.recurringTemplates ? auditDiff(snapshot.recurringTemplates, patch.recurringTemplates, "recurring-template", (item) => String(item.name ?? "Recurring template"), reason) : []),
     ...(patch.recurringOccurrences ? auditDiff(snapshot.recurringOccurrences, patch.recurringOccurrences, "recurring-occurrence", (item) => String(item.templateId ?? "Recurring occurrence"), reason) : []),
     ...(patch.paymentCommitments ? auditDiff(snapshot.paymentCommitments, patch.paymentCommitments, "payment-commitment", (item) => String(item.name ?? "Payment commitment"), reason) : []),
+    ...(patch.investmentHoldings ? auditDiff(snapshot.investmentHoldings, patch.investmentHoldings, "investment-holding", item => item.name, reason) : []),
+    ...(patch.investmentValuations ? auditDiff(snapshot.investmentValuations, patch.investmentValuations, "investment-valuation", item => `Valuation · ${item.effectiveDate}`, reason) : []),
+    ...(patch.investmentContributions ? auditDiff(snapshot.investmentContributions, patch.investmentContributions, "investment-contribution", item => `Linked contribution · ${item.date}`, reason) : []),
+    ...(patch.investmentBasisAdjustments ? auditDiff(snapshot.investmentBasisAdjustments, patch.investmentBasisAdjustments, "investment-basis-adjustment", item => `Basis correction · ${item.date}`, reason) : []),
   ];
   if (!events.length && Object.keys(patch).length === 0) return;
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
@@ -294,6 +309,18 @@ export function setSharedDataHealthReviews(value: DataHealthReview[]) { commit({
 export function setSharedDuplicateReviews(value: DuplicateReview[]) { commit({ duplicateReviews: value }); }
 export function setSharedPlanningRecords(patch: Partial<Pick<WorkspaceSnapshot, "budgets" | "goals" | "goalEntries" | "recurringTemplates" | "recurringOccurrences" | "paymentCommitments">>, reason?: string) { commit(patch, reason); }
 export function setSharedGoalEntries(value: PlanningSourceRecord[], reason?: string) { commit({ goalEntries: value }, reason); }
+export function setSharedInvestmentRecords(patch: Partial<Pick<WorkspaceSnapshot, "investmentHoldings" | "investmentValuations" | "investmentContributions" | "investmentBasisAdjustments">>, reason?: string) { commit(patch, reason); }
+
+/** Explicitly link one existing Investment transaction; never creates or posts a new transaction. */
+export function linkInvestmentContribution(holdingId: string, transactionId: string, contributionId: string): void {
+  const holding = snapshot.investmentHoldings.find(item => item.id === holdingId);
+  const transaction = snapshot.transactions.find(item => item.id === transactionId);
+  if (!holding || !transaction || transaction.kind !== "Investment" || transaction.systemManaged || transaction.linkedRecordType || transaction.recurringTemplateId || transaction.recurringOccurrenceId || transaction.lendingLoanId || transaction.plannedPaymentId) throw new Error("Choose an existing, eligible Investment transaction.");
+  if (transaction.date > localToday() || !Number.isFinite(transaction.amount) || transaction.amount <= 0) throw new Error("Only a positive, completed Investment transaction can be linked.");
+  if (snapshot.investmentContributions.some(item => item.transactionId === transactionId)) throw new Error("This Investment transaction is already linked to a holding.");
+  const contribution: HoldingContribution = { id: contributionId, holdingId, transactionId, date: transaction.date, createdAt: new Date().toISOString(), amountPaise: rupeesToMinorUnits(transaction.amount) };
+  commit({ investmentContributions: [...snapshot.investmentContributions, contribution] }, `Existing Investment transaction linked to ${holding.name}. No duplicate transaction or account posting created.`);
+}
 export type PlannedPaymentRequest = {
   target: "commitment" | "occurrence";
   recordId: string;
