@@ -1596,3 +1596,7 @@ The active Integration & Release workstream has advanced beyond the earlier sour
 - Production `main`, production Pages/Worker/D1, OAuth/Drive backup and the legacy application remain untouched. No real financial records have been imported or synced.
 
 Detailed implementation, limitations and gates: [FM-01K Workspace Sync Implementation](FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). FM-01 remains In Progress; do not mark integration complete or proceed to production without exact-head checks, stable-origin live testing, iPhone acceptance, documented migration/rollback evidence and separate explicit approval.
+
+## FM-01K atomic import protocol update — 27 December 2026
+
+Continue FM-01K with a staging-only, read-only import preflight before any importer. See [the atomic import protocol](FM-01K_ATOMIC_IMPORT_PROTOCOL.md). Current API constraints are 100 combined record/settings changes and 256 KiB per request; candidates outside either bound must be rejected, not split into visible batches. The new frontend preflight helper and synthetic tests are on draft PR #288. Import is still disabled; no real data, D1, production or legacy resources are changed. PR #287 remains a separate unmerged draft.
