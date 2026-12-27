@@ -1,20 +1,20 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --color-canvas: #f5f7f5;
+  --color-canvas: #f5f8f6;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f0f5f1;
+  --color-surface-subtle: #edf4f0;
   --color-surface-raised: #ffffff;
-  --color-text: #182b27;
-  --color-text-muted: #65766e;
-  --color-text-subtle: #87958e;
-  --color-border: #e4ebe6;
-  --color-border-strong: #cbd8cf;
-  --color-primary: #c7f36b;
-  --color-on-primary: #172b36;
-  --color-primary-hover: #b8e75a;
+  --color-text: #18352b;
+  --color-text-muted: #62776d;
+  --color-text-subtle: #82958b;
+  --color-border: #dfeae3;
+  --color-border-strong: #bfd2c6;
+  --color-primary: #176e56;
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #125943;
   --color-danger-hover: #963d3d;
-  --color-primary-subtle: #eef2e9;
+  --color-primary-subtle: #e7f3ec;
   --color-positive: #21835e;
   --color-positive-subtle: #eaf5ef;
   --color-warning: #8a6829;
@@ -24,11 +24,11 @@
   --color-danger-subtle: #fbefef;
   --color-info: #52658f;
   --color-info-subtle: #eef0f8;
-  --color-chart-1: #6c963d;
+  --color-chart-1: #287b5b;
   --color-chart-2: #647fb2;
   --color-chart-3: #c18a42;
   --color-chart-4: #8a70ad;
-  --color-chart-grid: #e4ebe6;
+  --color-chart-grid: #e1eae4;
   --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-display: "Manrope", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -43,11 +43,11 @@
   --color-text-subtle: #8fa197;
   --color-border: #304239;
   --color-border-strong: #52685b;
-  --color-primary: #c7f36b;
-  --color-on-primary: #172b36;
-  --color-primary-hover: #b8e75a;
+  --color-primary: #65bd94;
+  --color-on-primary: #10271d;
+  --color-primary-hover: #80d2a9;
   --color-danger-hover: #f6b0b0;
-  --color-primary-subtle: #26352d;
+  --color-primary-subtle: #263d31;
   --color-positive: #7ed0a7;
   --color-positive-subtle: #203b2d;
   --color-warning: #e5c17b;
@@ -86,7 +86,7 @@
   --radius-full: 999px;
   --shadow-card: 0 3px 12px rgb(29 57 38 / 6%);
   --shadow-popover: 0 16px 48px rgb(18 39 29 / 18%);
-  --focus-ring: 0 0 0 3px rgb(57 134 108 / 22%);
+  --focus-ring: 0 0 0 3px rgb(23 110 86 / 22%);
   --content-max: 1200px;
   --page-gutter: clamp(16px, 4vw, 32px);
   --safe-area-top: env(safe-area-inset-top, 0px);
