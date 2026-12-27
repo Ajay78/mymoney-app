@@ -153,6 +153,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
         <button type="button" className="ds-button ds-button--primary" onClick={exportBackup}>Export local data</button>
         <label className="ds-button ds-button--secondary settings-import-label">Choose backup file<input type="file" accept="application/json,.json" disabled={busy} onChange={(event) => void selectImport(event.currentTarget.files?.[0])} /></label>
       </div>
+      <p className="settings-footnote">To restore, tap <strong>Choose backup file</strong> and select a My Money JSON backup from the iPhone Files picker. The validation summary and Replace / Cancel actions appear only after a compatible file is selected. There is no in-app list of saved backup files.</p>
       {importPreview && <div className="settings-import-preview" role="region" aria-label="Import preview">
         <strong>Validated file · {importPreview.totalRecords} records</strong>
         <p>Restoring will replace all records in this local workspace. The current workspace will not be merged.</p>
@@ -184,7 +185,7 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
   if (section === "investments") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><InvestmentsWorkspace /></>;
   if (section === "wealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><WealthWorkspace onNavigate={onNavigate} /></>;
-  if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><DataHealth onOpenTransaction={onOpenTransaction} onOpenLoan={onOpenLoan} onNavigate={(section) => onNavigate(section as SectionId)} /><CashLegacyReview /><AuditHistory onBack={() => onNavigate("more")} /></>;
+  if (section === "datahealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><StagingTestDataTools /><DataHealth onOpenTransaction={onOpenTransaction} onOpenLoan={onOpenLoan} onNavigate={(section) => onNavigate(section as SectionId)} /><CashLegacyReview /><AuditHistory onBack={() => onNavigate("more")} /></>;
   if (section === "lending") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><LendingWorkspace focusLoanId={focusLoan?.loanId ?? null} focusRepaymentId={focusLoan?.repaymentId ?? null} onFocusHandled={onLoanFocusHandled} /></>;
   if (section === "budgets" || section === "goals") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><PlanningWorkspace mode={section} onOpenTransaction={onOpenTransaction} /></>;
   if (section === "recurring") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><PaymentsWorkspace /></>;
