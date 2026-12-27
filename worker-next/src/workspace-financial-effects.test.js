@@ -155,6 +155,7 @@ describe("workspace financial one-economic-effect validation", () => {
     assert.ok(issueCodes(d).includes("invalid_transaction_date"));
   });
 
+  it("rejects malformed money precision instead of rounding", () => {
     const d = base();
     d.transactions.push({ id: "fraction", kind: "Expense", amount: 10.001, date: "2026-12-01", accountId: "bank" });
     assert.ok(issueCodes(d).includes("invalid_transaction_amount"));
