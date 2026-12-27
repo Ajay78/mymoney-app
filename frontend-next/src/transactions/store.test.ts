@@ -278,4 +278,48 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(reconciliationEvents[1]).toMatchObject({ before: { countedBalance: 525 }, after: { countedBalance: 530 } });
   });
 
+
+  it("persists liabilities and clears reciprocal links atomically when either side is deleted", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const template = { id: "emi-linked-test", name: "Home loan EMI", amount: 1000, kind: "Expense" };
+    store.setSharedPlanningRecords({ recurringTemplates: [template] });
+    const liability = {
+      id: "liability-linked-test", name: "Test home loan", type: "Home loan" as const,
+      outstandingPaise: 5000000 as never, annualRateBasisPoints: 1000,
+      emiPaise: 50000 as never, remainingMonths: 120,
+      monthlyExtraPaise: 0 as never, annualExtraPaise: 0 as never, balanceHistory: [],
+      recurringTemplateId: template.id,
+    };
+    store.setSharedLiabilityRecords([liability]);
+    expect(store.getWorkspaceSnapshot().liabilities[0]?.recurringTemplateId).toBe(template.id);
+    expect(store.getWorkspaceSnapshot().recurringTemplates[0]?.liabilityId).toBe(liability.id);
+    expect(store.getWorkspaceSnapshot().auditLog.at(-1)).toMatchObject({ action: "create", entityType: "liability", entityId: liability.id });
+
+    store.setSharedLiabilityRecords([]);
+    expect(store.getWorkspaceSnapshot().liabilities).toHaveLength(0);
+    expect(store.getWorkspaceSnapshot().recurringTemplates[0]?.id).toBe(template.id);
+    expect(store.getWorkspaceSnapshot().recurringTemplates[0]?.liabilityId).toBeUndefined();
+  });
+
+  it("clears a liability reminder link when the recurring template is deleted", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const template = { id: "emi-delete-test", name: "Vehicle EMI", amount: 900, kind: "Expense" };
+    store.setSharedPlanningRecords({ recurringTemplates: [template] });
+    const liability = {
+      id: "liability-delete-test", name: "Vehicle loan", type: "Vehicle loan" as const,
+      outstandingPaise: 900000 as never, annualRateBasisPoints: 900,
+      emiPaise: 90000 as never, remainingMonths: 10,
+      monthlyExtraPaise: 0 as never, annualExtraPaise: 0 as never, balanceHistory: [],
+      recurringTemplateId: template.id,
+    };
+    store.setSharedLiabilityRecords([liability]);
+    store.setSharedPlanningRecords({ recurringTemplates: [] });
+    expect(store.getWorkspaceSnapshot().liabilities[0]?.id).toBe(liability.id);
+    expect(store.getWorkspaceSnapshot().liabilities[0]?.recurringTemplateId).toBeUndefined();
+    expect(store.getWorkspaceSnapshot().recurringTemplates).toHaveLength(0);
+  });
 });
