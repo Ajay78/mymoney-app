@@ -107,31 +107,50 @@ function identity(collection: string, value: unknown): string {
   const row = value as Record<string, unknown>;
   return String(collection === "dataHealthReviews" ? row.key ?? "" : row.id ?? "");
 }
-function changedKeys<T>(base: T, remote: T, local: T): string[] {
-  const keys = new Set<string>();
-  const b = base as unknown as Record<string, unknown>, r = remote as unknown as Record<string, unknown>, l = local as unknown as Record<string, unknown>;
-  for (const key of Object.keys(b)) keys.add(key);
-  for (const key of Object.keys(r)) keys.add(key);
-  for (const key of Object.keys(l)) keys.add(key);
-  return [...keys].filter(key => JSON.stringify(b[key]) !== JSON.stringify(r[key]) &&
-    JSON.stringify(b[key]) !== JSON.stringify(l[key]) && JSON.stringify(r[key]) !== JSON.stringify(l[key]));
-}
-function findConflicts(base: WorkspaceSnapshot, remote: WorkspaceSnapshot, local: WorkspaceSnapshot): string[] {
+function mergeWorkspaceSnapshots(
+  base: WorkspaceSnapshot, remote: WorkspaceSnapshot, local: WorkspaceSnapshot
+): { snapshot: WorkspaceSnapshot; conflicts: string[] } {
   const conflicts: string[] = [];
-  const baseCollections = toRemoteCollections(base), remoteCollections = toRemoteCollections(remote), localCollections = toRemoteCollections(local);
+  const mergedCollections: Record<string, unknown[]> = {};
+  const baseCollections = toRemoteCollections(base);
+  const remoteCollections = toRemoteCollections(remote);
+  const localCollections = toRemoteCollections(local);
   for (const collection of Object.keys(baseCollections) as (keyof typeof baseCollections)[]) {
     const maps = [baseCollections[collection], remoteCollections[collection], localCollections[collection]].map(rows =>
       new Map(rows.map(row => [identity(collection, row), row])));
     const ids = new Set([...maps[0].keys(), ...maps[1].keys(), ...maps[2].keys()]);
+    const merged: unknown[] = [];
     for (const id of ids) {
       const b = maps[0].get(id), r = maps[1].get(id), l = maps[2].get(id);
-      if (JSON.stringify(b) !== JSON.stringify(r) && JSON.stringify(b) !== JSON.stringify(l) && JSON.stringify(r) !== JSON.stringify(l)) {
-        conflicts.push(collection + ":" + id);
-      }
+      const localChanged = JSON.stringify(b) !== JSON.stringify(l);
+      const remoteChanged = JSON.stringify(b) !== JSON.stringify(r);
+      let selected: unknown;
+      if (!localChanged) selected = r;
+      else if (!remoteChanged || JSON.stringify(r) === JSON.stringify(l)) selected = l;
+      else { conflicts.push(collection + ":" + id); continue; }
+      if (selected !== undefined) merged.push(selected);
     }
+    mergedCollections[collection] = merged;
   }
-  conflicts.push(...changedKeys(toRemoteSettings(base), toRemoteSettings(remote), toRemoteSettings(local)).map(key => "settings:" + key));
-  return conflicts;
+  const mergedSettings: Record<string, unknown> = {};
+  for (const key of ["brokerCashAccountIds", "lendingPoolOpeningBalance"] as const) {
+    const b = base[key], r = remote[key], l = local[key];
+    const localChanged = JSON.stringify(b) !== JSON.stringify(l);
+    const remoteChanged = JSON.stringify(b) !== JSON.stringify(r);
+    if (!localChanged) mergedSettings[key] = r;
+    else if (!remoteChanged || JSON.stringify(r) === JSON.stringify(l)) mergedSettings[key] = l;
+    else conflicts.push("settings:" + key);
+  }
+  return {
+    snapshot: {
+      ...remote,
+      ...(mergedCollections as unknown as Pick<WorkspaceSnapshot, keyof typeof mergedCollections>),
+      brokerCashAccountIds: (mergedSettings.brokerCashAccountIds ?? []) as string[],
+      lendingPoolOpeningBalance: (mergedSettings.lendingPoolOpeningBalance ?? null) as WorkspaceSnapshot["lendingPoolOpeningBalance"],
+      auditLog: local.auditLog
+    },
+    conflicts
+  };
 }
 function archiveLocalSnapshot(workspaceId: string, snapshot: WorkspaceSnapshot) {
   try {
@@ -165,16 +184,16 @@ export async function connectWorkspaceSync(
     const remote = await readRemote(current.workspaceId, getLocal().auditLog);
     const queued = await loadQueue().catch(() => null);
     if (queued && queued.workspaceId === current.workspaceId) {
-      const conflicts = findConflicts(queued.base, remote.snapshot, queued.local);
-      if (conflicts.length) {
+      const merged = mergeWorkspaceSnapshots(queued.base, remote.snapshot, queued.local);
+      if (merged.conflicts.length) {
         activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = queued.local;
         replaceLocal(queued.local);
         bootstrapped = true;
-        publish("conflict", "Offline changes overlap newer server changes. Nothing was overwritten. Review the conflict list before syncing: " + conflicts.slice(0, 8).join(", "));
+        publish("conflict", "Offline changes overlap newer server changes. Both copies were preserved; sync is paused: " + merged.conflicts.slice(0, 8).join(", "));
         return;
       }
-      activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = queued.local;
-      replaceLocal(queued.local); bootstrapped = true;
+      activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = merged.snapshot;
+      replaceLocal(merged.snapshot); bootstrapped = true;
       publish("syncing", "Resuming encrypted offline changes.");
       await drainQueue();
       return;
@@ -233,13 +252,14 @@ async function drainQueue(): Promise<void> {
       } catch (error) {
         if (error instanceof Error && ((error as Error & { status?: number }).status === 409 || /changed|revision|conflict/i.test(error.message))) {
           const fresh = await readRemote(activeWorkspaceId, localAtStart.auditLog);
-          const conflicts = findConflicts(baseSnapshot, fresh.snapshot, latestLocal ?? localAtStart);
-          if (conflicts.length) {
+          const merged = mergeWorkspaceSnapshots(baseSnapshot, fresh.snapshot, latestLocal ?? localAtStart);
+          if (merged.conflicts.length) {
             await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
-            publish("conflict", "Server and device changed the same records. No changes were overwritten: " + conflicts.slice(0, 8).join(", "));
+            publish("conflict", "Server and device changed the same records. Both copies were preserved: " + merged.conflicts.slice(0, 8).join(", "));
             return;
           }
           baseSnapshot = fresh.snapshot; baseSettings = fresh.response.settings ?? {}; workspaceState = fresh.state;
+          latestLocal = merged.snapshot;
           continue;
         }
         await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions }).catch(() => undefined);
