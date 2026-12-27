@@ -127,6 +127,9 @@ export async function executeLegacyImportOnce(args: {
   }
 
   if (lookup === "committed") {
+    if (!Number.isSafeInteger(remote.revision) || remote.revision <= record.preImportRevision) {
+      return failClosed("The committed result has no newer, valid workspace revision in read-back.", current);
+    }
     let reconciliation: { matches: boolean; auditEventPresent: boolean };
     try {
       reconciliation = await runtime.reconcile({ candidate: args.candidate, remote });
