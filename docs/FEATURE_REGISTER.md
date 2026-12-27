@@ -1452,3 +1452,11 @@ Read-only Cloudflare topology review (27 December 2026): the staging Worker rema
 | FM-01K-MIG-01 | Legacy-to-Next financial data migration | Complete field mapping, pre-import export, duplicate/omission analysis, atomic import, reconciliation, recovery and rollback before any real-data import. | Not started / separately gated | No legacy data has been imported or synced. This implementation intentionally does not upload existing local data; it preserves a device-local archive before authenticated remote hydration. |
 
 No FM-01K integration feature is marked Completed. Production and legacy resources remain unchanged; real financial-data migration and production cutover are not authorised.
+
+## FM-01K acceptance update — 27 December 2026
+
+- **FM-01K-API-09 authenticated workspace hydration and atomic sync:** merged; user-confirmed stable-origin iPhone Secure Access and workspace-sync acceptance passed. This does not cover full offline/reconnect/conflict rehearsal.
+- **FM-01K-API-10 staging browser end-to-end acceptance:** user acceptance passed for the current authentication/workspace-sync flow after migration 0007 was applied. Keep separate offline, conflict and replacement-device recovery acceptance gates open.
+- **FM-01K-MIG-01 legacy-to-Next financial migration:** remains diagnostic-only and not importable. No real financial data imported; no personal backup uploaded to public staging. Pre-import export, atomic import, reconciliation and rollback remain open.
+- **PR #284 passkey recovery hardening:** open/draft/unmerged; exact-head Worker verification run `52126322148` passed. Adds atomic enrolment/recovery persistence and rollback/reuse regression tests. Do not mark delivered until merged and deployed to staging.
+
