@@ -65,6 +65,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isArrayOfRecords(value: unknown): value is Record<string, unknown>[] {
   return Array.isArray(value) && value.every(isRecord);
 }
+function validateCurrentWorkspaceEnvelope(value: unknown): WorkspaceEnvelope {
+  if (!isRecord(value) || value.schemaVersion !== 1 || !isRecord(value.data)) {
+    throw new Error("This backup is not a supported My Money Next workspace file. Nothing was changed.");
+  }
+  const data = value.data;
+  const recordCollections = [
+    "cashAdjustments", "reconciliations", "cashLegacyReviews", "duplicateReviews",
+    "lendingLoans", "lendingPoolFunds", "lendingPoolAdjustments", "lendingPoolReconciliations",
+    "budgets", "goals", "goalEntries", "recurringTemplates", "recurringOccurrences", "paymentCommitments",
+    "investmentHoldings", "investmentValuations", "investmentContributions", "investmentBasisAdjustments",
+    "liabilities", "manualAssets",
+  ];
+  for (const key of recordCollections) {
+    const collection = data[key];
+    if (!Array.isArray(collection) || !collection.every((item) => isRecord(item) && typeof item.id === "string" && item.id.length > 0)) {
+      throw new Error("The backup is incomplete or has invalid " + key + " records. Your current workspace was not changed.");
+    }
+  }
+  if (!Array.isArray(data.dataHealthReviews) || !data.dataHealthReviews.every((item) => isRecord(item) && typeof item.key === "string" && ["expected", "dismissed"].includes(String(item.status)))) {
+    throw new Error("The backup contains invalid Data Health review decisions. Your current workspace was not changed.");
+  }
+  if (!Array.isArray(data.brokerCashAccountIds) || !data.brokerCashAccountIds.every((item) => typeof item === "string")) {
+    throw new Error("The backup contains invalid account classifications. Your current workspace was not changed.");
+  }
+  if (data.lendingPoolOpeningBalance !== null && !isRecord(data.lendingPoolOpeningBalance)) {
+    throw new Error("The backup contains an invalid Lending Pool opening balance. Your current workspace was not changed.");
+  }
+  return validateEnvelope(value);
+}
 function validateEnvelope(value: unknown): WorkspaceEnvelope {
   if (!isRecord(value) || value.schemaVersion !== 1 || !isRecord(value.data)
     || typeof value.createdAt !== "string" || typeof value.updatedAt !== "string") {
@@ -234,10 +263,11 @@ export function serializeWorkspaceBackup(): string {
   return JSON.stringify({ schemaVersion: 1, createdAt, updatedAt: now, data: clone(snapshot) }, null, 2);
 }
 export function previewWorkspaceImport(raw: string): WorkspaceImportPreview {
+  if (raw.length > 10 * 1024 * 1024) throw new Error("Backup files must be 10 MB or smaller. Your current workspace was not changed.");
   let parsed: unknown;
   try { parsed = JSON.parse(raw) as unknown; }
   catch { throw new Error("This file is not valid JSON. Your current workspace has not been changed."); }
-  const envelope = validateEnvelope(parsed);
+  const envelope = validateCurrentWorkspaceEnvelope(parsed);
   const recordCounts: Record<string, number> = {};
   let totalRecords = 0;
   for (const [key, value] of Object.entries(envelope.data)) {
@@ -247,10 +277,11 @@ export function previewWorkspaceImport(raw: string): WorkspaceImportPreview {
   return { schemaVersion: 1, recordCounts, totalRecords };
 }
 export function restoreWorkspaceBackup(raw: string): WorkspaceImportPreview {
+  if (raw.length > 10 * 1024 * 1024) throw new Error("Backup files must be 10 MB or smaller. Your current workspace was not changed.");
   let parsed: unknown;
   try { parsed = JSON.parse(raw) as unknown; }
   catch { throw new Error("This file is not valid JSON. Your current workspace has not been changed."); }
-  const imported = validateEnvelope(parsed);
+  const imported = validateCurrentWorkspaceEnvelope(parsed);
   const now = new Date().toISOString();
   const count = (value: unknown) => Array.isArray(value) ? value.length : value && typeof value === "object" ? 1 : 0;
   const before = Object.fromEntries(Object.entries(snapshot).map(([key, value]) => [key, count(value)]));

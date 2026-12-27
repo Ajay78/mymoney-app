@@ -348,7 +348,9 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     const store = await import("./store");
     const before = store.getWorkspaceSnapshot();
     expect(() => store.previewWorkspaceImport("{bad")).toThrow(/not valid JSON/);
-    expect(() => store.restoreWorkspaceBackup(JSON.stringify({ schemaVersion: 99 }))).toThrow(/unsupported or invalid format/);
+    expect(() => store.restoreWorkspaceBackup(JSON.stringify({ schemaVersion: 99 }))).toThrow(/supported My Money Next workspace file/);
+    const incomplete = JSON.parse(store.serializeWorkspaceBackup()); delete incomplete.data.investmentHoldings;
+    expect(() => store.previewWorkspaceImport(JSON.stringify(incomplete))).toThrow(/invalid investmentHoldings records/);
     expect(store.getWorkspaceSnapshot()).toEqual(before);
   });
 
