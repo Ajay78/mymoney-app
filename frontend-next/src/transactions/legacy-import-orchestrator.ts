@@ -84,7 +84,7 @@ export async function executeLegacyImportOnce(args: {
     try {
       lookup = await runtime.lookupIdempotency({ workspaceId: current.workspaceId, idempotencyKey: current.idempotencyKey });
     } catch { lookup = { status: "unavailable" }; }
-    if (lookup.requestSha256 && lookup.requestSha256 !== current.requestSha256) {
+    if ((lookup.status === "committed" || lookup.status === "rejected") && lookup.requestSha256 !== current.requestSha256) {
       const reason = "The server idempotency key is bound to a different request fingerprint.";
       const blocked = await journal.requireManualRecovery(current, reason);
       await runtime.keepWorkspaceBlocked(reason);
@@ -201,7 +201,7 @@ export async function executeLegacyImportOnce(args: {
   } catch {
     lookup = { status: "unavailable" };
   }
-  if (lookup.requestSha256 && lookup.requestSha256 !== record.requestSha256) {
+  if ((lookup.status === "committed" || lookup.status === "rejected") && lookup.requestSha256 !== record.requestSha256) {
     return failClosed("The server idempotency key is bound to a different request fingerprint.", current);
   }
 
