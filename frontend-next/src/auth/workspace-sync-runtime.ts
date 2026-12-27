@@ -21,6 +21,8 @@ let baseSnapshot: WorkspaceSnapshot | null = null;
 let baseSettings: Record<string, unknown> = {};
 let workspaceState: WorkspaceSyncState | null = null;
 let latestLocal: WorkspaceSnapshot | null = null;
+let conflictBase: WorkspaceSnapshot | null = null;
+let conflictLocal: WorkspaceSnapshot | null = null;
 let applyLocalSnapshot: ((snapshot: WorkspaceSnapshot) => void) | null = null;
 let draining: Promise<void> | null = null;
 let bootstrapped = false;
@@ -128,7 +130,7 @@ export function mergeWorkspaceSnapshots(
       let selected: unknown;
       if (!localChanged) selected = r;
       else if (!remoteChanged || JSON.stringify(r) === JSON.stringify(l)) selected = l;
-      else { conflicts.push(collection + ":" + id); continue; }
+      else { conflicts.push(collection + ":" + id); selected = preferLocalOnConflict ? l : r; }
       if (selected !== undefined) merged.push(selected);
     }
     mergedCollections[collection] = merged;
@@ -140,7 +142,7 @@ export function mergeWorkspaceSnapshots(
     const remoteChanged = JSON.stringify(b) !== JSON.stringify(r);
     if (!localChanged) mergedSettings[key] = r;
     else if (!remoteChanged || JSON.stringify(r) === JSON.stringify(l)) mergedSettings[key] = l;
-    else conflicts.push("settings:" + key);
+    else { conflicts.push("settings:" + key); mergedSettings[key] = preferLocalOnConflict ? l : r; }
   }
   return {
     snapshot: {
@@ -193,7 +195,7 @@ export async function connectWorkspaceSync(
     if (queued && queued.workspaceId === current.workspaceId) {
       const merged = mergeWorkspaceSnapshots(queued.base, remote.snapshot, queued.local);
       if (merged.conflicts.length) {
-        activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = queued.local;
+        activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = queued.local;\n        conflictBase = queued.base; conflictLocal = queued.local;
         replaceLocal(queued.local);
         bootstrapped = true;
         publish("conflict", "Offline changes overlap newer server changes. Both copies were preserved; sync is paused: " + merged.conflicts.slice(0, 8).join(", "));
@@ -216,7 +218,7 @@ export async function connectWorkspaceSync(
 }
 
 export function queueWorkspaceSnapshot(snapshot: WorkspaceSnapshot): void {
-  if (!bootstrapped || !activeWorkspaceId || !baseSnapshot || !workspaceState) return;
+  if (!bootstrapped || status === "conflict" || !activeWorkspaceId || !baseSnapshot || !workspaceState) return;
   latestLocal = snapshot;
   const queue: PendingQueue = {
     workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: snapshot,
@@ -260,7 +262,7 @@ async function drainQueue(): Promise<void> {
         const mergedAfterWrite = mergeWorkspaceSnapshots(localAtStart, confirmed.snapshot, latestLocal);
         if (mergedAfterWrite.conflicts.length) {
           await persistQueue({ workspaceId: activeWorkspaceId, base: localAtStart, baseSettings, local: latestLocal, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
-          publish("conflict", "A server change overlapped a newer device edit: " + mergedAfterWrite.conflicts.slice(0, 8).join(", "));
+          conflictBase = localAtStart; conflictLocal = latestLocal;\n          publish("conflict", "A server change overlapped a newer device edit: " + mergedAfterWrite.conflicts.slice(0, 8).join(", "));
           return;
         }
         latestLocal = mergedAfterWrite.snapshot;
@@ -290,11 +292,30 @@ async function drainQueue(): Promise<void> {
   return draining;
 }
 
+export async function resolveWorkspaceConflict(preference: "server" | "device"): Promise<void> {
+  if (status !== "conflict" || !conflictBase || !conflictLocal || !baseSnapshot || !workspaceState || !activeWorkspaceId) {
+    throw new Error("There is no active workspace conflict to resolve.");
+  }
+  const merged = mergeWorkspaceSnapshots(conflictBase, baseSnapshot, conflictLocal, preference === "device");
+  latestLocal = merged.snapshot;
+  applyLocalSnapshot?.(merged.snapshot);
+  conflictBase = null; conflictLocal = null;
+  await persistQueue({
+    workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: merged.snapshot,
+    revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions
+  });
+  publish("syncing", preference === "device"
+    ? "You chose to keep the device version for conflicting records. Saving the resolved workspace atomically."
+    : "You chose the server version for conflicting records. Saving the remaining disjoint device changes atomically.");
+  await drainQueue();
+}
+export function isWorkspaceSyncConflict(): boolean { return status === "conflict"; }
+
 export async function retryWorkspaceSync() {
   if (!activeWorkspaceId) return connectWorkspaceSync(() => latestLocal as WorkspaceSnapshot, () => undefined);
   await drainQueue();
 }
 export function stopWorkspaceSync() {
-  activeWorkspaceId = ""; baseSnapshot = null; baseSettings = {}; workspaceState = null; latestLocal = null; applyLocalSnapshot = null; bootstrapped = true;
+  activeWorkspaceId = ""; baseSnapshot = null; baseSettings = {}; workspaceState = null; latestLocal = null; conflictBase = null; conflictLocal = null; applyLocalSnapshot = null; bootstrapped = true;
   publish("signed-out", "Signed out. Local workspace remains on this device.");
 }
