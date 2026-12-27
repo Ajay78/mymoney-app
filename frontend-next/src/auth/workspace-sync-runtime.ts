@@ -280,12 +280,15 @@ async function drainQueue(): Promise<void> {
           const fresh = await readRemote(activeWorkspaceId, localAtStart.auditLog);
           const merged = mergeWorkspaceSnapshots(baseAtStart, fresh.snapshot, latestLocal ?? localAtStart);
           if (merged.conflicts.length) {
-            await persistQueue({ workspaceId: activeWorkspaceId, base: baseAtStart, baseSettings, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
+            baseSnapshot = fresh.snapshot; baseSettings = fresh.response.settings ?? {}; workspaceState = fresh.state;
+            conflictBase = baseAtStart; conflictLocal = latestLocal ?? localAtStart;
+            await persistQueue({ workspaceId: activeWorkspaceId, base: baseAtStart, baseSettings, local: conflictLocal, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
             publish("conflict", "Server and device changed the same records. Both copies were preserved: " + merged.conflicts.slice(0, 8).join(", "));
             return;
           }
           baseSnapshot = fresh.snapshot; baseSettings = fresh.response.settings ?? {}; workspaceState = fresh.state;
           latestLocal = merged.snapshot;
+          applyLocalSnapshot?.(merged.snapshot);
           continue;
         }
         await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions }).catch(() => undefined);
