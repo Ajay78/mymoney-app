@@ -7,7 +7,7 @@ import {
 import type { WorkspaceSnapshot } from "../transactions/store";
 
 export type WorkspaceSyncStatus = "checking" | "signed-out" | "connecting" | "synced" | "syncing" | "offline" | "conflict" | "needs-attention" | "unavailable";
-type PendingQueue = { workspaceId: string; base: WorkspaceSnapshot; local: WorkspaceSnapshot; revision: number; revisions: Record<string, number> };
+type PendingQueue = { workspaceId: string; base: WorkspaceSnapshot; baseSettings: Record<string, unknown>; local: WorkspaceSnapshot; revision: number; revisions: Record<string, number> };
 type Listener = (status: WorkspaceSyncStatus, message: string) => void;
 
 const DB_NAME = "mymoney-next-secure-sync";
@@ -18,6 +18,7 @@ let message = "Checking passkey session before enabling workspace sync.";
 let listener: Listener | null = null;
 let activeWorkspaceId = "";
 let baseSnapshot: WorkspaceSnapshot | null = null;
+let baseSettings: Record<string, unknown> = {};
 let workspaceState: WorkspaceSyncState | null = null;
 let latestLocal: WorkspaceSnapshot | null = null;
 let draining: Promise<void> | null = null;
@@ -108,7 +109,7 @@ function identity(collection: string, value: unknown): string {
 }
 function changedKeys<T>(base: T, remote: T, local: T): string[] {
   const keys = new Set<string>();
-  const b = base as Record<string, unknown>, r = remote as Record<string, unknown>, l = local as Record<string, unknown>;
+  const b = base as unknown as Record<string, unknown>, r = remote as unknown as Record<string, unknown>, l = local as unknown as Record<string, unknown>;
   for (const key of Object.keys(b)) keys.add(key);
   for (const key of Object.keys(r)) keys.add(key);
   for (const key of Object.keys(l)) keys.add(key);
@@ -155,7 +156,7 @@ export async function connectWorkspaceSync(
   try {
     const authenticated = await getPasskeySession();
     if (!authenticated) {
-      bootstrapped = true; activeWorkspaceId = ""; baseSnapshot = null; workspaceState = null; latestLocal = null;
+      bootstrapped = true; activeWorkspaceId = ""; baseSnapshot = null; baseSettings = {}; workspaceState = null; latestLocal = null;
       publish("signed-out", "No active passkey session. This device continues using its local workspace.");
       return;
     }
@@ -166,7 +167,7 @@ export async function connectWorkspaceSync(
     if (queued && queued.workspaceId === current.workspaceId) {
       const conflicts = findConflicts(queued.base, remote.snapshot, queued.local);
       if (conflicts.length) {
-        activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; workspaceState = remote.state; latestLocal = queued.local;
+        activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = queued.local;
         replaceLocal(queued.local);
         bootstrapped = true;
         publish("conflict", "Offline changes overlap newer server changes. Nothing was overwritten. Review the conflict list before syncing: " + conflicts.slice(0, 8).join(", "));
@@ -209,7 +210,7 @@ async function drainQueue(): Promise<void> {
       const before = toRemoteCollections(baseSnapshot);
       const after = toRemoteCollections(localAtStart);
       const changes = buildWorkspaceChanges(before, after, workspaceState.revisions);
-      const settings = buildWorkspaceSettingsChanges(toRemoteSettings(baseSnapshot), toRemoteSettings(localAtStart));
+      const settings = buildWorkspaceSettingsChanges(baseSettings, toRemoteSettings(localAtStart));
       if (!changes.length && !settings.length) {
         await clearQueue(); publish("synced", "All financial records and workspace settings are synchronized."); return;
       }
@@ -221,24 +222,24 @@ async function drainQueue(): Promise<void> {
         const request = createWorkspaceMutation(workspaceState, changes, crypto.randomUUID(), settings);
         await mutateWorkspace(activeWorkspaceId, request);
         const confirmed = await readRemote(activeWorkspaceId, localAtStart.auditLog);
-        baseSnapshot = confirmed.snapshot; workspaceState = confirmed.state;
+        baseSnapshot = confirmed.snapshot; baseSettings = confirmed.response.settings ?? {}; workspaceState = confirmed.state;
         if (latestLocal === localAtStart) {
           latestLocal = confirmed.snapshot;
           await clearQueue();
           publish("synced", "All financial records and workspace settings are synchronized.");
           return;
         }
-        await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, local: latestLocal, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
+        await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: latestLocal, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
       } catch (error) {
         if (error instanceof Error && /409|changed|revision|conflict/i.test(error.message)) {
           const fresh = await readRemote(activeWorkspaceId, localAtStart.auditLog);
           const conflicts = findConflicts(baseSnapshot, fresh.snapshot, latestLocal ?? localAtStart);
           if (conflicts.length) {
-            await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
+            await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
             publish("conflict", "Server and device changed the same records. No changes were overwritten: " + conflicts.slice(0, 8).join(", "));
             return;
           }
-          baseSnapshot = fresh.snapshot; workspaceState = fresh.state;
+          baseSnapshot = fresh.snapshot; baseSettings = fresh.response.settings ?? {}; workspaceState = fresh.state;
           continue;
         }
         await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions }).catch(() => undefined);
@@ -256,6 +257,6 @@ export async function retryWorkspaceSync() {
   await drainQueue();
 }
 export function stopWorkspaceSync() {
-  activeWorkspaceId = ""; baseSnapshot = null; workspaceState = null; latestLocal = null; bootstrapped = true;
+  activeWorkspaceId = ""; baseSnapshot = null; baseSettings = {}; workspaceState = null; latestLocal = null; bootstrapped = true;
   publish("signed-out", "Signed out. Local workspace remains on this device.");
 }
