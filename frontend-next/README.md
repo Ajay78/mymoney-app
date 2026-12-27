@@ -86,3 +86,10 @@ See [FM-01H Investments & Wealth Audit & Design](../docs/FM-01H_INVESTMENTS_WEAL
 The browser WebAuthn adapter, same-origin API client, API contract tests and standalone passkey panel live in `src/auth/`. The panel is not mounted in the main app, and the frontend remains synthetic/browser-local. Relative `/auth/*` paths are an API contract only; no Pages-to-Worker routing is connected. The current Worker entry point remains HTTP 503. See [FM-01K Phase 2 passkey client and route gate](../docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md).
 
 Do not enter real financial data or provision a passkey in the public preview. Physical iPhone authentication acceptance, staging privacy/isolation review and a separately approved staging enablement are required before integration.
+
+
+## Same-origin API proxy — source-only
+
+Pages Functions now reserve the same-origin routes `/auth/*` and `/api/workspaces/*`. They forward only through a future Service Binding named `MY_MONEY_API`, only when the Pages Function environment is explicitly marked staging and the request origin matches the exact configured stable HTTPS origin. Missing bindings/configuration, preview-origin mismatches and upstream errors fail closed. There is no public Worker URL or production fallback.
+
+The binding and its environment variables are not configured in Cloudflare. The Worker entry point remains HTTP 503, and its auth/workspace route modules remain disconnected. See [FM-01K Phase 2 passkey client and route gate](../docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md). Exact code head `79b0db0b11475166196663dfa27cc6b40e8481bd` passed frontend workflow `52105364870` and Worker workflow `52105364781`.
