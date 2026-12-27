@@ -20,7 +20,7 @@ describe("protected workspace HTTP boundary",()=>{
  it("rejects cross-origin writes before resolving sessions",async()=>{let calls=0;const result=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{Origin:"https://evil.example",Cookie:sessionCookie+"; "+csrfCookie,"X-MyMoney-CSRF":"token-123","CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"},body:"{}"}),env,{...deps,resolveVerifiedSession:async()=>{calls++;return principal;}});assert.equal(result.status,403);assert.equal(calls,0);});
  it("rejects oversized and malformed JSON bodies",async()=>{
   const headers={Origin:env.AUTH_ORIGIN,Cookie:sessionCookie+"; "+csrfCookie,"X-MyMoney-CSRF":"token-123","CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"};
-  const large=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{"Content-Length":String(WORKSPACE_ROUTE_POLICY.maxBodyBytes+1),...headers},body:"{}"}),env,deps);assert.equal(large.status,413);
+  const large=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{"Content-Length":String(WORKSPACE_ROUTE_POLICY.maxBodyBytes+1),...headers},body:"x".repeat(WORKSPACE_ROUTE_POLICY.maxBodyBytes+1)}),env,deps);assert.equal(large.status,413);
   const malformed=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers,body:"{"}),env,deps);assert.equal(malformed.status,400);
  });
 });
