@@ -1267,3 +1267,8 @@ Added FM-01K_FIELD_LEVEL_SCHEMA_AUDIT.md after inspecting the frozen legacy inde
 ## FM-01K — deterministic migration candidate (27 December 2026)
 
 PR #267 now contains the first pure legacy-to-Next migration candidate converter, supporting synthetic fixtures and field validation. It preserves the original source object in a returned archive, rejects sub-paise values and unsupported mappings, and keeps `canImport` disabled. Exact-head Actions run 52083543161 passed TypeScript, ESLint, 419 tests and production build. Pages preview succeeded at https://4df87e93.mymoney-next-staging.pages.dev (commit 559e474c6d0e4220bc1107a884607f71624cb8ce). This remains staging-only; no private backup was used, no import occurred and no production/legacy service was modified.
+
+
+### FM-01K — local-only dry-run UI checkpoint (27 December 2026)
+
+The existing PR #267 was extended (no new PR) with a Settings panel for local-only legacy JSON dry runs. It reads the chosen file in browser memory, shows source collection counts and conversion issues, and clears the result on request. It does not upload, persist, checkpoint, restore, or import. The staging warning says synthetic data only; personal financial backups must not be selected in the public preview. Exact-head CI and Pages deployment for `348a023d0eea15fd3e2d6645a719e4fe076d7110` are pending. Import remains disabled.

@@ -1273,3 +1273,8 @@ The legacy source and current Next domain contracts have now been inspected fiel
 ## FM-01K — deterministic migration candidate (27 December 2026)
 
 PR #267 extends the field-level audit with a pure legacy-to-Next candidate converter and synthetic tests. It preserves the source archive, rejects malformed or sub-paise amounts without rounding, uses deterministic IDs only for legacy records that lack IDs, and reports unresolved references/unsupported types. The candidate is diagnostic only: `canImport` remains false and there is no local or cloud import path. Exact-head verification run 52083543161 passed TypeScript, ESLint, 419 tests and production build; Pages preview https://4df87e93.mymoney-next-staging.pages.dev. Next gates are exhaustive lending/cash one-effect reconciliation and a local-only dry-run preview.
+
+
+### FM-01K — local legacy dry-run UI (27 December 2026)
+
+PR #267 adds a local-only legacy backup dry run in Settings. The browser parses the selected JSON file, builds a diagnostic conversion candidate in memory, and displays counts/issues. The file is not uploaded, stored, imported, or used to change the active workspace. Public staging is synthetic-only; do not select personal financial data. Exact-head validation/deployment are pending. No import or cloud integration is enabled.

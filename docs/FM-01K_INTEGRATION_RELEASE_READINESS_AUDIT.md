@@ -196,3 +196,8 @@ These open items do not block safe read-only baseline and isolation checks. They
 
 ### Stage 4 status
 **Source inventory: completed. Complete data copy and verification: pending.** The code-level map is established, but no personal localStorage or Google Drive financial payload has been copied or inspected. No real-data migration, conversion, restore, overwrite, deletion, Worker/D1 change or production action has occurred.
+
+
+## 11. Stage 4 — migration candidate and local dry-run UI update (27 December 2026)
+
+The open PR #267 now includes a pure deterministic converter and a Settings dry-run interface. The UI reads a user-selected JSON file locally in browser memory, displays source counts and diagnostic issues, and does not upload, persist, checkpoint, restore or import the file. Public staging remains synthetic-only; personal financial backups must not be selected in the public preview. The candidate's `canImport` remains false. Exact-head CI and Pages deployment for commit `348a023d0eea15fd3e2d6645a719e4fe076d7110` are pending. Full one-effect reconciliation and exhaustive fixtures remain incomplete; no production or legacy service has changed.
