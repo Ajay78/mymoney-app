@@ -1317,3 +1317,50 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Added the exact legacy audit alias `lending_pool_opening_balance`.
 - Data Health review keys must be unique. Recurring occurrence records that provide both singular and plural transaction-link fields must express the same single link; conflicting aliases block the candidate.
 - Synthetic regression tests cover opening balance, reconciliation preservation, duplicate review keys, conflicting link aliases and the legacy audit alias. `canImport` remains false; no personal backup, workspace write, import, cloud connection, production or legacy service change is included.
+
+
+### FM-01K — liability migration integrity (27 December 2026)
+- Reciprocal liability/reminder relationship validation and nested balance-history ID/value checks are included in the deterministic legacy candidate audit.
+- Candidate remains dry-run only (canImport: false); real-data import and production release are not enabled.
+
+
+### FM-01K — paid commitment and singular occurrence-link validation (27 December 2026)
+
+- A commitment marked paid must retain a resolvable link to its existing transaction. The dry-run refuses a paid commitment with no transaction reference and never synthesizes a replacement expense.
+- A supplied singular recurring-occurrence transactionId must be a non-empty string; malformed values are no longer silently normalized to an empty link list.
+- Added synthetic regression coverage for both malformed cases. Import remains disabled; no personal backup, workspace write, cloud connection, production or legacy service change is included.
+
+
+### FM-01K consolidated audit follow-up (27 December 2026)
+
+- Added non-negative financial amount validation for asset, liability/baseline, investment, budget, goal, recurring, commitment, lending, Lending Pool and cash-adjustment fields. Legitimately signed reconciliation differences and transaction direction semantics are not rewritten.
+- Required source liability rate and remaining term; missing values are no longer silently converted to 0% and zero months. Optional extra-payment fields retain their documented zero default.
+- Validates optional transaction links to recurring templates, occurrences and commitments, plus both sides of liability/reminder links. Present malformed or dangling references block candidate acceptance.
+- Added synthetic regression tests. Import remains disabled; this is still a dry-run candidate only.
+
+
+## FM-01K consolidated audit and release-readiness checkpoint — 27 December 2026
+
+**Verified on exact PR head `f0cf9c9acd444d2f10646bf03092230aa3e5009d`:** GitHub Actions run #1221 passed TypeScript, ESLint, all 445 unit tests across 44 files, production build and lockfile artifact review. The matching `mymoney-next-staging` Pages deployment completed successfully. This is automated verification, not iPhone acceptance.
+
+**Still open; not represented as completed:**
+- Full interactive browser regression has not been demonstrated by the unit/jsdom suite; the user must review the exact preview on iPhone before merge.
+- The Next app currently has no PWA manifest/service-worker assets in `frontend-next/public`, and its Vite config has no PWA plugin. The root-level manifest and `sw.js` belong to the preserved legacy app and are not evidence of Next offline support.
+- The legacy Worker build/configuration check remains a separate unresolved staging issue: its configuration references the legacy D1 binding and does not yet provide an isolated preview database configuration. No Worker deployment or D1 mutation is authorized or performed.
+- Rollback rehearsal and source-backup integrity rehearsal remain unperformed. The frozen legacy source and backup path remain untouched.
+- Migration import remains deliberately disabled (`canImport=false)); no atomic importer, pre-import export or rollback mechanism is being enabled by this PR.
+
+**Guardrails:** synthetic fixtures only; public staging only; no personal backup upload/restore, Google OAuth/Drive, Worker deployment, D1 changes, production merge or legacy service modification.
+
+
+### FM-01K audit additions — normalized identity and lending metadata (27 December 2026)
+
+- Repeated explicit IDs inside the legacy `recurring` collection now block conversion; a row already represented in `recurringTemplates` remains a deliberate compatibility skip.
+- Duplicate-review decisions now require unique normalized transaction pairs; reversed pair order is treated as the same pair.
+- Loan monthly interest rates and repayment elapsed-interest metadata are validated before projection (non-negative finite rate; elapsed months in half-month increments).
+- Synthetic tests cover each case. The audit remains dry-run only and import remains disabled.
+
+
+### Exact-head verification update — 27 December 2026
+
+The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed GitHub Actions run #1223: TypeScript, ESLint, **448 tests across 44 files**, production build and generated lockfile artifact review. The matching `mymoney-next-staging` Pages deployment is in progress; the preview URL is not considered ready until Cloudflare reports the deploy stage successful. This automated check does not replace iPhone review.

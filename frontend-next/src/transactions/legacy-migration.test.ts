@@ -35,6 +35,17 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.candidate?.investmentValuations).toEqual([]);
   });
 
+  it("blocks duplicate explicit IDs within the legacy recurring collection", () => {
+    const source = fixture();
+    source.recurring = [
+      { id: "legacy-dup", title: "Reminder A", amount: 10, accountId: "a1", nextDate: "2027-01-05" },
+      { id: "legacy-dup", title: "Reminder B", amount: 20, accountId: "a1", nextDate: "2027-01-06" },
+    ] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.collection === "recurring" && x.code === "duplicate-normalized-id")).toBe(true);
+  });
+
   it("uses stable IDs for old recurring rows and Cash review decisions without IDs", () => {
     const source = fixture();
     source.recurring = [{ title: "Old reminder", amount: 50, accountId: "a1", nextDate: "2027-01-05" }] as never;
@@ -267,6 +278,18 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.code === "invalid-lending-link")).toBe(true);
   });
 
+  it("blocks duplicate duplicate-review pairs even when pair order is reversed", () => {
+    const source = fixture();
+    source.transactions.push({ id: "t2", kind: "Expense", amount: 5, date: "2026-12-02", title: "Other", category: "Other", accountId: "a1" });
+    source.duplicateReviews = [
+      { id: "dup-a", pairKey: "t1|t2", status: "intentional", reviewedAt: "2026-12-03T00:00:00.000Z" },
+      { id: "dup-b", pairKey: "t2|t1", status: "intentional", reviewedAt: "2026-12-04T00:00:00.000Z" },
+    ] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "duplicate-review-pair")).toBe(true);
+  });
+
   it("blocks duplicate-review decisions when either transaction in the pair is missing", () => {
     const source = fixture();
     source.duplicateReviews = [{ id: "dup1", pairKey: "t1|missing-tx", status: "intentional", reviewedAt: "2026-12-01T00:00:00.000Z" }] as never;
@@ -343,6 +366,114 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     const result = convertLegacyBackup(source);
     expect(result.candidate).toBeNull();
     expect(result.issues.some(x => x.code === "conflicting-transaction-link-aliases")).toBe(true);
+  });
+
+  it("rejects malformed singular recurring occurrence transaction IDs", () => {
+    const source = fixture();
+    source.recurringOccurrences[0] = { ...source.recurringOccurrences[0], transactionId: 42 } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "invalid-singular-transaction-link")).toBe(true);
+  });
+
+  it("blocks paid commitments that lost their existing transaction link", () => {
+    const source = fixture();
+    source.paymentCommitments[0] = { ...source.paymentCommitments[0], status: "paid", transactionId: "" } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "missing-paid-commitment-transaction")).toBe(true);
+  });
+
+  it("rejects malformed and dangling optional transaction and liability links", () => {
+    const source = fixture();
+    source.transactions[0] = { ...source.transactions[0], recurringTemplateId: 77 } as never;
+    source.liabilities[0] = { ...source.liabilities[0], recurringTemplateId: "missing-template" } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.filter(x => x.code === "dangling-reference").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("blocks non-reciprocal liability and recurring-template links", () => {
+    const source = fixture();
+    source.liabilities[0] = { ...source.liabilities[0], recurringTemplateId: "rt1" } as never;
+    source.recurringTemplates[0] = { ...source.recurringTemplates[0], liabilityId: "another-liability" } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "non-reciprocal-recurring-link")).toBe(true);
+  });
+
+  it("blocks a recurring template linked from multiple liabilities", () => {
+    const source = fixture();
+    source.liabilities.push({ ...source.liabilities[0], id: "l2", recurringTemplateId: "rt1" } as never);
+    source.liabilities[0] = { ...source.liabilities[0], recurringTemplateId: "rt1" } as never;
+    source.recurringTemplates[0] = { ...source.recurringTemplates[0], liabilityId: "l1" } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "duplicate-recurring-template-owner")).toBe(true);
+  });
+
+  it("does not invent a zero liability rate or zero remaining term when source fields are absent", () => {
+    const source = fixture();
+    const liability = source.liabilities[0] as Record<string, unknown>;
+    delete liability.rate;
+    delete liability.remainingMonths;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "invalid-rate" && x.field === "rate")).toBe(true);
+    expect(result.issues.some(x => x.code === "invalid-remaining-months")).toBe(true);
+  });
+
+  it("rejects malformed lending rates and fractional interest months outside half-month steps", () => {
+    const source = fixture();
+    source.lendingLoans = [{
+      id: "loan-rate", borrower: "Synthetic", principal: 100, date: "2026-11-01",
+      monthlyInterestRate: -1, paymentMode: "Lending Pool",
+      repayments: [{ id: "rep-months", principal: 0, interest: 10, interestDue: 0, date: "2026-12-01", interestMonths: 1.25, paymentMode: "Lending Pool" }],
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "invalid-monthly-interest-rate")).toBe(true);
+    expect(result.issues.some(x => x.code === "invalid-interest-months")).toBe(true);
+  });
+
+  it("rejects negative non-negative financial amounts across assets, liabilities, investments and plans", () => {
+    const source = fixture();
+    source.assets[0] = { ...source.assets[0], value: -1 } as never;
+    source.liabilities[0] = { ...source.liabilities[0], amount: -1 } as never;
+    source.investments[0] = { ...source.investments[0], invested: -1 } as never;
+    source.goals[0] = { ...source.goals[0], saved: -1 } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.filter(x => x.code === "negative-money").length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("rejects negative nested repayment and Pool movement amounts", () => {
+    const source = fixture();
+    source.lendingLoans = [{
+      id: "loan-negative", borrower: "Synthetic", principal: 100, date: "2026-11-01",
+      paymentMode: "Lending Pool", repayments: [{ id: "rep-negative", principal: -1, interest: -1, interestDue: 0, date: "2026-12-01", paymentMode: "Lending Pool" }],
+    }] as never;
+    source.lendingPoolFunds = [{
+      id: "fund-negative", amount: -1, date: "2026-12-01", sourceMode: "Account", accountId: "a1",
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.filter(x => x.code === "negative-money").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("rejects negative and duplicate historical liability balance snapshots", () => {
+    const source = fixture();
+    source.liabilities[0] = {
+      ...source.liabilities[0],
+      balanceHistory: [
+        { id: "same", date: "2026-11-01", amount: 100 },
+        { id: "same", date: "2026-12-01", amount: -1 },
+      ],
+    } as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "duplicate-balance-snapshot-id")).toBe(true);
+    expect(result.issues.some(x => x.code === "negative-balance-snapshot")).toBe(true);
   });
 
   it("recognises the legacy Lending Pool opening balance audit entity alias", () => {

@@ -63,6 +63,19 @@ function amount(value: unknown, collection: string, id: string, field: string, i
   }
 }
 function validId(value: unknown): value is string { return typeof value === "string" && value.trim().length > 0; }
+function checkNonNegativeMoney(value: unknown, collection: string, recordId: string, field: string, issues: LegacyMigrationIssue[], optional = false) {
+  if (optional && (value === undefined || value === null || value === "")) return;
+  if (typeof value !== "number" && typeof value !== "string") return; // the field adapter reports malformed or missing values
+  try {
+    const minor = rupeesToMinorUnits(value);
+    if (minor < 0) issue(issues, "error", collection, "negative-money", `${field} cannot be negative.`, recordId, field);
+  } catch { /* exactness and malformed values are reported by the field adapter */ }
+}
+function checkNonNegativeFields(items: readonly Raw[], collection: string, fields: readonly string[], issues: LegacyMigrationIssue[], optionalFields: readonly string[] = []) {
+  for (const item of items) for (const field of fields) {
+    checkNonNegativeMoney(item[field], collection, text(item.id) ?? "", field, issues, optionalFields.includes(field));
+  }
+}
 // Invalid source amounts produce a discarded candidate (candidate=null); zero is only a type-safe placeholder while assembling its diagnostic shape.
 function workspaceRupees(value: number | null): number { return value === null ? 0 : minorUnitsToRupeeNumber(value as never); }
 function checkIds(items: readonly Raw[], collection: string, issues: LegacyMigrationIssue[]) {
@@ -190,18 +203,26 @@ function mapLiability(raw: Raw, issues: LegacyMigrationIssue[]): LiabilityRecord
   const emi = amount(raw.emi, "liabilities", id, "emi", issues);
   const monthly = amount(raw.monthlyExtra ?? 0, "liabilities", id, "monthlyExtra", issues);
   const annual = amount(raw.annualExtra ?? 0, "liabilities", id, "annualExtra", issues);
-  const rate = rateToBasisPoints(raw.rate ?? 0, id, issues);
-  const remaining = raw.remainingMonths ?? 0;
+  const rate = rateToBasisPoints(raw.rate, id, issues);
+  const remaining = raw.remainingMonths;
   if (!Number.isSafeInteger(remaining) || Number(remaining) < 0) issue(issues, "error", "liabilities", "invalid-remaining-months", "remainingMonths must be a non-negative whole number.", id, "remainingMonths");
   const history: LiabilityRecord["balanceHistory"] = [];
   if (raw.balanceHistory !== undefined && !Array.isArray(raw.balanceHistory)) issue(issues, "error", "liabilities", "invalid-balance-history", "balanceHistory must be an array.", id, "balanceHistory");
+  const snapshotIds = new Set<string>();
   for (const [index, row] of (Array.isArray(raw.balanceHistory) ? raw.balanceHistory : []).entries()) {
     if (!isRecord(row) || !isDateOnly(row.date)) {
       issue(issues, "error", "liabilities", "invalid-balance-snapshot", "Balance history needs a valid date and record shape.", id, `balanceHistory[${index}]`);
       continue;
     }
+    const snapshotId = validId(row.id) ? row.id : `legacy-liability-${id}-balance-${index}`;
+    if (snapshotIds.has(snapshotId)) issue(issues, "error", "liabilities", "duplicate-balance-snapshot-id", "Balance snapshot IDs must be unique within a liability.", id, `balanceHistory[${index}].id`);
+    snapshotIds.add(snapshotId);
+    if (!validId(row.id) && (Array.isArray(raw.balanceHistory) ? raw.balanceHistory : []).some((other, otherIndex) => otherIndex !== index && isRecord(other) && other.id === snapshotId)) {
+      issue(issues, "error", "liabilities", "generated-balance-snapshot-id-collision", "Generated balance snapshot ID collides with an explicit snapshot ID.", id, `balanceHistory[${index}].id`);
+    }
     const value = amount(row.amount, "liabilities", id, `balanceHistory[${index}].amount`, issues);
-    if (value !== null) history.push({ id: validId(row.id) ? row.id : `legacy-liability-${id}-balance-${index}`, date: row.date, amountPaise: value });
+    if (value !== null && value < 0) issue(issues, "error", "liabilities", "negative-balance-snapshot", "Historical liability balance snapshots cannot be negative.", id, `balanceHistory[${index}].amount`);
+    if (value !== null && value >= 0) history.push({ id: snapshotId, date: row.date, amountPaise: value });
   }
   let baseline: LiabilityRecord["baseline"];
   if (raw.progressBaseline !== undefined && raw.progressBaseline !== null) {
@@ -209,7 +230,7 @@ function mapLiability(raw: Raw, issues: LegacyMigrationIssue[]): LiabilityRecord
     else {
       const b = raw.progressBaseline;
       const bAmount = amount(b.amount, "liabilities", id, "progressBaseline.amount", issues);
-      const bRate = rateToBasisPoints(b.rate ?? 0, id, issues);
+      const bRate = rateToBasisPoints(b.rate, id, issues);
       const bEmi = amount(b.emi ?? 0, "liabilities", id, "progressBaseline.emi", issues);
       const bMonthly = amount(b.monthlyExtra ?? 0, "liabilities", id, "progressBaseline.monthlyExtra", issues);
       const bAnnual = amount(b.annualExtra ?? 0, "liabilities", id, "progressBaseline.annualExtra", issues);
@@ -257,6 +278,27 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   const source: Record<string, Raw[]> = Object.fromEntries(keys.map(key => [key, list(root, key, issues)]));
   for (const key of keys.filter(key => !["recurring", "cashLegacyReviews", "dataHealthReviews"].includes(key))) checkIds(source[key], key, issues);
   const counts: Record<string, number> = Object.fromEntries(keys.map(key => [key, source[key].length]));
+  // Amount fields with non-negative domain semantics must fail closed before a candidate is assembled.
+  checkNonNegativeFields(source.assets, "assets", ["value"], issues);
+  checkNonNegativeFields(source.liabilities, "liabilities", ["amount", "emi", "monthlyExtra", "annualExtra"], issues, ["monthlyExtra", "annualExtra"]);
+  checkNonNegativeFields(source.investments, "investments", ["invested", "value"], issues);
+  checkNonNegativeFields(source.budgets, "budgets", ["amount"], issues);
+  checkNonNegativeFields(source.goals, "goals", ["target", "saved"], issues);
+  checkNonNegativeFields(source.goals, "goals", ["monthlyContribution", "planStartSaved"], issues, ["monthlyContribution", "planStartSaved"]);
+  checkNonNegativeFields(source.recurringTemplates, "recurringTemplates", ["amount"], issues);
+  checkNonNegativeFields(source.recurring, "recurring", ["amount"], issues);
+  checkNonNegativeFields(source.recurringOccurrences, "recurringOccurrences", ["amount"], issues, ["amount"]);
+  checkNonNegativeFields(source.paymentCommitments, "paymentCommitments", ["amount"], issues);
+  checkNonNegativeFields(source.lendingLoans, "lendingLoans", ["principal"], issues);
+  checkNonNegativeFields(source.lendingPoolFunds, "lendingPoolFunds", ["amount"], issues);
+  checkNonNegativeFields(source.lendingPoolAdjustments, "lendingPoolAdjustments", ["amount"], issues);
+  checkNonNegativeFields(source.cashAdjustments, "cashAdjustments", ["amount"], issues);
+  for (const loan of source.lendingLoans) for (const repayment of Array.isArray(loan.repayments) ? loan.repayments.filter(isRecord) : []) {
+    for (const field of ["principal", "interest", "interestDue"]) checkNonNegativeMoney(repayment[field], "lendingLoans", text(repayment.id) ?? "", field, issues, field !== "principal");
+  }
+  for (const liability of source.liabilities) if (isRecord(liability.progressBaseline)) {
+    for (const field of ["amount", "emi", "monthlyExtra", "annualExtra"]) checkNonNegativeMoney(liability.progressBaseline[field], "liabilities", text(liability.id) ?? "", `progressBaseline.${field}`, issues, field !== "amount");
+  }
 
   const accountResults = source.accounts.map(item => adaptLegacyAccount(item));
   adapterIssues(accountResults, "accounts", source.accounts.map(x => text(x.id) ?? ""), issues);
@@ -273,13 +315,18 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   adapterIssues(goalResults, "goals", source.goals.map(x => text(x.id) ?? ""), issues);
   const templateRows = [...source.recurringTemplates];
   const templateIds = new Set(templateRows.map(x => text(x.id)).filter((x): x is string => !!x));
+  const sourceTemplateIds = new Set(templateIds);
+  const legacyRecurringIds = new Set<string>();
   for (const [index, legacy] of source.recurring.entries()) {
-    if (validId(legacy.id) && templateIds.has(legacy.id)) continue;
+    // A legacy row already represented by an explicit recurringTemplates ID is
+    // a compatibility duplicate. Repeated IDs within recurring itself are not.
+    if (validId(legacy.id) && sourceTemplateIds.has(legacy.id)) continue;
     const id = validId(legacy.id) ? legacy.id : `legacy-recurring-${index}`;
-    if (templateIds.has(id)) {
-      issue(issues, "error", "recurring", "duplicate-normalized-id", "Legacy recurring item ID collides with a template ID.", id);
+    if (templateIds.has(id) || legacyRecurringIds.has(id)) {
+      issue(issues, "error", "recurring", "duplicate-normalized-id", "Legacy recurring item ID collides with another normalized recurring record.", id);
       continue;
     }
+    legacyRecurringIds.add(id);
     templateIds.add(id);
     templateRows.push({
       ...legacy, id, name: legacy.title || legacy.name || "Recurring reminder",
@@ -320,6 +367,16 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   const transactionIds = new Set(source.transactions.map(x => String(x.id)));
   const templateIdSet = new Set(templateRows.map(x => String(x.id)));
   const loanIds = new Set(source.lendingLoans.map(x => String(x.id)));
+  for (const loan of source.lendingLoans) {
+    if (loan.monthlyInterestRate !== undefined && (typeof loan.monthlyInterestRate !== "number" || !Number.isFinite(loan.monthlyInterestRate) || loan.monthlyInterestRate < 0)) {
+      issue(issues, "error", "lendingLoans", "invalid-monthly-interest-rate", "monthlyInterestRate must be a finite non-negative number when present.", text(loan.id) ?? undefined, "monthlyInterestRate");
+    }
+    for (const repayment of Array.isArray(loan.repayments) ? loan.repayments.filter(isRecord) : []) {
+      if (repayment.interestMonths !== undefined && (typeof repayment.interestMonths !== "number" || !Number.isFinite(repayment.interestMonths) || repayment.interestMonths < 0 || Math.round(repayment.interestMonths * 2) !== repayment.interestMonths * 2)) {
+        issue(issues, "error", "lendingLoans", "invalid-interest-months", "interestMonths must be a finite non-negative number in 0.5-month increments when present.", text(repayment.id) ?? text(loan.id) ?? undefined, "interestMonths");
+      }
+    }
+  }
   const repaymentLinks = new Set<string>();
   const repaymentOwners = new Map<string, string>();
   for (const loan of source.lendingLoans) {
@@ -334,6 +391,14 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   }
   checkReferences(source.transactions, "transactions", "accountId", accountIds, issues);
   checkReferences(source.transactions, "transactions", "toAccountId", accountIds, issues);
+  const liabilityIds = new Set(source.liabilities.map(x => text(x.id)).filter((x): x is string => !!x));
+  const occurrenceIds = new Set(source.recurringOccurrences.map(x => text(x.id)).filter((x): x is string => !!x));
+  const commitmentIds = new Set(source.paymentCommitments.map(x => text(x.id)).filter((x): x is string => !!x));
+  checkReferences(source.transactions, "transactions", "recurringTemplateId", templateIdSet, issues);
+  checkReferences(source.transactions, "transactions", "recurringOccurrenceId", occurrenceIds, issues);
+  checkReferences(source.transactions, "transactions", "paymentCommitmentId", commitmentIds, issues);
+  checkReferences(source.liabilities, "liabilities", "recurringTemplateId", templateIdSet, issues);
+  checkReferences(templateRows, "recurringTemplates", "liabilityId", liabilityIds, issues);
   checkReferences(source.cashAdjustments, "cashAdjustments", "accountId", accountIds, issues, false);
   checkReferences(source.accountReconciliations, "accountReconciliations", "accountId", accountIds, issues, false);
   checkReferences(templateRows, "recurringTemplates", "accountId", accountIds, issues, false);
@@ -344,6 +409,16 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   checkReferenceList(source.recurringOccurrences, "recurringOccurrences", "transactionIds", "transactionId", transactionIds, issues);
   checkOccurrenceLinkAliases(source.recurringOccurrences, issues);
   checkReferences(source.paymentCommitments, "paymentCommitments", "transactionId", transactionIds, issues);
+  for (const commitment of source.paymentCommitments) {
+    if (commitment.status === "paid" && !validId(commitment.transactionId)) {
+      issue(issues, "error", "paymentCommitments", "missing-paid-commitment-transaction", "A paid commitment must retain a link to its existing payment transaction; no transaction will be created.", text(commitment.id) ?? undefined, "transactionId");
+    }
+  }
+  for (const occurrence of source.recurringOccurrences) {
+    if (occurrence.transactionId !== undefined && occurrence.transactionId !== null && occurrence.transactionId !== "" && !validId(occurrence.transactionId)) {
+      issue(issues, "error", "recurringOccurrences", "invalid-singular-transaction-link", "transactionId must be a non-empty string when supplied.", text(occurrence.id) ?? undefined, "transactionId");
+    }
+  }
   for (const tx of source.transactions) {
     if (tx.lendingLoanId || tx.lendingRepaymentId) {
       if (!validId(tx.lendingLoanId) || !validId(tx.lendingRepaymentId) || !loanIds.has(tx.lendingLoanId) || !repaymentLinks.has(`${tx.lendingLoanId}:${tx.lendingRepaymentId}`)) {
@@ -380,6 +455,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     cashReviewIds.add(id);
     return { id, key, status: status as "linked" | "left_unlinked", ...(validId(raw.walletId) ? { walletId: raw.walletId } : {}), ...(raw.balanceTreatment ? { balanceTreatment: raw.balanceTreatment as "include" | "exclude" } : {}), reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
+  const duplicateReviewPairs = new Set<string>();
   const duplicateReviews = source.duplicateReviews.map(raw => {
     if (!validId(raw.id) || !validId(raw.pairKey) || raw.status !== "intentional" || !validId(raw.reviewedAt)) {
       issue(issues, "error", "duplicateReviews", "invalid-review", "Duplicate review must contain ID, pair key, intentional status and timestamp.", text(raw.id) ?? undefined);
@@ -390,6 +466,12 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
       issue(issues, "error", "duplicateReviews", "unresolved-review-pair", "Duplicate review pairKey must resolve to two distinct transactions present in this backup.", raw.id, "pairKey");
       return null;
     }
+    const normalizedPair = [...pair].sort().join("|");
+    if (duplicateReviewPairs.has(normalizedPair)) {
+      issue(issues, "error", "duplicateReviews", "duplicate-review-pair", "A transaction pair can have only one duplicate-review decision; reversed pair order is the same pair.", raw.id, "pairKey");
+      return null;
+    }
+    duplicateReviewPairs.add(normalizedPair);
     return { id: raw.id, pairKey: raw.pairKey, status: "intentional" as const, reviewedAt: raw.reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
   const reviewTargetIds = {
@@ -434,8 +516,27 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     const repaymentRows = Array.isArray(loan.repayments) ? loan.repayments.filter(isRecord) : [];
     checkIds(repaymentRows, `lendingLoans/${String(loan.id)}/repayments`, issues);
   }
-  for (const liability of liabilities) if (liability.recurringTemplateId && !templateIdSet.has(liability.recurringTemplateId)) issue(issues, "error", "liabilities", "missing-recurring-link", "Liability recurringTemplateId does not resolve.", liability.id);
-  for (const template of templateRows) if (validId(template.liabilityId) && !source.liabilities.some(x => x.id === template.liabilityId)) issue(issues, "error", "recurringTemplates", "missing-liability-link", "Recurring template liabilityId does not resolve.", text(template.id) ?? undefined);
+  const liabilityById = new Map(liabilities.map(item => [item.id, item]));
+  const linkedTemplateOwners = new Map<string, string>();
+  for (const liability of liabilities) {
+    const templateId = liability.recurringTemplateId;
+    if (!templateId) continue;
+    const template = templateRows.find(item => item.id === templateId);
+    if (!template) {
+      issue(issues, "error", "liabilities", "missing-recurring-link", "Liability recurringTemplateId does not resolve.", liability.id, "recurringTemplateId");
+      continue;
+    }
+    const previousOwner = linkedTemplateOwners.get(templateId);
+    if (previousOwner) issue(issues, "error", "liabilities", "duplicate-recurring-template-owner", "A recurring template cannot be linked to more than one liability.", liability.id, "recurringTemplateId");
+    else linkedTemplateOwners.set(templateId, liability.id);
+    if (template.liabilityId !== liability.id) issue(issues, "error", "liabilities", "non-reciprocal-recurring-link", "Liability and recurring template must point to each other; the relationship is inconsistent.", liability.id, "recurringTemplateId");
+  }
+  for (const template of templateRows) {
+    if (!validId(template.liabilityId)) continue;
+    const liability = liabilityById.get(template.liabilityId);
+    if (!liability) issue(issues, "error", "recurringTemplates", "missing-liability-link", "Recurring template liabilityId does not resolve.", text(template.id) ?? undefined, "liabilityId");
+    else if (liability.recurringTemplateId !== template.id) issue(issues, "error", "recurringTemplates", "non-reciprocal-liability-link", "Recurring template and liability must point to each other; the relationship is inconsistent.", text(template.id) ?? undefined, "liabilityId");
+  }
 
   const projectionDates = [
     ...transactionResults.map(x => x.value.effectiveDate),

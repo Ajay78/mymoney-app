@@ -143,3 +143,76 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Added the exact legacy audit alias `lending_pool_opening_balance`.
 - Data Health review keys must be unique. Recurring occurrence records that provide both singular and plural transaction-link fields must express the same single link; conflicting aliases block the candidate.
 - Synthetic regression tests cover opening balance, reconciliation preservation, duplicate review keys, conflicting link aliases and the legacy audit alias. `canImport` remains false; no personal backup, workspace write, import, cloud connection, production or legacy service change is included.
+
+
+### FM-01K — liability relationship and snapshot integrity follow-up (27 December 2026)
+
+- Liability-to-recurring-template references are validated as reciprocal relationships, not merely as two independent references to existing records. A template cannot be owned by multiple liabilities, and mismatched reverse links block the candidate.
+- Historical liability balance snapshots require unique IDs within each liability. Deterministic IDs for ID-less snapshots are checked for collisions; negative snapshot balances are rejected.
+- Added synthetic regression coverage for non-reciprocal links, multiple liabilities pointing to one template, duplicate snapshot IDs and negative historical balances.
+- This is a fail-closed migration diagnostic only. canImport remains false; no real backup, workspace write, import, cloud connection, production or legacy service change is included.
+
+
+### FM-01K — paid commitment and singular occurrence-link validation (27 December 2026)
+
+- A commitment marked paid must retain a resolvable link to its existing transaction. The dry-run refuses a paid commitment with no transaction reference and never synthesizes a replacement expense.
+- A supplied singular recurring-occurrence transactionId must be a non-empty string; malformed values are no longer silently normalized to an empty link list.
+- Added synthetic regression coverage for both malformed cases. Import remains disabled; no personal backup, workspace write, cloud connection, production or legacy service change is included.
+
+
+### FM-01K — non-negative financial field validation (27 December 2026)
+
+- Added fail-closed validation for negative values in assets, liabilities and liability baselines, investment aggregates, budgets, goals, recurring plans, payment commitments, lending principals/repayments, Lending Pool fund/adjustment amounts and cash adjustments.
+- Added synthetic regression coverage across asset, liability, investment, goal, nested repayment and Pool funding records. Legitimately signed fields such as reconciliation differences and transaction transfer direction remain untouched.
+- Exact rupee-to-paise parsing remains unchanged; malformed/sub-paise amounts continue to be diagnosed by their adapters. Import remains disabled.
+
+
+### FM-01K — optional cross-collection reference validation (27 December 2026)
+
+- Added fail-closed validation for optional transaction links to recurring templates, recurring occurrences and payment commitments, plus both sides of liability/recurring-template references.
+- Present-but-malformed IDs and dangling IDs now block the candidate instead of being silently omitted from the typed projection. Missing optional links remain valid.
+- Added synthetic regression coverage. Import remains disabled.
+
+
+### FM-01K — required liability terms are not inferred (27 December 2026)
+
+- Removed silent 0% defaults for missing liability and progress-baseline rates.
+- Missing remainingMonths now blocks the candidate instead of silently treating the liability as having no remaining term.
+- Added a synthetic regression test. Optional monthly/annual extra payments continue to default to zero where absent; source raw data remains archived.
+
+
+## FM-01K consolidated audit and release-readiness checkpoint — 27 December 2026
+
+**Verified on exact PR head `f0cf9c9acd444d2f10646bf03092230aa3e5009d`:** GitHub Actions run #1221 passed TypeScript, ESLint, all 445 unit tests across 44 files, production build and lockfile artifact review. The matching `mymoney-next-staging` Pages deployment completed successfully. This is automated verification, not iPhone acceptance.
+
+**Still open; not represented as completed:**
+- Full interactive browser regression has not been demonstrated by the unit/jsdom suite; the user must review the exact preview on iPhone before merge.
+- The Next app currently has no PWA manifest/service-worker assets in `frontend-next/public`, and its Vite config has no PWA plugin. The root-level manifest and `sw.js` belong to the preserved legacy app and are not evidence of Next offline support.
+- The legacy Worker build/configuration check remains a separate unresolved staging issue: its configuration references the legacy D1 binding and does not yet provide an isolated preview database configuration. No Worker deployment or D1 mutation is authorized or performed.
+- Rollback rehearsal and source-backup integrity rehearsal remain unperformed. The frozen legacy source and backup path remain untouched.
+- Migration import remains deliberately disabled (`canImport=false)); no atomic importer, pre-import export or rollback mechanism is being enabled by this PR.
+
+**Guardrails:** synthetic fixtures only; public staging only; no personal backup upload/restore, Google OAuth/Drive, Worker deployment, D1 changes, production merge or legacy service modification.
+
+
+### FM-01K — duplicate legacy recurring ID handling (27 December 2026)
+
+- Corrected normalization so an old recurring row that is already represented by a recurringTemplates ID is skipped as a compatibility duplicate, but repeated explicit IDs inside the legacy recurring collection itself now block the candidate instead of silently dropping the later row.
+- Added synthetic regression coverage. Import remains disabled.
+
+
+### FM-01K — lending rate and elapsed-interest metadata validation (27 December 2026)
+
+- Added validation for optional loan monthly interest rates (finite, non-negative numbers) and repayment interestMonths (finite, non-negative half-month increments). Invalid metadata now blocks the candidate rather than being passed through to calculations.
+- Added synthetic regression coverage. Import remains disabled.
+
+
+### FM-01K — duplicate transaction-pair review identity (27 December 2026)
+
+- Duplicate-review decisions now require one unique normalized transaction pair. Reversed pair order is treated as the same pair and blocks the candidate instead of retaining conflicting duplicate decisions.
+- Added synthetic regression coverage. Import remains disabled.
+
+
+### Exact-head verification update — 27 December 2026
+
+The consolidated audit commit `3909a0a2973988ef7e8dfc81da13e8ad4eb371fe` passed GitHub Actions run #1223: TypeScript, ESLint, **448 tests across 44 files**, production build and generated lockfile artifact review. The matching `mymoney-next-staging` Pages deployment is in progress; the preview URL is not considered ready until Cloudflare reports the deploy stage successful. This automated check does not replace iPhone review.
