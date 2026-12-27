@@ -29,7 +29,7 @@ Turn the existing Next backend foundations into a coherent, testable data layer 
 ## Remaining Phase 2 acceptance gates
 
 1. **Verified sessions:** choose and implement the actual identity/session issuer. The existing principal marker is only an internal contract; it is not cryptographic authentication. Do not expose read/write routes while callers can construct a principal object.
-2. **Atomic financial writes:** the current single-record update now uses a workspace-wide revision guard, closing the gap where another record could change after preflight. Still required: a multi-record commit coordinator that validates the complete candidate workspace state and writes all changed records, audit events and idempotency response atomically under one workspace revision. The current single-record helper is not yet that coordinator.
+2. **Atomic financial writes:** `mutateWorkspace` now validates the complete candidate workspace and commits inserts/updates/deletes, per-record audit events, idempotency response and one workspace revision atomically. The older single-record helper remains for compatibility; the new coordinator is not wired to HTTP routes.
 3. **Route security:** derive principal only from the verified session; enforce membership and role inside the write transaction; apply CSRF protection to cookie-authenticated writes; add strict origin/CORS and request-size handling.
 4. **D1 migration:** test migration 0002 and any follow-up migrations locally first; apply only to the dedicated staging D1 after exact-head CI and explicit staging review. Never use the legacy production database.
 5. **Worker integration:** only configure a Next-specific build from `worker-next/`; do not run the legacy root Wrangler build trigger or deploy either Worker as part of this PR.
@@ -41,7 +41,7 @@ Turn the existing Next backend foundations into a coherent, testable data layer 
 - The Worker remains HTTP 503 / fail-closed.
 - No login/session issuance or identity-provider integration exists yet.
 - No HTTP read/write routes are enabled.
-- No staging D1 migration beyond `0001_workspace_storage.sql` is applied by this work; migrations 0002 and 0003 remain source-only.
+- No staging D1 migration beyond `0001_workspace_storage.sql` is applied by this work; migrations 0002, 0003 and 0004 remain source-only.
 - No frontend connection, PWA/offline integration, backup/restore or real-data migration is enabled.
 - The real-data import remains disabled until export, atomic import, reconciliation and rollback are independently rehearsed.
 
