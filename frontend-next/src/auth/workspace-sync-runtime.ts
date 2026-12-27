@@ -24,7 +24,8 @@ let latestLocal: WorkspaceSnapshot | null = null;
 let conflictBase: WorkspaceSnapshot | null = null;
 let conflictLocal: WorkspaceSnapshot | null = null;
 let applyLocalSnapshot: ((snapshot: WorkspaceSnapshot) => void) | null = null;
-let draining: Promise<void> | null = null;\nlet queueWriteChain: Promise<void> = Promise.resolve();
+let draining: Promise<void> | null = null;
+let queueWriteChain: Promise<void> = Promise.resolve();
 let bootstrapped = false;
 
 function publish(next: WorkspaceSyncStatus, detail: string) {
@@ -199,7 +200,8 @@ export async function connectWorkspaceSync(
     if (queued && queued.workspaceId === current.workspaceId) {
       const merged = mergeWorkspaceSnapshots(queued.base, remote.snapshot, queued.local);
       if (merged.conflicts.length) {
-        activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = queued.local;\n        conflictBase = queued.base; conflictLocal = queued.local;
+        activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = queued.local;
+        conflictBase = queued.base; conflictLocal = queued.local;
         replaceLocal(queued.local);
         bootstrapped = true;
         publish("conflict", "Offline changes overlap newer server changes. Both copies were preserved; sync is paused: " + merged.conflicts.slice(0, 8).join(", "));
@@ -266,7 +268,8 @@ async function drainQueue(): Promise<void> {
         const mergedAfterWrite = mergeWorkspaceSnapshots(localAtStart, confirmed.snapshot, latestLocal);
         if (mergedAfterWrite.conflicts.length) {
           await persistQueue({ workspaceId: activeWorkspaceId, base: localAtStart, baseSettings, local: latestLocal, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
-          conflictBase = localAtStart; conflictLocal = latestLocal;\n          publish("conflict", "A server change overlapped a newer device edit: " + mergedAfterWrite.conflicts.slice(0, 8).join(", "));
+          conflictBase = localAtStart; conflictLocal = latestLocal;
+          publish("conflict", "A server change overlapped a newer device edit: " + mergedAfterWrite.conflicts.slice(0, 8).join(", "));
           return;
         }
         latestLocal = mergedAfterWrite.snapshot;
