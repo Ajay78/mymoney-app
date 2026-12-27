@@ -11,6 +11,7 @@ import DashboardPrototype from "./dashboard/DashboardPrototype";
 import InvestmentsWorkspace from "./transactions/InvestmentsWorkspace";
 import WealthWorkspace from "./transactions/WealthWorkspace";
 import ReportsWorkspace from "./transactions/ReportsWorkspace";
+import SecureAccessPanel from "./SecureAccessPanel";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, WORKSPACE_STORAGE_KEY, type WorkspaceImportPreview } from "./transactions/store";
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
@@ -191,6 +192,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   }
   return <section id="settings-workspace" className="section-workspace settings-workspace">
     <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences and local data tools.</p></div>
+    <SecureAccessPanel />
     <section className="settings-card" aria-labelledby="settings-appearance-title">
       <details className="settings-appearance-disclosure">
         <summary className="settings-appearance-summary">
