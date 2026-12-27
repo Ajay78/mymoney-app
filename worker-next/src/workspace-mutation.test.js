@@ -26,8 +26,9 @@ function createD1(db, beforeBatch) {
       return { bind(...values) {
         return {
           first() { return db.prepare(sql).get(...values) ?? null; },
-          all() { return db.prepare(sql).all(...values); },
-          run() { return db.prepare(sql).run(...values); }
+          all() { return { success: true, results: db.prepare(sql).all(...values) }; },
+          run() { return db.prepare(sql).run(...values); },
+          isRead: /^\\s*SELECT/i.test(sql)
         };
       }};
     },
@@ -35,7 +36,7 @@ function createD1(db, beforeBatch) {
       beforeBatch?.(db);
       db.exec("BEGIN IMMEDIATE");
       try {
-        const result = items.map(item => item.run());
+        const result = items.map(item => item.isRead ? item.all() : item.run());
         db.exec("COMMIT");
         return result;
       } catch (error) {
