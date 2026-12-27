@@ -154,13 +154,19 @@ export function mergeWorkspaceSnapshots(
   };
 }
 function archiveLocalSnapshot(workspaceId: string, snapshot: WorkspaceSnapshot) {
+  const archivedAt = new Date().toISOString();
+  const key = "mymoney-next:pre-remote-hydration:" + workspaceId + ":" + archivedAt;
   try {
-    const key = "mymoney-next:pre-remote-hydration:" + workspaceId;
-    if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({
-      schemaVersion: 1, archivedAt: new Date().toISOString(), reason: "Preserved before first authenticated remote workspace hydration.",
+    localStorage.setItem(key, JSON.stringify({
+      schemaVersion: 1, archivedAt,
+      reason: "Preserved before authenticated remote workspace hydration.",
       data: snapshot
     }));
-  } catch { /* The original local workspace remains in the active store if archiving is unavailable. */ }
+  } catch (error) {
+    throw new Error(error instanceof Error
+      ? "Could not preserve the existing local workspace before hydration: " + error.message
+      : "Could not preserve the existing local workspace before hydration.");
+  }
 }
 async function readRemote(workspaceId: string, auditLog: WorkspaceSnapshot["auditLog"]): Promise<{ snapshot: WorkspaceSnapshot; state: WorkspaceSyncState; response: WorkspaceSnapshotResponse }> {
   const response = await getWorkspaceSnapshot<WorkspaceSnapshotResponse>(workspaceId);
