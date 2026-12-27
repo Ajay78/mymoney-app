@@ -243,7 +243,18 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   const transactionIds = new Set(source.transactions.map(x => String(x.id)));
   const templateIdSet = new Set(templateRows.map(x => String(x.id)));
   const loanIds = new Set(source.lendingLoans.map(x => String(x.id)));
-  const repaymentIds = new Set(source.lendingLoans.flatMap(x => Array.isArray(x.repayments) ? x.repayments.filter(isRecord).map(r => String(r.id)) : []));
+  const repaymentLinks = new Set<string>();
+  const repaymentOwners = new Map<string, string>();
+  for (const loan of source.lendingLoans) {
+    for (const repayment of Array.isArray(loan.repayments) ? loan.repayments.filter(isRecord) : []) {
+      const repaymentId = text(repayment.id);
+      if (!repaymentId) continue;
+      const owner = repaymentOwners.get(repaymentId);
+      if (owner) issue(issues, "error", "lendingLoans", "duplicate-repayment-id", "Repayment IDs must be unique across all loans.", repaymentId);
+      else repaymentOwners.set(repaymentId, text(loan.id) ?? "");
+      repaymentLinks.add(`${String(loan.id)}:${repaymentId}`);
+    }
+  }
   checkReferences(source.transactions, "transactions", "accountId", accountIds, issues);
   checkReferences(source.transactions, "transactions", "toAccountId", accountIds, issues);
   checkReferences(source.cashAdjustments, "cashAdjustments", "accountId", accountIds, issues, false);
@@ -257,7 +268,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   checkReferences(source.paymentCommitments, "paymentCommitments", "transactionId", transactionIds, issues);
   for (const tx of source.transactions) {
     if (tx.lendingLoanId || tx.lendingRepaymentId) {
-      if (!validId(tx.lendingLoanId) || !validId(tx.lendingRepaymentId) || !loanIds.has(tx.lendingLoanId) || !repaymentIds.has(tx.lendingRepaymentId)) {
+      if (!validId(tx.lendingLoanId) || !validId(tx.lendingRepaymentId) || !loanIds.has(tx.lendingLoanId) || !repaymentLinks.has(`${tx.lendingLoanId}:${tx.lendingRepaymentId}`)) {
         issue(issues, "error", "transactions", "invalid-lending-link", "Linked lending transaction must resolve to an existing loan and nested repayment.", text(tx.id) ?? undefined);
       }
     }
