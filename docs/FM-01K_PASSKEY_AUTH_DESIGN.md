@@ -116,3 +116,10 @@ No route is enabled until the implementation verifies the full WebAuthn ceremony
 ## Explicit non-goals
 
 No password login, email magic link, SMS OTP, social login, shared/family accounts, Cloudflare Access dependency, production deployment, production D1 migration, real financial data or Google Drive authentication backup.
+
+
+## Route-handler foundation (source-only, not enabled)
+
+`worker-next/src/passkey-routes.js` now contains an independently testable request handler for first-owner registration options/verification, discoverable login options/verification, minimal session status and logout. It enforces exact Origin for POST ceremonies, same-origin context for session reads, bounded streamed JSON bodies, required Cloudflare client-IP input for hashed fixed-window rate limiting, generic error bodies, no CORS, Secure host-only session and CSRF cookies, and double-submit CSRF validation before logout. Opaque session tokens are never returned in JSON; registration responses expose only authenticated state. The route tests cover origin/IP rejection, body limits, cookie flags, token non-disclosure, CSRF and session status.
+
+The route module is deliberately **not wired to `src/index.js`**. It is imported only by the no-binding dry-run bundle-check entry point. The production-facing Next Worker continues returning HTTP 503. These are route-handler source tests, not end-to-end browser or real-authenticator acceptance. Recovery/re-enrolment, additional credential management, valid WebAuthn happy-path fixtures, bootstrap provisioning, workspace membership authorization and iPhone review remain gates. No migration is applied and no Worker is deployed.
