@@ -58,9 +58,12 @@ export async function readWorkspaceSnapshot({ db, principal, workspaceId }) {
       [workspaceId]),
     statement(db,
       "SELECT setting_key, value_json, updated_at FROM workspace_settings WHERE workspace_id = ? ORDER BY setting_key",
+      [workspaceId]),
+    statement(db,
+      "SELECT revision FROM workspaces WHERE id = ?",
       [workspaceId])
   ]);
-  if (!Array.isArray(results) || results.length !== 3) {
+  if (!Array.isArray(results) || results.length !== 4) {
     fail("storage_read_failed", "Workspace snapshot query did not return all expected result sets.", 500);
   }
 
@@ -95,6 +98,11 @@ export async function readWorkspaceSnapshot({ db, principal, workspaceId }) {
     settings[row.setting_key] = parseJson(row.value_json, "workspace setting");
   }
 
+  const workspaceRow = rowsFrom(results[3], "workspace revision")[0] ?? null;
+  if (!workspaceRow || !Number.isSafeInteger(workspaceRow.revision) || workspaceRow.revision < 1) {
+    fail("workspace_not_found", "The workspace does not exist or its revision is invalid.", 404);
+  }
+
   const structuralIssues = validateWorkspaceReferences(collections);
   const financialIssues = validateFinancialEffects(collections, {
     poolOpening: settings.lendingPoolOpeningBalance ?? null
@@ -103,6 +111,7 @@ export async function readWorkspaceSnapshot({ db, principal, workspaceId }) {
   return {
     workspaceId: access.workspaceId,
     role: access.role,
+    workspaceRevision: workspaceRow.revision,
     collections,
     settings,
     revisions,
