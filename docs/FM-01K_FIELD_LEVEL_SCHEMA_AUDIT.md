@@ -143,3 +143,11 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 - Added the exact legacy audit alias `lending_pool_opening_balance`.
 - Data Health review keys must be unique. Recurring occurrence records that provide both singular and plural transaction-link fields must express the same single link; conflicting aliases block the candidate.
 - Synthetic regression tests cover opening balance, reconciliation preservation, duplicate review keys, conflicting link aliases and the legacy audit alias. `canImport` remains false; no personal backup, workspace write, import, cloud connection, production or legacy service change is included.
+
+
+### FM-01K — liability relationship and snapshot integrity follow-up (27 December 2026)
+
+- Liability-to-recurring-template references are validated as reciprocal relationships, not merely as two independent references to existing records. A template cannot be owned by multiple liabilities, and mismatched reverse links block the candidate.
+- Historical liability balance snapshots require unique IDs within each liability. Deterministic IDs for ID-less snapshots are checked for collisions; negative snapshot balances are rejected.
+- Added synthetic regression coverage for non-reciprocal links, multiple liabilities pointing to one template, duplicate snapshot IDs and negative historical balances.
+- This is a fail-closed migration diagnostic only. canImport remains false; no real backup, workspace write, import, cloud connection, production or legacy service change is included.
