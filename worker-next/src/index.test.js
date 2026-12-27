@@ -2,65 +2,63 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import worker from "./index.js";
 
-describe("My Money Next Worker safety shell", () => {
-  it("fails closed for the root route", async () => {
-    const response = await worker.fetch(new Request("https://example.invalid/"));
+const ORIGIN = "https://staging-next.mymoney-next-staging.pages.dev";
+const env = {
+  AUTH_ORIGIN: ORIGIN,
+  AUTH_RP_ID: "staging-next.mymoney-next-staging.pages.dev",
+  AUTH_RP_NAME: "My Money",
+  DB: {
+    prepare() {
+      return { first: async () => null };
+    }
+  }
+};
+
+describe("My Money Next Worker staging route boundary", () => {
+  it("does not expose an unhandled root route", async () => {
+    const response = await worker.fetch(new Request(ORIGIN + "/"));
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get("cache-control"), "no-store, max-age=0");
+    assert.deepEqual(await response.json(), { error: "not_found", message: "Not found." });
+  });
+
+  it("keeps authentication unavailable when D1 is not bound", async () => {
+    const response = await worker.fetch(new Request(ORIGIN + "/auth/session"), {});
     assert.equal(response.status, 503);
     assert.equal(response.headers.get("cache-control"), "no-store, max-age=0");
+  });
+
+  it("dispatches same-origin session reads to the passkey handler", async () => {
+    const response = await worker.fetch(new Request(ORIGIN + "/auth/session", {
+      method: "GET",
+      headers: { Origin: ORIGIN, "Sec-Fetch-Site": "same-origin" }
+    }), env);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { authenticated: false });
+    assert.equal(response.headers.get("cache-control"), "no-store, max-age=0");
+  });
+
+  it("dispatches workspace writes through the CSRF and origin boundary", async () => {
+    const response = await worker.fetch(new Request(ORIGIN + "/api/workspaces/primary/mutations", {
+      method: "POST",
+      headers: {
+        Origin: ORIGIN,
+        "Sec-Fetch-Site": "same-origin",
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ expectedWorkspaceRevision: 1, changes: [], idempotencyKey: "test" })
+    }), env);
+    assert.equal(response.status, 403);
     assert.deepEqual(await response.json(), {
-      error: "backend_not_ready",
-      message: "My Money Next backend is not enabled yet."
+      error: "csrf_forbidden",
+      message: "This request is not allowed."
     });
   });
 
-  it("fails closed for API-looking routes and non-GET methods", async () => {
-    for (const [path, method] of [
-      ["/api/v1/records", "GET"],
-      ["/oauth/start", "GET"],
-      ["/backup", "PUT"],
-      ["/api/v1/records", "POST"],
-      ["/auth/session", "GET"],
-      ["/auth/login/options", "POST"],
-      ["/auth/register/options", "POST"],
-      ["/api/workspaces/demo", "GET"],
-      ["/api/workspaces/demo/mutations", "POST"]
-    ]) {
-      const response = await worker.fetch(
-        new Request(`https://example.invalid${path}`, { method })
-      );
-      assert.equal(response.status, 503, `${method} ${path}`);
-      assert.equal(response.headers.get("cache-control"), "no-store, max-age=0");
-    }
-  });
-
-  it("does not enable routes merely because environment bindings are present", async () => {
-    const env = {
-      DB: { prepare() { throw new Error("The disabled shell must not access D1."); } },
-      AUTH_ORIGIN: "https://example.invalid",
-      AUTH_RP_ID: "example.invalid",
-      OWNER_BOOTSTRAP_SECRET: "synthetic-only-placeholder"
-    };
-    for (const [path, method] of [
-      ["/auth/session", "GET"],
-      ["/auth/login/options", "POST"],
-      ["/api/workspaces/demo", "GET"],
-      ["/api/workspaces/demo/mutations", "POST"]
-    ]) {
-      const response = await worker.fetch(
-        new Request(`https://example.invalid${path}`, { method }), env, {}
-      );
-      assert.equal(response.status, 503, `${method} ${path}`);
-      assert.deepEqual(await response.json(), {
-        error: "backend_not_ready",
-        message: "My Money Next backend is not enabled yet."
-      });
-    }
-  });
-
-  it("does not expose database or environment details", async () => {
-    const response = await worker.fetch(new Request("https://example.invalid/health"));
+  it("does not expose database or environment details on unknown routes", async () => {
+    const response = await worker.fetch(new Request(ORIGIN + "/health"), env);
     const body = await response.text();
-    assert.equal(response.status, 503);
+    assert.equal(response.status, 404);
     assert.equal(body.includes("DB"), false);
     assert.equal(body.includes("production"), false);
     assert.equal(body.includes("secret"), false);
