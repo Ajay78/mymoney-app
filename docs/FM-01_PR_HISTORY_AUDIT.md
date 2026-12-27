@@ -1276,3 +1276,8 @@ The existing PR #267 was extended (no new PR) with a Settings panel for local-on
 ## FM-01K — local dry-run and one-effect projection (27 December 2026)
 
 PR #267 adds the first Settings local-only legacy JSON dry run, plus projected account and Lending Pool balances from the existing pure projection engine. The file is parsed in browser memory; no upload, persistence, recovery checkpoint, workspace mutation, restore or import occurs. Linked repayment interest must match exactly one nested repayment and duplicate linked income is blocked. Exact-head Actions run 52084818001 passed TypeScript, ESLint, 421 tests across 44 files and production build. Pages preview succeeded at https://6400646f.mymoney-next-staging.pages.dev (commit 04948aa5093a1fcac248b700f6427bbdd2d4069d). This remains a projection, not an external statement reconciliation. Further Pool/Cash source-pair fixtures and iPhone review remain before merge. No production or legacy service changed.
+
+
+### FM-01K — expanded synthetic reconciliation fixtures (27 December 2026)
+
+Added synthetic end-to-end dry-run fixtures for Lending Pool source pairing (account funding, principal lent, principal/interest repaid, Pool adjustments) and historical Cash include/exclude treatment around the Cash Wallet opening date. Expected balances are asserted in minor units, and the fixture verifies that the linked Pool interest Income is not posted a second time. Exact-head CI and Pages deployment for the new test commit are pending; no importer, real backup, cloud connection or production/legacy service change is included.
