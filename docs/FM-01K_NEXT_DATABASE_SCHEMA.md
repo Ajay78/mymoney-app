@@ -34,9 +34,9 @@ Data Health review rows use key as their stable identity because the current Nex
 ## Integrity and transaction contract
 
 - JSON payloads must be valid JSON objects. SQL requires payload.id or payload.key to equal the primary record ID.
-- Collection names, membership roles and setting keys are allowlisted.
-- Foreign keys cascade only within a workspace; deleting one workspace cannot delete another workspace's rows.
-- Audit events and idempotency keys are scoped by workspace. Idempotency keys also include principal and operation identity.
+- Collection names, membership roles and setting keys are allowlisted. Broker-cash classifications must be JSON arrays; the Lending Pool opening balance must be a JSON object or null.
+- Foreign keys cascade only within a workspace; deleting one workspace cannot delete another workspace's rows. The positive schema-version constraint allows later migrations to advance a workspace's version.
+- Audit events and idempotency keys are scoped by workspace. Audit append-only behaviour is an API invariant to be implemented and tested with the write service; the initial SQL table does not claim to make rows physically immutable. Idempotency keys also include principal and operation identity.
 - Money values remain in the current Next payload representation (integer minor units where the Next domain uses them). SQL does not convert rupees, round values or calculate balances.
 - Cross-collection references (transaction→account, repayment→loan, liability↔recurring template, investment contribution→holding/transaction, etc.) are deliberately validated by the future domain/API layer, not inferred by this generic JSON storage table. Every future write must validate references, one-economic-effect posting rules, authorization and audit/idempotency state in one D1 transaction.
 - A future API must check the authenticated principal's membership and role for every read/write. A workspace ID supplied by a client is never proof of access.
