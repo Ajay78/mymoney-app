@@ -74,6 +74,11 @@ export async function executeLegacyImportOnce(args: {
 
   await runtime.freezeWorkspace();
   let current = await journal.prepare(record);
+  if (current.status !== "prepared") {
+    const reason = "A prior submission or terminal recovery state already exists; this coordinator will not resubmit it.";
+    await runtime.keepWorkspaceBlocked(reason);
+    return { status: "blocked", journal: current, reason };
+  }
   const checkpointVerified = await runtime.verifyPreImportCheckpoint(record.checkpointId, record.checkpointSha256);
   if (!checkpointVerified) return failClosed("The device-local pre-import checkpoint failed fingerprint verification.", current);
 
