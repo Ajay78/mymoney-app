@@ -6,9 +6,18 @@ describe("Wealth projection", () => {
   it("consolidates each canonical asset and liability source once", () => {
     const workspace = createFullTestSnapshot();
     workspace.accounts = workspace.accounts.filter(account => account.id !== "test-acc-no-date" && account.id !== "test-acc-delete-safe");
-    // Keep this a clean-source reconciliation case; the full fixture intentionally
-    // includes legacy rows that should trigger the review banner.
-    workspace.transactions = workspace.transactions.filter(transaction => !["test-tx-null-link", "test-tx-unknown-kind"].includes(transaction.id));
+    // Build a clean canonical slice; the full demo fixture intentionally includes
+    // legacy review rows and is covered by the partial-projection test below.
+    workspace.transactions = workspace.transactions.filter(transaction => ["test-tx-salary", "test-tx-household", "test-tx-transfer", "test-tx-investment"].includes(transaction.id));
+    workspace.cashAdjustments = [];
+    workspace.lendingLoans = [{
+      id: "wealth-loan-clean", borrower: "Clean fixture", principal: 10000, date: "2026-11-01",
+      monthlyInterestRate: 3, paymentMode: "Account", accountId: "test-acc-hdfc", balanceAffecting: true, repayments: [],
+    }];
+    workspace.lendingPoolFunds = [];
+    workspace.lendingPoolAdjustments = [];
+    workspace.lendingPoolOpeningBalance = null;
+    workspace.lendingPoolReconciliations = [];
     workspace.brokerCashAccountIds = ["test-acc-invest"];
     const model = selectWealthModel(workspace, "2026-12-27");
     expect(model.holdingsPaise).toBeGreaterThan(0);
