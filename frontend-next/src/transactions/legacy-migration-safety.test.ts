@@ -21,6 +21,26 @@ function fixture() {
   };
 }
 
+function validFixture() {
+  return {
+    _backupUpdatedAt: "2026-12-16T07:59:37.414Z",
+    brokerCashAccountIds: ["a1"],
+    accounts: [{ id: "a1", name: "Main", bank: "HDFC", type: "Savings", opening: 1000, openingDate: "2026-01-01", purpose: "Household" }],
+    transactions: [{ id: "t1", kind: "Expense", amount: 10.25, date: "2026-12-01", title: "Groceries", category: "Food", accountId: "a1" }],
+    assets: [{ id: "as1", name: "Home", category: "Property", value: 100000 }],
+    liabilities: [{ id: "l1", name: "Home loan", kind: "Home loan", amount: 500000, rate: 10.85, emi: 5000, remainingMonths: 120, monthlyExtra: 0, annualExtra: 0, balanceHistory: [{ date: "2026-12-01", amount: 500000 }] }],
+    budgets: [{ id: "b1", month: "2026-12", category: "Food", amount: 5000 }],
+    goals: [{ id: "g1", name: "Emergency", target: 100000, saved: 1000 }],
+    investments: [{ id: "i1", name: "Index fund", type: "Mutual Funds", invested: 10000, value: 11000 }],
+    recurringTemplates: [{ id: "rt1", name: "Internet", title: "Internet", amount: 900, kind: "Expense", category: "Bills", accountId: "a1", frequency: "monthly", nextDue: "2027-01-05" }],
+    recurringOccurrences: [{ id: "ro1", templateId: "rt1", dueDate: "2026-12-05", amount: 900, status: "paid", transactionId: "t1" }],
+    paymentCommitments: [{ id: "p1", name: "Insurance", amount: 1000, dueDate: "2027-01-01", accountId: "a1", transactionId: "t1" }],
+    lendingLoans: [], accountReconciliations: [], cashAdjustments: [], cashLegacyReviews: [],
+    duplicateReviews: [], dataHealthReviews: [], auditLog: [], recurring: [],
+    lendingPoolFunds: [], lendingPoolAdjustments: []
+  };
+}
+
 class MemoryProvider implements BackupProvider {
   readonly id = "memory";
   readonly label = "memory";
