@@ -1578,3 +1578,6 @@ Exact code head 79b0db0b11475166196663dfa27cc6b40e8481bd passed frontend workflo
 A typed same-origin client now covers workspace snapshot reads and atomic mutation writes. Reads are no-store and same-origin. Writes include the CSRF token, expected workspace revision, changes and idempotency key; client-side validation rejects invalid request envelopes before network access. The client response shape matches the Worker snapshot contract. It remains disconnected from the local store and app modules.
 
 Exact code head ee354d8dc0d1cb684a010abe3402d7ca5054dacf passed frontend workflow 52105915257 (48 files / 470 tests) and Worker workflow 52105915218. No API route is enabled, no D1 migration has been applied, and no real financial data is connected.
+
+
+Read-only Cloudflare topology review (27 December 2026): the staging Worker remains non-public on workers.dev and no incoming Pages Service Binding was reported. The Pages project recognizes Functions, has production deployments disabled, previews enabled for all branches, and no configured environment variables in the project response. No Cloudflare configuration changed. Treat previews as public/synthetic-only until access protection is evidenced; proxy activation remains blocked pending explicit review.
