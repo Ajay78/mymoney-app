@@ -84,7 +84,7 @@ describe("verified local migration rollback checkpoints", () => {
     });
     let restored = "";
     const guard = await rollbackFromMigrationCheckpoint({
-      checkpointId: "old-checkpoint", scope: "staging-workspace", currentPayload, provider,
+      checkpointId: "old-checkpoint", expectedCheckpointSha256: (await createVerifiedMigrationRollbackCheckpoint({ payload: oldPayload, scope: "staging-workspace", provider, id: "old-checkpoint-verify" })).payloadSha256, scope: "staging-workspace", currentPayload, provider,
       restore: payload => { restored = payload; }, createdAt: "2026-12-27T02:00:00.000Z"
     });
     expect(restored).toBe(oldPayload);
@@ -99,7 +99,7 @@ describe("verified local migration rollback checkpoints", () => {
     });
     let invoked = false;
     await expect(rollbackFromMigrationCheckpoint({
-      checkpointId: "other-checkpoint", scope: "staging-workspace", currentPayload: envelope("current"),
+      checkpointId: "other-checkpoint", expectedCheckpointSha256: "0".repeat(64), scope: "staging-workspace", currentPayload: envelope("current"),
       provider, restore: () => { invoked = true; }
     })).rejects.toThrow("another workspace");
     expect(invoked).toBe(false);
