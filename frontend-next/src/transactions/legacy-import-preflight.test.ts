@@ -4,7 +4,7 @@ import { createFullTestSnapshot } from "./test-fixtures";
 import { buildLegacyImportPreflight } from "./legacy-import-preflight";
 
 function emptyCollections(): Record<SyncCollection, unknown[]> {
-  return Object.fromEntries(SYNC_COLLECTIONS.map(name => [name, []])) as Record<SyncCollection, unknown[]>;
+  return Object.fromEntries(SYNC_COLLECTIONS.map(name => [name, []])) as unknown as Record<SyncCollection, unknown[]>;
 }
 function candidateWithOneAccount() {
   const snapshot = createFullTestSnapshot();
