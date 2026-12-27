@@ -131,6 +131,11 @@ export function createFullTestSnapshot(): WorkspaceSnapshot {
     ],
     recurringOccurrences: [],
     paymentCommitments: [{ id: "test-commitment-insurance", name: "Quarterly insurance", amount: 7300, dueDate: "2027-01-15", category: "Insurance", accountId: "test-acc-hdfc", status: "pending", notes: "Synthetic reminder only" }],
+    manualAssets: [
+      { id: "test-asset-home", name: "Sample residential property", category: "Property", valuePaise: rupeesToMinorUnits(4200000), valuationDate: "2026-12-20", note: "Synthetic manual estimate" },
+      { id: "test-asset-other", name: "Sample household valuables", category: "Other", valuePaise: rupeesToMinorUnits(85000), valuationDate: "2026-12-20", note: "Synthetic example" },
+    ],
+    brokerCashAccountIds: [],
     liabilities: [
       { id: "test-liability-home", name: "Sample Home Loan", type: "Home loan", outstandingPaise: rupeesToMinorUnits(3450000), annualRateBasisPoints: 1085, emiPaise: rupeesToMinorUnits(38284), remainingMonths: 204, monthlyExtraPaise: rupeesToMinorUnits(0), annualExtraPaise: rupeesToMinorUnits(150000), recurringTemplateId: "test-recurring-home-emi", balanceHistory: [{ id: "test-liability-home-opening", date: "2026-12-01", amountPaise: rupeesToMinorUnits(3450000) }], baseline: { date: "2026-12-01", openingOutstandingPaise: rupeesToMinorUnits(3450000), terms: { outstandingPaise: rupeesToMinorUnits(3450000), annualRateBasisPoints: 1085, emiPaise: rupeesToMinorUnits(38284), monthlyExtraPaise: rupeesToMinorUnits(0), annualExtraPaise: rupeesToMinorUnits(150000) } } },
       { id: "test-liability-personal", name: "Sample Personal Loan", type: "Personal loan", outstandingPaise: rupeesToMinorUnits(185000), annualRateBasisPoints: 1450, emiPaise: rupeesToMinorUnits(12500), remainingMonths: 18, monthlyExtraPaise: rupeesToMinorUnits(500), annualExtraPaise: rupeesToMinorUnits(0), balanceHistory: [] },

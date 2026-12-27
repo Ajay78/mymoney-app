@@ -3,6 +3,7 @@ import { recurringOccurrencePaymentState } from "../domain/planning";
 import { calculateGoalLedgerBalance, validateGoalLedger, type GoalActivityEntry } from "../domain/goal-ledger";
 import { createFullTestSnapshot } from "./test-fixtures";
 import type { InvestmentHolding, ManualValuation, HoldingContribution, InvestedBasisAdjustment } from "../domain/investments";
+import type { ManualAsset } from "../domain/wealth";
 import { rupeesToMinorUnits } from "../domain/money";
 import { deleteLiabilityAndClearLink, deleteRecurringTemplateAndClearLink, setLiabilityRecurringLink, type LiabilityRecord, type RecurringExpenseTemplate } from "../domain/liabilities";
 
@@ -10,7 +11,7 @@ export type CashAdjustment = { id: string; accountId: string; date: string; dire
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
 export type AuditEvent = {
   id: string; timestamp: string; action: "create" | "update" | "delete";
-  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment" | "investment-holding" | "investment-valuation" | "investment-contribution" | "investment-basis-adjustment" | "liability";
+  entityType: "account" | "transaction" | "cash-adjustment" | "reconciliation" | "lending-loan" | "lending-pool-fund" | "lending-pool-adjustment" | "lending-pool-opening" | "lending-pool-reconciliation" | "cash-legacy-review" | "budget" | "goal" | "goal-entry" | "recurring-template" | "recurring-occurrence" | "payment-commitment" | "investment-holding" | "investment-valuation" | "investment-contribution" | "investment-basis-adjustment" | "liability" | "manual-asset" | "wealth-account-classification";
   entityId: string; label: string; before: unknown | null; after: unknown | null; reason?: string;
 };
 export type LendingSourceRecord = Record<string, unknown> & { id: string };
@@ -30,6 +31,8 @@ export type WorkspaceSnapshot = {
   investmentHoldings: InvestmentHolding[]; investmentValuations: ManualValuation[];
   investmentContributions: HoldingContribution[]; investmentBasisAdjustments: InvestedBasisAdjustment[];
   liabilities: LiabilityRecord[];
+  manualAssets: ManualAsset[];
+  brokerCashAccountIds: string[];
 };
 type WorkspaceEnvelope = { schemaVersion: 1; createdAt: string; updatedAt: string; data: WorkspaceSnapshot };
 
@@ -49,7 +52,7 @@ export const isTestWorkspaceEnabled = () => TEST_WORKSPACE_ACTIVE;
 const clone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 const sampleSnapshot = (): WorkspaceSnapshot => ({
   accounts: clone(sampleAccounts), transactions: clone(sampleTransactions),
-  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [], goalEntries: [], investmentHoldings: [], investmentValuations: [], investmentContributions: [], investmentBasisAdjustments: [], liabilities: [],
+  cashAdjustments: [], reconciliations: [], auditLog: [], cashLegacyReviews: [], dataHealthReviews: [], duplicateReviews: [], lendingLoans: [], lendingPoolFunds: [], lendingPoolAdjustments: [], lendingPoolOpeningBalance: null, lendingPoolReconciliations: [], budgets: [], goals: [], recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [], goalEntries: [], investmentHoldings: [], investmentValuations: [], investmentContributions: [], investmentBasisAdjustments: [], liabilities: [], manualAssets: [], brokerCashAccountIds: [],
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
@@ -89,7 +92,7 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
   const validAudit = Array.isArray(data.auditLog) && data.auditLog.every((item) => isRecord(item)
     && typeof item.id === "string" && typeof item.timestamp === "string"
     && ["create", "update", "delete"].includes(String(item.action))
-    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment", "investment-holding", "investment-valuation", "investment-contribution", "investment-basis-adjustment", "liability"].includes(String(item.entityType))
+    && ["account", "transaction", "cash-adjustment", "reconciliation", "lending-loan", "lending-pool-fund", "lending-pool-adjustment", "lending-pool-opening", "lending-pool-reconciliation", "cash-legacy-review", "budget", "goal", "goal-entry", "recurring-template", "recurring-occurrence", "payment-commitment", "investment-holding", "investment-valuation", "investment-contribution", "investment-basis-adjustment", "liability", "manual-asset", "wealth-account-classification"].includes(String(item.entityType))
     && typeof item.entityId === "string" && typeof item.label === "string"
     && ("before" in item) && ("after" in item));
   if (!validAccounts || !validTransactions || !validAdjustments || !validReconciliations || !validAudit) {
@@ -121,10 +124,14 @@ function validateEnvelope(value: unknown): WorkspaceEnvelope {
     investmentContributions: data.investmentContributions === undefined ? [] : data.investmentContributions,
     investmentBasisAdjustments: data.investmentBasisAdjustments === undefined ? [] : data.investmentBasisAdjustments,
     liabilities: data.liabilities === undefined ? [] : data.liabilities,
+    manualAssets: data.manualAssets === undefined ? [] : data.manualAssets,
+    brokerCashAccountIds: data.brokerCashAccountIds === undefined ? [] : data.brokerCashAccountIds,
   };
   for (const key of ["investmentHoldings", "investmentValuations", "investmentContributions", "investmentBasisAdjustments"] as const) {
     if (!isArrayOfRecords(normalized[key]) || !(normalized[key] as Record<string, unknown>[]).every(item => typeof item.id === "string")) throw new Error(`Saved ${key} data is invalid. The original data has been preserved.`);
   }
+  if (!isArrayOfRecords(normalized.manualAssets) || !normalized.manualAssets.every(item => typeof item.id === "string" && typeof item.name === "string" && item.name.trim().length > 0 && ["Property", "Other"].includes(String(item.category)) && Number.isSafeInteger(item.valuePaise) && Number(item.valuePaise) >= 0 && (item.valuationDate === null || typeof item.valuationDate === "string") && (item.note === undefined || typeof item.note === "string"))) throw new Error("Saved manual assets data is invalid. The original data has been preserved.");
+  if (!Array.isArray(normalized.brokerCashAccountIds) || !normalized.brokerCashAccountIds.every(id => typeof id === "string" && normalized.accounts.some(account => account.id === id && account.type === "Investment")) || new Set(normalized.brokerCashAccountIds).size !== normalized.brokerCashAccountIds.length) throw new Error("Saved broker-cash classifications are invalid. The original data has been preserved.");
   if (!isArrayOfRecords(normalized.liabilities) || !normalized.liabilities.every(item =>
     typeof item.id === "string" && typeof item.name === "string" && item.name.trim().length > 0
     && ["Home loan", "Personal loan", "Vehicle loan", "Credit card", "Other"].includes(String(item.type))
@@ -317,6 +324,8 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     ...(patch.investmentContributions ? auditDiff(snapshot.investmentContributions, patch.investmentContributions, "investment-contribution", item => `Linked contribution · ${item.date}`, reason) : []),
     ...(patch.investmentBasisAdjustments ? auditDiff(snapshot.investmentBasisAdjustments, patch.investmentBasisAdjustments, "investment-basis-adjustment", item => `Basis correction · ${item.date}`, reason) : []),
     ...(patch.liabilities ? auditDiff(snapshot.liabilities, patch.liabilities, "liability", item => item.name, reason) : []),
+    ...(patch.manualAssets ? auditDiff(snapshot.manualAssets, patch.manualAssets, "manual-asset", item => item.name, reason) : []),
+    ...(patch.brokerCashAccountIds ? auditDiff(snapshot.brokerCashAccountIds.map(id => ({ id })), patch.brokerCashAccountIds.map(id => ({ id })), "wealth-account-classification", item => `Broker cash classification · ${snapshot.accounts.find(account => account.id === item.id)?.name ?? item.id}`, reason) : []),
   ];
   if (!events.length && Object.keys(patch).length === 0) return;
   next.auditLog = [...snapshot.auditLog, ...events].slice(-250);
@@ -361,6 +370,14 @@ export function setSharedLiabilityRecords(value: LiabilityRecord[], reason?: str
 }
 export function setSharedGoalEntries(value: PlanningSourceRecord[], reason?: string) { commit({ goalEntries: value }, reason); }
 export function setSharedInvestmentRecords(patch: Partial<Pick<WorkspaceSnapshot, "investmentHoldings" | "investmentValuations" | "investmentContributions" | "investmentBasisAdjustments">>, reason?: string) { commit(patch, reason); }
+export function setSharedManualAssets(value: ManualAsset[], reason?: string) { commit({ manualAssets: value }, reason); }
+export function setBrokerCashClassification(accountId: string, classified: boolean) {
+  const account = snapshot.accounts.find(item => item.id === accountId && item.type === "Investment");
+  if (!account) throw new Error("Choose an existing Investment account.");
+  const next = new Set(snapshot.brokerCashAccountIds);
+  if (classified) next.add(accountId); else next.delete(accountId);
+  commit({ brokerCashAccountIds: [...next] }, classified ? `Confirmed ${account.name} balance as broker cash only.` : `Removed ${account.name} broker-cash classification.`);
+}
 
 /** Explicitly link one existing Investment transaction; never creates or posts a new transaction. */
 export function linkInvestmentContribution(holdingId: string, transactionId: string, contributionId: string): void {

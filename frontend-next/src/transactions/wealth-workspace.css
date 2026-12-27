@@ -1,0 +1,37 @@
+.wealth-workspace { gap: 18px; }
+.wealth-networth-card { display:grid; gap:6px; padding:22px; border-radius:20px; background:linear-gradient(135deg,#142b36,#244958); color:#fff; }
+.wealth-networth-card span,.wealth-networth-card small { color:rgba(255,255,255,.78); }
+.wealth-networth-card strong { font-size:clamp(28px,7vw,38px); letter-spacing:-.04em; }
+.wealth-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.wealth-summary-grid article,.wealth-breakdown-card { min-width:0; padding:16px; border:1px solid var(--border,#e5e7eb); border-radius:16px; background:var(--surface,#fff); display:grid; gap:7px; }
+.wealth-summary-grid article span,.wealth-breakdown-card span { color:var(--muted,#64748b); font-size:13px; }
+.wealth-summary-grid article strong { font-size:20px; }
+.wealth-breakdown-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.wealth-breakdown-card > div { display:grid; gap:5px; }
+.wealth-breakdown-card strong { font-size:18px; overflow-wrap:anywhere; }
+.wealth-breakdown-card small { color:var(--muted,#64748b); line-height:1.45; }
+.wealth-review-note { padding:14px 16px; border:1px solid #d6a84b; border-radius:14px; background:#fff8e8; color:#684b13; }
+.wealth-review-note ul { margin:8px 0 0; padding-left:20px; }
+.wealth-section { display:grid; gap:12px; }
+.wealth-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.wealth-section-heading h2 { margin:0; font-size:18px; }
+.wealth-section-heading p { margin:4px 0 0; color:var(--muted,#64748b); font-size:13px; }
+.wealth-section-heading button,.wealth-record-actions button,.wealth-asset-form button { border:1px solid var(--border,#d8dee5); border-radius:10px; background:var(--surface,#fff); padding:9px 12px; font-weight:650; color:var(--text,#172b36); }
+.wealth-record-list { display:grid; border:1px solid var(--border,#e5e7eb); border-radius:16px; overflow:hidden; background:var(--surface,#fff); }
+.wealth-record-list article { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; align-items:center; padding:14px; border-bottom:1px solid var(--border,#edf0f2); }
+.wealth-record-list article:last-child { border-bottom:0; }
+.wealth-record-list article > div:first-child { display:grid; gap:4px; min-width:0; }
+.wealth-record-list article span,.wealth-record-list article small { color:var(--muted,#64748b); font-size:12px; }
+.wealth-record-list article strong { overflow-wrap:anywhere; }
+.wealth-record-list article > b { white-space:nowrap; }
+.wealth-record-actions { grid-column:1/-1; display:flex; justify-content:flex-end; gap:8px; }
+.wealth-asset-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:16px; border:1px solid var(--border,#e5e7eb); border-radius:16px; background:var(--surface,#fff); }
+.wealth-asset-form h3 { grid-column:1/-1; margin:0; }
+.wealth-asset-form label { display:grid; gap:6px; font-size:13px; font-weight:600; }
+.wealth-asset-form input,.wealth-asset-form select { min-width:0; width:100%; border:1px solid var(--border,#cbd5e1); border-radius:10px; padding:11px; background:var(--surface,#fff); color:var(--text,#172b36); font:inherit; }
+.wealth-asset-form > div { grid-column:1/-1; display:flex; gap:8px; justify-content:flex-end; }
+.wealth-empty { color:var(--muted,#64748b); padding:12px 0; }
+.wealth-notice { color:#24633a; font-weight:600; }
+.wealth-error { color:#a83232; font-weight:600; }
+.wealth-disclaimer { color:var(--muted,#64748b); font-size:12px; line-height:1.5; }
+@media(max-width:520px) { .wealth-breakdown-grid { grid-template-columns:1fr; } .wealth-asset-form { grid-template-columns:1fr; } .wealth-asset-form h3,.wealth-asset-form > div { grid-column:1; } .wealth-section-heading { align-items:flex-start; flex-direction:column; } .wealth-record-list article { grid-template-columns:minmax(0,1fr) auto; } }
