@@ -1149,4 +1149,4 @@ Next currently routes More → Reports to the generic unimplemented-module place
 - Added a Settings workspace reachable from a persistent top-header gear on every page and from the existing More → Settings & Backups entry; no new bottom tab.
 - Added Light, Dark and System appearance choices with local-device persistence and live system-theme following.
 - Backup/restore actions remain deferred and are not enabled; Full Data Health/Audit/Corrections remains gated on canonical module readiness.
-- Staging branch `feat/fm01j-settings-workspace`; exact-head validation, isolated preview and device review pending. No production or backend changes.
+- Staging branch `feat/fm01j-settings-workspace`; exact-head Cloudflare Pages build (TypeScript + Vite production build) passed and isolated preview deployed at `https://98ba1c8b.mymoney-next-staging.pages.dev/?section=settings&testData=1`. ESLint/unit tests were not run; device review pending. No production or backend changes.
