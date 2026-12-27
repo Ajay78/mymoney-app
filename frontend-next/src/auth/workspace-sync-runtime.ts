@@ -173,7 +173,7 @@ export async function connectWorkspaceSync(
         publish("conflict", "Offline changes overlap newer server changes. Nothing was overwritten. Review the conflict list before syncing: " + conflicts.slice(0, 8).join(", "));
         return;
       }
-      activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; workspaceState = remote.state; latestLocal = queued.local;
+      activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = queued.local;
       replaceLocal(queued.local); bootstrapped = true;
       publish("syncing", "Resuming encrypted offline changes.");
       await drainQueue();
@@ -193,7 +193,7 @@ export function queueWorkspaceSnapshot(snapshot: WorkspaceSnapshot): void {
   if (!bootstrapped || !activeWorkspaceId || !baseSnapshot || !workspaceState) return;
   latestLocal = snapshot;
   const queue: PendingQueue = {
-    workspaceId: activeWorkspaceId, base: baseSnapshot, local: snapshot,
+    workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: snapshot,
     revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions
   };
   void persistQueue(queue).then(() => drainQueue()).catch(error => {
