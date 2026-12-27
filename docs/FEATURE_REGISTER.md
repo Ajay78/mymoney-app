@@ -1098,3 +1098,10 @@ The former FM-01F dependency is now integrated on staging: recurring templates, 
 PR #251 is open on `feat/fm01h-h3-wealth-consolidation`, targeting `staging-next`. Current code head `70986bcf2a031a5246c5c67782fd662fb57943d5`; exact-head CI and Pages deployment are still pending verification. No user acceptance or merge approval is recorded. Production `main`, Worker, D1, OAuth, Drive and real financial data remain untouched.
 
 FM-01H remains In Progress until H3 parity, cross-surface regression and staging acceptance gates are completed. Programme production release remains separate and unauthorised.
+
+
+### H3.1 modern Wealth refinement — 27 December 2026
+- The Wealth selector now includes canonical dashboard/account/ledger projection issues in its Partial / review-required state, in addition to unclassified broker cash.
+- Wealth overview adds a compact responsive asset-allocation bar and accessible percentage legend using the same reconciled asset totals.
+- Theme-aware review-state styling and product-wide modern UX principles are documented in the Frontend Modernisation Plan, Product Roadmap and FM-01H design audit.
+- PR #251 remains open/unmerged; exact-head validation and user iPhone acceptance are pending. Do not mark the programme complete or infer production release.
