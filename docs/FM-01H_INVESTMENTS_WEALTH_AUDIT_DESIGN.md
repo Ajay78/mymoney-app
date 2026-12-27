@@ -378,3 +378,14 @@ This section supersedes the broker/investment-account classification proposal in
 5. Calculation explanation collapsed by default; show review warnings only when real projection issues exist.
 
 The screen should feel like a polished finance product, not a report or documentation page. Use confident typography, restrained colour, depth, strong spacing, responsive rows and progressive disclosure. Do not add charts that imply historical movement when no reliable dated snapshots exist. Keep advanced detail available without making the first screen dense.
+
+## 17. H3.3 legacy parity implementation — 27 December 2026
+
+The two identified legacy Wealth parity gaps are now implemented in PR #251:
+
+1. **Unified Assets list:** the same list contains each active investment holding and each manual Property/Other asset. Holding rows surface investment type, invested basis and valuation date/value, with a Manage action into Investments. Manual rows surface category, valuation date and optional note, with audited Edit/Delete actions. The aggregate four-category overview and allocation remain unchanged.
+2. **Upcoming commitments:** a distinct next-calendar-month section groups unpaid/part-paid one-time commitments and active recurring Expense schedules. It shows due dates and remaining unpaid amounts; completed one-time payments, paid/missed occurrences, paused schedules, Income/Investment reminders and other months are excluded.
+
+These are planned cash-flow items only. They are not liabilities and do not change the net-worth formula, asset totals or liability totals. Recurring schedules are projected from their saved next-due date and frequency/end condition; occurrence history is consulted to retain partial balances and exclude completed/missed dates. Invalid legacy reminder rows are skipped rather than breaking Wealth.
+
+The More → Wealth route now opens WealthWorkspace (previously it rendered only the standalone liabilities view). Manage actions route to the existing Investments and Payments & Recurring workspaces. No new persistence schema, financial formula, market data, migration or production resource is introduced. Regression tests cover partial payments, completed/paused/non-expense exclusions, next-month boundaries and net-worth isolation. Exact-head CI, preview and iPhone acceptance remain pending.
