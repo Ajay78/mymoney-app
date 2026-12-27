@@ -1139,4 +1139,4 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Branch: `feat/fm01j-settings-workspace`, based on current `staging-next`.
 - Adds shared topbar Settings gear, dedicated Settings workspace, Light/Dark/System preference and device-local persistence. Existing More → Settings & Backups remains.
 - Backup/restore controls and full Data Health/Audit/Corrections are not implemented in this slice; no destructive actions, backend integrations or production changes.
-- Exact-head checks, isolated Pages deployment and user iPhone acceptance are pending. Merge is not implied.
+- Exact-head Cloudflare Pages build passed (TypeScript + Vite production build) and isolated preview deployed successfully at `https://98ba1c8b.mymoney-next-staging.pages.dev/?section=settings&testData=1`. ESLint/unit tests were not run; user iPhone acceptance remains pending. Merge is not implied.
