@@ -1281,3 +1281,9 @@ User feedback rejected the first H3 Wealth UI as overly complicated, plain and d
 - Move manual asset maintenance and calculation explanation into secondary/progressive-disclosure areas.
 - Visual target: premium mobile-first fintech product with strong typography, restrained colour, meaningful depth, responsive layouts and no fake performance/history charts.
 - Keep INDmoney as the consolidated-Wealth inspiration and Groww as the investment-holdings presentation inspiration; do not copy brand styling.
+
+### H3.3 Wealth legacy parity — implementation batch
+- Combined individual investment holdings and manual Property/Other assets into one Assets list with contextual management actions.
+- Restored next-month Upcoming commitments in two groups (one-time and recurring Expense), displaying unpaid remaining amounts and due dates without affecting net worth.
+- Corrected app routing so More → Wealth opens the consolidated overview, with direct navigation to Investments and Payments & Recurring.
+- Pending: exact-head validation and staging device acceptance. No merge or production release is implied.
