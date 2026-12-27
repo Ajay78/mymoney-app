@@ -1,0 +1,87 @@
+# FM-01K Phase 2 — passkey client and fail-closed route gate
+
+**Date:** 27 December 2026  
+**Status:** Source implementation and automated verification in progress; browser/iPhone acceptance and staging isolation are not complete.  
+**Branch:** `fm01k-financial-one-effect-validation` → `staging-next`  
+**Current boundary:** Synthetic fixtures and source-only tests. No Worker deployment, D1 migration application, secret provisioning, OAuth/Drive connection, real-data import, production or legacy change.
+
+## 1. Delivered browser client
+
+The Next frontend now contains a browser WebAuthn adapter, typed same-origin API client and standalone React passkey panel.
+
+- `passkey-client.ts` converts server-provided WebAuthn creation/request options to browser `navigator.credentials.create/get` calls and serializes attestation/assertion responses for server verification.
+- `passkey-api.ts` calls only relative `/auth/*` paths, uses `credentials: "same-origin"` and `cache: "no-store"`, and does not accept a configurable remote API base URL.
+- The client supports session status, passkey login, one-time-bootstrap owner enrollment, offline-code recovery with replacement passkey and CSRF-protected sign-out.
+- `PasskeyAuthPanel.tsx` presents those flows and keeps a newly issued recovery code in component state until the user confirms it was saved offline.
+- The panel remains standalone and is not mounted in `App.tsx` or the main application navigation. The app therefore continues to use its existing synthetic browser-local workspace.
+
+## 2. Browser API contract tests
+
+`passkey-api.test.ts` verifies:
+
+- Session checks use same-origin credentials and no-store caching.
+- Login requests server ceremony options, invokes the browser assertion and sends the response with its challenge ID.
+- The bootstrap secret is attached only to the owner enrollment ceremony.
+- Enrollment and recovery reject a nominal success response that omits the one-time recovery code.
+- Recovery sends the code and replacement attestation through the expected same-origin endpoints.
+- Non-success server responses surface a safe message and are not treated as authenticated success.
+
+These are mocked browser-client contract tests. They do not prove a real iPhone authenticator flow or a deployed API connection.
+
+## 3. Worker entry point remains deliberately inert
+
+The source-only authentication and workspace route handlers exist, but `worker-next/src/index.js` still returns HTTP 503 for every request.
+
+The entry-point regression suite now explicitly covers:
+- `/auth/session`, login and owner-enrollment endpoints;
+- workspace snapshot and mutation endpoints;
+- root, backup, OAuth and generic API-looking routes;
+- requests made even when synthetic-looking D1 and authentication environment bindings are supplied.
+
+The test D1 binding throws if touched. This proves that merely adding bindings/configuration cannot activate any route. The route modules remain disconnected from the deployed entry point.
+
+## 4. Same-origin integration design
+
+The browser client deliberately uses relative paths. A future staging deployment must serve the frontend and its `/auth/*` and `/api/workspaces/*` requests on one exact staging origin, with the Worker receiving only the intended API path routes. The exact routing mechanism and effective hostname must be reviewed against the isolated Pages/Worker topology before any route is connected.
+
+Required before integration:
+1. Confirm the dedicated staging Pages project, Worker and D1 identities and effective bindings using an authorised read-only infrastructure review.
+2. Resolve staging privacy: previews are public unless access protection is actually configured. The previous audit found Cloudflare Access unavailable/not enabled; do not treat a secret URL or a hidden UI as privacy protection.
+3. Define and verify the exact stable staging hostname, `AUTH_ORIGIN` and matching `AUTH_RP_ID`. Temporary PR preview origins must not be accepted for passkey ceremonies.
+4. Confirm a staging-only owner identity, bootstrap verifier and independent secret custody process. Do not place a bootstrap secret in source control, build output, browser bundle, PR text or client-visible variables.
+5. Review cookie scope, Pages-to-Worker path routing, CSRF behaviour, request methods, error handling, cache policy and denial behaviour end-to-end.
+6. Only after those checks and a separate explicit staging enablement decision, connect the route handlers to the Worker entry point and run synthetic D1 integration tests.
+
+No route should be enabled by a permissive default. Missing, mismatched or incomplete configuration must continue to fail closed.
+
+## 5. Current exact-head CI evidence
+
+The API-client test addition at commit `7c24565c3dd1e87819301d1d5022644770f3d7b7` passed:
+- Frontend workflow `52104482462`: typecheck, ESLint, unit tests and production build.
+- Worker workflow `52104482465`: Worker tests, D1 migration tests and no-binding Wrangler dry-run bundle.
+
+The current document/test follow-up commit is `0a5cd9c352d500dcc56f2cf4e0af0afa32c2022d`. Its exact-head CI must complete before the follow-up is called verified.
+
+## 6. Explicitly not complete
+
+- No physical iPhone/browser passkey enrollment, login, logout or recovery acceptance.
+- No passkey UI integration into the main app.
+- No same-origin Pages/Worker route wiring.
+- No staging D1 migration has been applied by this slice; migrations remain source-only.
+- No owner bootstrap secret or recovery kit has been provisioned for a live environment.
+- No staging Access/privacy protection or branch-protection acceptance has been evidenced.
+- No live D1 read/write, authenticated workspace API or end-to-end financial mutation.
+- No PWA/service-worker/offline-data integration.
+- No personal backup, Google OAuth/Drive, production credentials, production resources or production cutover.
+
+## 7. Next batch
+
+1. Complete exact-head CI and fix any failures.
+2. Add focused tests for route dispatch/configuration denial and same-origin client behaviour where not already covered.
+3. Complete an authorised read-only staging topology/isolation review; stop if any resource identity or privacy boundary is uncertain.
+4. Prepare a reviewable, non-deployed Pages/Worker same-origin routing proposal with explicit fail-closed checks.
+5. Only after staging isolation is accepted and the user separately approves enablement, wire routes and run synthetic D1 integration tests.
+6. Integrate the auth screen and protected workspace loading into the main app only after the API passes those gates.
+7. Complete iPhone review, then proceed to the remaining PWA/offline and migration rehearsal milestones.
+
+**Release rule:** PR #278 stays open and unmerged until the user explicitly says “Merge”. No Worker deployment, D1 migration apply, secret provisioning, production/legacy change or real-data import is authorised by this document.
