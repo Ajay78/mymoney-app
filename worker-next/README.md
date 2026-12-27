@@ -49,3 +49,8 @@ The first reviewed schema migration is in worker-next/migrations/0001_workspace_
 - Local migration tests use Node's built-in node:sqlite module (Node >=22.13) and an in-memory database; run with npm test.
 
 Not enabled: no D1 binding is present in Wrangler config; this migration has not been applied to any Cloudflare database; Worker routes remain HTTP 503. Do not add production bindings or use the root legacy Wrangler config. A separately reviewed staging-only binding and migration-apply step is required before any database is changed.
+
+
+## Workspace access contract foundation
+
+The pure contract helpers and tests live in `src/workspace-access.js` and `src/workspace-access.test.js`. They are not route handlers and do not authenticate requests by themselves. The future session resolver must verify the session cryptographically and construct the trusted principal; never accept principal identity from request data. D1 membership checks and all write side effects must be performed in one transaction. The Worker remains fail-closed until those pieces and route-level tests are complete.
