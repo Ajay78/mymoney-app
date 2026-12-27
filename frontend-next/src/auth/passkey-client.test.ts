@@ -17,7 +17,7 @@ describe("WebAuthn browser adapter", () => {
       getClientExtensionResults: () => ({})
     } as unknown as PublicKeyCredential);
     const create = vi.fn(async (options: CredentialCreationOptions) => {
-      const publicKey = options.publicKey;
+      const publicKey = options.publicKey!;
       expect(bytes(publicKey.challenge)).toEqual([1,2,3]);
       expect(bytes(publicKey.user.id)).toEqual([4,5]);
       expect(bytes(publicKey.excludeCredentials[0].id)).toEqual([6,7]);
