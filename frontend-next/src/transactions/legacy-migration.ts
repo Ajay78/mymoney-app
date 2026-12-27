@@ -326,7 +326,8 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
       poolAdjustments: poolAdjustmentResults.map(x => x.value),
       asOfDate: projectionDate,
     });
-    projection.accountProjection.issues.forEach(entry => issue(issues, "error", "financialProjection", entry.code, entry.message, entry.sourceRecordId));\n    projection.issues.forEach(entry => issue(issues, "error", "financialProjection", entry.code, entry.message, entry.sourceRecordId));
+    projection.accountProjection.issues.forEach(entry => issue(issues, "error", "financialProjection", entry.code, entry.message, entry.sourceRecordId));
+    projection.issues.forEach(entry => issue(issues, "error", "financialProjection", entry.code, entry.message, entry.sourceRecordId));
     financialProjection = {
       asOfDate: projection.asOfDate,
       accountPostingCount: projection.accountPostings.length,

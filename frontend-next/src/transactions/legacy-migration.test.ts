@@ -16,52 +16,10 @@ const fixture = () => ({
   lendingLoans: [], accountReconciliations: [], cashAdjustments: [], cashLegacyReviews: [],
   duplicateReviews: [], dataHealthReviews: [], auditLog: [], recurring: [],
   lendingPoolFunds: [], lendingPoolAdjustments: [],
-
-  it("projects a linked account repayment interest exactly once", () => {
-    const source = fixture();
-    source.lendingLoans = [{
-      id: "loan1", borrower: "Synthetic borrower", principal: 1000, date: "2026-11-01",
-      monthlyInterestRate: 3, accountId: "a1", paymentMode: "Account", balanceAffecting: true,
-      repayments: [{
-        id: "rep1", principal: 0, interest: 20, interestDue: 0, date: "2026-12-01",
-        accountId: "a1", paymentMode: "Account", balanceAffecting: true, cashBalanceTreatment: "include",
-      }],
-    }] as never;
-    source.transactions.push({
-      id: "interest1", kind: "Income", amount: 20, date: "2026-12-01", title: "Interest received",
-      category: "Lending", accountId: "a1", lendingLoanId: "loan1", lendingRepaymentId: "rep1",
-      cashBalanceTreatment: "include",
-    });
-    const result = convertLegacyBackup(source);
-    expect(result.issues.filter(x => x.collection === "financialProjection")).toEqual([]);
-    expect(result.financialProjection?.accountBalances).toEqual([{ accountId: "a1", name: "Main", calculatedMinor: 975 }]);
-    expect(result.financialProjection?.accountPostingCount).toBe(1);
-  });
-
-  it("blocks a second linked income record for the same repayment", () => {
-    const source = fixture();
-    source.lendingLoans = [{
-      id: "loan1", borrower: "Synthetic borrower", principal: 1000, date: "2026-11-01",
-      monthlyInterestRate: 3, accountId: "a1", paymentMode: "Account", balanceAffecting: true,
-      repayments: [{
-        id: "rep1", principal: 0, interest: 20, interestDue: 0, date: "2026-12-01",
-        accountId: "a1", paymentMode: "Account", balanceAffecting: true, cashBalanceTreatment: "include",
-      }],
-    }] as never;
-    for (const id of ["interest1", "interest2"]) source.transactions.push({
-      id, kind: "Income", amount: 20, date: "2026-12-01", title: "Interest received",
-      category: "Lending", accountId: "a1", lendingLoanId: "loan1", lendingRepaymentId: "rep1",
-      cashBalanceTreatment: "include",
-    });
-    const result = convertLegacyBackup(source);
-    expect(result.candidate).toBeNull();
-    expect(result.issues.some(x => x.code === "duplicate-linked-interest")).toBe(true);
-  });
-
 });
 
 describe("FM-01K deterministic legacy migration candidate", () => {
-  it("maps all represented collections without creating financial postings or inferred history", () => {
+  it("maps represented collections without inventing financial history", () => {
     const result = convertLegacyBackup(fixture());
     expect(result.canImport).toBe(false);
     expect(result.issues.filter(x => x.severity === "error")).toEqual([]);
@@ -77,7 +35,7 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.candidate?.investmentValuations).toEqual([]);
   });
 
-  it("uses stable IDs for old recurring rows and cash review decisions without IDs", () => {
+  it("uses stable IDs for old recurring rows and Cash review decisions without IDs", () => {
     const source = fixture();
     source.recurring = [{ title: "Old reminder", amount: 50, accountId: "a1", nextDate: "2027-01-05" }] as never;
     source.cashLegacyReviews = [{ key: "transaction:t-old", status: "linked", walletId: "a1", balanceTreatment: "exclude", reviewedAt: "2026-12-01T00:00:00.000Z" }] as never;
@@ -123,5 +81,46 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.candidate?.auditLog).toEqual([]);
     expect(result.issues.some(x => x.code === "quarantined-audit-event")).toBe(true);
     expect(result.sourceArchive.auditLog).toEqual(source.auditLog);
+  });
+
+  it("projects a linked account repayment interest exactly once", () => {
+    const source = fixture();
+    source.lendingLoans = [{
+      id: "loan1", borrower: "Synthetic borrower", principal: 1000, date: "2026-11-01",
+      monthlyInterestRate: 3, accountId: "a1", paymentMode: "Account", balanceAffecting: true,
+      repayments: [{
+        id: "rep1", principal: 0, interest: 20, interestDue: 0, date: "2026-12-01",
+        accountId: "a1", paymentMode: "Account", balanceAffecting: true, cashBalanceTreatment: "include",
+      }],
+    }] as never;
+    source.transactions.push({
+      id: "interest1", kind: "Income", amount: 20, date: "2026-12-01", title: "Interest received",
+      category: "Lending", accountId: "a1", lendingLoanId: "loan1", lendingRepaymentId: "rep1",
+      cashBalanceTreatment: "include",
+    } as never);
+    const result = convertLegacyBackup(source);
+    expect(result.issues.filter(x => x.collection === "financialProjection")).toEqual([]);
+    expect(result.financialProjection?.accountBalances).toEqual([{ accountId: "a1", name: "Main", calculatedMinor: 975 }]);
+    expect(result.financialProjection?.accountPostingCount).toBe(1);
+  });
+
+  it("blocks a second linked income record for the same repayment", () => {
+    const source = fixture();
+    source.lendingLoans = [{
+      id: "loan1", borrower: "Synthetic borrower", principal: 1000, date: "2026-11-01",
+      monthlyInterestRate: 3, accountId: "a1", paymentMode: "Account", balanceAffecting: true,
+      repayments: [{
+        id: "rep1", principal: 0, interest: 20, interestDue: 0, date: "2026-12-01",
+        accountId: "a1", paymentMode: "Account", balanceAffecting: true, cashBalanceTreatment: "include",
+      }],
+    }] as never;
+    for (const id of ["interest1", "interest2"]) source.transactions.push({
+      id, kind: "Income", amount: 20, date: "2026-12-01", title: "Interest received",
+      category: "Lending", accountId: "a1", lendingLoanId: "loan1", lendingRepaymentId: "rep1",
+      cashBalanceTreatment: "include",
+    } as never);
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.code === "duplicate-linked-interest")).toBe(true);
   });
 });
