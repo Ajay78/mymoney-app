@@ -94,6 +94,21 @@ describe("passkey HTTP route boundary (handler is not wired to Worker)", () => {
     assert.equal(recovered.headers.getSetCookie().length, 2);
   });
 
+  it("applies both IP and secret/credential-specific rate limits", async () => {
+    const calls = [];
+    const limiter = async args => { calls.push({ scope: args.scope, subject: args.subject }); return { allowed: true }; };
+    const login = await handlePasskeyRequest(new Request(env.AUTH_ORIGIN + "/auth/login/verify", {
+      method: "POST", headers: { ...postHeaders, "Content-Type": "application/json" },
+      body: JSON.stringify({ challengeId: "challenge-id-123456", response: { id: "credential-sensitive-id" } })
+    }), env, {
+      consumeRateLimit: limiter,
+      verifyAuthentication: async () => ({ sessionToken: "L".repeat(43) })
+    });
+    assert.equal(login.status, 200);
+    assert.ok(calls.some(item => item.scope === "login-verify" && item.subject === ip));
+    assert.ok(calls.some(item => item.scope === "login-credential" && item.subject === "credential-sensitive-id"));
+  });
+
   it("requires a matching double-submit CSRF cookie/header before logout", async () => {
     let revoked = false;
     const token = "T".repeat(43), csrf = "C".repeat(43);
