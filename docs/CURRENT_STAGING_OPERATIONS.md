@@ -217,3 +217,44 @@ Do not treat a successful Pages deployment or the presence of D1 schema tables a
 - The artifact has been retrieved for inspection but has not been deployed. The connected Cloudflare API action cannot consume the local downloaded archive as a multipart file, and no alternative deployment credential/path was configured. Therefore the live staging Worker remains the previous fail-closed placeholder.
 - The passkey UI is present in the PR preview source but cannot complete authentication until the dedicated Worker is deployed and a staging-only bootstrap secret and owner record are provisioned.
 - The frontend workspace still uses its local storage model. Remote snapshot hydration, atomic persistence, offline queue/reconciliation and legacy import remain separate unfinished work. Do not import personal financial data.
+
+
+## 12. FM-01K authenticated staging sync update — 27 December 2026
+
+This section supersedes the earlier status statements that the dedicated Worker was still a 503 placeholder and that passkey/workspace integration was unauthorised. The user separately approved the staging-only integration path; production and legacy remain protected.
+
+### Verified staging infrastructure and owner enrolment
+
+- Dedicated Pages project: `mymoney-next-staging`; stable origin: `https://staging-next.mymoney-next-staging.pages.dev`.
+- Preview Service Binding `MY_MONEY_API` targets only `mymoney-next-staging-api`; Preview-only variables identify the staging environment and exact stable origin. Production deployments remain disabled.
+- Dedicated Worker `mymoney-next-staging-api` was deployed successfully by the staging-only GitHub Actions workflow (successful run `52110687866`). Its Wrangler config binds only to dedicated D1 `mymoney-staging-db`.
+- D1 migrations 0001–0006 are applied and recorded. The database has a single staging owner/workspace, one enrolled passkey credential and one verified session row. The one-time owner bootstrap was consumed. No personal financial records were imported.
+- The staging passkey enrolment was completed on iPhone using Face ID and the resulting credential/session state was verified in D1. This verifies provisioning state, not the complete live browser API/sync path.
+
+### Current source PR sequence
+
+| PR | Scope | State |
+|---|---|---|
+| #280 | Frontend workspace snapshot/collection/settings adapter and revision-aware diff | Open, draft, unmerged |
+| #281 | Authenticated current-workspace discovery | Open, draft, unmerged |
+| #282 | Atomic workspace settings D1 migration and mutation support | Open, draft, unmerged |
+| #283 | Authenticated hydration, local-to-remote atomic writes, encrypted offline queue and conflict resolution | Open, draft, unmerged |
+
+Required merge order: #280 → #281 → #282 → #283. Every PR requires its own explicit approval. Latest source/test head for PR #283 is `d606c9016300de2e4ee33c00038e00b476271cd1`; a documentation-only follow-up records the implementation in `docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md`.
+
+### Current verification and remaining gates
+
+- PR #283 frontend TypeScript and ESLint passed. Full frontend tests and production build passed on immediately preceding code commit `b8164a998233089f036f1593eea263bc994bf55e`; exact latest code head `d606c9016300de2e4ee33c00038e00b476271cd1` has fresh checks in progress.
+- Worker safety, D1 migration tests and staging dry-run bundle checks passed on prior exact-head runs; latest checks must be verified before merge.
+- Migration `0007_atomic_workspace_settings.sql` is source-controlled and covered by SQLite tests, but has not yet been applied to staging D1.
+- Live browser verification of the stable Pages → Worker → D1 path is outstanding. Do not treat the D1 credential/session row as proof of the live ceremony or sync endpoint.
+- iPhone acceptance of the new remote sync runtime remains outstanding.
+- No legacy import, personal financial data sync, OAuth/Drive, production deployment or production/legacy resource change has occurred.
+
+### Safety and operating rules
+
+- Keep public Pages previews synthetic-only. Cloudflare Access remains deliberately disabled; do not enter personal financial data in branch previews.
+- Use only the dedicated Next Worker and D1 configuration. Never use root/shared legacy Wrangler configuration for Next staging.
+- Apply migration 0007 only to the dedicated staging D1, then deploy only the dedicated staging Worker, and verify the stable-origin browser path before iPhone sync acceptance.
+- Preserve the local archive created before remote hydration. If archival or validation fails, hydration must fail closed.
+- A successful CI run or D1 row check is not live end-to-end acceptance. Production cutover and real-data migration require separate explicit approval.
