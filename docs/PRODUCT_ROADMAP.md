@@ -1287,3 +1287,5 @@ User feedback rejected the first H3 Wealth UI as overly complicated, plain and d
 - Restored next-month Upcoming commitments in two groups (one-time and recurring Expense), displaying unpaid remaining amounts and due dates without affecting net worth.
 - Corrected app routing so More → Wealth opens the consolidated overview, with direct navigation to Investments and Payments & Recurring.
 - Pending: exact-head validation and staging device acceptance. No merge or production release is implied.
+
+- Wealth action contrast refinement: strengthen Add asset, Manage and View details buttons/links in light and dark themes; ensure keyboard focus visibility.
