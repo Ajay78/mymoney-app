@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { authenticateWithPlatformPasskey, createPlatformPasskey, PASSKEY_CLIENT_POLICY } from "./passkey-client";
 
 const b64 = (bytes: number[]) => btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
-const bytes = (value: ArrayBuffer) => Array.from(new Uint8Array(value));
+const bytes = (value: BufferSource) => value instanceof ArrayBuffer ? Array.from(new Uint8Array(value)) : Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
 
 describe("WebAuthn browser adapter", () => {
   it("decodes challenge and user IDs before platform registration", async () => {
@@ -20,7 +20,7 @@ describe("WebAuthn browser adapter", () => {
       const publicKey = options.publicKey!;
       expect(bytes(publicKey.challenge)).toEqual([1,2,3]);
       expect(bytes(publicKey.user.id)).toEqual([4,5]);
-      expect(bytes(publicKey.excludeCredentials[0].id)).toEqual([6,7]);
+      expect(bytes(publicKey.excludeCredentials![0].id)).toEqual([6,7]);
       return credential;
     });
     const result = await createPlatformPasskey({
@@ -38,15 +38,15 @@ describe("WebAuthn browser adapter", () => {
       signature: new Uint8Array([3]).buffer,
       userHandle: new Uint8Array([4]).buffer
     };
-    const credential = Object.assign(Object.create(PublicKeyCredential.prototype), {
+    const credential = ({
       id: "credential-2", rawId: new Uint8Array([5]).buffer, type: "public-key",
       authenticatorAttachment: "platform", response,
       getClientExtensionResults: () => ({})
-    });
+    } as unknown as PublicKeyCredential);
     const get = vi.fn(async (options: CredentialRequestOptions) => {
-      const publicKey = options.publicKey;
+      const publicKey = options.publicKey!;
       expect(bytes(publicKey.challenge)).toEqual([9,8]);
-      expect(bytes(publicKey.allowCredentials[0].id)).toEqual([7,6]);
+      expect(bytes(publicKey.allowCredentials![0].id)).toEqual([7,6]);
       return credential;
     });
     const result = await authenticateWithPlatformPasskey({
