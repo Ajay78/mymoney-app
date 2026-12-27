@@ -1406,3 +1406,11 @@ The four authenticated workspace sync PRs have now been merged to `staging-next`
 All four GitHub PR records were verified closed/merged after the sequence. No unresolved review threads were present before merge. The exact-head CI included TypeScript, ESLint, unit tests, production build, Worker safety/D1 migration tests and staging dry-run bundles.
 
 **Post-merge boundary:** The source code is merged; this does not assert that migration 0007 or a new Worker deployment has happened. A read-only check of the dedicated staging D1 still showed only migrations 0001–0006. Migration 0007, live stable-origin browser verification, iPhone sync acceptance, PWA shell, legacy import/reconciliation and rollback rehearsal remain open. No real financial records were imported; production and legacy remain untouched.
+
+
+### Post-merge integration correction — 27 December 2026
+
+- The first Pages builds from the combined merge branch exposed a duplicate `SyncCollection` type import in `frontend-next/src/auth/workspace-sync.test.ts`. This was a real integration defect not caught by the pre-merge PR workflow results.
+- Removed the duplicate import in staging commit `891b3ef23b46da6f0a821c7d40286eb75ad71fdd`.
+- Cloudflare Pages Preview deployment `c1f392d5-cdb3-4a3a-9da6-bfe9d2885a6a` completed both build and deploy successfully for that exact commit and updated the stable staging alias.
+- This is frontend build verification only. D1 migration 0007 remains unapplied; live browser API and iPhone sync acceptance remain open.
