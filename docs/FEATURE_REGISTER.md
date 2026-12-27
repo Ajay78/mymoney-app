@@ -1263,3 +1263,8 @@ PR #260 is the single draft/open PR against `staging-next`; no merge or producti
 - Exact-head GitHub Actions run 52082170439 passed TypeScript typecheck, ESLint, unit tests and production build. Cloudflare Pages staging deployment succeeded at https://a897c972.mymoney-next-staging.pages.dev.
 - Original PRs #262, #263 and #264 were closed as superseded by #265; their distinct accepted work and documents are included in the merged integration.
 - Remote backup remains design-only. Legacy migration remains mapping-only; exact field-level mapping, deterministic fixtures and private dry-run reconciliation are next. No real-data import or Google/Worker/D1/Drive connection was introduced.
+
+
+## FM-01K — field-level migration schema audit (27 December 2026)
+
+The legacy source and current Next domain contracts have now been inspected field by field. Existing account/transaction, planning and lending adapters are documented as typed/oracle adapters, not as a complete importer. Remaining unmapped areas include liabilities, assets, investments, review decisions and audit entity aliases. See FM-01K_FIELD_LEVEL_SCHEMA_AUDIT.md. No importer or real-data import has been implemented.

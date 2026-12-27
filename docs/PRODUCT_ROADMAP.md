@@ -1397,3 +1397,8 @@ The local backup foundation, remote-backup architecture and legacy-to-Next migra
 ## FM-01K — integration closeout (27 December 2026)
 
 The consolidated backup/migration integration PR #265 is merged to staging-next as 79b83fe8a6c8f924952392a72a0412f28cb47cca. Exact-head verification passed TypeScript, ESLint, Vitest and production build (GitHub Actions run 52082170439); the dedicated Next Pages staging deployment also succeeded at https://a897c972.mymoney-next-staging.pages.dev. The previous PRs #262–#264 are closed as superseded, with their distinct code/design deliverables preserved in #265. The local recovery feature remains same-device only. Remote backup connection and legacy migration/import remain gated; no production main, legacy app, Worker, D1, OAuth, Drive or private financial data was changed.
+
+
+### FM-01K next gate — field-level schema mapping
+
+The next implementation gate is now specified in FM-01K_FIELD_LEVEL_SCHEMA_AUDIT.md. Existing typed legacy adapters cover accounts/transactions, planning records and lending/pool projections, but do not constitute a full import path. Remaining field adapters, raw metadata preservation, deterministic IDs, audit entity aliases and cross-collection one-effect checks must be implemented and tested with synthetic fixtures before a dry-run importer. No real-data import or cloud connection.

@@ -1257,3 +1257,8 @@ PRs #262 (local backup foundation), #263 (remote backup architecture) and #264 (
 | #265 | Merged | Consolidated integration; merge commit 79b83fe8a6c8f924952392a72a0412f28cb47cca. |
 
 Exact-head GitHub Actions run 52082170439 passed TypeScript typecheck, ESLint, unit tests and production build. Cloudflare Pages deployment for the merged staging commit succeeded at https://a897c972.mymoney-next-staging.pages.dev. This is staging-only. Production main and all legacy backup services remain unchanged. The local checkpoint implementation is same-device recovery, not off-device backup. Next: exact field-level legacy/Next schema inventory, pure deterministic mapper, synthetic fixtures and private dry-run financial reconciliation before any import. Remote backup remains gated until migration acceptance.
+
+
+## FM-01K — field-level schema audit checkpoint (27 December 2026)
+
+Added FM-01K_FIELD_LEVEL_SCHEMA_AUDIT.md after inspecting the frozen legacy index.html model and current Next domain/store contracts. It records exact source fields, target fields, existing typed adapters, unsupported metadata, unresolved audit entity aliases and one-effect dependencies. This is a documentation checkpoint only. The current Next workspace restore remains Next-schema-only; no legacy importer or personal-data import is implemented.
