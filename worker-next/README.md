@@ -143,3 +143,17 @@ This handler is **not imported by `src/index.js`** and no route is enabled. The 
 
 
 **Protected workspace API exact-head verification:** commit `ea762e187e4f9b6b433dd439ccbc4ae308262b30`, GitHub Actions run `52103008061`: **86 tests passed, 0 failed**. Wrangler 4.177.0 dry-run bundled the auth and workspace route modules (804.34 KiB / 150.55 KiB gzip), found no bindings and exited without deployment. This verifies synthetic route tests and bundling only; it does not establish real D1 staging behavior, browser/iPhone passkey UX, security review or route enablement. `src/index.js` remains HTTP 503.
+
+
+## Passkey and workspace route modules — source-only
+
+The repository now includes:
+- `src/passkey-auth.js`: SimpleWebAuthn-backed registration/authentication verification, hashed challenges and sessions, expiry/revocation, rate limits and one-time offline recovery.
+- `src/passkey-routes.js`: isolated owner enrollment, login, session, logout and recovery request handlers.
+- `src/workspace-routes.js`: protected snapshot and atomic workspace mutation handlers.
+- `src/passkey-bundle-check.js`: no-binding dry-run bundle entry point for dependency/runtime compatibility.
+- `src/index.js`: intentionally unchanged fail-closed entry point; every request still returns HTTP 503.
+
+The browser client uses relative same-origin API paths, but the Pages/Worker routing is not configured and the route modules are not imported by the Worker entry point. A regression test verifies auth/workspace paths still return 503 even if synthetic D1/auth environment bindings are supplied. No D1 is accessed by the disabled entry point.
+
+Do not connect routes until the exact stable staging origin/RP ID, Pages-to-Worker routing, staging privacy/isolation, owner bootstrap custody and synthetic D1 acceptance have been reviewed. Do not deploy, apply migrations or provision secrets under this source-only milestone. See [FM-01K Phase 2 passkey client and route gate](../docs/FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md).
