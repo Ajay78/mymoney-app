@@ -74,4 +74,13 @@ Local verification on Node 22.16: 6 passed, 0 failed. Node currently emits an ex
 
 ## Dedicated staging D1 resource check (27 December 2026)
 
-The Cloudflare account lookup found exactly one database named `mymoney-staging-db`, UUID `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3`. A read-only `sqlite_master` query showed only Cloudflare's internal `_cf_KV` table before schema application; no application tables or financial records were present. The Next-only Wrangler config is being updated in a separate PR to bind `DB` to this exact database and set `migrations_dir` to `migrations`. No root/legacy Wrangler config is changed and no Worker deployment is included.
+The Cloudflare account lookup found exactly one database named `mymoney-staging-db`, UUID `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3`. A read-only `sqlite_master` query showed only Cloudflare's internal `_cf_KV` table before schema application; no application tables or financial records were present. The Next-only Wrangler config is updated in PR #274 to bind `DB` to this exact database and set `migrations_dir` to `migrations`. No root/legacy Wrangler config is changed and no Worker deployment is included.
+
+
+## Staging migration application — 27 December 2026
+
+**Applied successfully** to the isolated `mymoney-staging-db` database after confirming the database contained no application tables or records. The migration was submitted through Cloudflare's D1 query API as a multi-statement batch, with the migration ledger table and `0001_workspace_storage.sql` entry written alongside the schema. This was not a production database and no financial/user data was imported.
+
+Read-only post-apply verification confirmed all six application tables (`workspaces`, `workspace_memberships`, `workspace_records`, `workspace_settings`, `workspace_audit_events`, `idempotency_keys`), their expected indexes, and ledger row `0001_workspace_storage.sql`. Workspace count is **0**. The only other table is Cloudflare's internal `_cf_KV` table. The Worker remains undeployed and returns HTTP 503; the D1 binding is source-configured in PR #274 but is not live in any deployed Worker.
+
+The schema migration is applied to staging, but schema-v1 API semantics, authentication, membership enforcement, transactional CRUD, audit append-only enforcement, idempotency handling and cross-collection validation are not yet implemented.
