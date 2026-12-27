@@ -35,6 +35,17 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.candidate?.investmentValuations).toEqual([]);
   });
 
+  it("blocks duplicate explicit IDs within the legacy recurring collection", () => {
+    const source = fixture();
+    source.recurring = [
+      { id: "legacy-dup", title: "Reminder A", amount: 10, accountId: "a1", nextDate: "2027-01-05" },
+      { id: "legacy-dup", title: "Reminder B", amount: 20, accountId: "a1", nextDate: "2027-01-06" },
+    ] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.collection === "recurring" && x.code === "duplicate-normalized-id")).toBe(true);
+  });
+
   it("uses stable IDs for old recurring rows and Cash review decisions without IDs", () => {
     const source = fixture();
     source.recurring = [{ title: "Old reminder", amount: 50, accountId: "a1", nextDate: "2027-01-05" }] as never;
