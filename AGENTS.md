@@ -154,3 +154,11 @@ Before implementing, simplifying, deferring or declaring any My Money Next modul
 For each capability, record Preserve / Improve / New / Change (requires explicit user approval) / Deferred (reason, dependency, revisit point and user acceptance). Test linked financial effects and cross-module invariants, not only the destination screen. In particular, do not treat transaction-only account balances as full parity; Lending, Lending Pool, historical Cash, recurring links, Data Health and backup/recovery have dependent behaviour. Do not silently change outgoing-balance restrictions, interest conventions, historical treatment, restore semantics or record deletion rules.
 
 Update the parity audit or its successor, Feature Register, Product Roadmap, module implementation document, Decision Log when a decision is made, and Enhancement Backlog only for genuinely optional work. Keep the canonical feature IDs and approved sequence unchanged unless the user explicitly approves a roadmap change. A successful build or preview does not establish legacy parity.
+
+## Current My Money Next checkpoint — 27 December 2026
+
+- PRs #278–#283 are merged to `staging-next`; PR #284 (`FM-01K: make passkey enrolment and recovery atomic`) is open as a draft and requires its own explicit merge approval. Its exact-head Worker verification run `52126322148` passed Worker, D1 migration, passkey and staging-bundle checks.
+- Staging D1 migration 0007 is applied and verified. The user confirmed the stable staging iPhone Secure Access and workspace-sync acceptance checks passed. This is acceptance of the current staging sync flow only; it does not approve real-data import or production cutover.
+- Offline queue, retry, three-way merge and explicit conflict-resolution code is merged, but a full device-level offline/reconnect/conflict rehearsal remains outstanding. Passkey recovery hardening is under PR #284; no live recovery ceremony has yet been accepted on a replacement device.
+- Legacy migration remains diagnostic-only. `canImport` remains false. No personal backup has been uploaded and no real financial records have been imported. Production and legacy resources remain untouched.
+
