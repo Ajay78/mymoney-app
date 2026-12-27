@@ -128,7 +128,7 @@ function App() {
   const [focusLoan, setFocusLoan] = useState<LoanFocus>(null);
   const [contextualSection, setContextualSection] = useState<SectionId | null>(() => {
     const requested = new URLSearchParams(window.location.search).get("section") as SectionId | null;
-    return requested && moreNav.some((item) => item.id === requested) ? requested : null;
+    return requested && requested !== "settings" && moreNav.some((item) => item.id === requested) ? requested : null;
   });
   useEffect(() => { try { localStorage.setItem("mymoney-appearance", appearance); } catch { /* Preference storage is optional. */ } }, [appearance]);
   useEffect(() => {
@@ -145,7 +145,7 @@ function App() {
       const allowed: SectionId[] = ["dashboard", "activity", "accounts", "more", "investments", "lending", "recurring", "reports", "budgets", "goals", "calendar", "wealth", "datahealth", "settings"];
       const nextSection = requested && allowed.includes(requested) ? requested : "dashboard";
       setActiveSection(nextSection);
-      if (moreNav.some((item) => item.id === nextSection)) setContextualSection(nextSection);
+      if (nextSection === "settings") setContextualSection(null);\n      else if (moreNav.some((item) => item.id === nextSection)) setContextualSection(nextSection);
     };
     window.addEventListener("popstate", syncRoute);
     return () => window.removeEventListener("popstate", syncRoute);
@@ -155,7 +155,7 @@ function App() {
     if (section === "dashboard") url.searchParams.delete("section");
     else url.searchParams.set("section", section);
     window.history.pushState({ section }, "", url);
-    if (moreNav.some((item) => item.id === section)) setContextualSection(section);
+    if (section === "settings") setContextualSection(null);\n    else if (moreNav.some((item) => item.id === section)) setContextualSection(section);
     setActiveSection(section);
   }
 
@@ -181,7 +181,7 @@ function App() {
       <section className="main-area" id="dashboard">
         <header className="topbar">
           <div className="mobile-brand"><span className="brand-symbol">m</span><strong>my money<span className="brand-light">.</span></strong></div>
-          <div className="breadcrumb">Workspace <span>/</span> <strong>{activeSection === "dashboard" ? "Home" : activeSection === "more" ? "More" : moreNav.find((item) => item.id === activeSection)?.label ?? (activeSection === "activity" ? "Activity" : "Accounts")}</strong></div>
+          <div className="breadcrumb">Workspace <span>/</span> <strong>{activeSection === "dashboard" ? "Home" : activeSection === "more" ? "More" : activeSection === "settings" ? "Settings" : moreNav.find((item) => item.id === activeSection)?.label ?? (activeSection === "activity" ? "Activity" : "Accounts")}</strong></div>
           <div className="top-actions">
             <button type="button" className={"settings-quick-action" + (activeSection === "settings" ? " active" : "")} onClick={() => navigateTo("settings")} aria-label="Open Settings" title="Settings" aria-current={activeSection === "settings" ? "page" : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.7 7.7 0 0 1-1.4.8l-.2 1.5h-3l-.3-1.5a7.7 7.7 0 0 1-1.5-.8l-1.3.5-1.5-2.6 1.1-.9a7 7 0 0 1 0-1.7l-1.1-.9 1.5-2.6 1.3.5a7.7 7.7 0 0 1 1.5-.8l.3-1.5h3l.2 1.5a7.7 7.7 0 0 1 1.4.8l1.4-.5 1.5 2.6-1.1.9a7 7 0 0 1 0 1.7Z"/></svg></button>
             <span className="avatar top-avatar" aria-label="Demo workspace">M</span>
