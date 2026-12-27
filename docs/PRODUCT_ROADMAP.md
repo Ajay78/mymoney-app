@@ -1527,3 +1527,8 @@ PR #275 adds a pure, locally testable workspace security contract: verified-sess
 ## FM-01K backend progress reconciliation — 27 December 2026
 
 PR #273 (D1 schema v1), PR #274 (isolated Next staging D1 binding) and PR #275 (workspace access/write preconditions) are merged to `staging-next`. The dedicated staging D1 migration is applied and verified with zero workspaces. PR #276 adds a pure cross-collection validation foundation for account, transaction, lending/repayment, Lending Pool funding, recurring, liability, commitment and reconciliation references. It is open; exact-head CI is pending. The validator is not wired to D1 or routes. The Worker remains fail-closed (HTTP 503) and undeployed. Cryptographic session verification, atomic transactional CRUD, complete financial one-effect validation, durable idempotency replay and append-only audit enforcement remain open. No production or legacy resources have changed.
+
+
+## FM-01K atomic write slice — 27 December 2026
+
+A stacked source-only branch now contains an update-only D1 transaction foundation: one guarded D1 batch claims idempotency, rechecks membership and expected revision through migration-v2 triggers, updates one record, appends immutable audit, persists the exact response and clears the guard. It includes local SQLite tests for replay, authorization, concurrency and rollback. This depends on the open PR #276 cross-collection validator; it is not wired to routes, and migration v2 is not applied to Cloudflare D1. Cryptographic session resolution and complete transaction-wide financial validation remain outstanding.
