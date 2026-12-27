@@ -1165,3 +1165,10 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - Started after PRs #257 and #258 were merged into `staging-next`.
 - Scope: shared outlined SVG icons across desktop/mobile navigation, consistent active state, hover/focus/pressed interaction, accessible labels and reduced-motion handling.
 - Validation and isolated preview pending.
+
+
+### PR #259 — FM-01K More-menu icon consistency follow-up (27 December 2026)
+- Extended the shared `NavIcon` component to every More-menu shortcut, replacing mixed glyphs while preserving accessible button names and route behaviour.
+- Added matching icon-container hover/focus/pressed states and reduced-motion handling; reused the outlined icon in the generic module placeholder.
+- Added a regression test asserting all ten More shortcuts render outlined SVG icons and that Reports still opens correctly.
+- Updated roadmap and feature register. This is a follow-up to the existing open PR #259; no merge or production action is authorised by this change.
