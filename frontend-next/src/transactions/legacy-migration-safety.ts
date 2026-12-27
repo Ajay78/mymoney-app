@@ -102,7 +102,7 @@ export async function buildLegacyMigrationManifest(
       totalRecordCount: sourceRecordCount
     },
     target: { collectionCounts: targetCounts, nestedRepaymentCount: targetNestedRepaymentCount, totalRecordCount: targetRecordCount },
-    diagnostics: { blockingCount, warningCount, issues: result.issues.map(item => ({ ...item })) },
+    diagnostics: { blockingCount, warningCount, issues: result.issues.map(({ severity, collection, field, code, message }) => ({ severity, collection, ...(field ? { field } : {}), code, message })) },
     // Deliberately hard-disabled until a separately reviewed atomic importer exists.
     importEligible: false
   };
