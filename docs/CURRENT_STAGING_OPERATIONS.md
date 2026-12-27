@@ -171,3 +171,21 @@ The staging Preview remains synthetic-only. Do not enter personal financial data
 - iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
 - A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
 - No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
+
+
+## FM-01J merge closeout — 27 December 2026
+
+PR #260 was accepted on iPhone and squash-merged to `staging-next` as `8b7ee5db49237b93274aece5f8c9bfedfd71436a`. The latest corrected FM-01J Pages preview was `https://52226e3e.mymoney-next-staging.pages.dev`; its exact code commit passed the Pages build/deploy stages. The preceding full GitHub Actions verification passed on commit `b4e85321d7b76d909cb1a968238caea96f3b5dbd` (TypeScript, ESLint, unit tests and production build). A separate Actions run for the final record-count refinement was not exposed. Do not overstate this as an exact-head full CI pass.
+
+## FM-01K audit kickoff — 27 December 2026
+
+The canonical next workstream is Integration & Release. The new audit `FM-01K_INTEGRATION_RELEASE_READINESS_AUDIT.md` records live Pages, Access, Worker and D1 observations. The Next Pages project keeps production deployments disabled and preview deployments enabled; Access is not enabled, so previews are public and synthetic-only. The staging Worker remains HTTP 503 and staging D1 has zero tables. Frontend entrypoint review did not find a manifest link or service-worker registration; PWA/offline readiness is unverified. Backend integration, migration, cutover and production deployment remain separately gated and unauthorised.
+
+
+## FM-01K Stage 1/2 follow-up — 27 December 2026
+
+- User decision: keep `mymoney-next-staging` previews public and synthetic-only; do not enable Cloudflare Access or change Cloudflare settings.
+- `staging-next` remains at `8b7ee5db49237b93274aece5f8c9bfedfd71436a`; its Next Pages deployment succeeded at `https://95fe25d2.mymoney-next-staging.pages.dev`. The latest PR #261 docs preview also deployed successfully at `https://35165e45.mymoney-next-staging.pages.dev`.
+- Fresh full frontend GitHub Actions verification on the merged SHA is still pending; workflow-dispatch was not available through the connected GitHub actions in this session.
+- Separate production Worker `mymoney-app` Workers Builds trigger failed because `npx wrangler preview` requires preview D1 configuration. Root `wrangler.jsonc` describes production resources. Do not copy a preview binding into this shared config or alter Worker triggers until a separate staging-only config and resource boundary are designed.
+- Legacy recovery principle: preserve the original legacy app and all data sources untouched; make and verify a separate complete copy before any redesign or conversion. Public previews must never receive real financial data or personal backup files.

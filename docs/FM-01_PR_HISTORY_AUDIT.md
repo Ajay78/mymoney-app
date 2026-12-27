@@ -1213,3 +1213,29 @@ The first H3 Wealth presentation was rejected as complicated and visually plain/
 - The earlier code commit b4e85321d7b76d909cb1a968238caea96f3b5dbd passed GitHub Actions workflow 52073555820 (TypeScript, ESLint, unit tests and production build). The later record-count UI refinement has a successful exact-commit Pages build; a separate GitHub Actions run for that exact commit was not exposed.
 - Corrected preview now exposes Load sample data / Reset sample data at the top of Data Health, keeps all seven categories visible, and shows record counts alongside finding counts. Settings explains the iOS Files picker restore flow.
 - iPhone review remains pending. PR #260 remains open/unmerged; production remains untouched.
+
+
+## PR #260 — FM-01J Data Health, Audit & Safe Data Portability — merged to staging-next
+
+- User iPhone acceptance: **Passed**.
+- Squash merge commit: `8b7ee5db49237b93274aece5f8c9bfedfd71436a`.
+- Corrected preview used for acceptance: `https://52226e3e.mymoney-next-staging.pages.dev/?section=datahealth&testData=1`.
+- Includes seven-group read-only Data Health checks, record/finding counts and empty states, auditable review decisions, local current-schema JSON export/validated restore, and clear iOS Files picker instructions.
+- Full frontend verification passed on code commit `b4e85321d7b76d909cb1a968238caea96f3b5dbd` (workflow `52073555820`); latest record-count refinement `3fbb6da6e371f5a649a044b80064341878b17b6e` passed its exact-commit Pages build/deployment. A separate full Actions run for that refinement was not exposed.
+- Production `main`, Pages, Worker, D1, OAuth, Drive and real financial data remain untouched. Google Drive/legacy migration are not included.
+
+## FM-01K — Integration & Release readiness audit kickoff — 27 December 2026
+
+- Documentation-only branch `docs/fm01k-integration-release-readiness`; new audit `FM-01K_INTEGRATION_RELEASE_READINESS_AUDIT.md`.
+- Live checks: `mymoney-next-staging` Pages has production deployments disabled and preview deployments enabled; Cloudflare Access API reports Access is not enabled; `mymoney-next-staging-api` returns HTTP 503; dedicated staging D1 `mymoney-staging-db` reports zero tables.
+- Reviewed frontend entrypoint/build configuration: no service-worker registration or manifest link in the reviewed entrypoint; PWA/offline behaviour is not verified.
+- No infrastructure or application code changes, no release, and no production action.
+- User review is needed on public synthetic-preview exposure, whether backend integration stays deferred, PWA/offline requirement, and future legacy migration/Drive scope.
+
+
+### FM-01K Stage 1/2 follow-up — 27 December 2026
+- Confirmed user decision: public synthetic-only previews remain; no Cloudflare Access changes.
+- Exact merged staging SHA `8b7ee5db49237b93274aece5f8c9bfedfd71436a` has successful `mymoney-next-staging` Pages deployment (`95fe25d2`). The full GitHub Actions frontend suite was not freshly dispatched on this SHA; do not mark it passed.
+- The independent `mymoney-app` Workers Builds run failed. Logs identify `npx wrangler preview` from the repository root and missing preview D1 config; shared `wrangler.jsonc` declares production resources. No suggested preview ID was copied, and no Worker/config/resource changed.
+- User confirmed legacy-first preservation: keep original legacy app/data untouched, create and verify a separate complete copy, redesign UI separately. Migration/overwrite remains gated.
+- PR #261 remains draft/open/unmerged; updated audit evidence is in `FM-01K_INTEGRATION_RELEASE_READINESS_AUDIT.md`.
