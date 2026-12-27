@@ -47,6 +47,52 @@ describe("workspace sync three-way reconciliation", () => {
     expect(result.snapshot.transactions[1].title).toBe("Device-only transaction title");
   });
 
+  it("detects delete-versus-edit conflicts and preserves the selected side", () => {
+    const base = createFullTestSnapshot();
+    const remoteDeleted = structuredClone(base);
+    const localEdited = structuredClone(base);
+    const targetId = base.accounts[0].id;
+    remoteDeleted.accounts = remoteDeleted.accounts.filter(account => account.id !== targetId);
+    localEdited.accounts[0] = { ...localEdited.accounts[0], name: "Device edit after stale read" };
+
+    const serverChoice = mergeWorkspaceSnapshots(base, remoteDeleted, localEdited);
+    expect(serverChoice.conflicts).toContain("accounts:" + targetId);
+    expect(serverChoice.snapshot.accounts.some(account => account.id === targetId)).toBe(false);
+
+    const deviceChoice = mergeWorkspaceSnapshots(base, remoteDeleted, localEdited, true);
+    expect(deviceChoice.conflicts).toContain("accounts:" + targetId);
+    expect(deviceChoice.snapshot.accounts.find(account => account.id === targetId)?.name).toBe("Device edit after stale read");
+  });
+
+  it("does not report a conflict when both sessions make the same record change", () => {
+    const base = createFullTestSnapshot();
+    const remote = structuredClone(base);
+    const local = structuredClone(base);
+    const shared = { ...base.accounts[0], name: "Same intended update" };
+    remote.accounts[0] = shared;
+    local.accounts[0] = structuredClone(shared);
+
+    const result = mergeWorkspaceSnapshots(base, remote, local);
+    expect(result.conflicts).toEqual([]);
+    expect(result.snapshot.accounts[0].name).toBe("Same intended update");
+  });
+
+  it("detects concurrent edits to the same workspace setting and honours the selected side", () => {
+    const base = createFullTestSnapshot();
+    const remote = structuredClone(base);
+    const local = structuredClone(base);
+    remote.brokerCashAccountIds = ["server-account"];
+    local.brokerCashAccountIds = ["device-account"];
+
+    const serverChoice = mergeWorkspaceSnapshots(base, remote, local);
+    expect(serverChoice.conflicts).toContain("settings:brokerCashAccountIds");
+    expect(serverChoice.snapshot.brokerCashAccountIds).toEqual(["server-account"]);
+
+    const deviceChoice = mergeWorkspaceSnapshots(base, remote, local, true);
+    expect(deviceChoice.conflicts).toContain("settings:brokerCashAccountIds");
+    expect(deviceChoice.snapshot.brokerCashAccountIds).toEqual(["device-account"]);
+  });
+
   it("merges workspace settings with the same conflict rules", () => {
     const base = createFullTestSnapshot();
     const remote = structuredClone(base);
