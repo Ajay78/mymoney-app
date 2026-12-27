@@ -52,7 +52,7 @@ function applyCandidate(collections, change) {
  * session resolver. This coordinator is not wired to HTTP routes.
  */
 export async function mutateWorkspace({ db, principal, workspaceId, expectedWorkspaceRevision,
-  changes, idempotencyKey, now = new Date().toISOString(),
+  changes, settingsChanges = [], idempotencyKey, now = new Date().toISOString(),
   expiresAt = new Date(Date.parse(now) + 24 * 60 * 60 * 1000).toISOString() }) {
   if (!db || typeof db.prepare !== "function" || typeof db.batch !== "function") {
     throw new TypeError("A Cloudflare D1-compatible database binding is required.");
@@ -63,8 +63,8 @@ export async function mutateWorkspace({ db, principal, workspaceId, expectedWork
   if (!Number.isSafeInteger(expectedWorkspaceRevision) || expectedWorkspaceRevision < 1) {
     fail("revision_required", "A positive workspace revision is required.", 428);
   }
-  if (!Array.isArray(changes) || changes.length < 1 || changes.length > 100) {
-    fail("invalid_mutation", "A mutation must contain between 1 and 100 record changes.", 400);
+  if (!Array.isArray(changes) || !Array.isArray(settingsChanges) || changes.length + settingsChanges.length < 1 || changes.length + settingsChanges.length > 100) {
+    fail("invalid_mutation", "A mutation must contain between 1 and 100 total record and settings changes.", 400);
   }
   if (typeof now !== "string" || !Number.isFinite(Date.parse(now)) ||
       typeof expiresAt !== "string" || !Number.isFinite(Date.parse(expiresAt)) ||
@@ -97,7 +97,33 @@ export async function mutateWorkspace({ db, principal, workspaceId, expectedWork
     }
   }
 
-  const requestBody = { workspaceId, expectedWorkspaceRevision, changes: normalized };
+  const normalizedSettings = [];
+  const settingKeys = new Set();
+  for (const item of settingsChanges) {
+    if (!item || !["brokerCashAccountIds", "lendingPoolOpeningBalance"].includes(item.key) ||
+        !["upsert", "delete"].includes(item.operation) || typeof item.expectedPresent !== "boolean") {
+      fail("invalid_mutation", "Every settings change must target a supported key and use a valid operation.", 400);
+    }
+    if (settingKeys.has(item.key)) fail("duplicate_mutation_target", "A setting can appear only once in a mutation.", 400);
+    settingKeys.add(item.key);
+    if (item.operation === "upsert") {
+      if (item.value === undefined) fail("invalid_mutation", "A settings upsert requires a value.", 400);
+      let encoded;
+      try { encoded = JSON.stringify(item.value); } catch { fail("invalid_mutation", "A settings value must be JSON serializable.", 400); }
+      if (typeof encoded !== "string") fail("invalid_mutation", "A settings value must be JSON serializable.", 400);
+      if (item.key === "brokerCashAccountIds" && (!Array.isArray(item.value) || !item.value.every(id => typeof id === "string") || new Set(item.value).size !== item.value.length)) {
+        fail("invalid_mutation", "Broker cash classifications must be a unique list of account IDs.", 400);
+      }
+      if (item.key === "lendingPoolOpeningBalance" && item.value !== null && (!item.value || typeof item.value !== "object" || Array.isArray(item.value) || typeof item.value.id !== "string" || !item.value.id.trim())) {
+        fail("invalid_mutation", "The Lending Pool opening balance must be null or a valid record.", 400);
+      }
+      normalizedSettings.push({ key: item.key, operation: "upsert", expectedPresent: item.expectedPresent, ...(item.expectedPresent ? { expectedValue: item.expectedValue } : {}), value: item.value });
+    } else {
+      if (item.expectedPresent !== true) fail("invalid_mutation", "A settings delete requires an existing value.", 400);
+      normalizedSettings.push({ key: item.key, operation: "delete", expectedPresent: true, expectedValue: item.expectedValue });
+    }
+  }
+  const requestBody = { workspaceId, expectedWorkspaceRevision, changes: normalized, settings: normalizedSettings };
   const requestHash = await hashIdempotencyRequest(OPERATION, requestBody);
   const keyLookup = () => statement(db,
     "SELECT request_hash,state,response_json FROM idempotency_keys WHERE workspace_id=? AND principal_id=? AND idempotency_key=?",
@@ -122,6 +148,7 @@ export async function mutateWorkspace({ db, principal, workspaceId, expectedWork
     fail("workspace_revision_conflict", "The workspace changed. Reload it before saving this mutation.", 409);
   }
   const candidate = cloneCollections(snapshot.collections);
+  const candidateSettings = { ...snapshot.settings };
   const revisions = { ...snapshot.revisions };
   for (const change of normalized) {
     const revisionKey = `${change.collection}:${change.recordId}`;
@@ -131,10 +158,22 @@ export async function mutateWorkspace({ db, principal, workspaceId, expectedWork
     }
     applyCandidate(candidate, change);
   }
-
+  for (const setting of normalizedSettings) {
+    const exists = Object.hasOwn(snapshot.settings, setting.key);
+    const actual = snapshot.settings[setting.key];
+    if (exists !== setting.expectedPresent || (exists && JSON.stringify(actual) !== JSON.stringify(setting.expectedValue))) {
+      fail("revision_conflict", "Workspace setting " + setting.key + " changed. Reload the workspace before saving.", 409);
+    }
+    if (setting.operation === "delete") delete candidateSettings[setting.key];
+    else candidateSettings[setting.key] = setting.value;
+  }
+  const brokerCashIds = candidateSettings.brokerCashAccountIds ?? [];
+  if (!Array.isArray(brokerCashIds) || brokerCashIds.some(id => !candidate.accounts.some(item => item.id === id && item.type === "Investment"))) {
+    fail("workspace_validation_failed", "Broker cash classifications must reference existing investment accounts.", 422);
+  }
   const structuralIssues = validateWorkspaceReferences(candidate);
   const financialIssues = validateFinancialEffects(candidate, {
-    poolOpening: snapshot.settings.lendingPoolOpeningBalance ?? null
+    poolOpening: candidateSettings.lendingPoolOpeningBalance ?? null
   });
   if (structuralIssues.length || financialIssues.length) {
     fail("workspace_validation_failed", "The proposed changes violate workspace references or financial-effect rules.", 422);
