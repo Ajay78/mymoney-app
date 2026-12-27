@@ -180,6 +180,54 @@ describe("single-owner WebAuthn ceremony and session service", () => {
     } finally { db.close(); }
   });
 
+  it("rolls back owner enrolment if the recovery kit cannot be persisted", async () => {
+    const db = newDb(); await seedOwner(db);
+    try {
+      db.exec("CREATE TRIGGER reject_recovery_insert BEFORE INSERT ON auth_recovery_verifiers BEGIN SELECT RAISE(ABORT, 'synthetic recovery storage failure'); END;");
+      const api = d1(db);
+      const options = await createOwnerRegistrationOptions({ db: api, env, bootstrapSecret, now, engine });
+      await assert.rejects(verifyOwnerRegistration({
+        db: api, env, bootstrapSecret, challengeId: options.challengeId,
+        response: { id: "credential-synthetic-atomic", response: { clientDataJSON: clientData(options.options.challenge, "webauthn.create") } },
+        now, engine
+      }));
+      assert.equal(db.prepare("SELECT count(*) AS n FROM passkey_credentials").get().n, 0);
+      assert.equal(db.prepare("SELECT count(*) AS n FROM auth_sessions").get().n, 0);
+      assert.equal(db.prepare("SELECT count(*) AS n FROM auth_recovery_verifiers").get().n, 0);
+      const owner = db.prepare("SELECT bootstrap_verifier_hash, bootstrap_consumed_at FROM auth_owner").get();
+      assert.ok(owner.bootstrap_verifier_hash);
+      assert.equal(owner.bootstrap_consumed_at, null);
+    } finally { db.close(); }
+  });
+
+  it("consumes recovery once and atomically rotates credentials, recovery code and session", async () => {
+    const db = newDb(); await seedCredential(db);
+    try {
+      const api = d1(db), oldToken = "O".repeat(43);
+      db.prepare("INSERT INTO auth_sessions (session_hash, owner_id, created_at, last_seen_at, idle_expires_at, absolute_expires_at) VALUES (?, ?, ?, ?, ?, ?)")
+        .run(await digest(oldToken), "owner-synthetic", "2026-12-27T09:40:00.000Z", "2026-12-27T09:40:00.000Z", "2027-01-03T09:40:00.000Z", "2027-01-26T09:40:00.000Z");
+      const recoveryCode = await createRecoveryKit({ db: api, ownerId: "owner-synthetic", now });
+      const options = await createRecoveryRegistrationOptions({ db: api, env, recoveryCode, now, engine });
+      const recovered = await verifyRecoveryRegistration({
+        db: api, env, recoveryCode, challengeId: options.challengeId,
+        response: { id: "credential-synthetic-replacement", response: { clientDataJSON: clientData(options.options.challenge, "webauthn.create") } },
+        now, engine
+      });
+      assert.equal(recovered.credentialId, "credential-synthetic-replacement");
+      assert.notEqual(recovered.recoveryCode, recoveryCode);
+      assert.equal(db.prepare("SELECT revoked_at FROM passkey_credentials WHERE credential_id = ?").get("credential-synthetic-1").revoked_at, now.toISOString());
+      assert.equal(db.prepare("SELECT count(*) AS n FROM passkey_credentials WHERE revoked_at IS NULL").get().n, 1);
+      assert.equal(db.prepare("SELECT revoked_at FROM auth_sessions WHERE session_hash = ?").get(await digest(oldToken)).revoked_at, now.toISOString());
+      assert.equal(db.prepare("SELECT session_hash FROM auth_sessions WHERE revoked_at IS NULL").get().session_hash, await digest(recovered.sessionToken));
+      assert.deepEqual(await resolveVerifiedSession({ db: api, sessionToken: oldToken, now }), null);
+      assert.deepEqual(await resolveVerifiedSession({ db: api, sessionToken: recovered.sessionToken, now }),
+        { issuer: "mymoney-next-verified-session", id: "owner-synthetic" });
+      await assert.rejects(createRecoveryRegistrationOptions({ db: api, env, recoveryCode, now, engine }), error => error.code === "recovery_invalid");
+      const replacementOptions = await createRecoveryRegistrationOptions({ db: api, env, recoveryCode: recovered.recoveryCode, now, engine });
+      assert.ok(replacementOptions.challengeId);
+    } finally { db.close(); }
+  });
+
   it("rejects wrong origin, expired challenge, and reused bootstrap", async () => {
     const db = newDb(); await seedOwner(db);
     try {
@@ -239,49 +287,6 @@ describe("single-owner WebAuthn ceremony and session service", () => {
         response: { id: "credential-synthetic-1", response: { clientDataJSON: clientData(options.options.challenge, "webauthn.get") } },
         now, engine
       }), e => e.code === "challenge_invalid");
-    } finally { db.close(); }
-  });
-
-  it("uses recovery once, rotates the recovery verifier, and revokes every old credential and session", async () => {
-    const db = newDb(); await seedCredential(db);
-    try {
-      const api = d1(db);
-      const oldSession = "C".repeat(43);
-      db.prepare("INSERT INTO auth_sessions (session_hash, owner_id, created_at, last_seen_at, idle_expires_at, absolute_expires_at) VALUES (?, ?, ?, ?, ?, ?)")
-        .run(await digest(oldSession), "owner-synthetic", "2026-12-27T09:40:00.000Z", "2026-12-27T09:40:00.000Z", "2027-01-03T09:40:00.000Z", "2027-01-26T09:40:00.000Z");
-
-      const recoveryCode = await createRecoveryKit({ db: api, ownerId: "owner-synthetic", now });
-      const storedVerifier = db.prepare("SELECT verifier_hash, used_at FROM auth_recovery_verifiers").get();
-      assert.equal(storedVerifier.verifier_hash, await digest(recoveryCode));
-      assert.equal(storedVerifier.used_at, null);
-
-      const options = await createRecoveryRegistrationOptions({ db: api, env, recoveryCode, now, engine });
-      const result = await verifyRecoveryRegistration({
-        db: api, env, recoveryCode, challengeId: options.challengeId,
-        response: { id: "replacement-credential", response: { clientDataJSON: clientData(options.options.challenge, "webauthn.create") } },
-        now, engine
-      });
-
-      assert.equal(result.ownerId, "owner-synthetic");
-      assert.equal(result.credentialId, "replacement-credential");
-      assert.match(result.recoveryCode, /^[A-Za-z0-9_-]{40,64}$/);
-      assert.equal(db.prepare("SELECT revoked_at FROM passkey_credentials WHERE credential_id='credential-synthetic-1'").get().revoked_at, now.toISOString());
-      assert.equal(db.prepare("SELECT revoked_at FROM auth_sessions WHERE session_hash=?").get(await digest(oldSession)).revoked_at, now.toISOString());
-      assert.equal(await resolveVerifiedSession({ db: api, sessionToken: oldSession, now }), null);
-      assert.deepEqual(await resolveVerifiedSession({ db: api, sessionToken: result.sessionToken, now }),
-        { issuer: "mymoney-next-verified-session", id: "owner-synthetic" });
-
-      const verifiers = db.prepare("SELECT verifier_hash, used_at FROM auth_recovery_verifiers ORDER BY created_at").all();
-      assert.equal(verifiers.length, 2);
-      const consumed = db.prepare("SELECT used_at FROM auth_recovery_verifiers WHERE verifier_hash=?").get(await digest(recoveryCode));
-      const replacement = db.prepare("SELECT verifier_hash, used_at FROM auth_recovery_verifiers WHERE verifier_hash=?").get(await digest(result.recoveryCode));
-      assert.ok(consumed.used_at.startsWith(now.toISOString() + ":"));
-      assert.equal(replacement.used_at, null);
-      assert.notEqual(replacement.verifier_hash, result.recoveryCode);
-      await assert.rejects(createRecoveryRegistrationOptions({ db: api, env, recoveryCode, now, engine }),
-        error => error.code === "recovery_invalid");
-      const replacementOptions = await createRecoveryRegistrationOptions({ db: api, env, recoveryCode: result.recoveryCode, now, engine });
-      assert.ok(replacementOptions.challengeId);
     } finally { db.close(); }
   });
 

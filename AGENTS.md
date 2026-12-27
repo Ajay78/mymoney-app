@@ -154,3 +154,11 @@ Before implementing, simplifying, deferring or declaring any My Money Next modul
 For each capability, record Preserve / Improve / New / Change (requires explicit user approval) / Deferred (reason, dependency, revisit point and user acceptance). Test linked financial effects and cross-module invariants, not only the destination screen. In particular, do not treat transaction-only account balances as full parity; Lending, Lending Pool, historical Cash, recurring links, Data Health and backup/recovery have dependent behaviour. Do not silently change outgoing-balance restrictions, interest conventions, historical treatment, restore semantics or record deletion rules.
 
 Update the parity audit or its successor, Feature Register, Product Roadmap, module implementation document, Decision Log when a decision is made, and Enhancement Backlog only for genuinely optional work. Keep the canonical feature IDs and approved sequence unchanged unless the user explicitly approves a roadmap change. A successful build or preview does not establish legacy parity.
+
+
+## FM-01K reconciliation checkpoint — 27 December 2026
+
+- PR #285 recovery-rotation and sync-conflict coverage is merged to `staging-next` (squash `4034f7cae500f1b06cdf5442e8b9a09e07cd06bc`).
+- PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
+- Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
+- Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.

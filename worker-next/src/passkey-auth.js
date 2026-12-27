@@ -165,6 +165,12 @@ export async function verifyOwnerRegistration({ db, env, bootstrapSecret, challe
   const transports = Array.isArray(credential.transports) ? credential.transports : [];
   const deviceType = info.credentialDeviceType === "multiDevice" ? "multiDevice" : "singleDevice";
   const insertedAt = nowIso;
+  const recoveryCode = randomToken(), recoveryHash = await hash(recoveryCode);
+  const recoveryExpires = new Date(Date.parse(insertedAt) + RECOVERY_TTL).toISOString();
+  const sessionToken = randomToken(), sessionHash = await hash(sessionToken);
+  const idleExpires = new Date(Date.parse(insertedAt) + IDLE_TTL).toISOString();
+  const absoluteExpires = new Date(Date.parse(insertedAt) + ABSOLUTE_TTL).toISOString();
+  const recoveryVerifierId = crypto.randomUUID();
   const writes = await db.batch([
     db.prepare("INSERT INTO passkey_credentials (credential_id, owner_id, public_key, sign_count, transports_json, device_type, backed_up, created_at) " +
       "SELECT ?, owner_id, ?, ?, ?, ?, ?, ? FROM auth_owner WHERE owner_id = ? AND bootstrap_verifier_hash = ? AND bootstrap_consumed_at IS NULL " +
@@ -174,11 +180,20 @@ export async function verifyOwnerRegistration({ db, env, bootstrapSecret, challe
     db.prepare("UPDATE auth_owner SET bootstrap_verifier_hash = NULL, bootstrap_expires_at = NULL, bootstrap_consumed_at = ? " +
       "WHERE owner_id = ? AND bootstrap_verifier_hash = ? AND bootstrap_consumed_at IS NULL " +
       "AND EXISTS (SELECT 1 FROM passkey_credentials WHERE owner_id = ? AND credential_id = ?) RETURNING owner_id")
-      .bind(insertedAt, owner.owner_id, digest, owner.owner_id, credential.id)
+      .bind(insertedAt, owner.owner_id, digest, owner.owner_id, credential.id),
+    db.prepare("INSERT INTO auth_recovery_verifiers (verifier_id, owner_id, verifier_hash, created_at, expires_at) " +
+      "SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_owner WHERE owner_id = ? AND bootstrap_consumed_at = ?) " +
+      "AND EXISTS (SELECT 1 FROM passkey_credentials WHERE owner_id = ? AND credential_id = ?) RETURNING verifier_id")
+      .bind(recoveryVerifierId, owner.owner_id, recoveryHash, insertedAt, recoveryExpires, owner.owner_id, insertedAt, owner.owner_id, credential.id),
+    db.prepare("INSERT INTO auth_sessions (session_hash, owner_id, created_at, last_seen_at, idle_expires_at, absolute_expires_at) " +
+      "SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_owner WHERE owner_id = ? AND bootstrap_consumed_at = ?) " +
+      "AND EXISTS (SELECT 1 FROM passkey_credentials WHERE owner_id = ? AND credential_id = ?) RETURNING session_hash")
+      .bind(sessionHash, owner.owner_id, insertedAt, insertedAt, idleExpires, absoluteExpires, owner.owner_id, insertedAt, owner.owner_id, credential.id)
   ]);
-  if (!writes?.[0]?.results?.[0] || !writes?.[1]?.results?.[0]) fail("bootstrap_consumed", "Owner setup has already been completed.", 409);
-  const recoveryCode = await createRecoveryKit({ db, ownerId: owner.owner_id, now });
-  return { ownerId: owner.owner_id, credentialId: credential.id, recoveryCode, ...(await issueSession(db, owner.owner_id, now)) };
+  if (!writes?.[0]?.results?.[0] || !writes?.[1]?.results?.[0] || !writes?.[2]?.results?.[0] || !writes?.[3]?.results?.[0]) {
+    fail("bootstrap_consumed", "Owner setup could not be completed atomically. Start the enrolment again.", 409);
+  }
+  return { ownerId: owner.owner_id, credentialId: credential.id, recoveryCode, sessionToken, idleExpiresAt: idleExpires, absoluteExpiresAt: absoluteExpires };
 }
 
 export async function createAuthenticationOptions({ db, env, now = new Date(), engine = null }) {
@@ -336,6 +351,9 @@ export async function verifyRecoveryRegistration({ db, env, recoveryCode, challe
   const transports = Array.isArray(credential.transports) ? credential.transports : [];
   const deviceType = info.credentialDeviceType === "multiDevice" ? "multiDevice" : "singleDevice";
   const replacementCode = randomToken(), replacementHash = await hash(replacementCode);
+  const sessionToken = randomToken(), sessionHash = await hash(sessionToken);
+  const idleExpires = new Date(Date.parse(current) + IDLE_TTL).toISOString();
+  const absoluteExpires = new Date(Date.parse(current) + ABSOLUTE_TTL).toISOString();
   const consumptionMarker = current + ":" + crypto.randomUUID();
   const expires = new Date(Date.parse(current) + RECOVERY_TTL).toISOString();
   const writes = await db.batch([
@@ -349,10 +367,14 @@ export async function verifyRecoveryRegistration({ db, env, recoveryCode, challe
       .bind(credential.id, owner.owner_id, credential.publicKey, credential.counter, JSON.stringify(transports), deviceType,
         info.credentialBackedUp === true ? 1 : 0, current, verifierId, consumptionMarker),
     db.prepare("INSERT INTO auth_recovery_verifiers (verifier_id, owner_id, verifier_hash, created_at, expires_at) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) RETURNING verifier_id")
-      .bind(crypto.randomUUID(), owner.owner_id, replacementHash, current, expires, verifierId, consumptionMarker)
+      .bind(crypto.randomUUID(), owner.owner_id, replacementHash, current, expires, verifierId, consumptionMarker),
+    db.prepare("INSERT INTO auth_sessions (session_hash, owner_id, created_at, last_seen_at, idle_expires_at, absolute_expires_at) " +
+      "SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM auth_recovery_verifiers WHERE verifier_id = ? AND used_at = ?) " +
+      "AND EXISTS (SELECT 1 FROM passkey_credentials WHERE owner_id = ? AND credential_id = ?) RETURNING session_hash")
+      .bind(sessionHash, owner.owner_id, current, current, idleExpires, absoluteExpires, verifierId, consumptionMarker, owner.owner_id, credential.id)
   ]);
-  if (!writes?.[0]?.results?.[0] || !writes?.[3]?.results?.[0] || !writes?.[4]?.results?.[0]) {
+  if (!writes?.[0]?.results?.[0] || !writes?.[3]?.results?.[0] || !writes?.[4]?.results?.[0] || !writes?.[5]?.results?.[0]) {
     fail("recovery_invalid", "The recovery code is invalid or has already been used.", 401);
   }
-  return { ownerId: owner.owner_id, credentialId: credential.id, recoveryCode: replacementCode, ...(await issueSession(db, owner.owner_id, now)) };
+  return { ownerId: owner.owner_id, credentialId: credential.id, recoveryCode: replacementCode, sessionToken, idleExpiresAt: idleExpires, absoluteExpiresAt: absoluteExpires };
 }

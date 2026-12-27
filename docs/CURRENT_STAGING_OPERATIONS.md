@@ -322,3 +322,11 @@ PR #287 is merged (612718d14f7b511b6242249134035e9427a9ae18); reconciled PR #290
 Current `staging-next` baseline before this batch is `c1a5acc4989402fc7579164d84bcac58c640d257`. The new implementation branch adds snapshot-based financial projection through canonical domain adapters/postings and a pure ambiguous import recovery state machine. It is synthetic-only and performs no network calls or D1 writes. Import remains disabled. Do not treat the recovery classifier as an implemented server idempotency lookup or as a rollback mechanism.
 
 The open implementation batch adds a read-only idempotency lookup helper and protected route module, but does not wire that module to the live Worker entry point or deploy it. A lookup miss is a point-in-time `not_found_now` result only; the original mutation may still commit afterward. Do not activate or deploy this route until exact-head Worker tests pass and a separate review approves the wiring.
+
+
+## FM-01K reconciliation checkpoint — 27 December 2026
+
+- PR #285 recovery-rotation and sync-conflict coverage is merged to `staging-next` (squash `4034f7cae500f1b06cdf5442e8b9a09e07cd06bc`).
+- PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
+- Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
+- Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.

@@ -1480,3 +1480,11 @@ PR #287 migration safety and reconciled PR #290 atomic import preflight are merg
 Merged milestone work is being prepared on `fm01k-financial-projection-recovery`: the new adapter recalculates account and Lending Pool effects from a supplied workspace snapshot using the canonical domain posting engine, and the pure recovery state machine requires server idempotency evidence plus full read-back reconciliation before classifying a commit as complete. Synthetic tests cover changed financial effects and fail-closed ambiguity. This remains implementation groundwork only: no importer is wired or enabled, no idempotency lookup endpoint exists yet, and no remote write is performed.
 
 The same open implementation batch also adds a protected, read-only idempotency lookup helper and route to the isolated workspace route module. It returns only request hash/state/response metadata, scoped to the verified workspace member. The route module remains disconnected from the deployed Worker entry point. A `not_found_now` lookup is not definitive proof of non-commit because the original request may still commit. No live endpoint is enabled.
+
+
+## FM-01K reconciliation checkpoint — 27 December 2026
+
+- PR #285 recovery-rotation and sync-conflict coverage is merged to `staging-next` (squash `4034f7cae500f1b06cdf5442e8b9a09e07cd06bc`).
+- PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
+- Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
+- Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.

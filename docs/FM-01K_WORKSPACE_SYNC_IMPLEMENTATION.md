@@ -70,3 +70,11 @@ Settings changes share the record mutation's idempotency key, workspace revision
 The source PRs are merged. The dedicated staging Worker was automatically deployed after merge: active deployment `2c4572af-3da2-474a-b563-60b785f43ddf`, 100% on version `ba658f7e-abc7-4504-a070-900c39165480` (version 5). Its version metadata confirms the stable staging origin/RP ID and dedicated staging D1 binding. The live staging D1 was checked after merge and still reports migrations 0001–0006 only; migration 0007 is **not applied**. Post-merge Pages verification caught a duplicate `SyncCollection` type import in the combined branch; it was removed in commit `891b3ef23b46da6f0a821c7d40286eb75ad71fdd`. Cloudflare Pages Preview deployment `c1f392d5-cdb3-4a3a-9da6-bfe9d2885a6a` then passed build and deploy for that exact source commit and updated the stable alias. Next: explicitly approve/apply migration 0007 to the dedicated staging D1, verify the stable-origin Pages → Worker → D1 browser path, then complete iPhone sync acceptance.
 
 No real financial records have been imported or synced. No production or legacy resource has been modified. PR merge commits affect only `staging-next`. Production cutover requires a separate explicit approval after migration, backup, reconciliation, recovery and rollback acceptance.
+
+
+## FM-01K reconciliation checkpoint — 27 December 2026
+
+- PR #285 recovery-rotation and sync-conflict coverage is merged to `staging-next` (squash `4034f7cae500f1b06cdf5442e8b9a09e07cd06bc`).
+- PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
+- Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
+- Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.
