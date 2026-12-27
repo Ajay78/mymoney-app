@@ -1322,3 +1322,10 @@ Tightened linked repayment validation: a transaction's `lendingLoanId` and `lend
 ### FM-01K — liability migration integrity (27 December 2026)
 - Reciprocal liability/reminder relationship validation and nested balance-history ID/value checks are included in the deterministic legacy candidate audit.
 - Candidate remains dry-run only (canImport: false); real-data import and production release are not enabled.
+
+
+### FM-01K — paid commitment and singular occurrence-link validation (27 December 2026)
+
+- A commitment marked paid must retain a resolvable link to its existing transaction. The dry-run refuses a paid commitment with no transaction reference and never synthesizes a replacement expense.
+- A supplied singular recurring-occurrence transactionId must be a non-empty string; malformed values are no longer silently normalized to an empty link list.
+- Added synthetic regression coverage for both malformed cases. Import remains disabled; no personal backup, workspace write, cloud connection, production or legacy service change is included.
