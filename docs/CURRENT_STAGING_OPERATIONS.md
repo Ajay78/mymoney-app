@@ -285,3 +285,7 @@ All four PRs were merged successfully on 27 December 2026 in dependency order, u
 - The local pre-hydration archive remains downloadable from Settings. Do not delete local records or import them automatically.
 - Public branch previews remain synthetic-only. Production `main`, production Pages/Worker/D1, OAuth/Drive and legacy services remain untouched. Production cutover requires separate explicit approval.
 
+
+## FM-01K read-back reconciliation update — 27 December 2026
+
+Draft PR #289 adds read-only reconciliation logic and synthetic tests only. No importer, D1 write, migration, or real financial data is involved. The helper requires exact collection/settings equality, correct workspace/revision, commit audit evidence, and an independently recalculated financial projection. The remote projection adapter is not yet implemented, so this is not import acceptance. See [reconciliation requirements](FM-01K_IMPORT_READBACK_RECONCILIATION.md).
