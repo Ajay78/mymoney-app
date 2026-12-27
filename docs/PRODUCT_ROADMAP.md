@@ -1363,3 +1363,10 @@ Status: implementation in progress; exact-head TypeScript, ESLint, unit tests, p
 - iPhone Safari / Home Screen acceptance remains pending. PR #260 is open and unmerged; explicit merge approval is still required.
 - A separate legacy Worker Builds check ran `npx wrangler preview` and failed because the existing Wrangler configuration has no `previews` block for its D1 binding. No Worker code/configuration was changed and no Worker deployment occurred. Do not add D1 preview configuration as part of this frontend-only PR; retain this as a separate infrastructure task.
 - No production `main`, Pages, Worker, D1, API, OAuth, Google Drive or real financial data was changed.
+
+
+### FM-01J iPhone review usability correction — 27 December 2026
+- The first iPhone review found that Data Health appeared empty because the detailed synthetic dataset loader was only reachable from More, while the direct Data Health entry initially used the small baseline workspace. The isolated staging-only Load sample data / Reset sample data controls are now also visible at the top of Data Health.
+- All seven Data Health groups remain visible with explicit zero-item states, rather than disappearing when no findings are present.
+- Settings now explains that Choose backup file opens the iOS Files picker and that validation counts plus Replace / Cancel appear only after a compatible My Money JSON file is selected; it is not a list of saved backups.
+- The usability correction is on the same FM-01J branch/PR #260. Exact-head CI and the refreshed Pages preview are pending; no iPhone acceptance or merge is implied.
