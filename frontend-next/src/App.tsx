@@ -174,10 +174,11 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     if (!file) return;
     setBusy(true);
     try {
-      const sourceText = await file.text();
+      const sourceBytes = new Uint8Array(await file.arrayBuffer());
+      const sourceText = new TextDecoder("utf-8", { fatal: true }).decode(sourceBytes);
       const parsed: unknown = JSON.parse(sourceText);
       const result = convertLegacyBackup(parsed);
-      const manifest = await buildLegacyMigrationManifest(sourceText, result);
+      const manifest = await buildLegacyMigrationManifest(sourceText, result, undefined, undefined, sourceBytes);
       setLegacyFileName(file.name);
       setLegacyPreview(result);
       setLegacyManifest(manifest);
