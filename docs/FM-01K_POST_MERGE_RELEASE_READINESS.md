@@ -102,3 +102,69 @@ Recommended next sequence:
 5. Keep migration import disabled until a separately reviewed atomic import, pre-import export and rollback design exists.
 
 **Guardrails:** `staging-next` only; public previews remain synthetic-data-only; preserve the frozen legacy app and its data; no personal backup upload; no Worker/D1/Drive/OAuth mutation; no production merge or release.
+
+
+## 7. Backend transfer audit — 27 December 2026
+
+**Scope:** Read-only source and live Cloudflare architecture review of the legacy authentication/backup Worker and the Next staging API. No endpoint was invoked, no D1 SQL was run, and no secret value or personal Drive data was read.
+
+### 7.1 Legacy Worker capability inventory
+
+The repository-root `src/index.js` is a Cloudflare Worker, not a complete financial-record CRUD backend. Its observed routes are:
+
+- `/oauth/start` and `/oauth/callback`: Google OAuth authorization-code flow with OpenID/email and Google Drive appData scope.
+- `/session/exchange`, `/session/status`, `/session/revoke`: short-lived handoff exchange and hashed bearer-session storage.
+- `/backup/inspect`: read-only inspection of matching Drive appData backup files and their collection counts.
+- `/backup` GET/PUT: read or write the legacy `MyMoneyBackup.json` file.
+- `/health` and `/db-check`: service/database diagnostics.
+
+The Worker stores OAuth state, encrypted Google refresh credentials, one-time handoffs and hashed sessions in D1 tables named `oauth_states`, `google_credentials`, `oauth_handoffs` and `sessions`. Refresh-token encryption depends on `APP_ENCRYPTION_KEY`; OAuth token exchange depends on Google client credentials. The Worker does not expose the Next app's financial workspace as a set of D1 CRUD endpoints.
+
+The Worker currently hard-codes the legacy GitHub Pages origin, OAuth callback URL and post-auth redirect URL. Its CORS allowlist is also the legacy origin. These values must become explicit environment-specific configuration before the same capability can serve Next. OAuth redirect URI registration must be updated deliberately; it must not be guessed or changed in production during staging work.
+
+The Drive backup identity is the legacy `MyMoneyBackup.json` file in Google Drive `appDataFolder`. Reusing the OAuth connection does not mean Next should overwrite that legacy file. Next needs a distinct backup identity/namespace and its own validated versioned snapshot format.
+
+### 7.2 Next frontend and staging backend inventory
+
+- Next's current frontend remains synthetic/browser-local. It has no live financial API integration and no Google OAuth or Google Drive provider.
+- `frontend-next/src/backup/backup-manager.ts` implements IndexedDB same-device recovery only. The provider interface is an extension point, not a remote Drive implementation.
+- The current Next backup design explicitly defers remote backup and OAuth handoff until migration acceptance.
+- Live Cloudflare architecture inspection on 27 December confirms `mymoney-next-staging-api` is a separate Worker bound to the dedicated `mymoney-staging-db` (ID `44c9f8e1-6f03-4bf4-a022-3d43d001a5e3`). Its workers.dev endpoint is disabled. The integration-readiness audit records its deployed source as a fail-closed HTTP 503 placeholder and the staging D1 as having zero tables.
+- Live architecture inspection confirms the legacy `mymoney-app` Worker remains bound to production D1 `mymoney-db` (ID `cb2338d7-94ed-4934-8e63-f23972adc1a3`). Do not use it for staging requests or Wrangler preview/deploy.
+
+### 7.3 Important architecture clarification
+
+The existing legacy Worker is an authentication/session and Google Drive backup service. It is **not** the current canonical database API for all financial records. The legacy financial workspace is backed up as a JSON snapshot; the inspected Worker D1 schema is used for OAuth/session metadata. Therefore, “point Next at legacy D1” would not by itself migrate the user's accounts, transactions, investments, loans or lending history into a live D1 financial schema.
+
+The safe target is to transfer/adapt the proven OAuth and Drive integration into a Next-owned Worker, then separately design the Next financial data API and D1 schema. Do not put D1 credentials or Google secrets in the browser frontend.
+
+### 7.4 Reuse vs adaptation decision
+
+| Capability | Decision | Required work |
+|---|---|---|
+| OAuth authorization flow | Reuse the proven flow, adapt configuration | Environment-based callback/redirect/origin, state validation, scope review, staging-specific client and production cutover plan |
+| Session handoff | Reuse concepts, review implementation | Secure cookie or token handling, origin binding, expiry/revocation, CSRF/CORS review, rate limits and tests |
+| Refresh-token encryption | Reuse cryptographic pattern, not secret values | Independent staging key; documented production key custody/rotation and recovery |
+| D1 auth tables | Recreate through reviewed migrations in isolated staging D1 | Explicit schema migrations; no legacy Worker auto-DDL on request |
+| Google Drive API helpers | Reuse/adapt | Separate Next backup filename/namespace, pagination, size limits, checksum and immutable snapshot handling |
+| Legacy backup inspect/restore | Preserve as legacy recovery capability | Do not point Next restore at or overwrite the legacy file; implement validated Next snapshot preview/restore |
+| Financial records in D1 | New design required | Define canonical schema, transactional write API, constraints, idempotency and migration/reconciliation plan |
+| Legacy Worker | Keep unchanged during transition | Retire only after Next auth/backup and production cutover are accepted |
+
+### 7.5 Required implementation sequence
+
+1. Approve a Next backend contract and environment model; keep this audit read-only until the design is reviewed.
+2. Create a separate Worker source/config for Next that cannot import the root production Wrangler config. Add automated checks rejecting production D1 IDs, production Worker names and production origins in staging configuration.
+3. Implement and test auth/session modules with mocked Google responses first. Do not copy production OAuth secrets or refresh tokens into staging.
+4. Add reviewed D1 migrations for auth/session tables to the isolated staging D1. Avoid schema creation as an implicit side effect of every request.
+5. Implement a Next-specific Drive provider behind the existing backup provider contract, with a separate snapshot identity, format version, checksum, size limit, read-back and restore preview. Use mocked Drive tests before any real Google account connection.
+6. Separately design the financial-record D1 schema/API. Reconcile it against the accepted legacy-to-Next field map; do not assume the four auth tables are the financial database.
+7. Complete synthetic end-to-end tests for sign-in/session lifecycle, API authorization, backup upload/list/read, checksum rejection, restore validation, expired/revoked credentials and provider failure.
+8. Only after staging acceptance, seek separate explicit approval for production OAuth configuration, production Worker/D1 changes and Google Drive activation.
+9. Keep the legacy Worker, OAuth setup, D1 data and Drive backup untouched through an agreed observation period. Disconnect/retire legacy only after verified cutover and recovery.
+
+### 7.6 Current decision and gates
+
+**Audit conclusion:** The backend capabilities are reusable, but not directly plug-and-play. OAuth redirect/origin configuration is legacy-specific; Next has no operational backend; the Next staging Worker is a placeholder; and the legacy Worker is still production-connected. The legacy D1 binding is not a ready-made Next financial-record database.
+
+**No implementation or production change was made by this audit.** No OAuth callback, CORS rule, secret, Worker, D1 binding, database schema, Drive file, Pages setting or deployment was changed. The migration/import gate remains closed, and the legacy app remains connected and untouched.
