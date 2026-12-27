@@ -21,6 +21,7 @@ let baseSnapshot: WorkspaceSnapshot | null = null;
 let baseSettings: Record<string, unknown> = {};
 let workspaceState: WorkspaceSyncState | null = null;
 let latestLocal: WorkspaceSnapshot | null = null;
+let applyLocalSnapshot: ((snapshot: WorkspaceSnapshot) => void) | null = null;
 let draining: Promise<void> | null = null;
 let bootstrapped = false;
 
@@ -277,6 +278,6 @@ export async function retryWorkspaceSync() {
   await drainQueue();
 }
 export function stopWorkspaceSync() {
-  activeWorkspaceId = ""; baseSnapshot = null; baseSettings = {}; workspaceState = null; latestLocal = null; bootstrapped = true;
+  activeWorkspaceId = ""; baseSnapshot = null; baseSettings = {}; workspaceState = null; latestLocal = null; applyLocalSnapshot = null; bootstrapped = true;
   publish("signed-out", "Signed out. Local workspace remains on this device.");
 }
