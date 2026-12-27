@@ -1330,3 +1330,10 @@ The Reports and Spending Analysis implementation has been reconciled onto the la
 
 ### FM-01K — Interactive navigation icon refresh
 After FM-01I Reports and FM-01J Settings are integrated, standardise navigation icons across desktop and mobile tabs. Preserve current navigation structure and labels; add subtle interactive states without increasing tab-bar height or creating visual clutter. Validate on the isolated staging preview and iPhone before merge.
+
+
+### FM-01K More-menu icon consistency follow-up — 27 December 2026
+- Extended the shared outlined SVG icon system into all ten More-menu shortcuts, including Settings & Backups.
+- Added matching outlined icon containers and hover, focus, press/tap feedback; retained shortcut labels, descriptions, ordering, and existing navigation destinations.
+- Reused the same icon artwork in the generic module placeholder and retained reduced-motion support. Added a regression test covering all ten More shortcuts and Reports navigation.
+- Exact-head CI and a refreshed isolated Pages preview are required before iPhone acceptance. PR #259 remains open and unmerged; production remains untouched.
