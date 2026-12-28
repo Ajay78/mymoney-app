@@ -1,5 +1,5 @@
 -- Source-only D1 migration v5. Single-owner WebAuthn persistence.
--- No routes consume these tables yet; Worker remains fail-closed.
+-- Authentication routes are wired in worker-next/src/index.js; these tables are required before deployment.
 CREATE TABLE auth_owner (
   owner_id TEXT PRIMARY KEY NOT NULL CHECK (length(trim(owner_id)) BETWEEN 1 AND 200),
   bootstrap_verifier_hash TEXT CHECK (bootstrap_verifier_hash IS NULL OR length(bootstrap_verifier_hash)=64),
