@@ -1,4 +1,4 @@
-const marker = "FM01K_SYNTHETIC_STAGING_FIXTURE_V1";
+const marker = "FM01K_SYNTHETIC_STAGING_FIXTURE_V2";
 
 export function createSyntheticLegacyBackupFixture() {
   return {
@@ -8,7 +8,8 @@ export function createSyntheticLegacyBackupFixture() {
       { id: "synthetic-account-main", name: "Synthetic Main Account", bank: "HDFC", type: "Savings", opening: 10000, openingDate: "2026-01-01", purpose: "Synthetic migration verification" }
     ],
     transactions: [
-      { id: "synthetic-transaction-expense", kind: "Expense", amount: 125, date: "2026-12-01", title: "Synthetic migration test expense", category: "Testing", accountId: "synthetic-account-main" }
+      { id: "synthetic-transaction-expense", kind: "Expense", amount: 125, date: "2026-12-01", title: "Synthetic migration test expense", category: "Testing", accountId: "synthetic-account-main" },
+      { id: "synthetic-transaction-expense-v2", kind: "Expense", amount: 126, date: "2026-12-02", title: "Synthetic migration test expense v2", category: "Testing", accountId: "synthetic-account-main" }
     ],
     assets: [], liabilities: [], budgets: [], goals: [], investments: [],
     recurringTemplates: [], recurringOccurrences: [], paymentCommitments: [],
