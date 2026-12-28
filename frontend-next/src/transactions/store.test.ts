@@ -391,4 +391,18 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(store.getSharedTransactions()).toEqual([]);
   });
 
+  it("parses a validated backup snapshot for recovery without mutating the active workspace", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const store = await import("./store");
+    const before = store.getWorkspaceSnapshot();
+    const backup = store.serializeWorkspaceBackup();
+    const recovered = store.parseWorkspaceBackupSnapshot(backup);
+    expect(recovered).toEqual(before);
+    recovered.accounts[0].name = "Changed only in recovery preview";
+    expect(store.getWorkspaceSnapshot()).toEqual(before);
+    expect(() => store.parseWorkspaceBackupSnapshot("{broken")).toThrow(/not valid JSON/);
+    expect(store.getWorkspaceSnapshot()).toEqual(before);
+  });
+
 });
