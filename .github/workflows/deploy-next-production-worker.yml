@@ -1,0 +1,48 @@
+name: Deploy My Money Next production Worker
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "worker-next/**"
+      - ".github/workflows/deploy-next-production-worker.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mymoney-next-production-worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Verify and deploy dedicated production Worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out production source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker-next/package-lock.json
+      - name: Install pinned dependencies
+        working-directory: worker-next
+        run: npm ci --no-audit --no-fund
+      - name: Run existing Worker tests
+        working-directory: worker-next
+        run: npm test
+      - name: Build production Worker bundle
+        working-directory: worker-next
+        run: npm run build:production
+      - name: Deploy only the dedicated production Worker
+        working-directory: worker-next
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 99a5015199b9e6194a79f1e160d4017f
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          npx wrangler deploy --config wrangler.production.jsonc --outdir production-bundle
