@@ -19,7 +19,7 @@ import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSn
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
 import { buildLegacyMigrationManifest, verifyMigrationSourceFingerprint, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
 import { buildLegacyImportPreflight, type LegacyImportPreflight } from "./transactions/legacy-import-preflight";
-import { createSyntheticLegacyBackupFixture, isApprovedSyntheticLegacyFixture } from "./transactions/synthetic-legacy-fixture";
+import { createSyntheticLegacyBackupFixture } from "./transactions/synthetic-legacy-fixture";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
 import { inspectLegacyImportRecoveryAtStartup } from "./transactions/legacy-import-startup-recovery";
@@ -111,7 +111,6 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   const [legacyPreflight, setLegacyPreflight] = useState<LegacyImportPreflight | null>(null);
   const [legacyPreflightMessage, setLegacyPreflightMessage] = useState("");
   const [legacyFileName, setLegacyFileName] = useState("");
-  const [legacySourceBytes, setLegacySourceBytes] = useState<Uint8Array | null>(null);
   const [dataMessage, setDataMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [backupStatus, setBackupStatus] = useState<BackupStatus>(() => getLocalBackupStatus(WORKSPACE_STORAGE_KEY));
@@ -177,13 +176,12 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     finally { setBusy(false); }
   }
   async function previewLegacyFile(file?: File) {
-    setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null);
+    setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName("");
     if (!file) return;
     setBusy(true);
     try {
       const sourceBytes = new Uint8Array(await file.arrayBuffer());
       const sourceText = new TextDecoder("utf-8", { fatal: true }).decode(sourceBytes);
-      setLegacySourceBytes(sourceBytes);
       const parsed: unknown = JSON.parse(sourceText);
       const result = convertLegacyBackup(parsed);
       const manifest = await buildLegacyMigrationManifest(sourceText, result, undefined, undefined, sourceBytes);
