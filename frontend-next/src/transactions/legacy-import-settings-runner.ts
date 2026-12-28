@@ -18,6 +18,7 @@ import {
   verifyMigrationSourceFingerprint
 } from "./legacy-migration-safety";
 import { getWorkspaceSnapshot, hydrateWorkspaceFromRemote, isTestWorkspaceEnabled, serializeWorkspaceBackup, type WorkspaceSnapshot } from "./store";
+import { isApprovedSyntheticLegacyFixture } from "./synthetic-legacy-fixture";
 
 export type SettingsLegacyImportResult = Readonly<{
   outcome: "committed" | "not_committed" | "blocked";
@@ -50,6 +51,9 @@ export async function runSyntheticStagingLegacyImport(args: {
     || new URLSearchParams(window.location.search).get("testData") === "1"
     || isTestWorkspaceEnabled()) {
     throw new Error("The first migration run is restricted to the stable synthetic staging workspace. Personal data and production are not allowed here.");
+  }
+  if (!isApprovedSyntheticLegacyFixture(args.sourceBytes)) {
+    throw new Error("Public staging accepts only the exact built-in synthetic test fixture. Personal backups and arbitrary files are blocked before any workspace access or write.");
   }
   if (!await verifyMigrationSourceFingerprint(args.sourceBytes, args.sourceSha256)) {
     throw new Error("The selected source file changed after preview. Select it again and rerun the dry run.");
