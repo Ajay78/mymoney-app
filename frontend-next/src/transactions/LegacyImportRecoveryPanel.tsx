@@ -87,8 +87,9 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
             throw new Error("The rebuilt candidate collection counts differ from the original import journal.");
           }
         }
+        const checkpointScope = "legacy-migration:" + record.ownerId + ":" + record.workspaceId;
         const checkpoint = await readLocalCheckpoint(record.checkpointId);
-        if (!checkpoint || checkpoint.id !== record.checkpointId || checkpoint.scope !== WORKSPACE_STORAGE_KEY) {
+        if (!checkpoint || checkpoint.id !== record.checkpointId || checkpoint.scope !== checkpointScope) {
           throw new Error("The original pre-import checkpoint is missing or belongs to another local workspace.");
         }
         if (!await verifyMigrationSourceFingerprint(checkpoint.payload, record.checkpointSha256)) {
@@ -148,7 +149,7 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
         expectedPreImportRevision: assessment.record.preImportRevision,
         expectedPreImportSnapshot: assessment.preImportSnapshot,
         candidate: assessment.candidate,
-        checkpointScope: WORKSPACE_STORAGE_KEY,
+        checkpointScope: "legacy-migration:" + assessment.record.ownerId + ":" + assessment.record.workspaceId,
         importCreatedAt: assessment.record.createdAt,
         preImportRevisions: { ...assessment.record.preImportRevisions },
         controls
