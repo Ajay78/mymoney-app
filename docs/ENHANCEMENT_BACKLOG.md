@@ -835,3 +835,7 @@ Durable import journals now retain immutable pre-import collection revisions, an
 ## FM-01K interrupted-import recovery preview — 28 December 2026
 
 Settings now supports a read-only recovery preview for an already-submitted import: reselect the exact source, verify source/checkpoint fingerprints, rebuild the exact request hash, then check idempotency and remote read-back through the coordinator without resubmitting. Prepared and manual-recovery states remain blocked. Remaining work is full synthetic staging E2E across reload and all terminal/ambiguous server outcomes. New personal-data import submission stays disabled.
+
+## FM-01K synthetic restart/recovery E2E — 28 December 2026
+
+The client-side recovery protocol now has a deterministic end-to-end restart test: committed-after-lost-response recovers without a duplicate mutation, while an inconclusive not-found result stays blocked after reload. This is in-memory synthetic coverage, not live Worker/D1 verification. A disposable backend integration environment and separate approval remain outstanding; personal-data import submission is still disabled.
