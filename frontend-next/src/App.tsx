@@ -19,12 +19,10 @@ import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSn
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
 import { buildLegacyMigrationManifest, verifyMigrationSourceFingerprint, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
 import { buildLegacyImportPreflight, type LegacyImportPreflight } from "./transactions/legacy-import-preflight";
-import { runSyntheticStagingLegacyImport } from "./transactions/legacy-import-settings-runner";
 import { createSyntheticLegacyBackupFixture, isApprovedSyntheticLegacyFixture } from "./transactions/synthetic-legacy-fixture";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
 import { inspectLegacyImportRecoveryAtStartup } from "./transactions/legacy-import-startup-recovery";
-import LegacyImportRecoveryPanel from "./transactions/LegacyImportRecoveryPanel";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
 
@@ -225,36 +223,6 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setDataMessage("Synthetic-only migration fixture downloaded. This exact fixture is the only file accepted by the public staging import action.");
   }
-  async function runSyntheticLegacyImport() {
-    if (!legacyPreview?.candidate || !legacyManifest || !legacyPreflight?.eligible || !legacySourceBytes
-      || !isApprovedSyntheticLegacyFixture(legacySourceBytes)) return;
-    const confirmed = window.confirm(
-      "This will replace the authenticated STAGING workspace with the selected converted backup. Continue only if this file contains synthetic test data and no personal financial information. Never select your real My Money backup."
-    );
-    if (!confirmed) return;
-    setBusy(true);
-    try {
-      const result = await runSyntheticStagingLegacyImport({
-        candidate: legacyPreview.candidate,
-        sourceBytes: legacySourceBytes,
-        sourceSha256: legacyManifest.source.sha256,
-        mapperVersion: legacyManifest.mapperVersion,
-        mapperErrorCount: legacyPreview.issues.filter(item => item.severity === "error").length
-      });
-      if (result.outcome === "committed") {
-        setDataMessage("Synthetic staging migration committed. The server read-back, full collection reconciliation and audit evidence passed.");
-        setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null);
-      } else if (result.outcome === "not_committed") {
-        setDataMessage(result.reason ?? "The synthetic import was not committed. The original staging workspace is unchanged.");
-      } else {
-        setDataMessage("Migration is safely blocked and workspace editing/sync remain paused: " + (result.reason ?? "review recovery before continuing."));
-      }
-    } catch (error) {
-      setDataMessage(error instanceof Error ? error.message : "Synthetic staging migration could not start. No import was confirmed.");
-    } finally {
-      setBusy(false);
-    }
-  }
   function confirmImport() {
     if (!importDraft || !importPreview) return;
     setBusy(true);
@@ -318,14 +286,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
           <p>Exact request size: {legacyPreflight.requestByteLength === null ? "not calculated (change limit exceeded or revision unavailable)" : `${legacyPreflight.requestByteLength.toLocaleString("en-IN")} bytes`} · limits: {legacyPreflight.limits.maxChanges} changes / {legacyPreflight.limits.maxRequestBytes.toLocaleString("en-IN")} bytes.</p>
           <p><strong>{legacyPreflight.eligible ? "Preflight checks passed" : "Preflight blocked"}</strong></p>
           {legacyPreflight.blockers.length > 0 && <ul>{legacyPreflight.blockers.map((item, index) => <li key={index}>{item}</li>)}</ul>}
-          {legacyPreflight.eligible && legacyPreview.candidate && legacySourceBytes
-            && isApprovedSyntheticLegacyFixture(legacySourceBytes)
-            && window.location.hostname === "staging-next.mymoney-next-staging.pages.dev"
-            && !isTestWorkspaceEnabled() && <div className="settings-data-actions">
-              <button type="button" className="ds-button ds-button--primary" disabled={busy} onClick={() => void runSyntheticLegacyImport()}>
-                Run synthetic staging migration
-              </button>
-            </div>}
+        </div>}
         </div>}
         {legacyPreflightMessage && <p role="status"><strong>Live workspace preflight unavailable:</strong> {legacyPreflightMessage}</p>}
         {legacyManifest?.diagnostics.unmappedSettings.length ? <p>Settings not mapped: {legacyManifest.diagnostics.unmappedSettings.join(", ")}.</p> : null}
@@ -343,7 +304,6 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       </div>}
       <p className="settings-footnote">This is a validation-only step. The selected file is processed in this browser and is not uploaded. The live comparison performs read-only authenticated workspace reads only. It does not import records, create recovery points, alter the current workspace, or connect to Google Drive. A passed preflight is not approval to import; import submission remains disabled.</p>
     </section>
-    <LegacyImportRecoveryPanel preview={legacyPreview} manifest={legacyManifest} />
     <section className="settings-card" aria-labelledby="settings-data-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Local data file</h2><p>Export a private copy or restore a validated file.</p></span></div>
       <p className="settings-footnote">This is a device-local JSON file, not cloud backup or sync. Files contain financial records: keep them private. The current public staging preview is for synthetic test data only—never import personal financial data here.</p>
