@@ -7,7 +7,7 @@ type TestJournalRecord = {
   checkpointSha256: string; mapperVersion: string; preImportRevision: number;
   preImportRevisions: Record<string, number>; expectedCollectionCounts: Record<string, number>;
   status: "prepared" | "submitted" | "unknown" | "committed" | "not_committed" | "needs_manual_recovery";
-  createdAt: string; updatedAt: string;
+  createdAt: string; updatedAt: string; reason?: string;
 };
 
 const mocks = vi.hoisted(() => ({
@@ -120,6 +120,17 @@ describe("legacy import recovery panel", () => {
     expect(mocks.getIdempotencyResult).toHaveBeenCalledWith("workspace-test", "idem-test");
     expect(mocks.execute).not.toHaveBeenCalled();
     expect(screen.getByText(/full reconciliation cannot be completed without the checkpoint/i)).toBeInTheDocument();
+  });
+
+  it("performs a read-only server lookup for a manual-recovery journal without retrying or unlocking", async () => {
+    mocks.records = [{ ...record("needs_manual_recovery"), reason: "Checkpoint verification failed." }];
+    render(<LegacyImportRecoveryPanel preview={preview} manifest={manifest} />);
+    await waitFor(() => expect(screen.getByText(/manual-recovery journal inspected using a read-only server lookup/i)).toBeInTheDocument());
+    expect(mocks.getIdempotencyResult).toHaveBeenCalledWith("workspace-test", "idem-test");
+    expect(screen.getByText(/server reports that the original request committed/i)).toBeInTheDocument();
+    expect(screen.getByText(/Saved recovery reason: Checkpoint verification failed/i)).toBeInTheDocument();
+    expect(mocks.execute).not.toHaveBeenCalled();
+    expect(mocks.createRuntime).not.toHaveBeenCalled();
   });
 
   it("does not offer an outcome check for a merely prepared journal", async () => {
