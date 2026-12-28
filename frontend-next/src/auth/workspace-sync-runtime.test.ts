@@ -2,6 +2,24 @@ import { describe, expect, it } from "vitest";
 import { createFullTestSnapshot } from "../transactions/test-fixtures";
 import { mergeWorkspaceSnapshots } from "./workspace-sync-runtime";
 
+describe("workspace sync exclusive-operation barrier", () => {
+  it("pauses outbound sync until the exclusive operation is explicitly resumed", async () => {
+    const runtime = await import("./workspace-sync-runtime");
+    await runtime.freezeWorkspaceSyncForExclusiveOperation("Synthetic import verification");
+    expect(runtime.isWorkspaceSyncFrozenForExclusiveOperation()).toBe(true);
+    await runtime.resumeWorkspaceSyncAfterExclusiveOperation();
+    expect(runtime.isWorkspaceSyncFrozenForExclusiveOperation()).toBe(false);
+  });
+
+  it("keeps sync blocked when an exclusive operation has an ambiguous outcome", async () => {
+    const runtime = await import("./workspace-sync-runtime");
+    await runtime.keepWorkspaceSyncBlockedForExclusiveOperation("Synthetic recovery is inconclusive");
+    expect(runtime.isWorkspaceSyncFrozenForExclusiveOperation()).toBe(true);
+    await runtime.resumeWorkspaceSyncAfterExclusiveOperation();
+    expect(runtime.isWorkspaceSyncFrozenForExclusiveOperation()).toBe(false);
+  });
+});
+
 describe("workspace sync three-way reconciliation", () => {
   it("keeps disjoint server and device edits without overwriting either side", () => {
     const base = createFullTestSnapshot();
