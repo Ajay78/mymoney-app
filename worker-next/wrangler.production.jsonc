@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "mymoney-next-prod-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-27",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "AUTH_ORIGIN": "https://mymoney-next.pages.dev",
+    "AUTH_RP_ID": "mymoney-next.pages.dev",
+    "AUTH_RP_NAME": "My Money"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mymoney-next-prod-db",
+      "database_id": "2a483471-c8eb-489a-be50-76e97170fe0f",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
