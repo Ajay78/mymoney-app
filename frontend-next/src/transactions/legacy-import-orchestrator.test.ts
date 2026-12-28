@@ -24,7 +24,7 @@ async function setup(status: "committed" | "rejected" | "not_found_now" | "in_pr
     ownerId: "owner-test", workspaceId: "workspace-test", importId: "import-test",
     idempotencyKey: "idempotency-test", requestSha256: await sha256ImportRequest(body),
     sourceSha256: "b".repeat(64), checkpointId: "checkpoint-test", checkpointSha256: "c".repeat(64),
-    mapperVersion: "test-v1", preImportRevision: 3, expectedCollectionCounts: { accounts: 1 }
+    mapperVersion: "test-v1", preImportRevision: 3, preImportRevisions: { accounts: 2 }, expectedCollectionCounts: { accounts: 1 }
   }, "2026-12-27T10:00:00.000Z");
   const before: ImportRemoteSnapshot = { workspaceId: "workspace-test", revision: 3, value: { imported: false } };
   const after: ImportRemoteSnapshot = { workspaceId: "workspace-test", revision: status === "rejected" ? 3 : 4, value: status === "rejected" ? { imported: false } : { imported: true } };

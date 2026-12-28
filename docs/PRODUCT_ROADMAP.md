@@ -1663,3 +1663,12 @@ The implementation batch now includes a read-only idempotency lookup foundation 
 - [x] Test unresolved, clear, storage-error and resume-error states, plus scoped trusted hydration.
 - [ ] Build reviewed recovery UI to resolve a blocked journal using original checkpoint, exact request, idempotency evidence and fresh remote reconciliation.
 - [ ] Only after that recovery UI is verified, connect a synthetic-only import workflow. Personal-data import remains disabled.
+
+### FM-01K recovery evidence — 28 December 2026
+
+- [x] Persist immutable pre-import collection revisions in the durable journal, with strict validation and identity comparison.
+- [x] Add a detached, read-only workspace backup parser for verified checkpoint reconstruction.
+- [x] Test revision immutability, invalid revision maps and non-mutating checkpoint parsing.
+- [ ] Build a recovery preview that reselects the exact source file, verifies source SHA-256 and mapper version, reads the matching checkpoint and reconstructs the exact request hash.
+- [ ] Only then allow the existing coordinator to inspect idempotency/read-back evidence; unknown outcomes remain blocked.
+- [ ] Keep personal-data import disabled until the recovery preview and complete synthetic end-to-end restart tests pass.
