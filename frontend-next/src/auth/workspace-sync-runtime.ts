@@ -48,8 +48,20 @@ export async function readWorkspaceImportPreflightState(): Promise<{
   pendingOfflineWrites: number;
   mutationInFlight: boolean;
 }> {
-  if (status !== "synced" || !activeWorkspaceId || !baseSnapshot || !workspaceState || exclusiveOperationReason) {
-    throw new Error("A fully synced, unlocked workspace is required for a read-only import preflight.");
+  if (exclusiveOperationReason) {
+    throw new Error("Workspace sync is paused for safety: " + exclusiveOperationReason);
+  }
+  if (status !== "synced") {
+    throw new Error("Workspace sync is not ready for import preflight (status: " + status + "). " + message);
+  }
+  if (!activeWorkspaceId) {
+    throw new Error("No authenticated workspace is active. Sign in with the workspace owner passkey, then retry.");
+  }
+  if (!baseSnapshot) {
+    throw new Error("The authenticated workspace baseline has not loaded yet. Wait for workspace sync to finish, then retry.");
+  }
+  if (!workspaceState) {
+    throw new Error("Workspace revision metadata has not loaded. Retry after the workspace finishes syncing.");
   }
   if (connecting || draining) throw new Error("Workspace sync or a mutation is still in progress. Wait for it to finish and retry.");
   const queued = await loadQueue();

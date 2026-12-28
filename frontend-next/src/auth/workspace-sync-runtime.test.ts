@@ -125,3 +125,13 @@ describe("workspace sync three-way reconciliation", () => {
     expect(result.snapshot.lendingPoolOpeningBalance?.id).toBe("local-opening");
   });
 });
+
+describe("workspace import preflight diagnostics", () => {
+  it("reports the retained safety lock instead of a generic sync message", async () => {
+    const runtime = await import("./workspace-sync-runtime");
+    await runtime.keepWorkspaceSyncBlockedForExclusiveOperation("A previous import has an unresolved recovery journal (prepared).");
+    await expect(runtime.readWorkspaceImportPreflightState()).rejects.toThrow(
+      "Workspace sync is paused for safety: A previous import has an unresolved recovery journal (prepared)."
+    );
+  });
+});

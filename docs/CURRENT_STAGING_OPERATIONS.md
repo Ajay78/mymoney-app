@@ -330,3 +330,12 @@ The open implementation batch adds a read-only idempotency lookup helper and pro
 - PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
 - Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
 - Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.
+
+
+## Legacy import preflight diagnostics (2026-12-28)
+
+The read-only legacy import preflight now reports the specific workspace readiness barrier rather than collapsing all cases into a generic message. It distinguishes a retained exclusive-operation/recovery lock, non-synced status (including its current safe status detail), missing authenticated workspace, missing server baseline, and missing revision metadata.
+
+These are diagnostics only. They do not release a recovery lock, change workspace data, bypass owner verification, or weaken the requirement for a synced owner workspace and an empty offline-write queue. If an unresolved import journal or recovery-storage error is reported, use the Import recovery panel and preserve browser storage; do not clear site data to try to unblock the workspace.
+
+Staging verification: deploy this change only to the isolated staging Pages project and check with the synthetic fixture. Production remains unchanged until staging validation and explicit approval.
