@@ -10,7 +10,7 @@
     "test": "node --test",
     "build:auth-check": "wrangler deploy --dry-run --config wrangler.auth-check.jsonc --outdir .wrangler/auth-check",
     "build:staging": "wrangler deploy --dry-run --config wrangler.jsonc --outdir staging-bundle",
-    "verify": "npm test && npm run build:auth-check && npm run build:staging",
+    "verify": "npm test && npm run build:auth-check && npm run build:staging && npm run build:production",
     "build:production": "wrangler deploy --dry-run --config wrangler.production.jsonc --outdir production-bundle"
   },
   "dependencies": {
