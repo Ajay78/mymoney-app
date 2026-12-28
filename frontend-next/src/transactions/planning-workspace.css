@@ -1,0 +1,637 @@
+.planning-workspace { padding-bottom: 28px; }
+.planning-toolbar { display:flex; align-items:end; justify-content:space-between; gap:12px; margin:18px 0 14px; }
+.planning-toolbar label,.planning-form-panel label { display:grid; gap:7px; color:#607168; font-size:11px; font-weight:650; }
+.planning-month-control { display:grid; gap:7px; min-width:0; color:#607168; font-size:11px; font-weight:650; }
+.planning-month-picker { display:flex; align-items:center; justify-content:center; gap:6px; width:min(100%,420px); margin:0 auto; }
+.planning-month-picker input[type="month"] { flex:1; min-width:0; width:100%; min-height:44px; height:44px; padding:7px 10px; border:1px solid #dfe8e2; border-radius:9px; background:#fff; color:#26372f; font:700 16px/1.2 Manrope,sans-serif; text-align:center; appearance:none; -webkit-appearance:none; }
+.planning-month-picker button { flex:0 0 38px; width:38px; height:44px; padding:0; border:1px solid #dfe8e2; border-radius:9px; background:#fff; color:#426456; font-size:25px; line-height:1; }
+.planning-month-picker .planning-current-month { flex:0 0 auto; width:auto; padding:0 11px; font-size:10px; font-weight:700; white-space:nowrap; }
+.goals-toolbar { display:flex; justify-content:flex-end; margin:16px 0 12px; }
+.goals-layout { display:flex; flex-direction:column; }
+.goals-layout .planning-form-panel { order:-1; width:100%; }
+.planning-toolbar input,.planning-form-panel input,.planning-form-panel select { width:100%; min-height:42px; padding:10px 11px; border:1px solid #dfe8e2; border-radius:9px; background:#fff; color:#26372f; font:inherit; font-size:13px; }
+.planning-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-bottom:14px; }
+.planning-summary { min-width:0; padding:16px; border:1px solid var(--line); border-radius:13px; background:#fff; }
+.planning-summary span,.planning-summary small { display:block; color:#87958d; font-size:10px; }
+.planning-summary strong { display:block; margin:8px 0 4px; font-family:Manrope,sans-serif; font-size:clamp(18px,2vw,24px); letter-spacing:-.6px; }
+.planning-layout { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(260px,.8fr); gap:14px; align-items:start; }
+.planning-list-panel,.planning-form-panel { min-width:0; padding:18px; border:1px solid var(--line); border-radius:13px; background:#fff; }
+.planning-panel-heading,.planning-record-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.planning-panel-heading h2,.planning-form-panel h2 { margin:0 0 5px; font-family:Manrope,sans-serif; font-size:14px; }
+.planning-panel-heading p,.planning-form-panel>div>p { margin:0; color:#94a198; font-size:10px; }
+.planning-panel-heading>span { color:#7c8b82; font-size:10px; white-space:nowrap; }
+.planning-record-list { display:grid; gap:0; margin-top:14px; }
+.planning-record { padding:15px 0; border-top:1px solid #edf1ee; }
+.planning-record-top>div:first-child { min-width:0; }
+.planning-record-top strong,.planning-record-top small { display:block; }
+.planning-record-top strong { font-size:12px; }
+.planning-record-top small { margin-top:4px; color:#89978f; font-size:10px; }
+.planning-record-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.planning-record-actions button { padding:3px 0; border:0; background:transparent; color:#28765d; font-size:10px; font-weight:700; }
+.planning-status { padding:5px 7px; border-radius:6px; background:#eef5f0; color:#39775b; font-size:9px; font-weight:700; white-space:nowrap; }
+.planning-status.near-limit,.planning-status.behind-plan { background:#fbf3e8; color:#9a6b2e; }
+.planning-status.over-budget { background:#faece9; color:#a34e3e; }
+.planning-progress { height:6px; margin:12px 0 6px; overflow:hidden; border-radius:10px; background:#edf1ee; }
+.planning-progress i { display:block; height:100%; border-radius:inherit; background:#4c9676; }
+.planning-remaining { color:#87958d; font-size:10px; }
+.planning-empty { padding:35px 12px; text-align:center; }
+.planning-empty strong { font-size:12px; }
+.planning-empty p { max-width:280px; margin:7px auto 0; color:#94a198; font-size:10px; line-height:1.5; }
+.planning-form-panel { display:grid; gap:14px; }
+.planning-form-panel>div:first-child { margin-bottom:2px; }
+.planning-form-panel input,.planning-form-panel select { margin-top:0; }
+.planning-primary,.planning-secondary { min-height:39px; padding:9px 13px; border-radius:9px; font-size:11px; font-weight:700; }
+.planning-primary { border:0; background:#c7f36b; color:#172b36; }
+.planning-secondary { border:1px solid #dce6df; background:#fff; color:#426456; }
+.planning-form-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.planning-error { margin:0; color:#ad5143; font-size:10px; line-height:1.4; }
+.planning-notice { margin:12px 0 0; color:#367456; font-size:11px; font-weight:650; }
+.planning-footnote,.planning-form-note { margin:12px 0 0; color:#98a49d; font-size:10px; line-height:1.5; }
+.planning-optional { color:#9aa69f; font-size:9px; font-weight:500; }
+.planning-two-fields { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+.goal-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:13px 0 8px; }
+.goal-metrics span { min-width:0; }
+.goal-metrics small,.goal-metrics strong { display:block; }
+.goal-metrics small { color:#9aa69f; font-size:9px; }
+.goal-metrics strong { margin-top:4px; font-size:11px; overflow-wrap:anywhere; }
+@media(max-width:760px) {
+ .planning-workspace { padding-bottom: calc(116px + env(safe-area-inset-bottom)); }
+ .planning-toolbar { align-items:stretch; flex-direction:column; }
+ .planning-month-control { width:100%; text-align:center; }
+ .planning-month-picker { width:100%; }
+ .goals-toolbar { justify-content:stretch; }
+ .goals-toolbar button { width:100%; min-height:44px; }
+ .planning-summary-grid { gap:8px; }
+ .planning-summary { padding:12px 10px; }
+ .planning-summary span,.planning-summary small { font-size:9px; }
+ .planning-summary strong { font-size:16px; }
+ .planning-layout { grid-template-columns:1fr; }
+ .planning-list-panel,.planning-form-panel { padding:15px; }
+ .planning-record-top { flex-direction:column; gap:8px; }
+ .planning-record-actions { justify-content:flex-start; }
+ .goal-metrics { gap:5px; }
+ .goal-metrics strong { font-size:10px; }
+}
+@media(max-width:360px) { .planning-summary strong { font-size:14px; } .planning-two-fields { grid-template-columns:1fr; } }
+
+.planning-tabs { display:flex; gap:8px; margin:14px 0 4px; padding:4px; border:1px solid #e1e9e3; border-radius:12px; background:#f7faf7; }
+.planning-tabs button { flex:1; min-height:42px; border:0; border-radius:9px; background:transparent; color:#52675d; font-weight:650; }
+.planning-tabs button[aria-selected="true"] { background:#fff; color:#1d3c2d; box-shadow:0 1px 4px #193b241c; }
+.planning-workspace select, .planning-workspace textarea { width:100%; box-sizing:border-box; border:1px solid #dce5df; border-radius:9px; padding:11px 12px; background:#fff; color:#1d3027; font:inherit; }
+@media(max-width:760px) { .planning-tabs button { font-size:12px; padding:8px 5px; } }
+
+.planning-drilldown-toggle { margin-top:8px; padding:6px 0; border:0; background:transparent; color:#365d48; font-size:12px; font-weight:700; cursor:pointer; }
+.planning-budget-transactions { display:grid; gap:8px; margin-top:10px; padding:12px; border-radius:10px; background:#f7faf8; }
+.planning-budget-transaction { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #e5ece7; }
+.planning-budget-transaction:last-child { border-bottom:0; }
+.planning-budget-transaction span { display:grid; gap:3px; min-width:0; }
+.planning-budget-transaction strong { font-size:12px; overflow-wrap:anywhere; }
+.planning-budget-transaction small { color:#718078; font-size:10px; }
+.planning-budget-transaction button { border:1px solid #d7e2da; border-radius:8px; background:#fff; color:#365d48; padding:7px 9px; font-size:11px; font-weight:650; }
+@media(max-width:480px) { .planning-budget-transaction { grid-template-columns:minmax(0,1fr) auto; } .planning-budget-transaction button { grid-column:1/-1; justify-self:start; } }
+
+/* Mobile-safe planning forms and date controls */
+.planning-form-panel, .planning-form-panel * { box-sizing:border-box; }
+.planning-form-panel input[type="date"] { display:block; width:100%; max-width:100%; min-width:0; box-sizing:border-box; }
+.planning-panel-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.budgets-layout { display:flex; flex-direction:column; }
+.budgets-layout .planning-form-panel { width:100%; }
+.calendar-month-label { flex:1; min-width:0; text-align:center; color:#26372f; font-size:14px; }
+.calendar-panel { margin-bottom:14px; }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; margin-top:14px; }
+.calendar-weekday { padding:7px 0; text-align:center; color:#87958d; font-size:10px; font-weight:700; }
+.calendar-day { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:7px; min-width:0; min-height:66px; padding:8px 2px; border:1px solid #e7eee9; border-radius:9px; background:#fff; color:#26372f; }
+.calendar-day[aria-pressed="true"] { border-color:#4c9676; background:#eff7f1; box-shadow:inset 0 0 0 1px #4c9676; }
+.calendar-day.outside-month { opacity:.38; }
+.calendar-day-number { font-size:12px; font-weight:700; }
+.calendar-day-dots { display:flex; align-items:center; justify-content:center; gap:3px; min-height:7px; }
+.calendar-day-dots i,.calendar-legend i { display:inline-block; width:6px; height:6px; border-radius:50%; background:#4c9676; }
+.calendar-day-dots .scheduled-dot,.calendar-legend .scheduled-dot { background:#d49a43; }
+.calendar-day-dots small { font-size:8px; color:#607168; }
+.calendar-day-details { margin-top:18px; padding-top:14px; border-top:1px solid #edf1ee; }
+.calendar-legend { display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; color:#87958d; font-size:10px; }
+.calendar-legend span { display:flex; align-items:center; gap:6px; }
+@media(max-width:760px) {
+ .planning-two-fields { grid-template-columns:minmax(0,1fr); }
+ .calendar-day { min-height:54px; padding:7px 1px; }
+ .calendar-grid { gap:3px; }
+ .planning-panel-actions { align-items:flex-start; }
+}
+
+/* Final iPhone layout fixes */
+.planning-form-panel label { min-width:0; width:100%; }
+.planning-form-panel label input,
+.planning-form-panel label select,
+.planning-form-panel label textarea,
+.planning-form-panel input[type="date"] {
+  display:block; width:100%; min-width:0; max-width:100%; box-sizing:border-box;
+}
+.planning-form-panel input[type="date"] {
+  -webkit-appearance:none; appearance:none; min-height:44px;
+  padding:10px 9px; font-size:16px; line-height:1.2;
+}
+.planning-two-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.planning-two-fields > label { min-width:0; }
+.planning-form-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.planning-form-heading > div { min-width:0; }
+.planning-form-heading .planning-secondary { flex:0 0 auto; min-width:58px; }
+.planning-record > .planning-remaining { display:block; margin-top:8px; }
+.planning-record > .planning-drilldown-toggle { display:block; width:max-content; max-width:100%; margin-top:7px; }
+.planning-panel-actions { min-width:0; }
+.planning-panel-actions .planning-primary { white-space:nowrap; }
+@media(max-width:760px) {
+ .planning-two-fields { grid-template-columns:minmax(0,1fr); }
+ .planning-panel-actions { flex-direction:column; align-items:flex-start; }
+ .planning-panel-actions .planning-primary { width:100%; }
+}
+
+/* Budget creation action sits before the saved monthly limits card. */
+.budgets-add-action { display:flex; justify-content:flex-start; margin:0 0 14px; }
+.budgets-add-action .planning-primary { min-width:180px; }
+@media(max-width:760px) {
+  .budgets-add-action .planning-primary { width:100%; }
+}
+
+/* Refined mobile planning layouts */
+.budgets-add-action { margin:0 0 10px; }
+.budgets-form-panel { width:100%; margin:0 0 14px; }
+.budgets-form-panel .planning-form-actions { justify-content:flex-start; }
+.goals-layout .planning-form-panel { order:-1; }
+.planning-form-actions { align-items:center; }
+.planning-form-actions .planning-primary,
+.planning-form-actions .planning-secondary { min-width:104px; }
+.planning-record-actions { min-width:0; flex-wrap:wrap; }
+.planning-record-actions button { min-height:32px; padding:5px 2px; }
+@media(max-width:760px) {
+ .budgets-add-action { margin-bottom:10px; }
+ .budgets-add-action .planning-primary { width:100%; min-height:46px; }
+ .budgets-form-panel { margin-bottom:12px; }
+ .planning-form-actions { display:flex; flex-direction:row; flex-wrap:wrap; gap:9px; }
+ .planning-form-actions .planning-primary,
+ .planning-form-actions .planning-secondary { flex:1 1 110px; min-height:44px; }
+}
+
+/* Keep the budget list and its create form full-width on narrow devices. */
+.planning-workspace.budgets-workspace,
+.budgets-layout,
+.budgets-layout .planning-list-panel,
+.budgets-form-panel { width:100%; max-width:none; min-width:0; box-sizing:border-box; }
+.budgets-form-panel { align-self:stretch; }
+
+
+/* Goals overview and focused manual progress update. */
+.goals-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
+.goals-toolbar > div { display:grid; gap:3px; color:#26372f; font-size:12px; }
+.goals-toolbar > div small { color:#87958d; font-size:10px; }
+.goals-summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:0 0 14px; }
+.goals-summary-grid .planning-summary { min-width:0; }
+.planning-date-warning { display:block; margin-top:7px; color:#a66b2d; font-size:10px; line-height:1.4; }
+.goal-plan-variance { display:block; margin-top:8px; color:#367456; font-size:10px; line-height:1.45; }
+.goal-plan-variance.behind { color:#a66b2d; }
+.goal-update-form { display:grid; gap:10px; margin-top:12px; padding:12px; border:1px solid #e1e9e3; border-radius:10px; background:#f8faf8; }
+.goal-update-form label { display:grid; gap:6px; color:#53645b; font-size:10px; font-weight:650; }
+.goal-update-form input { width:100%; min-width:0; box-sizing:border-box; padding:10px 11px; border:1px solid #dce5df; border-radius:9px; background:#fff; font:inherit; font-size:16px; }
+@media(max-width:760px) { .goals-toolbar { align-items:stretch; } .goals-toolbar button { width:auto; flex:0 0 auto; min-height:44px; } .goals-summary-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; } .goals-summary-grid .planning-summary { padding:11px 8px; } .goals-summary-grid .planning-summary strong { font-size:14px; } }
+@media(max-width:360px) { .goals-summary-grid { grid-template-columns:1fr; } }
+
+/* Goals v2 — dated activity ledger and planning detail */
+.goals-v2-workspace .goals-layout,
+.goals-v2-workspace .planning-list-panel { width:100%; max-width:none; min-width:0; }
+.goal-v2-record { display:grid; gap:11px; }
+.goal-v2-plan-panel { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:12px; border:1px solid #e5ece7; border-radius:11px; background:#f8faf8; }
+.goal-v2-plan-panel > div { display:grid; gap:4px; min-width:0; }
+.goal-v2-plan-panel span { color:#718078; font-size:10px; }
+.goal-v2-plan-panel strong { color:#26372f; font-size:13px; overflow-wrap:anywhere; }
+.goal-v2-plan-panel strong.ahead,.goal-v2-history-row strong.positive { color:#28734d; }
+.goal-v2-plan-panel strong.behind,.goal-v2-history-row strong.negative { color:#a66b2d; }
+.goal-v2-plan-panel small { grid-column:1/-1; color:#78877f; font-size:10px; line-height:1.45; }
+.goal-v2-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.goal-v2-actions button { min-height:38px; }
+.goal-v2-activity-form { display:grid; gap:10px; padding:13px; border:1px solid #dce8df; border-radius:12px; background:#f8faf8; }
+.goal-v2-activity-form h3 { margin:0; color:#26372f; font-size:14px; }
+.goal-v2-activity-form label { display:grid; gap:6px; min-width:0; color:#53645b; font-size:11px; font-weight:650; }
+.goal-v2-activity-form input,.goal-v2-activity-form select { width:100%; min-width:0; max-width:100%; box-sizing:border-box; padding:10px 11px; border:1px solid #dce5df; border-radius:9px; background:#fff; color:#1d3027; font:inherit; font-size:16px; }
+.goal-v2-mode-switch { display:flex; gap:7px; }
+.goal-v2-mode-switch button { flex:1; min-height:38px; border:1px solid #dce5df; border-radius:9px; background:#fff; color:#52645a; font-size:11px; font-weight:650; }
+.goal-v2-mode-switch button.selected { border-color:#4c9676; background:#eff7f1; color:#285c40; }
+.goal-v2-link-note { margin:0; color:#66776d; font-size:11px; line-height:1.5; }
+.goal-v2-history-toggle { justify-self:start; padding:5px 0; border:0; background:transparent; color:#365d48; font-size:12px; font-weight:700; cursor:pointer; }
+.goal-v2-history { display:grid; gap:0; padding:4px 12px; border-radius:10px; background:#f7faf8; }
+.goal-v2-history-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 10px; padding:10px 0; border-bottom:1px solid #e5ece7; }
+.goal-v2-history-row:last-child { border-bottom:0; }
+.goal-v2-history-row > span { display:grid; gap:3px; min-width:0; }
+.goal-v2-history-row > span strong { color:#2a3b32; font-size:11px; }
+.goal-v2-history-row > span small { color:#78877f; font-size:10px; line-height:1.4; overflow-wrap:anywhere; }
+.goal-v2-history-row > strong { font-size:12px; white-space:nowrap; }
+.goal-v2-entry-actions { grid-column:1/-1; display:flex; gap:12px; }
+.goal-v2-entry-actions button { padding:3px 0; border:0; background:transparent; color:#486b56; font-size:10px; font-weight:650; }
+@media(max-width:760px) {
+ .goal-v2-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .goal-v2-actions button { width:100%; min-width:0; padding-inline:8px; font-size:11px; }
+ .goal-v2-plan-panel { gap:9px; padding:10px; }
+ .goal-v2-history-row { grid-template-columns:minmax(0,1fr) auto; }
+}
+@media(max-width:360px) {
+ .goal-v2-actions { grid-template-columns:1fr; }
+ .goal-v2-plan-panel { grid-template-columns:1fr; }
+}
+
+
+/* Budgets v2 — clearer monthly pace, attention and copy review */
+.budgets-summary-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.budget-insights-panel,.budget-attention-panel,.budget-copy-preview { min-width:0; margin:0 0 14px; padding:16px 18px; border:1px solid var(--line); border-radius:13px; background:#fff; }
+.budget-insights-main { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.budget-insights-main>div { min-width:0; display:grid; gap:5px; }
+.budget-section-kicker { color:#84938a; font-size:9px; font-weight:750; letter-spacing:.08em; }
+.budget-insights-main strong { color:#26372f; font-family:Manrope,sans-serif; font-size:clamp(18px,2vw,23px); letter-spacing:-.5px; overflow-wrap:anywhere; }
+.budget-insights-main small { color:#87958d; font-size:10px; line-height:1.4; }
+.budget-comparison-up,.budget-comparison-down,.budget-comparison-flat,.budget-forecast-note { margin:12px 0 0; font-size:10px; line-height:1.5; }
+.budget-comparison-up,.budget-change-up { color:#a35a43; }
+.budget-comparison-down,.budget-change-down { color:#39775b; }
+.budget-comparison-flat,.budget-change-flat,.budget-forecast-note { color:#87958d; }
+.budget-attention-heading,.budget-copy-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+.budget-attention-heading h2,.budget-copy-heading h2 { margin:0; color:#26372f; font-family:Manrope,sans-serif; font-size:13px; }
+.budget-attention-heading>span,.budget-copy-heading>span { min-width:24px; padding:4px 7px; border-radius:7px; background:#f5f1e9; color:#8a6938; text-align:center; font-size:10px; font-weight:750; }
+.budget-attention-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid #edf1ee; }
+.budget-attention-row>span { min-width:0; display:grid; gap:3px; }
+.budget-attention-row strong { color:#34463c; font-size:11px; }
+.budget-attention-row small { color:#87958d; font-size:10px; }
+.budget-attention-row>b { flex:0 0 auto; font-size:10px; }
+.budget-attention-row .near-limit { color:#9a6b2e; }
+.budget-attention-row .limit-reached { color:#a35a43; }
+.budget-attention-row .over-budget { color:#a34e3e; }
+.budgets-add-action { display:flex; justify-content:flex-start; margin:0 0 10px; }
+.budgets-add-action button { min-height:42px; }
+.budget-copy-heading { align-items:flex-start; }
+.budget-copy-heading p { margin:4px 0 0; color:#87958d; font-size:10px; }
+.budget-copy-list { display:grid; gap:0; margin:10px 0; }
+.budget-copy-list>div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid #edf1ee; color:#43564b; font-size:11px; }
+.budget-copy-list strong { color:#26372f; white-space:nowrap; }
+.budget-copy-empty,.budget-copy-note { margin:10px 0; color:#87958d; font-size:10px; line-height:1.5; }
+.budget-record-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.budget-record-foot>small { font-size:10px; }
+.budget-record .planning-status.limit-reached { background:#f8eee9; color:#a35a43; }
+.budget-record .planning-status.over-budget { background:#faece9; color:#a34e3e; }
+.budget-record .planning-status.near-limit { background:#fbf3e8; color:#9a6b2e; }
+.budget-record .planning-status.on-track { background:#eef5f0; color:#39775b; }
+@media(max-width:760px) {
+ .budgets-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .budget-insights-panel,.budget-attention-panel,.budget-copy-preview { padding:14px; }
+ .budget-insights-main { gap:12px; }
+ .budget-insights-main strong { font-size:18px; }
+ .budget-attention-row { align-items:flex-start; }
+ .budget-copy-preview .planning-form-actions button { flex:1 1 auto; }
+}
+@media(max-width:360px) {
+ .budget-insights-main { grid-template-columns:1fr; }
+ .budgets-summary-grid .planning-summary strong { font-size:15px; }
+}
+
+
+/* Budgets v2 — complete dark appearance. Keep this scoped to Budgets so the
+   Goals and Payments & Recurring visual passes can be handled in their own phases. */
+.app-shell[data-theme="dark"] .budgets-workspace {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-toolbar label,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-month-control,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-panel-heading h2,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-form-panel h2,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-record-top strong,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-insights-main strong,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-heading h2,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-heading h2,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-list strong,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row strong,
+.app-shell[data-theme="dark"] .budgets-workspace .calendar-month-label {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-summary,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-list-panel,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-form-panel,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-insights-panel,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-panel,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-preview {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-record,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-list > div {
+  border-color: var(--color-border);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-panel-heading p,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-panel-heading > span,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-form-panel > div > p,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-record-top small,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-summary span,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-summary small,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-remaining,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-footnote,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-section-kicker,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-insights-main small,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-forecast-note,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-comparison-flat,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row small,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-heading p,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-empty,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-copy-note {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .budgets-workspace input,
+.app-shell[data-theme="dark"] .budgets-workspace select,
+.app-shell[data-theme="dark"] .budgets-workspace textarea,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-month-picker input[type="month"] {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  color-scheme: dark;
+}
+.app-shell[data-theme="dark"] .budgets-workspace input::placeholder,
+.app-shell[data-theme="dark"] .budgets-workspace textarea::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+.app-shell[data-theme="dark"] .budgets-workspace input:focus-visible,
+.app-shell[data-theme="dark"] .budgets-workspace select:focus-visible,
+.app-shell[data-theme="dark"] .budgets-workspace textarea:focus-visible,
+.app-shell[data-theme="dark"] .budgets-workspace button:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-month-picker button,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-secondary,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-budget-transaction button {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-record-actions button,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-drilldown-toggle {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-progress,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-budget-transactions {
+  background: var(--color-surface-subtle);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-budget-transaction {
+  border-color: var(--color-border);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-budget-transaction small {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-status.on-track {
+  background: var(--color-positive-subtle);
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-status.near-limit {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-status.limit-reached,
+.app-shell[data-theme="dark"] .budgets-workspace .planning-status.over-budget {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-heading > span {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row .near-limit {
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row .limit-reached,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-attention-row .over-budget {
+  color: var(--color-danger);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .budget-comparison-up,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-change-up {
+  color: #f0a49a;
+}
+.app-shell[data-theme="dark"] .budgets-workspace .budget-comparison-down,
+.app-shell[data-theme="dark"] .budgets-workspace .budget-change-down {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-notice {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .budgets-workspace .planning-error {
+  color: var(--color-danger);
+}
+
+
+/* Goals v2 — dark appearance for the dated ledger and planning workspace. */
+.app-shell[data-theme="dark"] .goals-v2-workspace {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goals-toolbar > div,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-panel-heading h2,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-form-panel h2,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-record-top strong,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-metrics strong,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel strong,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-activity-form h3,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row > span strong,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row > strong {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-summary,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-list-panel,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-form-panel,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-activity-form,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goals-toolbar > div small,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-summary span,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-summary small,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-panel-heading p,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-panel-heading > span,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-form-panel > div > p,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-record-top small,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-metrics small,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-footnote,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-form-note,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-optional,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel span,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel small,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-link-note,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row > span small {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-record,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row {
+  border-color: var(--color-border);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace input,
+.app-shell[data-theme="dark"] .goals-v2-workspace select,
+.app-shell[data-theme="dark"] .goals-v2-workspace textarea {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  color-scheme: dark;
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace input::placeholder,
+.app-shell[data-theme="dark"] .goals-v2-workspace textarea::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace input:focus-visible,
+.app-shell[data-theme="dark"] .goals-v2-workspace select:focus-visible,
+.app-shell[data-theme="dark"] .goals-v2-workspace textarea:focus-visible,
+.app-shell[data-theme="dark"] .goals-v2-workspace button:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-secondary,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-mode-switch button {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-mode-switch button.selected {
+  background: var(--color-positive-subtle);
+  border-color: var(--color-positive);
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-toggle,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-entry-actions button,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-record-actions button {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-progress {
+  background: var(--color-surface-subtle);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-progress i {
+  background: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-status {
+  background: var(--color-positive-subtle);
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-status.behind-plan {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel strong.behind {
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-plan-panel strong.ahead,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row strong.positive,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-plan-variance {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-v2-history-row strong.negative,
+.app-shell[data-theme="dark"] .goals-v2-workspace .goal-plan-variance.behind,
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-date-warning {
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-error {
+  color: var(--color-danger);
+}
+.app-shell[data-theme="dark"] .goals-v2-workspace .planning-notice {
+  color: var(--color-positive);
+}
+
+
+/* Payments & Recurring — dark surfaces, controls and readable status states. */
+.app-shell[data-theme="dark"] .payments-workspace {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .payments-workspace .section-heading h1,
+.app-shell[data-theme="dark"] .payments-workspace .planning-panel-heading h2,
+.app-shell[data-theme="dark"] .payments-workspace .planning-form-panel h2,
+.app-shell[data-theme="dark"] .payments-workspace .planning-record-top strong,
+.app-shell[data-theme="dark"] .payments-workspace .planning-empty strong {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .payments-workspace .welcome-copy,
+.app-shell[data-theme="dark"] .payments-workspace .planning-panel-heading p,
+.app-shell[data-theme="dark"] .payments-workspace .planning-panel-heading > span,
+.app-shell[data-theme="dark"] .payments-workspace .planning-form-panel > div > p,
+.app-shell[data-theme="dark"] .payments-workspace .planning-record-top small,
+.app-shell[data-theme="dark"] .payments-workspace .planning-empty p,
+.app-shell[data-theme="dark"] .payments-workspace .planning-footnote,
+.app-shell[data-theme="dark"] .payments-workspace .planning-form-note,
+.app-shell[data-theme="dark"] .payments-workspace .planning-optional {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-form-panel,
+.app-shell[data-theme="dark"] .payments-workspace .planning-list-panel {
+  background: var(--color-surface);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-record {
+  border-color: var(--color-border);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-form-panel label {
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .payments-workspace input,
+.app-shell[data-theme="dark"] .payments-workspace select,
+.app-shell[data-theme="dark"] .payments-workspace textarea {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+  color-scheme: dark;
+}
+.app-shell[data-theme="dark"] .payments-workspace input::placeholder,
+.app-shell[data-theme="dark"] .payments-workspace textarea::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+.app-shell[data-theme="dark"] .payments-workspace input:focus-visible,
+.app-shell[data-theme="dark"] .payments-workspace select:focus-visible,
+.app-shell[data-theme="dark"] .payments-workspace textarea:focus-visible,
+.app-shell[data-theme="dark"] .payments-workspace button:focus-visible {
+  outline: 2px solid var(--color-info);
+  outline-offset: 2px;
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-tabs {
+  background: var(--color-surface-subtle);
+  border-color: var(--color-border);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-tabs button {
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-tabs button[aria-selected="true"] {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  box-shadow: 0 1px 4px #00000040;
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-secondary {
+  background: var(--color-surface-raised);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-record-actions button {
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-status {
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-status.paid,
+.app-shell[data-theme="dark"] .payments-workspace .planning-status.active,
+.app-shell[data-theme="dark"] .payments-workspace .planning-status.completed {
+  background: var(--color-positive-subtle);
+  color: var(--color-positive);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-status.partial,
+.app-shell[data-theme="dark"] .payments-workspace .planning-status.pending,
+.app-shell[data-theme="dark"] .payments-workspace .planning-status.paused,
+.app-shell[data-theme="dark"] .payments-workspace .planning-status.missed {
+  background: var(--color-warning-subtle);
+  color: var(--color-warning);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-error {
+  color: var(--color-danger);
+}
+.app-shell[data-theme="dark"] .payments-workspace .planning-notice {
+  color: var(--color-positive);
+}

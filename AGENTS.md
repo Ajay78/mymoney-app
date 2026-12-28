@@ -6,20 +6,47 @@ For a new AI agent or human contributor with no chat history, start here. Read t
 
 Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md)**, **[docs/FEATURE_REGISTER.md](docs/FEATURE_REGISTER.md)** and **[docs/ENHANCEMENT_BACKLOG.md](docs/ENHANCEMENT_BACKLOG.md)**. Also read this file and the Decision Log when making or evaluating material product decisions. Together they are the durable source of truth for direction, status, agreed scope and future improvements.
 
+## Current staging operating note (27 December 2026)
+
+For current Pages/Worker/D1 identities, passkey provisioning, active PRs, exact-head checks and remaining gates, read [docs/CURRENT_STAGING_OPERATIONS.md](docs/CURRENT_STAGING_OPERATIONS.md) and [docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md](docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). DEC-071 separately authorises the dedicated Next staging backend/sync foundation only. PRs #278–#283 are merged to `staging-next`; #280–#283 were merged in dependency order using merge commits. D1 migration 0007 remains unapplied; live browser/iPhone sync acceptance, legacy migration and rollback remain open. Staging previews are public because Cloudflare Access is deliberately disabled, so use synthetic data only. Production and legacy resources remain protected; this approval does not authorise real-data migration or production cutover.
+
 ## Mandatory rules
 
+### Product preservation and modernisation rule (DEC-036)
+
+- My Money Next is an evolution of the existing My Money product, not a replacement product with reduced scope. The current `main` application is the functional baseline; the new frontend is the UI, styling, architecture and experience modernisation.
+- The primary goal is to improve visual design, usability, accessibility, responsiveness, navigation clarity and maintainability while preserving existing features, workflows, calculations, settings, edge cases, financial semantics, linked-record effects and data integrity.
+- A language, framework, component model, state-management approach or data-structure change is an implementation choice only. It does not authorise dropping, simplifying, redefining or silently changing existing product behaviour.
+- Before implementing a module, inspect the complete relevant behaviour in current `main`: entry points, forms, validation, handlers, calculations, selectors, permissions/guards, related modules, exports, settings, history/audit behaviour, assets and edge cases. Record source commit and relevant paths.
+- Classify each discovered capability as **Preserve**, **Improve**, **New**, **Change (approval required)** or **Deferred (reason and revisit point required)**. A deferral is not a deletion and must remain visible in the parity register until resolved.
+- For every existing feature, first document its current behaviour and acceptance scenarios; then identify safe improvements; design the upgraded UI; implement; compare old and new behaviour; test normal, edge, legacy and linked-record cases; and obtain user staging acceptance before merge approval.
+- Any intentional behaviour, calculation, workflow, setting, data-model or compatibility change requires an explicit user decision recorded in the Decision Log before implementation. Never infer approval from a framework migration or a design preference.
+- Data-model/schema changes require a field-by-field mapping, compatibility and migration/rollback plan, legacy-record handling, duplicate/omission analysis and tests. No destructive or lossy migration is permitted without explicit informed approval.
+- New capabilities are tracked separately from parity work. They must not be used to justify skipping or replacing existing features.
+- A module cannot be called feature-complete while a legacy capability is unclassified, silently omitted, or marked Deferred without a documented reason and accepted scope decision.
+
+
+### Future conversational assistant compatibility (DEC-047)
+
+- The zero-cost-first My Money conversational assistant is a deferred future initiative tracked as EN-FM-AI-01. Read docs/MY_MONEY_AI_ASSISTANT_ROADMAP.md before proposing or starting that work.
+- Do not interrupt or reorder the active My Money Next migration, staging-isolation, feature-parity or Dashboard priorities to build the assistant. Do not begin implementation until the readiness gates in the assistant roadmap are evidenced and the user separately approves the initiative.
+- For each new or materially changed feature, document its assistant-relevant contract: purpose/navigation, entities and relationships, read/search operations, domain actions, validation, calculations, linked-record effects, audit requirements and known limitations. If an aspect is not yet defined or supported, mark it Not assessed or Unsupported/deferred and explain why. This is documentation preparedness only; it does not require assistant code, new APIs or extra infrastructure during the migration.
+- When the assistant is eventually active, use an explicit, reviewed capability registry. New features do not gain assistant access or write permissions automatically.
+- The zero-cost baseline must not require a paid AI API or new paid infrastructure. Any optional paid AI integration requires a separate user decision and cost controls.
+- Every assistant-originated financial mutation must use the existing authoritative domain logic and require a complete review plus explicit confirmation of the exact operation before execution. No direct database writes, guessed entries or silent mutations.
+- Keep assistant development and tests on isolated synthetic data. A mock-only Pages Preview is not evidence of backend, database, migration or production readiness.
 ### My Money Next modernisation safety rules (DEC-023)
 
 - Read `docs/FRONTEND_MODERNIZATION_PLAN.md` before any work on the new frontend. Its Section 0 is the mandatory start-here and current-state protocol.
-- FM-01A read-only discovery and FM-01B read-only Cloudflare inspection are documented. FM-02 staging-isolation design is approved, but only its documentation PR is authorised at this point. Until that PR is reviewed and merged, limit work to its documentation. After merge, do not create resources or change infrastructure automatically: first obtain separate approval for FM-02A read-only preflight. Infrastructure remediation, frontend scaffold and deployment each require their own explicit approval.
+- FM-01A discovery, FM-01B Cloudflare inspection and FM-02 staging-isolation design are documented. The original FM-03 scaffold was mock-only. DEC-071 now separately authorises authenticated integration through the dedicated Next staging Pages/Worker/D1 resources only. PRs #278–#283 are merged to `staging-next`; migration 0007 is source-controlled but not applied to staging D1. Read the current staging operations and workspace-sync implementation documents before touching those resources. This does not authorise production Worker/D1 changes, real-data migration, OAuth/Google Drive backup, production deployment or cutover. PR #134's proposed legacy Worker Preview D1 change remains closed unmerged and is not implemented.
 - PR #117 and PR #124 were closed unmerged on 23 December 2026. Their changes are not in `main`; PR #124's occurrence-management scope is deferred under DEC-024. Verify live PR state before relying on this note.
-- The current `main` branch is the existing production line. Do not put modern frontend development on `main` or merge the new frontend into it during module development.
+- PRs #134 and #136 were closed unmerged; their code is not in the staging baseline. PR #137 is the merged Dashboard refinement that superseded #136. See `docs/FM-01_PR_HISTORY_AUDIT.md` for the full PR #132–#151 ledger. The current `main` branch is the existing production line. Do not put modern frontend development on `main` or merge the new frontend into it during module development.
 - `legacy-preserved-2026-12-23` is an immutable source snapshot of main at `ea9620092badf283cd3a29e5adaa54ef827ba202`. Never commit, merge, rebase or develop on it. It is not a backup of user data.
 - The existing product roadmap sequence is paused while FM-01 is active. Preserve existing phase statuses, acceptance criteria, history and backlog. Do not resume or cancel legacy work without explicit user reprioritisation.
 - New frontend work must live under `frontend-next/` and use a separate branch/build/deployment path. Do not write its build output into the current production root.
 - Do not modify current production Cloudflare Pages/GitHub Pages settings, domains, build commands, environment variables, deployment triggers, Worker, D1, OAuth, Google Drive backup or production service-worker behaviour as part of frontend work.
-- Use synthetic data and mock repositories by default. Never connect staging to production financial records, production write APIs or production backup credentials. If safe isolation cannot be proven, remain on mock data and report the blocker.
-- New staging must use a separately verified Cloudflare Pages project/configuration. Do not assume a branch preview is isolated merely because its URL differs. Verify build root, output directory, branch triggers, bindings and secrets before deploying.
+- Use synthetic data and mock repositories by default. Never connect staging to production financial records, production write APIs or production backup credentials. If safe isolation cannot be proven, remain on mock data and report the blocker. The original FM-03 scaffold was strictly local/mock-only; later staging-only backend integration is authorised only within DEC-071 and its documented resource boundary.
+- New staging must use a separately verified Cloudflare Pages project/configuration. Do not assume a branch preview is isolated merely because its URL differs. Verify build root, output directory, branch triggers, bindings and secrets before deploying. Public frontend previews remain synthetic-only. The stable staging origin may connect only to the dedicated Next staging Worker/D1 under DEC-071; never connect to production data or legacy services.
 - The new PWA must own its staging-origin manifest/service worker. Do not register a production-scope service worker or share production cache/storage during staging. Same-origin cutover requires a separate service-worker/cache/storage migration and explicit approval.
 - Module acceptance in staging is not production release approval. Never cut over, change the production URL, or merge the complete modern frontend into `main` without explicit approval for that specific action.
 - Keep financial domain logic independent of React and browser/network code. Preserve existing financial semantics, IDs, rounding, history and linked-record effects.
@@ -96,8 +123,8 @@ Follow these checkpoints in order. Do not force documentation updates during eve
 - Record material product decisions, explicit scope changes, priority changes and rejected/deferred proposals in `docs/DECISION_LOG.md`. Include date, decision, rationale, affected IDs/documents and approval context. Do not record routine code details or private financial data.
 - Every PR must use `.github/PULL_REQUEST_TEMPLATE.md`. Link its feature/enhancement/decision IDs and state changed files/systems, tests performed, tests not performed, data-safety impact, mobile verification and documentation status.
 - Documentation timing is governed by the Required PR workflow above: defer final documentation edits during iterative development/staging; complete the documentation review before merge approval; record completion evidence after merge verification.
-- After a merge, verify the merge commit and deployment separately. Update tracking with the actual result; never record a PR as merged based on approval or an open/closed state alone.
-- At each phase exit, review all open PRs (including old branches), stale or conflicting work, deferred/rejected backlog items, completed-feature limitations and document consistency. Do not silently close, merge or discard old PRs; assess and ask for direction where needed.
+- After a merge, verify the merge commit and deployment separately. Update tracking with the actual result; never record a PR as merged based on approval or an open/closed state alone. Every PR that changes programme scope, status, decisions or implementation must be reflected in the PR history ledger, including closed-unmerged PRs and their superseding work.
+- Before each new feature or documentation reconciliation, audit all relevant earlier merged, open and closed-unmerged PRs (including their changed files/diffs), identify superseded branches, reconcile their actual delivery/validation status against the documents, and update `docs/FM-01_PR_HISTORY_AUDIT.md`. At each phase exit, also review stale/conflicting work, deferred/rejected backlog items, completed-feature limitations and document consistency. Do not silently close, merge or discard old PRs; assess and ask for direction where needed.
 - If a PR or prior implementation is found to conflict with current roadmap direction, flag it before building on it. Do not treat old open PRs as approved current scope.
 - Keep the roadmap's immediate next steps and current tracking baseline synchronized with the Feature Register. The Feature Register is authoritative for feature status; the Roadmap is authoritative for sequence and direction.
 
@@ -111,10 +138,27 @@ At the start of each development session, read the product roadmap, Feature Regi
 Stop and ask the user rather than guessing if:
 - the latest user instruction conflicts with a recorded decision or acceptance criterion;
 - a required document, branch, PR, commit, deployment, API contract or hosting setting cannot be verified;
-- a proposed action could touch production data, credentials, Cloudflare configuration, Worker/D1, OAuth, Google Drive backup, production service-worker scope or production URL;
+- a proposed action could touch production data, credentials, production Cloudflare configuration, production Worker/D1, OAuth, Google Drive backup, production service-worker scope or production URL; or could exceed the dedicated staging-only scope approved by DEC-071;
 - staging isolation or test-data separation cannot be demonstrated;
 - a closed PR is being considered for cherry-pick/reopen/reuse;
 - a financial calculation, historical-data mapping, rounding rule or linked-record side effect is ambiguous;
 - a release, merge, deployment, migration or cutover lacks explicit approval for that exact action.
 
 When stopping, report the known facts, the unknowns, why they matter, and the single decision or evidence needed to proceed. Do not perform a "helpful" workaround that crosses the same boundary.
+
+
+## Mandatory legacy parity inventory
+
+Before implementing, simplifying, deferring or declaring any My Money Next module complete, read [Legacy Feature Parity Audit](docs/LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md) alongside the current source on `main` and the module-specific implementation document. The audit is a baseline, not a substitute for rechecking current source and PR history.
+
+For each capability, record Preserve / Improve / New / Change (requires explicit user approval) / Deferred (reason, dependency, revisit point and user acceptance). Test linked financial effects and cross-module invariants, not only the destination screen. In particular, do not treat transaction-only account balances as full parity; Lending, Lending Pool, historical Cash, recurring links, Data Health and backup/recovery have dependent behaviour. Do not silently change outgoing-balance restrictions, interest conventions, historical treatment, restore semantics or record deletion rules.
+
+Update the parity audit or its successor, Feature Register, Product Roadmap, module implementation document, Decision Log when a decision is made, and Enhancement Backlog only for genuinely optional work. Keep the canonical feature IDs and approved sequence unchanged unless the user explicitly approves a roadmap change. A successful build or preview does not establish legacy parity.
+
+
+## FM-01K reconciliation checkpoint — 27 December 2026
+
+- PR #285 recovery-rotation and sync-conflict coverage is merged to `staging-next` (squash `4034f7cae500f1b06cdf5442e8b9a09e07cd06bc`).
+- PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
+- Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
+- Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.
