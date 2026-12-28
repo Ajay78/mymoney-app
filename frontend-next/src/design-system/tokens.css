@@ -1,0 +1,107 @@
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f5f8f6;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #edf4f0;
+  --color-surface-raised: #ffffff;
+  --color-text: #18352b;
+  --color-text-muted: #62776d;
+  --color-text-subtle: #82958b;
+  --color-border: #dfeae3;
+  --color-border-strong: #bfd2c6;
+  --color-primary: #176e56;
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #125943;
+  --color-danger-hover: #963d3d;
+  --color-primary-subtle: #e7f3ec;
+  --color-positive: #21835e;
+  --color-positive-subtle: #eaf5ef;
+  --color-warning: #8a6829;
+  --color-warning-subtle: #f8f2e5;
+  --color-danger: #a93f3f;
+  --color-on-danger: #ffffff;
+  --color-danger-subtle: #fbefef;
+  --color-info: #52658f;
+  --color-info-subtle: #eef0f8;
+  --color-chart-1: #287b5b;
+  --color-chart-2: #647fb2;
+  --color-chart-3: #c18a42;
+  --color-chart-4: #8a70ad;
+  --color-chart-grid: #e1eae4;
+  --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Manrope", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #111a17;
+  --color-surface: #18231f;
+  --color-surface-subtle: #202e28;
+  --color-surface-raised: #24332d;
+  --color-text: #edf4ef;
+  --color-text-muted: #b0c0b7;
+  --color-text-subtle: #8fa197;
+  --color-border: #304239;
+  --color-border-strong: #52685b;
+  --color-primary: #65bd94;
+  --color-on-primary: #10271d;
+  --color-primary-hover: #80d2a9;
+  --color-danger-hover: #f6b0b0;
+  --color-primary-subtle: #263d31;
+  --color-positive: #7ed0a7;
+  --color-positive-subtle: #203b2d;
+  --color-warning: #e5c17b;
+  --color-warning-subtle: #403722;
+  --color-danger: #f09a9a;
+  --color-on-danger: #2b1010;
+  --color-danger-subtle: #432929;
+  --color-info: #a8b5e5;
+  --color-info-subtle: #2b324b;
+  --color-chart-1: #79c6a4;
+  --color-chart-2: #9eb4e6;
+  --color-chart-3: #e5c17b;
+  --color-chart-4: #c1a5e8;
+  --color-chart-grid: #304239;
+}
+:root {
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --font-size-caption: 11px;
+  --font-size-label: 12px;
+  --font-size-body: 14px;
+  --font-size-section: 17px;
+  --font-size-page: 26px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 999px;
+  --shadow-card: 0 3px 12px rgb(29 57 38 / 6%);
+  --shadow-popover: 0 16px 48px rgb(18 39 29 / 18%);
+  --focus-ring: 0 0 0 3px rgb(23 110 86 / 22%);
+  --content-max: 1200px;
+  --page-gutter: clamp(16px, 4vw, 32px);
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --control-height-sm: 36px;
+  --control-height-md: 44px;
+  --control-height-lg: 48px;
+  --motion-fast: 120ms;
+  --motion-normal: 180ms;
+  font-family: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-canvas);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0ms; --motion-normal: 0ms; }
+}

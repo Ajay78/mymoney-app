@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "mymoney-next-staging-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-27",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": {
+    "AUTH_ORIGIN": "https://staging-next.mymoney-next-staging.pages.dev",
+    "AUTH_RP_ID": "staging-next.mymoney-next-staging.pages.dev",
+    "AUTH_RP_NAME": "My Money"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mymoney-staging-db",
+      "database_id": "44c9f8e1-6f03-4bf4-a022-3d43d001a5e3",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

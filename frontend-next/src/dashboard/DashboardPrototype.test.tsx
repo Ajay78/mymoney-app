@@ -1,0 +1,152 @@
+import { useState } from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import DashboardPrototype from "./DashboardPrototype";
+import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedTransactions } from "../transactions/store";
+
+describe("DashboardPrototype", () => {
+  beforeEach(() => resetTransactionWorkspaceStore());
+  afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); localStorage.removeItem("mymoney-dashboard-layout-v1"); });
+
+  it("renders workspace-derived balances and flow instead of illustrative fixtures", () => {
+    render(<DashboardPrototype />);
+    expect(screen.getAllByText("₹2,43,150").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("₹50,000")).toBeInTheDocument();
+    expect(screen.getAllByText("₹15,500").length).toBeGreaterThan(1);
+    expect(screen.getAllByText("₹34,500").length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText("₹5,83,550")).not.toBeInTheDocument();
+    expect(screen.queryByText("Vehicle finance · Due in 3 days")).not.toBeInTheDocument();
+    expect(screen.queryByText("Rainy-day reserve")).not.toBeInTheDocument();
+    expect(screen.getByText(/not a net-worth calculation/i)).toBeInTheDocument();
+  });
+
+  it("updates flow metrics when the selected period changes", () => {
+    render(<DashboardPrototype />);
+    fireEvent.change(screen.getByLabelText("Period"), { target: { value: "Previous month" } });
+    expect(screen.getAllByText("₹0").length).toBeGreaterThan(0);
+    expect(screen.getByText(/Actual recorded movements through/)).toBeInTheDocument();
+  });
+
+  it("renders six calendar months from canonical dated income and expenses", () => {
+    render(<DashboardPrototype />);
+    expect(screen.getByRole("heading", { name: "Six months at a glance." })).toBeInTheDocument();
+    expect(screen.getByText("Dec 26")).toBeInTheDocument();
+    expect(screen.getByText(/current month is partial/i)).toBeInTheDocument();
+    expect(screen.getByText(/Only valid, dated Income and Expense transactions are included/)).toBeInTheDocument();
+  });
+
+  it("shows expense categories and reconciles them to the selected-period expense total", () => {
+    render(<DashboardPrototype />);
+    expect(screen.getByRole("heading", { name: "Where it goes." })).toBeInTheDocument();
+    expect(screen.getByText("Household")).toBeInTheDocument();
+    expect(screen.getByText(/Category totals reconcile with the Dashboard expense total/)).toBeInTheDocument();
+    expect(screen.getByText("Total recorded expenses")).toBeInTheDocument();
+  });
+
+  it("masks and restores displayed currency values", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Hide amounts" }));
+    expect(screen.getAllByText("••••••").length).toBeGreaterThan(1);
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
+    expect(screen.getAllByText("₹2,43,150").length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("allows dashboard sections to be customised and reset", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.getByLabelText("Goals & progress")).toBeChecked();
+    fireEvent.click(screen.getByLabelText("Goals & progress"));
+    expect(screen.queryByText("Progress with a purpose.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reset layout" }));
+    expect(screen.getByText("Progress with a purpose.")).toBeInTheDocument();
+  });
+
+
+  it("keeps Dashboard-wide privacy controls available when Financial Position is hidden", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByLabelText("Financial position"));
+    expect(screen.queryByText("Tracked account balances")).not.toBeInTheDocument();
+    const hideButton = screen.getByRole("button", { name: "Hide amounts" });
+    fireEvent.click(hideButton);
+    expect(screen.getAllByText("••••••").length).toBeGreaterThan(0);
+    expect(screen.queryByText("₹50,000")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Show amounts" }));
+    expect(screen.getByText("₹50,000")).toBeInTheDocument();
+    expect(screen.queryByText("Tracked account balances")).not.toBeInTheDocument();
+  });
+
+
+  it("closes Customize from its close button and Escape key", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.getByRole("region", { name: "Customise dashboard sections" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close customise panel" }));
+    expect(screen.queryByRole("region", { name: "Customise dashboard sections" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("region", { name: "Customise dashboard sections" })).not.toBeInTheDocument();
+  });
+
+  it("uses a clear action label for the privacy control in both states", () => {
+    render(<DashboardPrototype />);
+    expect(screen.getByRole("button", { name: "Hide amounts" })).toHaveTextContent("Hide amounts");
+    fireEvent.click(screen.getByRole("button", { name: "Hide amounts" }));
+    expect(screen.getByRole("button", { name: "Show amounts" })).toHaveTextContent("Show amounts");
+  });
+
+  it("uses a period-neutral heading for the Overall view", () => {
+    render(<DashboardPrototype />);
+    fireEvent.change(screen.getByLabelText("Period"), { target: { value: "Overall" } });
+    expect(screen.getByText("Your money, decoded.")).toBeInTheDocument();
+  });
+
+  it("hands Quick Capture to the existing Activity workflow without saving", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: /Add a record/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Expense/ }));
+    expect(screen.getByRole("button", { name: /Continue to Activity/ })).toBeInTheDocument();
+    expect(screen.getByText(/does not create a parallel save path/)).toBeInTheDocument();
+    expect(getWorkspaceSnapshot().transactions).toHaveLength(2);
+  });
+
+  it("switches between intentionally styled light and dark themes", () => {
+    function DashboardThemeHarness() {
+      const [theme, setTheme] = useState<"light" | "dark">("light");
+      return <DashboardPrototype theme={theme} onThemeChange={setTheme} />;
+    }
+    render(<DashboardThemeHarness />);
+    const dashboard = document.querySelector(".dashboard-prototype");
+    expect(dashboard).not.toBeNull();
+    expect(dashboard).toHaveAttribute("data-theme", "light");
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark" }));
+    expect(dashboard).toHaveAttribute("data-theme", "dark");
+    fireEvent.click(screen.getByRole("button", { name: "Switch to light" }));
+    expect(dashboard).toHaveAttribute("data-theme", "light");
+  });
+
+  it("subscribes to workspace changes without requiring a reload", () => {
+    render(<DashboardPrototype />);
+    const workspace = getWorkspaceSnapshot();
+    act(() => setSharedTransactions([...workspace.transactions, { id: "tx-live", kind: "Income", amount: 1200, date: "2026-12-20", title: "Live update", category: "Other Income", accountId: "acc-bank-1" }]));
+    expect(screen.getByText("₹51,200")).toBeInTheDocument();
+    expect(screen.getByText("Live update")).toBeInTheDocument();
+  });
+
+  it("customises Dashboard widgets independently, including six-month history and categories", () => {
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.getByLabelText("Past six months")).toBeChecked();
+    expect(screen.getByLabelText("Spending categories")).toBeChecked();
+    fireEvent.click(screen.getByLabelText("Past six months"));
+    expect(screen.queryByRole("heading", { name: "Six months at a glance." })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Where it goes." })).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Spending categories"));
+    expect(screen.queryByRole("heading", { name: "Where it goes." })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reset layout" }));
+    expect(screen.getByRole("heading", { name: "Six months at a glance." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Where it goes." })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Your modules." })).not.toBeInTheDocument();
+  });
+});

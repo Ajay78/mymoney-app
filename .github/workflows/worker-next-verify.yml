@@ -1,0 +1,57 @@
+name: Next Worker verification
+
+on:
+  push:
+    branches:
+      - fm01k-next-d1-schema-v1
+    paths:
+      - "worker-next/**"
+      - ".github/workflows/worker-next-verify.yml"
+  pull_request:
+    branches:
+      - main
+      - staging-next
+      - "fm01k-**"
+    paths:
+      - "worker-next/**"
+      - ".github/workflows/worker-next-verify.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-next-verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Worker safety, D1 migration and passkey bundle tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker-next
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned Worker dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run Worker and D1 migration tests
+        run: npm test
+      - name: Bundle the passkey engine for Cloudflare Workers (dry run only)
+        run: npm run build:auth-check
+      - name: Bundle the staging Worker (dry run only)
+        run: npm run build:staging
+      - name: Bundle the production Worker (dry run only)
+        run: npm run build:production
+      - name: Upload verified staging Worker bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: mymoney-next-staging-worker-bundle
+          path: worker-next/staging-bundle/
+          if-no-files-found: error
+          retention-days: 3
+          include-hidden-files: true
