@@ -839,3 +839,7 @@ Settings now supports a read-only recovery preview for an already-submitted impo
 ## FM-01K synthetic restart/recovery E2E — 28 December 2026
 
 The client-side recovery protocol now has a deterministic end-to-end restart test: committed-after-lost-response recovers without a duplicate mutation, while an inconclusive not-found result stays blocked after reload. This is in-memory synthetic coverage, not live Worker/D1 verification. A disposable backend integration environment and separate approval remain outstanding; personal-data import submission is still disabled.
+
+## FM-01K Worker/D1-compatible integration — 28 December 2026
+
+The actual Worker route and mutation/idempotency/read/audit functions now have integration coverage using all seven migrations on an isolated in-memory SQLite database. It verifies commit-after-lost-response recovery, read-back, one audit event, idempotent replay and distinct non-terminal lookup states. This does not deploy or touch D1. New personal-data import submission remains disabled.
