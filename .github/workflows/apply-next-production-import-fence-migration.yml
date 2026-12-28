@@ -1,0 +1,60 @@
+name: Apply My Money Next production import-fence migration
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type APPLY-0008 to apply only migration 0008 to production D1
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mymoney-next-production-import-fence-migration
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply and verify migration 0008 on production D1
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker-next/package-lock.json
+      - name: Install pinned Worker dependencies
+        working-directory: worker-next
+        run: npm ci --no-audit --no-fund
+      - name: Confirm exact production migration request
+        env:
+          CONFIRM_INPUT: ${{ inputs.confirm }}
+        run: |
+          test "$CONFIRM_INPUT" = "APPLY-0008"
+          grep -q 'database_id": "2a483471-c8eb-489a-be50-76e97170fe0f"' worker-next/wrangler.production.jsonc
+          test -s worker-next/migrations/0008_workspace_mutation_fences.sql
+      - name: Apply only migration 0008 to production D1
+        working-directory: worker-next
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 99a5015199b9e6194a79f1e160d4017f
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          npx wrangler d1 execute mymoney-next-prod-db --remote --file=migrations/0008_workspace_mutation_fences.sql --yes
+      - name: Verify all fence columns and triggers exist
+        working-directory: worker-next
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 99a5015199b9e6194a79f1e160d4017f
+        run: |
+          VERIFY_SQL="SELECT CASE WHEN (SELECT COUNT(*) FROM pragma_table_info('workspace_mutation_fences') WHERE name IN ('workspace_id','principal_id','idempotency_key','request_hash','expected_workspace_revision','terminal_code','created_at')) = 7 AND (SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name IN ('idempotency_keys_reject_terminal_fence','workspace_mutation_fences_immutable_update','workspace_mutation_fences_immutable_delete')) = 3 THEN 'VERIFIED' ELSE 'MISSING' END AS migration_status;"
+          VERIFY_OUTPUT="$(npx wrangler d1 execute mymoney-next-prod-db --remote --command "$VERIFY_SQL" --yes)"
+          printf '%s\\n' "$VERIFY_OUTPUT"
+          printf '%s' "$VERIFY_OUTPUT" | grep -q 'VERIFIED'
