@@ -19,3 +19,9 @@ Unit coverage for the exact preflight builder remains in `legacy-import-prefligh
 ## Staging boundary
 
 The feature is intended only to inspect the isolated `staging-next` workspace. It does not authorize production access or any personal-data import. Production and legacy origins, credentials, databases and data remain out of scope.
+
+## Diagnostic identifiers for financial projection blockers
+
+The staging dry-run displays the exact source transaction ID and its linked loan/repayment IDs when linked Income is suppressed. The diagnostic lists which fields fail the projection rules (transaction kind, amount, date, Cash treatment, repayment mode, receiving account, destination account or balance-affecting flag). Missing Account/Cash loan destinations identify the loan ID. These diagnostics are explanatory only: they do not repair links, infer an account, or change any source or workspace record.
+
+Synthetic unit tests cover the identifiers and mismatch-field reporting. The selected personal backup is never included in fixtures, commits, CI output or logs.
