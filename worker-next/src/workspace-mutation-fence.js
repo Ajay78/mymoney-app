@@ -70,7 +70,7 @@ export async function terminalizeWorkspaceMutation({
   // If this insert wins first, migration 0008's trigger rejects the delayed
   // mutation before any statement in its batch can commit.
   const inserted = await db.prepare(
-    `INSERT INTO workspace_mutation_fences
+    `INSERT OR IGNORE INTO workspace_mutation_fences
       (workspace_id,principal_id,idempotency_key,request_hash,expected_workspace_revision,terminal_code,created_at)
      SELECT ?,?,?,?,?,'import_not_committed',?
      WHERE EXISTS (
@@ -100,6 +100,17 @@ export async function terminalizeWorkspaceMutation({
     return raced.state === "completed"
       ? { workspaceId, idempotencyKey, requestSha256, status: "committed" }
       : { workspaceId, idempotencyKey, requestSha256, status: "in_progress" };
+  }
+  const racedFence = await db.prepare(
+    "SELECT request_hash,expected_workspace_revision,terminal_code FROM workspace_mutation_fences WHERE workspace_id=? AND principal_id=? AND idempotency_key=?"
+  ).bind(access.workspaceId, verified.id, idempotencyKey).first();
+  if (racedFence) {
+    if (racedFence.request_hash !== requestSha256
+      || racedFence.expected_workspace_revision !== expectedWorkspaceRevision
+      || racedFence.terminal_code !== "import_not_committed") {
+      fail("idempotency_conflict", "The import key was concurrently terminalized for different recovery evidence.", 409);
+    }
+    return { workspaceId, idempotencyKey, requestSha256, status: "rejected", terminalCode: "import_not_committed" };
   }
   const workspace = await db.prepare("SELECT revision FROM workspaces WHERE id=?").bind(workspaceId).first();
   if (!workspace) fail("workspace_not_found", "The workspace could not be found.", 404);
