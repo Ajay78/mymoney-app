@@ -144,7 +144,10 @@ export async function runSyntheticStagingLegacyImport(args: {
   });
 
   if (result.status === "committed") {
-    await connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote);
+    // The server commit and full read-back are already proven. A later UI sync
+    // refresh may fail independently; it must not relabel a committed import.
+    try { await connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote); }
+    catch { /* the sync panel can retry; the journal remains terminally committed */ }
     return { outcome: "committed", preflight };
   }
   if (result.status === "not_committed") {
