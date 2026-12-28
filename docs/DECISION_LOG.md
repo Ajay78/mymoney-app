@@ -865,3 +865,12 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Scope:** Add the existing dashboard brand mark as `frontend-next/public/apple-touch-icon.png`; add Apple touch icon and favicon references in `frontend-next/index.html`. Keep this isolated from the staging-only integration work.
 - **Hard boundaries:** Do not merge the staging branch wholesale. Do not change production Worker, D1, authentication, financial data, OAuth, Google Drive, or migration/cutover state. Production frontend deployment is permitted only for this icon-only change after exact-head frontend verification.
 - **Approval reference:** User instruction “Promote” on 28 December 2026, following PR #318 staging implementation.
+
+
+### DEC-074 — Replace corrupted iOS Home Screen icon asset
+
+- **Date:** 28 December 2026
+- **Status:** Approved — corrective production icon-only fix
+- **Decision:** Replace the visibly corrupted Apple touch icon with a clean rendering of the exact dashboard brand symbol: white italic lowercase Georgia-style `m` on solid `#176e56` green.
+- **Scope:** Replace only `frontend-next/public/apple-touch-icon.png`; preserve existing HTML icon metadata.
+- **Validation:** Inspect the generated 180×180 PNG and run frontend verification before production deployment.
