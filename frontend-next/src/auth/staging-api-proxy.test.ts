@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { proxyToStagingApi, type StagingApiEnvironment } from "../../functions/_shared/staging-api-proxy";
 
-const ORIGIN = "https://mymoney-next-staging.pages.dev";
+const ORIGIN = "https://mymoney-staging.pages.dev";
 
 function makeRequest(path: string, init: RequestInit = {}): Request {
   return new Request(`${ORIGIN}${path}`, {
@@ -46,7 +46,7 @@ describe("Pages-to-Worker staging API proxy", () => {
   it("forwards requests from preview hostnames in this Pages project", async () => {
     const upstream = new Response("preview-staging-ok", { status: 200 });
     const fetch = vi.fn().mockResolvedValue(upstream);
-    const request = new Request("https://abc123.mymoney-next-staging.pages.dev/auth/session", {
+    const request = new Request("https://abc123.mymoney-staging.pages.dev/auth/session", {
       headers: { "Sec-Fetch-Site": "same-origin" }
     });
     const response = await proxyToStagingApi(request, configuredEnvironment(fetch), "/auth/");
@@ -68,6 +68,16 @@ describe("Pages-to-Worker staging API proxy", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it("rejects the separate Next staging Pages project", async () => {
+    const fetch = vi.fn();
+    const request = new Request("https://abc123.mymoney-next-staging.pages.dev/auth/session", {
+      headers: { "Sec-Fetch-Site": "same-origin" }
+    });
+    const response = await proxyToStagingApi(request, configuredEnvironment(fetch), "/auth/");
+    expect(response.status).toBe(503);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("rejects a cross-origin browser request", async () => {
     const fetch = vi.fn();
     const response = await proxyToStagingApi(makeRequest("/auth/session", {
@@ -80,10 +90,10 @@ describe("Pages-to-Worker staging API proxy", () => {
 
   it("rejects insecure, path-bearing or malformed configured origins", async () => {
     for (const origin of [
-      "http://mymoney-next-staging.pages.dev",
-      "https://mymoney-next-staging.pages.dev/auth",
-      "https://mymoney-next-staging.pages.dev/",
-      "https://user@mymoney-next-staging.pages.dev",
+      "http://mymoney-staging.pages.dev",
+      "https://mymoney-staging.pages.dev/auth",
+      "https://mymoney-staging.pages.dev/",
+      "https://user@mymoney-staging.pages.dev",
       "not-a-url"
     ]) {
       const fetch = vi.fn();
