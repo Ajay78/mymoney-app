@@ -40,7 +40,7 @@ export async function handleWorkspaceRequest(request,env,deps={}){
    if(typeof row.workspace_id!=="string"||!Number.isSafeInteger(row.revision)||row.revision<1||row.role!=="owner")fail("workspace_unavailable","The owner workspace is not ready.",503);
    return reply({ownerId:principal.id,workspaceId:row.workspace_id,role:row.role,workspaceRevision:row.revision});
   }
-  const match=/^\/api\/workspaces\/([^/]+)(?:\/(mutations|audit|idempotency\/([^/]+)))?$/.exec(url.pathname);
+  const match=/^\/api\/workspaces\/([^/]+)(?:\/(mutations|audit|idempotency\/([^/]+)|import-recovery\/([^/]+)\/terminalize))?$/.exec(url.pathname);
   if(!match)return reply({error:"not_found",message:"Not found."},404);
   let workspaceId;try{workspaceId=decodeURIComponent(match[1]);}catch{fail("invalid_workspace","A valid workspace identifier is required.",400);}
   if(method==="GET"&&!match[2]){
