@@ -5,6 +5,7 @@ import {
   fromRemoteSnapshot, toRemoteCollections, toRemoteSettings, type WorkspaceSyncState
 } from "./workspace-sync";
 import type { WorkspaceSnapshot } from "../transactions/store";
+import { assertWorkspaceWritable, withTrustedWorkspaceWrite } from "./workspace-write-gate";
 
 export type WorkspaceSyncStatus = "checking" | "signed-out" | "connecting" | "synced" | "syncing" | "offline" | "conflict" | "needs-attention" | "unavailable";
 type PendingQueue = { workspaceId: string; base: WorkspaceSnapshot; baseSettings: Record<string, unknown>; local: WorkspaceSnapshot; revision: number; revisions: Record<string, number> };
@@ -29,6 +30,10 @@ let queueWriteChain: Promise<void> = Promise.resolve();
 let bootstrapped = false;
 let connecting: Promise<void> | null = null;
 let exclusiveOperationReason: string | null = null;
+
+function applySyncedSnapshot(apply: ((snapshot: WorkspaceSnapshot) => void) | null, snapshot: WorkspaceSnapshot) {
+  if (apply) withTrustedWorkspaceWrite(() => apply(snapshot));
+}
 
 function publish(next: WorkspaceSyncStatus, detail: string) {
   status = next; message = detail; listener?.(status, message);
@@ -259,6 +264,10 @@ async function performWorkspaceSyncConnect(
   getLocal: () => WorkspaceSnapshot,
   replaceLocal: (snapshot: WorkspaceSnapshot) => void
 ): Promise<void> {
+  if (exclusiveOperationReason) {
+    publish("needs-attention", "Workspace sync is paused: " + exclusiveOperationReason);
+    return;
+  }
   if (draining) await draining.catch(() => undefined);
   applyLocalSnapshot = replaceLocal;
   publish("checking", "Checking the passkey session.");
@@ -276,14 +285,14 @@ async function performWorkspaceSyncConnect(
     if (queued && queued.workspaceId === current.workspaceId) {
       const merged = mergeWorkspaceSnapshots(queued.base, remote.snapshot, queued.local);
       if (merged.conflicts.length) {
-        replaceLocal(queued.local);
+        applySyncedSnapshot(replaceLocal, queued.local);
         activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = queued.local;
         conflictBase = queued.base; conflictLocal = queued.local;
         bootstrapped = true;
         publish("conflict", "Offline changes overlap newer server changes. Both copies were preserved; sync is paused: " + merged.conflicts.slice(0, 8).join(", "));
         return;
       }
-      replaceLocal(merged.snapshot);
+      applySyncedSnapshot(replaceLocal, merged.snapshot);
       activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state; latestLocal = merged.snapshot;
       bootstrapped = true;
       publish("syncing", "Resuming encrypted offline changes.");
@@ -291,7 +300,7 @@ async function performWorkspaceSyncConnect(
       return;
     }
     archiveLocalSnapshot(current.workspaceId, getLocal());
-    replaceLocal(remote.snapshot);
+    applySyncedSnapshot(replaceLocal, remote.snapshot);
     activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state;
     latestLocal = remote.snapshot; bootstrapped = true;
     publish("synced", "Authenticated workspace loaded. The server snapshot is now the source of truth; previous local data was preserved in a local archive.");
@@ -305,6 +314,10 @@ export function connectWorkspaceSync(
   getLocal: () => WorkspaceSnapshot,
   replaceLocal: (snapshot: WorkspaceSnapshot) => void
 ): Promise<void> {
+  if (exclusiveOperationReason) {
+    publish("needs-attention", "Workspace sync is paused: " + exclusiveOperationReason);
+    return Promise.resolve();
+  }
   if (connecting) {
     const previous = connecting;
     const next = previous.catch(() => undefined).then(() => performWorkspaceSyncConnect(getLocal, replaceLocal));
@@ -363,7 +376,7 @@ async function drainQueue(): Promise<void> {
         baseSnapshot = confirmed.snapshot; baseSettings = confirmed.response.settings ?? {}; workspaceState = confirmed.state;
         if (latestLocal === localAtStart) {
           latestLocal = confirmed.snapshot;
-          applyLocalSnapshot?.(confirmed.snapshot);
+          applySyncedSnapshot(applyLocalSnapshot, confirmed.snapshot);
           await clearQueue();
           publish("synced", "All financial records and workspace settings are synchronized.");
           return;
@@ -376,7 +389,7 @@ async function drainQueue(): Promise<void> {
           return;
         }
         latestLocal = mergedAfterWrite.snapshot;
-        applyLocalSnapshot?.(mergedAfterWrite.snapshot);
+        applySyncedSnapshot(applyLocalSnapshot, mergedAfterWrite.snapshot);
         await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: latestLocal, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions });
       } catch (error) {
         if (error instanceof Error && ((error as Error & { status?: number }).status === 409 || /changed|revision|conflict/i.test(error.message))) {
@@ -391,7 +404,7 @@ async function drainQueue(): Promise<void> {
           }
           baseSnapshot = fresh.snapshot; baseSettings = fresh.response.settings ?? {}; workspaceState = fresh.state;
           latestLocal = merged.snapshot;
-          applyLocalSnapshot?.(merged.snapshot);
+          applySyncedSnapshot(applyLocalSnapshot, merged.snapshot);
           continue;
         }
         await persistQueue({ workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: latestLocal ?? localAtStart, revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions }).catch(() => undefined);
@@ -407,6 +420,7 @@ async function drainQueue(): Promise<void> {
 
 export async function resolveWorkspaceConflict(preference: "server" | "device"): Promise<void> {
   try {
+    assertWorkspaceWritable();
     if (status !== "conflict" || !conflictBase || !conflictLocal || !baseSnapshot || !workspaceState || !activeWorkspaceId) {
       throw new Error("There is no active workspace conflict to resolve.");
     }

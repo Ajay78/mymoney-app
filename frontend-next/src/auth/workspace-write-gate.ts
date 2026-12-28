@@ -3,6 +3,7 @@ type Listener = (lock: WorkspaceWriteLock | null) => void;
 
 let active: WorkspaceWriteLock | null = null;
 let owner: symbol | null = null;
+let trustedWriteBypassDepth = 0;
 const listeners = new Set<Listener>();
 
 function publish() {
@@ -40,6 +41,15 @@ export function acquireWorkspaceWriteLock(reason: string): () => void {
 }
 
 /** Fail closed at the shared persistence boundary while an exclusive operation is active. */
+/** Internal sync hydration may update the local mirror while user writes remain locked. */
+export function withTrustedWorkspaceWrite<T>(operation: () => T): T {
+  trustedWriteBypassDepth += 1;
+  try { return operation(); }
+  finally { trustedWriteBypassDepth -= 1; }
+}
+
 export function assertWorkspaceWritable(): void {
-  if (active) throw new Error("Workspace is temporarily read-only: " + active.reason + ". Try again when the exclusive operation has finished.");
+  if (active && trustedWriteBypassDepth === 0) {
+    throw new Error("Workspace is temporarily read-only: " + active.reason + ". Try again when the exclusive operation has finished.");
+  }
 }

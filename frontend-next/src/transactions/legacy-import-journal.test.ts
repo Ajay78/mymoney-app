@@ -18,6 +18,7 @@ class MemoryJournalStore implements ImportJournalStore {
     this.rows.set(record.scopeKey, structuredClone(record));
     return true;
   }
+  async listAll() { return [...this.rows.values()].map(record => structuredClone(record)); }
 }
 
 const hash = "a".repeat(64);
@@ -104,4 +105,21 @@ describe("persistent legacy import recovery journal", () => {
     expect(blocked.status).toBe("needs_manual_recovery");
     await expect(journal.markUnknown(blocked)).rejects.toThrow("Illegal import journal transition");
   });
+  it("enumerates all non-terminal journals for fail-closed startup recovery", async () => {
+    const store = new MemoryJournalStore();
+    const journal = new PersistentImportJournal(store, () => "2026-12-27T10:01:00.000Z");
+    const prepared = await journal.prepare(fixture());
+    expect((await journal.listUnresolved()).map(item => item.status)).toEqual(["prepared"]);
+    const submitted = await journal.markSubmitted(prepared);
+    const unknown = await journal.markUnknown(submitted);
+    expect((await journal.listUnresolved()).map(item => item.status)).toEqual(["unknown"]);
+    const notCommitted = await journal.markNotCommitted(unknown, {
+      terminalServerRejection: true,
+      preImportReadBackMatches: true,
+      candidateReadBackMatches: false
+    });
+    expect(notCommitted.status).toBe("not_committed");
+    expect(await journal.listUnresolved()).toEqual([]);
+  });
+
 });

@@ -20,6 +20,7 @@ import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/
 import { buildLegacyMigrationManifest, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
+import { inspectLegacyImportRecoveryAtStartup } from "./transactions/legacy-import-startup-recovery";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
 
@@ -203,7 +204,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   return <section id="settings-workspace" className="section-workspace settings-workspace">
     <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences and local data tools.</p></div>
     <SecureAccessPanel />
-    <WorkspaceSyncPanel onRetry={() => { setWorkspaceSyncBootstrapPending(true); void connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote).finally(() => setWorkspaceSyncBootstrapPending(false)); }} onResolveConflict={(preference) => { void resolveWorkspaceConflict(preference); }} />
+    <WorkspaceSyncPanel onRetry={() => { setWorkspaceSyncBootstrapPending(true); void inspectLegacyImportRecoveryAtStartup().then(recovery => recovery.status === "clear" ? connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote) : undefined).finally(() => setWorkspaceSyncBootstrapPending(false)); }} onResolveConflict={(preference) => { void resolveWorkspaceConflict(preference); }} />
     <section className="settings-card" aria-labelledby="settings-appearance-title">
       <details className="settings-appearance-disclosure">
         <summary className="settings-appearance-summary">
@@ -337,6 +338,8 @@ function App() {
       pendingConnections += 1;
       setWorkspaceSyncBootstrapPending(true);
       try {
+        const recovery = await inspectLegacyImportRecoveryAtStartup();
+        if (recovery.status === "blocked") return;
         await connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote);
       } finally {
         pendingConnections -= 1;

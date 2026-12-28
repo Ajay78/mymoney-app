@@ -823,3 +823,7 @@ The exclusive workspace write gate now guards shared financial persistence, loca
 ## FM-01K import orchestration — 28 December 2026
 
 A standard adapter now composes the shared write lock and sync barrier in the required order and retains both on ambiguous outcomes. It is not wired to the legacy dry-run screen. The outstanding safety gap is startup discovery of unresolved durable import journals and re-acquisition of both barriers after reload; until then, no import action or personal-data path may be enabled.
+
+## FM-01K startup recovery barrier — 28 December 2026
+
+App startup now enumerates the durable import journal before authenticated workspace sync. Any non-terminal record or journal-storage failure re-establishes the shared write lock and sync block; the lock is released only after a clean scan and successful sync resume. A scoped trusted hydration bypass exists only for an already-running sync drain that the barrier is waiting to settle. A reviewed recovery UI is still missing, so the legacy screen remains dry-run-only and personal-data import stays disabled.

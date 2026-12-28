@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { acquireWorkspaceWriteLock, assertWorkspaceWritable, getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./workspace-write-gate";
+import { acquireWorkspaceWriteLock, assertWorkspaceWritable, getWorkspaceWriteLock, subscribeWorkspaceWriteLock, withTrustedWorkspaceWrite } from "./workspace-write-gate";
 
 describe("exclusive workspace write lock", () => {
   afterEach(() => {
@@ -26,4 +26,15 @@ describe("exclusive workspace write lock", () => {
     expect(() => acquireWorkspaceWriteLock("   ")).toThrow(/reason is required/);
     expect(getWorkspaceWriteLock()).toBeNull();
   });
+  it("allows only explicitly scoped trusted sync hydration while user writes remain blocked", () => {
+    const release = acquireWorkspaceWriteLock("Synthetic import verification");
+    try {
+      expect(() => assertWorkspaceWritable()).toThrow(/temporarily read-only/);
+      expect(() => withTrustedWorkspaceWrite(() => assertWorkspaceWritable())).not.toThrow();
+      expect(() => assertWorkspaceWritable()).toThrow(/temporarily read-only/);
+    } finally {
+      release();
+    }
+  });
+
 });

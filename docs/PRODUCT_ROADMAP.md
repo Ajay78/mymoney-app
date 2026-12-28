@@ -1652,3 +1652,14 @@ The implementation batch now includes a read-only idempotency lookup foundation 
 - [ ] Discover unresolved IndexedDB import journals at startup, before normal workspace editing/sync, and reacquire both barriers after reload.
 - [ ] Add reviewed recovery UI/state handling for unknown and manual-recovery journals; no blind retry or unlock.
 - [ ] Connect only a synthetic test-only end-to-end path after restart recovery gates pass. Personal-data import remains disabled.
+
+### FM-01K startup recovery barrier — 28 December 2026
+
+- [x] Enumerate durable import journals and identify every non-terminal status.
+- [x] Run the scan before authenticated workspace sync/hydration.
+- [x] Reacquire the shared write lock and sync barrier for unresolved journals.
+- [x] Fail closed when journal storage is unavailable or malformed.
+- [x] Release a startup-owned lock only after a clean journal scan and successful sync resume.
+- [x] Test unresolved, clear, storage-error and resume-error states, plus scoped trusted hydration.
+- [ ] Build reviewed recovery UI to resolve a blocked journal using original checkpoint, exact request, idempotency evidence and fresh remote reconciliation.
+- [ ] Only after that recovery UI is verified, connect a synthetic-only import workflow. Personal-data import remains disabled.
