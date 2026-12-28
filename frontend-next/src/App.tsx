@@ -215,15 +215,20 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       setDataMessage(error instanceof Error ? error.message : "Could not read this legacy backup file.");
     } finally { setBusy(false); }
   }
-  function downloadSyntheticLegacyFixture() {
-    const blob = new Blob([JSON.stringify(createSyntheticLegacyBackupFixture(), null, 2)], { type: "application/json" });
+  async function downloadSyntheticLegacyFixture() {
+    const fixture = createSyntheticLegacyBackupFixture();
+    const sourceText = JSON.stringify(fixture, null, 2);
+    const sourceBytes = new TextEncoder().encode(sourceText);
+    const digest = await crypto.subtle.digest("SHA-256", sourceBytes);
+    const sha256 = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+    const blob = new Blob([sourceBytes], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "my-money-synthetic-legacy-staging-fixture.json";
+    anchor.download = "my-money-synthetic-legacy-staging-fixture-v2.json";
     document.body.appendChild(anchor); anchor.click(); anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setDataMessage("Synthetic-only migration fixture downloaded. This exact fixture is the only file accepted by the public staging import action.");
+    setDataMessage(`Downloaded v2 synthetic fixture · marker ${fixture.__fm01kSyntheticFixture} · SHA-256 ${sha256}. Select this exact v2 file with “Choose legacy backup”.`);
   }
   async function runSyntheticLegacyImport() {
     if (!legacyPreview?.candidate || !legacyManifest || !legacyPreflight?.eligible || !legacySourceBytes
