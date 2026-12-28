@@ -19,7 +19,7 @@ import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSn
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
 import { buildLegacyMigrationManifest, verifyMigrationSourceFingerprint, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
 import { buildLegacyImportPreflight, type LegacyImportPreflight } from "./transactions/legacy-import-preflight";
-import { runSyntheticStagingLegacyImport } from "./transactions/legacy-import-settings-runner";
+import { runProductionLegacyImport, runSyntheticStagingLegacyImport } from "./transactions/legacy-import-settings-runner";
 import { createSyntheticLegacyBackupFixture, isApprovedSyntheticLegacyFixture } from "./transactions/synthetic-legacy-fixture";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
@@ -255,6 +255,22 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       setBusy(false);
     }
   }
+  async function runProductionLegacyImportFromSettings() {
+    if (!legacyPreview?.candidate || !legacyManifest || !legacyPreflight?.eligible || !legacySourceBytes || isApprovedSyntheticLegacyFixture(legacySourceBytes)) return;
+    const confirmed = window.confirm("This will upload your selected personal financial backup to your authenticated PRODUCTION My Money workspace and replace its current records in one atomic operation. A verified local rollback checkpoint and recovery journal will be created first. Do not continue unless the dry-run preview is correct. Continue?");
+    if (!confirmed) return;
+    setBusy(true);
+    try {
+      const result = await runProductionLegacyImport({ candidate: legacyPreview.candidate, sourceBytes: legacySourceBytes, sourceSha256: legacyManifest.source.sha256, mapperVersion: legacyManifest.mapperVersion, mapperErrorCount: legacyPreview.issues.filter(item => item.severity === "error").length });
+      if (result.outcome === "committed") {
+        setDataMessage("Production migration committed. The server read-back, full collection reconciliation and audit evidence passed.");
+        setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null);
+      } else if (result.outcome === "not_committed") setDataMessage(result.reason ?? "The production import was not committed. The original workspace is unchanged.");
+      else setDataMessage("Migration is safely blocked and workspace editing/sync remain paused: " + (result.reason ?? "review recovery before continuing."));
+    } catch (error) {
+      setDataMessage(error instanceof Error ? error.message : "Production migration could not start. No import was confirmed.");
+    } finally { setBusy(false); }
+  }
   function confirmImport() {
     if (!importDraft || !importPreview) return;
     setBusy(true);
@@ -298,7 +314,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     </section>
     <section className="settings-card" aria-labelledby="settings-legacy-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">⌕</span><span><h2 id="settings-legacy-title">Legacy backup · dry run</h2><p>Check an older My Money backup before any migration decision.</p></span></div>
-      <p className="settings-footnote">The file is read locally in this browser. Public staging accepts only the exact synthetic fixture generated below; arbitrary backups—including your personal backup—are rejected in code before any workspace write.</p>
+      <p className="settings-footnote">The file is read locally in this browser. Staging accepts only the exact synthetic fixture. Production has a separate owner-authenticated import action that appears only after a successful dry run and requires explicit confirmation.</p>
       {window.location.hostname === "staging-next.mymoney-next-staging.pages.dev" && !isTestWorkspaceEnabled() && <div className="settings-data-actions">
         <button type="button" className="ds-button ds-button--secondary" disabled={busy} onClick={downloadSyntheticLegacyFixture}>Download synthetic test backup</button>
       </div>}
@@ -328,6 +344,9 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
             </div>}
         </div>}
         {legacyPreflightMessage && <p role="status"><strong>Live workspace preflight unavailable:</strong> {legacyPreflightMessage}</p>}
+        {window.location.hostname === "mymoney-next.pages.dev" && !isTestWorkspaceEnabled() && new URLSearchParams(window.location.search).get("testData") !== "1" && legacyPreview?.candidate && legacyManifest && legacyPreflight?.eligible && legacyPreflight.changes.total > 0 && legacySourceBytes && !isApprovedSyntheticLegacyFixture(legacySourceBytes) && <div className="settings-data-actions">
+          <button type="button" className="ds-button ds-button--primary" disabled={busy} onClick={() => void runProductionLegacyImportFromSettings()}>Import into production</button>
+        </div>}
         {legacyManifest?.diagnostics.unmappedSettings.length ? <p>Settings not mapped: {legacyManifest.diagnostics.unmappedSettings.join(", ")}.</p> : null}
         <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
         {legacyPreview.financialProjection && <div className="settings-migration-projection">
@@ -341,7 +360,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
         {legacyPreview.issues.length > 0 && <ul>{legacyPreview.issues.slice(0, 30).map((item, index) => <li key={index}><strong>{item.collection}{item.field ? ` · ${item.field}` : ""}:</strong> {item.message}</li>)}</ul>}
         {legacyPreview.issues.length > 30 && <p>Showing the first 30 issues. The complete source file remains unchanged.</p>}
       </div>}
-      <p className="settings-footnote">This is a validation-only step. The selected file is processed in this browser and is not uploaded. The live comparison performs read-only authenticated workspace reads only. It does not import records, create recovery points, alter the current workspace, or connect to Google Drive. A passed preflight is not approval to import; import submission remains disabled.</p>
+      <p className="settings-footnote">The dry run processes the selected file in this browser and does not upload it. The live comparison performs authenticated read-only workspace reads. Staging import is restricted to the synthetic fixture; production import requires a separate explicit confirmation after all checks pass.</p>
     </section>
     <LegacyImportRecoveryPanel preview={legacyPreview} manifest={legacyManifest} />
     <section className="settings-card" aria-labelledby="settings-data-title">
