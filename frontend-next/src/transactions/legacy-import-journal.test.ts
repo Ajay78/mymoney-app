@@ -123,4 +123,18 @@ describe("persistent legacy import recovery journal", () => {
     expect(await journal.listUnresolved()).toEqual([]);
   });
 
+  it("treats pre-import collection revisions as immutable recovery identity", async () => {
+    const journal = new PersistentImportJournal(new MemoryJournalStore());
+    await journal.prepare(fixture());
+    const changed = { ...fixture(), preImportRevisions: { accounts: 99, transactions: 5 } };
+    await expect(journal.prepare(changed)).rejects.toThrow("different request identity");
+  });
+
+  it("rejects malformed pre-import revision maps", () => {
+    expect(() => createPreparedImportJournal({
+      ...fixture(),
+      preImportRevisions: { accounts: -1 }
+    })).toThrow("collection revisions are invalid");
+  });
+
 });
