@@ -101,12 +101,12 @@ describe("Worker/D1 synthetic legacy-import recovery boundary", () => {
     const { sqlite, db } = setup();
     let loseResponse = true;
     const env = { DB: db, AUTH_ORIGIN: origin, AUTH_RP_ID: "staging.example.test" };
-    const deps = dependencies(db, () => {
+    const deps = dependencies(db, result => {
       if (loseResponse) {
         loseResponse = false;
         throw new Error("synthetic client response lost after D1 commit");
       }
-      return undefined;
+      return result;
     });
     const mutation = {
       expectedWorkspaceRevision: 1,
