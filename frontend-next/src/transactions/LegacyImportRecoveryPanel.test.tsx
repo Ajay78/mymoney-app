@@ -113,6 +113,15 @@ describe("legacy import recovery panel", () => {
     await waitFor(() => expect(screen.getByText(/verified as committed/i)).toBeInTheDocument());
   });
 
+  it("uses only a read-only server lookup when the local rollback checkpoint is missing", async () => {
+    mocks.readCheckpoint.mockResolvedValue(null);
+    render(<LegacyImportRecoveryPanel preview={preview} manifest={manifest} />);
+    await waitFor(() => expect(screen.getByText(/server reports that the original request committed/i)).toBeInTheDocument());
+    expect(mocks.getIdempotencyResult).toHaveBeenCalledWith("workspace-test", "idem-test");
+    expect(mocks.execute).not.toHaveBeenCalled();
+    expect(screen.getByText(/full reconciliation cannot be completed without the checkpoint/i)).toBeInTheDocument();
+  });
+
   it("does not offer an outcome check for a merely prepared journal", async () => {
     mocks.records = [record("prepared")];
     render(<LegacyImportRecoveryPanel preview={preview} manifest={manifest} />);
