@@ -301,6 +301,16 @@ export function previewWorkspaceImport(raw: string): WorkspaceImportPreview {
   }
   return { schemaVersion: 1, recordCounts, totalRecords };
 }
+
+/** Parse and validate a workspace backup without mutating the active local workspace. */
+export function parseWorkspaceBackupSnapshot(raw: string): WorkspaceSnapshot {
+  if (raw.length > 10 * 1024 * 1024) throw new Error("Backup files must be 10 MB or smaller. Your current workspace was not changed.");
+  let parsed: unknown;
+  try { parsed = JSON.parse(raw) as unknown; }
+  catch { throw new Error("This file is not valid JSON. Your current workspace has not been changed."); }
+  const envelope = validateCurrentWorkspaceEnvelope(parsed);
+  return clone(envelope.data);
+}
 export function restoreWorkspaceBackup(raw: string): WorkspaceImportPreview {
   assertWorkspaceWritable();
   if (raw.length > 10 * 1024 * 1024) throw new Error("Backup files must be 10 MB or smaller. Your current workspace was not changed.");
