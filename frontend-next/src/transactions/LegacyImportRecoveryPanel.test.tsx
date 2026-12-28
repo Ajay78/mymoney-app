@@ -79,7 +79,7 @@ describe("legacy import recovery panel", () => {
   beforeEach(() => {
     mocks.records = [record("unknown")];
     mocks.listJournals.mockImplementation(async () => mocks.records);
-    mocks.readCheckpoint.mockResolvedValue({ id: "checkpoint-test", scope: "test-workspace", payload: "checkpoint" });
+    mocks.readCheckpoint.mockResolvedValue({ id: "checkpoint-test", scope: "legacy-migration:owner-test:workspace-test", payload: "checkpoint" });
     mocks.verifyFingerprint.mockResolvedValue(true);
     mocks.parseSnapshot.mockReturnValue({ accounts: [], auditLog: [] });
     mocks.buildBody.mockReturnValue({ body: "exact-request-body", changeCount: 1 });
