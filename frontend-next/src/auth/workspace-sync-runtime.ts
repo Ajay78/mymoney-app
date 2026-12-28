@@ -28,12 +28,47 @@ let draining: Promise<void> | null = null;
 let queueWriteChain: Promise<void> = Promise.resolve();
 let bootstrapped = false;
 let connecting: Promise<void> | null = null;
+let exclusiveOperationReason: string | null = null;
 
 function publish(next: WorkspaceSyncStatus, detail: string) {
   status = next; message = detail; listener?.(status, message);
 }
 export function getWorkspaceSyncStatus() { return { status, message }; }
 export function subscribeWorkspaceSync(next: Listener) { listener = next; next(status, message); return () => { if (listener === next) listener = null; }; }
+
+/**
+ * Pause outbound workspace sync for a bounded, app-level exclusive operation.
+ * This is a sync barrier only: callers must separately prevent local financial
+ * mutations before using it for an import or restore.
+ */
+export async function freezeWorkspaceSyncForExclusiveOperation(reason: string): Promise<void> {
+  const detail = reason.trim();
+  if (!detail) throw new TypeError("An exclusive-operation reason is required.");
+  exclusiveOperationReason = detail;
+  if (draining) await draining.catch(() => undefined);
+  publish("needs-attention", "Workspace sync is paused: " + detail);
+}
+
+export function isWorkspaceSyncFrozenForExclusiveOperation(): boolean {
+  return exclusiveOperationReason !== null;
+}
+
+export async function resumeWorkspaceSyncAfterExclusiveOperation(): Promise<void> {
+  exclusiveOperationReason = null;
+  if (activeWorkspaceId && baseSnapshot && workspaceState && latestLocal) {
+    publish("syncing", "Exclusive operation ended. Checking the preserved workspace queue.");
+    await drainQueue();
+  } else {
+    publish(status, "Exclusive operation ended. Workspace sync can resume when connected.");
+  }
+}
+
+export async function keepWorkspaceSyncBlockedForExclusiveOperation(reason: string): Promise<void> {
+  const detail = reason.trim() || "An earlier exclusive operation requires review.";
+  exclusiveOperationReason = detail;
+  if (draining) await draining.catch(() => undefined);
+  publish("needs-attention", "Workspace sync remains blocked: " + detail);
+}
 
 function openQueueDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -294,10 +329,18 @@ export function queueWorkspaceSnapshot(snapshot: WorkspaceSnapshot): void {
 }
 
 async function drainQueue(): Promise<void> {
+  if (exclusiveOperationReason) {
+    publish("needs-attention", "Workspace sync is paused: " + exclusiveOperationReason);
+    return;
+  }
   if (draining) return draining;
   draining = (async () => {
     if (!activeWorkspaceId || !baseSnapshot || !workspaceState || !latestLocal) return;
     for (let attempt = 0; attempt < 3; attempt++) {
+      if (exclusiveOperationReason) {
+        publish("needs-attention", "Workspace sync is paused: " + exclusiveOperationReason);
+        return;
+      }
       const localAtStart = latestLocal;
       const before = toRemoteCollections(baseSnapshot);
       const after = toRemoteCollections(localAtStart);
