@@ -1691,3 +1691,13 @@ The implementation batch now includes a read-only idempotency lookup foundation 
 - [x] Simulate not-found/ambiguous outcome after restart; preserve unknown journal and both barriers without resubmission.
 - [ ] Add isolated disposable Worker/D1 integration coverage for atomic mutation, idempotency lookup, audit and read-back; do not reuse the user's staging workspace.
 - [ ] Complete security review and separately approve any personal-data import path. New import submission remains disabled.
+
+### FM-01K Worker/D1-compatible integration — 28 December 2026
+
+- [x] Run protected Worker HTTP routes against an isolated SQLite database with migrations 0001–0007.
+- [x] Simulate atomic server commit + lost response; verify committed idempotency fingerprint, fresh workspace read and audit event.
+- [x] Verify same-key replay does not duplicate records, workspace revision or audit events.
+- [x] Verify a different request under the same key is rejected.
+- [x] Verify not-found-now, in-progress and expired idempotency states remain distinct.
+- [ ] Add a deployed disposable Worker/D1 environment only if local integration coverage leaves a material Cloudflare-specific gap; do not reuse the user's staging workspace.
+- [ ] Keep personal-data import submission disabled pending final review and explicit approval.
