@@ -220,7 +220,19 @@ export function deriveLendingPoolProjection(args: {
       && !!repayment.accountId && tx.accountId === repayment.accountId;
     if (!validAccountReceipt) {
       excludedLinkedIds.add(tx.id);
-      issues.push({ code: "invalid-linked-interest", sourceRecordType: "transaction", sourceRecordId: tx.id, message: "Linked Income does not match the repayment's amount, date and destination rules; it is suppressed pending review." });
+      const mismatches: string[] = [];
+      if (tx.kind !== "Income") mismatches.push("transaction kind");
+      if (repayment.interestMinor === null || tx.amountMinor !== repayment.interestMinor) mismatches.push("amount");
+      if (repayment.effectiveDate === null || tx.effectiveDate !== repayment.effectiveDate) mismatches.push("date");
+      if (tx.cashBalanceTreatment !== repayment.cashBalanceTreatment) mismatches.push("Cash balance treatment");
+      if (repaymentMode !== "Account" && repaymentMode !== "Cash") mismatches.push("repayment payment mode");
+      if (!repayment.accountId || !accountIds.has(repayment.accountId)) mismatches.push("repayment receiving account");
+      if (tx.accountId !== repayment.accountId) mismatches.push("transaction destination account");
+      if (!accountReceiptMatches) mismatches.push("balance-affecting flag");
+      issues.push({
+        code: "invalid-linked-interest", sourceRecordType: "transaction", sourceRecordId: tx.id,
+        message: `Income transaction ${tx.id} linked to loan ${loan.id}, repayment ${repayment.id} is suppressed pending review. Mismatched or invalid fields: ${mismatches.length ? mismatches.join(", ") : "account-receipt rules"}.`,
+      });
     }
   }
   for (const loan of args.loans) for (const repayment of loan.repayments) {
@@ -258,7 +270,7 @@ export function deriveLendingPoolProjection(args: {
       poolPostings.push({ sourceRecordType: "loan", sourceRecordId: loan.id, component: "principal-lent", effectiveDate: loan.effectiveDate!, amountMinor: assertMinorUnits(-loan.principalMinor) });
     } else if (loan.paymentMode === "Account" || loan.paymentMode === "Cash") {
       if (!loan.accountId || !accountIds.has(loan.accountId)) {
-        issues.push({ code: "missing-account", sourceRecordType: "loan", sourceRecordId: loan.id, accountId: loan.accountId ?? undefined, message: "Account/Cash-funded loan has no valid linked account; no account posting was guessed." });
+        issues.push({ code: "missing-account", sourceRecordType: "loan", sourceRecordId: loan.id, accountId: loan.accountId ?? undefined, message: `Loan ${loan.id} is Account/Cash-funded but has no valid linked account; no account posting was guessed.` });
         continue;
       }
       if (!inRange(loan.effectiveDate, args.asOfDate)) {
