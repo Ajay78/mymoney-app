@@ -5,10 +5,10 @@ import { ensureOwnerWorkspace } from "./workspace-provisioning.js";
 const principal = Object.freeze({ issuer: VERIFIED_PRINCIPAL_ISSUER, id: "owner-1" });
 function fakeDb({ memberships = [], ownerId = "owner-1" } = {}) {
   let current = [...memberships]; const batches = [];
-  return { batches, prepare(sql) { return { bind() { return {
+  return { batches, prepare(sql) { return {
     async first() { return sql.includes("FROM auth_owner") ? { owner_id: ownerId } : null; },
-    async all() { return { success: true, results: current }; }
-  }; }}; }, async batch(statements) {
+    bind() { return { async all() { return { success: true, results: current }; } }; }
+  }; }, async batch(statements) {
     batches.push(statements);
     if (!current.length) current = [{ workspace_id: "ws_1234567890abcdef", revision: 1, role: "owner" }];
     return statements.map(() => ({ success: true }));
