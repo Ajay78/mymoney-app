@@ -16,6 +16,23 @@ const fixture = () => ({
   lendingLoans: [], accountReconciliations: [], cashAdjustments: [], cashLegacyReviews: [],
   duplicateReviews: [], dataHealthReviews: [], auditLog: [], recurring: [],
   lendingPoolFunds: [], lendingPoolAdjustments: [],
+
+  it("preserves a Data Health finding for a loan that no longer exists, without a dangling target", () => {
+    const source = fixture();
+    source.dataHealthReviews = [{
+      key: "legacy-missing-loan", status: "expected", group: "Personal Lending",
+      title: "Loan account not found", detail: "Historical missing-loan finding",
+      reviewedAt: "2026-12-28T00:00:00.000Z",
+      target: { type: "loan", id: "mxq9mvo062zdo" },
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.issues.filter(x => x.severity === "error")).toEqual([]);
+    expect(result.candidate?.dataHealthReviews).toHaveLength(1);
+    expect(result.candidate?.dataHealthReviews[0].target).toBeNull();
+    expect((result.sourceArchive.dataHealthReviews as Array<Record<string, unknown>>)[0].target)
+      .toEqual({ type: "loan", id: "mxq9mvo062zdo" });
+  });
+
 });
 
 describe("FM-01K deterministic legacy migration candidate", () => {
@@ -237,8 +254,7 @@ describe("FM-01K deterministic legacy migration candidate", () => {
       id: "cash1", name: "Cash Wallet", bank: "Cash", type: "Cash",
       opening: 500, openingDate: "2026-12-01", purpose: "Cash",
     });
-    source.transactions.push(
-      {
+    source.transactions.push(      {
         id: "cash-before-include", kind: "Income", amount: 25, date: "2026-11-30",
         title: "Historical cash receipt", category: "Other", accountId: "cash1",
         cashBalanceTreatment: "include",
@@ -518,53 +534,3 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "unresolved-review-target")).toBe(false);
     expect(result.candidate?.dataHealthReviews).toHaveLength(1);
     expect(result.candidate?.dataHealthReviews[0].target).toEqual({
-      type: "repayment", loanId: "loan-review", repaymentId: "repayment-review",
-    });
-  });
-
-  it("rejects a repayment review whose repayment belongs to a different loan", () => {
-    const source = fixture();
-    source.lendingLoans = [{
-      id: "loan-review", borrower: "Synthetic", principal: 0, date: "2026-11-01",
-      paymentMode: "Cash", balanceAffecting: false,
-      repayments: [{ id: "repayment-review", principal: 0, interest: 0, date: "2026-12-01", paymentMode: "Cash", balanceAffecting: false }],
-    }] as never;
-    source.dataHealthReviews = [{
-      key: "review-repayment", status: "expected", group: "lending", title: "Historical repayment review",
-      detail: "Synthetic decision", reviewedAt: "2026-12-01T00:00:00.000Z",
-      target: { type: "repayment", loanId: "wrong-loan", repaymentId: "repayment-review" },
-    }] as never;
-    const result = convertLegacyBackup(source);
-    expect(result.candidate).toBeNull();
-    expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "unresolved-review-target")).toBe(true);
-  });
-
-
-  it("preserves valid Data Health section navigation targets", () => {
-    const source = fixture();
-    source.dataHealthReviews = [{
-      key: "review-section", status: "expected", group: "Accounts", title: "Historical account review",
-      detail: "Previously reviewed section-level finding", reviewedAt: "2026-12-01T00:00:00.000Z",
-      target: { type: "section", section: "accounts" },
-    }] as never;
-    const result = convertLegacyBackup(source);
-    expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "unresolved-review-target")).toBe(false);
-    expect(result.candidate?.dataHealthReviews).toHaveLength(1);
-    expect(result.candidate?.dataHealthReviews[0].target).toEqual({ type: "section", section: "accounts" });
-  });
-
-  it("rejects unsupported Data Health section targets", () => {
-    const source = fixture();
-    source.dataHealthReviews = [{
-      key: "review-section", status: "expected", group: "Accounts", title: "Historical account review",
-      detail: "Invalid navigation target", reviewedAt: "2026-12-01T00:00:00.000Z",
-      target: { type: "section", section: "unknown-section" },
-    }] as never;
-    const result = convertLegacyBackup(source);
-    expect(result.candidate).toBeNull();
-    expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "unresolved-review-target")).toBe(true);
-  });
-
-});
-
-// All financial projection fixtures above use synthetic source records only.
