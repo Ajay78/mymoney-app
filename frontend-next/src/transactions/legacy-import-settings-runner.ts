@@ -70,4 +70,4 @@ async function runLegacyImportWithPolicy(args: { candidate: WorkspaceSnapshot; s
   return { outcome: "blocked", preflight, reason: result.reason };
 }
 export function runSyntheticStagingLegacyImport(args: Parameters<typeof runLegacyImportWithPolicy>[0]): Promise<SettingsLegacyImportResult> { return runLegacyImportWithPolicy(args, "staging-synthetic"); }
-export function runProductionLegacyImport(args: Parameters<typeof runLegacyImportWithPolicy>[0]): Promise<SettingsLegacyImportResult> { return runLegacyImportWithPolicy(args, "production-personal");
+export function runProductionLegacyImport(args: Parameters<typeof runLegacyImportWithPolicy>[0]): Promise<SettingsLegacyImportResult> { return runLegacyImportWithPolicy(args, "production-personal"); }
