@@ -68,6 +68,31 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
     expect(result.issues.map(x => x.code)).toContain("duplicate-linked-interest");
   });
 
+  it("identifies the exact loan, repayment, transaction and mismatched fields for linked Income", () => {
+    const l = loan({ id: "loan-diagnostic", principal: 100, date: "2026-12-01", paymentMode: "Account", accountId: "a",
+      repayments: [{ id: "repayment-diagnostic", principal: 0, interest: 12, date: "2026-12-02", paymentMode: "Account", accountId: "a" }] }).value;
+    const result = deriveLendingPoolProjection({
+      accounts: [account("a", "Savings", 1000)],
+      transactions: [tx("income-diagnostic", 15, "2026-12-03", "loan-diagnostic", "repayment-diagnostic", "a")],
+      cashAdjustments: [], loans: [l], poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    const issue = result.issues.find(item => item.code === "invalid-linked-interest");
+    expect(issue?.sourceRecordId).toBe("income-diagnostic");
+    expect(issue?.message).toContain("loan loan-diagnostic");
+    expect(issue?.message).toContain("repayment repayment-diagnostic");
+    expect(issue?.message).toContain("amount");
+    expect(issue?.message).toContain("date");
+  });
+
+  it("identifies the exact loan when an Account/Cash-funded loan has no valid account", () => {
+    const l = loan({ id: "loan-no-account", principal: 100, date: "2026-12-01", paymentMode: "Account", repayments: [] }).value;
+    const result = deriveLendingPoolProjection({
+      accounts: [account("a", "Savings", 1000)], transactions: [], cashAdjustments: [], loans: [l],
+      poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    expect(result.issues.find(item => item.code === "missing-account")?.message).toContain("Loan loan-no-account");
+  });
+
   it("preserves historical non-balance-affecting loans and Cash link-only repayments", () => {
     const l = loan({ id: "L", principal: 500, date: "2026-12-01", paymentMode: "Account", accountId: "cash", balanceAffecting: false,
       repayments: [{ id: "R", principal: 100, interest: 0, date: "2026-12-05", paymentMode: "Cash", accountId: "cash", cashBalanceTreatment: "exclude" }] }).value;
