@@ -42,6 +42,11 @@ describe("terminalizeWorkspaceMutation", () => {
         requestSha256: hash, expectedWorkspaceRevision: 1, now: "2026-12-28T15:00:00.000Z"
       });
       assert.equal(result.status, "rejected");
+      const repeated = await terminalizeWorkspaceMutation({
+        db: d1, principal, workspaceId: "ws-fence", idempotencyKey: "import-key",
+        requestSha256: hash, expectedWorkspaceRevision: 1, now: "2026-12-28T15:01:00.000Z"
+      });
+      assert.equal(repeated.status, "rejected");
       assert.equal(db.prepare("SELECT request_hash FROM workspace_mutation_fences WHERE idempotency_key='import-key'").get().request_hash, hash);
       assert.throws(() => db.prepare(`INSERT INTO idempotency_keys
         (workspace_id,principal_id,idempotency_key,operation,request_hash,state,response_json,created_at,expires_at)
