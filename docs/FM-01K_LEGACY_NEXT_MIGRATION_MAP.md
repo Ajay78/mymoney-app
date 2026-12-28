@@ -137,3 +137,40 @@ A dry-run must be repeatable and deterministic: identical source + same mapper v
 4. Add dry-run counts, discrepancies and financial reconciliation report.
 5. Add private/local-only atomic import flow with pre-import export and rollback.
 6. Complete user-reviewed migration rehearsal and acceptance before enabling remote backup.
+
+## Source-level financial-equivalence audit — 28 December 2026
+
+A second read-only audit was run against the selected source file using its exact stored Library copy. This audit did not upload the file to any app endpoint, modify it, or create a test fixture from its personal records.
+
+### Structural reconciliation
+
+- 92 top-level records across the exported collections, plus 7 nested lending repayments (99 records including nested repayments).
+- 77 explicit record IDs, all unique; no duplicate IDs were found.
+- No dangling account references were found in the checked account-linked collections.
+- All 7 nested repayments have exactly one matching linked Interest Received transaction; no duplicate loan/repayment transaction pair was found.
+- The sum of the 7 linked interest-income transactions equals the sum of the 7 repayment interest fields.
+- The single Cash account remains distinct from the 7 Savings accounts.
+- The source contains 8 investment holdings (1 Gold, 1 Stocks, 6 Mutual Funds), 4 recurring templates, 2 budgets, 2 goals and 2 payment commitments.
+- The source contains 19 historical Data Health decisions and 3 historical Cash review decisions. Preserve these as historical decisions; do not present them as fresh validation.
+
+### Lending and pool reconciliation
+
+- Across 13 loans, aggregate original principal less recorded repayment principal reconciles to aggregate outstanding principal.
+- Two repayments are marked as Lending Pool balance-affecting movements. Their principal and interest must be represented once in the pool projection.
+- The one pool funding record and two pool adjustments must be retained. The two adjustments offset each other in aggregate.
+- Cash and account repayment history with `balanceAffecting: false` must not be silently posted again to account or wallet balances.
+- The 7 linked interest-income transactions must remain linked to their exact nested repayment IDs and must not be duplicated as new income during import.
+
+### Investment and planning preservation
+
+- Investment rows contain an invested amount and a current value, but no dated valuation history or contribution ledger in this export. Map the available opening basis/value only; do not manufacture valuation dates, units, NAVs, contributions or basis adjustments.
+- Goal rows contain current saved/target fields and plan metadata, but the export contains no goal activity ledger. Do not synthesize goal entries.
+- The export contains no recurring occurrences, liabilities, manual assets, account reconciliations, cash adjustments or duplicate-review decisions. Empty collections remain empty.
+
+### Audit-history exception
+
+20 of 21 audit events are representable by the current Next audit entity contract. The single `lending_borrower` event remains quarantined in the immutable source archive. It must be visible in the final migration exception report and must not be dropped, retyped as a loan event, or counted as an imported Next audit event.
+
+### Gate status
+
+This is a source-level structural and aggregate reconciliation only. It does **not** certify destination equivalence because the actual private destination snapshot has not been generated and compared against the source. The remaining gate is a private/local-only deterministic candidate comparison that verifies every mapped field, account/Cash Wallet balance effect, Lending Pool balance, investment opening values, and all IDs/links before any real import. Public staging remains synthetic-only; import submission remains disabled.
