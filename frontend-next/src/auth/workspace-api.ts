@@ -82,11 +82,41 @@ export async function mutateWorkspace<T = unknown>(
 
 export interface WorkspaceIdempotencyResponse {
   workspaceId: string;
-  status: "not_found_now" | "expired" | "in_progress" | "committed";
+  status: "not_found_now" | "expired" | "in_progress" | "committed" | "rejected";
   idempotencyKey: string;
   requestSha256?: string;
   expiresAt?: string;
   response?: unknown;
+}
+
+export interface WorkspaceImportFenceResponse {
+  workspaceId: string;
+  idempotencyKey: string;
+  requestSha256: string;
+  status: "rejected" | "committed" | "in_progress" | "revision_changed" | "not_fenced";
+  terminalCode?: "import_not_committed";
+  workspaceRevision?: number;
+}
+
+/** Permanently fences a specific unresolved import key; it never changes financial records. */
+export function terminalizeWorkspaceImport(
+  workspaceId: string,
+  idempotencyKey: string,
+  requestSha256: string,
+  expectedWorkspaceRevision: number
+): Promise<WorkspaceImportFenceResponse> {
+  if (!workspaceId || workspaceId.length > 200) throw new TypeError("A valid workspace ID is required.");
+  if (!idempotencyKey || idempotencyKey.length > 200) throw new TypeError("A valid idempotency key is required.");
+  if (!/^[a-f0-9]{64}$/.test(requestSha256)) throw new TypeError("A valid request SHA-256 is required.");
+  if (!Number.isSafeInteger(expectedWorkspaceRevision) || expectedWorkspaceRevision < 1) throw new TypeError("A valid pre-import revision is required.");
+  return request<WorkspaceImportFenceResponse>(
+    `/api/workspaces/${encodeURIComponent(workspaceId)}/import-recovery/${encodeURIComponent(idempotencyKey)}/terminalize`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-MyMoney-CSRF": csrfToken() },
+      body: JSON.stringify({ requestSha256, expectedWorkspaceRevision })
+    }
+  );
 }
 
 export function getWorkspaceIdempotencyResult(
