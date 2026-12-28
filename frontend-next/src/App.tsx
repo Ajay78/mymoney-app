@@ -19,7 +19,7 @@ import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSn
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
 import { buildLegacyMigrationManifest, verifyMigrationSourceFingerprint, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
 import { buildLegacyImportPreflight, type LegacyImportPreflight } from "./transactions/legacy-import-preflight";
-import { runSyntheticStagingLegacyImport } from "./transactions/legacy-import-settings-runner";
+import { runProductionLegacyImport, runSyntheticStagingLegacyImport } from "./transactions/legacy-import-settings-runner";
 import { createSyntheticLegacyBackupFixture, isApprovedSyntheticLegacyFixture } from "./transactions/synthetic-legacy-fixture";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
@@ -255,6 +255,22 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       setBusy(false);
     }
   }
+  async function runProductionLegacyImportFromSettings() {
+    if (!legacyPreview?.candidate || !legacyManifest || !legacyPreflight?.eligible || !legacySourceBytes || isApprovedSyntheticLegacyFixture(legacySourceBytes)) return;
+    const confirmed = window.confirm("This will upload your selected personal financial backup to your authenticated PRODUCTION My Money workspace and replace its current records in one atomic operation. A verified local rollback checkpoint and recovery journal will be created first. Do not continue unless the dry-run preview is correct. Continue?");
+    if (!confirmed) return;
+    setBusy(true);
+    try {
+      const result = await runProductionLegacyImport({ candidate: legacyPreview.candidate, sourceBytes: legacySourceBytes, sourceSha256: legacyManifest.source.sha256, mapperVersion: legacyManifest.mapperVersion, mapperErrorCount: legacyPreview.issues.filter(item => item.severity === "error").length });
+      if (result.outcome === "committed") {
+        setDataMessage("Production migration committed. The server read-back, full collection reconciliation and audit evidence passed.");
+        setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null);
+      } else if (result.outcome === "not_committed") setDataMessage(result.reason ?? "The production import was not committed. The original workspace is unchanged.");
+      else setDataMessage("Migration is safely blocked and workspace editing/sync remain paused: " + (result.reason ?? "review recovery before continuing."));
+    } catch (error) {
+      setDataMessage(error instanceof Error ? error.message : "Production migration could not start. No import was confirmed.");
+    } finally { setBusy(false); }
+  }
   function confirmImport() {
     if (!importDraft || !importPreview) return;
     setBusy(true);
@@ -328,6 +344,9 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
             </div>}
         </div>}
         {legacyPreflightMessage && <p role="status"><strong>Live workspace preflight unavailable:</strong> {legacyPreflightMessage}</p>}
+        {window.location.hostname === "mymoney-next.pages.dev" && legacyPreview?.candidate && legacyManifest && legacyPreflight?.eligible && legacyPreflight.changes.total > 0 && legacySourceBytes && !isApprovedSyntheticLegacyFixture(legacySourceBytes) && <div className="settings-data-actions">
+          <button type="button" className="ds-button ds-button--primary" disabled={busy} onClick={() => void runProductionLegacyImportFromSettings()}>Import into production</button>
+        </div>}
         {legacyManifest?.diagnostics.unmappedSettings.length ? <p>Settings not mapped: {legacyManifest.diagnostics.unmappedSettings.join(", ")}.</p> : null}
         <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
         {legacyPreview.financialProjection && <div className="settings-migration-projection">
