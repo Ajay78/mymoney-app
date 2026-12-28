@@ -19,6 +19,7 @@ import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSn
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
 import { buildLegacyMigrationManifest, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
+import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
 
@@ -311,6 +312,8 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
 
 function App() {
   const [appearance, setAppearance] = useState<AppearancePreference>(() => { try { const saved = localStorage.getItem("mymoney-appearance"); return saved === "dark" || saved === "system" ? saved : "light"; } catch { return "light"; } });
+  const [writeLock, setWriteLock] = useState(getWorkspaceWriteLock);
+  useEffect(() => subscribeWorkspaceWriteLock(setWriteLock), []);
   const [systemDark, setSystemDark] = useState(() => typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)").matches : false);
   const theme: "light" | "dark" = appearance === "system" ? (systemDark ? "dark" : "light") : appearance;
   const [activeSection, setActiveSection] = useState<SectionId>(() => {
@@ -411,6 +414,10 @@ function App() {
           </div>
         </header>
 
+        {writeLock && <div className="workspace-write-lock-banner" role="status" aria-live="polite">
+          <strong>Workspace temporarily read-only</strong>
+          <span>{writeLock.reason}. Your existing records are protected; editing and restore actions are paused until this operation is safely released.</span>
+        </div>}
         <div className="content">
           {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} theme={theme} onThemeChange={(nextTheme) => setAppearance(nextTheme)} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} appearance={appearance} onAppearanceChange={setAppearance} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
         </div>

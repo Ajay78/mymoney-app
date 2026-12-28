@@ -370,4 +370,25 @@ describe("FM-01E isolated workspace persistence and audit", () => {
     expect(damaged.getWorkspaceSnapshot().auditLog.at(-1)?.entityType).toBe("workspace");
   });
 
+  it("blocks every shared financial write and local restore while an exclusive operation holds the gate", async () => {
+    vi.resetModules();
+    localStorage.clear();
+    const gate = await import("../auth/workspace-write-gate");
+    const store = await import("./store");
+    const before = store.getWorkspaceSnapshot();
+    const backup = store.serializeWorkspaceBackup();
+    const release = gate.acquireWorkspaceWriteLock("Synthetic import is in progress");
+    try {
+      expect(() => store.setSharedTransactions([])).toThrow(/temporarily read-only/);
+      expect(() => store.restoreWorkspaceBackup(backup)).toThrow(/temporarily read-only/);
+      expect(() => store.hydrateWorkspaceFromRemote(before)).toThrow(/temporarily read-only/);
+      expect(() => store.resetTransactionWorkspaceStore()).toThrow(/temporarily read-only/);
+      expect(store.getWorkspaceSnapshot()).toEqual(before);
+    } finally {
+      release();
+    }
+    store.setSharedTransactions([]);
+    expect(store.getSharedTransactions()).toEqual([]);
+  });
+
 });

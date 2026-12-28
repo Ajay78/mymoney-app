@@ -1156,3 +1156,22 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
   .settings-checkpoint-list li { align-items: flex-start; }
   .settings-checkpoint-list .ds-button { padding-inline: 10px; }
 }
+
+/* FM-01K app-wide exclusive-operation state */
+.workspace-write-lock-banner {
+  display: grid;
+  gap: 4px;
+  margin: 14px 24px 0;
+  padding: 13px 16px;
+  border: 1px solid #d7b56a;
+  border-radius: 12px;
+  background: #fff8e8;
+  color: #5f4514;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.workspace-write-lock-banner strong { font-size: 13px; font-weight: 750; }
+.workspace-write-lock-banner span { color: #715a2d; }
+@media (max-width: 760px) {
+  .workspace-write-lock-banner { margin: 10px 14px 0; padding: 11px 13px; }
+}

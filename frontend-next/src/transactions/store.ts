@@ -8,6 +8,7 @@ import { rupeesToMinorUnits } from "../domain/money";
 import { scheduleLocalCheckpoint } from "../backup/backup-manager";
 import { deleteLiabilityAndClearLink, deleteRecurringTemplateAndClearLink, setLiabilityRecurringLink, type LiabilityRecord, type RecurringExpenseTemplate } from "../domain/liabilities";
 import { isWorkspaceSyncConflict, queueWorkspaceSnapshot } from "../auth/workspace-sync-runtime";
+import { assertWorkspaceWritable } from "../auth/workspace-write-gate";
 
 export type CashAdjustment = { id: string; accountId: string; date: string; direction: "increase" | "decrease"; amount: number; reason: string };
 export type Reconciliation = { id: string; accountId: string; date: string; actualBalance: number; appBalance: number; difference: number };
@@ -263,6 +264,7 @@ export function getWorkspaceSnapshot(): WorkspaceSnapshot { return snapshot; }
 export function getStorageError(): string { return storageError; }
 export function setWorkspaceSyncBootstrapPending(value: boolean): void { syncBootstrapPending = value; }
 export function hydrateWorkspaceFromRemote(remote: WorkspaceSnapshot): void {
+  assertWorkspaceWritable();
   const now = new Date().toISOString();
   const envelope: WorkspaceEnvelope = { schemaVersion: 1, createdAt, updatedAt: now, data: clone(remote) };
   const validated = validateEnvelope(envelope);
@@ -300,6 +302,7 @@ export function previewWorkspaceImport(raw: string): WorkspaceImportPreview {
   return { schemaVersion: 1, recordCounts, totalRecords };
 }
 export function restoreWorkspaceBackup(raw: string): WorkspaceImportPreview {
+  assertWorkspaceWritable();
   if (raw.length > 10 * 1024 * 1024) throw new Error("Backup files must be 10 MB or smaller. Your current workspace was not changed.");
   let parsed: unknown;
   try { parsed = JSON.parse(raw) as unknown; }
@@ -364,6 +367,7 @@ function localToday(): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: string) {
+  assertWorkspaceWritable();
   if (syncBootstrapPending) throw new Error("My Money is checking secure workspace access. Please wait a moment before making changes.");
   if (isWorkspaceSyncConflict()) throw new Error("Workspace sync is paused because the server and device changed the same records. Choose which version to keep in Settings before editing.");
   if (storageError) throw new Error(storageError);
@@ -714,6 +718,7 @@ export function reviewHistoricalCashEntry(request: HistoricalCashReviewRequest):
 }
 
 export function resetTransactionWorkspaceStore() {
+  assertWorkspaceWritable();
   const initial = TEST_WORKSPACE_ACTIVE ? createFullTestSnapshot() : sampleSnapshot();
   if (typeof window !== "undefined") {
     try {
@@ -731,6 +736,7 @@ export function resetTransactionWorkspaceStore() {
 
 
 function replaceTestWorkspaceWithFixture(): void {
+  assertWorkspaceWritable();
   if (!TEST_WORKSPACE_ACTIVE) throw new Error("Synthetic test data is available only in the explicitly enabled staging test workspace.");
   const next = createFullTestSnapshot();
   const now = new Date().toISOString();
