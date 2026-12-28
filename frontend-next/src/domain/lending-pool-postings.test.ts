@@ -99,6 +99,16 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
     expect(result.issues.map(x => x.code)).not.toContain("missing-account");
   });
 
+  it("still reports a missing wallet link for a Cash loan created after the Cash Wallet opened", () => {
+    const l = loan({ id: "new-cash-loan", principal: 20000, date: "2026-12-18", paymentMode: "Cash",
+      accountId: null, repayments: [] }).value;
+    const result = deriveLendingPoolProjection({
+      accounts: [account("cash", "Cash", 1000, "2026-12-17")], transactions: [], cashAdjustments: [],
+      loans: [l], poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    expect(result.issues.find(x => x.code === "missing-account")?.sourceRecordId).toBe("new-cash-loan");
+  });
+
   it("keeps historical Cash loans without a wallet link out of the current Cash Wallet projection", () => {
     const l = loan({ id: "legacy-cash-loan", principal: 20000, date: "2026-08-14", paymentMode: "Cash",
       accountId: null, repayments: [] }).value;
