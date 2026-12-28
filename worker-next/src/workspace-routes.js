@@ -2,6 +2,7 @@ import { consumeRateLimit, PASSKEY_SESSION_COOKIE_NAME, resolveVerifiedSession, 
 import { readWorkspaceSnapshot, readWorkspaceAuditEvents } from "./workspace-read.js";
 import { mutateWorkspace } from "./workspace-mutation.js";
 import { readWorkspaceIdempotencyResult } from "./workspace-idempotency.js";
+import { ensureOwnerWorkspace } from "./workspace-provisioning.js";
 
 const CSRF_COOKIE = "__Host-mymoney_csrf";
 const MAX_BODY_BYTES = 256 * 1024;
@@ -30,12 +31,7 @@ export async function handleWorkspaceRequest(request,env,deps={}){
    readOrigin(request,env);await limit(request,env,deps,"workspace-read",120);
    const principal=await(deps.resolveVerifiedSession||resolveVerifiedSession)({db:env.DB,sessionToken:token(request)});
    if(!principal)fail("authentication_required","A verified session is required.",401);
-   const result=await env.DB.prepare(
-    "SELECT w.id AS workspace_id,w.revision,m.role FROM workspace_memberships m JOIN workspaces w ON w.id=m.workspace_id WHERE m.principal_id=? ORDER BY w.created_at LIMIT 2"
-   ).bind(principal.id).all();
-   if(!result||result.success===false||!Array.isArray(result.results))fail("storage_read_failed","Workspace identity could not be loaded.",500);
-   if(result.results.length!==1)fail("workspace_unavailable","The owner workspace is missing or ambiguous.",503);
-   const row=result.results[0];
+   const row=await(deps.ensureOwnerWorkspace||ensureOwnerWorkspace)({db:env.DB,principal,now:deps.now?.()});
    if(typeof row.workspace_id!=="string"||!Number.isSafeInteger(row.revision)||row.revision<1||row.role!=="owner")fail("workspace_unavailable","The owner workspace is not ready.",503);
    return reply({ownerId:principal.id,workspaceId:row.workspace_id,role:row.role,workspaceRevision:row.revision});
   }

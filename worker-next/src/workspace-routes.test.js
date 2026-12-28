@@ -56,11 +56,13 @@ describe("protected workspace HTTP boundary",()=>{
  });
 
  it("returns only the authenticated principal self-ID for local journal scoping",async()=>{
-  let boundPrincipalId;
-  const currentEnv={...env,DB:{prepare(sql){assert.match(sql,/principal_id=\\?/);return {bind(id){boundPrincipalId=id;return {async all(){return {success:true,results:[{workspace_id:"ws-1",revision:7,role:"owner"}]};}};}};}}};
-  const result=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/current",{headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"}}),currentEnv,deps);
+  let provisionedPrincipalId;
+  const currentEnv={...env,DB:{}};
+  const result=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/current",{headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"}}),currentEnv,{
+   ...deps,ensureOwnerWorkspace:async({principal:p})=>{provisionedPrincipalId=p.id;return {workspace_id:"ws-1",revision:7,role:"owner"};}
+  });
   assert.equal(result.status,200);
-  assert.equal(boundPrincipalId,principal.id);
+  assert.equal(provisionedPrincipalId,principal.id);
   assert.deepEqual(await result.json(),{ownerId:"owner-1",workspaceId:"ws-1",role:"owner",workspaceRevision:7});
   const anonymous=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/current",{headers:{Origin:env.AUTH_ORIGIN,"CF-Connecting-IP":"192.0.2.1"}}),currentEnv,deps);
   assert.equal(anonymous.status,401);

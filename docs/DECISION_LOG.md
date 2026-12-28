@@ -864,3 +864,12 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Decision:** Replace the visibly corrupted Apple touch icon with a clean rendering of the dashboard brand symbol: white italic lowercase `m` on solid `#176e56` green.
 - **Scope:** Replace only `frontend-next/public/apple-touch-icon.png`; preserve existing HTML icon metadata.
 - **Validation:** Inspect the 180×180 PNG and run frontend verification before production promotion.
+
+
+### DEC-076 — Provision the single owner workspace on first authenticated visit
+
+- **Date:** 28 December 2026
+- **Status:** Staging implementation
+- **Decision:** A verified passkey session matching the provisioned `auth_owner.owner_id` may idempotently create the owner's initial My Money workspace. Enforce one owner membership per principal with a partial unique index; create workspace and membership in one D1 batch and clean up an orphaned candidate if a concurrent first visit wins.
+- **Security:** No owner ID, workspace ID or role is accepted from request data. Existing multiple-workspace state fails closed. This change does not import financial records or alter the production database.
+- **Validation:** Worker unit tests cover owner verification, idempotent existing workspace reads, single-batch initialization and ambiguous workspace rejection.
