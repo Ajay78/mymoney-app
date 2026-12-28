@@ -810,3 +810,8 @@ Optional market-benchmark ideas remain **Deferred**, not active commitments: exp
 
 ### FM-01J Data Health and local restore review clarification — 27 December 2026
 The initial iPhone review exposed a discoverability gap: the full synthetic dataset loader was only on More, and Data Health hid categories with zero findings. Keep all Data Health categories visible and surface the staging-only dataset loader directly in that workspace. Settings local restore is file-picker based; clearly explain that the validation preview appears only after selecting a compatible JSON file and that no in-app backup list exists. Included in the same consolidated PR #260; verify the refreshed preview before user acceptance.
+
+
+## FM-01K next implementation slice — sync barrier and write-lock gap
+
+The staging sync runtime now has a tested exclusive-operation barrier, but it does not stop local writes from all modules. Treat this as a foundation only, not as import readiness. Next work must add a single shared write gate covering every financial mutation path and visibly block editing while held; only then may the coordinator be wired to Settings. Synthetic end-to-end recovery coverage remains required. Real-data import stays disabled.
