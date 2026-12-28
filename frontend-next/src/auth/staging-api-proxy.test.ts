@@ -43,9 +43,23 @@ describe("Pages-to-Worker staging API proxy", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("rejects preview hostnames that do not match the exact stable origin", async () => {
-    const fetch = vi.fn();
+  it("forwards requests from preview hostnames in this Pages project", async () => {
+    const upstream = new Response("preview-staging-ok", { status: 200 });
+    const fetch = vi.fn().mockResolvedValue(upstream);
     const request = new Request("https://abc123.mymoney-next-staging.pages.dev/auth/session", {
+      headers: { "Sec-Fetch-Site": "same-origin" }
+    });
+    const response = await proxyToStagingApi(request, configuredEnvironment(fetch), "/auth/");
+
+    expect(response).toBe(upstream);
+    expect(response.status).toBe(200);
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(fetch).toHaveBeenCalledWith(request);
+  });
+
+  it("rejects preview hostnames outside this Pages project", async () => {
+    const fetch = vi.fn();
+    const request = new Request("https://abc123.other-project.pages.dev/auth/session", {
       headers: { "Sec-Fetch-Site": "same-origin" }
     });
     const response = await proxyToStagingApi(request, configuredEnvironment(fetch), "/auth/");
