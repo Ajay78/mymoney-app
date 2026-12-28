@@ -1,6 +1,7 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import App from "./App";
+import { acquireWorkspaceWriteLock } from "./auth/workspace-write-gate";
 
 describe("My Money Next staging Home", () => {
   beforeEach(() => {
@@ -195,6 +196,19 @@ describe("My Money Next staging Home", () => {
     fireEvent.click(screen.getByRole("button", { name: /Reports/ }));
     expect(screen.getByRole("heading", { name: "Reports" })).toBeInTheDocument();
     expect(screen.getByLabelText("Reporting month")).toBeInTheDocument();
+  });
+
+  it("shows a persistent app-wide read-only notice during an exclusive operation", () => {
+    const release = acquireWorkspaceWriteLock("Synthetic import verification");
+    try {
+      render(<App />);
+      expect(screen.getByRole("status")).toHaveTextContent("Workspace temporarily read-only");
+      expect(screen.getByRole("status")).toHaveTextContent("Synthetic import verification");
+      act(() => release());
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    } finally {
+      release();
+    }
   });
 
 });
