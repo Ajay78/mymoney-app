@@ -35,8 +35,8 @@ export function createLegacyImportExclusiveControls(
 
   return {
     async freezeWorkspace() {
-      if (!releaseWriteLock) releaseWriteLock = acquire(detail);
       try {
+        if (!releaseWriteLock) releaseWriteLock = acquire(detail);
         await freeze(detail);
       } catch (error) {
         try { await keepBlocked("The import could not safely freeze workspace sync."); } catch { /* keep the write lock held */ }
@@ -57,7 +57,12 @@ export function createLegacyImportExclusiveControls(
     },
 
     async keepWorkspaceBlocked(blockReason: string) {
-      if (!releaseWriteLock) releaseWriteLock = acquire(detail);
+      try {
+        if (!releaseWriteLock) releaseWriteLock = acquire(detail);
+      } catch (error) {
+        await keepBlocked(blockReason);
+        throw error;
+      }
       await keepBlocked(blockReason);
     }
   };
