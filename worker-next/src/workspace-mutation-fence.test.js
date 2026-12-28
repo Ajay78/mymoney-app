@@ -6,6 +6,7 @@ import { VERIFIED_PRINCIPAL_ISSUER } from "./workspace-access.js";
 import { terminalizeWorkspaceMutation } from "./workspace-mutation-fence.js";
 
 const storage = await readFile(new URL("../migrations/0001_workspace_storage.sql", import.meta.url), "utf8");
+const revision = await readFile(new URL("../migrations/0003_workspace_revision_guard.sql", import.meta.url), "utf8");
 const fences = await readFile(new URL("../migrations/0008_workspace_mutation_fences.sql", import.meta.url), "utf8");
 const principal = { issuer: VERIFIED_PRINCIPAL_ISSUER, id: "owner-fence-test" };
 
@@ -13,6 +14,7 @@ function setup(role = "owner") {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys=ON;");
   db.exec(storage);
+  db.exec(revision);
   db.prepare("INSERT INTO workspaces (id,name,created_at,updated_at) VALUES ('ws-fence','Test','t0','t0')").run();
   db.prepare("INSERT INTO workspace_memberships (workspace_id,principal_id,role,created_at) VALUES ('ws-fence',? ,?,'t0')").run(principal.id, role);
   db.exec(fences);
