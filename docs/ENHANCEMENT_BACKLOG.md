@@ -827,3 +827,7 @@ A standard adapter now composes the shared write lock and sync barrier in the re
 ## FM-01K startup recovery barrier — 28 December 2026
 
 App startup now enumerates the durable import journal before authenticated workspace sync. Any non-terminal record or journal-storage failure re-establishes the shared write lock and sync block; the lock is released only after a clean scan and successful sync resume. A scoped trusted hydration bypass exists only for an already-running sync drain that the barrier is waiting to settle. A reviewed recovery UI is still missing, so the legacy screen remains dry-run-only and personal-data import stays disabled.
+
+## FM-01K recovery evidence — 28 December 2026
+
+Durable import journals now retain immutable pre-import collection revisions, and a read-only parser can reconstruct a detached workspace snapshot from a validated local checkpoint. The remaining recovery work is a source-file re-selection and exact candidate/request reconstruction preview. Until that exists and is tested across restart/interruption, all unresolved journals stay blocked and personal-data import remains disabled.
