@@ -1632,3 +1632,13 @@ The implementation batch now includes a read-only idempotency lookup foundation 
 - [ ] Connect the legacy dry-run candidate to the coordinator only after the write gate is comprehensive and the candidate/checkpoint/revision are captured under that gate.
 - [ ] Synthetic end-to-end tests for commit, lost response, restart recovery, idempotency lookup, full read-back, audit and financial reconciliation; prove no duplicate submission.
 - [ ] Keep personal-data import disabled until the above gates, exact-head CI, isolated staging preview and separately approved validation are complete.
+
+### FM-01K shared write-gate implementation — 28 December 2026
+
+- [x] Add one-owner workspace write lock with observable state and idempotent release.
+- [x] Enforce the gate at the central shared commit boundary, local restore/reset paths and authenticated remote hydration.
+- [x] Show an app-wide read-only notice while an exclusive operation holds the gate.
+- [x] Add synthetic unit and app tests for lock lifecycle, blocked mutations and read-only UI.
+- [ ] Add the orchestrator that acquires the write lock first, then freezes sync, and holds both across checkpoint, preflight, submission and reconciliation.
+- [ ] Add restart-safe release/recovery rules; unknown outcomes keep both locks held.
+- [ ] Connect only a synthetic test-only flow first; personal-data import remains disabled.
