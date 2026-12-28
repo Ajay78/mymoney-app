@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SYNC_COLLECTIONS, type SyncCollection } from "../auth/workspace-sync";
+import { SYNC_COLLECTIONS, toRemoteCollections, type SyncCollection } from "../auth/workspace-sync";
 import { createFullTestSnapshot } from "./test-fixtures";
 import { buildLegacyImportPreflight } from "./legacy-import-preflight";
 
@@ -40,6 +40,15 @@ describe("legacy atomic import preflight", () => {
     expect(result.changes).toEqual({ inserts: 1, updates: 0, deletes: 0, settings: 0, total: 1 });
     expect(result.requestByteLength).toBeGreaterThan(0);
     expect(result.requestByteLength).toBeLessThanOrEqual(result.limits.maxRequestBytes);
+  });
+
+  it("reports an unchanged candidate as a no-op instead of throwing while building an empty mutation", () => {
+    const input = base();
+    const result = buildLegacyImportPreflight({ ...input, currentCollections: toRemoteCollections(input.candidate) });
+    expect(result.eligible).toBe(false);
+    expect(result.changes.total).toBe(0);
+    expect(result.requestByteLength).toBeNull();
+    expect(result.blockers.join(" ")).toContain("already matches the current workspace");
   });
 
   it("rejects a candidate over the 100-change atomic limit without creating a chunked request", () => {

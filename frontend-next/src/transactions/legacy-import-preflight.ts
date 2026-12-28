@@ -94,12 +94,15 @@ export function buildLegacyImportPreflight(args: {
   const settingsChanges = buildWorkspaceSettingsChanges(args.currentSettings, candidateSettings);
   const total = recordCounts.inserts + recordCounts.updates + recordCounts.deletes + settingsChanges.length;
   const changes = { ...recordCounts, settings: settingsChanges.length, total };
+  if (total === 0) {
+    blockers.push("The converted candidate already matches the current workspace. No import is needed; use a distinct synthetic fixture to exercise the migration path.");
+  }
   if (total > MAX_ATOMIC_CHANGES) {
     blockers.push(`The complete replacement needs ${total} changes; the single-batch limit is ${MAX_ATOMIC_CHANGES}. No chunked import is allowed.`);
   }
 
   let requestByteLength: number | null = null;
-  if (total <= MAX_ATOMIC_CHANGES && Number.isSafeInteger(args.workspaceRevision) && args.workspaceRevision >= 1) {
+  if (total > 0 && total <= MAX_ATOMIC_CHANGES && Number.isSafeInteger(args.workspaceRevision) && args.workspaceRevision >= 1) {
     const recordChanges = buildWorkspaceChanges(args.currentCollections, candidateCollections, args.revisions);
     const request = createWorkspaceMutation(
       { workspaceRevision: args.workspaceRevision, revisions: args.revisions },
