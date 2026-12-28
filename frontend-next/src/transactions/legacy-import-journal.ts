@@ -19,6 +19,7 @@ export type ImportJournalRecord = Readonly<{
   checkpointSha256: string;
   mapperVersion: string;
   preImportRevision: number;
+  preImportRevisions: Readonly<Record<string, number>>;
   expectedCollectionCounts: Readonly<Record<string, number>>;
   status: ImportJournalStatus;
   createdAt: string;
@@ -49,6 +50,14 @@ function assertValid(record: ImportJournalRecord): void {
       !HEX_256.test(record.checkpointSha256) || !record.mapperVersion ||
       !Number.isSafeInteger(record.preImportRevision) || record.preImportRevision < 1) {
     throw new Error("Import journal fingerprint or revision is invalid.");
+  }
+  if (!record.preImportRevisions || typeof record.preImportRevisions !== "object" || Array.isArray(record.preImportRevisions)) {
+    throw new Error("Import journal collection revisions are invalid.");
+  }
+  for (const [name, revision] of Object.entries(record.preImportRevisions)) {
+    if (!SAFE_ID.test(name) || !Number.isSafeInteger(revision) || revision < 0) {
+      throw new Error("Import journal collection revisions are invalid.");
+    }
   }
   for (const [name, count] of Object.entries(record.expectedCollectionCounts)) {
     if (!SAFE_ID.test(name) || !Number.isSafeInteger(count) || count < 0) {
@@ -107,6 +116,7 @@ export class PersistentImportJournal {
           existing.checkpointSha256 !== record.checkpointSha256 ||
           existing.mapperVersion !== record.mapperVersion ||
           existing.preImportRevision !== record.preImportRevision ||
+          JSON.stringify(Object.entries(existing.preImportRevisions).sort(([a], [b]) => a.localeCompare(b))) !== JSON.stringify(Object.entries(record.preImportRevisions).sort(([a], [b]) => a.localeCompare(b))) ||
           JSON.stringify(existing.expectedCollectionCounts) !== JSON.stringify(record.expectedCollectionCounts) ||
           existing.idempotencyKey !== record.idempotencyKey) {
         throw new Error("An import journal already exists with different request identity.");
@@ -121,6 +131,7 @@ export class PersistentImportJournal {
       if (raced.requestSha256 !== record.requestSha256 || raced.sourceSha256 !== record.sourceSha256 ||
           raced.checkpointId !== record.checkpointId || raced.checkpointSha256 !== record.checkpointSha256 ||
           raced.mapperVersion !== record.mapperVersion || raced.preImportRevision !== record.preImportRevision ||
+          JSON.stringify(Object.entries(raced.preImportRevisions).sort(([a], [b]) => a.localeCompare(b))) !== JSON.stringify(Object.entries(record.preImportRevisions).sort(([a], [b]) => a.localeCompare(b))) ||
           JSON.stringify(raced.expectedCollectionCounts) !== JSON.stringify(record.expectedCollectionCounts) ||
           raced.idempotencyKey !== record.idempotencyKey) {
         throw new Error("An import journal already exists with different request identity.");
@@ -253,7 +264,8 @@ export class IndexedDbImportJournalStore implements ImportJournalStore {
         if (!canWrite) return;
         if (existing && (existing.ownerId !== record.ownerId || existing.workspaceId !== record.workspaceId ||
             existing.importId !== record.importId || existing.requestSha256 !== record.requestSha256 ||
-            existing.idempotencyKey !== record.idempotencyKey)) return;
+            existing.idempotencyKey !== record.idempotencyKey ||
+            JSON.stringify(Object.entries(existing.preImportRevisions).sort(([a], [b]) => a.localeCompare(b))) !== JSON.stringify(Object.entries(record.preImportRevisions).sort(([a], [b]) => a.localeCompare(b))))) return;
         if (expectedStatus === null) store.add(record);
         else store.put(record);
         applied = true;
