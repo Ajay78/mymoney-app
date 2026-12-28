@@ -19,6 +19,15 @@ const fixture = () => ({
 });
 
 describe("FM-01K deterministic legacy migration candidate", () => {
+  it("treats the Next-only Lending Pool reconciliation collection as empty when absent in a legacy backup", () => {
+    const source = fixture();
+    delete (source as Record<string, unknown>).lendingPoolReconciliations;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).not.toBeNull();
+    expect(result.candidate?.lendingPoolReconciliations).toEqual([]);
+    expect(result.issues.some(x => x.collection === "lendingPoolReconciliations" && x.code === "missing-collection")).toBe(false);
+  });
+
   it("maps represented collections without inventing financial history", () => {
     const result = convertLegacyBackup(fixture());
     expect(result.canImport).toBe(false);
