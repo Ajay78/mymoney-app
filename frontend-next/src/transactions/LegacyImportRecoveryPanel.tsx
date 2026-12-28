@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCurrentWorkspace } from "../auth/workspace-api";
+import { getCurrentWorkspace, getWorkspaceIdempotencyResult } from "../auth/workspace-api";
 import { toRemoteSettings } from "../auth/workspace-sync";
 import { getWorkspaceWriteLock, acquireWorkspaceWriteLock } from "../auth/workspace-write-gate";
 import { readLocalCheckpoint } from "../backup/backup-manager";
@@ -89,8 +89,33 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
         }
         const checkpointScope = "legacy-migration:" + record.ownerId + ":" + record.workspaceId;
         const checkpoint = await readLocalCheckpoint(record.checkpointId);
-        if (!checkpoint || checkpoint.id !== record.checkpointId || checkpoint.scope !== checkpointScope) {
-          throw new Error("The original pre-import checkpoint is missing or belongs to another local workspace.");
+        if (!checkpoint) {
+          const owner = await getCurrentWorkspace();
+          if (owner.role !== "owner" || owner.ownerId !== record.ownerId || owner.workspaceId !== record.workspaceId) {
+            throw new Error("The authenticated owner/workspace does not match the interrupted import journal. The workspace remains blocked.");
+          }
+          const serverResult = await getWorkspaceIdempotencyResult(record.workspaceId, record.idempotencyKey);
+          if (serverResult.workspaceId !== record.workspaceId || serverResult.idempotencyKey !== record.idempotencyKey) {
+            throw new Error("The read-only server lookup returned a different workspace or idempotency key. Recovery remains blocked.");
+          }
+          if (serverResult.requestSha256 && serverResult.requestSha256 !== record.requestSha256) {
+            throw new Error("The server idempotency key is bound to a different request fingerprint. Recovery remains blocked.");
+          }
+          const fingerprintNote = serverResult.requestSha256 === record.requestSha256
+            ? " The server request fingerprint matches the journal."
+            : " The server did not return a request fingerprint.";
+          const outcomeNote = serverResult.status === "committed"
+            ? " The server reports that the original request committed."
+            : serverResult.status === "in_progress"
+              ? " The original request is still reported as in progress."
+              : serverResult.status === "expired"
+                ? " The server's idempotency record has expired."
+                : " No idempotency result is visible yet; the original request may still commit.";
+          setAssessmentMessage("The local pre-import checkpoint is missing. A read-only server lookup was completed." + outcomeNote + fingerprintNote + " Full reconciliation cannot be completed without the checkpoint, so the workspace stays read-only. No retry or unlock was performed.");
+          return;
+        }
+        if (checkpoint.id !== record.checkpointId || checkpoint.scope !== checkpointScope) {
+          throw new Error("The original pre-import checkpoint belongs to another local workspace. Recovery remains blocked.");
         }
         if (!await verifyMigrationSourceFingerprint(checkpoint.payload, record.checkpointSha256)) {
           throw new Error("The original pre-import checkpoint fingerprint does not match.");

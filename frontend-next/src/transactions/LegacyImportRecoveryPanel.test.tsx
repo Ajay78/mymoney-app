@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   buildBody: vi.fn(),
   hashRequest: vi.fn(),
   getCurrentWorkspace: vi.fn(),
+  getIdempotencyResult: vi.fn(),
   createRuntime: vi.fn(),
   createControls: vi.fn(),
   createPrepared: vi.fn(),
@@ -26,7 +27,7 @@ const mocks = vi.hoisted(() => ({
   inspectStartup: vi.fn()
 }));
 
-vi.mock("../auth/workspace-api", () => ({ getCurrentWorkspace: mocks.getCurrentWorkspace }));
+vi.mock("../auth/workspace-api", () => ({ getCurrentWorkspace: mocks.getCurrentWorkspace, getWorkspaceIdempotencyResult: mocks.getIdempotencyResult }));
 vi.mock("../auth/workspace-sync", () => ({ toRemoteSettings: () => ({}) }));
 vi.mock("../auth/workspace-write-gate", () => ({
   getWorkspaceWriteLock: () => null,
@@ -79,12 +80,13 @@ describe("legacy import recovery panel", () => {
   beforeEach(() => {
     mocks.records = [record("unknown")];
     mocks.listJournals.mockImplementation(async () => mocks.records);
-    mocks.readCheckpoint.mockResolvedValue({ id: "checkpoint-test", scope: "test-workspace", payload: "checkpoint" });
+    mocks.readCheckpoint.mockResolvedValue({ id: "checkpoint-test", scope: "legacy-migration:owner-test:workspace-test", payload: "checkpoint" });
     mocks.verifyFingerprint.mockResolvedValue(true);
     mocks.parseSnapshot.mockReturnValue({ accounts: [], auditLog: [] });
     mocks.buildBody.mockReturnValue({ body: "exact-request-body", changeCount: 1 });
     mocks.hashRequest.mockResolvedValue(hash);
-    mocks.getCurrentWorkspace.mockResolvedValue({ role: "owner", workspaceId: "workspace-test", workspaceRevision: 9 });
+    mocks.getCurrentWorkspace.mockResolvedValue({ ownerId: "owner-test", role: "owner", workspaceId: "workspace-test", workspaceRevision: 9 });
+    mocks.getIdempotencyResult.mockResolvedValue({ workspaceId: "workspace-test", idempotencyKey: "idem-test", status: "committed", requestSha256: hash });
     mocks.createRuntime.mockReturnValue({});
     mocks.createControls.mockReturnValue({ keepWorkspaceBlocked: vi.fn(), resumeWorkspace: vi.fn(), freezeWorkspace: vi.fn() });
     mocks.createPrepared.mockReturnValue(record("prepared"));
@@ -109,6 +111,15 @@ describe("legacy import recovery panel", () => {
     }));
     expect(mocks.createRuntime).toHaveBeenCalled();
     await waitFor(() => expect(screen.getByText(/verified as committed/i)).toBeInTheDocument());
+  });
+
+  it("uses only a read-only server lookup when the local rollback checkpoint is missing", async () => {
+    mocks.readCheckpoint.mockResolvedValue(null);
+    render(<LegacyImportRecoveryPanel preview={preview} manifest={manifest} />);
+    await waitFor(() => expect(screen.getByText(/server reports that the original request committed/i)).toBeInTheDocument());
+    expect(mocks.getIdempotencyResult).toHaveBeenCalledWith("workspace-test", "idem-test");
+    expect(mocks.execute).not.toHaveBeenCalled();
+    expect(screen.getByText(/full reconciliation cannot be completed without the checkpoint/i)).toBeInTheDocument();
   });
 
   it("does not offer an outcome check for a merely prepared journal", async () => {
