@@ -34,12 +34,12 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
   const [assessment, setAssessment] = useState<RecoveryAssessment | null>(null);
   const [assessmentMessage, setAssessmentMessage] = useState("");
 
-  async function refresh() {
+  async function refresh(preserveMessage = false) {
     setLoading(true);
     try {
       const rows = await listUnresolvedImportJournals();
       setRecords(rows);
-      setMessage("");
+      if (!preserveMessage) setMessage("");
     } catch {
       setRecords([]);
       setMessage("Local recovery storage could not be inspected. The workspace remains read-only; do not clear browser data.");
@@ -185,14 +185,14 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
       } else {
         setMessage(result.reason);
       }
-      await refresh();
+      await refresh(true);
     } catch (error) {
       const reason = error instanceof Error ? error.message : "Recovery could not be completed.";
       if (controls) {
         try { await controls.keepWorkspaceBlocked(reason); } catch { /* retain whichever barrier is already held */ }
       }
       setMessage(reason + " The workspace remains blocked; no new import was submitted.");
-      await refresh();
+      await refresh(true);
     } finally {
       setBusy(false);
     }
