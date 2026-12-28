@@ -20,6 +20,7 @@ import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/
 import { buildLegacyMigrationManifest, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
+import { inspectLegacyImportRecoveryAtStartup } from "./transactions/legacy-import-startup-recovery";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
 
@@ -337,6 +338,8 @@ function App() {
       pendingConnections += 1;
       setWorkspaceSyncBootstrapPending(true);
       try {
+        const recovery = await inspectLegacyImportRecoveryAtStartup();
+        if (recovery.status === "blocked") return;
         await connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote);
       } finally {
         pendingConnections -= 1;
