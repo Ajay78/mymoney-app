@@ -25,27 +25,27 @@ describe("startup import recovery gate", () => {
   it("reacquires both barriers for unresolved journals and releases only after a later clean scan", async () => {
     const events: string[] = [];
     let unresolved = [record];
-    let currentLock: { reason: string } | null = null;
+    const currentLock: { value: { reason: string } | null } = { value: null };
     const gate = new StartupImportRecoveryGate(async () => unresolved, {
       acquireWriteLock: reason => {
         events.push("acquire");
-        currentLock = { reason };
-        return () => { events.push("release"); currentLock = null; };
+        currentLock.value = { reason };
+        return () => { events.push("release"); currentLock.value = null; };
       },
-      getWriteLock: () => currentLock,
+      getWriteLock: () => currentLock.value,
       keepSyncBlocked: async () => { events.push("sync-block"); },
       resumeSync: async () => { events.push("sync-resume"); }
     });
 
     const blocked = await gate.inspect();
     expect(blocked).toMatchObject({ status: "blocked", unresolvedCount: 1 });
-    expect(currentLock?.reason).toContain("unresolved recovery journal");
+    expect(currentLock.value?.reason).toContain("unresolved recovery journal");
     expect(events).toEqual(["acquire", "sync-block"]);
 
     unresolved = [];
     await expect(gate.inspect()).resolves.toEqual({ status: "clear" });
     expect(events).toEqual(["acquire", "sync-block", "sync-resume", "release"]);
-    expect(currentLock).toBeNull();
+    expect(currentLock.value).toBeNull();
   });
 
   it("fails closed when recovery storage cannot be read", async () => {
