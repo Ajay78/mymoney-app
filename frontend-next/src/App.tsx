@@ -13,11 +13,12 @@ import WealthWorkspace from "./transactions/WealthWorkspace";
 import ReportsWorkspace from "./transactions/ReportsWorkspace";
 import SecureAccessPanel from "./SecureAccessPanel";
 import WorkspaceSyncPanel from "./WorkspaceSyncPanel";
-import { connectWorkspaceSync, resolveWorkspaceConflict, stopWorkspaceSync } from "./auth/workspace-sync-runtime";
+import { connectWorkspaceSync, readWorkspaceImportPreflightState, resolveWorkspaceConflict, stopWorkspaceSync } from "./auth/workspace-sync-runtime";
 import { getWorkspaceSnapshot, hydrateWorkspaceFromRemote, setWorkspaceSyncBootstrapPending } from "./transactions/store";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, WORKSPACE_STORAGE_KEY, type WorkspaceImportPreview } from "./transactions/store";
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
-import { buildLegacyMigrationManifest, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
+import { buildLegacyMigrationManifest, verifyMigrationSourceFingerprint, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
+import { buildLegacyImportPreflight, type LegacyImportPreflight } from "./transactions/legacy-import-preflight";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
 import { inspectLegacyImportRecoveryAtStartup } from "./transactions/legacy-import-startup-recovery";
@@ -107,6 +108,8 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   const [importPreview, setImportPreview] = useState<WorkspaceImportPreview | null>(null);
   const [legacyPreview, setLegacyPreview] = useState<LegacyMigrationResult | null>(null);
   const [legacyManifest, setLegacyManifest] = useState<MigrationDryRunManifest | null>(null);
+  const [legacyPreflight, setLegacyPreflight] = useState<LegacyImportPreflight | null>(null);
+  const [legacyPreflightMessage, setLegacyPreflightMessage] = useState("");
   const [legacyFileName, setLegacyFileName] = useState("");
   const [dataMessage, setDataMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -173,7 +176,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     finally { setBusy(false); }
   }
   async function previewLegacyFile(file?: File) {
-    setLegacyPreview(null); setLegacyManifest(null); setLegacyFileName("");
+    setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName("");
     if (!file) return;
     setBusy(true);
     try {
@@ -185,6 +188,22 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       setLegacyFileName(file.name);
       setLegacyPreview(result);
       setLegacyManifest(manifest);
+      if (result.candidate) {
+        try {
+          const verified = await verifyMigrationSourceFingerprint(sourceBytes, manifest.source.sha256);
+          const remote = await readWorkspaceImportPreflightState();
+          const preflight = buildLegacyImportPreflight({
+            ...remote,
+            candidate: result.candidate,
+            sourceFingerprintVerified: verified,
+            mapperErrorCount: result.issues.filter(item => item.severity === "error").length,
+            mutationInFlight: remote.mutationInFlight
+          });
+          setLegacyPreflight(preflight);
+        } catch (error) {
+          setLegacyPreflightMessage(error instanceof Error ? error.message : "The live workspace could not be safely checked.");
+        }
+      }
       setDataMessage(result.issues.some(item => item.severity === "error")
         ? "Dry run finished. Review the blocking issues below; nothing was imported."
         : "Dry run finished. The candidate is reviewable; nothing was imported.");
@@ -238,7 +257,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       <p className="settings-footnote">Choose your legacy JSON file to run a read-only conversion check in this browser. The file is not uploaded, saved, or imported. Use synthetic data only in this public staging preview—do not select a personal financial backup here.</p>
       <div className="settings-data-actions">
         <label className="ds-button ds-button--secondary settings-import-label">Choose legacy backup<input type="file" accept="application/json,.json" disabled={busy} onChange={(event) => void previewLegacyFile(event.currentTarget.files?.[0])} /></label>
-        {legacyPreview && <button type="button" className="ds-button ds-button--ghost" onClick={() => { setLegacyPreview(null); setLegacyManifest(null); setLegacyFileName(""); }}>Clear dry run</button>}
+        {legacyPreview && <button type="button" className="ds-button ds-button--ghost" onClick={() => { setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); }}>Clear dry run</button>}
       </div>
       {legacyPreview && <div className="settings-import-preview" role="region" aria-label="Legacy migration dry-run results">
         <strong>{legacyFileName} · {legacyPreview.candidate ? "Candidate checks passed" : "Review required"}</strong>
@@ -246,6 +265,14 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
         <p>{legacyPreview.candidate ? "A conversion candidate was built in memory. It has not changed this workspace." : "Blocking issues were found. No candidate can be used for import."} Import is disabled in this release. The manifest is a local dry-run summary only; no source file is uploaded or changed.</p>
         {legacyManifest && <p>{legacyManifest.diagnostics.blockingCount} blocking issues · {legacyManifest.diagnostics.warningCount} warnings · import eligible: {String(legacyManifest.importEligible)}.</p>}
         {legacyManifest?.target.collectionCounts && <p>{legacyManifest.target.totalRecordCount} remote records across {Object.keys(legacyManifest.target.collectionCounts).length} synced collections · {legacyManifest.target.settingsCount} non-default settings · {legacyManifest.target.retainedLocalAuditCount} local audit events retained separately.</p>}
+        {legacyPreflight && <div className="settings-migration-preflight" role="region" aria-label="Read-only live workspace preflight">
+          <p><strong>Live workspace comparison · revision {legacyPreflight.workspaceRevision}</strong></p>
+          <p>{legacyPreflight.changes.inserts} inserts · {legacyPreflight.changes.updates} updates · {legacyPreflight.changes.deletes} deletes · {legacyPreflight.changes.settings} settings changes · {legacyPreflight.changes.total} total atomic changes.</p>
+          <p>Exact request size: {legacyPreflight.requestByteLength === null ? "not calculated (change limit exceeded or revision unavailable)" : `${legacyPreflight.requestByteLength.toLocaleString("en-IN")} bytes`} · limits: {legacyPreflight.limits.maxChanges} changes / {legacyPreflight.limits.maxRequestBytes.toLocaleString("en-IN")} bytes.</p>
+          <p><strong>{legacyPreflight.eligible ? "Preflight checks passed" : "Preflight blocked"}</strong></p>
+          {legacyPreflight.blockers.length > 0 && <ul>{legacyPreflight.blockers.map((item, index) => <li key={index}>{item}</li>)}</ul>}
+        </div>}
+        {legacyPreflightMessage && <p role="status"><strong>Live workspace preflight unavailable:</strong> {legacyPreflightMessage}</p>}
         {legacyManifest?.diagnostics.unmappedSettings.length ? <p>Settings not mapped: {legacyManifest.diagnostics.unmappedSettings.join(", ")}.</p> : null}
         <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
         {legacyPreview.financialProjection && <div className="settings-migration-projection">
@@ -259,7 +286,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
         {legacyPreview.issues.length > 0 && <ul>{legacyPreview.issues.slice(0, 30).map((item, index) => <li key={index}><strong>{item.collection}{item.field ? ` · ${item.field}` : ""}:</strong> {item.message}</li>)}</ul>}
         {legacyPreview.issues.length > 30 && <p>Showing the first 30 issues. The complete source file remains unchanged.</p>}
       </div>}
-      <p className="settings-footnote">This is a validation-only step. It does not import records, create recovery points, alter the current workspace, or connect to Google Drive.</p>
+      <p className="settings-footnote">This is a validation-only step. The selected file is processed in this browser and is not uploaded. The live comparison performs read-only authenticated workspace reads only. It does not import records, create recovery points, alter the current workspace, or connect to Google Drive. A passed preflight is not approval to import; import submission remains disabled.</p>
     </section>
     <LegacyImportRecoveryPanel preview={legacyPreview} manifest={legacyManifest} />
     <section className="settings-card" aria-labelledby="settings-data-title">
