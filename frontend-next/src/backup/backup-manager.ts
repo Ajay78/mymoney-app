@@ -26,7 +26,19 @@ const DATABASE_NAME = "my-money-next-backups";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "checkpoints";
 const RETENTION_LIMIT = 5;
+const MIGRATION_CHECKPOINT_PREFIX = "migration-rollback:";
 const DEBOUNCE_MS = 1500;
+
+/** Keep migration rollback evidence until the import journal reaches reviewed terminal cleanup. */
+export function getExpiredCheckpointIds(
+  checkpoints: readonly Pick<LocalCheckpoint, "id" | "createdAt">[],
+  retentionLimit = RETENTION_LIMIT
+): string[] {
+  const ordinary = checkpoints
+    .filter(checkpoint => !checkpoint.id.startsWith(MIGRATION_CHECKPOINT_PREFIX))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return ordinary.slice(retentionLimit).map(checkpoint => checkpoint.id);
+}
 
 function openDatabase(): Promise<IDBDatabase> {
   if (typeof indexedDB === "undefined") return Promise.reject(new Error("Local recovery storage is not available in this browser."));
@@ -67,12 +79,12 @@ export class IndexedDbBackupProvider implements BackupProvider {
         tx.onabort = () => reject(tx.error ?? new Error("Local recovery save was cancelled."));
       });
       const all = await this.list(checkpoint.scope);
-      const expired = all.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(RETENTION_LIMIT);
-      if (expired.length) {
+      const expiredIds = getExpiredCheckpointIds(all);
+      if (expiredIds.length) {
         await new Promise<void>((resolve, reject) => {
           const tx = db.transaction(STORE_NAME, "readwrite");
           const store = tx.objectStore(STORE_NAME);
-          expired.forEach(item => store.delete(item.id));
+          expiredIds.forEach(id => store.delete(id));
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error ?? new Error("Could not apply local recovery retention."));
           tx.onabort = () => reject(tx.error ?? new Error("Local recovery retention was cancelled."));
