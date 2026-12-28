@@ -514,7 +514,15 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     if (dataHealthReviewKeys.has(raw.key)) issue(issues, "error", "dataHealthReviews", "duplicate-review-key", "Data Health review keys must be unique; duplicate decisions are ambiguous.", raw.key, "key");
     dataHealthReviewKeys.add(raw.key);
     if (raw.target !== undefined && raw.target !== null && !reviewTargetExists(raw.target, reviewTargetIds)) {
-      issue(issues, "error", "dataHealthReviews", "unresolved-review-target", "Data Health review target is malformed, unsupported or does not resolve to a migrated record.", raw.key, "target");
+      // Include only the review key and target in the dry-run diagnostic. The
+      // private detail text is deliberately excluded so users can diagnose a
+      // legacy reference without sharing the full backup.
+      const targetDiagnostic = JSON.stringify(raw.target);
+      issue(
+        issues, "error", "dataHealthReviews", "unresolved-review-target",
+        `Data Health review target is malformed, unsupported or does not resolve to a migrated record. Review key: ${raw.key}. Target: ${targetDiagnostic}`,
+        raw.key, "target",
+      );
       return null;
     }
     return { key: raw.key, status: raw.status as "expected" | "dismissed", group: raw.group, title: raw.title, detail: raw.detail, target: raw.target ?? null, reviewedAt: raw.reviewedAt };
