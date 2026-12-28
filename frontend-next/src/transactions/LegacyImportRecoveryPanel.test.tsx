@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   buildBody: vi.fn(),
   hashRequest: vi.fn(),
   getCurrentWorkspace: vi.fn(),
+  getIdempotencyResult: vi.fn(),
   createRuntime: vi.fn(),
   createControls: vi.fn(),
   createPrepared: vi.fn(),
@@ -26,7 +27,7 @@ const mocks = vi.hoisted(() => ({
   inspectStartup: vi.fn()
 }));
 
-vi.mock("../auth/workspace-api", () => ({ getCurrentWorkspace: mocks.getCurrentWorkspace }));
+vi.mock("../auth/workspace-api", () => ({ getCurrentWorkspace: mocks.getCurrentWorkspace, getWorkspaceIdempotencyResult: mocks.getIdempotencyResult }));
 vi.mock("../auth/workspace-sync", () => ({ toRemoteSettings: () => ({}) }));
 vi.mock("../auth/workspace-write-gate", () => ({
   getWorkspaceWriteLock: () => null,
@@ -84,7 +85,8 @@ describe("legacy import recovery panel", () => {
     mocks.parseSnapshot.mockReturnValue({ accounts: [], auditLog: [] });
     mocks.buildBody.mockReturnValue({ body: "exact-request-body", changeCount: 1 });
     mocks.hashRequest.mockResolvedValue(hash);
-    mocks.getCurrentWorkspace.mockResolvedValue({ role: "owner", workspaceId: "workspace-test", workspaceRevision: 9 });
+    mocks.getCurrentWorkspace.mockResolvedValue({ ownerId: "owner-test", role: "owner", workspaceId: "workspace-test", workspaceRevision: 9 });
+    mocks.getIdempotencyResult.mockResolvedValue({ workspaceId: "workspace-test", idempotencyKey: "idem-test", status: "committed", requestSha256: hash });
     mocks.createRuntime.mockReturnValue({});
     mocks.createControls.mockReturnValue({ keepWorkspaceBlocked: vi.fn(), resumeWorkspace: vi.fn(), freezeWorkspace: vi.fn() });
     mocks.createPrepared.mockReturnValue(record("prepared"));
