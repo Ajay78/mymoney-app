@@ -212,7 +212,7 @@ export function deriveLendingPoolProjection(args: {
       && tx.effectiveDate === repayment.effectiveDate
       && tx.cashBalanceTreatment === repayment.cashBalanceTreatment;
     if (poolReceipt && linkedShapeMatches && !tx.accountId) { excludedLinkedIds.add(tx.id); continue; }
-    if (repayment.balanceAffecting === false && linkedShapeMatches && !tx.accountId) { excludedLinkedIds.add(tx.id); continue; }
+    if (repayment.balanceAffecting === false && linkedShapeMatches) { excludedLinkedIds.add(tx.id); continue; }
     const accountReceiptMatches = repayment.balanceAffecting !== false
       && (repayment.raw.balanceAffecting === undefined || typeof repayment.raw.balanceAffecting === "boolean");
     const validAccountReceipt = accountReceiptMatches && (repaymentMode === "Account" || repaymentMode === "Cash") && linkedShapeMatches
@@ -269,6 +269,11 @@ export function deriveLendingPoolProjection(args: {
       }
       poolPostings.push({ sourceRecordType: "loan", sourceRecordId: loan.id, component: "principal-lent", effectiveDate: loan.effectiveDate!, amountMinor: assertMinorUnits(-loan.principalMinor) });
     } else if (loan.paymentMode === "Account" || loan.paymentMode === "Cash") {
+      // A Cash loan predating the Cash Wallet cannot be back-posted into
+      // today's wallet unless it was explicitly linked to that wallet.
+      const cashWallet = args.accounts.find(account => account.accountType === "Cash");
+      if (loan.paymentMode === "Cash" && !loan.accountId && cashWallet?.openingDate
+        && loan.effectiveDate && compareDateOnly(loan.effectiveDate, cashWallet.openingDate) < 0) continue;
       if (!loan.accountId || !accountIds.has(loan.accountId)) {
         issues.push({ code: "missing-account", sourceRecordType: "loan", sourceRecordId: loan.id, accountId: loan.accountId ?? undefined, message: `Loan ${loan.id} is Account/Cash-funded but has no valid linked account; no account posting was guessed.` });
         continue;
