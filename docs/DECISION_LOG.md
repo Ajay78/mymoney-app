@@ -855,3 +855,12 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Post-merge observation:** A read-only query of the dedicated staging D1 confirmed migration history still ends at 0006. The remaining staging steps are migration 0007, live stable-origin API verification, iPhone sync acceptance, PWA/offline shell, legacy mapping/import/reconciliation and rollback rehearsal.
 - **Affected documents:** `AGENTS.md`, `docs/CURRENT_STAGING_OPERATIONS.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md`, `docs/FM-01_PR_HISTORY_AUDIT.md`.
 - **Approval reference:** User instruction on 27 December 2026: “Merge all reconcile and resolve conflicts.”
+
+
+### DEC-074 — Replace corrupted iOS Home Screen icon asset
+
+- **Date:** 28 December 2026
+- **Status:** Approved — corrective icon-only fix
+- **Decision:** Replace the visibly corrupted Apple touch icon with a clean rendering of the dashboard brand symbol: white italic lowercase `m` on solid `#176e56` green.
+- **Scope:** Replace only `frontend-next/public/apple-touch-icon.png`; preserve existing HTML icon metadata.
+- **Validation:** Inspect the 180×180 PNG and run frontend verification before production promotion.
