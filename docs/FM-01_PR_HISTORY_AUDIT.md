@@ -1430,3 +1430,9 @@ PR #286 does not change schema or D1 data; audit reads are bounded, same-origin 
 Migration 0007 was subsequently applied to the dedicated staging D1 (not production), with a pre-migration time-travel bookmark; seven migrations and 10 triggers were verified. User iPhone sync acceptance passed for the listed session, online/offline, refresh, edit/delete and private Safari cases. Competing multi-session conflict remains unverified.
 
 PR #287 is deliberately a dry-run/recovery-safety milestone only. It does not enable legacy import, remote D1 bulk writes, production changes or use of the personal legacy backup in public preview.
+
+
+### Production icon promotion — 28 December 2026
+
+- Staging PR #318 added the dashboard-brand iOS touch icon and favicon metadata. Exact-head frontend verification passed (TypeScript, ESLint, unit tests and production build); merged to `staging-next` as `a977e6f16c6f60268637e68501a8d75301cb5c5e`.
+- User explicitly approved promotion. A separate production-only PR is being prepared against `main`; it contains only the icon asset, HTML icon metadata and this release documentation. No staging branch bulk merge, Worker, D1, authentication, or financial-data changes are included.

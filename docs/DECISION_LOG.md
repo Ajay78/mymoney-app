@@ -855,3 +855,13 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Post-merge observation:** A read-only query of the dedicated staging D1 confirmed migration history still ends at 0006. The remaining staging steps are migration 0007, live stable-origin API verification, iPhone sync acceptance, PWA/offline shell, legacy mapping/import/reconciliation and rollback rehearsal.
 - **Affected documents:** `AGENTS.md`, `docs/CURRENT_STAGING_OPERATIONS.md`, `docs/FRONTEND_MODERNIZATION_PLAN.md`, `docs/PRODUCT_ROADMAP.md`, `docs/FEATURE_REGISTER.md`, `docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md`, `docs/FM-01_PR_HISTORY_AUDIT.md`.
 - **Approval reference:** User instruction on 27 December 2026: “Merge all reconcile and resolve conflicts.”
+
+
+### DEC-073 — Promote the My Money dashboard brand icon to production
+
+- **Date:** 28 December 2026
+- **Status:** Approved — icon-only production promotion
+- **Decision:** User explicitly instructed “Promote” after reviewing the staging implementation in PR #318. Promote only the iOS Home Screen icon and favicon metadata to the production frontend.
+- **Scope:** Add the existing dashboard brand mark as `frontend-next/public/apple-touch-icon.png`; add Apple touch icon and favicon references in `frontend-next/index.html`. Keep this isolated from the staging-only integration work.
+- **Hard boundaries:** Do not merge the staging branch wholesale. Do not change production Worker, D1, authentication, financial data, OAuth, Google Drive, or migration/cutover state. Production frontend deployment is permitted only for this icon-only change after exact-head frontend verification.
+- **Approval reference:** User instruction “Promote” on 28 December 2026, following PR #318 staging implementation.
