@@ -11,7 +11,7 @@ describe("public staging synthetic legacy fixture gate", () => {
     expect(result.candidate).not.toBeNull();
     expect(result.issues.filter(issue => issue.severity === "error")).toEqual([]);
     expect(result.candidate?.accounts.map(row => row.id)).toEqual(["synthetic-account-main"]);
-    expect(result.candidate?.transactions.map(row => row.id)).toEqual(["synthetic-transaction-expense"]);
+    expect(result.candidate?.transactions.map(row => row.id)).toEqual(["synthetic-transaction-expense", "synthetic-transaction-expense-v2"]);
   });
 
   it("rejects personal or modified backups even when they copy the synthetic marker", () => {
