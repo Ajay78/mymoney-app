@@ -20,6 +20,7 @@ import {
 import { getWorkspaceSnapshot, hydrateWorkspaceFromRemote, isTestWorkspaceEnabled, serializeWorkspaceBackup, type WorkspaceSnapshot } from "./store";
 import { isApprovedSyntheticLegacyFixture } from "./synthetic-legacy-fixture";
 import { assertLegacyImportPolicy, type LegacyImportMode } from "./legacy-import-origin-policy";
+import { listUnresolvedImportJournals } from "./legacy-import-startup-recovery";
 
 export type SettingsLegacyImportResult = Readonly<{
   outcome: "committed" | "not_committed" | "blocked";
@@ -38,6 +39,15 @@ function stable(value: unknown): string {
 async function runLegacyImportWithPolicy(args: { candidate: WorkspaceSnapshot; sourceBytes: Uint8Array; sourceSha256: string; mapperVersion: string; mapperErrorCount: number; }, mode: LegacyImportMode): Promise<SettingsLegacyImportResult> {
   if (typeof window === "undefined") throw new Error("Legacy migration requires a browser session on the approved My Money origin.");
   assertLegacyImportPolicy({ mode, hostname: window.location.hostname, testDataMode: new URLSearchParams(window.location.search).get("testData") === "1", testWorkspaceEnabled: isTestWorkspaceEnabled(), sourceIsSyntheticFixture: isApprovedSyntheticLegacyFixture(args.sourceBytes) });
+  // Never create a fresh import identity while any earlier request is unresolved.
+  // A new idempotency key cannot make an ambiguous prior submission safe.
+  const unresolvedJournals = await listUnresolvedImportJournals();
+  if (unresolvedJournals.length > 0) {
+    const latest = unresolvedJournals[0];
+    throw new Error("Legacy import is locked: " + unresolvedJournals.length +
+      " unresolved recovery journal(s) exist (latest status: " + latest.status +
+      ", created: " + latest.createdAt + "). Inspect and conclusively resolve the existing request before starting another import.");
+  }
   if (!await verifyMigrationSourceFingerprint(args.sourceBytes, args.sourceSha256)) throw new Error("The selected source file changed after preview. Select it again and rerun the dry run.");
   const owner = await getCurrentWorkspace();
   if (!owner.ownerId || !owner.workspaceId || owner.role !== "owner") throw new Error("An authenticated owner workspace is required for this migration.");
