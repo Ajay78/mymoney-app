@@ -59,6 +59,10 @@ export async function readWorkspaceImportPreflightState(): Promise<{
   if (latest.workspaceId !== activeWorkspaceId || latest.role !== "owner") {
     throw new Error("The authenticated owner workspace could not be verified.");
   }
+  if (status !== "synced" || connecting || draining || exclusiveOperationReason) {
+    throw new Error("Workspace sync changed while the read-only comparison was running. Retry after it settles.");
+  }
+  if (await loadQueue()) throw new Error("An offline workspace write appeared during preflight. Sync it before retrying.");
   const snapshot = fromRemoteSnapshot(latest, baseSnapshot.auditLog);
   return {
     workspaceRevision: latest.workspaceRevision,
@@ -66,7 +70,7 @@ export async function readWorkspaceImportPreflightState(): Promise<{
     currentCollections: toRemoteCollections(snapshot),
     currentSettings: latest.settings ?? {},
     pendingOfflineWrites: 0,
-    mutationInFlight: Boolean(connecting || draining || exclusiveOperationReason)
+    mutationInFlight: false
   };
 }
 export function subscribeWorkspaceSync(next: Listener) { listener = next; next(status, message); return () => { if (listener === next) listener = null; }; }
