@@ -51,7 +51,7 @@ async function runReloadScenario(outcome: "committed" | "not_found_now") {
   let idempotencyStatus: "committed" | "not_found_now" = "not_found_now";
   const calls = { submitted: 0, reconciled: 0 };
   const candidate = { synthetic: "candidate" };
-  let releaseStartup: (() => void) | null = null;
+  const startupReleaseRef: { current: (() => void) | null } = { current: null };
   let firstControls: ReturnType<typeof createLegacyImportExclusiveControls> | null = null;
   let recoveryControls: ReturnType<typeof createLegacyImportExclusiveControls> | null = null;
   let firstReleased = false;
@@ -115,7 +115,7 @@ async function runReloadScenario(outcome: "committed" | "not_found_now") {
     const startupGate = new StartupImportRecoveryGate(() => journal.listUnresolved(), {
       acquireWriteLock: reason => {
         const release = acquireWorkspaceWriteLock(reason);
-        releaseStartup = release;
+        startupReleaseRef.current = release;
         return release;
       },
       getWriteLock: getWorkspaceWriteLock,
@@ -163,7 +163,7 @@ async function runReloadScenario(outcome: "committed" | "not_found_now") {
     if (!recoveryReleased && recoveryControls) {
       try { await recoveryControls.resumeWorkspace(); } catch { /* cleanup only */ }
     }
-    if (releaseStartup) releaseStartup();
+    if (startupReleaseRef.current) startupReleaseRef.current();
   }
 }
 
