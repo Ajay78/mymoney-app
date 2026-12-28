@@ -43,6 +43,18 @@ export async function terminalizeWorkspaceMutation({
     "SELECT operation,request_hash,state,response_json FROM idempotency_keys WHERE workspace_id=? AND principal_id=? AND idempotency_key=?"
   ).bind(access.workspaceId, verified.id, idempotencyKey).first();
 
+  const existingFence = await db.prepare(
+    "SELECT request_hash,expected_workspace_revision,terminal_code FROM workspace_mutation_fences WHERE workspace_id=? AND principal_id=? AND idempotency_key=?"
+  ).bind(access.workspaceId, verified.id, idempotencyKey).first();
+  if (existingFence) {
+    if (existingFence.request_hash !== requestSha256
+      || existingFence.expected_workspace_revision !== expectedWorkspaceRevision
+      || existingFence.terminal_code !== "import_not_committed") {
+      fail("idempotency_conflict", "The import key is already terminalized for different recovery evidence.", 409);
+    }
+    return { workspaceId, idempotencyKey, requestSha256, status: "rejected", terminalCode: "import_not_committed" };
+  }
+
   const prior = await lookup();
   if (prior) {
     if (prior.operation !== "workspace.mutate" || prior.request_hash !== requestSha256) {
