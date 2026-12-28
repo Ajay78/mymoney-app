@@ -87,6 +87,32 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
             throw new Error("The rebuilt candidate collection counts differ from the original import journal.");
           }
         }
+        if (record.status === "needs_manual_recovery") {
+          const owner = await getCurrentWorkspace();
+          if (owner.role !== "owner" || owner.ownerId !== record.ownerId || owner.workspaceId !== record.workspaceId) {
+            throw new Error("The authenticated owner/workspace does not match the interrupted import journal. The workspace remains blocked.");
+          }
+          const serverResult = await getWorkspaceIdempotencyResult(record.workspaceId, record.idempotencyKey);
+          if (serverResult.workspaceId !== record.workspaceId || serverResult.idempotencyKey !== record.idempotencyKey) {
+            throw new Error("The read-only server lookup returned a different workspace or idempotency key. Recovery remains blocked.");
+          }
+          if (serverResult.requestSha256 && serverResult.requestSha256 !== record.requestSha256) {
+            throw new Error("The server idempotency key is bound to a different request fingerprint. Recovery remains blocked.");
+          }
+          const outcome = serverResult.status === "committed"
+            ? "The server reports that the original request committed."
+            : serverResult.status === "in_progress"
+              ? "The original request is still reported as in progress."
+              : serverResult.status === "expired"
+                ? "The server's idempotency record has expired."
+                : "No idempotency result is visible now; this does not prove the original request never committed.";
+          const fingerprint = serverResult.requestSha256 === record.requestSha256
+            ? " The server request fingerprint matches the journal."
+            : " The server did not return a request fingerprint.";
+          const savedReason = record.reason ? " Saved recovery reason: " + record.reason : "";
+          setAssessmentMessage("Manual-recovery journal inspected using a read-only server lookup. " + outcome + fingerprint + savedReason + " This is diagnostic evidence only: full reconciliation is still required. The workspace remains read-only. No import, retry, or unlock was performed.");
+          return;
+        }
         const checkpointScope = "legacy-migration:" + record.ownerId + ":" + record.workspaceId;
         const checkpoint = await readLocalCheckpoint(record.checkpointId);
         if (!checkpoint) {
