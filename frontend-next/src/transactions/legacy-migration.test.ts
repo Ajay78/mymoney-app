@@ -316,7 +316,11 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     }] as never;
     const result = convertLegacyBackup(source);
     expect(result.candidate).toBeNull();
-    expect(result.issues.some(x => x.code === "unresolved-review-target")).toBe(true);
+    const diagnostic = result.issues.find(x => x.code === "unresolved-review-target");
+    expect(diagnostic).toBeDefined();
+    expect(diagnostic?.recordId).toBe("review-1");
+    expect(diagnostic?.message).toContain('"collection":"transactions","recordId":"missing-tx"');
+    expect(diagnostic?.message).not.toContain("Synthetic fixture");
   });
 
   it("retains valid historical review references when their source records exist", () => {
