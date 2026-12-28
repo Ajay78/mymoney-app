@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getCurrentWorkspace, toRemoteSettings } from "../auth/workspace-api";
+import { getCurrentWorkspace } from "../auth/workspace-api";
+import { toRemoteSettings } from "../auth/workspace-sync";
 import { getWorkspaceWriteLock, acquireWorkspaceWriteLock } from "../auth/workspace-write-gate";
 import { readLocalCheckpoint } from "../backup/backup-manager";
 import { buildLegacyImportMutationBody, createLegacyImportWorkspaceRuntime } from "./legacy-import-runtime";
