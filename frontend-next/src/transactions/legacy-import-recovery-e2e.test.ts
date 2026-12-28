@@ -93,10 +93,11 @@ async function runReloadScenario(outcome: "committed" | "not_found_now") {
   });
 
   try {
-    firstControls = createLegacyImportExclusiveControls("Synthetic first import attempt");
+    const initialControls = createLegacyImportExclusiveControls("Synthetic first import attempt");
+    firstControls = initialControls;
     const first = await executeLegacyImportOnce({
       journal, record, exactRequestBody: body, changeCount: 1, candidate,
-      runtime: runtimeFor(firstControls)
+      runtime: runtimeFor(initialControls)
     });
     expect(first.status).toBe("blocked");
     expect(first.journal.status).toBe("unknown");
@@ -126,14 +127,15 @@ async function runReloadScenario(outcome: "committed" | "not_found_now") {
     expect(getWorkspaceWriteLock()?.reason).toContain("unresolved recovery journal");
     expect(isWorkspaceSyncFrozenForExclusiveOperation()).toBe(true);
 
-    recoveryControls = createLegacyImportExclusiveControls("Synthetic post-reload recovery", {
+    const postReloadControls = createLegacyImportExclusiveControls("Synthetic post-reload recovery", {
       acquireWriteLock: reason => getWorkspaceWriteLock()
         ? () => undefined
         : acquireWorkspaceWriteLock(reason)
     });
+    recoveryControls = postReloadControls;
     const recovered = await executeLegacyImportOnce({
       journal, record, exactRequestBody: body, changeCount: 1, candidate,
-      runtime: runtimeFor(recoveryControls)
+      runtime: runtimeFor(postReloadControls)
     });
 
     if (outcome === "committed") {
