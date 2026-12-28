@@ -1,9 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
+type TestJournalRecord = {
+  schemaVersion: 1; scopeKey: string; ownerId: string; workspaceId: string; importId: string;
+  idempotencyKey: string; requestSha256: string; sourceSha256: string; checkpointId: string;
+  checkpointSha256: string; mapperVersion: string; preImportRevision: number;
+  preImportRevisions: Record<string, number>; expectedCollectionCounts: Record<string, number>;
+  status: "prepared" | "submitted" | "unknown" | "committed" | "not_committed" | "needs_manual_recovery";
+  createdAt: string; updatedAt: string;
+};
+
 const mocks = vi.hoisted(() => ({
-  records: [] as any[],
-  listJournals: vi.fn(async () => [] as any[]),
+  records: [] as TestJournalRecord[],
+  listJournals: vi.fn(async () => [] as TestJournalRecord[]),
   readCheckpoint: vi.fn(),
   verifyFingerprint: vi.fn(),
   parseSnapshot: vi.fn(),
@@ -49,7 +58,7 @@ vi.mock("./legacy-import-startup-recovery", () => ({
 import LegacyImportRecoveryPanel from "./LegacyImportRecoveryPanel";
 
 const hash = "a".repeat(64);
-const record = (status: string) => ({
+const record = (status: TestJournalRecord["status"]): TestJournalRecord => ({
   schemaVersion: 1, scopeKey: '["owner-test","workspace-test","import-test"]',
   ownerId: "owner-test", workspaceId: "workspace-test", importId: "import-test",
   idempotencyKey: "idem-test", requestSha256: hash, sourceSha256: "b".repeat(64),
@@ -58,13 +67,13 @@ const record = (status: string) => ({
   preImportRevisions: { accounts: 2 }, expectedCollectionCounts: { accounts: 1 },
   status, createdAt: "2026-12-27T10:00:00.000Z", updatedAt: "2026-12-27T10:01:00.000Z"
 });
-const preview = { candidate: { accounts: [], auditLog: [] }, issues: [] } as any;
+const preview = { candidate: { accounts: [], auditLog: [] }, issues: [] } as unknown as import("./legacy-migration").LegacyMigrationResult;
 const manifest = {
   mapperVersion: "fm01k-legacy-v1",
   source: { sha256: "b".repeat(64) },
   target: { collectionCounts: { accounts: 1 } },
   diagnostics: { blockingCount: 0 }
-} as any;
+} as unknown as import("./legacy-migration-safety").MigrationDryRunManifest;
 
 describe("legacy import recovery panel", () => {
   beforeEach(() => {
