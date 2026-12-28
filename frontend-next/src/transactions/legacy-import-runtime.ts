@@ -23,7 +23,7 @@ export type LegacyImportRuntimeDependencies = Readonly<{
   getSnapshot?: (workspaceId: string) => Promise<WorkspaceSnapshotResponse>;
   mutateExact?: (workspaceId: string, body: string) => Promise<unknown>;
   lookupIdempotency?: (workspaceId: string, key: string) => Promise<{
-    status: "not_found_now" | "expired" | "in_progress" | "committed";
+    status: "not_found_now" | "expired" | "in_progress" | "committed" | "rejected";
     requestSha256?: string;
   }>;
   getAuditEvents?: (workspaceId: string, limit: number) => Promise<{ workspaceId: string; events: WorkspaceAuditEvent[] }>;

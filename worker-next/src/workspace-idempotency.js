@@ -28,6 +28,22 @@ export async function readWorkspaceIdempotencyResult({ db, principal, workspaceI
     "SELECT operation,request_hash,state,response_json,created_at,expires_at FROM idempotency_keys WHERE workspace_id=? AND principal_id=? AND idempotency_key=?"
   ).bind(access.workspaceId, verified.id, idempotencyKey).first();
   if (!row || row.operation !== "workspace.mutate") {
+    const fence = await db.prepare(
+      "SELECT request_hash,expected_workspace_revision,terminal_code,created_at FROM workspace_mutation_fences WHERE workspace_id=? AND principal_id=? AND idempotency_key=?"
+    ).bind(access.workspaceId, verified.id, idempotencyKey).first();
+    if (fence) {
+      if (typeof fence.request_hash !== "string" || !/^[a-f0-9]{64}$/.test(fence.request_hash)
+        || fence.terminal_code !== "import_not_committed"
+        || !Number.isSafeInteger(fence.expected_workspace_revision)) {
+        fail("storage_corrupt", "Stored terminal recovery evidence is invalid.", 500);
+      }
+      return {
+        workspaceId: access.workspaceId, status: "rejected", idempotencyKey,
+        requestSha256: fence.request_hash,
+        expectedWorkspaceRevision: fence.expected_workspace_revision,
+        terminalCode: fence.terminal_code
+      };
+    }
     return { workspaceId: access.workspaceId, status: "not_found_now", idempotencyKey };
   }
   if (typeof row.request_hash !== "string" || !/^[a-f0-9]{64}$/.test(row.request_hash)

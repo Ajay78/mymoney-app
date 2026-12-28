@@ -29,6 +29,20 @@ describe("protected workspace HTTP boundary",()=>{
   const result=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/audit",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie+"; "+csrfCookie,"X-MyMoney-CSRF":"token-123","CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"},body:"{}"}),env,deps);
   assert.equal(result.status,405);
  });
+ it("requires authenticated same-origin CSRF to terminalize one import key",async()=>{
+  let args;
+  const result=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/import-recovery/import-key-123/terminalize",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie+"; "+csrfCookie,"X-MyMoney-CSRF":"token-123","CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"},body:JSON.stringify({requestSha256:"a".repeat(64),expectedWorkspaceRevision:1})}),env,{
+   ...deps,terminalizeWorkspaceMutation:async value=>{args=value;return {workspaceId:value.workspaceId,idempotencyKey:value.idempotencyKey,requestSha256:value.requestSha256,status:"rejected"};}
+  });
+  assert.equal(result.status,200);
+  assert.equal(args.workspaceId,"ws-1");
+  assert.equal(args.idempotencyKey,"import-key-123");
+  assert.equal(args.principal.id,"owner-1");
+  assert.equal(args.expectedWorkspaceRevision,1);
+  assert.equal((await result.json()).status,"rejected");
+  const noCsrf=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/import-recovery/import-key-123/terminalize",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"},body:"{}"}),env,deps);
+  assert.equal(noCsrf.status,403);
+ });
  it("requires exact origin and double-submit CSRF before mutation",async()=>{
   const missing=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie,"CF-Connecting-IP":"192.0.2.1"},body:"{}"}),env,deps);assert.equal(missing.status,403);
   const ok=await handleWorkspaceRequest(new Request(env.AUTH_ORIGIN+"/api/workspaces/ws-1/mutations",{method:"POST",headers:{Origin:env.AUTH_ORIGIN,Cookie:sessionCookie+"; "+csrfCookie,"X-MyMoney-CSRF":"token-123","CF-Connecting-IP":"192.0.2.1","Content-Type":"application/json"},body:JSON.stringify({expectedWorkspaceRevision:4,idempotencyKey:"idem-1",changes:[{operation:"insert",collection:"accounts",recordId:"a-1",expectedRevision:0,payload:{id:"a-1"}}]})}),env,deps);assert.equal(ok.status,200);const value=await ok.json();assert.equal(value.principalId,"owner-1");assert.equal(value.expectedWorkspaceRevision,4);assert.equal(value.changes[0].recordId,"a-1");

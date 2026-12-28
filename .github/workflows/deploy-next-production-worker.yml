@@ -38,6 +38,17 @@ jobs:
       - name: Build production Worker bundle
         working-directory: worker-next
         run: npm run build:production
+      - name: Verify import-fence schema is already installed
+        working-directory: worker-next
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 99a5015199b9e6194a79f1e160d4017f
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          VERIFY_SQL="SELECT CASE WHEN (SELECT COUNT(*) FROM pragma_table_info('workspace_mutation_fences') WHERE name IN ('workspace_id','principal_id','idempotency_key','request_hash','expected_workspace_revision','terminal_code','created_at')) = 7 AND (SELECT COUNT(*) FROM sqlite_master WHERE type='trigger' AND name IN ('idempotency_keys_reject_terminal_fence','workspace_mutation_fences_immutable_update','workspace_mutation_fences_immutable_delete')) = 3 THEN 'VERIFIED' ELSE 'MISSING' END AS migration_status;"
+          VERIFY_OUTPUT="$(npx wrangler d1 execute mymoney-next-prod-db --remote --command "$VERIFY_SQL" --yes)"
+          printf '%s\\n' "$VERIFY_OUTPUT"
+          printf '%s' "$VERIFY_OUTPUT" | grep -q 'VERIFIED'
       - name: Deploy only the dedicated production Worker
         working-directory: worker-next
         env:

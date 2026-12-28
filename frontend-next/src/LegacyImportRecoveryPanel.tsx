@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { getCurrentWorkspace, getWorkspaceIdempotencyResult, getWorkspaceSnapshot } from "./auth/workspace-api";
+import { getCurrentWorkspace, getWorkspaceIdempotencyResult, getWorkspaceSnapshot, terminalizeWorkspaceImport } from "./auth/workspace-api";
 import { IndexedDbImportJournalStore, PersistentImportJournal, type ImportJournalRecord } from "./transactions/legacy-import-journal";
 
 type Evidence = Readonly<{
@@ -18,6 +18,7 @@ export default function LegacyImportRecoveryPanel() {
   const [evidence, setEvidence] = useState<Evidence[]>([]);
   const [loading, setLoading] = useState(true);
   const [inspecting, setInspecting] = useState(false);
+  const [fencingScope, setFencingScope] = useState("");
   const [error, setError] = useState("");
 
   const refresh = useCallback(async () => {
@@ -80,9 +81,42 @@ export default function LegacyImportRecoveryPanel() {
     }
   };
 
+  const fenceImport = async (journal: ImportJournalRecord) => {
+    setFencingScope(journal.scopeKey);
+    setError("");
+    try {
+      const owner = await getCurrentWorkspace();
+      if (journal.ownerId !== owner.ownerId || journal.workspaceId !== owner.workspaceId) {
+        throw new Error("This recovery journal does not belong to the currently signed-in workspace.");
+      }
+      const snapshot = await getWorkspaceSnapshot(journal.workspaceId);
+      if (snapshot.workspaceRevision !== journal.preImportRevision) {
+        throw new Error("The workspace revision has changed. The import cannot be terminalized as not committed.");
+      }
+      const result = await terminalizeWorkspaceImport(
+        journal.workspaceId, journal.idempotencyKey, journal.requestSha256, journal.preImportRevision
+      );
+      if (result.status !== "rejected") {
+        throw new Error(result.status === "committed"
+          ? "The server reports that the import committed. Keep the workspace blocked for full reconciliation."
+          : result.status === "in_progress"
+            ? "The server reports an in-progress mutation. Keep the workspace blocked."
+            : "The server could not install a terminal fence. No recovery state was cleared.");
+      }
+      await inspect();
+      setEvidence(current => current.map(item => item.journal.scopeKey === journal.scopeKey
+        ? { ...item, lookup: "rejected", message: "A permanent server fence now prevents this idempotency key from committing later. The journal remains unresolved until the saved pre-import checkpoint and full workspace read-back are reconciled." }
+        : item));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The terminal recovery fence could not be installed.");
+    } finally {
+      setFencingScope("");
+    }
+  };
+
   return <section className="settings-card" aria-labelledby="settings-import-recovery-title">
     <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">!</span><span><h2 id="settings-import-recovery-title">Legacy import recovery</h2><p>Inspect an interrupted import without changing it.</p></span></div>
-    <p className="settings-footnote">This inspector reads the device-local import journal and, on request, checks read-only server evidence for the currently signed-in workspace. It never retries, edits, deletes, or clears a journal. An ambiguous result keeps editing and sync paused.</p>
+    <p className="settings-footnote">This inspector reads the device-local import journal and checks server evidence. For a matching unchanged workspace, you may install a permanent server fence for that exact import key. This never retries or changes financial records; the journal remains blocked until full read-back reconciliation succeeds.</p>
     {loading ? <p role="status">Reading local recovery journal…</p> : error && journals.length === 0 ? <p role="alert">{error}</p> : journals.length === 0 ? <p role="status">No unresolved legacy import journals were found on this device.</p> : <>
       <p role="alert"><strong>{journals.length} unresolved import journal{journals.length === 1 ? "" : "s"}.</strong> Workspace editing and sync must remain paused until the outcome is conclusively verified.</p>
       {journals.map((journal) => <div key={journal.scopeKey} className="settings-migration-preflight">
@@ -102,8 +136,9 @@ export default function LegacyImportRecoveryPanel() {
       {evidence.map((item) => <div key={item.journal.scopeKey} className="settings-migration-preflight">
         <p><strong>Server idempotency status: {item.lookup}</strong>{item.remoteRevision === null ? "" : ` · Current workspace revision: ${item.remoteRevision}`}</p>
         <p>{item.message}</p>
+        {item.lookup === "not_found_now" && item.remoteRevision === item.journal.preImportRevision && <button type="button" className="ds-button ds-button--secondary" disabled={Boolean(fencingScope) || inspecting} onClick={() => void fenceImport(item.journal)}>{fencingScope === item.journal.scopeKey ? "Installing permanent fence…" : "Permanently fence this import request"}</button>}
       </div>)}
-      <p className="settings-footnote">Important: a missing idempotency row or an unchanged workspace snapshot alone is not proof that an in-flight request cannot commit. This panel intentionally offers no “clear” or “retry” control. A committed result still requires candidate read-back and full audit/reconciliation before the journal can be marked resolved.</p>
+      <p className="settings-footnote">Important: a missing idempotency row or an unchanged workspace snapshot alone is not proof that an in-flight request cannot commit. A terminal fence is permanent and prevents the exact idempotency key from ever being submitted later. Installing it does not clear the journal or unlock editing/sync. The pre-import checkpoint, unchanged full snapshot, and audit state still require reconciliation.</p>
     </>}
   </section>;
 }
