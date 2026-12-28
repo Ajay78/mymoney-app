@@ -63,7 +63,7 @@ function createD1(db) {
 function setup() {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys=ON;");
-  for (const migration of migrations) sqlite.exec(migration);
+  for (const migration of migrations.slice(0, 3)) sqlite.exec(migration);
   sqlite.prepare("INSERT INTO workspaces (id,name,created_at,updated_at) VALUES (?,?,?,?)")
     .run(workspaceId, "Synthetic import recovery", "2026-12-28T03:00:00.000Z", "2026-12-28T03:00:00.000Z");
   sqlite.prepare("INSERT INTO workspace_memberships (workspace_id,principal_id,role,created_at) VALUES (?,?,?,?)")
@@ -71,6 +71,7 @@ function setup() {
   sqlite.prepare("INSERT INTO workspace_records (workspace_id,collection,record_id,payload_json,revision,created_at,updated_at) VALUES (?,?,?,?,?,?,?)")
     .run(workspaceId, "accounts", "account-import-1", JSON.stringify({ id: "account-import-1", name: "Before import" }), 1,
       "2026-12-28T03:00:00.000Z", "2026-12-28T03:00:00.000Z");
+  for (const migration of migrations.slice(3)) sqlite.exec(migration);
   return { sqlite, db: createD1(sqlite) };
 }
 
