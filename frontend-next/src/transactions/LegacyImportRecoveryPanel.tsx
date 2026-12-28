@@ -10,7 +10,7 @@ import { executeLegacyImportOnce } from "./legacy-import-orchestrator";
 import { sha256ImportRequest } from "./legacy-import-recovery";
 import { verifyMigrationSourceFingerprint, type MigrationDryRunManifest } from "./legacy-migration-safety";
 import type { LegacyMigrationResult } from "./legacy-migration";
-import { parseWorkspaceBackupSnapshot, WORKSPACE_STORAGE_KEY, type WorkspaceSnapshot } from "./store";
+import { parseWorkspaceBackupSnapshot, type WorkspaceSnapshot } from "./store";
 import { inspectLegacyImportRecoveryAtStartup, listUnresolvedImportJournals } from "./legacy-import-startup-recovery";
 
 type RecoveryAssessment = Readonly<{
