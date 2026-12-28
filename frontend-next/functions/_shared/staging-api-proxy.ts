@@ -46,7 +46,7 @@ function exactHttpsOrigin(value: unknown): value is string {
   }
 }
 
-const STAGING_PAGES_HOST = "mymoney-next-staging.pages.dev";
+const STAGING_PAGES_HOST = "mymoney-staging.pages.dev";
 
 function isAllowedStagingPagesOrigin(requestUrl: URL, configuredOrigin: string): boolean {
   if (requestUrl.origin === configuredOrigin) return true;
