@@ -4,7 +4,7 @@ import { proxyToStagingApi, type StagingApiEnvironment } from "./staging-api-pro
 function makeEnv(): StagingApiEnvironment {
   return {
     MY_MONEY_API_ENV: "staging",
-    MY_MONEY_API_ORIGIN: "https://staging-next.mymoney-next-staging.pages.dev",
+    MY_MONEY_API_ORIGIN: "https://mymoney-staging.pages.dev",
     MY_MONEY_API: {
       fetch: vi.fn(async () => new Response("staging-ok", { status: 200 }))
     }
@@ -21,7 +21,7 @@ describe("staging Pages API proxy", () => {
   it("forwards requests from the stable staging origin", async () => {
     const env = makeEnv();
     const response = await proxyToStagingApi(
-      makeRequest("https://staging-next.mymoney-next-staging.pages.dev/api/workspaces/current", "https://staging-next.mymoney-next-staging.pages.dev"),
+      makeRequest("https://mymoney-staging.pages.dev/api/workspaces/current", "https://mymoney-staging.pages.dev"),
       env,
       "/api/workspaces/"
     );
@@ -32,7 +32,7 @@ describe("staging Pages API proxy", () => {
 
   it("forwards requests from a preview hostname in this Pages project", async () => {
     const env = makeEnv();
-    const previewOrigin = "https://fix-legacy-preflight-diagnos.mymoney-next-staging.pages.dev";
+    const previewOrigin = "https://fix-legacy-preflight-diagnos.mymoney-staging.pages.dev";
     const response = await proxyToStagingApi(
       makeRequest(previewOrigin + "/api/workspaces/current", previewOrigin),
       env,
@@ -55,7 +55,7 @@ describe("staging Pages API proxy", () => {
 
   it("rejects a mismatched Origin header even on an allowed preview hostname", async () => {
     const env = makeEnv();
-    const previewOrigin = "https://fix-legacy-preflight-diagnos.mymoney-next-staging.pages.dev";
+    const previewOrigin = "https://fix-legacy-preflight-diagnos.mymoney-staging.pages.dev";
     const response = await proxyToStagingApi(
       makeRequest(previewOrigin + "/api/workspaces/current", "https://evil.example"),
       env,
@@ -68,7 +68,7 @@ describe("staging Pages API proxy", () => {
   it("does not forward when the explicit staging service binding is absent", async () => {
     const env = makeEnv();
     delete env.MY_MONEY_API;
-    const previewOrigin = "https://fix-legacy-preflight-diagnos.mymoney-next-staging.pages.dev";
+    const previewOrigin = "https://fix-legacy-preflight-diagnos.mymoney-staging.pages.dev";
     const response = await proxyToStagingApi(
       makeRequest(previewOrigin + "/api/workspaces/current", previewOrigin),
       env,
@@ -77,10 +77,21 @@ describe("staging Pages API proxy", () => {
     expect(response.status).toBe(503);
   });
 
+  it("does not accept the separate Next staging Pages project", async () => {
+    const env = makeEnv();
+    const response = await proxyToStagingApi(
+      makeRequest("https://abc123.mymoney-next-staging.pages.dev/api/workspaces/current", "https://abc123.mymoney-next-staging.pages.dev"),
+      env,
+      "/api/workspaces/"
+    );
+    expect(response.status).toBe(503);
+    expect(env.MY_MONEY_API?.fetch).not.toHaveBeenCalled();
+  });
+
   it("does not accept a similarly named but unrelated hostname", async () => {
     const env = makeEnv();
     const response = await proxyToStagingApi(
-      makeRequest("https://mymoney-next-staging.pages.dev.attacker.example/api/workspaces/current", "https://mymoney-next-staging.pages.dev.attacker.example"),
+      makeRequest("https://mymoney-staging.pages.dev.attacker.example/api/workspaces/current", "https://mymoney-staging.pages.dev.attacker.example"),
       env,
       "/api/workspaces/"
     );
