@@ -204,7 +204,7 @@ export function deriveLendingPoolProjection(args: {
       issues.push({ code: txs.length > 1 ? "duplicate-linked-interest" : "invalid-linked-interest", sourceRecordType: "transaction", sourceRecordId: txs.map(x => x.id).join(","), message: match ? "Multiple Income records reference one repayment; all are suppressed rather than double-counted." : "Linked Income has no matching repayment identity and is suppressed pending review." });
       continue;
     }
-    const { repayment } = match, tx = txs[0];
+    const { loan, repayment } = match, tx = txs[0];
     const repaymentMode = repayment.paymentMode;
     const poolReceipt = repaymentMode === "Lending Pool";
     const linkedShapeMatches = tx.kind === "Income" && repayment.interestMinor !== null
@@ -226,7 +226,7 @@ export function deriveLendingPoolProjection(args: {
       if (repayment.effectiveDate === null || tx.effectiveDate !== repayment.effectiveDate) mismatches.push("date");
       if (tx.cashBalanceTreatment !== repayment.cashBalanceTreatment) mismatches.push("Cash balance treatment");
       if (repaymentMode !== "Account" && repaymentMode !== "Cash") mismatches.push("repayment payment mode");
-      if (!repayment.accountId || !accountIds.has(repayment.accountId)) mismatches.push("repayment receiving account");
+      if (!repayment.accountId || !args.accounts.some(account => account.id === repayment.accountId)) mismatches.push("repayment receiving account");
       if (tx.accountId !== repayment.accountId) mismatches.push("transaction destination account");
       if (!accountReceiptMatches) mismatches.push("balance-affecting flag");
       issues.push({
