@@ -162,3 +162,41 @@ The design has advanced to source-only implementation:
 The Worker entry point remains HTTP 503 and does not import the route modules. No D1 migration has been applied, no bootstrap secret or live owner credential has been provisioned, and no browser/iPhone authenticator ceremony has been accepted. The staging preview is public unless access protection is verified; keep it synthetic-only. No production/legacy changes or deployment have occurred.
 
 Exact source/test code head `79b0db0b11475166196663dfa27cc6b40e8481bd` passed frontend workflow `52105364870` and Worker workflow `52105364781`. See `FM-01K_PHASE2_PASSKEY_CLIENT_AND_ROUTE_GATE.md` for implementation detail and the remaining gates.
+
+
+## Production wiring and bootstrap clarification — 28 December 2026
+
+This section supersedes older status statements above that say the Worker entry point is HTTP 503 or that the route modules are disconnected. The current `main` source at promotion commit `7eeb58be4436f19063dde0848acdf9f6a7119b56` has a dispatch entry point:
+- `src/index.js` dispatches `/auth/*` to `passkey-routes.js`.
+- `src/index.js` dispatches `/api/workspaces/*` to `workspace-routes.js`.
+- The passkey handler includes first-owner registration, discoverable login, session status, logout, and recovery registration/re-enrolment.
+- The workspace handler exposes protected snapshot and atomic mutation operations.
+
+This is source wiring, not proof of deployment or production readiness. A deployed Worker with a correctly bound D1 would expose these routes. Do not rely on the previous inert-Worker descriptions.
+
+### Exact production bootstrap contract
+
+The production config declares Worker `mymoney-next-prod-api`, D1 `mymoney-next-prod-db` (UUID `2a483471-c8eb-489a-be50-76e97170fe0f`), `AUTH_ORIGIN=https://mymoney-next.pages.dev`, and `AUTH_RP_ID=mymoney-next.pages.dev`.
+
+The first-owner ceremony requires a D1 `auth_owner` row and Worker secret `OWNER_BOOTSTRAP_SECRET`. The route compares the supplied bootstrap secret with that Worker secret and its SHA-256 digest with `auth_owner.bootstrap_verifier_hash`. It also checks that bootstrap is unconsumed, unexpired and no active credential already exists. The first credential insert, recovery verifier insert, session issuance and bootstrap consumption are committed through the registration flow; the bootstrap verifier and expiry are cleared on consumption.
+
+Provisioning must be performed locally by an authorized operator:
+1. Generate at least 32 random bytes locally; do not transmit or paste plaintext into chat, GitHub, tickets, logs or source.
+2. Compute lowercase SHA-256 hex over the exact secret bytes without a trailing newline.
+3. Insert one owner row with that digest, a short UTC expiry (15 minutes recommended) and a creation timestamp only after migrations have been applied to the verified production D1.
+4. Set the matching Worker secret interactively using Wrangler secret management. Never store plaintext in D1 or pass it in a logged command argument.
+5. Verify Worker-to-D1 binding, hostname, RP ID and exact origin before enrollment. Complete enrollment before expiry and store the returned one-time recovery code offline.
+6. Confirm bootstrap consumption and exactly one active owner credential. If setup expires, issue a fresh secret; do not extend/reuse an old one.
+
+This procedure is documented for review only. No production secret, owner row, passkey, migration or Worker deployment has been provisioned by this documentation change.
+
+### Remaining release gates
+
+- Production Worker does not yet exist in Cloudflare; production D1 is empty and has no migrations applied.
+- Production Pages project exists and its service binding is configured, but it has no deployment.
+- Production bootstrap secret and owner row are absent.
+- Verify the passkey enrollment UX and Pages Functions proxy against the production API contract; source-level route tests do not prove the complete iPhone flow.
+- Complete independent security review and disposable-environment iPhone/Safari acceptance before production activation.
+- Production deployment, production D1 migration application, owner bootstrap and personal-data import are four distinct approval/verification gates.
+
+The legacy Worker and D1 remain outside this release and must not be modified.
