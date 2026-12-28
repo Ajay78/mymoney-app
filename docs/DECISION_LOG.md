@@ -874,3 +874,11 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Decision:** Replace the visibly corrupted Apple touch icon with a clean rendering of the exact dashboard brand symbol: white italic lowercase Georgia-style `m` on solid `#176e56` green.
 - **Scope:** Replace only `frontend-next/public/apple-touch-icon.png`; preserve existing HTML icon metadata.
 - **Validation:** Inspect the generated 180×180 PNG and run frontend verification before production deployment.
+
+
+### DEC-075 — Version the iOS touch icon URL to bypass stale iOS cache
+
+- **Date:** 28 December 2026
+- **Status:** Corrective cache-busting release
+- **Decision:** iOS continued showing the previous icon after the replacement asset was deployed. Publish the clean 180×180 icon at a new immutable URL `/apple-touch-icon-v2.png` and update HTML metadata to reference that versioned path, preventing reuse of the stale cached image.
+- **Scope:** One new PNG asset, two icon metadata URL updates, this decision record. No app logic or backend changes.
