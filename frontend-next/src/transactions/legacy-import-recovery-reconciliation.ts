@@ -33,7 +33,7 @@ type RecoveryDependencies = Readonly<{
   getSnapshot: typeof getWorkspaceSnapshot<WorkspaceSnapshotResponse>;
   getAudit: typeof getWorkspaceAuditEvents;
   backup: BackupProvider;
-  journalStore: ImportJournalStore;
+  journalStore?: ImportJournalStore;
   inspectStartup: typeof inspectLegacyImportRecoveryAtStartup;
 }>;
 
@@ -43,7 +43,6 @@ const defaults: RecoveryDependencies = {
   getSnapshot: getWorkspaceSnapshot<WorkspaceSnapshotResponse>,
   getAudit: getWorkspaceAuditEvents,
   backup: localBackupProvider,
-  journalStore: new IndexedDbImportJournalStore(),
   inspectStartup: inspectLegacyImportRecoveryAtStartup
 };
 
@@ -167,7 +166,7 @@ export async function reconcileFencedImportNotCommitted(
   dependencies: Partial<RecoveryDependencies> = {}
 ): Promise<{ journal: ImportJournalRecord; syncStatus: "clear" | "blocked" }> {
   const deps = { ...defaults, ...dependencies };
-  const journal = new PersistentImportJournal(deps.journalStore);
+  const journal = new PersistentImportJournal(deps.journalStore ?? new IndexedDbImportJournalStore());
   const stored = await journal.get(record.ownerId, record.workspaceId, record.importId);
   if (!stored || stored.scopeKey !== record.scopeKey || stored.status !== record.status
     || stored.status !== "unknown" && stored.status !== "submitted"
@@ -188,7 +187,9 @@ export async function reconcileFencedImportNotCommitted(
   if (!checkpoint || checkpoint.id !== stored.checkpointId || checkpoint.scope !== expectedScope) {
     throw new Error("The exact saved pre-import checkpoint is unavailable on this device.");
   }
-  if (Date.parse(checkpoint.createdAt) > Date.parse(stored.createdAt)) {
+  const checkpointTime = Date.parse(checkpoint.createdAt);
+  const journalTime = Date.parse(stored.createdAt);
+  if (!Number.isFinite(checkpointTime) || !Number.isFinite(journalTime) || checkpointTime > journalTime) {
     throw new Error("The saved checkpoint was created after the import journal and cannot prove pre-import state.");
   }
   if (await sha256(checkpoint.payload) !== stored.checkpointSha256) {
