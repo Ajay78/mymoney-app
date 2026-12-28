@@ -89,9 +89,11 @@ export class StartupImportRecoveryGate {
   }
 }
 
-const startupRecoveryGate = new StartupImportRecoveryGate(
-  () => new PersistentImportJournal(new IndexedDbImportJournalStore()).listUnresolved()
-);
+export function listUnresolvedImportJournals(): Promise<ImportJournalRecord[]> {
+  return new PersistentImportJournal(new IndexedDbImportJournalStore()).listUnresolved();
+}
+
+const startupRecoveryGate = new StartupImportRecoveryGate(listUnresolvedImportJournals);
 
 /** Must complete before connectWorkspaceSync is allowed to hydrate or drain. */
 export function inspectLegacyImportRecoveryAtStartup(): Promise<StartupImportRecoveryResult> {

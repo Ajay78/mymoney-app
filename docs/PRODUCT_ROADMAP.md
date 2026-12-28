@@ -1672,3 +1672,14 @@ The implementation batch now includes a read-only idempotency lookup foundation 
 - [ ] Build a recovery preview that reselects the exact source file, verifies source SHA-256 and mapper version, reads the matching checkpoint and reconstructs the exact request hash.
 - [ ] Only then allow the existing coordinator to inspect idempotency/read-back evidence; unknown outcomes remain blocked.
 - [ ] Keep personal-data import disabled until the recovery preview and complete synthetic end-to-end restart tests pass.
+
+### FM-01K interrupted-import recovery preview — 28 December 2026
+
+- [x] Show unresolved journal statuses in Settings without exposing financial payloads.
+- [x] Require exact original source SHA-256 and mapper version match.
+- [x] Verify checkpoint ID, scope and SHA-256; parse checkpoint without mutating the active workspace.
+- [x] Rebuild the original request using persisted pre-import revisions and idempotency key; require exact request hash and collection counts.
+- [x] Offer outcome lookup only for submitted/unknown journals; prepared/manual-recovery journals cannot submit.
+- [x] Add synthetic UI tests for matching recovery, prepared-state blocking and source mismatch.
+- [ ] Complete synthetic end-to-end tests against a disposable staging workspace, including committed, terminally rejected, expired/in-progress, lost response and reload scenarios.
+- [ ] Keep new personal-data import submission disabled until separately reviewed and explicitly approved.

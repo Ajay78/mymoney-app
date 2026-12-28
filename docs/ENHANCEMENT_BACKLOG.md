@@ -831,3 +831,7 @@ App startup now enumerates the durable import journal before authenticated works
 ## FM-01K recovery evidence — 28 December 2026
 
 Durable import journals now retain immutable pre-import collection revisions, and a read-only parser can reconstruct a detached workspace snapshot from a validated local checkpoint. The remaining recovery work is a source-file re-selection and exact candidate/request reconstruction preview. Until that exists and is tested across restart/interruption, all unresolved journals stay blocked and personal-data import remains disabled.
+
+## FM-01K interrupted-import recovery preview — 28 December 2026
+
+Settings now supports a read-only recovery preview for an already-submitted import: reselect the exact source, verify source/checkpoint fingerprints, rebuild the exact request hash, then check idempotency and remote read-back through the coordinator without resubmitting. Prepared and manual-recovery states remain blocked. Remaining work is full synthetic staging E2E across reload and all terminal/ambiguous server outcomes. New personal-data import submission stays disabled.

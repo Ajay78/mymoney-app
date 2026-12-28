@@ -21,6 +21,7 @@ import { buildLegacyMigrationManifest, type MigrationDryRunManifest } from "./tr
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
 import { inspectLegacyImportRecoveryAtStartup } from "./transactions/legacy-import-startup-recovery";
+import LegacyImportRecoveryPanel from "./transactions/LegacyImportRecoveryPanel";
 
 type SectionId = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
 
@@ -260,6 +261,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       </div>}
       <p className="settings-footnote">This is a validation-only step. It does not import records, create recovery points, alter the current workspace, or connect to Google Drive.</p>
     </section>
+    <LegacyImportRecoveryPanel preview={legacyPreview} manifest={legacyManifest} />
     <section className="settings-card" aria-labelledby="settings-data-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Local data file</h2><p>Export a private copy or restore a validated file.</p></span></div>
       <p className="settings-footnote">This is a device-local JSON file, not cloud backup or sync. Files contain financial records: keep them private. The current public staging preview is for synthetic test data only—never import personal financial data here.</p>
