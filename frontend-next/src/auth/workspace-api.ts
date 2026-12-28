@@ -129,6 +129,7 @@ export async function mutateWorkspaceExact(workspaceId: string, exactRequestBody
 }
 
 export interface CurrentWorkspaceResponse {
+  ownerId: string;
   workspaceId: string;
   role: "owner" | "editor" | "viewer";
   workspaceRevision: number;
