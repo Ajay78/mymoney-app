@@ -20,7 +20,7 @@ import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/
 import { buildLegacyMigrationManifest, verifyMigrationSourceFingerprint, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
 import { buildLegacyImportPreflight, type LegacyImportPreflight } from "./transactions/legacy-import-preflight";
 import { runProductionLegacyImport } from "./transactions/legacy-import-settings-runner";
-import { createSyntheticLegacyBackupFixture } from "./transactions/synthetic-legacy-fixture";
+import { createSyntheticLegacyBackupFixture, isApprovedSyntheticLegacyFixture } from "./transactions/synthetic-legacy-fixture";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
 import { inspectLegacyImportRecoveryAtStartup } from "./transactions/legacy-import-startup-recovery";
