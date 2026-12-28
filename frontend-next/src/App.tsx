@@ -208,9 +208,13 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
           setLegacyPreflightMessage(error instanceof Error ? error.message : "The live workspace could not be safely checked.");
         }
       }
-      setDataMessage(result.issues.some(item => item.severity === "error")
-        ? "Dry run finished. Review the blocking issues below; nothing was imported."
-        : "Dry run finished. The candidate is reviewable; nothing was imported.");
+      const stagingOrigin = window.location.hostname === "staging-next.mymoney-next-staging.pages.dev";
+      const approvedStagingFixture = isApprovedSyntheticLegacyFixture(sourceBytes);
+      setDataMessage(stagingOrigin && !approvedStagingFixture
+        ? "Rejected for staging import: this is not the exact approved v2 synthetic fixture. Download the v2 file (filename ends in -v2.json); no data was imported."
+        : result.issues.some(item => item.severity === "error")
+          ? "Dry run finished. Review the blocking issues below; nothing was imported."
+          : "Dry run finished. The candidate is reviewable; nothing was imported.");
     } catch (error) {
       setDataMessage(error instanceof Error ? error.message : "Could not read this legacy backup file.");
     } finally { setBusy(false); }
