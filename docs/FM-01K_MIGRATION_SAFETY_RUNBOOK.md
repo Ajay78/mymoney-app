@@ -3,6 +3,15 @@
 **Status:** Safety primitives implemented for review; migration import remains disabled.
 **Scope:** `staging-next` application code and same-device recovery only. No public preview should receive personal financial files.
 
+## Current staging verification status — 2026-12-28
+
+This status note supersedes older statements below that say no Settings import action is wired. The current Next staging Settings screen has a **synthetic-only** migration action. It accepts only the exact built-in fixture, runs a read-only authenticated workspace preflight, creates a verified local rollback checkpoint, submits one bounded atomic mutation, then verifies server read-back, collection reconciliation and audit evidence. Public staging rejects personal backups. The separate production-origin personal import path is not part of this staging test.
+
+The first fixture dry run exposed a zero-difference case: the generated candidate exactly matched the existing staging workspace. The preflight then attempted to construct an empty mutation and surfaced the shared builder's "There are no workspace changes to submit" exception as an unavailable preflight. This is a no-op, not a database or sync outage. The fix reports it as a clear blocker and avoids constructing an empty request.
+
+The synthetic fixture is now version 2 and adds a distinct synthetic transaction so the replacement candidate differs from the original fixture baseline and exercises a real atomic change. After this change is reviewed and deployed to Next staging, download the fixture again; the previous V1 file is intentionally no longer accepted. No database was created or changed, and no staging or production records were imported as part of this code change.
+
+
 ## Dry-run manifest
 
 `buildLegacyMigrationManifest(sourceText, result)` produces a privacy-minimised manifest from the exact file text selected by the user:
