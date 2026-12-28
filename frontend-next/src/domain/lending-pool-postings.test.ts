@@ -84,6 +84,33 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
     expect(issue?.message).toContain("date");
   });
 
+  it("keeps explicitly link-only legacy Cash repayments out of the account projection even when linked to the Cash Wallet", () => {
+    const l = loan({ id: "legacy-cash", principal: 100, date: "2026-08-14", paymentMode: "Cash", accountId: null,
+      repayments: [{ id: "legacy-repayment", principal: 100, interest: 5, date: "2026-08-25",
+        paymentMode: "Cash", accountId: "cash", balanceAffecting: false }] }).value;
+    const result = deriveLendingPoolProjection({
+      accounts: [account("cash", "Cash", 1000, "2026-12-10")],
+      transactions: [tx("legacy-interest", 5, "2026-08-25", "legacy-cash", "legacy-repayment", "cash")],
+      cashAdjustments: [], loans: [l], poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(0);
+    expect(result.accountPostings).toEqual([]);
+    expect(result.issues.map(x => x.code)).not.toContain("invalid-linked-interest");
+    expect(result.issues.map(x => x.code)).not.toContain("missing-account");
+  });
+
+  it("keeps historical Cash loans without a wallet link out of the current Cash Wallet projection", () => {
+    const l = loan({ id: "legacy-cash-loan", principal: 20000, date: "2026-08-14", paymentMode: "Cash",
+      accountId: null, repayments: [] }).value;
+    const result = deriveLendingPoolProjection({
+      accounts: [account("cash", "Cash", 1000, "2026-12-10")], transactions: [], cashAdjustments: [],
+      loans: [l], poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
+    });
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(0);
+    expect(result.accountPostings).toEqual([]);
+    expect(result.issues.map(x => x.code)).not.toContain("missing-account");
+  });
+
   it("identifies the exact loan when an Account/Cash-funded loan has no valid account", () => {
     const l = loan({ id: "loan-no-account", principal: 100, date: "2026-12-01", paymentMode: "Account", repayments: [] }).value;
     const result = deriveLendingPoolProjection({
