@@ -52,11 +52,12 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
 
   useEffect(() => {
     let active = true;
-    const selectedPreview = preview;
-    const selectedManifest = manifest;
     setAssessment(null);
     setAssessmentMessage("");
-    if (!selectedPreview?.candidate || !selectedManifest) return () => { active = false; };
+    if (!preview?.candidate || !manifest) return () => { active = false; };
+    const selectedPreview = preview as LegacyMigrationResult;
+    const selectedManifest = manifest as MigrationDryRunManifest;
+    const selectedCandidate = selectedPreview.candidate as WorkspaceSnapshot;
 
     async function inspectSelectedSource() {
       try {
@@ -94,7 +95,7 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
           throw new Error("The original pre-import checkpoint fingerprint does not match.");
         }
         const preImportSnapshot = parseWorkspaceBackupSnapshot(checkpoint.payload);
-        const candidate = selectedPreview.candidate;
+        const candidate = selectedCandidate;
         const built = buildLegacyImportMutationBody({
           workspaceId: record.workspaceId,
           preImportRevision: record.preImportRevision,
