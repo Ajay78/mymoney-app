@@ -52,9 +52,11 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
 
   useEffect(() => {
     let active = true;
+    const selectedPreview = preview;
+    const selectedManifest = manifest;
     setAssessment(null);
     setAssessmentMessage("");
-    if (!preview?.candidate || !manifest) return () => { active = false; };
+    if (!selectedPreview?.candidate || !selectedManifest) return () => { active = false; };
 
     async function inspectSelectedSource() {
       try {
@@ -62,8 +64,8 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
         if (!active) return;
         setRecords(rows);
         const matches = rows.filter(record =>
-          record.sourceSha256 === manifest.source.sha256 &&
-          record.mapperVersion === manifest.mapperVersion
+          record.sourceSha256 === selectedManifest.source.sha256 &&
+          record.mapperVersion === selectedManifest.mapperVersion
         );
         if (!matches.length) {
           setAssessmentMessage("This file does not match an unresolved import journal. Select the exact original legacy backup used for that import.");
@@ -74,13 +76,13 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
           return;
         }
         const record = matches[0];
-        if (manifest.diagnostics.blockingCount > 0) {
+        if (selectedManifest.diagnostics.blockingCount > 0) {
           setAssessmentMessage("The selected source currently has blocking conversion issues. Recovery cannot continue.");
           return;
         }
-        if (!manifest.target.collectionCounts) throw new Error("The conversion candidate has no complete target collection manifest.");
+        if (!selectedManifest.target.collectionCounts) throw new Error("The conversion candidate has no complete target collection manifest.");
         for (const [collection, count] of Object.entries(record.expectedCollectionCounts)) {
-          if (manifest.target.collectionCounts[collection] !== count) {
+          if (selectedManifest.target.collectionCounts[collection] !== count) {
             throw new Error("The rebuilt candidate collection counts differ from the original import journal.");
           }
         }
@@ -92,7 +94,7 @@ export default function LegacyImportRecoveryPanel({ preview, manifest }: Props) 
           throw new Error("The original pre-import checkpoint fingerprint does not match.");
         }
         const preImportSnapshot = parseWorkspaceBackupSnapshot(checkpoint.payload);
-        const candidate = preview.candidate;
+        const candidate = selectedPreview.candidate;
         const built = buildLegacyImportMutationBody({
           workspaceId: record.workspaceId,
           preImportRevision: record.preImportRevision,
