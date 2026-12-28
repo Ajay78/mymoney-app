@@ -1683,3 +1683,11 @@ The implementation batch now includes a read-only idempotency lookup foundation 
 - [x] Add synthetic UI tests for matching recovery, prepared-state blocking and source mismatch.
 - [ ] Complete synthetic end-to-end tests against a disposable staging workspace, including committed, terminally rejected, expired/in-progress, lost response and reload scenarios.
 - [ ] Keep new personal-data import submission disabled until separately reviewed and explicitly approved.
+
+### FM-01K restart/recovery E2E — 28 December 2026
+
+- [x] Exercise durable journal, coordinator, lock adapter, startup gate and sync/write barriers in one synthetic flow.
+- [x] Simulate server commit + lost response + browser restart; recover as committed without a second submission.
+- [x] Simulate not-found/ambiguous outcome after restart; preserve unknown journal and both barriers without resubmission.
+- [ ] Add isolated disposable Worker/D1 integration coverage for atomic mutation, idempotency lookup, audit and read-back; do not reuse the user's staging workspace.
+- [ ] Complete security review and separately approve any personal-data import path. New import submission remains disabled.
