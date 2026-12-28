@@ -19,7 +19,7 @@ async function body(request){const n=Number(request.headers.get("Content-Length"
 function errorResponse(error){const status=Number.isInteger(error?.status)?error.status:500;const codes=new Set(["authentication_required","workspace_forbidden","invalid_workspace","workspace_not_found","revision_required","revision_conflict","workspace_revision_conflict","record_not_found","record_conflict","duplicate_mutation_target","invalid_mutation","invalid_request","workspace_validation_failed","idempotency_conflict","idempotency_in_progress","origin_forbidden","csrf_forbidden","body_too_large","invalid_json","client_ip_unavailable","rate_limited","rate_limit_unavailable"]);const code=codes.has(error?.code)?error.code:"workspace_request_failed";const message=status>=500?"Workspace service is temporarily unavailable.":code==="rate_limited"?"Too many requests. Try again later.":code==="origin_forbidden"||code==="csrf_forbidden"?"This request is not allowed.":error?.message||"The workspace request could not be completed.";return reply({error:code,message},status);}
 
 /** Protected workspace API. Principal identity comes only from a verified passkey session.
- * This module is intentionally not wired to src/index.js; the Worker remains fail-closed.
+ * The current-workspace response exposes only the authenticated principal’s opaque self ID for local journal scoping.
  */
 export async function handleWorkspaceRequest(request,env,deps={}){
  try{
@@ -37,7 +37,7 @@ export async function handleWorkspaceRequest(request,env,deps={}){
    if(result.results.length!==1)fail("workspace_unavailable","The owner workspace is missing or ambiguous.",503);
    const row=result.results[0];
    if(typeof row.workspace_id!=="string"||!Number.isSafeInteger(row.revision)||row.revision<1||row.role!=="owner")fail("workspace_unavailable","The owner workspace is not ready.",503);
-   return reply({workspaceId:row.workspace_id,role:row.role,workspaceRevision:row.revision});
+   return reply({ownerId:principal.id,workspaceId:row.workspace_id,role:row.role,workspaceRevision:row.revision});
   }
   const match=/^\/api\/workspaces\/([^/]+)(?:\/(mutations|audit|idempotency\/([^/]+)))?$/.exec(url.pathname);
   if(!match)return reply({error:"not_found",message:"Not found."},404);
