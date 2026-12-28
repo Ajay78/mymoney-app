@@ -58,7 +58,7 @@ const envelope = (value: string) => JSON.stringify({
 });
 
 describe("legacy migration safety manifest", () => {
-  it("fingerprints exact source bytes and never enables import", async () => {
+  it("fingerprints exact source bytes and keeps incomplete settings mappings ineligible", async () => {
     const source = JSON.stringify(fixture());
     const result = convertLegacyBackup(JSON.parse(source));
     const manifest = await buildLegacyMigrationManifest(source, result, "2026-12-27T00:00:00.000Z");
@@ -72,6 +72,19 @@ describe("legacy migration safety manifest", () => {
     expect(manifest.diagnostics.issues.every(issue => !("recordId" in issue))).toBe(true);
     expect(await verifyMigrationSourceFingerprint(source, manifest.source.sha256)).toBe(true);
     expect(await verifyMigrationSourceFingerprint(source + " ", manifest.source.sha256)).toBe(false);
+  });
+
+
+  it("marks a valid candidate eligible at the manifest level when no settings are unmapped", async () => {
+    const sourceData = validFixture();
+    sourceData.brokerCashAccountIds = [];
+    const source = JSON.stringify(sourceData);
+    const result = convertLegacyBackup(JSON.parse(source));
+    expect(result.candidate).not.toBeNull();
+    const manifest = await buildLegacyMigrationManifest(source, result, "2026-12-27T00:00:00.000Z");
+    expect(manifest.diagnostics.blockingCount).toBe(0);
+    expect(manifest.diagnostics.unmappedSettings).toEqual([]);
+    expect(manifest.importEligible).toBe(true);
   });
 
   it("produces identical manifests for the same source, mapper and timestamp", async () => {
