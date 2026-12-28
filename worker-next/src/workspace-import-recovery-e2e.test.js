@@ -15,7 +15,8 @@ const migrations = await Promise.all([
   "0004_atomic_workspace_mutations.sql",
   "0005_passkey_auth.sql",
   "0006_auth_rate_limits.sql",
-  "0007_atomic_workspace_settings.sql"
+  "0007_atomic_workspace_settings.sql",
+  "0008_workspace_mutation_fences.sql"
 ].map(name => readFile(new URL("../migrations/" + name, import.meta.url), "utf8")));
 
 const origin = "https://staging.example.test";
