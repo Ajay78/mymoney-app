@@ -41,10 +41,10 @@ const text = (value: unknown): string | null => typeof value === "string" ? valu
 const issue = (issues: LegacyMigrationIssue[], severity: LegacyMigrationIssue["severity"], collection: string, code: string, message: string, recordId?: string, field?: string) => {
   issues.push({ severity, collection, code, message, ...(recordId ? { recordId } : {}), ...(field ? { field } : {}) });
 };
-function list(root: Raw, key: string, issues: LegacyMigrationIssue[]): Raw[] {
+function list(root: Raw, key: string, issues: LegacyMigrationIssue[], optional = false): Raw[] {
   const value = root[key];
   if (value === undefined || value === null) {
-    issue(issues, "warning", key, "missing-collection", "Collection is absent; an empty collection is used.");
+    if (!optional) issue(issues, "warning", key, "missing-collection", "Collection is absent; an empty collection is used.");
     return [];
   }
   if (!Array.isArray(value) || !value.every(isRecord)) {
@@ -281,7 +281,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
   }
   const root = clone(input);
   const keys = ["accounts","transactions","assets","liabilities","budgets","goals","investments","recurringTemplates","recurringOccurrences","paymentCommitments","lendingLoans","accountReconciliations","cashAdjustments","cashLegacyReviews","duplicateReviews","dataHealthReviews","auditLog","recurring","lendingPoolFunds","lendingPoolAdjustments","lendingPoolReconciliations"];
-  const source: Record<string, Raw[]> = Object.fromEntries(keys.map(key => [key, list(root, key, issues)]));
+  const source: Record<string, Raw[]> = Object.fromEntries(keys.map(key => [key, list(root, key, issues, key === "lendingPoolReconciliations")]));
   for (const key of keys.filter(key => !["recurring", "cashLegacyReviews", "dataHealthReviews"].includes(key))) checkIds(source[key], key, issues);
   const counts: Record<string, number> = Object.fromEntries(keys.map(key => [key, source[key].length]));
   // Amount fields with non-negative domain semantics must fail closed before a candidate is assembled.
