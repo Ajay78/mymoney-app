@@ -36,10 +36,12 @@ The route requires the same bootstrap secret in the `X-MyMoney-Bootstrap` reques
 This is a controlled first-owner ceremony, not an automatic deployment step.
 
 - Generate at least 32 cryptographically random bytes on a trusted local machine. Keep plaintext in a short-lived local shell variable only; never paste it into chat or commit it.
-- Compute SHA-256 over the exact UTF-8 secret bytes (no newline). Insert only the lowercase 64-character hex digest into `auth_owner.bootstrap_verifier_hash`, with a short expiry (15 minutes recommended) and a stable owner ID. Set `created_at` and `bootstrap_expires_at` as UTC ISO-8601 timestamps.
+- Compute SHA-256 over the exact UTF-8 secret bytes (no newline), but do not provision the verifier row yet.
+- Apply migrations `0001` through `0007` to the verified production D1 database, then deploy the Worker using `wrangler.production.jsonc`. At this point the Worker must have no bootstrap secret and the database must have no owner row, so first-owner registration cannot succeed.
 - Set the Worker secret interactively using Wrangler's `secret put OWNER_BOOTSTRAP_SECRET`. Do not pass the secret as a command-line argument or expose it in CI logs.
-- Before enrollment, verify the D1 row contains only the digest, no owner/passkey already exists, and the deployed Worker points only to the production D1 UUID and exact production origin.
-- Complete enrollment immediately from the production hostname. Save the recovery code offline. Confirm bootstrap fields are cleared/consumed and exactly one active passkey exists.
+- Immediately insert exactly one `auth_owner` row containing the stable owner ID, the lowercase 64-character SHA-256 digest, `created_at`, and a short UTC expiry (15 minutes recommended). Never store plaintext in D1.
+- Verify the deployed Worker points only to the production D1 UUID and exact production origin, the verifier row contains only the digest, and no owner/passkey already exists.
+- Complete enrollment immediately from the exact production hostname. Save the recovery code offline. Confirm bootstrap fields are cleared/consumed and exactly one active passkey exists.
 - If the ceremony expires or fails, do not weaken expiry or reuse the secret. Reconcile the row and secret deliberately, then issue a fresh one-time secret.
 
 Do not execute this procedure until production deployment and owner-enrollment approval are separately given.
