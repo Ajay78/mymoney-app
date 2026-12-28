@@ -269,9 +269,11 @@ export function deriveLendingPoolProjection(args: {
       }
       poolPostings.push({ sourceRecordType: "loan", sourceRecordId: loan.id, component: "principal-lent", effectiveDate: loan.effectiveDate!, amountMinor: assertMinorUnits(-loan.principalMinor) });
     } else if (loan.paymentMode === "Account" || loan.paymentMode === "Cash") {
-      // Historical Cash loans without a wallet link stay link-only. Do not
-      // force them into today's Cash Wallet or block an otherwise valid import.
-      if (loan.paymentMode === "Cash" && !loan.accountId) continue;
+      // A Cash loan predating the Cash Wallet cannot be back-posted into
+      // today's wallet unless it was explicitly linked to that wallet.
+      const cashWallet = args.accounts.find(account => account.accountType === "Cash");
+      if (loan.paymentMode === "Cash" && !loan.accountId && cashWallet?.openingDate
+        && loan.effectiveDate && compareDateOnly(loan.effectiveDate, cashWallet.openingDate) < 0) continue;
       if (!loan.accountId || !accountIds.has(loan.accountId)) {
         issues.push({ code: "missing-account", sourceRecordType: "loan", sourceRecordId: loan.id, accountId: loan.accountId ?? undefined, message: `Loan ${loan.id} is Account/Cash-funded but has no valid linked account; no account posting was guessed.` });
         continue;
