@@ -488,6 +488,44 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.candidate?.auditLog[0]).toMatchObject({ entityType: "lending-pool-opening", entityId: "pool-opening-1" });
   });
 
+
+  it("preserves Data Health decisions targeting nested lending repayments", () => {
+    const source = fixture();
+    source.lendingLoans = [{
+      id: "loan-review", borrower: "Synthetic", principal: 0, date: "2026-11-01",
+      paymentMode: "Cash", balanceAffecting: false,
+      repayments: [{ id: "repayment-review", principal: 0, interest: 0, date: "2026-12-01", paymentMode: "Cash", balanceAffecting: false }],
+    }] as never;
+    source.dataHealthReviews = [{
+      key: "review-repayment", status: "expected", group: "lending", title: "Historical repayment review",
+      detail: "Synthetic decision", reviewedAt: "2026-12-01T00:00:00.000Z",
+      target: { type: "repayment", loanId: "loan-review", repaymentId: "repayment-review" },
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "unresolved-review-target")).toBe(false);
+    expect(result.candidate?.dataHealthReviews).toHaveLength(1);
+    expect(result.candidate?.dataHealthReviews[0].target).toEqual({
+      type: "repayment", loanId: "loan-review", repaymentId: "repayment-review",
+    });
+  });
+
+  it("rejects a repayment review whose repayment belongs to a different loan", () => {
+    const source = fixture();
+    source.lendingLoans = [{
+      id: "loan-review", borrower: "Synthetic", principal: 0, date: "2026-11-01",
+      paymentMode: "Cash", balanceAffecting: false,
+      repayments: [{ id: "repayment-review", principal: 0, interest: 0, date: "2026-12-01", paymentMode: "Cash", balanceAffecting: false }],
+    }] as never;
+    source.dataHealthReviews = [{
+      key: "review-repayment", status: "expected", group: "lending", title: "Historical repayment review",
+      detail: "Synthetic decision", reviewedAt: "2026-12-01T00:00:00.000Z",
+      target: { type: "repayment", loanId: "wrong-loan", repaymentId: "repayment-review" },
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "unresolved-review-target")).toBe(true);
+  });
+
 });
 
 // All financial projection fixtures above use synthetic source records only.

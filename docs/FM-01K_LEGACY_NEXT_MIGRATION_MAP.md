@@ -43,6 +43,18 @@ The selected JSON parsed successfully and contains these top-level collection co
 
 There are 7 nested lending repayment records across the 13 loans. The export's `_backupUpdatedAt` metadata is `2026-12-16T07:59:37.414Z`; the user has confirmed this is the updated migration copy and instructed us to use it, so this timestamp is retained as source metadata rather than treated as a reason to reject the file.
 
+Selected upload integrity metadata:
+- Byte size: 53,585 bytes.
+- SHA-256: `f40c9bb5c164b0abb86acf4482d606966825e328a51021f252a4b538374a879d`.
+- Upload filename: `my-money-backup-2026-12-27(1).json`.
+
+Additional source-level checks performed on the selected copy:
+- All populated date fields parsed successfully.
+- All populated monetary fields tested so far have exact paise precision; no rounding is needed.
+- No duplicate record IDs were found across top-level records and nested lending repayments.
+- The 19 Data Health decisions include 5 repayment targets in the legacy shape `{ type: "repayment", loanId, repaymentId }`. The mapper now resolves these by checking the repayment ID under the specified parent loan; a repayment ID under a different loan remains a blocking discrepancy.
+- One of 21 audit events uses the legacy `lending_borrower` entity type, which has no matching first-class Next audit entity. It remains quarantined in the source archive rather than being mislabelled as a loan event. The other 20 events have known aliases.
+
 Initial integrity checks on the selected copy:
 - All identified record IDs were present and unique, including nested repayment IDs.
 - No dangling account references were found in transactions, recurring templates, payment commitments, lending loans or nested repayments.
