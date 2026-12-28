@@ -106,6 +106,7 @@ function resolveReviewPair(pairKey: string): [string, string] | null {
 }
 function reviewTargetExists(target: unknown, ids: {
   accounts: Set<string>; transactions: Set<string>; loans: Set<string>;
+  repayments: Map<string, Set<string>>;
   budgets: Set<string>; goals: Set<string>; templates: Set<string>;
   occurrences: Set<string>; commitments: Set<string>; liabilities: Set<string>;
   assets: Set<string>; investments: Set<string>;
@@ -113,6 +114,11 @@ function reviewTargetExists(target: unknown, ids: {
   if (target === null || target === undefined) return true;
   if (!isRecord(target)) return false;
   const collection = text(target.collection) ?? text(target.entityType) ?? text(target.type);
+  if (collection === "repayment" || collection === "lending-repayment") {
+    const loanId = text(target.loanId);
+    const repaymentId = text(target.repaymentId);
+    return Boolean(loanId && repaymentId && ids.repayments.get(loanId)?.has(repaymentId));
+  }
   const id = text(target.recordId) ?? text(target.entityId) ?? text(target.id);
   if (!collection || !id) return false;
   const aliases: Record<string, Set<string>> = {
@@ -474,8 +480,18 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     duplicateReviewPairs.add(normalizedPair);
     return { id: raw.id, pairKey: raw.pairKey, status: "intentional" as const, reviewedAt: raw.reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
+  const repaymentsByLoan = new Map<string, Set<string>>();
+  for (const loan of source.lendingLoans) {
+    const loanId = text(loan.id);
+    if (!loanId) continue;
+    repaymentsByLoan.set(loanId, new Set(
+      (Array.isArray(loan.repayments) ? loan.repayments : [])
+        .filter(isRecord).map(repayment => text(repayment.id))
+        .filter((id): id is string => !!id)
+    ));
+  }
   const reviewTargetIds = {
-    accounts: accountIds, transactions: transactionIds, loans: loanIds,
+    accounts: accountIds, transactions: transactionIds, loans: loanIds, repayments: repaymentsByLoan,
     budgets: new Set(source.budgets.map(x => text(x.id)).filter((x): x is string => !!x)),
     goals: new Set(source.goals.map(x => text(x.id)).filter((x): x is string => !!x)),
     templates: templateIdSet,
