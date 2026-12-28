@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { sha256ImportRequest } from "./legacy-import-recovery";
 import { createPreparedImportJournal, PersistentImportJournal, type ImportJournalRecord, type ImportJournalStore } from "./legacy-import-journal";
 import { executeLegacyImportOnce, type ImportRemoteSnapshot, type LegacyImportRuntime } from "./legacy-import-orchestrator";
+import { getWorkspaceWriteLock } from "../auth/workspace-write-gate";
+import { isWorkspaceSyncFrozenForExclusiveOperation } from "../auth/workspace-sync-runtime";
+import { createLegacyImportExclusiveControls } from "./legacy-import-exclusive-controls";
 
 class MemoryStore implements ImportJournalStore {
   rows = new Map<string, ImportJournalRecord>();
@@ -172,4 +175,28 @@ describe("one-shot legacy import coordinator", () => {
     expect(x.calls.submitted).toBe(0);
     expect(x.calls.resumed).toBe(0);
   });
+  it("keeps both app barriers held when the one-shot coordinator cannot prove the outcome", async () => {
+    const x = await setup("not_found_now");
+    const controls = createLegacyImportExclusiveControls("Synthetic coordinator recovery");
+    x.runtime.freezeWorkspace = controls.freezeWorkspace;
+    x.runtime.resumeWorkspace = controls.resumeWorkspace;
+    x.runtime.keepWorkspaceBlocked = controls.keepWorkspaceBlocked;
+    try {
+      const result = await executeLegacyImportOnce({
+        journal: x.journal, record: x.record, exactRequestBody: body, changeCount: 1,
+        candidate: { synthetic: true }, runtime: x.runtime
+      });
+      expect(result.status).toBe("blocked");
+      expect(result.journal.status).toBe("unknown");
+      expect(getWorkspaceWriteLock()?.reason).toBe("Synthetic coordinator recovery");
+      expect(isWorkspaceSyncFrozenForExclusiveOperation()).toBe(true);
+      expect(x.calls.submitted).toBe(1);
+      expect(x.calls.resumed).toBe(0);
+    } finally {
+      await controls.resumeWorkspace();
+    }
+    expect(getWorkspaceWriteLock()).toBeNull();
+    expect(isWorkspaceSyncFrozenForExclusiveOperation()).toBe(false);
+  });
+
 });

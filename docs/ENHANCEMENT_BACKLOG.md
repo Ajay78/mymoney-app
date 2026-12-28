@@ -819,3 +819,7 @@ The staging sync runtime now has a tested exclusive-operation barrier, but it do
 ## FM-01K shared write gate — 28 December 2026
 
 The exclusive workspace write gate now guards shared financial persistence, local restore/reset and remote hydration, with a visible app-wide read-only notice. It is still only a primitive: do not expose it or wire personal import until the orchestration layer acquires it before the sync barrier, captures checkpoint/revision under both locks, and retains both on ambiguous outcomes. Synthetic tests cover the guarded paths.
+
+## FM-01K import orchestration — 28 December 2026
+
+A standard adapter now composes the shared write lock and sync barrier in the required order and retains both on ambiguous outcomes. It is not wired to the legacy dry-run screen. The outstanding safety gap is startup discovery of unresolved durable import journals and re-acquisition of both barriers after reload; until then, no import action or personal-data path may be enabled.
