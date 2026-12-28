@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getCurrentWorkspace, getWorkspaceIdempotencyResult, getWorkspaceSnapshot } from "./auth/workspace-api";
 import { IndexedDbImportJournalStore, PersistentImportJournal, type ImportJournalRecord } from "./transactions/legacy-import-journal";
 
@@ -20,7 +20,7 @@ export default function LegacyImportRecoveryPanel() {
   const [inspecting, setInspecting] = useState(false);
   const [error, setError] = useState("");
 
-  const refresh = async () => {
+  const refresh = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -32,9 +32,9 @@ export default function LegacyImportRecoveryPanel() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => { void refresh(); }, []);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const inspect = async () => {
     setInspecting(true);
