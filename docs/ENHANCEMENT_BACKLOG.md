@@ -815,3 +815,7 @@ The initial iPhone review exposed a discoverability gap: the full synthetic data
 ## FM-01K next implementation slice — sync barrier and write-lock gap
 
 The staging sync runtime now has a tested exclusive-operation barrier, but it does not stop local writes from all modules. Treat this as a foundation only, not as import readiness. Next work must add a single shared write gate covering every financial mutation path and visibly block editing while held; only then may the coordinator be wired to Settings. Synthetic end-to-end recovery coverage remains required. Real-data import stays disabled.
+
+## FM-01K shared write gate — 28 December 2026
+
+The exclusive workspace write gate now guards shared financial persistence, local restore/reset and remote hydration, with a visible app-wide read-only notice. It is still only a primitive: do not expose it or wire personal import until the orchestration layer acquires it before the sync barrier, captures checkpoint/revision under both locks, and retains both on ambiguous outcomes. Synthetic tests cover the guarded paths.
