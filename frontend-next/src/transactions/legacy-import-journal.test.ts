@@ -34,6 +34,7 @@ function fixture() {
     checkpointSha256: "c".repeat(64),
     mapperVersion: "test-mapper-v1",
     preImportRevision: 7,
+    preImportRevisions: { accounts: 2, transactions: 5 },
     expectedCollectionCounts: { accounts: 2, transactions: 4 }
   }, "2026-12-27T10:00:00.000Z");
 }
