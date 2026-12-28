@@ -82,3 +82,9 @@ This does not yet make recovery restart-safe at the app shell. The in-memory loc
 The durable IndexedDB journal can now enumerate all recovery records. Before the app attempts authenticated workspace hydration/sync, it scans that origin's journal. Any non-terminal record (including prepared, submitted, unknown or manual-recovery) causes the app to acquire the shared write lock and keep sync blocked. If IndexedDB cannot be inspected or contains an invalid record, startup also fails closed. The lock is released only after a later successful scan proves there are no unresolved records and sync resumes successfully. A narrow trusted-write scope permits an already-running sync hydration to finish while the user write lock is held; new sync reconnects and user conflict resolution remain blocked.
 
 The scan is origin-wide because this app has a single owner and each environment has a separate origin. This startup gate is not a recovery UI: it deliberately leaves unresolved imports blocked until a separately reviewed recovery path can prove a terminal state. No Settings action invokes the coordinator and personal-data import remains disabled.
+
+## Recovery evidence completeness
+
+The durable journal now stores the exact pre-import collection revision map as immutable, validated metadata. This is needed to rebuild the original atomic request after a browser restart and to verify expected audit effects. The local store also exposes a read-only parser for a validated workspace checkpoint; it returns a detached snapshot and never restores or mutates the active workspace. The original source backup must be selected again for recovery, and its exact SHA-256 plus mapper version must match the journal before any candidate can be used.
+
+These are recovery primitives only. No UI currently reconstructs a candidate or resumes an unresolved journal. The startup gate remains locked for all non-terminal journals; personal-data import remains disabled.
