@@ -113,6 +113,10 @@ function reviewTargetExists(target: unknown, ids: {
 }): boolean {
   if (target === null || target === undefined) return true;
   if (!isRecord(target)) return false;
+  // Section targets are valid Data Health navigation links, not record IDs.
+  if (target.type === "section") {
+    return ["activity", "accounts", "lending", "budgets", "goals", "recurring", "investments", "wealth", "datahealth"].includes(String(target.section));
+  }
   const collection = text(target.collection) ?? text(target.entityType) ?? text(target.type);
   if (collection === "repayment" || collection === "lending-repayment") {
     const loanId = text(target.loanId);

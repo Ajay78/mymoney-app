@@ -535,6 +535,32 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "unresolved-review-target")).toBe(true);
   });
 
+
+  it("preserves valid Data Health section navigation targets", () => {
+    const source = fixture();
+    source.dataHealthReviews = [{
+      key: "review-section", status: "expected", group: "Accounts", title: "Historical account review",
+      detail: "Previously reviewed section-level finding", reviewedAt: "2026-12-01T00:00:00.000Z",
+      target: { type: "section", section: "accounts" },
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "unresolved-review-target")).toBe(false);
+    expect(result.candidate?.dataHealthReviews).toHaveLength(1);
+    expect(result.candidate?.dataHealthReviews[0].target).toEqual({ type: "section", section: "accounts" });
+  });
+
+  it("rejects unsupported Data Health section targets", () => {
+    const source = fixture();
+    source.dataHealthReviews = [{
+      key: "review-section", status: "expected", group: "Accounts", title: "Historical account review",
+      detail: "Invalid navigation target", reviewedAt: "2026-12-01T00:00:00.000Z",
+      target: { type: "section", section: "unknown-section" },
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.candidate).toBeNull();
+    expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "unresolved-review-target")).toBe(true);
+  });
+
 });
 
 // All financial projection fixtures above use synthetic source records only.
