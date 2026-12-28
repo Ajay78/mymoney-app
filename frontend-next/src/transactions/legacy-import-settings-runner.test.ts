@@ -1,0 +1,10 @@
+import { describe, expect, it } from "vitest";
+import { assertLegacyImportPolicy } from "./legacy-import-origin-policy";
+describe("legacy import origin and source policy", () => {
+ it("allows only the exact synthetic fixture on stable staging",()=>expect(()=>assertLegacyImportPolicy({mode:"staging-synthetic",hostname:"staging-next.mymoney-next-staging.pages.dev",testDataMode:false,testWorkspaceEnabled:false,sourceIsSyntheticFixture:true})).not.toThrow());
+ it("rejects personal backups on staging",()=>expect(()=>assertLegacyImportPolicy({mode:"staging-synthetic",hostname:"staging-next.mymoney-next-staging.pages.dev",testDataMode:false,testWorkspaceEnabled:false,sourceIsSyntheticFixture:false})).toThrow(/exact built-in synthetic/));
+ it("allows non-synthetic backups only on exact production origin",()=>expect(()=>assertLegacyImportPolicy({mode:"production-personal",hostname:"mymoney-next.pages.dev",testDataMode:false,testWorkspaceEnabled:false,sourceIsSyntheticFixture:false})).not.toThrow());
+ it("rejects preview and staging origins for personal imports",()=>{for(const hostname of ["staging-next.mymoney-next-staging.pages.dev","mymoney-next.pages.dev.example","feat-preview.mymoney-next-staging.pages.dev"])expect(()=>assertLegacyImportPolicy({mode:"production-personal",hostname,testDataMode:false,testWorkspaceEnabled:false,sourceIsSyntheticFixture:false})).toThrow(/authenticated production origin/);});
+ it("rejects synthetic fixtures on production",()=>expect(()=>assertLegacyImportPolicy({mode:"production-personal",hostname:"mymoney-next.pages.dev",testDataMode:false,testWorkspaceEnabled:false,sourceIsSyntheticFixture:true})).toThrow(/personal legacy backup/));
+ it("rejects test data mode in either environment",()=>{for(const mode of ["staging-synthetic","production-personal"] as const)expect(()=>assertLegacyImportPolicy({mode,hostname:mode==="staging-synthetic"?"staging-next.mymoney-next-staging.pages.dev":"mymoney-next.pages.dev",testDataMode:true,testWorkspaceEnabled:false,sourceIsSyntheticFixture:mode==="staging-synthetic"})).toThrow(/isolated browser-only test workspace/);});
+});
