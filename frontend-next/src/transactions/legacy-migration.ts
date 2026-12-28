@@ -217,7 +217,8 @@ function mapLiability(raw: Raw, issues: LegacyMigrationIssue[]): LiabilityRecord
   const remaining = raw.remainingMonths;
   if (!Number.isSafeInteger(remaining) || Number(remaining) < 0) issue(issues, "error", "liabilities", "invalid-remaining-months", "remainingMonths must be a non-negative whole number.", id, "remainingMonths");
   const history: LiabilityRecord["balanceHistory"] = [];
-  if (raw.balanceHistory !== undefined && !Array.isArray(raw.balanceHistory)) issue(issues, "error", "liabilities", "invalid-balance-history", "balanceHistory must be an array.", id, "balanceHistory");  const snapshotIds = new Set<string>();
+  if (raw.balanceHistory !== undefined && !Array.isArray(raw.balanceHistory)) issue(issues, "error", "liabilities", "invalid-balance-history", "balanceHistory must be an array.", id, "balanceHistory");
+  const snapshotIds = new Set<string>();
   for (const [index, row] of (Array.isArray(raw.balanceHistory) ? raw.balanceHistory : []).entries()) {
     if (!isRecord(row) || !isDateOnly(row.date)) {
       issue(issues, "error", "liabilities", "invalid-balance-snapshot", "Balance history needs a valid date and record shape.", id, `balanceHistory[${index}]`);
@@ -436,7 +437,8 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     }
   }
   const linkedPairs = new Set<string>();
-  for (const tx of source.transactions) if (validId(tx.lendingLoanId) && validId(tx.lendingRepaymentId)) {    const pair = `${tx.lendingLoanId}:${tx.lendingRepaymentId}`;
+  for (const tx of source.transactions) if (validId(tx.lendingLoanId) && validId(tx.lendingRepaymentId)) {
+    const pair = `${tx.lendingLoanId}:${tx.lendingRepaymentId}`;
     if (linkedPairs.has(pair)) issue(issues, "error", "transactions", "duplicate-linked-interest", "More than one transaction references the same loan repayment; one-effect mapping is ambiguous.", text(tx.id) ?? undefined);
     linkedPairs.add(pair);
   }
