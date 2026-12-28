@@ -565,6 +565,23 @@ describe("FM-01K deterministic legacy migration candidate", () => {
     expect(result.issues.some(x => x.collection === "dataHealthReviews" && x.code === "unresolved-review-target")).toBe(true);
   });
 
+
+  it("preserves a Data Health finding for a loan that no longer exists, without a dangling target", () => {
+    const source = fixture();
+    source.dataHealthReviews = [{
+      key: "legacy-missing-loan", status: "expected", group: "Personal Lending",
+      title: "Loan account not found", detail: "Historical missing-loan finding",
+      reviewedAt: "2026-12-28T00:00:00.000Z",
+      target: { type: "loan", id: "mxq9mvo062zdo" },
+    }] as never;
+    const result = convertLegacyBackup(source);
+    expect(result.issues.filter(x => x.severity === "error")).toEqual([]);
+    expect(result.candidate?.dataHealthReviews).toHaveLength(1);
+    expect(result.candidate?.dataHealthReviews[0].target).toBeNull();
+    expect((result.sourceArchive.dataHealthReviews as Array<Record<string, unknown>>)[0].target)
+      .toEqual({ type: "loan", id: "mxq9mvo062zdo" });
+  });
+
 });
 
 // All financial projection fixtures above use synthetic source records only.

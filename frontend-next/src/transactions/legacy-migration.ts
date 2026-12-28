@@ -513,7 +513,15 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     }
     if (dataHealthReviewKeys.has(raw.key)) issue(issues, "error", "dataHealthReviews", "duplicate-review-key", "Data Health review keys must be unique; duplicate decisions are ambiguous.", raw.key, "key");
     dataHealthReviewKeys.add(raw.key);
-    if (raw.target !== undefined && raw.target !== null && !reviewTargetExists(raw.target, reviewTargetIds)) {
+    // A legacy Data Health finding may intentionally describe a loan that no
+    // longer exists (for example, "Loan account not found"). Preserve the
+    // decision, but detach its stale navigation target; the untouched original
+    // target remains available in sourceArchive for audit/recovery.
+    const missingLoanTarget = isRecord(raw.target)
+      && raw.target.type === "loan"
+      && validId(raw.target.id)
+      && !reviewTargetIds.loans.has(raw.target.id);
+    if (raw.target !== undefined && raw.target !== null && !reviewTargetExists(raw.target, reviewTargetIds) && !missingLoanTarget) {
       // Include only the review key and target in the dry-run diagnostic. The
       // private detail text is deliberately excluded so users can diagnose a
       // legacy reference without sharing the full backup.
@@ -525,7 +533,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
       );
       return null;
     }
-    return { key: raw.key, status: raw.status as "expected" | "dismissed", group: raw.group, title: raw.title, detail: raw.detail, target: raw.target ?? null, reviewedAt: raw.reviewedAt };
+    return { key: raw.key, status: raw.status as "expected" | "dismissed", group: raw.group, title: raw.title, detail: raw.detail, target: missingLoanTarget ? null : raw.target ?? null, reviewedAt: raw.reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
 
   const auditLog: AuditEvent[] = [];
