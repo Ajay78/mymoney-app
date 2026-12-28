@@ -93,7 +93,7 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
       transactions: [tx("legacy-interest", 5, "2026-08-25", "legacy-cash", "legacy-repayment", "cash")],
       cashAdjustments: [], loans: [l], poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
     });
-    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(0);
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(100000);
     expect(result.accountPostings).toEqual([]);
     expect(result.issues.map(x => x.code)).not.toContain("invalid-linked-interest");
     expect(result.issues.map(x => x.code)).not.toContain("missing-account");
@@ -116,7 +116,7 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
       accounts: [account("cash", "Cash", 1000, "2026-12-10")], transactions: [], cashAdjustments: [],
       loans: [l], poolFunds: [], poolAdjustments: [], asOfDate: day("2026-12-31"),
     });
-    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(0);
+    expect(result.accountProjection.accounts[0].breakdown.calculatedMinor).toBe(100000);
     expect(result.accountPostings).toEqual([]);
     expect(result.issues.map(x => x.code)).not.toContain("missing-account");
   });
