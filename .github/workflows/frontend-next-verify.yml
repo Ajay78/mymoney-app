@@ -3,6 +3,7 @@ name: Frontend Next verification
 on:
   pull_request:
     branches:
+      - main
       - staging-next
       - feat/dashboard-default-staging-home
       - feat/fm01e-01-lossless-contracts-reference-registry
@@ -29,30 +30,22 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Generate lockfile for review
         run: npm install --package-lock-only --ignore-scripts
-
       - name: Install locked dependencies
         run: npm ci
-
       - name: TypeScript typecheck
         run: npm run typecheck
-
       - name: ESLint
         run: npm run lint
-
       - name: Unit tests
         run: npm test -- --run
-
       - name: Production build
         run: npm run build
-
       - name: Upload generated lockfile for review
         if: always() && hashFiles('frontend-next/package-lock.json') != ''
         uses: actions/upload-artifact@v4
