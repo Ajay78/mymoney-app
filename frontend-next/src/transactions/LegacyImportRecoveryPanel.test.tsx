@@ -120,7 +120,7 @@ describe("legacy import recovery panel", () => {
   });
 
   it("does not reconstruct recovery when the source fingerprint differs", async () => {
-    const differentManifest = { ...manifest, source: { sha256: "d".repeat(64) } };
+    const differentManifest = { ...manifest, source: { ...manifest.source, sha256: "d".repeat(64) } } as unknown as import("./legacy-migration-safety").MigrationDryRunManifest;
     render(<LegacyImportRecoveryPanel preview={preview} manifest={differentManifest} />);
     await waitFor(() => expect(screen.getByText(/does not match an unresolved import journal/i)).toBeInTheDocument());
     expect(mocks.execute).not.toHaveBeenCalled();
