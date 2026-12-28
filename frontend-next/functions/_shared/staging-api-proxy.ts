@@ -46,10 +46,20 @@ function exactHttpsOrigin(value: unknown): value is string {
   }
 }
 
+const STAGING_PAGES_HOST = "mymoney-next-staging.pages.dev";
+
+function isAllowedStagingPagesOrigin(requestUrl: URL, configuredOrigin: string): boolean {
+  if (requestUrl.origin === configuredOrigin) return true;
+  return requestUrl.protocol === "https:" &&
+    requestUrl.port === "" &&
+    requestUrl.hostname.endsWith("." + STAGING_PAGES_HOST);
+}
+
 /**
- * Pages-to-Worker bridge. It forwards only from the exact, configured stable
- * staging origin and only when a staging service binding is explicitly present.
- * No public Worker URL or production fallback is supported.
+ * Pages-to-Worker bridge. It accepts the configured stable staging origin and
+ * HTTPS preview hostnames scoped to this exact Pages project. Forwarding still
+ * requires the explicit staging service binding; no public Worker URL or
+ * production fallback is supported.
  */
 export async function proxyToStagingApi(
   request: Request,
@@ -69,7 +79,7 @@ export async function proxyToStagingApi(
   if (
     env?.MY_MONEY_API_ENV !== "staging" ||
     !exactHttpsOrigin(configuredOrigin) ||
-    requestUrl.origin !== configuredOrigin ||
+    !isAllowedStagingPagesOrigin(requestUrl, configuredOrigin) ||
     typeof env.MY_MONEY_API?.fetch !== "function"
   ) {
     return unavailable();
@@ -78,7 +88,7 @@ export async function proxyToStagingApi(
   const origin = request.headers.get("Origin");
   const fetchSite = request.headers.get("Sec-Fetch-Site");
   if (
-    (origin !== null && origin !== configuredOrigin) ||
+    (origin !== null && origin !== requestUrl.origin) ||
     (origin === null && fetchSite !== "same-origin")
   ) {
     return forbidden();
