@@ -1642,3 +1642,13 @@ The implementation batch now includes a read-only idempotency lookup foundation 
 - [ ] Add the orchestrator that acquires the write lock first, then freezes sync, and holds both across checkpoint, preflight, submission and reconciliation.
 - [ ] Add restart-safe release/recovery rules; unknown outcomes keep both locks held.
 - [ ] Connect only a synthetic test-only flow first; personal-data import remains disabled.
+
+### FM-01K exclusive import orchestration — 28 December 2026
+
+- [x] Provide a standard coordinator control adapter that acquires write lock before sync freeze.
+- [x] Resume sync before releasing local writes, only after the coordinator proves a terminal result.
+- [x] Retain both barriers on ambiguous outcomes and freeze/resume errors.
+- [x] Add synthetic tests for ordering and coordinator-level ambiguous recovery.
+- [ ] Discover unresolved IndexedDB import journals at startup, before normal workspace editing/sync, and reacquire both barriers after reload.
+- [ ] Add reviewed recovery UI/state handling for unknown and manual-recovery journals; no blind retry or unlock.
+- [ ] Connect only a synthetic test-only end-to-end path after restart recovery gates pass. Personal-data import remains disabled.
