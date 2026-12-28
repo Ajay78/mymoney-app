@@ -1,7 +1,7 @@
 -- Durable one-shot fences for ambiguous import mutations.
 -- A fence is permanent: the same workspace/principal/idempotency key can never
 -- be submitted after terminalization, even if the original HTTP request arrives late.
-CREATE TABLE workspace_mutation_fences (
+CREATE TABLE IF NOT EXISTS workspace_mutation_fences (
   workspace_id TEXT NOT NULL,
   principal_id TEXT NOT NULL,
   idempotency_key TEXT NOT NULL CHECK (length(trim(idempotency_key)) BETWEEN 1 AND 200),
@@ -15,7 +15,7 @@ CREATE TABLE workspace_mutation_fences (
 
 -- The trigger intentionally fences the key regardless of request hash. Once a
 -- key is terminalized, no alternate body may reuse it either.
-CREATE TRIGGER idempotency_keys_reject_terminal_fence
+CREATE TRIGGER IF NOT EXISTS idempotency_keys_reject_terminal_fence
 BEFORE INSERT ON idempotency_keys
 WHEN EXISTS (
   SELECT 1 FROM workspace_mutation_fences f
@@ -27,13 +27,13 @@ BEGIN
   SELECT RAISE(ABORT, 'workspace mutation key is terminally fenced');
 END;
 
-CREATE TRIGGER workspace_mutation_fences_immutable_update
+CREATE TRIGGER IF NOT EXISTS workspace_mutation_fences_immutable_update
 BEFORE UPDATE ON workspace_mutation_fences
 BEGIN
   SELECT RAISE(ABORT, 'workspace mutation fences are immutable');
 END;
 
-CREATE TRIGGER workspace_mutation_fences_immutable_delete
+CREATE TRIGGER IF NOT EXISTS workspace_mutation_fences_immutable_delete
 BEFORE DELETE ON workspace_mutation_fences
 BEGIN
   SELECT RAISE(ABORT, 'workspace mutation fences are permanent');
