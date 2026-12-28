@@ -125,7 +125,12 @@ describe("FM-01E accounts and activity workspace", () => {
     render(<TransactionsWorkspace mode="activity" />);
     fireEvent.click(screen.getByRole("button", { name: "This week" }));
     expect(screen.getByText("Today quick filter")).toBeInTheDocument();
-    expect(screen.getByText("Yesterday quick filter")).toBeInTheDocument();
+    const isMonday = new Date(`${today}T00:00:00Z`).getUTCDay() === 1;
+    if (isMonday) {
+      expect(screen.queryByText("Yesterday quick filter")).not.toBeInTheDocument();
+    } else {
+      expect(screen.getByText("Yesterday quick filter")).toBeInTheDocument();
+    }
     fireEvent.click(screen.getByRole("button", { name: "Today" }));
     expect(screen.getByText("Today quick filter")).toBeInTheDocument();
     expect(screen.queryByText("Yesterday quick filter")).not.toBeInTheDocument();
