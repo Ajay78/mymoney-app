@@ -254,7 +254,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     </section>
     <section className="settings-card" aria-labelledby="settings-legacy-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">⌕</span><span><h2 id="settings-legacy-title">Legacy backup · dry run</h2><p>Check an older My Money backup before any migration decision.</p></span></div>
-      <p className="settings-footnote">Choose your legacy JSON file to run a read-only conversion check in this browser. The file is not uploaded, saved, or imported. Use synthetic data only in this public staging preview—do not select a personal financial backup here.</p>
+      <p className="settings-footnote">Choose a legacy JSON file for a read-only check in this browser. The file is not uploaded or saved. The live comparison reads your authenticated staging workspace only; it does not write to it. Import submission remains disabled, and this preview must never be used to import personal data.</p>
       <div className="settings-data-actions">
         <label className="ds-button ds-button--secondary settings-import-label">Choose legacy backup<input type="file" accept="application/json,.json" disabled={busy} onChange={(event) => void previewLegacyFile(event.currentTarget.files?.[0])} /></label>
         {legacyPreview && <button type="button" className="ds-button ds-button--ghost" onClick={() => { setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); }}>Clear dry run</button>}
