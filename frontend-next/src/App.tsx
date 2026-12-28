@@ -226,7 +226,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     setDataMessage("Synthetic-only migration fixture downloaded. This exact fixture is the only file accepted by the public staging import action.");
   }
   async function runProductionLegacyImportFromSettings() {
-    if (!legacyPreview?.candidate || !legacyManifest || !legacyPreflight?.eligible || !legacySourceBytes || isApprovedSyntheticLegacyFixture(legacySourceBytes)) return;
+    if (!legacyPreview?.candidate || !legacyManifest?.importEligible || !legacyPreflight?.eligible || !legacySourceBytes || isApprovedSyntheticLegacyFixture(legacySourceBytes)) return;
     const confirmed = window.confirm("This will upload your selected personal financial backup to your authenticated PRODUCTION My Money workspace and replace its current records in one atomic operation. A verified local rollback checkpoint and recovery journal will be created first. Do not continue unless the dry-run preview is correct. Continue?");
     if (!confirmed) return;
     setBusy(true);
@@ -307,7 +307,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
           {legacyPreflight.blockers.length > 0 && <ul>{legacyPreflight.blockers.map((item, index) => <li key={index}>{item}</li>)}</ul>}
         </div>}
         {legacyPreflightMessage && <p role="status"><strong>Live workspace preflight unavailable:</strong> {legacyPreflightMessage}</p>}
-        {window.location.hostname === "mymoney-next.pages.dev" && !isTestWorkspaceEnabled() && new URLSearchParams(window.location.search).get("testData") !== "1" && legacyPreview?.candidate && legacyManifest && legacyPreflight?.eligible && legacyPreflight.changes.total > 0 && legacySourceBytes && !isApprovedSyntheticLegacyFixture(legacySourceBytes) && <div className="settings-data-actions"><button type="button" className="ds-button ds-button--primary" disabled={busy} onClick={() => void runProductionLegacyImportFromSettings()}>Import into production</button></div>}
+        {window.location.hostname === "mymoney-next.pages.dev" && !isTestWorkspaceEnabled() && new URLSearchParams(window.location.search).get("testData") !== "1" && legacyPreview?.candidate && legacyManifest?.importEligible && legacyPreflight?.eligible && legacyPreflight.changes.total > 0 && legacySourceBytes && !isApprovedSyntheticLegacyFixture(legacySourceBytes) && <div className="settings-data-actions"><button type="button" className="ds-button ds-button--primary" disabled={busy} onClick={() => void runProductionLegacyImportFromSettings()}>Import into production</button></div>}
         {legacyManifest?.diagnostics.unmappedSettings.length ? <p>Settings not mapped: {legacyManifest.diagnostics.unmappedSettings.join(", ")}.</p> : null}
         <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
         {legacyPreview.financialProjection && <div className="settings-migration-projection">
@@ -321,7 +321,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
         {legacyPreview.issues.length > 0 && <ul>{legacyPreview.issues.slice(0, 30).map((item, index) => <li key={index}><strong>{item.collection}{item.field ? ` · ${item.field}` : ""}:</strong> {item.message}</li>)}</ul>}
         {legacyPreview.issues.length > 30 && <p>Showing the first 30 issues. The complete source file remains unchanged.</p>}
       </div>}
-      <p className="settings-footnote">This is a validation-only step. The selected file is processed in this browser and is not uploaded. The live comparison performs read-only authenticated workspace reads only. It does not import records, create recovery points, alter the current workspace, or connect to Google Drive. A passed preflight is not approval to import; import submission remains disabled.</p>
+      <p className="settings-footnote">This preview processes the selected file locally; it is not uploaded during the dry run. The live comparison is read-only. The production import action appears only when the candidate passes manifest checks and the authenticated live atomic preflight. Tapping it opens a separate confirmation; no import is submitted unless you confirm.</p>
     </section>
     <section className="settings-card" aria-labelledby="settings-data-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Local data file</h2><p>Export a private copy or restore a validated file.</p></span></div>

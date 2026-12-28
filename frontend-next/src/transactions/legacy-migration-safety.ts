@@ -31,7 +31,7 @@ export type MigrationDryRunManifest = Readonly<{
     issues: LegacyMigrationResult["issues"];
     unmappedSettings: string[];
   };
-  importEligible: false;
+  importEligible: boolean;
 }>;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -127,8 +127,10 @@ export async function buildLegacyMigrationManifest(
       issues: result.issues.map(({ severity, collection, field, code, message }) => ({ severity, collection, ...(field ? { field } : {}), code, message })),
       unmappedSettings
     },
-    // Deliberately hard-disabled until a separately reviewed atomic importer exists.
-    importEligible: false
+    // This is a manifest-level gate only. The authenticated live atomic preflight and
+    // production runner independently revalidate the workspace immediately before submission.
+    // Warnings remain non-blocking when their source data is explicitly preserved in the archive.
+    importEligible: Boolean(result.candidate) && blockingCount === 0 && unmappedSettings.length === 0
   };
 }
 
