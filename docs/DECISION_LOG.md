@@ -873,3 +873,12 @@ Test-only differential legacy account-balance matrix final head `08b10fcefff2eb8
 - **Decision:** A verified passkey session matching the provisioned `auth_owner.owner_id` may idempotently create the owner's initial My Money workspace. Enforce one owner membership per principal with a partial unique index; create workspace and membership in one D1 batch and clean up an orphaned candidate if a concurrent first visit wins.
 - **Security:** No owner ID, workspace ID or role is accepted from request data. Existing multiple-workspace state fails closed. This change does not import financial records or alter the production database.
 - **Validation:** Worker unit tests cover owner verification, idempotent existing workspace reads, single-batch initialization and ambiguous workspace rejection.
+
+
+### DEC-077 — Keep staging D1 migration execution separate from deploy credentials
+
+- **Date:** 28 December 2026
+- **Status:** Applied for staging
+- **Decision:** Migration 0008 was applied to the dedicated staging D1 through the connected Cloudflare account and verified in both `sqlite_master` and `d1_migrations`. The GitHub deployment token is scoped for Worker deployment but lacks D1 Write, so the staging Worker workflow must not attempt schema writes with that token. Keep schema migration execution as a separately authorized Cloudflare operation until the deployment token's permissions are intentionally expanded.
+- **Verification:** The unique owner-membership index exists, migration 0008 is recorded, and the existing staging workspace plus its two synthetic records remain intact.
+- **Scope:** No production database or personal financial data was changed.
