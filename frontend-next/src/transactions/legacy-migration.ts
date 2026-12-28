@@ -217,8 +217,7 @@ function mapLiability(raw: Raw, issues: LegacyMigrationIssue[]): LiabilityRecord
   const remaining = raw.remainingMonths;
   if (!Number.isSafeInteger(remaining) || Number(remaining) < 0) issue(issues, "error", "liabilities", "invalid-remaining-months", "remainingMonths must be a non-negative whole number.", id, "remainingMonths");
   const history: LiabilityRecord["balanceHistory"] = [];
-  if (raw.balanceHistory !== undefined && !Array.isArray(raw.balanceHistory)) issue(issues, "error", "liabilities", "invalid-balance-history", "balanceHistory must be an array.", id, "balanceHistory");
-  const snapshotIds = new Set<string>();
+  if (raw.balanceHistory !== undefined && !Array.isArray(raw.balanceHistory)) issue(issues, "error", "liabilities", "invalid-balance-history", "balanceHistory must be an array.", id, "balanceHistory");  const snapshotIds = new Set<string>();
   for (const [index, row] of (Array.isArray(raw.balanceHistory) ? raw.balanceHistory : []).entries()) {
     if (!isRecord(row) || !isDateOnly(row.date)) {
       issue(issues, "error", "liabilities", "invalid-balance-snapshot", "Balance history needs a valid date and record shape.", id, `balanceHistory[${index}]`);
@@ -437,8 +436,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     }
   }
   const linkedPairs = new Set<string>();
-  for (const tx of source.transactions) if (validId(tx.lendingLoanId) && validId(tx.lendingRepaymentId)) {
-    const pair = `${tx.lendingLoanId}:${tx.lendingRepaymentId}`;
+  for (const tx of source.transactions) if (validId(tx.lendingLoanId) && validId(tx.lendingRepaymentId)) {    const pair = `${tx.lendingLoanId}:${tx.lendingRepaymentId}`;
     if (linkedPairs.has(pair)) issue(issues, "error", "transactions", "duplicate-linked-interest", "More than one transaction references the same loan repayment; one-effect mapping is ambiguous.", text(tx.id) ?? undefined);
     linkedPairs.add(pair);
   }
@@ -513,7 +511,15 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
     }
     if (dataHealthReviewKeys.has(raw.key)) issue(issues, "error", "dataHealthReviews", "duplicate-review-key", "Data Health review keys must be unique; duplicate decisions are ambiguous.", raw.key, "key");
     dataHealthReviewKeys.add(raw.key);
-    if (raw.target !== undefined && raw.target !== null && !reviewTargetExists(raw.target, reviewTargetIds)) {
+    // A legacy Data Health finding may intentionally describe a loan that no
+    // longer exists (for example, "Loan account not found"). Preserve the
+    // decision, but detach its stale navigation target; the untouched original
+    // target remains available in sourceArchive for audit/recovery.
+    const missingLoanTarget = isRecord(raw.target)
+      && raw.target.type === "loan"
+      && validId(raw.target.id)
+      && !reviewTargetIds.loans.has(raw.target.id);
+    if (raw.target !== undefined && raw.target !== null && !reviewTargetExists(raw.target, reviewTargetIds) && !missingLoanTarget) {
       // Include only the review key and target in the dry-run diagnostic. The
       // private detail text is deliberately excluded so users can diagnose a
       // legacy reference without sharing the full backup.
@@ -525,7 +531,7 @@ export function convertLegacyBackup(input: unknown): LegacyMigrationResult {
       );
       return null;
     }
-    return { key: raw.key, status: raw.status as "expected" | "dismissed", group: raw.group, title: raw.title, detail: raw.detail, target: raw.target ?? null, reviewedAt: raw.reviewedAt };
+    return { key: raw.key, status: raw.status as "expected" | "dismissed", group: raw.group, title: raw.title, detail: raw.detail, target: missingLoanTarget ? null : raw.target ?? null, reviewedAt: raw.reviewedAt };
   }).filter((x): x is NonNullable<typeof x> => x !== null);
 
   const auditLog: AuditEvent[] = [];
