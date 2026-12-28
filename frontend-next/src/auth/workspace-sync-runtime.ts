@@ -39,6 +39,40 @@ function publish(next: WorkspaceSyncStatus, detail: string) {
   status = next; message = detail; listener?.(status, message);
 }
 export function getWorkspaceSyncStatus() { return { status, message }; }
+
+export async function readWorkspaceImportPreflightState(): Promise<{
+  workspaceRevision: number;
+  revisions: Record<string, number>;
+  currentCollections: ReturnType<typeof toRemoteCollections>;
+  currentSettings: Record<string, unknown>;
+  pendingOfflineWrites: number;
+  mutationInFlight: boolean;
+}> {
+  if (status !== "synced" || !activeWorkspaceId || !baseSnapshot || !workspaceState || exclusiveOperationReason) {
+    throw new Error("A fully synced, unlocked workspace is required for a read-only import preflight.");
+  }
+  if (connecting || draining) throw new Error("Workspace sync or a mutation is still in progress. Wait for it to finish and retry.");
+  const queued = await loadQueue();
+  if (queued) throw new Error("An offline workspace write is pending. Sync it before running the import preflight.");
+  // Read the latest server snapshot; never use a potentially stale in-memory baseline.
+  const latest = await getWorkspaceSnapshot<WorkspaceSnapshotResponse>(activeWorkspaceId);
+  if (latest.workspaceId !== activeWorkspaceId || latest.role !== "owner") {
+    throw new Error("The authenticated owner workspace could not be verified.");
+  }
+  if (status !== "synced" || connecting || draining || exclusiveOperationReason) {
+    throw new Error("Workspace sync changed while the read-only comparison was running. Retry after it settles.");
+  }
+  if (await loadQueue()) throw new Error("An offline workspace write appeared during preflight. Sync it before retrying.");
+  const snapshot = fromRemoteSnapshot(latest, baseSnapshot.auditLog);
+  return {
+    workspaceRevision: latest.workspaceRevision,
+    revisions: latest.revisions,
+    currentCollections: toRemoteCollections(snapshot),
+    currentSettings: latest.settings ?? {},
+    pendingOfflineWrites: 0,
+    mutationInFlight: false
+  };
+}
 export function subscribeWorkspaceSync(next: Listener) { listener = next; next(status, message); return () => { if (listener === next) listener = null; }; }
 
 /**
