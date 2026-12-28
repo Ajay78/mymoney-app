@@ -339,3 +339,8 @@ The read-only legacy import preflight now reports the specific workspace readine
 These are diagnostics only. They do not release a recovery lock, change workspace data, bypass owner verification, or weaken the requirement for a synced owner workspace and an empty offline-write queue. If an unresolved import journal or recovery-storage error is reported, use the Import recovery panel and preserve browser storage; do not clear site data to try to unblock the workspace.
 
 Staging verification: deploy this change only to the isolated staging Pages project and check with the synthetic fixture. Production remains unchanged until staging validation and explicit approval.
+
+
+### Staging preview API bridge correction (2026-12-28)
+
+The Pages API proxy now accepts the configured stable staging origin and HTTPS preview origins scoped to the `mymoney-next-staging.pages.dev` project. It still requires `MY_MONEY_API_ENV=staging`, the explicit `MY_MONEY_API` service binding, and a same-origin request Origin header. It does not accept arbitrary Pages hosts, public Worker URLs, or a production fallback. Shared Pages environment variables and production configuration are not changed. Proxy tests cover stable staging, the PR preview hostname, foreign hosts, Origin mismatch, and a missing service binding.
