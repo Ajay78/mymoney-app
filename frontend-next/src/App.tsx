@@ -285,7 +285,6 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
           <p><strong>{legacyPreflight.eligible ? "Preflight checks passed" : "Preflight blocked"}</strong></p>
           {legacyPreflight.blockers.length > 0 && <ul>{legacyPreflight.blockers.map((item, index) => <li key={index}>{item}</li>)}</ul>}
         </div>}
-        </div>}
         {legacyPreflightMessage && <p role="status"><strong>Live workspace preflight unavailable:</strong> {legacyPreflightMessage}</p>}
         {legacyManifest?.diagnostics.unmappedSettings.length ? <p>Settings not mapped: {legacyManifest.diagnostics.unmappedSettings.join(", ")}.</p> : null}
         <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
