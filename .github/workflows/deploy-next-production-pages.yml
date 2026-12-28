@@ -1,0 +1,48 @@
+name: Deploy My Money Next production Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "frontend-next/**"
+      - ".github/workflows/deploy-next-production-pages.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mymoney-next-production-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and deploy production frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out production source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend-next/package-lock.json
+      - name: Install pinned dependencies
+        working-directory: frontend-next
+        run: npm ci --no-audit --no-fund
+      - name: Build production frontend
+        working-directory: frontend-next
+        env:
+          MY_MONEY_API_ENV: production
+          MY_MONEY_API_ORIGIN: https://mymoney-next.pages.dev
+        run: npm run build
+      - name: Deploy production Pages project
+        working-directory: frontend-next
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 99a5015199b9e6194a79f1e160d4017f
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          npx --yes wrangler@4 pages deploy dist --project-name mymoney-next --branch main
