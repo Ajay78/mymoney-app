@@ -30,6 +30,7 @@ export interface ImportJournalStore {
   get(scopeKey: string): Promise<ImportJournalRecord | null>;
   /** Atomic compare-and-set: null means insert-only; otherwise require this current status. */
   put(record: ImportJournalRecord, expectedStatus: ImportJournalStatus | null): Promise<boolean>;
+  listAll?(): Promise<ImportJournalRecord[]>;
 }
 
 const HEX_256 = /^[a-f0-9]{64}$/;
@@ -133,6 +134,16 @@ export class PersistentImportJournal {
     const record = await this.store.get(importJournalScope(ownerId, workspaceId, importId));
     if (record) assertValid(record);
     return record;
+  }
+
+  /** Returns all non-terminal journals so startup can fail closed after a reload. */
+  async listUnresolved(): Promise<ImportJournalRecord[]> {
+    if (!this.store.listAll) throw new Error("The import journal store cannot enumerate recovery records.");
+    const records = await this.store.listAll();
+    for (const record of records) assertValid(record);
+    return records
+      .filter(record => record.status !== "committed" && record.status !== "not_committed")
+      .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
   }
 
   async markSubmitted(record: ImportJournalRecord): Promise<ImportJournalRecord> {
@@ -250,6 +261,16 @@ export class IndexedDbImportJournalStore implements ImportJournalStore {
       tx.oncomplete = () => resolve(applied);
       tx.onerror = () => reject(tx.error ?? new Error("Could not persist import recovery journal."));
       tx.onabort = () => reject(tx.error ?? new Error("Import recovery journal write was aborted."));
+    });
+  }
+
+
+  async listAll(): Promise<ImportJournalRecord[]> {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const request = db.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).getAll();
+      request.onsuccess = () => resolve((request.result as ImportJournalRecord[] | undefined) ?? []);
+      request.onerror = () => reject(request.error ?? new Error("Could not enumerate import recovery journals."));
     });
   }
 }
