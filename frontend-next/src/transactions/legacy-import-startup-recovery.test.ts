@@ -6,7 +6,7 @@ const record = createPreparedImportJournal({
   ownerId: "owner-test", workspaceId: "workspace-test", importId: "import-test",
   idempotencyKey: "idem-test", requestSha256: "a".repeat(64), sourceSha256: "b".repeat(64),
   checkpointId: "checkpoint-test", checkpointSha256: "c".repeat(64),
-  mapperVersion: "test-v1", preImportRevision: 4, expectedCollectionCounts: { accounts: 1 }
+  mapperVersion: "test-v1", preImportRevision: 4, preImportRevisions: { accounts: 3 }, expectedCollectionCounts: { accounts: 1 }
 });
 
 describe("startup import recovery gate", () => {
