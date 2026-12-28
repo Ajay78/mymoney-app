@@ -45,6 +45,7 @@ export async function freezeWorkspaceSyncForExclusiveOperation(reason: string): 
   const detail = reason.trim();
   if (!detail) throw new TypeError("An exclusive-operation reason is required.");
   exclusiveOperationReason = detail;
+  if (connecting) await connecting.catch(() => undefined);
   if (draining) await draining.catch(() => undefined);
   publish("needs-attention", "Workspace sync is paused: " + detail);
 }
@@ -66,6 +67,7 @@ export async function resumeWorkspaceSyncAfterExclusiveOperation(): Promise<void
 export async function keepWorkspaceSyncBlockedForExclusiveOperation(reason: string): Promise<void> {
   const detail = reason.trim() || "An earlier exclusive operation requires review.";
   exclusiveOperationReason = detail;
+  if (connecting) await connecting.catch(() => undefined);
   if (draining) await draining.catch(() => undefined);
   publish("needs-attention", "Workspace sync remains blocked: " + detail);
 }
