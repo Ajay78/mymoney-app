@@ -19,6 +19,7 @@ import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSn
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
 import { buildLegacyMigrationManifest, verifyMigrationSourceFingerprint, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
 import { buildLegacyImportPreflight, type LegacyImportPreflight } from "./transactions/legacy-import-preflight";
+import { runProductionLegacyImport } from "./transactions/legacy-import-settings-runner";
 import { createSyntheticLegacyBackupFixture } from "./transactions/synthetic-legacy-fixture";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
@@ -111,6 +112,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   const [legacyPreflight, setLegacyPreflight] = useState<LegacyImportPreflight | null>(null);
   const [legacyPreflightMessage, setLegacyPreflightMessage] = useState("");
   const [legacyFileName, setLegacyFileName] = useState("");
+  const [legacySourceBytes, setLegacySourceBytes] = useState<Uint8Array | null>(null);
   const [dataMessage, setDataMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [backupStatus, setBackupStatus] = useState<BackupStatus>(() => getLocalBackupStatus(WORKSPACE_STORAGE_KEY));
@@ -176,11 +178,12 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     finally { setBusy(false); }
   }
   async function previewLegacyFile(file?: File) {
-    setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName("");
+    setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null);
     if (!file) return;
     setBusy(true);
     try {
       const sourceBytes = new Uint8Array(await file.arrayBuffer());
+      setLegacySourceBytes(sourceBytes);
       const sourceText = new TextDecoder("utf-8", { fatal: true }).decode(sourceBytes);
       const parsed: unknown = JSON.parse(sourceText);
       const result = convertLegacyBackup(parsed);
@@ -220,6 +223,22 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     document.body.appendChild(anchor); anchor.click(); anchor.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setDataMessage("Synthetic-only migration fixture downloaded. This exact fixture is the only file accepted by the public staging import action.");
+  }
+  async function runProductionLegacyImportFromSettings() {
+    if (!legacyPreview?.candidate || !legacyManifest || !legacyPreflight?.eligible || !legacySourceBytes || isApprovedSyntheticLegacyFixture(legacySourceBytes)) return;
+    const confirmed = window.confirm("This will upload your selected personal financial backup to your authenticated PRODUCTION My Money workspace and replace its current records in one atomic operation. A verified local rollback checkpoint and recovery journal will be created first. Do not continue unless the dry-run preview is correct. Continue?");
+    if (!confirmed) return;
+    setBusy(true);
+    try {
+      const result = await runProductionLegacyImport({ candidate: legacyPreview.candidate, sourceBytes: legacySourceBytes, sourceSha256: legacyManifest.source.sha256, mapperVersion: legacyManifest.mapperVersion, mapperErrorCount: legacyPreview.issues.filter(item => item.severity === "error").length });
+      if (result.outcome === "committed") {
+        setDataMessage("Production migration committed. The server read-back, full collection reconciliation and audit evidence passed.");
+        setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null);
+      } else if (result.outcome === "not_committed") setDataMessage(result.reason ?? "The production import was not committed. The original workspace is unchanged.");
+      else setDataMessage("Migration is safely blocked and workspace editing/sync remain paused: " + (result.reason ?? "review recovery before continuing."));
+    } catch (error) {
+      setDataMessage(error instanceof Error ? error.message : "Production migration could not start. No import was confirmed.");
+    } finally { setBusy(false); }
   }
   function confirmImport() {
     if (!importDraft || !importPreview) return;
@@ -264,13 +283,13 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     </section>
     <section className="settings-card" aria-labelledby="settings-legacy-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">⌕</span><span><h2 id="settings-legacy-title">Legacy backup · dry run</h2><p>Check an older My Money backup before any migration decision.</p></span></div>
-      <p className="settings-footnote">The file is read locally in this browser. Public staging accepts only the exact synthetic fixture generated below; arbitrary backups—including your personal backup—are rejected in code before any workspace write.</p>
+      <p className="settings-footnote">The file is read locally in this browser. The dry run is read-only. Production import is restricted to this exact production origin, an authenticated owner workspace, and a personal backup that passes every preflight check.</p>
       {window.location.hostname === "staging-next.mymoney-next-staging.pages.dev" && !isTestWorkspaceEnabled() && <div className="settings-data-actions">
         <button type="button" className="ds-button ds-button--secondary" disabled={busy} onClick={downloadSyntheticLegacyFixture}>Download synthetic test backup</button>
       </div>}
       <div className="settings-data-actions">
         <label className="ds-button ds-button--secondary settings-import-label">Choose legacy backup<input type="file" accept="application/json,.json" disabled={busy} onChange={(event) => void previewLegacyFile(event.currentTarget.files?.[0])} /></label>
-        {legacyPreview && <button type="button" className="ds-button ds-button--ghost" onClick={() => { setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); }}>Clear dry run</button>}
+        {legacyPreview && <button type="button" className="ds-button ds-button--ghost" onClick={() => { setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null); }}>Clear dry run</button>}
       </div>
       {legacyPreview && <div className="settings-import-preview" role="region" aria-label="Legacy migration dry-run results">
         <strong>{legacyFileName} · {legacyPreview.candidate ? "Candidate checks passed" : "Review required"}</strong>
@@ -286,6 +305,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
           {legacyPreflight.blockers.length > 0 && <ul>{legacyPreflight.blockers.map((item, index) => <li key={index}>{item}</li>)}</ul>}
         </div>}
         {legacyPreflightMessage && <p role="status"><strong>Live workspace preflight unavailable:</strong> {legacyPreflightMessage}</p>}
+        {window.location.hostname === "mymoney-next.pages.dev" && !isTestWorkspaceEnabled() && new URLSearchParams(window.location.search).get("testData") !== "1" && legacyPreview?.candidate && legacyManifest && legacyPreflight?.eligible && legacyPreflight.changes.total > 0 && legacySourceBytes && !isApprovedSyntheticLegacyFixture(legacySourceBytes) && <div className="settings-data-actions"><button type="button" className="ds-button ds-button--primary" disabled={busy} onClick={() => void runProductionLegacyImportFromSettings()}>Import into production</button></div>}
         {legacyManifest?.diagnostics.unmappedSettings.length ? <p>Settings not mapped: {legacyManifest.diagnostics.unmappedSettings.join(", ")}.</p> : null}
         <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
         {legacyPreview.financialProjection && <div className="settings-migration-projection">
