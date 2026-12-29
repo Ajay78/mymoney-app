@@ -22,7 +22,7 @@ describe("FM-01F linked planned payments", () => {
     const request = { target: "commitment" as const, recordId: "bill-1", paymentId: "bill-payment-1", amount: 400, date: "2026-12-26", accountId: "acc-bank-1" };
     const first = recordPlannedPayment(request);
     const duplicate = recordPlannedPayment(request);
-    expect(duplicate.id).toBe(first.id);
+    expect(duplicate?.id).toBe(first?.id);
     expect(getWorkspaceSnapshot().transactions.filter(item => item.plannedPaymentId === request.paymentId)).toHaveLength(1);
     recordPlannedPayment({ ...request, paymentId: "bill-payment-2", amount: 600 });
     let snapshot = getWorkspaceSnapshot();
