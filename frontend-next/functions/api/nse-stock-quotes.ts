@@ -96,7 +96,13 @@ export const onRequestPost = async ({ request }: { request: Request }): Promise<
     });
     const init = initialized.payload as Record<string, unknown>;
     if (init.error) throw new Error("NSE quote service initialization failed.");
-    await mcpRequest({ jsonrpc: "2.0", method: "notifications/initialized" }, initialized.sessionId);
+    const notification = await fetch(NSE_MCP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream", ...(initialized.sessionId ? { "Mcp-Session-Id": initialized.sessionId } : {}) },
+      body: JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!notification.ok) throw new Error("NSE quote service initialization failed.");
     const called = await mcpRequest({
       jsonrpc: "2.0", id: 2, method: "tools/call",
       params: { name: "get_bulk_quote", arguments: { symbols } },
