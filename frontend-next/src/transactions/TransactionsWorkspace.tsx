@@ -184,6 +184,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   useEffect(() => {
     setShowAccountForm(false);
     setEditingAccountId(null);
+    setAccountAddMoneyTargetId(null);
     setShowTransactionForm(false);
     setEditingTransactionId(null);
     setIsDuplicatingTransaction(false);
@@ -313,6 +314,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   }
 
   function startEditAccount(account: Account) {
+    setAccountAddMoneyTargetId(null);
     setEditingAccountId(account.id);
     setEditAccountName(account.name);
     const purpose = account.purpose || (account.type === "Cash" ? "Physical cash" : "General");
