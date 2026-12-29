@@ -214,7 +214,30 @@ export function mergeWorkspaceSnapshots(
       let selected: unknown;
       if (!localChanged) selected = r;
       else if (!remoteChanged || JSON.stringify(r) === JSON.stringify(l)) selected = l;
-      else { conflicts.push(collection + ":" + id); selected = preferLocalOnConflict ? l : r; }
+      else if (r && l && typeof r === "object" && typeof l === "object" && !Array.isArray(r) && !Array.isArray(l)) {
+        const baseRow = (b && typeof b === "object" && !Array.isArray(b) ? b : {}) as Record<string, unknown>;
+        const remoteRow = r as Record<string, unknown>;
+        const localRow = l as Record<string, unknown>;
+        const combined: Record<string, unknown> = {};
+        const keys = new Set([...Object.keys(baseRow), ...Object.keys(remoteRow), ...Object.keys(localRow)]);
+        for (const key of keys) {
+          const baseValue = baseRow[key], remoteValue = remoteRow[key], localValue = localRow[key];
+          const localFieldChanged = JSON.stringify(baseValue) !== JSON.stringify(localValue);
+          const remoteFieldChanged = JSON.stringify(baseValue) !== JSON.stringify(remoteValue);
+          let value: unknown;
+          if (!localFieldChanged) value = remoteValue;
+          else if (!remoteFieldChanged || JSON.stringify(remoteValue) === JSON.stringify(localValue)) value = localValue;
+          else {
+            conflicts.push(collection + ":" + id + "#" + key);
+            value = preferLocalOnConflict ? localValue : remoteValue;
+          }
+          if (value !== undefined) combined[key] = value;
+        }
+        selected = combined;
+      } else {
+        conflicts.push(collection + ":" + id);
+        selected = preferLocalOnConflict ? l : r;
+      }
       if (selected !== undefined) merged.push(selected);
     }
     mergedCollections[collection] = merged;
