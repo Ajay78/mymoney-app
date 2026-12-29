@@ -222,7 +222,7 @@ export default function InvestmentsWorkspace() {
           next = upsertManualValuation(next, {
             id: makeId("valuation"), holdingId: holding.id, effectiveDate: today(), createdAt,
             valuePaise: assertMinorUnits(valuePaise), source: "gold-benchmark",
-            note: `Estimated digital gold · ${purity} · ${grams.toFixed(4)} g × ₹${(ratePer10g / 10).toFixed(2)}/g · Bhavflow indicative benchmark dated ${benchmark.effectiveDate} (INR rate excludes GST and making charges)`,
+            note: `Estimated digital gold · ${normalizedPurity} · ${grams.toFixed(4)} g × ₹${(ratePer10g / 10).toFixed(2)}/g · Bhavflow indicative benchmark dated ${benchmark.effectiveDate} (INR rate excludes GST and making charges)`,
           });
           refreshed++;
         } catch (cause) {
