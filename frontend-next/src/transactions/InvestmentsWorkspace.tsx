@@ -6,7 +6,7 @@ import {
 import { assertMinorUnits, minorUnitsToRupees, rupeesToMinorUnits } from "../domain/money";
 import { fetchMutualFundValuation, fetchMutualFundValuationBySchemeCode, prefetchMutualFundNavFeed, searchMutualFundSchemes } from "../domain/mutual-fund-nav";
 import { fetchNseStockQuotes } from "../domain/nse-stock-quotes";
-import { fetchDigitalGoldBenchmark } from "../domain/digital-gold-rates";
+import { calculateDigitalGoldValuePaise, fetchDigitalGoldBenchmark } from "../domain/digital-gold-rates";
 import { getWorkspaceSnapshot, linkInvestmentContribution, setSharedInvestmentRecords, subscribeWorkspace } from "./store";
 import "./investments-workspace.css";
 
@@ -211,17 +211,14 @@ export default function InvestmentsWorkspace() {
       for (const holding of eligible) {
         try {
           const weight = Number(holding.details?.weight);
-          if (!Number.isFinite(weight) || weight <= 0) throw new Error("Gold weight is missing or invalid.");
-          const unit = (holding.details?.weightUnit ?? "").trim().toLowerCase();
-          const grams = ["kg", "kilogram", "kilograms"].includes(unit) ? weight * 1000 : ["g", "gram", "grams"].includes(unit) ? weight : NaN;
-          if (!Number.isFinite(grams) || grams <= 0) throw new Error("Set weight unit to grams or kg.");
-          const rawPurity = (holding.details?.purity ?? "").trim().toUpperCase().replace(/\s/g, "");
-          const purity: "24K" | "22K" | "18K" | null = ["24K", "999", "999.9", "9999"].includes(rawPurity) ? "24K"
-            : ["22K", "916", "916.7"].includes(rawPurity) ? "22K"
-            : ["18K", "750"].includes(rawPurity) ? "18K" : null;
-          if (!purity) throw new Error("Set purity to 24K/999, 22K/916 or 18K/750.");
-          const ratePer10g = benchmark.ratesPer10g[purity];
-          const valuePaise = rupeesToMinorUnits((grams * ratePer10g / 10).toFixed(2));
+          const weightUnit = holding.details?.weightUnit ?? "";
+          const purity = (holding.details?.purity ?? "").trim().toUpperCase().replace(/\s/g, "");
+          const normalizedPurity = ["24K", "999", "999.9", "9999"].includes(purity) ? "24K"
+            : ["22K", "916", "916.7"].includes(purity) ? "22K"
+            : ["18K", "750"].includes(purity) ? "18K" : "unsupported";
+          const grams = ["kg", "kilogram", "kilograms"].includes(weightUnit.trim().toLowerCase()) ? weight * 1000 : weight;
+          const valuePaise = calculateDigitalGoldValuePaise(weight, weightUnit, purity, benchmark.ratesPer10g);
+          const ratePer10g = benchmark.ratesPer10g[normalizedPurity as "24K" | "22K" | "18K"];
           next = upsertManualValuation(next, {
             id: makeId("valuation"), holdingId: holding.id, effectiveDate: today(), createdAt,
             valuePaise: assertMinorUnits(valuePaise), source: "gold-benchmark",
