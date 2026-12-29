@@ -89,6 +89,16 @@ export function calculateLendingInterest(
   return { months, rate, amount: cents(principal * rate * months / 100) };
 }
 
+export function lendingPrincipalOutstandingAtDate(loan: LendingLoanRecord, date: string, excludeRepaymentId = ""): number {
+  const returned = (loan.repayments ?? []).reduce((sum, repayment) => {
+    const repaymentDate = String(repayment.date ?? "");
+    return repayment.id !== excludeRepaymentId && isLendingDate(repaymentDate) && repaymentDate <= date
+      ? sum + amount(repayment.principal)
+      : sum;
+  }, 0);
+  return Math.max(0, cents(amount(loan.principal) - returned));
+}
+
 export function lendingInterestStartDate(loan: LendingLoanRecord, date: string, excludeRepaymentId = ""): string {
   return (loan.repayments ?? [])
     .filter(repayment =>
