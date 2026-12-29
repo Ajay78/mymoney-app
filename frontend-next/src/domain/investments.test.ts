@@ -44,6 +44,16 @@ describe("FM-01H investment position rules", () => {
     const second = { ...first, id:"v2", createdAt:"2026-02-01T11:00:00Z", valuePaise:assertMinorUnits(1250000) };
     expect(upsertManualValuation([first],second)).toEqual([second]);
   });
+  it("keeps manual and automatic observations distinct on the same NAV date", () => {
+    const manual = { id:"manual", holdingId:"mf-1", effectiveDate:"2026-02-01", createdAt:"2026-02-01T08:00:00Z", valuePaise:assertMinorUnits(1200000) };
+    const automatic = { id:"auto", holdingId:"mf-1", effectiveDate:"2026-02-01", createdAt:"2026-02-01T09:00:00Z", valuePaise:assertMinorUnits(1250000), source:"mfapi" as const };
+    const values = upsertManualValuation([manual], automatic);
+    expect(values).toHaveLength(2);
+    expect(calculateHoldingPosition(holding, values, [], []).currentValuePaise).toBe(1250000);
+    const revised = { ...automatic, id:"auto-2", createdAt:"2026-02-01T10:00:00Z", valuePaise:assertMinorUnits(1270000) };
+    expect(upsertManualValuation(values, revised)).toHaveLength(2);
+    expect(calculateHoldingPosition(holding, upsertManualValuation(values, revised), [], []).currentValuePaise).toBe(1270000);
+  });
   it("creates a non-cash invested-basis correction", () => {
     const adjustment = createBasisAdjustment("mf-1",assertMinorUnits(1000000),assertMinorUnits(950000),"Corrected statement basis","a1","2026-03-01","2026-03-01T10:00:00Z");
     expect(adjustment.deltaPaise).toBe(-50000);
