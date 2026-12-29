@@ -26,6 +26,19 @@ describe("Personal Lending workspace presentation", () => {
     expect(getWorkspaceSnapshot()).toEqual(before);
   });
 
+  it("suggests existing borrowers and reuses a unique matching mobile number", () => {
+    setSharedLendingRecords({ lendingLoans: [
+      { id: "existing-borrower-loan", borrower: "Asha Sharma", borrowerPhone: "9876543210", principal: 2500, date: "2026-02-01", repayments: [] },
+    ] });
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: /New loan/i }));
+    const borrowerInput = screen.getByLabelText("Borrower name") as HTMLInputElement;
+    expect(borrowerInput).toHaveAttribute("list", "lending-borrower-suggestions");
+    expect(screen.getByRole("option", { name: /Asha Sharma/ })).toHaveAttribute("value", "Asha Sharma");
+    fireEvent.change(borrowerInput, { target: { value: "Asha Sharma" } });
+    expect(screen.getByLabelText("Mobile number (optional)")).toHaveValue("9876543210");
+  });
+
   it("shows settled loans in the default All view", () => {
     setSharedLendingRecords({ lendingLoans: [{
       id: "settled-loan",
