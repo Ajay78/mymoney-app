@@ -330,3 +330,14 @@ The open implementation batch adds a read-only idempotency lookup helper and pro
 - PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
 - Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
 - Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.
+
+
+## Current sync/conflict follow-up — 29 December 2026
+
+This dated note supplements the historical checkpoints above; it does not rewrite earlier evidence.
+
+- PR #347, **Fix granular conflict resolution runtime error**, is merged to `main` at merge commit `5e98818e166c56bae22afc6909a10bc2ee4b20bd`. Exact-head Frontend Next verification passed for source commit `ba9b08a9b8420caab22f2b037a55750909bc5efe` (Actions run 52445785663). The production Pages deployment workflow for the merge commit completed successfully (run 52446246079). This confirms the workflow result, not a full user-device sync acceptance test.
+- The fix normalizes collection arrays before granular Device/Server conflict choices are applied, avoiding the reported non-iterable spread runtime error. It does not itself prove that local/server choice persistence, retry, or cross-device read-back is correct; retain those as runtime acceptance checks.
+- PR #348 is the Settings cleanup/export timestamp change, currently open against `main` while verification and documentation reconciliation proceed. It hides one-time legacy migration controls from normal Settings, retains local recovery and JSON export/restore, and hides the recovery inspector only when no journal or error needs attention.
+- Next local recovery is browser-local IndexedDB. The Last local file export value is a device-local timestamp for when the browser initiated a JSON download; neither is a cloud-backup timestamp. The Next app's Google Drive backup is not connected.
+- Do not infer real-data migration completion, cross-device sync acceptance, or a production cutover from these PRs. Preserve the user's existing backup and records. Production data, Worker/D1 and Cloudflare configuration are outside PR #348's scope.

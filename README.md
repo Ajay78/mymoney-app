@@ -24,7 +24,11 @@ A responsive personal finance tracker designed for iPhone Safari and desktop bro
 - JSON backup export and restore.
 - Responsive layout, installable PWA manifest and offline service worker.
 
-## Run locally
+## Legacy V1 application (reference only)
+
+The instructions below describe the original static V1 application. They do not describe the current My Money Next frontend or its storage/sync behaviour. Use the Next-specific notes below when working with `frontend-next/`.
+
+## Run locally — legacy V1
 Open `index.html` in a modern browser. Some PWA installation/offline features require HTTPS hosting.
 
 ## Put it on your iPhone (no Mac required)
@@ -50,7 +54,7 @@ Alternative: host the folder on any static HTTPS hosting provider. Do not publis
 - Credit card dues belong under liabilities, not as positive accounts.
 
 
-## Google Drive automatic backup (V1 update)
+## Google Drive automatic backup — legacy V1 only
 - In Google Cloud Console, enable **Google Drive API** for the same project as the OAuth Web client.
 - Under Google Auth Platform → Audience, add your Google account as a test user if the app is in Testing.
 - Under the Web OAuth client, add `https://ajay78.github.io` to **Authorised JavaScript origins**. This app uses the Google popup token flow, so no redirect URI is required.
@@ -59,5 +63,17 @@ Alternative: host the folder on any static HTTPS hosting provider. Do not publis
 - On another device, connect the same Google account. If a cloud backup exists, choose Restore to bring it to that device, or Cancel to upload that device's local data instead.
 - Google access tokens are temporary. If the app asks you to reconnect, tap Connect again. Your local data continues to work while disconnected.
 
+
+## My Money Next — current backup and sync behaviour
+
+For `frontend-next/`, do not apply the legacy V1 localStorage or Google Drive instructions above:
+
+- Automatic recovery checkpoints are stored in browser-local IndexedDB on that device and browser. They are not a remote backup.
+- **Export local data** downloads a portable JSON file. Settings records the time the browser initiated the download on that device; it cannot prove the file was successfully retained or copied elsewhere.
+- Restoring a JSON file replaces the current workspace only after validation and explicit confirmation.
+- Workspace sync is a separate authenticated staging/production capability; it is not the same as local recovery or JSON export. Do not describe either local timestamp as a cloud-backup timestamp.
+- Google Drive backup is a legacy V1 capability and is not connected to the current Next backup flow.
+
+See [Current Staging Operations](docs/CURRENT_STAGING_OPERATIONS.md) and [FM-01K Workspace Sync Implementation](docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md) for environment-specific sync status and release gates.
 
 > **Legacy feature parity inventory:** Before implementing or accepting a My Money Next module, consult [Legacy Feature Parity Audit — 24 December 2026](docs/LEGACY_FEATURE_PARITY_AUDIT_2026-12-24.md); [Zero-Cost My Money AI Assistant Roadmap](docs/MY_MONEY_AI_ASSISTANT_ROADMAP.md) records a deferred future initiative and its migration-readiness gates. It records the legacy capabilities, current Next gaps, financial invariants, linked-record effects, backup/recovery requirements and required regression sequence. This is a source-level inventory, not proof of runtime parity.

@@ -6,10 +6,14 @@ For a new AI agent or human contributor with no chat history, start here. Read t
 
 Before planning or implementing product work, read **[docs/PRODUCT_ROADMAP.md](docs/PRODUCT_ROADMAP.md)**, **[docs/FEATURE_REGISTER.md](docs/FEATURE_REGISTER.md)** and **[docs/ENHANCEMENT_BACKLOG.md](docs/ENHANCEMENT_BACKLOG.md)**. Also read this file and the Decision Log when making or evaluating material product decisions. Together they are the durable source of truth for direction, status, agreed scope and future improvements.
 
-## Current staging operating note (27 December 2026)
+## Current staging and production operating note (29 December 2026)
 
-For current Pages/Worker/D1 identities, passkey provisioning, active PRs, exact-head checks and remaining gates, read [docs/CURRENT_STAGING_OPERATIONS.md](docs/CURRENT_STAGING_OPERATIONS.md) and [docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md](docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). DEC-071 separately authorises the dedicated Next staging backend/sync foundation only. PRs #278–#283 are merged to `staging-next`; #280–#283 were merged in dependency order using merge commits. D1 migration 0007 remains unapplied; live browser/iPhone sync acceptance, legacy migration and rollback remain open. Staging previews are public because Cloudflare Access is deliberately disabled, so use synthetic data only. Production and legacy resources remain protected; this approval does not authorise real-data migration or production cutover.
+For current Pages/Worker/D1 identities, passkey provisioning, exact staging environment boundaries and remaining gates, read [docs/CURRENT_STAGING_OPERATIONS.md](docs/CURRENT_STAGING_OPERATIONS.md) and [docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md](docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md). Their dated addenda are the current operational supplements; older entries remain historical evidence.
 
+- PR #347 is merged to `main` at `5e98818e166c56bae22afc6909a10bc2ee4b20bd`. Exact-head frontend CI passed and the production Pages deployment workflow completed successfully. This is not equivalent to complete user-device conflict/sync acceptance.
+- PR #348 is the Settings cleanup and local export timestamp change, open against `main` while exact-head checks run. It does not change financial data, sync logic, server state, or Cloudflare configuration.
+- Next local recovery is browser-local IndexedDB; JSON export is a portable local file. The displayed export timestamp records browser download initiation only. Neither is a cloud-backup timestamp; Google Drive backup is not connected to the current Next flow.
+- Keep public previews synthetic-only. Do not infer full sync acceptance, real-data migration completion, or production cutover from CI or a successful deployment workflow. Preserve production and legacy resources unless the user separately approves a specific action.
 ## Mandatory rules
 
 ### Product preservation and modernisation rule (DEC-036)

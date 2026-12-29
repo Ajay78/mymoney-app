@@ -14,14 +14,9 @@ import ReportsWorkspace from "./transactions/ReportsWorkspace";
 import SecureAccessPanel from "./SecureAccessPanel";
 import WorkspaceSyncPanel from "./WorkspaceSyncPanel";
 import LegacyImportRecoveryPanel from "./LegacyImportRecoveryPanel";
-import { connectWorkspaceSync, readWorkspaceImportPreflightState, resolveWorkspaceConflictChoices, stopWorkspaceSync } from "./auth/workspace-sync-runtime";
 import { getWorkspaceSnapshot, hydrateWorkspaceFromRemote, setWorkspaceSyncBootstrapPending } from "./transactions/store";
+import { connectWorkspaceSync, resolveWorkspaceConflictChoices, stopWorkspaceSync } from "./auth/workspace-sync-runtime";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, WORKSPACE_STORAGE_KEY, type WorkspaceImportPreview } from "./transactions/store";
-import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
-import { buildLegacyMigrationManifest, verifyMigrationSourceFingerprint, type MigrationDryRunManifest } from "./transactions/legacy-migration-safety";
-import { buildLegacyImportPreflight, type LegacyImportPreflight } from "./transactions/legacy-import-preflight";
-import { runProductionLegacyImport } from "./transactions/legacy-import-settings-runner";
-import { createSyntheticLegacyBackupFixture, isApprovedSyntheticLegacyFixture } from "./transactions/synthetic-legacy-fixture";
 import { createLocalCheckpointNow, getLocalBackupStatus, listLocalCheckpoints, readLocalCheckpoint, subscribeLocalBackupStatus, type BackupStatus, type LocalCheckpoint } from "./backup/backup-manager";
 import { getWorkspaceWriteLock, subscribeWorkspaceWriteLock } from "./auth/workspace-write-gate";
 import { inspectLegacyImportRecoveryAtStartup } from "./transactions/legacy-import-startup-recovery";
@@ -108,13 +103,8 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   ];
   const [importDraft, setImportDraft] = useState("");
   const [importPreview, setImportPreview] = useState<WorkspaceImportPreview | null>(null);
-  const [legacyPreview, setLegacyPreview] = useState<LegacyMigrationResult | null>(null);
-  const [legacyManifest, setLegacyManifest] = useState<MigrationDryRunManifest | null>(null);
-  const [legacyPreflight, setLegacyPreflight] = useState<LegacyImportPreflight | null>(null);
-  const [legacyPreflightMessage, setLegacyPreflightMessage] = useState("");
-  const [legacyFileName, setLegacyFileName] = useState("");
-  const [legacySourceBytes, setLegacySourceBytes] = useState<Uint8Array | null>(null);
   const [dataMessage, setDataMessage] = useState("");
+  const [lastExportAt, setLastExportAt] = useState<string | null>(() => { try { return window.localStorage.getItem("mymoney:last-local-export-at"); } catch { return null; } });
   const [busy, setBusy] = useState(false);
   const [backupStatus, setBackupStatus] = useState<BackupStatus>(() => getLocalBackupStatus(WORKSPACE_STORAGE_KEY));
   const [checkpoints, setCheckpoints] = useState<Omit<LocalCheckpoint, "payload">[]>([]);
@@ -163,7 +153,10 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       anchor.href = url;
       anchor.download = `my-money-local-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setDataMessage("Local data file exported. Store it somewhere private and secure.");
+      const exportedAt = new Date().toISOString();
+      setLastExportAt(exportedAt);
+      try { window.localStorage.setItem("mymoney:last-local-export-at", exportedAt); } catch { /* Keep the visible timestamp for this session if storage is unavailable. */ }
+      setDataMessage("Local data file export started. Store the downloaded file somewhere private and secure.");
     } catch (error) { setDataMessage(error instanceof Error ? error.message : "Could not export this workspace."); }
   }
   async function selectImport(file?: File) {
@@ -178,69 +171,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     } catch (error) { setDataMessage(error instanceof Error ? error.message : "Could not validate this file."); }
     finally { setBusy(false); }
   }
-  async function previewLegacyFile(file?: File) {
-    setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null);
-    if (!file) return;
-    setBusy(true);
-    try {
-      const sourceBytes = new Uint8Array(await file.arrayBuffer());
-      setLegacySourceBytes(sourceBytes);
-      const sourceText = new TextDecoder("utf-8", { fatal: true }).decode(sourceBytes);
-      const parsed: unknown = JSON.parse(sourceText);
-      const result = convertLegacyBackup(parsed);
-      const manifest = await buildLegacyMigrationManifest(sourceText, result, undefined, undefined, sourceBytes);
-      setLegacyFileName(file.name);
-      setLegacyPreview(result);
-      setLegacyManifest(manifest);
-      if (result.candidate) {
-        try {
-          const verified = await verifyMigrationSourceFingerprint(sourceBytes, manifest.source.sha256);
-          const remote = await readWorkspaceImportPreflightState();
-          const preflight = buildLegacyImportPreflight({
-            ...remote,
-            candidate: result.candidate,
-            sourceFingerprintVerified: verified,
-            mapperErrorCount: result.issues.filter(item => item.severity === "error").length,
-            mutationInFlight: remote.mutationInFlight
-          });
-          setLegacyPreflight(preflight);
-        } catch (error) {
-          setLegacyPreflightMessage(error instanceof Error ? error.message : "The live workspace could not be safely checked.");
-        }
-      }
-      setDataMessage(result.issues.some(item => item.severity === "error")
-        ? "Dry run finished. Review the blocking issues below; nothing was imported."
-        : "Dry run finished. The candidate is reviewable; nothing was imported.");
-    } catch (error) {
-      setDataMessage(error instanceof Error ? error.message : "Could not read this legacy backup file.");
-    } finally { setBusy(false); }
-  }
-  function downloadSyntheticLegacyFixture() {
-    const blob = new Blob([JSON.stringify(createSyntheticLegacyBackupFixture(), null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = "my-money-synthetic-legacy-staging-fixture.json";
-    document.body.appendChild(anchor); anchor.click(); anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setDataMessage("Synthetic-only migration fixture downloaded. This exact fixture is the only file accepted by the public staging import action.");
-  }
-  async function runProductionLegacyImportFromSettings() {
-    if (!legacyPreview?.candidate || !legacyManifest?.importEligible || !legacyPreflight?.eligible || !legacySourceBytes || isApprovedSyntheticLegacyFixture(legacySourceBytes)) return;
-    const confirmed = window.confirm("This will upload your selected personal financial backup to your authenticated PRODUCTION My Money workspace and replace its current records in one atomic operation. A verified local rollback checkpoint and recovery journal will be created first. Do not continue unless the dry-run preview is correct. Continue?");
-    if (!confirmed) return;
-    setBusy(true);
-    try {
-      const result = await runProductionLegacyImport({ candidate: legacyPreview.candidate, sourceBytes: legacySourceBytes, sourceSha256: legacyManifest.source.sha256, mapperVersion: legacyManifest.mapperVersion, mapperErrorCount: legacyPreview.issues.filter(item => item.severity === "error").length });
-      if (result.outcome === "committed") {
-        setDataMessage("Production migration committed. The server read-back, full collection reconciliation and audit evidence passed.");
-        setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null);
-      } else if (result.outcome === "not_committed") setDataMessage(result.reason ?? "The production import was not committed. The original workspace is unchanged.");
-      else setDataMessage("Migration is safely blocked and workspace editing/sync remain paused: " + (result.reason ?? "review recovery before continuing."));
-    } catch (error) {
-      setDataMessage(error instanceof Error ? error.message : "Production migration could not start. No import was confirmed.");
-    } finally { setBusy(false); }
-  }
+
   function confirmImport() {
     if (!importDraft || !importPreview) return;
     setBusy(true);
@@ -283,48 +214,10 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       </li>)}</ul> : <p className="settings-footnote">No local recovery points have been created yet.</p>}
       <p className="settings-footnote">Important: browser recovery points are not an off-device backup. Clearing website data, losing this device or browser storage eviction can remove them. Keep using Export local data for a portable copy. Remote backup is not connected.</p>
     </section>
-    <section className="settings-card" aria-labelledby="settings-legacy-title">
-      <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">⌕</span><span><h2 id="settings-legacy-title">Legacy backup · dry run</h2><p>Check an older My Money backup before any migration decision.</p></span></div>
-      <p className="settings-footnote">The file is read locally in this browser. The dry run is read-only. Production import is restricted to this exact production origin, an authenticated owner workspace, and a personal backup that passes every preflight check.</p>
-      {window.location.hostname === "staging-next.mymoney-next-staging.pages.dev" && !isTestWorkspaceEnabled() && <div className="settings-data-actions">
-        <button type="button" className="ds-button ds-button--secondary" disabled={busy} onClick={downloadSyntheticLegacyFixture}>Download synthetic test backup</button>
-      </div>}
-      <div className="settings-data-actions">
-        <label className="ds-button ds-button--secondary settings-import-label">Choose legacy backup<input type="file" accept="application/json,.json" disabled={busy} onChange={(event) => void previewLegacyFile(event.currentTarget.files?.[0])} /></label>
-        {legacyPreview && <button type="button" className="ds-button ds-button--ghost" onClick={() => { setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null); }}>Clear dry run</button>}
-      </div>
-      {legacyPreview && <div className="settings-import-preview" role="region" aria-label="Legacy migration dry-run results">
-        <strong>{legacyFileName} · {legacyPreview.candidate ? "Candidate checks passed" : "Review required"}</strong>
-        {legacyManifest && <p><strong>Source SHA-256:</strong> <code style={{ overflowWrap: "anywhere" }}>{legacyManifest.source.sha256}</code><br />{legacyManifest.source.byteLength.toLocaleString("en-IN")} bytes · mapper {legacyManifest.mapperVersion} · {legacyManifest.source.totalRecordCount} source records including {legacyManifest.source.nestedRepaymentCount} nested repayments.</p>}
-        <p>{legacyPreview.candidate ? "A conversion candidate was built in memory. It has not changed this workspace." : "Blocking issues were found. No candidate can be used for import."} The manifest is a local dry-run summary only; no source file is uploaded or changed.</p>
-        {legacyManifest && <p>{legacyManifest.diagnostics.blockingCount} blocking issues · {legacyManifest.diagnostics.warningCount} warnings · import eligible: {String(legacyManifest.importEligible)}.</p>}
-        {legacyManifest?.target.collectionCounts && <p>{legacyManifest.target.totalRecordCount} remote records across {Object.keys(legacyManifest.target.collectionCounts).length} synced collections · {legacyManifest.target.settingsCount} non-default settings · {legacyManifest.target.retainedLocalAuditCount} local audit events retained separately.</p>}
-        {legacyPreflight && <div className="settings-migration-preflight" role="region" aria-label="Read-only live workspace preflight">
-          <p><strong>Live workspace comparison · revision {legacyPreflight.workspaceRevision}</strong></p>
-          <p>{legacyPreflight.changes.inserts} inserts · {legacyPreflight.changes.updates} updates · {legacyPreflight.changes.deletes} deletes · {legacyPreflight.changes.settings} settings changes · {legacyPreflight.changes.total} total atomic changes.</p>
-          <p>Exact request size: {legacyPreflight.requestByteLength === null ? "not calculated (change limit exceeded or revision unavailable)" : `${legacyPreflight.requestByteLength.toLocaleString("en-IN")} bytes`} · limits: {legacyPreflight.limits.maxChanges} changes / {legacyPreflight.limits.maxRequestBytes.toLocaleString("en-IN")} bytes.</p>
-          <p><strong>{legacyPreflight.eligible ? "Preflight checks passed" : "Preflight blocked"}</strong></p>
-          {legacyPreflight.blockers.length > 0 && <ul>{legacyPreflight.blockers.map((item, index) => <li key={index}>{item}</li>)}</ul>}
-        </div>}
-        {legacyPreflightMessage && <p role="status"><strong>Live workspace preflight unavailable:</strong> {legacyPreflightMessage}</p>}
-        {window.location.hostname === "mymoney-next.pages.dev" && !isTestWorkspaceEnabled() && new URLSearchParams(window.location.search).get("testData") !== "1" && legacyPreview?.candidate && legacyManifest?.importEligible && legacyPreflight?.eligible && legacyPreflight.changes.total > 0 && legacySourceBytes && !isApprovedSyntheticLegacyFixture(legacySourceBytes) && <div className="settings-data-actions"><button type="button" className="ds-button ds-button--primary" disabled={busy} onClick={() => void runProductionLegacyImportFromSettings()}>Import into production</button></div>}
-        {legacyManifest?.diagnostics.unmappedSettings.length ? <p>Settings not mapped: {legacyManifest.diagnostics.unmappedSettings.join(", ")}.</p> : null}
-        <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
-        {legacyPreview.financialProjection && <div className="settings-migration-projection">
-          <p><strong>Projected balances through {legacyPreview.financialProjection.asOfDate}</strong></p>
-          <p>{legacyPreview.financialProjection.accountPostingCount} account postings · {legacyPreview.financialProjection.poolPostingCount} Lending Pool postings</p>
-          <ul>{legacyPreview.financialProjection.accountBalances.map(account => <li key={account.accountId}>{account.name}: {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(account.calculatedMinor / 100)}</li>)}</ul>
-          {legacyPreview.financialProjection.poolBalanceMinor !== null && <p>Projected Lending Pool balance: {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(legacyPreview.financialProjection.poolBalanceMinor / 100)}</p>}
-          <p>These are calculated projections, not lender or bank statement reconciliations.</p>
-        </div>}
-        <p><strong>{legacyPreview.issues.filter(item => item.severity === "error").length} blocking issues · {legacyPreview.issues.filter(item => item.severity === "warning").length} warnings</strong></p>
-        {legacyPreview.issues.length > 0 && <ul>{legacyPreview.issues.slice(0, 30).map((item, index) => <li key={index}><strong>{item.collection}{item.field ? ` · ${item.field}` : ""}:</strong> {item.message}</li>)}</ul>}
-        {legacyPreview.issues.length > 30 && <p>Showing the first 30 issues. The complete source file remains unchanged.</p>}
-      </div>}
-      <p className="settings-footnote">This preview processes the selected file locally; it is not uploaded during the dry run. The live comparison is read-only. The production import action appears only when the candidate passes manifest checks and the authenticated live atomic preflight. Tapping it opens a separate confirmation; no import is submitted unless you confirm.</p>
-    </section>
+    {/* One-time migration tools remain in the codebase but are hidden after migration; they can be re-enabled deliberately if needed. */}
     <section className="settings-card" aria-labelledby="settings-data-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Local data file</h2><p>Export a private copy or restore a validated file.</p></span></div>
+      <p className="settings-footnote" role="status">Last local file export: <strong>{lastExportAt ? new Date(lastExportAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Not recorded on this device yet"}</strong>. This is separate from automatic local recovery and does not indicate a cloud backup.</p>
       <p className="settings-footnote">This is a device-local JSON file, not cloud backup or sync. Files contain financial records: keep them private. The current public staging preview is for synthetic test data only—never import personal financial data here.</p>
       <div className="settings-data-actions">
         <button type="button" className="ds-button ds-button--primary" onClick={exportBackup}>Export local data</button>

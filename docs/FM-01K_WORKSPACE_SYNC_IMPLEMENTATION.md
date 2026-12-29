@@ -78,3 +78,12 @@ No real financial records have been imported or synced. No production or legacy 
 - PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
 - Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
 - Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.
+
+
+## 29 December 2026 — conflict resolution and Settings status addendum
+
+- PR #347 is merged to `main` at `5e98818e166c56bae22afc6909a10bc2ee4b20bd`. Its exact-head frontend verification passed (run 52445785663); the production Pages workflow for the merge commit completed successfully (run 52446246079). This is deployment-workflow evidence, not proof that all device/server conflict scenarios have passed user acceptance.
+- The reported granular conflict-resolution crash was caused by treating a full workspace snapshot as a collection map. The fix passes normalized collection arrays and a dedicated workspace-settings row into the choice application logic.
+- PR #348 is a separate Settings presentation cleanup. It retains local IndexedDB recovery and local JSON export/restore, removes one-time legacy import controls from normal Settings, and conditionally hides an empty legacy recovery panel. Its export timestamp is local to the current browser/device and records download initiation only; it is not cloud-backup evidence.
+- Google Drive backup is not connected to the current Next flow. Local recovery, portable JSON export, and authenticated workspace sync must remain clearly distinguished in UI and documentation.
+- Remaining acceptance must include local-versus-server conflict choice persistence, retry behaviour, and server read-back after the chosen resolution. Do not mark sync fully accepted solely because the crash fix deployed.
