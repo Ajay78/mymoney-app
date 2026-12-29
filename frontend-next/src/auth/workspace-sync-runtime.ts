@@ -6,6 +6,7 @@ import {
 } from "./workspace-sync";
 import type { WorkspaceSnapshot } from "../transactions/store";
 import { assertWorkspaceWritable, withTrustedWorkspaceWrite } from "./workspace-write-gate";
+import { buildSyncConflictReview, applySyncConflictChoices, type SyncConflictReview, type SyncConflictChoice } from "./workspace-sync-conflict-review";
 
 export type WorkspaceSyncStatus = "checking" | "signed-out" | "connecting" | "synced" | "syncing" | "offline" | "conflict" | "needs-attention" | "unavailable";
 type PendingQueue = { workspaceId: string; base: WorkspaceSnapshot; baseSettings: Record<string, unknown>; local: WorkspaceSnapshot; revision: number; revisions: Record<string, number> };
@@ -475,6 +476,49 @@ async function drainQueue(): Promise<void> {
     publish("needs-attention", "Workspace kept changing during sync. Local changes are preserved; retry when ready.");
   })().finally(() => { draining = null; });
   return draining;
+}
+
+export function getWorkspaceConflictReview(): SyncConflictReview {
+  if (status !== "conflict" || !conflictBase || !conflictLocal || !baseSnapshot) {
+    return { items: [], twoWay: false };
+  }
+  const twoWay = initialHydrationConflict;
+  return buildSyncConflictReview(
+    twoWay ? {} : toRemoteCollections(conflictBase),
+    toRemoteCollections(conflictLocal),
+    toRemoteCollections(baseSnapshot),
+    twoWay
+  );
+}
+
+export async function resolveWorkspaceConflictChoices(choices: Record<string, SyncConflictChoice>): Promise<void> {
+  try {
+    assertWorkspaceWritable();
+    if (status !== "conflict" || !conflictBase || !conflictLocal || !baseSnapshot || !workspaceState || !activeWorkspaceId) {
+      throw new Error("There is no active workspace conflict to resolve.");
+    }
+    const review = getWorkspaceConflictReview();
+    if (!review.items.length) throw new Error("No record-level conflicts are available to review.");
+    const merged = mergeWorkspaceSnapshots(conflictBase, baseSnapshot, conflictLocal);
+    const collections = applySyncConflictChoices(
+      merged.snapshot as unknown as Record<string, unknown[]>,
+      toRemoteCollections(conflictLocal),
+      review,
+      choices
+    );
+    const resolved = { ...merged.snapshot, ...(collections as unknown as Partial<WorkspaceSnapshot>) };
+    latestLocal = resolved;
+    applySyncedSnapshot(applyLocalSnapshot, resolved);
+    conflictBase = null; conflictLocal = null; initialHydrationConflict = false;
+    await persistQueue({
+      workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: resolved,
+      revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions
+    });
+    publish("syncing", "Your selected device/server records are being saved atomically. Both original copies remain archived until verification.");
+    await drainQueue();
+  } catch (error) {
+    publish("needs-attention", error instanceof Error ? error.message : "Workspace conflict resolution could not be saved. Both copies remain available.");
+  }
 }
 
 export async function resolveWorkspaceConflict(preference: "server" | "device"): Promise<void> {
