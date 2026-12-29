@@ -108,8 +108,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [cashAdjustments, setCashAdjustmentsState] = useState<CashAdjustment[]>(getSharedCashAdjustments);
   function setCashAdjustments(update: CashAdjustment[] | ((current: CashAdjustment[]) => CashAdjustment[]), reason?: string) {
     const next = typeof update === "function" ? update(cashAdjustments) : update;
-    try { setSharedCashAdjustments(next, reason); setCashAdjustmentsState(next); setFormError(""); }
-    catch (error) { setFormError(error instanceof Error ? error.message : "Could not save cash adjustment."); }
+    try { setSharedCashAdjustments(next, reason); setCashAdjustmentsState(next); setFormError(""); return true; }
+    catch (error) { setFormError(error instanceof Error ? error.message : "Could not save balance adjustment."); return false; }
   }
   const [reconciliations, setReconciliationsState] = useState<Reconciliation[]>(getSharedReconciliations);
   function setReconciliations(update: Reconciliation[] | ((current: Reconciliation[]) => Reconciliation[])) {
@@ -766,7 +766,8 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     if (!account) { setFormError("Choose an account before recording a balance adjustment."); return; }
     if (!Number.isFinite(value) || value <= 0 || Math.abs(value * 100 - Math.round(value * 100)) > 1e-7 || !adjustmentReason.trim() || !adjustmentDate || adjustmentDate > today || (account.openingDate && adjustmentDate < account.openingDate)) { setFormError("Enter a valid amount (up to two decimal places), date and reason. The date must be within the account active period."); return; }
     if (adjustmentDirection === "decrease" && value > balanceOn(account, adjustmentDate)) { setFormError("This decrease cannot make the account balance negative on that date."); return; }
-    setCashAdjustments((items) => [...items, { id: `adj-${Date.now()}`, accountId: account.id, date: adjustmentDate, direction: adjustmentDirection, amount: value, reason: adjustmentReason.trim() }], adjustmentReason.trim());
+    const saved = setCashAdjustments((items) => [...items, { id: `adj-${Date.now()}`, accountId: account.id, date: adjustmentDate, direction: adjustmentDirection, amount: value, reason: adjustmentReason.trim() }], adjustmentReason.trim());
+    if (!saved) return;
     setAdjustmentAmount(""); setAdjustmentReason(""); setAdjustmentDate(today); setAdjustmentDirection("increase"); setCashAdjustmentOpen(false); setFormError("");
   }
   function saveReconciliation(event: FormEvent<HTMLFormElement>) {
