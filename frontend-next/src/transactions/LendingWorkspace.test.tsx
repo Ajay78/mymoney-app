@@ -13,6 +13,11 @@ describe("Personal Lending workspace presentation", () => {
     resetTransactionWorkspaceStore();
   });
 
+  const expandBorrowerLoans = () => {
+    const toggle = screen.queryByRole("button", { name: /Expand loans/ });
+    if (toggle) fireEvent.click(toggle);
+  };
+
   it("shows the new overview hierarchy without changing the workspace data", () => {
     const before = getWorkspaceSnapshot();
     render(<LendingWorkspace />);
@@ -38,6 +43,7 @@ describe("Personal Lending workspace presentation", () => {
     const borrowerGroup = container.querySelector(".lend-borrower-group");
     expect(borrowerGroup).toBeInTheDocument();
     expect(borrowerGroup).toHaveTextContent("Settled Test Borrower");
+    expandBorrowerLoans();
     expect(borrowerGroup?.querySelector(".lend-loan-card")).toHaveTextContent("Settled");
   });
 
@@ -142,6 +148,7 @@ describe("Personal Lending workspace presentation", () => {
       date, monthlyInterestRate: 2, paymentMode: "Account", accountId, repayments: [],
     }] });
     render(<LendingWorkspace />);
+    expandBorrowerLoans();
     fireEvent.click(screen.getByRole("button", { name: /Repayment/ }));
     fireEvent.change(screen.getByLabelText("Principal received (₹)"), { target: { value: "1000" } });
     fireEvent.change(screen.getByLabelText("Interest actually received (₹)"), { target: { value: "20" } });
@@ -164,6 +171,7 @@ describe("Personal Lending workspace presentation", () => {
       date, monthlyInterestRate: 0, paymentMode: "Account", accountId, repayments: [],
     }] });
     render(<LendingWorkspace />);
+    expandBorrowerLoans();
     fireEvent.click(screen.getByRole("button", { name: /Repayment/ }));
     const selects = screen.getByRole("dialog").querySelectorAll("select");
     expect(selects).toHaveLength(2);
@@ -225,6 +233,7 @@ describe("Personal Lending workspace presentation", () => {
       date, monthlyInterestRate: 2, paymentMode: "Account", accountId, repayments: [],
     }] });
     render(<LendingWorkspace />);
+    expandBorrowerLoans();
     fireEvent.click(screen.getByRole("button", { name: /Repayment/ }));
     fireEvent.click(screen.getByRole("button", { name: "Interest only" }));
     expect(screen.queryByLabelText("Principal received (₹)")).not.toBeInTheDocument();
@@ -247,6 +256,7 @@ describe("Personal Lending workspace presentation", () => {
       date, monthlyInterestRate: 0, paymentMode: "Account", accountId, repayments: [],
     }] });
     render(<LendingWorkspace />);
+    expandBorrowerLoans();
     fireEvent.click(screen.getByRole("button", { name: /Repayment/ }));
     fireEvent.change(screen.getByLabelText("Principal received (₹)"), { target: { value: "100" } });
     const future = new Date(now.getFullYear(), now.getMonth(), now.getDate()+1);
@@ -266,6 +276,7 @@ describe("Personal Lending workspace presentation", () => {
       ],
     }] });
     render(<LendingWorkspace />);
+    expandBorrowerLoans();
     fireEvent.click(screen.getByText("Loan activity · 3 events"));
     const timeline = screen.getByText("Loan activity · 3 events").parentElement!;
     expect(timeline.textContent).toContain("Principal lent");
@@ -281,6 +292,7 @@ describe("Personal Lending workspace presentation", () => {
       repayments: [{ id: "pending-interest-settlement-repayment", principal: 1000, interest: 0, interestDue: 40, date: "2026-12-01" }],
     }] });
     render(<LendingWorkspace />);
+    expandBorrowerLoans();
     expect(screen.getByText("Principal recovered")).toBeInTheDocument();
     expect(screen.getByText("₹40.00 interest still pending.")).toBeInTheDocument();
   });

@@ -236,7 +236,7 @@ export function deriveLendingPoolProjection(args: {
     }
   }
   for (const loan of args.loans) for (const repayment of loan.repayments) {
-    if (duplicateLoanIds.has(loan.id) || duplicateRepaymentIds.has(repayment.id)) continue;
+    if (duplicateLoanIds.has(loan.id) || duplicateRepaymentIds.has(repayment.id) || loan.balanceAffecting === false) continue;
     const mode = repayment.paymentMode;
     if (repayment.balanceAffecting !== false
       && (repayment.raw.balanceAffecting === undefined || typeof repayment.raw.balanceAffecting === "boolean")
@@ -295,7 +295,9 @@ export function deriveLendingPoolProjection(args: {
   }
 
   for (const loan of args.loans) for (const repayment of loan.repayments) {
-    if (duplicateLoanIds.has(loan.id) || duplicateRepaymentIds.has(repayment.id)) continue;
+    // Historical loans remain visible in borrower history, but none of their
+    // repayments may create current account or Lending Pool movements.
+    if (duplicateLoanIds.has(loan.id) || duplicateRepaymentIds.has(repayment.id) || loan.balanceAffecting === false) continue;
     if (repayment.raw.balanceAffecting !== undefined && typeof repayment.raw.balanceAffecting !== "boolean") {
       issues.push({ code: "invalid-source", sourceRecordType: "repayment", sourceRecordId: repayment.id, message: "Malformed balanceAffecting flag; repayment was suppressed pending review." });
       continue;

@@ -271,4 +271,21 @@ describe("FM-01E D3 Lending and Lending Pool pure projection", () => {
     expect(historicalPoolLoan.principalMinor).toBe(1500000);
   });
 
+  it("excludes repayments under a historical Pool loan even when the repayment flag is absent", () => {
+    const historicalPoolLoan = loan({ id: "historical-pool-loan", principal: 15000, date: "2025-05-12",
+      paymentMode: "Lending Pool", balanceAffecting: false,
+      repayments: [{ id: "historical-pool-repayment", principal: 10000, interest: 600,
+        date: "2025-08-12", paymentMode: "Lending Pool" }] }).value;
+    const result = deriveLendingPoolProjection({
+      accounts: [], transactions: [], cashAdjustments: [], loans: [historicalPoolLoan],
+      poolFunds: [], poolAdjustments: [],
+      poolOpening: adaptLegacyLendingPoolOpening({ amount: 20000, date: "2025-01-01" }).value,
+      asOfDate: day("2026-12-31"),
+    });
+    expect(result.poolBalanceMinor).toBe(2000000);
+    expect(result.poolPostings).toEqual([]);
+    expect(result.issues).toEqual([]);
+    expect(historicalPoolLoan.repayments[0].principalMinor).toBe(1000000);
+  });
+
 });
