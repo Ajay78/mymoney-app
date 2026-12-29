@@ -370,6 +370,15 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setFormError("");
   }
 
+  function removeBalanceAdjustment(account: Account, adjustment: CashAdjustment) {
+    if (!window.confirm(`Delete this balance adjustment of ${formatMoney(adjustment.amount)} dated ${adjustment.date}? The account balance will be recalculated. This cannot be undone.`)) return;
+    const saved = setCashAdjustments(
+      (current) => current.filter((item) => item.id !== adjustment.id),
+      `Deleted balance adjustment for ${account.name}: ${adjustment.reason}`,
+    );
+    if (saved) setFormError("");
+  }
+
   function removeAccount(account: Account) {
     const workspace = getWorkspaceSnapshot();
     const linkedRecords = findAccountReferences(account.id, {
@@ -899,7 +908,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
             {breakdown.undated > 0 && <small>{breakdown.undated} linked record(s) without a valid date are excluded.</small>}
           </details>; })()}
         </div>}<div className="tw-form-actions"><button className="ds-button ds-button--primary" type="submit">Save reconciliation</button><button className="ds-button ds-button--ghost" type="button" onClick={() => setReconciliationOpen(false)}>Cancel</button></div></form>}
-        <div className="tw-detail-history"><h4>Balance adjustment history</h4>{adjustmentsFor(account.id).length ? adjustmentsFor(account.id).slice().sort((a,b)=>b.date.localeCompare(a.date)).map((item) => <div key={item.id}><span>{item.date} · {item.reason}</span><strong>{item.direction === "increase" ? "+" : "−"}{formatMoney(item.amount)}</strong></div>) : <p>No adjustments recorded.</p>}</div>
+        <div className="tw-detail-history"><h4>Balance adjustment history</h4>{adjustmentsFor(account.id).length ? adjustmentsFor(account.id).slice().sort((a,b)=>b.date.localeCompare(a.date)).map((item) => <div key={item.id}><span>{item.date} · {item.reason}</span><strong>{item.direction === "increase" ? "+" : "−"}{formatMoney(item.amount)}</strong><button className="ds-button ds-button--ghost" type="button" aria-label={`Delete adjustment ${item.date} ${formatMoney(item.amount)}`} onClick={() => removeBalanceAdjustment(account, item)}>Delete</button></div>) : <p>No adjustments recorded.</p>}</div>
         <div className="tw-detail-history"><h4>Reconciliation history</h4>{reconciliations.filter((item) => item.accountId === account.id).slice().sort((a,b)=>b.date.localeCompare(a.date)).map((item) => <div key={item.id}><span>{item.date} · Actual {formatMoney(item.actualBalance)} · App {formatMoney(item.appBalance)}</span><strong>{item.difference > 0 ? "+" : ""}{formatMoney(item.difference)}</strong></div>)}{!reconciliations.some((item) => item.accountId === account.id) && <p>No reconciliations saved.</p>}</div>
         {(() => {
           const transactionMovements = transactions.filter((item) => item.accountId === account.id || item.toAccountId === account.id).map((item) => {
