@@ -341,3 +341,14 @@ This dated note supplements the historical checkpoints above; it does not rewrit
 - PR #348 is the Settings cleanup/export timestamp change, currently open against `main` while verification and documentation reconciliation proceed. It hides one-time legacy migration controls from normal Settings, retains local recovery and JSON export/restore, and hides the recovery inspector only when no journal or error needs attention.
 - Next local recovery is browser-local IndexedDB. The Last local file export value is a device-local timestamp for when the browser initiated a JSON download; neither is a cloud-backup timestamp. The Next app's Google Drive backup is not connected.
 - Do not infer real-data migration completion, cross-device sync acceptance, or a production cutover from these PRs. Preserve the user's existing backup and records. Production data, Worker/D1 and Cloudflare configuration are outside PR #348's scope.
+
+
+## Documentation reconciliation and current release checkpoint — 29 December 2026
+
+This addendum supersedes earlier statements in this file that PR #348 is open or that earlier December checkpoints describe current branch state. PR #346, #347 and #348 are all merged to `main`; PR #348's merge commit is `910be90f073b9edd752fcd7a4a3c622a6642169b`. The production Pages workflow for that commit completed successfully (workflow run `52447587376`). This verifies the production frontend workflow only; it does not independently prove every local/server conflict-choice persistence, retry or read-back scenario on the user's device.
+
+At audit time, `main` contained 81 Markdown files and `staging-next` contained 80. The only Markdown path present on main and missing from staging-next was `docs/WORKSPACE_CONFLICT_RECONCILIATION_DESIGN.md`. The branches have diverged; do not use a blind branch merge to copy documentation. Bring the latest main documentation into staging-next using the established controlled workflow, preserve staging-only changes, and verify the resulting tree.
+
+**Sync development is paused by user direction (29 December).** Do not start additional sync features, protocol changes, or refactors. Only a confirmed defect or data-safety issue justifies reopening work. Treat current working behaviour as the baseline. Keep any remaining runtime acceptance observations separate from source-merge and deployment evidence.
+
+Legacy V1 documentation is retained as historical/reference material. It is not part of the current Next application operating guide and should not be deleted merely to make the production repository appear Next-only. The production Next Pages build deploys `frontend-next/dist`; repository documentation is maintained for developers and historical traceability, not served as the Next application UI.
