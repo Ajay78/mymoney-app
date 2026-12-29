@@ -11,8 +11,10 @@ describe("NSE stock quote client", () => {
         { symbol: "BAD", close: -1, date: "2026-12-28" },
       ] }),
     });
+    vi.stubGlobal("fetch", fetcher);
     const quotes = await fetchNseStockQuotes(["reliance", "TCS", "RELIANCE"]);
-    expect(fetcher).not.toHaveBeenCalled();
+    expect(fetcher).toHaveBeenCalledWith("/api/nse-stock-quotes", expect.objectContaining({ method: "POST" }));
+    vi.unstubAllGlobals();
     expect(quotes).toEqual([
       { symbol: "RELIANCE", close: 1450.25, date: "2026-12-28" },
       { symbol: "TCS", close: 3200, date: "2026-12-28" },
