@@ -121,14 +121,11 @@ function calendarElapsedMonths(startDate: string, endDate: string): number | nul
 
 export function lendingMonthCountForDate(loan: LendingLoanRecord, date: string, excludeRepaymentId = ""): number | null {
   const startDate = lendingInterestStartDate(loan, date, excludeRepaymentId);
-  const cumulativeMonths = (targetDate: string) =>
-    lendingMonthMatch(loan.date, targetDate) ?? calendarElapsedMonths(loan.date, targetDate);
-  const totalMonths = cumulativeMonths(date);
-  const monthsBeforeSegment = cumulativeMonths(startDate);
-  if (totalMonths === null || monthsBeforeSegment === null) return null;
-  // Derive each segment from the same original-loan month scale. This preserves
-  // the legacy anniversary tolerance while ensuring split periods add up.
-  return Math.max(0, totalMonths - monthsBeforeSegment);
+  // Each principal balance segment earns interest from its own start date.
+  // Applying the original loan's anniversary scale here can incorrectly count
+  // a new month only days after a principal repayment (for example, Dec 22–29
+  // can cross the original loan's Jan 1 tolerance window).
+  return lendingMonthMatch(startDate, date) ?? calendarElapsedMonths(startDate, date);
 }
 
 export function getLendingInterestPosition(
