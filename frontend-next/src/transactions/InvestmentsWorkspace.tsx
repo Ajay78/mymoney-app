@@ -93,10 +93,10 @@ export default function InvestmentsWorkspace() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
-  const [schemeSuggestions, setSchemeSuggestions] = useState<{ schemeCode: number; schemeName: string }[]>([]);\n  const [schemeSearchLoading, setSchemeSearchLoading] = useState(false);\n  const [savingHolding, setSavingHolding] = useState(false);
+  const [schemeSuggestions, setSchemeSuggestions] = useState<{ schemeCode: number; schemeName: string }[]>([]);\n  const [schemeSearchLoading, setSchemeSearchLoading] = useState(false);\n  const [selectedSchemeCode, setSelectedSchemeCode] = useState<number | null>(null);\n  const [savingHolding, setSavingHolding] = useState(false);
 
   useEffect(() => {
-    if (!showHoldingForm || type !== "Mutual Fund" || name.trim().length < 3) {
+    if (selectedSchemeCode !== null) return;\n    if (!showHoldingForm || type !== "Mutual Fund" || name.trim().length < 3) {
       setSchemeSuggestions([]);
       return;
     }
@@ -117,7 +117,7 @@ export default function InvestmentsWorkspace() {
         .catch(() => { if(active){setSchemeSuggestions([]);setSchemeSearchLoading(false);} });
     }, 180);
     return () => { active=false; controller.abort(); window.clearTimeout(timer); };
-  }, [name, type, showHoldingForm]);
+  }, [name, type, showHoldingForm, selectedSchemeCode]);
 
   const holdings = data.investmentHoldings.filter(item => !item.archived);
   const positions = useMemo(() => holdings.map(holding => ({
@@ -167,13 +167,13 @@ export default function InvestmentsWorkspace() {
   function clearMessages() { setError(""); setNotice(""); }
   function resetHoldingForm() {
     setShowHoldingForm(false); setEditingId(null); setName(""); setType("Mutual Fund");
-    setInvested(""); setOpeningValue(""); setOpeningDate(""); setHoldingDetails({}); clearMessages();
+    setInvested(""); setOpeningValue(""); setOpeningDate(""); setHoldingDetails({}); setSelectedSchemeCode(null); setSchemeSuggestions([]); setSchemeSearchLoading(false); clearMessages();
   }
   function startCreate() { resetHoldingForm(); setShowHoldingForm(true); }
   function startEdit(holding: InvestmentHolding) {
     setEditingId(holding.id); setName(holding.name); setType(holding.type);
     setInvested(amountInput(holding.openingInvestedPaise)); setOpeningValue(amountInput(holding.openingValuePaise));
-    setOpeningDate(holding.openingValuationDate ?? ""); setHoldingDetails({ ...(holding.details ?? {}) }); setShowHoldingForm(true); clearMessages();
+    setOpeningDate(holding.openingValuationDate ?? ""); setHoldingDetails({ ...(holding.details ?? {}) }); setSelectedSchemeCode(Number(holding.details?.schemeCode) || null); setShowHoldingForm(true); clearMessages();
   }
   async function saveHolding(event: React.FormEvent) {
     event.preventDefault();
@@ -189,7 +189,7 @@ export default function InvestmentsWorkspace() {
       const existing = data.investmentHoldings.find(item => item.id === editingId);
       if (!editingId && type === "Mutual Fund" && Number(holdingDetails.units) > 0) {
         try {
-          const selectedScheme = schemeSuggestions.find(item => item.schemeName.trim().toLocaleLowerCase("en-IN") === name.trim().toLocaleLowerCase("en-IN"));\n          const quote = selectedScheme ? await fetchMutualFundValuationBySchemeCode(name.trim(), Number(holdingDetails.units), selectedScheme.schemeCode) : await fetchMutualFundValuation(name.trim(), Number(holdingDetails.units));
+          const quote = selectedSchemeCode ? await fetchMutualFundValuationBySchemeCode(name.trim(), Number(holdingDetails.units), selectedSchemeCode) : await fetchMutualFundValuation(name.trim(), Number(holdingDetails.units));
           openingValuePaise = assertMinorUnits(quote.valuePaise);
           effectiveOpeningDate = quote.effectiveDate;
           navRefreshedOnCreate = true;
@@ -256,7 +256,7 @@ export default function InvestmentsWorkspace() {
     {showHoldingForm && <form className="investment-form-panel" onSubmit={saveHolding}>
       <div className="investment-panel-heading"><div><h3>{editingId ? "Edit holding" : "Add an investment holding"}</h3><p>For mutual funds, select the exact scheme, enter invested amount and units. The latest published NAV calculates the opening value automatically; manual value is a fallback.</p></div><button type="button" className="investment-text-button" onClick={resetHoldingForm}>Cancel</button></div>
       <div className="investment-form-grid">
-        <label>{holdingNameLabels[type]}<input value={name} onChange={e => { setName(e.target.value); setSchemeSuggestions([]); setSchemeSearchLoading(type === "Mutual Fund" && e.target.value.trim().length >= 3); }} placeholder={holdingNamePlaceholders[type]} list={type === "Mutual Fund" ? "mutual-fund-scheme-options" : undefined} autoComplete="off" required />{type === "Mutual Fund" && <><datalist id="mutual-fund-scheme-options">{schemeSuggestions.map(item => <option key={item.schemeCode} value={item.schemeName} />)}</datalist><small className="investment-scheme-status">{schemeSearchLoading ? "Searching schemes…" : schemeSuggestions.length ? `${schemeSuggestions.length} matching schemes available` : name.trim().length >= 3 ? "No suggestions yet; enter the exact full name to continue." : "Type at least 3 letters to search."}</small></>}</label>
+        <label>{holdingNameLabels[type]}<input value={name} onChange={e => { const value=e.target.value; const match=schemeSuggestions.find(item => item.schemeName.trim().toLocaleLowerCase("en-IN")===value.trim().toLocaleLowerCase("en-IN")); setSelectedSchemeCode(match?.schemeCode ?? null); setName(value); if(match){setSchemeSuggestions([match]);setSchemeSearchLoading(false);}else{setSchemeSuggestions([]);setSchemeSearchLoading(type === "Mutual Fund" && value.trim().length >= 3);} }} placeholder={holdingNamePlaceholders[type]} list={type === "Mutual Fund" ? "mutual-fund-scheme-options" : undefined} autoComplete="off" required />{type === "Mutual Fund" && <><datalist id="mutual-fund-scheme-options">{schemeSuggestions.map(item => <option key={item.schemeCode} value={item.schemeName} />)}</datalist><small className="investment-scheme-status">{schemeSearchLoading ? "Searching schemes…" : schemeSuggestions.length ? `${schemeSuggestions.length} matching schemes available` : name.trim().length >= 3 ? "No suggestions yet; enter the exact full name to continue." : "Type at least 3 letters to search."}</small></>}</label>
         <label>Investment type<select value={type} onChange={e => { const next = e.target.value as HoldingType; if (next !== type) setHoldingDetails({}); setType(next); }}>{types.map(item => <option key={item}>{item}</option>)}</select></label>
         <label>Invested amount (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={invested} onChange={e => setInvested(e.target.value)} placeholder="0.00" required /></label>
         <label>Opening current value (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={openingValue} onChange={e => setOpeningValue(e.target.value)} placeholder={type === "Mutual Fund" ? "Auto-calculated from NAV when units are entered" : "0.00"} required={type !== "Mutual Fund" || !(Number(holdingDetails.units) > 0)} /></label>
