@@ -1703,3 +1703,10 @@ The implementation batch now includes a read-only idempotency lookup foundation 
 - [ ] Keep personal-data import submission disabled pending final review and explicit approval.
 
 **EN-SYNC-01 update — 29 December 2026:** The first implementation is under review in PR #346. It adds record/field comparison in Settings, automatic combination of independent field edits, explicit per-field or record-level decisions, and synthetic unit coverage. PR #346 is not merged and is not deployed. CI is the next gate. The established staging-first path remains blocked by the conflicted main-to-staging PR #343; do not merge #346 to production. The feature must be retargeted to `staging-next` and tested on the dedicated synthetic staging workspace after #343 is safely reconciled.
+
+
+## 29 December 2026 — operational handoff supplement
+
+- PR #347's granular conflict-resolution crash fix is merged to `main` at `5e98818e166c56bae22afc6909a10bc2ee4b20bd`; exact-head frontend CI passed and the production Pages workflow completed. Keep end-to-end conflict-choice persistence, retry, and server read-back as separate runtime acceptance evidence.
+- PR #348 is a Settings usability/backup-clarity cleanup, not a new product module or financial feature. It retains device-local recovery and portable JSON export/restore, hides one-time legacy migration controls from normal Settings, and records the local export-download initiation time. No feature milestone status changes are implied.
+- README, current staging operations and FM-01K implementation notes now distinguish legacy V1 Google Drive backup from current Next IndexedDB recovery, local JSON export and authenticated workspace sync. Earlier roadmap status snapshots remain historical and must not be treated as today's live branch or deployment state.
