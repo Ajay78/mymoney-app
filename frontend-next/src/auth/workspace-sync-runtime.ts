@@ -275,7 +275,13 @@ export function downloadLatestPreSyncLocalArchive(): boolean {
 }
 
 export function workspaceDataMatches(left: WorkspaceSnapshot, right: WorkspaceSnapshot): boolean {
-  return JSON.stringify(toRemoteCollections(left)) === JSON.stringify(toRemoteCollections(right))
+  const normalize = (snapshot: WorkspaceSnapshot) => Object.fromEntries(
+    Object.entries(toRemoteCollections(snapshot)).map(([collection, rows]) => [
+      collection,
+      [...rows].sort((a, b) => identity(collection, a).localeCompare(identity(collection, b)))
+    ])
+  );
+  return JSON.stringify(normalize(left)) === JSON.stringify(normalize(right))
     && JSON.stringify(toRemoteSettings(left)) === JSON.stringify(toRemoteSettings(right));
 }
 
