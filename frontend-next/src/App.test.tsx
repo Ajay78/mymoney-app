@@ -1,5 +1,5 @@
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { acquireWorkspaceWriteLock } from "./auth/workspace-write-gate";
 
@@ -9,6 +9,7 @@ describe("My Money Next staging Home", () => {
     if (!HTMLDialogElement.prototype.close) HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); };
   });
   afterEach(() => {
+    vi.unstubAllGlobals();
     cleanup();
     window.history.pushState({}, "", "/");
     localStorage.removeItem("mymoney-appearance");
@@ -112,18 +113,21 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("button", { name: "Save loan" })).toHaveClass("ds-button");
   });
 
-  it("opens the functional Investments workspace and saves a holding with a dated valuation", () => {
+  it("opens the functional Investments workspace and saves a holding with a dated valuation", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
     window.history.pushState({}, "", "/?section=investments");
     render(<App />);
     expect(screen.getByRole("heading", { name: "Investments" })).toBeInTheDocument();
     expect(screen.queryByText("Navigation ready · Module not implemented")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Add holding/ }));
-    fireEvent.change(screen.getByLabelText("Fund / scheme name"), { target: { value: "Test Index Fund" } });
+    fireEvent.change(screen.getByLabelText("Exact fund / scheme name"), { target: { value: "Test Index Fund" } });
+    fireEvent.click(screen.getByText(/More Mutual Fund details/));
     expect(screen.getByLabelText("AMC")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("AMC"), { target: { value: "Sample AMC" } });
     fireEvent.change(screen.getByLabelText("Invested amount (₹)"), { target: { value: "10000" } });
     fireEvent.change(screen.getByLabelText("Opening current value (₹)"), { target: { value: "10500" } });
     fireEvent.change(screen.getByLabelText(/Opening valuation date/), { target: { value: "2026-12-01" } });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Create holding" })).not.toBeDisabled());
     fireEvent.click(screen.getByRole("button", { name: "Create holding" }));
     expect(screen.getByRole("button", { name: /Test Index Fund/ })).toBeInTheDocument();
     expect(screen.getByText("Sample AMC")).toBeInTheDocument();

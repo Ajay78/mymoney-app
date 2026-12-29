@@ -1,22 +1,23 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   calculateHoldingPosition, createBasisAdjustment, upsertManualValuation,
   type HoldingType, type InvestmentHolding, type InvestmentHoldingDetails,
 } from "../domain/investments";
-import { minorUnitsToRupees, rupeesToMinorUnits } from "../domain/money";
+import { assertMinorUnits, minorUnitsToRupees, rupeesToMinorUnits } from "../domain/money";
+import { fetchMutualFundValuation, fetchMutualFundValuationBySchemeCode, prefetchMutualFundNavFeed, searchMutualFundSchemes } from "../domain/mutual-fund-nav";
 import { getWorkspaceSnapshot, linkInvestmentContribution, setSharedInvestmentRecords, subscribeWorkspace } from "./store";
 import "./investments-workspace.css";
 
 const types: HoldingType[] = ["Mutual Fund", "Stocks", "EPF/PPF", "Gold", "Other"];
 const holdingNameLabels: Record<HoldingType, string> = {
-  "Mutual Fund": "Fund / scheme name",
+  "Mutual Fund": "Exact fund / scheme name",
   Stocks: "Company / security name",
   "EPF/PPF": "Account name",
   Gold: "Gold holding name",
   Other: "Asset name",
 };
 const holdingNamePlaceholders: Record<HoldingType, string> = {
-  "Mutual Fund": "e.g. Parag Parikh Flexi Cap Fund",
+  "Mutual Fund": "Paste full scheme name from Groww (include Direct/Regular and Growth/IDCW)",
   Stocks: "e.g. Reliance Industries",
   "EPF/PPF": "e.g. Employee Provident Fund",
   Gold: "e.g. 22K jewellery / Digital Gold",
@@ -91,6 +92,50 @@ export default function InvestmentsWorkspace() {
   const [transactionId, setTransactionId] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+  const [schemeSuggestions, setSchemeSuggestions] = useState<{ schemeCode: number; schemeName: string }[]>([]);
+  const [schemeSearchLoading, setSchemeSearchLoading] = useState(false);
+  const [schemeSearchError, setSchemeSearchError] = useState("");
+  const [selectedSchemeCode, setSelectedSchemeCode] = useState<number | null>(null);
+  const [savingHolding, setSavingHolding] = useState(false);
+
+  useEffect(() => {
+    if (selectedSchemeCode !== null) return;
+    const query = name.trim();
+    if (!showHoldingForm || type !== "Mutual Fund" || query.length < 3) {
+      setSchemeSuggestions([]);
+      setSchemeSearchLoading(false);
+      setSchemeSearchError("");
+      return;
+    }
+    let active = true;
+    let timeoutId: number | undefined;
+    const debounceId = window.setTimeout(() => {
+      const timeout = new Promise<never>((_, reject) => {
+        timeoutId = window.setTimeout(() => reject(new Error("Scheme search timed out. Check your connection and try again.")), 12000);
+      });
+      Promise.race([searchMutualFundSchemes(query), timeout])
+        .then(matches => {
+          if (!active) return;
+          setSchemeSuggestions(matches);
+          setSchemeSearchError("");
+        })
+        .catch(cause => {
+          if (!active) return;
+          setSchemeSuggestions([]);
+          setSchemeSearchError(cause instanceof Error ? cause.message : "Scheme search is temporarily unavailable.");
+        })
+        .finally(() => {
+          if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+          if (active) setSchemeSearchLoading(false);
+        });
+    }, 180);
+    return () => {
+      active = false;
+      window.clearTimeout(debounceId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, [name, type, showHoldingForm, selectedSchemeCode]);
 
   const holdings = data.investmentHoldings.filter(item => !item.archived);
   const positions = useMemo(() => holdings.map(holding => ({
@@ -103,35 +148,88 @@ export default function InvestmentsWorkspace() {
   const linkedTransactions = new Set(data.investmentContributions.map(item => item.transactionId));
   const eligibleTransactions = data.transactions.filter(item => item.kind === "Investment" && !item.systemManaged && !item.linkedRecordType && !item.recurringTemplateId && !item.recurringOccurrenceId && !item.lendingLoanId && !item.plannedPaymentId && item.amount > 0 && item.date <= today() && !linkedTransactions.has(item.id));
 
+  async function refreshMutualFundNavs() {
+    if (refreshing) return;
+    const eligible = holdings.filter(item => item.type === "Mutual Fund");
+    if (!eligible.length) { setNotice("Add a mutual fund holding to refresh NAV."); return; }
+    setRefreshing(true); clearMessages();
+    const createdAt = new Date().toISOString();
+    const outcomes = await Promise.all(eligible.map(async holding => {
+      try {
+        const units = Number(holding.details?.units);
+        if (!Number.isFinite(units) || units <= 0) throw new Error("Units held are missing or invalid.");
+        const code = Number(holding.details?.schemeCode);
+        const quote = Number.isSafeInteger(code) && code > 0 ? await fetchMutualFundValuationBySchemeCode(holding.name, units, code) : await fetchMutualFundValuation(holding.name, units);
+        return { holding, quote };
+      } catch (cause) {
+        return { holding, error: cause instanceof Error ? cause.message : "NAV could not be refreshed." };
+      }
+    }));
+    const successful = outcomes.filter((item): item is { holding: InvestmentHolding; quote: Awaited<ReturnType<typeof fetchMutualFundValuation>> } => "quote" in item);
+    if (successful.length) {
+      const next = successful.reduce((all, item) => upsertManualValuation(all, {
+        id: makeId("valuation"), holdingId: item.holding.id, effectiveDate: item.quote.effectiveDate,
+        createdAt, valuePaise: assertMinorUnits(item.quote.valuePaise),
+        note: `NAV ₹${item.quote.nav} × ${item.quote.units} units · ${item.quote.schemeName}`,
+        source: "amfi",
+      }), data.investmentValuations);
+      try { setSharedInvestmentRecords({ investmentValuations: next }, "Refresh mutual fund valuations from official AMFI NAVs"); }
+      catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save refreshed valuations."); setRefreshing(false); return; }
+    }
+    const failed = outcomes.filter(item => "error" in item);
+    setNotice(successful.length
+      ? `Refreshed ${successful.length} mutual fund ${successful.length === 1 ? "valuation" : "valuations"} from AMFI.${failed.length ? ` ${failed.length} could not be refreshed; previous values were kept.` : ""}`
+      : "No mutual fund valuations were refreshed. Existing values were kept.");
+    if (failed.length) setError(failed.map(item => `${item.holding.name}: ${item.error}`).join(" "));
+    setRefreshing(false);
+  }
   function clearMessages() { setError(""); setNotice(""); }
   function resetHoldingForm() {
     setShowHoldingForm(false); setEditingId(null); setName(""); setType("Mutual Fund");
-    setInvested(""); setOpeningValue(""); setOpeningDate(""); setHoldingDetails({}); clearMessages();
+    setInvested(""); setOpeningValue(""); setOpeningDate(""); setHoldingDetails({}); setSelectedSchemeCode(null); setSchemeSuggestions([]); setSchemeSearchLoading(false); clearMessages();
   }
   function startCreate() { resetHoldingForm(); setShowHoldingForm(true); }
   function startEdit(holding: InvestmentHolding) {
     setEditingId(holding.id); setName(holding.name); setType(holding.type);
     setInvested(amountInput(holding.openingInvestedPaise)); setOpeningValue(amountInput(holding.openingValuePaise));
-    setOpeningDate(holding.openingValuationDate ?? ""); setHoldingDetails({ ...(holding.details ?? {}) }); setShowHoldingForm(true); clearMessages();
+    setOpeningDate(holding.openingValuationDate ?? ""); setHoldingDetails({ ...(holding.details ?? {}) }); setSelectedSchemeCode(Number(holding.details?.schemeCode) || null); setShowHoldingForm(true); clearMessages();
   }
-  function saveHolding(event: React.FormEvent) {
+  async function saveHolding(event: React.FormEvent) {
     event.preventDefault();
+    if (savingHolding) return;
+    setSavingHolding(true);
     try {
       if (!name.trim()) throw new Error("Enter a holding name.");
       const openingInvestedPaise = rupeesToMinorUnits(invested);
-      const openingValuePaise = rupeesToMinorUnits(openingValue);
+      let openingValuePaise = openingValue.trim() ? rupeesToMinorUnits(openingValue) : assertMinorUnits(0);
+      let effectiveOpeningDate = openingDate;
+      let navRefreshedOnCreate = false;
+      let savedDetails = holdingDetails;
       if (openingInvestedPaise < 0 || openingValuePaise < 0) throw new Error("Amounts cannot be negative.");
       if (openingDate && !validDate(openingDate)) throw new Error("Choose a valid opening valuation date.");
       const existing = data.investmentHoldings.find(item => item.id === editingId);
+      if (!editingId && type === "Mutual Fund" && Number(holdingDetails.units) > 0) {
+        try {
+          const quote = selectedSchemeCode ? await fetchMutualFundValuationBySchemeCode(name.trim(), Number(holdingDetails.units), selectedSchemeCode) : await fetchMutualFundValuation(name.trim(), Number(holdingDetails.units));
+          openingValuePaise = assertMinorUnits(quote.valuePaise);
+          effectiveOpeningDate = quote.effectiveDate;
+          navRefreshedOnCreate = true;
+          savedDetails = { ...holdingDetails, nav: quote.nav, schemeCode: String(quote.schemeCode) };
+        } catch {
+          if (!openingValue.trim()) throw new Error("Latest NAV could not be fetched. Enter the current value manually or try again.");
+        }
+      }
+      if (!openingValue.trim() && !navRefreshedOnCreate) throw new Error("Enter an opening current value, or add valid mutual fund units so the latest NAV can calculate it.");
       const record: InvestmentHolding = {
         ...(existing ?? {}), id: editingId ?? makeId("holding"), name: name.trim(), type,
-        details: Object.fromEntries(Object.entries(holdingDetails).filter(([, value]) => value.trim())) ,
-        openingInvestedPaise, openingValuePaise, openingValuationDate: openingDate || null,
-        ...(openingDate ? { openingValuationCreatedAt: existing?.openingValuationCreatedAt ?? new Date().toISOString() } : { openingValuationCreatedAt: null }),
+        details: Object.fromEntries(Object.entries(savedDetails).filter(([, value]) => value.trim())) ,
+        openingInvestedPaise, openingValuePaise, openingValuationDate: effectiveOpeningDate || null,
+        ...(effectiveOpeningDate ? { openingValuationCreatedAt: existing?.openingValuationCreatedAt ?? new Date().toISOString() } : { openingValuationCreatedAt: null }),
       };
       setSharedInvestmentRecords({ investmentHoldings: editingId ? data.investmentHoldings.map(item => item.id === editingId ? record : item) : [...data.investmentHoldings, record] }, editingId ? "Investment holding details updated." : "Investment holding created.");
-      setSelectedId(record.id); resetHoldingForm(); setNotice(editingId ? "Holding updated." : "Holding added.");
+      setSelectedId(record.id); resetHoldingForm(); setNotice(editingId ? "Holding updated." : navRefreshedOnCreate ? "Holding added using the latest published NAV and units." : "Holding added with your manual opening value.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save holding."); }
+    finally { setSavingHolding(false); }
   }
   function saveValuation(event: React.FormEvent) {
     event.preventDefault();
@@ -167,23 +265,23 @@ export default function InvestmentsWorkspace() {
 
   return <section className="section-workspace investments-workspace">
     <div className="section-heading investments-heading">
-      <p className="eyebrow">INVESTMENTS · MANUAL TRACKING</p>
+      <p className="eyebrow">INVESTMENTS · MANUAL + NAV REFRESH</p>
       <h1>Investments</h1>
-      <p className="welcome-copy">Track holdings, update valuations and reconcile invested amounts. No live market connection is used.</p>
+      <p className="welcome-copy">Track holdings and invested amounts. Refresh mutual fund NAVs on demand; other asset types remain manually valued for now.</p>
     </div>
     <div className="investment-summary-grid">
       <article className="investment-summary-card"><span>Current value</span><strong title={money(totals.value)}>{moneyCompact(totals.value)}</strong><small>{holdings.length} active {holdings.length === 1 ? "holding" : "holdings"}</small></article>
       <article className="investment-summary-card"><span>Invested amount</span><strong title={money(totals.invested)}>{moneyCompact(totals.invested)}</strong><small>Includes explicitly linked contributions and basis corrections</small></article>
-      <article className="investment-summary-card"><span>Overall gain / loss</span><strong className={totals.value >= totals.invested ? "positive" : "negative"} title={money(totals.value - totals.invested)}>{moneyCompact(totals.value - totals.invested)}</strong><small>Based on your latest manual valuations</small></article>
+      <article className="investment-summary-card"><span>Overall gain / loss</span><strong className={totals.value >= totals.invested ? "positive" : "negative"} title={money(totals.value - totals.invested)}>{moneyCompact(totals.value - totals.invested)}</strong><small>Based on your latest recorded valuations</small></article>
     </div>
-    <div className="investment-toolbar"><div><h2>Your holdings</h2><p>Each holding keeps its own valuation and activity history.</p></div><button type="button" className="investment-primary" onClick={startCreate}>＋ Add holding</button></div>
+    <div className="investment-toolbar"><div><h2>Your holdings</h2><p>Each holding keeps its own valuation and activity history.</p></div><div className="investment-toolbar-actions"><button type="button" className="investment-secondary" onClick={refreshMutualFundNavs} disabled={refreshing || !holdings.some(item => item.type === "Mutual Fund")}>{refreshing ? "Refreshing…" : "↻ Refresh NAVs"}</button><button type="button" className="investment-primary" onClick={startCreate}>＋ Add holding</button></div></div>
     {showHoldingForm && <form className="investment-form-panel" onSubmit={saveHolding}>
-      <div className="investment-panel-heading"><div><h3>{editingId ? "Edit holding" : "Add an investment holding"}</h3><p>Enter opening figures from a statement or your own records.</p></div><button type="button" className="investment-text-button" onClick={resetHoldingForm}>Cancel</button></div>
+      <div className="investment-panel-heading"><div><h3>{editingId ? "Edit holding" : "Add an investment holding"}</h3><p>For mutual funds, select the exact scheme, enter invested amount and units. The latest published NAV calculates the opening value automatically; manual value is a fallback.</p></div><button type="button" className="investment-text-button" onClick={resetHoldingForm}>Cancel</button></div>
       <div className="investment-form-grid">
-        <label>{holdingNameLabels[type]}<input value={name} onChange={e => setName(e.target.value)} placeholder={holdingNamePlaceholders[type]} required /></label>
-        <label>Investment type<select value={type} onChange={e => { const next = e.target.value as HoldingType; if (next !== type) setHoldingDetails({}); setType(next); }}>{types.map(item => <option key={item}>{item}</option>)}</select></label>
+        <div className="investment-scheme-field"><label>{holdingNameLabels[type]}<input value={name} onChange={e => { const value=e.target.value; const match=schemeSuggestions.find(item => item.schemeName.trim().toLocaleLowerCase("en-IN")===value.trim().toLocaleLowerCase("en-IN")); setSelectedSchemeCode(match?.schemeCode ?? null); setName(value); if(match){setSchemeSuggestions([match]);setSchemeSearchLoading(false);setSchemeSearchError("");prefetchMutualFundNavFeed();}else{setSchemeSuggestions([]);setSchemeSearchError("");setSchemeSearchLoading(type === "Mutual Fund" && value.trim().length >= 3);} }} placeholder={holdingNamePlaceholders[type]} list={type === "Mutual Fund" ? "mutual-fund-scheme-options" : undefined} autoComplete="off" required /></label>{type === "Mutual Fund" && <><datalist id="mutual-fund-scheme-options">{schemeSuggestions.map(item => <option key={item.schemeCode} value={item.schemeName} />)}</datalist><small className="investment-scheme-status">{schemeSearchLoading ? "Searching official AMFI scheme list…" : schemeSearchError || (schemeSuggestions.length ? `${schemeSuggestions.length} matching schemes available` : name.trim().length >= 3 ? "No matching schemes found; enter the exact full name to continue." : "Type at least 3 letters to search.")}</small></>}</div>
+        <label>Investment type<select value={type} onChange={e => { const next = e.target.value as HoldingType; if (next !== type) { setHoldingDetails({}); setSelectedSchemeCode(null); setSchemeSuggestions([]); setSchemeSearchLoading(false); setSchemeSearchError(""); } setType(next); }}>{types.map(item => <option key={item}>{item}</option>)}</select></label>
         <label>Invested amount (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={invested} onChange={e => setInvested(e.target.value)} placeholder="0.00" required /></label>
-        <label>Opening current value (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={openingValue} onChange={e => setOpeningValue(e.target.value)} placeholder="0.00" required /></label>
+        <label>Opening current value (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={openingValue} onChange={e => setOpeningValue(e.target.value)} placeholder={type === "Mutual Fund" ? "Auto-calculated from NAV when units are entered" : "0.00"} required={type !== "Mutual Fund" || !(Number(holdingDetails.units) > 0)} /></label>
         <label>Opening valuation date <span className="investment-optional">(optional if unknown)</span><input type="date" value={openingDate} onChange={e => setOpeningDate(e.target.value)} /></label>
         <details className="investment-category-fields">
           <summary>More {type} details <span>Optional</span></summary>
@@ -193,7 +291,7 @@ export default function InvestmentsWorkspace() {
         </details>
       </div>
       <p className="investment-form-note">Optional details only. Use masked references; never enter passwords, PINs or full account credentials. An unknown opening date stays undated.</p>
-      <button type="submit" className="investment-primary">{editingId ? "Save changes" : "Create holding"}</button>
+      <button type="submit" className="investment-primary" disabled={savingHolding || schemeSearchLoading}>{savingHolding ? "Fetching latest NAV…" : editingId ? "Save changes" : "Create holding"}</button>
     </form>}
     {holdings.length === 0 && !showHoldingForm && <div className="investment-empty"><strong>No holdings yet</strong><p>Add a mutual fund, stock, EPF/PPF, gold or another asset to start tracking it.</p><button type="button" className="investment-primary" onClick={startCreate}>Add your first holding</button></div>}
     <div className="investment-holdings-list">
@@ -239,13 +337,13 @@ export default function InvestmentsWorkspace() {
                 <small>Links the existing Activity record only. It does not create a second transaction.</small>
               </form>}
             </div>
-            {detailPanel === "history" && <div className="investment-history"><h4>Valuation history</h4>{data.investmentValuations.filter(item => item.holdingId === holding.id).sort((a,b) => b.effectiveDate.localeCompare(a.effectiveDate)).map(item => <div className="investment-history-row" key={item.id}><span><strong>{money(item.valuePaise)}</strong><small>{item.effectiveDate}{item.note ? ` · ${item.note}` : ""}</small></span><small>Manual valuation</small></div>)}{data.investmentValuations.every(item => item.holdingId !== holding.id) && <p>No dated valuations recorded yet.</p>}</div>}
+            {detailPanel === "history" && <div className="investment-history"><h4>Valuation history</h4>{data.investmentValuations.filter(item => item.holdingId === holding.id).sort((a,b) => b.effectiveDate.localeCompare(a.effectiveDate)).map(item => <div className="investment-history-row" key={item.id}><span><strong>{money(item.valuePaise)}</strong><small>{item.effectiveDate}{item.note ? ` · ${item.note}` : ""}</small></span><small>{item.source === "amfi" ? "AMFI · NAV" : item.source === "mfapi" ? "MFapi.in · NAV" : "Manual valuation"}</small></div>)}{data.investmentValuations.every(item => item.holdingId !== holding.id) && <p>No dated valuations recorded yet.</p>}</div>}
           </div>}
         </article>;
       })}
     </div>
     {error && <p className="investment-message error" role="alert">{error}</p>}
     {notice && <p className="investment-message success" role="status">{notice}</p>}
-    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. Values are stored locally in this workspace; live market prices are not fetched.</p>
+    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. For mutual funds, enter the exact scheme name (including Direct/Regular and Growth/IDCW) and units held under More details. Refresh NAVs fetches the latest published AMFI NAV and multiplies it by those units. Stock and gold prices remain manual.</p>
   </section>;
 }
