@@ -1436,3 +1436,18 @@ PR #287 is deliberately a dry-run/recovery-safety milestone only. It does not en
 
 - Staging PR #318 added the dashboard-brand iOS touch icon and favicon metadata. Exact-head frontend verification passed (TypeScript, ESLint, unit tests and production build); merged to `staging-next` as `a977e6f16c6f60268637e68501a8d75301cb5c5e`.
 - User explicitly approved promotion. A separate production-only PR is being prepared against `main`; it contains only the icon asset, HTML icon metadata and this release documentation. No staging branch bulk merge, Worker, D1, authentication, or financial-data changes are included.
+
+
+## PR #346–#348 and documentation reconciliation — 29 December 2026
+
+| PR | Scope | Result on main | Merge commit |
+|---|---|---|---|
+| #346 | Granular device/server workspace conflict resolution | Merged | `9209bf693025d6837430a07378eb37f4047cf7b5` |
+| #347 | Fix granular conflict-resolution runtime error | Merged | `5e98818e166c56bae22afc6909a10bc2ee4b20bd` |
+| #348 | Clean Settings after legacy migration; clarify local export/recovery semantics | Merged | `910be90f073b9edd752fcd7a4a3c622a6642169b` |
+
+The production Pages workflow for PR #348's merge commit completed successfully (run `52447587376`). This is build/deployment evidence, not a replacement for device-level acceptance of conflict-choice persistence, retry and server read-back. The user subsequently instructed that sync development be paused because it is nearly complete and working as expected. No additional sync feature or refactoring work should proceed unless a confirmed defect or data-safety issue is found.
+
+The 29 December documentation tree comparison found 81 Markdown files on main and 80 on staging-next. The sole identified missing Markdown path on staging-next was `docs/WORKSPACE_CONFLICT_RECONCILIATION_DESIGN.md`. The staging-next branch was at `baa1703ffd447af1fe49f3840d892ed5c8b522c8` and main at `910be90f073b9edd752fcd7a4a3c622a6642169b` at audit time. Since branch histories are diverged, documentation reconciliation must follow the controlled workflow rather than a blind merge.
+
+Legacy V1 documentation is retained as historical/reference documentation. It is not removed from the repository or confused with current Next operational guidance.
