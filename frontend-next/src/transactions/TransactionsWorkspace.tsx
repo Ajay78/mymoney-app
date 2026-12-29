@@ -866,7 +866,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
             <span>Principal lent<strong>−{formatMoney(breakdown.lentPrincipal)}</strong></span>
             <span>Principal repaid<strong>+{formatMoney(breakdown.repaidPrincipal)}</strong></span>
             <span>Pool funding<strong>−{formatMoney(breakdown.poolFunding)}</strong></span>
-            <span>Cash adjustments<strong>{breakdown.cashAdjustments < 0 ? "−" : "+"}{formatMoney(Math.abs(breakdown.cashAdjustments))}</strong></span>
+            <span>Balance adjustments<strong>{breakdown.cashAdjustments < 0 ? "−" : "+"}{formatMoney(Math.abs(breakdown.cashAdjustments))}</strong></span>
             <span>Calculated balance<strong>{formatMoney(breakdown.calculated)}</strong></span>
           </div>
           {breakdown.undated > 0 && <p>{breakdown.undated} linked record(s) have no valid date and are not included.</p>}
@@ -892,7 +892,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
               <span>Transfers in / out<strong>+{formatMoney(breakdown.transferIn)} / −{formatMoney(breakdown.transferOut)}</strong></span>
               <span>Principal lent / repaid<strong>−{formatMoney(breakdown.lentPrincipal)} / +{formatMoney(breakdown.repaidPrincipal)}</strong></span>
               <span>Pool funding<strong>−{formatMoney(breakdown.poolFunding)}</strong></span>
-              <span>Cash adjustments<strong>{formatMoney(breakdown.cashAdjustments)}</strong></span>
+              <span>Balance adjustments<strong>{formatMoney(breakdown.cashAdjustments)}</strong></span>
               <span>Calculated<strong>{formatMoney(breakdown.calculated)}</strong></span>
             </div>
             {breakdown.undated > 0 && <small>{breakdown.undated} linked record(s) without a valid date are excluded.</small>}
