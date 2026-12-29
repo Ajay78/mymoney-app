@@ -5,6 +5,7 @@ import {
   lendingAnniversaryDate,
   lendingInterestStartDate,
   lendingMonthMatch,
+  lendingMonthCountForDate,
   lendingPrincipalOutstandingAtDate,
   lendingOutstanding,
 } from "./lending-interest";
@@ -77,9 +78,33 @@ describe("canonical Personal Lending interest", () => {
     const position = getLendingInterestPosition(loan, "2026-12-29");
     expect(position.principalOutstanding).toBe(25000);
     expect(position.storedDue).toBe(4000);
-    expect(position.months).toBe(5);
-    expect(position.accrued).toBe(2500);
-    expect(position.totalDue).toBe(6500);
+    expect(position.months).toBe(4);
+    expect(position.accrued).toBe(2000);
+    expect(position.totalDue).toBe(6000);
+  });
+
+  it("does not accrue a full month only days after a principal repayment", () => {
+    const loan = {
+      date: "2026-09-01", principal: 150000, monthlyInterestRate: 3,
+      repayments: [{
+        id: "partial-principal", date: "2026-12-22", principal: 50000,
+        interest: 10000, interestDue: 18000, interestWrittenOff: 3000, interestMonths: 4,
+      }],
+    };
+    expect(lendingMonthCountForDate(loan, "2026-12-29")).toBe(0);
+    const afterSevenDays = getLendingInterestPosition(loan, "2026-12-29");
+    expect(afterSevenDays.principalOutstanding).toBe(100000);
+    expect(afterSevenDays.storedDue).toBe(18000);
+    expect(afterSevenDays.accrued).toBe(0);
+    expect(afterSevenDays.totalDue).toBe(18000);
+    expect(afterSevenDays.received).toBe(10000);
+    expect(afterSevenDays.writtenOff).toBe(3000);
+    expect(afterSevenDays.pending).toBe(5000);
+
+    expect(lendingMonthCountForDate(loan, "2027-01-22")).toBe(1);
+    const afterOneFullMonth = getLendingInterestPosition(loan, "2027-01-22");
+    expect(afterOneFullMonth.accrued).toBe(3000);
+    expect(afterOneFullMonth.pending).toBe(8000);
   });
 
   it("excludes future-dated repayments from an as-of position", () => {
