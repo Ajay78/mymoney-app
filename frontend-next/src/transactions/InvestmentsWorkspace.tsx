@@ -63,7 +63,7 @@ const categoryFields: Record<HoldingType, { key: string; label: string; placehol
     { key: "description", label: "Description", placeholder: "Add useful details" },
   ],
 };
-const isDigitalGold = (holding: InvestmentHolding) => /digital/i.test(holding.details?.goldForm ?? "") || /safe\\s*gold|cred/i.test(holding.details?.storage ?? "");
+const isDigitalGold = (holding: InvestmentHolding) => /digital/i.test(holding.details?.goldForm ?? "") || /safe\s*gold|cred/i.test(holding.details?.storage ?? "");
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(minorUnitsToRupees(paise as never)));
