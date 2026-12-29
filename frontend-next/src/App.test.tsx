@@ -118,7 +118,7 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("heading", { name: "Investments" })).toBeInTheDocument();
     expect(screen.queryByText("Navigation ready · Module not implemented")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Add holding/ }));
-    fireEvent.change(screen.getByLabelText("Exact fund / scheme name"), { target: { value: "Test Index Fund" } });
+    fireEvent.change(screen.getByLabelText("Fund / scheme name"), { target: { value: "Test Index Fund" } });
     expect(screen.getByLabelText("AMC")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("AMC"), { target: { value: "Sample AMC" } });
     fireEvent.change(screen.getByLabelText("Invested amount (₹)"), { target: { value: "10000" } });
