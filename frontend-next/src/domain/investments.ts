@@ -23,7 +23,7 @@ export interface ManualValuation {
   valuePaise: MinorUnits;
   note?: string;
   /** Data provider for the observation; omitted legacy values are manual. */
-  source?: "manual" | "mfapi" | "amfi" | "nse";
+  source?: "manual" | "mfapi" | "amfi" | "nse" | "nse-ltp" | "nse-close";
 }
 export interface HoldingContribution {
   id: string;
