@@ -150,7 +150,8 @@ describe("Personal Lending workspace presentation", () => {
     expect(screen.queryByText(/cannot exceed the date-based elapsed months/)).not.toBeInTheDocument();
     const saved = getWorkspaceSnapshot().lendingLoans.find(loan => loan.id === "early-full-interest-loan")!;
     expect(saved.repayments).toHaveLength(1);
-    expect(saved.repayments[0]).toMatchObject({ principal: 1000, interest: 20, interestMonths: 1, interestDue: 20 });
+    const repayment = (saved.repayments as Array<Record<string, unknown>>)[0];
+    expect(repayment).toMatchObject({ principal: 1000, interest: 20, interestMonths: 1, interestDue: 20 });
   });
 
   it("selects the actual Cash Wallet account when repayment mode changes to Cash", () => {
