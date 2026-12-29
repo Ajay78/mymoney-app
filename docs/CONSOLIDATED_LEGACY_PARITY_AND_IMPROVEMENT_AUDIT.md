@@ -132,3 +132,85 @@ A source-code observation is not device acceptance. A passing build is not finan
 - Preserve the user's migration scope freeze: no new migration features/tests/docs; only minimum safeguards, actual migration, destination readback verification and discrepancy fixes.
 - Keep implementation work grouped by coherent dependency and user-visible workflow; avoid micro-PRs and repeated documentation-only churn.
 - The next implementation proposal must follow the completed audit and require explicit user approval. No PR merge occurs without the user's explicit **Merge** instruction.
+
+
+## 7. Current-main source audit — highest-priority financial workflows
+
+**Review date:** 29 December 2026  
+**Baseline:** current `main` at the time of review (PR #363 base).  
+**Method:** inspected current source and existing focused tests through GitHub. This is a source/test-coverage review, not a live-browser or iPhone preview acceptance run. No test suite was executed during this review.
+
+### 7.1 Payments — source findings
+
+| Check | Current source evidence | Finding |
+|---|---|---|
+| Planning-only save | `PaymentsWorkspace.tsx` saves commitments through `setSharedPlanningRecords`; success notice says no transaction posted. | **Supported by code.** |
+| Record a payment | Payment form calls `recordPlannedPayment`; store creates one linked transaction and updates commitment paid amount/status in the same commit. | **Supported by code.** |
+| Partial/full and overpayment | Store validates positive two-decimal amounts and rejects amounts above remaining commitment value. | **Supported by code.** |
+| Duplicate submission | Store returns the existing transaction for a repeated `paymentId`. | **Idempotency guard present.** |
+| Reverse payment | `removePlannedPayment` removes the linked transaction and recalculates paid amount/status; UI requires confirmation. | **Supported by code; device confirmation still required.** |
+| Legacy Mark paid affordance | One-time commitments expose **Record payment**, not a distinct **Mark paid** action. The default amount is the remaining amount, so a full payment can complete the commitment through the record-payment form. | **Functional path exists; exact legacy action/discoverability parity is not present.** |
+| Payment history | Commitment UI shows aggregate paid amount and an Undo latest payment action; it does not render a complete per-payment history with date/source/amount. | **Improvement required.** |
+| Due-state grouping | Commitment list is a single due-date-sorted list; explicit Upcoming / Due soon / Overdue groupings are not shown in this workspace. Calendar derives overdue/due/scheduled states. | **Cross-screen parity gap.** |
+
+### 7.2 Recurring — source findings
+
+| Check | Current source evidence | Finding |
+|---|---|---|
+| Template save/pause/resume | Templates are saved as planning records; pause/resume changes active state and retains existing occurrence history. | **Supported by code.** |
+| No automatic posting | Saving a template does not create a transaction or account balance change. Calendar projects future dates without persisting placeholders. | **Supported by code and focused tests.** |
+| Record payment | Saved occurrence history exposes Record payment; store records each payment against that occurrence and recalculates paid amount/status. | **Supported for existing occurrence records.** |
+| Partial/full and overpayment | Store uses occurrence payment state and rejects a payment above remaining amount. | **Supported by code and focused tests.** |
+| Missed occurrence | Only due, unpaid occurrences can be marked missed; a paid/partial or future occurrence is rejected; no transaction is posted. | **Supported by code and focused tests.** |
+| Existing SIP linking | Existing unlinked Investment transactions can be attached to an occurrence without a second transaction; unlink restores the original transaction. | **Supported by code and focused tests.** |
+| Occurrence action discoverability | The template list itself exposes Pause/Resume, Edit and Delete, but not Record payment. Record payment is exposed on persisted occurrence-history rows. Calendar also displays projected occurrences and opens the planning workspace. | **Preview validation required:** verify users can reliably reach the occurrence action for each due template; do not assume a projected Calendar event is itself a persisted occurrence. |
+| Schedule advancement and boundary rules | Calendar calls the recurring occurrence generator for visible dates; the focused workspace tests do not establish month-end/leap-year, inclusive end-date or next-due-pointer correctness across all frequencies. | **Needs dedicated date-boundary tests and preview confirmation.** |
+| Activity edit/delete lifecycle | The inspected payment tests cover payment reversal and SIP unlinking. They do not comprehensively prove that editing/deleting a linked Activity transaction repairs the owning occurrence/template pointer and payment history. | **Needs cross-module regression coverage.** |
+
+### 7.3 Funding account vs actual payment source — confirmed P0 defect
+
+- `PaymentsWorkspace.tsx` initialises `paymentAccountId` from the planned record's `accountId` (or first eligible account).
+- The form labels this field **Paid from** and requires an account selection.
+- `savePayment` passes that selection as `accountId`; `recordPlannedPayment` uses it to create the account-backed transaction.
+- The planning form separately stores `accountId` without clarifying whether it is a reserve/funding reference or a payment source.
+
+**Conclusion:** the current implementation can debit the insurance reserve account by default when the insurer actually charges a card. The user can manually change the selected account, but there is no safe credit-card source option because no Credit Cards ledger exists.
+
+**Required before release of any payment-source change:** explicitly distinguish funding account from actual source; until a card ledger exists, offer a clearly labelled external payment method/reference that does not debit the reserve account and does not claim to track card liability or settlement. Do not add a fake credit-card account type or treat the card purchase and later bank settlement as two expenses.
+
+### 7.4 Activity, account balance and exactly-once posting
+
+- `recordPlannedPayment` creates a single linked transaction with `plannedPaymentId`, plus the commitment/occurrence reference.
+- The store commits the transaction and updated planning record together.
+- Repeated requests with the same payment reference return the existing transaction.
+- `createTransaction` validates the selected source account, payment mode, effective date/opening date and available balance (unless the user explicitly confirms the negative-balance override).
+- The focused `planned-payments.test.ts` verifies partial commitment posting, duplicate idempotency, full completion, reversal and balance restoration; it also verifies recurring partial-payment rejection and existing SIP link/unlink without balance change.
+- `ledger.ts` calculates account balances from dated transactions; the test assertions demonstrate the source account decreases and is restored on reversal.
+
+**Conclusion:** the core account-backed exactly-once path has useful unit coverage. It does not validate the distinct reserve-vs-card scenario, because the data model has no external/card payment source. A card charge cannot be safely represented as a normal bank-account posting in the current model.
+
+### 7.5 Dashboard, Calendar and Reports cross-check
+
+- Dashboard selector uses remaining unpaid commitment amounts and active recurring templates/occurrences, excludes fully paid and missed items, and sorts by due date. Its focused test covers partial commitments, fully paid commitments, active recurring templates and paused templates.
+- Calendar keeps actual transactions separate from commitments and recurring occurrences; it calculates partial remaining amounts, shows overdue/due/paid/missed states, and projects templates without saving placeholder occurrences. Its tests cover actual-vs-scheduled filtering and duplicate suppression when a saved occurrence exists.
+- Calendar forecast aggregates remaining planned income, expenses and investments separately from actual transactions.
+- Reports source exists, but this review did not execute its formulas against a shared financial fixture or compare exported CSV/PDF output with Dashboard and Calendar.
+
+**Conclusion:** Dashboard and Calendar selectors have focused tests for key no-duplicate/remaining-amount cases. A full canonical fixture reconciliation across Dashboard, Calendar, Activity and Reports remains outstanding.
+
+### 7.6 Preview acceptance status and next actions
+
+**Source-review findings are recorded above. Live preview acceptance remains unverified.** TinyFish browser automation was unavailable and no paid service will be used. A source review cannot establish iPhone Safari layout, real rendered control discoverability, keyboard behaviour, or live integration behaviour.
+
+The next free preview pass should verify only these high-value scenarios:
+
+1. Create an unpaid one-time commitment; confirm no Activity transaction or balance change.
+2. Record a full payment; confirm one Expense, paid state, and matching account balance change. Repeat only with a fresh synthetic test record to check no duplicate on repeated submit.
+3. Record a partial payment, then a second payment; verify remaining amount, payment dates/history, and reversal.
+4. Create a recurring monthly template; verify no transaction is created just by saving or by the due date arriving.
+5. Open the due occurrence from Calendar/Recurring; record a partial and then full payment; verify exactly one transaction per payment and correct remaining amount.
+6. Mark an unpaid due occurrence missed; verify no transaction or balance change.
+7. Use the insurance example: funding account is the reserve account, actual source is external credit card. Until the interim source flow is implemented, do not record this scenario as a successful card payment or let the reserve account be debited.
+8. Confirm Dashboard, Calendar and Reports show each recorded expense once and exclude paid/missed items from unpaid forecasts.
+
+**Audit disposition:** P0 source defect confirmed for funding/payment-source conflation; legacy Mark paid affordance and payment history are parity improvements; recurring date boundaries and Activity edit/delete lifecycle require additional evidence. No runtime changes, financial data changes, deployment or merge are part of this audit.
