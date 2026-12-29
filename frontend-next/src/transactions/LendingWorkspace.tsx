@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { adaptLegacyAccount, adaptLegacyTransaction, adaptLegacyCashAdjustment } from "../domain/records";
 import { adaptLegacyLendingLoan, adaptLegacyLendingPoolFund, adaptLegacyLendingPoolAdjustment, adaptLegacyLendingPoolOpening, deriveLendingPoolProjection, canRemoveLendingPoolMovement } from "../domain/lending-pool-postings";
-import { calculateLendingInterest, getLendingInterestPosition, lendingInterestStartDate, lendingMonthCountForDate, lendingMonthMatch, lendingOutstanding, lendingPrincipalOutstandingAtDate } from "../domain/lending-interest";
-import { borrowerIdentity, groupBorrowerLoans, suggestElapsedMonths } from "../domain/lending-borrowers";
+import { calculateLendingInterest, getLendingInterestPosition, lendingInterestStartDate, lendingMonthCountForDate, lendingOutstanding, lendingPrincipalOutstandingAtDate } from "../domain/lending-interest";
+import { borrowerIdentity, groupBorrowerLoans } from "../domain/lending-borrowers";
 import { lendingLoanDeletionBlockReason } from "../domain/lending-loan-guards";
 import { buildBorrowerStatement, buildBorrowerStatementCsv, buildBorrowerStatementPdf, buildLendingPoolCsv, type LendingPoolCsvRow } from "../domain/lending-statements";
 import { getWorkspaceSnapshot, subscribeWorkspace, setSharedLendingRecords } from "./store";
@@ -18,7 +18,6 @@ const money = (v:number) => new Intl.NumberFormat("en-IN",{style:"currency",curr
 const uid = () => "lend-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
 const n = (v:unknown) => Number.isFinite(Number(v))?Number(v):0;
 const validDate = (v:string) => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if(!m)return false; const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]),date=new Date(y,mo-1,d); return date.getFullYear()===y&&date.getMonth()===mo-1&&date.getDate()===d; };
-const monthMatch = lendingMonthMatch;
 const outstanding = (l:Loan) => lendingOutstanding(l);
 type LoanTimelineEvent = {id:string;date:string;title:string;principal:number;interest:number;total:number;remaining:number;kind:"loan"|"repayment";repayment?:Repayment};
 function loanTimeline(l:Loan):LoanTimelineEvent[] {
