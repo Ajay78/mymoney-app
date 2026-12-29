@@ -298,7 +298,8 @@ describe("FM-01E accounts and activity workspace", () => {
     const card = screen.getByText("Primary savings").closest("article") as HTMLElement;
     fireEvent.click(within(card).getByRole("button", { name: "Edit" }));
     fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Salary and bills" } });
-    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Salary account plus emergency buffer" } });
+    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Other" } });
+    fireEvent.change(screen.getByLabelText("Custom purpose"), { target: { value: "Salary account plus emergency buffer" } });
     fireEvent.change(screen.getByLabelText("Notes (optional)"), { target: { value: "Main salary account" } });
     fireEvent.click(screen.getByRole("button", { name: "Save details" }));
     expect(screen.getByText("Salary and bills")).toBeInTheDocument();
