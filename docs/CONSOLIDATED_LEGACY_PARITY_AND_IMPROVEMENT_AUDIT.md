@@ -1,0 +1,131 @@
+# My Money — Consolidated Legacy Parity & Improvement Audit
+
+**Audit baseline:** main at 1e4ca4ab7d6a6a50cbaa183311a694e4a2b0fec6 (29 December 2026)  
+**Related review:** PR #363 — Dashboard, Investments, Payments & Recurring  
+**Purpose:** Reconcile earlier module audits, identify remaining cross-module correctness and UX checks, and define the next audit sequence.  
+**Scope:** Documentation and source review only. No runtime code, schema, financial records, infrastructure or deployment changes.
+
+## 1. How to read this register
+
+This consolidates existing FM-01E through FM-01K audit/design records and a targeted review of current main source. It is not a claim that every module has passed fresh end-to-end device acceptance.
+
+- **Recorded / implemented:** prior audit or merged implementation documents the capability. Revalidate only where a dependency or cross-module risk remains.
+- **Re-audit required:** older source baselines, incomplete parity evidence, or user-visible preview behaviour needs checking against the current PR preview.
+- **Confirmed improvement:** current source or an explicit user requirement identifies a concrete improvement.
+- **Deferred:** existing scope decision remains in force; do not silently reactivate it.
+
+The legacy application remains the functional parity reference. Existing financial semantics are preserved unless the user explicitly approves a change. Do not infer completion from a route, design document, or passing build alone.
+
+## 2. Consolidated module register
+
+| Module | Existing audit / delivery record | Current disposition | Next audit focus |
+|---|---|---|---|
+| App shell & navigation | FM-01C, FM-01F navigation, app-wide design consistency | Shared navigation and design-system work is recorded; More remains the last primary tab and subpages use the More slot. | Verify current PR preview on iPhone: navigation consistency, header/settings access, safe areas, back/More-slot behaviour, light/dark and keyboard/dialog usability. |
+| Dashboard | FM-01D, Dashboard prototype/blueprint, PR #362, PR #363 | PR #362 is merged to main. Dashboard reads account balances, portfolio holdings and upcoming unpaid commitments/recurring reminders. | Reconcile full legacy dashboard inventory: Goals/Budget progress, net-worth context vs account balances, recent lending/activity coverage, due/overdue distinctions, six-item upcoming preview and source drill-through. |
+| Activity & Accounts | FM-01E parity, ledger/domain contracts, account postings, Cash and reconciliation records | Extensive ledger and account safeguards are recorded; FM-01E still has known parity/acceptance deferrals in older register. | Check current source and preview for all account references, linked payment/recurring edits, historical Cash review, reconciliation inclusion of Lending/Pool, date-effective balances, transfer symmetry and account removal guards. |
+| Budgets | FM-01F audit/design and implementation history | Budget domain/workspace is present in current source. Do not treat every historical acceptance item as freshly revalidated. | Compare legacy thresholds, month boundaries, copy-previous-month non-overwrite, split-expense allocations, category identity, actual vs forecast and Dashboard/Reports consistency. |
+| Savings Goals | FM-01F and Goals V2 activity-ledger design | Manual goal ledger with optional transaction links is the agreed model; preserve no-double-count semantics. | Validate plan baseline resets, monthly plan vs dated contributions, progress/ahead-behind formulas, completion, entry edits/deletes and linked Activity effects. |
+| One-time Payments | FM-01F, PR #363 | Current Payments workspace and posting lifecycle exist. Legacy explicit Mark paid action is documented in PR #363. | Validate the action is discoverable; pending save does not post; paid action creates exactly one linked Expense; partials/reversals, actual payment source, history and overdue grouping work. |
+| Recurring | FM-01F, PR #363 | Templates, occurrences, partial payments, missed states and SIP linking are represented in current source. Legacy Record payment action is documented in PR #363. | Validate action discoverability, partial/full payment lifecycle, source-account selection, month-end/leap-year rules, end-date inclusivity, pause/resume, missed occurrence and Activity edit/delete pointer updates. |
+| Calendar & Forecast | FM-01F | Current Calendar workspace projects reminders and commitments separately from actual transactions. | Verify no scheduled item changes balances; no duplicate actual/planned rows; partial remaining amounts, filters, date boundaries and source navigation are correct. |
+| Personal Lending & Pool | FM-01G and lending UX audit | Core borrower-led interest/repayment and Pool semantics are documented and implemented in prior work. | Revalidate borrower grouping, suggested-but-not-autoaccepted interest months, repayment preview, partial principal/interest, Pool reconciliation, safe loan deletion and statement parity. |
+| Investments | FM-01H, PRs #358–#360, PR #363 | Holdings, valuation history and free on-demand AMFI/NSE/indicative gold refresh are in main. | Validate contribution/SIP workflow, return percentage, holding removal impact preview, valuation source/date/staleness, provider-specific CRED/SafeGold handling and no account double-posting. |
+| Wealth & Liabilities | FM-01H H1/H2, PRs #249/#250 and later visual work | Liabilities and Wealth projections are recorded; source audits define payoff and net-worth rules. | Cross-check all asset/liability sources, no double counting of investment accounts/holdings, manual balance snapshots, estimates vs actuals, recurring EMI link lifecycle and source drill-through. |
+| Reports & Analytics | FM-01I audit/design | Reports workspace exists in current source; FM-01I defines the legacy formulas and reporting inventory. | Compare every report formula, period selector, category split, unclassified expenses, six-month trends, spending drill-down and CSV/PDF output against legacy and live workspace records. |
+| Data Health, Audit & Settings | FM-01J, FM-01K migration/safety audits | Broad data-health and recovery foundations are recorded; older FM-01J status is historical and must not be mistaken for current completion. | Verify every current record type and linked reference, review decision auditability, backup/import compatibility, checkpoint recovery, rollback and readback reconciliation. Respect the migration scope freeze. |
+| App-wide design & accessibility | Design-system foundation/implementation and app-wide consistency audit | Shared design tokens and coordinated module styling are recorded. | One compact visual regression pass across all modules in light/dark, iPhone Safari and Home Screen PWA; focus on contrast, overflow, input zoom, dialogs, empty/loading/error states. |
+
+## 3. Confirmed cross-module financial invariants
+
+These are correctness requirements, not optional polish:
+
+1. A planned reminder or commitment is not an actual transaction and never changes a balance merely because it becomes due.
+2. Each actual payment/contribution creates or links exactly one financial event. Reversing/editing it updates the owning planning record and all projections atomically.
+3. Funding/reserve account, actual payment source/method and eventual settlement account are distinct concepts when the real-world flow requires them.
+4. Transfers between a bank account, Cash Wallet or card settlement must not be counted as new income or expense in addition to the underlying purchase.
+5. Account balances, Cash Wallet, Lending Pool, investment holdings and liability balances retain their separate financial meanings.
+6. Dashboard, Calendar, Wealth and Reports derive from the same canonical records and clearly distinguish actuals from plans, estimates and valuations.
+7. Historical corrections use effective dates and explicit review; future-dated projections include applicable future inflows/outflows without silently posting them.
+8. No linked record is silently deleted, duplicated, relabelled or orphaned. Destructive or balance-affecting actions show the impact before confirmation.
+9. Manual investment valuations and liability balance observations do not create bank/Cash transactions.
+10. No production deployment, real-data import, Cloudflare configuration change or merge is implied by this audit.
+
+## 4. Confirmed improvement: funding account vs actual payment source
+
+**User-provided example:** Health insurance is funded by a dedicated bank account into which money is accumulated monthly, but the insurer charges a credit card quarterly.
+
+The recurring template's assigned account can represent the **funding/reserve account**. It must not be silently treated as the actual payment source.
+
+### Current-source observation
+
+In frontend-next/src/transactions/PaymentsWorkspace.tsx, startPayment currently preselects the payment form's paymentAccountId from the planning record's accountId (falling back to the first eligible account). The payment form uses this selected value when it calls recordPlannedPayment.
+
+In frontend-next/src/transactions/store.ts, recordPlannedPayment creates the linked transaction using the request's accountId. Therefore, although the payment form permits selecting a different account, the assigned account is currently the default actual posting source. The concepts are not explicitly modelled or labelled separately.
+
+### Required design contract for a future implementation
+
+- Rename/clarify the template's existing account field as **Funding account** or **Set-aside account**; it is a planning reference, not an instruction to debit it.
+- When recording a payment, ask for the **Actual payment source** independently. Do not silently post against the funding account.
+- Support a credit-card payment source/method without reducing the funding bank account.
+- Preserve the underlying expense exactly once. When the card bill is later settled from the bank, represent settlement as a transfer/payment of the card liability—not a second insurance expense.
+- Show both references in the payment history: funded from/reserved in (if supplied) and actually paid via.
+- Keep the source explicit for every partial payment; a single recurring occurrence may be paid in multiple instalments or through different sources.
+- For legacy records, preserve their existing account meaning during import/readback; do not reinterpret old accountId values without an explicit mapping decision.
+- If the app cannot yet represent a credit-card liability safely, do not fake it by debiting the reserve account. Provide an explicit payment-method record with no false bank-account posting, and defer full card-ledger integration until its accounting contract is designed.
+
+### Acceptance scenarios
+
+1. Health-insurance template: funding account = dedicated insurance savings account.
+2. Quarterly payment: actual source = credit card. Record payment; insurance savings account balance remains unchanged.
+3. Card bill settlement later: bank-to-card settlement does not create a second insurance expense.
+4. Partial quarterly payment: each payment can specify its own actual source; remaining scheduled amount is correct.
+5. User explicitly chooses the funding bank account as actual source: only then is that bank account debited.
+6. Edit/reverse a payment: actual source posting and recurring occurrence/payment history are updated together.
+7. Calendar, Dashboard and Reports show the expense once and do not count the reserve contribution as an insurance expense.
+
+**Classification:** Confirmed financial-workflow improvement; do not change financial behaviour in this documentation PR.
+
+## 5. Prioritised next audit plan
+
+### P0 — Financial correctness and linked-record integrity
+- Reconcile the funding-account vs actual-payment-source model.
+- Cross-module exactly-once posting/reversal for Payments, Recurring, Activity and Accounts.
+- Verify account deletion/reassignment guards across every linked module.
+- Verify transfer, Cash Wallet, Lending Pool and credit-card settlement semantics.
+- Reconcile Dashboard/Wealth/Reports totals against canonical source records.
+
+### P1 — Legacy parity gaps and incomplete workflows
+- Dashboard goals/budget/net-worth context and drill-through.
+- Payments Mark paid and Recurring Record payment action visibility/history.
+- Lending borrower grouping, repayment preview and Pool reconciliation.
+- Investment contribution flow, return percentage and provider-specific valuation protection.
+- Reports formula/export parity and Data Health record/reference coverage.
+- Calendar occurrence deduplication and actual-vs-planned distinctions.
+
+### P2 — UX, accessibility and insight improvements
+- Consistent action hierarchy, contextual history and mobile-safe forms.
+- Better empty/loading/error states, accessible contrast and dark-mode parity.
+- Budget pacing, goal progress insight, borrower ranking, portfolio return and clearer report explanations.
+
+### P3 — Optional future enhancements
+- Additional reminders, forecasting scenarios, richer charts and convenience automation only after correctness and parity gates are met.
+
+## 6. Audit method and evidence required
+
+For each module, the next audit must record:
+- Legacy field/action/calculation and its source location.
+- Current main implementation and exact source files/functions.
+- Classification: Preserve, Improve, New, Change (explicit approval required) or Deferred (with reason).
+- Evidence: automated tests, current PR preview/device result, or clearly marked unverified.
+- Linked-record/balance effects and rollback/reversal behaviour.
+- Finding severity, recommendation, dependency and proposed implementation grouping.
+
+A source-code observation is not device acceptance. A passing build is not financial-parity evidence. Use synthetic data in PR previews. Do not use real financial data for public preview testing.
+
+## 7. Protected boundaries and next step
+
+- This register is documentation-only.
+- No feature implementation, schema change, migration, production main release, Worker/D1/Cloudflare configuration, OAuth/Drive, or real-data import is authorised by this audit.
+- Preserve the user's migration scope freeze: no new migration features/tests/docs; only minimum safeguards, actual migration, destination readback verification and discrepancy fixes.
+- Keep implementation work grouped by coherent dependency and user-visible workflow; avoid micro-PRs and repeated documentation-only churn.
+- The next implementation proposal must follow the completed audit and require explicit user approval. No PR merge occurs without the user's explicit **Merge** instruction.
