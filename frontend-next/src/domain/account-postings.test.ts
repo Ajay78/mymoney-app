@@ -164,6 +164,22 @@ describe("FM-01E D3 deterministic account-posting projection", () => {
     expect(result.issues.map((issue) => issue.code)).toContain("unlinked-transaction");
   });
 
+  it("applies balance adjustments to ordinary bank accounts as well as Cash Wallets", () => {
+    const result = deriveAccountPostings(
+      [account("bank", "Savings", 5000, "2026-01-01"), account("cash", "Cash", 1000, "2026-01-01")],
+      [],
+      [adjustment("bank-up", "bank", 250, "2026-12-10", "increase"),
+        adjustment("bank-down", "bank", 75, "2026-12-11", "decrease"),
+        adjustment("cash-up", "cash", 50, "2026-12-12", "increase")],
+      asOf("2026-12-31"),
+    );
+    expect(result.accounts.find((item) => item.accountId === "bank")?.breakdown).toMatchObject({
+      openingMinor: 500000, cashAdjustmentsMinor: 17500, calculatedMinor: 517500,
+    });
+    expect(result.accounts.find((item) => item.accountId === "cash")?.breakdown.calculatedMinor).toBe(105000);
+    expect(result.issues).toEqual([]);
+  });
+
   it("treats reconciliation and audit records as outside the posting input contract", () => {
     const result = deriveAccountPostings([account("a", "Savings", 250)], [], [], asOf("2026-12-24"));
     expect(result.accounts[0].postings).toHaveLength(1);
