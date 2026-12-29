@@ -65,7 +65,7 @@ describe("selectDashboardModel", () => {
     const workspace = cloneWorkspace();
     workspace.investmentHoldings = [{
       id: "holding-1", name: "Index fund", type: "Mutual Fund",
-      openingInvestedPaise: 1000000, openingValuePaise: 1250000,
+      openingInvestedPaise: assertMinorUnits(1000000), openingValuePaise: assertMinorUnits(1250000),
       openingValuationDate: "2026-12-20",
     }];
     const model = selectDashboardModel(workspace, "This month", today);
