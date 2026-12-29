@@ -1701,3 +1701,5 @@ The implementation batch now includes a read-only idempotency lookup foundation 
 - [x] Verify not-found-now, in-progress and expired idempotency states remain distinct.
 - [ ] Add a deployed disposable Worker/D1 environment only if local integration coverage leaves a material Cloudflare-specific gap; do not reuse the user's staging workspace.
 - [ ] Keep personal-data import submission disabled pending final review and explicit approval.
+
+**EN-SYNC-01 update — 29 December 2026:** The first implementation is under review in PR #346. It adds record/field comparison in Settings, automatic combination of independent field edits, explicit per-field or record-level decisions, and synthetic unit coverage. PR #346 is not merged and is not deployed. CI is the next gate. The established staging-first path remains blocked by the conflicted main-to-staging PR #343; do not merge #346 to production. The feature must be retargeted to `staging-next` and tested on the dedicated synthetic staging workspace after #343 is safely reconciled.
