@@ -166,3 +166,12 @@ Update the parity audit or its successor, Feature Register, Product Roadmap, mod
 - PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
 - Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
 - Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.
+
+
+## Current documentation and release checkpoint — 29 December 2026
+
+This dated checkpoint supersedes older operational snapshots below; retain those entries as historical records. The current production source branch `main` is at `910be90f073b9edd752fcd7a4a3c622a6642169b` after PR #348. PR #346 (granular conflict-resolution implementation), #347 (runtime correction), and #348 (Settings and backup-clarity cleanup) are merged to main. The production Pages workflow for the PR #348 merge completed successfully; this is deployment evidence, not a substitute for user-device runtime acceptance.
+
+The dedicated `staging-next` branch was at `baa1703ffd447af1fe49f3840d892ed5c8b522c8` during this audit. Its Markdown inventory contained 80 files versus 81 on main; `docs/WORKSPACE_CONFLICT_RECONCILIATION_DESIGN.md` was the identified missing file. Reconcile documentation through the established main-to-staging-next workflow; do not merge diverged branches blindly.
+
+User direction on 29 December: pause further sync development because the current sync is working as expected and nearly complete. Do not add sync features or refactor working sync code. Reopen work only for a confirmed defect or data-safety issue. Keep runtime acceptance distinct from deployment evidence. Legacy V1 documentation remains historical/reference material and must not be deleted or mixed into current Next operating instructions. See `docs/CURRENT_STAGING_OPERATIONS.md` and `docs/FM-01K_WORKSPACE_SYNC_IMPLEMENTATION.md` for the detailed checkpoint.
