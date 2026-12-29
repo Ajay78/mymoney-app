@@ -83,7 +83,10 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [editingAccountId, setEditingAccountId] = useState<string | null>(null);
   const [editAccountName, setEditAccountName] = useState("");
   const [editAccountPurpose, setEditAccountPurpose] = useState("General");
+  const [editAccountPurposeOther, setEditAccountPurposeOther] = useState(false);
+  const [editAccountCustomPurpose, setEditAccountCustomPurpose] = useState("");
   const [editAccountNotes, setEditAccountNotes] = useState("");
+  const [accountAddMoneyTargetId, setAccountAddMoneyTargetId] = useState<string | null>(null);
   const [accountPurpose, setAccountPurpose] = useState("General");
   const [accountPurposeOther, setAccountPurposeOther] = useState(false);
   const [accountCustomPurpose, setAccountCustomPurpose] = useState("");
@@ -312,7 +315,11 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   function startEditAccount(account: Account) {
     setEditingAccountId(account.id);
     setEditAccountName(account.name);
-    setEditAccountPurpose(account.purpose || (account.type === "Cash" ? "Physical cash" : "General"));
+    const purpose = account.purpose || (account.type === "Cash" ? "Physical cash" : "General");
+    const knownPurpose = accountPurposeSuggestions.includes(purpose);
+    setEditAccountPurpose(knownPurpose ? purpose : "Other");
+    setEditAccountPurposeOther(!knownPurpose);
+    setEditAccountCustomPurpose(knownPurpose ? "" : purpose);
     setEditAccountNotes(account.notes ?? "");
     setSelectedAccount(null);
     setCashAdjustmentOpen(false);
@@ -326,13 +333,38 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     const name = editAccountName.trim();
     if (!existing) { setFormError("This account could not be found. Refresh and try again."); return; }
     if (!name) { setFormError("Enter an account name."); return; }
+    const purpose = editAccountPurposeOther ? editAccountCustomPurpose.trim() : editAccountPurpose;
+    if (!purpose) { setFormError("Choose or enter an account purpose."); return; }
     if (accounts.some((account) => account.id !== existing.id && account.name.trim().toLowerCase() === name.toLowerCase())) {
       setFormError("Another account already uses this name."); return;
     }
     setAccounts((current) => current.map((account) => account.id === existing.id
-      ? { ...account, name, purpose: editAccountPurpose, notes: editAccountNotes.trim() }
+      ? { ...account, name, purpose, notes: editAccountNotes.trim() }
       : account));
     setEditingAccountId(null);
+    setFormError("");
+  }
+
+  function startAddMoney(account: Account) {
+    setAccountAddMoneyTargetId(account.id);
+    setSelectedAccount(account.id);
+    setCashAdjustmentOpen(false);
+    setReconciliationOpen(false);
+    setPendingBalanceConfirmation(null);
+    setEditingTransactionId(null);
+    setIsDuplicatingTransaction(false);
+    setTransactionKind("Income");
+    setPaymentMode(account.type === "Cash" ? "Cash" : "Account");
+    setAmount("");
+    setDate(today);
+    setTitle("Money added");
+    setCategory("Other Income");
+    setSplitExpense(false);
+    setAllocationDrafts([]);
+    setSourceId(account.id);
+    setDestinationId(accounts.find((candidate) => candidate.id !== account.id)?.id ?? "");
+    setNotes("");
+    setShowTransactionForm(true);
     setFormError("");
   }
 
@@ -365,6 +397,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   function cancelTransactionForm() {
     setPendingBalanceConfirmation(null);
     setShowTransactionForm(false);
+    setAccountAddMoneyTargetId(null);
     setEditingTransactionId(null);
     setIsDuplicatingTransaction(false);
     setTransactionKind("Expense");
@@ -384,6 +417,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       setFormError("This transaction is managed by a linked feature and cannot be edited here.");
       return;
     }
+    setAccountAddMoneyTargetId(null);
     setEditingTransactionId(transaction.id);
     setIsDuplicatingTransaction(false);
     if (!["Income", "Expense", "Investment", "Transfer"].includes(transaction.kind)) {
@@ -421,6 +455,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       return;
     }
     setPendingBalanceConfirmation(null);
+    setAccountAddMoneyTargetId(null);
     setEditingTransactionId(null);
     setIsDuplicatingTransaction(true);
     setTransactionKind(transaction.kind as TransactionKind);
@@ -514,7 +549,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       setPendingBalanceConfirmation(null);
       setDuplicateMatch(null); setDuplicateWarningShown(false);
       setAmount(""); setTitle(""); setCategory(""); setSplitExpense(false); setAllocationDrafts([]); setNotes("");
-      setEditingTransactionId(null); setShowTransactionForm(false); setFormError("");
+      setEditingTransactionId(null); setShowTransactionForm(false); setAccountAddMoneyTargetId(null); setFormError("");
       return true;
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Check the transaction details.");
@@ -805,7 +840,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       <div className="tw-form-heading"><h3>Edit account details</h3><Badge tone="info">Preview only</Badge></div>
       <div className="tw-form-grid">
         <label>Account name<input className="ds-input" value={editAccountName} onChange={(event) => setEditAccountName(event.target.value)} maxLength={80} required /></label>
-        <label>Purpose<input className="ds-input" list="edit-account-purpose-suggestions" value={editAccountPurpose} onChange={(event) => setEditAccountPurpose(event.target.value)} placeholder="Enter any purpose" /></label><datalist id="edit-account-purpose-suggestions">{accountPurposeSuggestions.map((purpose) => <option key={purpose} value={purpose} />)}</datalist>
+        <label>Purpose<select className="ds-input" value={editAccountPurposeOther ? "Other" : editAccountPurpose} onChange={(event) => { setEditAccountPurposeOther(event.target.value === "Other"); if (event.target.value !== "Other") setEditAccountPurpose(event.target.value); }}><option value="">Select purpose</option>{accountPurposeSuggestions.map((purpose) => <option key={purpose} value={purpose}>{purpose}</option>)}{!accountPurposeSuggestions.includes(editAccountPurpose) && !editAccountPurposeOther && <option value={editAccountPurpose}>{editAccountPurpose} (existing)</option>}<option value="Other">Other</option></select></label>{editAccountPurposeOther && <label>Custom purpose<input className="ds-input" value={editAccountCustomPurpose} onChange={(event) => setEditAccountCustomPurpose(event.target.value)} placeholder="Enter a purpose" required /></label>
         <label>Notes (optional)<textarea className="ds-input" value={editAccountNotes} onChange={(event) => setEditAccountNotes(event.target.value)} rows={3} /></label>
       </div>
       <p className="tw-form-hint">Bank, account type, opening balance and opening date are kept unchanged to protect existing transaction history and balance calculations.</p>
@@ -840,6 +875,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
           <ul>{currentBalanceProjection.issues.filter((issue) => issue.accountId === account.id || (issue.source === "account" && issue.recordId === account.id)).map((issue, index) => <li key={issue.source + ":" + issue.recordId + ":" + (issue.code ?? issue.field ?? index)}><span>{issue.message}</span><small>{issue.source} · {issue.recordId}{issue.field ? " · " + issue.field : issue.code ? " · " + issue.code : ""}</small></li>)}</ul>
         </section>}
         <div className="tw-account-detail-actions">
+          <button className="ds-button ds-button--primary" type="button" onClick={() => startAddMoney(account)}>＋ Add money</button>
           {account.type === "Cash" && <button className="ds-button ds-button--secondary" type="button" onClick={() => { setCashAdjustmentOpen((open) => !open); setReconciliationOpen(false); setFormError(""); }}>Adjust physical cash</button>}
           <button className="ds-button ds-button--secondary" type="button" onClick={() => { setReconciliationOpen((open) => !open); setCashAdjustmentOpen(false); setFormError(""); }}>Reconcile balance</button>
         </div>
@@ -928,11 +964,11 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
         <div className="tw-filter-summary"><button type="button" onClick={clearActivityFilters}>Clear filters</button></div>
         </>}
       </section>
-    {mode === "activity" && showTransactionForm && <form className="tw-form tw-transaction-edit-form" onSubmit={submitTransaction}>
-      <div className="tw-form-heading"><h3>{editingTransactionId ? "Edit transaction" : "New transaction"}</h3><Badge tone="info">Preview only</Badge></div>
+    {showTransactionForm && <form className="tw-form tw-transaction-edit-form" onSubmit={submitTransaction}>
+      <div className="tw-form-heading"><h3>{editingTransactionId ? "Edit transaction" : accountAddMoneyTargetId ? "Add money to account" : "New transaction"}</h3><Badge tone="info">Preview only</Badge></div>
       {duplicateMatch && <div className="tw-duplicate-warning" role="status" aria-live="polite"><strong>Possible duplicate found</strong><span>A matching {duplicateMatch.kind.toLowerCase()} already exists: {duplicateMatch.title} · {formatMoney(duplicateMatch.amount)} · {duplicateMatch.date}.</span><small>Check the existing entry. If this is intentional, choose Save anyway.</small></div>}
       <section className="tw-transaction-primary-fields" aria-label="Transaction essentials">
-        <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => { const nextKind = event.target.value as TransactionKind; setTransactionKind(nextKind); setCategory(nextKind === "Transfer" ? "" : transactionCategories[nextKind][0]); if (nextKind !== "Expense") { setSplitExpense(false); setAllocationDrafts([]); } if (nextKind !== "Income" && nextKind !== "Expense") setPaymentMode("Account"); }}><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></select></label>
+        <label>Type<select className="ds-input" value={transactionKind} onChange={(event) => { const nextKind = event.target.value as TransactionKind; setTransactionKind(nextKind); setCategory(nextKind === "Transfer" ? "" : transactionCategories[nextKind][0]); if (nextKind !== "Expense") { setSplitExpense(false); setAllocationDrafts([]); } if (nextKind !== "Income" && nextKind !== "Expense") setPaymentMode("Account"); if (accountAddMoneyTargetId) { const target = accounts.find((account) => account.id === accountAddMoneyTargetId); if (nextKind === "Transfer") { setSourceId(accounts.find((account) => account.id !== accountAddMoneyTargetId)?.id ?? ""); setDestinationId(accountAddMoneyTargetId); } else if (target) { setSourceId(target.id); setPaymentMode(target.type === "Cash" ? "Cash" : "Account"); } } }}>{accountAddMoneyTargetId ? <><option>Income</option><option>Transfer</option></> : <><option>Income</option><option>Expense</option><option>Investment</option><option>Transfer</option></>}</select></label>
         <label className="tw-transaction-amount-field">Amount (₹)<input className="ds-input" type="number" min="0.01" step="0.01" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0.00" required /></label>
         <label>Description<input className="ds-input" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="What was this for?" required /></label>
         <label>Date<input className="ds-input" type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
@@ -969,7 +1005,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       <p className="tw-form-hint">{transactionKind === "Transfer" ? "Transfers move money between accounts. They do not count as income or expense." : paymentMode === "Cash" ? "Cash transactions are recorded against your Cash Wallet balance." : "Account transactions are recorded against a bank or other non-cash account."}</p>
       <div className="tw-form-actions"><button className="ds-button ds-button--ghost" type="button" onClick={cancelTransactionForm}>Cancel</button><button className="ds-button ds-button--primary" type="submit">{duplicateMatch && duplicateWarningShown ? "Save anyway" : editingTransactionId ? "Save changes" : "Save transaction"}</button></div>
     </form>}
-    {mode === "activity" && pendingBalanceConfirmation && <section className="tw-balance-confirmation" role="alert" aria-live="assertive" aria-labelledby="tw-balance-warning-title">
+    {pendingBalanceConfirmation && <section className="tw-balance-confirmation" role="alert" aria-live="assertive" aria-labelledby="tw-balance-warning-title">
       <div><p className="eyebrow">BALANCE WARNING</p><h3 id="tw-balance-warning-title">This transaction will make the account balance negative</h3>
         <p>Review the date-effective balance before deciding whether to record this transaction.</p></div>
       <div className="tw-balance-confirmation-grid">
