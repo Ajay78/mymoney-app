@@ -40,3 +40,11 @@ The H1 workspace now stores optional category-specific holding metadata separate
 - Mobile layout uses a compact three-metric portfolio summary, tighter holding rows, denser detail metrics and smaller contextual action controls while retaining readable touch targets.
 - Design inspiration: Groww's uncluttered information hierarchy and portfolio filtering/organisation; INDmoney's consolidated holdings and performance-at-a-glance. My Money remains manual-tracking only; no broker sync, market prices or trading actions are added.
 - No financial calculation, contribution-link, valuation-date or basis-correction rule changed.
+
+
+## Free on-demand valuation refresh — 29 December 2026
+- Mutual funds can refresh on demand using MFapi.in's free scheme-search and latest-NAV endpoints. The refresh requires an exact unique scheme-name match and positive units; ambiguous or partial matches are skipped rather than guessed.
+- The current value is latest published NAV × recorded units. The provider's NAV effective date, scheme, NAV and units are retained in the valuation note and history source label.
+- Refresh is user-triggered only. It does not change units, invested basis, linked contributions, transactions or account balances. Failed lookups retain the previous valuation.
+- Same-day manual and provider valuations remain distinct source observations; the latest timestamp drives the current position.
+- Stock and digital-gold market-price sources are not enabled in this slice. They remain manual until a free source can be validated for correct instrument matching, timestamps and (for CRED/SafeGold gold) a defensible sell-side valuation.
