@@ -155,7 +155,7 @@ export default function InvestmentsWorkspace() {
     const eligible = holdings.filter(item => item.type === "Stocks" && (item.details?.exchange ?? "NSE").trim().toUpperCase() === "NSE" && /^[A-Z0-9&.-]{1,24}$/.test((item.details?.ticker ?? "").trim().toUpperCase()));
     if (!eligible.length) { setNotice("Add an NSE ticker and share quantity to refresh stock values."); return; }
     setRefreshingStocks(true); clearMessages();
-    const outcomes: { holding: InvestmentHolding; price?: number; quoteDate?: string; error?: string }[] = [];
+    const outcomes: { holding: InvestmentHolding; price?: number; quoteDate?: string; priceType?: "ltp" | "close"; timestamp?: string; error?: string }[] = [];
     try {
       const symbols = [...new Set(eligible.map(item => (item.details?.ticker ?? "").trim().toUpperCase()))];
       const quoteBatches = await Promise.all(Array.from({ length: Math.ceil(symbols.length / 50) }, (_, index) => fetchNseStockQuotes(symbols.slice(index * 50, (index + 1) * 50))));
@@ -165,21 +165,21 @@ export default function InvestmentsWorkspace() {
         const quote = bySymbol.get(symbol);
         const quantity = Number(holding.details?.quantity);
         if (!Number.isFinite(quantity) || quantity <= 0) { outcomes.push({ holding, error: "Quantity is missing or invalid." }); continue; }
-        if (!quote) { outcomes.push({ holding, error: "NSE did not return a valid closing price." }); continue; }
-        outcomes.push({ holding, price: quote.close, quoteDate: quote.date });
+        if (!quote) { outcomes.push({ holding, error: "NSE did not return a fresh quote or closing price." }); continue; }
+        outcomes.push({ holding, price: quote.price, quoteDate: quote.marketDate, priceType: quote.priceType, timestamp: quote.timestamp });
       }
       const createdAt = new Date().toISOString();
       let next = data.investmentValuations;
       let refreshed = 0;
       for (const item of outcomes) {
-        if (item.price === undefined || !item.quoteDate) continue;
+        if (item.price === undefined || !item.quoteDate || !item.priceType || !item.timestamp) continue;
         try {
           const quantity = Number(item.holding.details?.quantity);
           const valuePaise = rupeesToMinorUnits((item.price * quantity).toFixed(2));
           next = upsertManualValuation(next, {
             id: makeId("valuation"), holdingId: item.holding.id, effectiveDate: today(),
-            createdAt, valuePaise, source: "nse",
-            note: `NSE closing price ₹${item.price.toFixed(2)} × ${quantity} shares · ${item.holding.details?.ticker?.toUpperCase()} · market date ${item.quoteDate}` ,
+            createdAt, valuePaise, source: item.priceType === "ltp" ? "nse-ltp" : "nse-close",
+            note: `NSE ${item.priceType === "ltp" ? "delayed LTP" : "closing price"} ₹${item.price.toFixed(2)} × ${quantity} shares · ${item.holding.details?.ticker?.toUpperCase()} · market date ${item.quoteDate} · quote time ${item.timestamp}`,
           });
           refreshed++;
         } catch (cause) {
@@ -188,7 +188,7 @@ export default function InvestmentsWorkspace() {
       }
       if (refreshed) setSharedInvestmentRecords({ investmentValuations: next }, `Refreshed ${refreshed} NSE stock ${refreshed === 1 ? "holding" : "holdings"}.`);
       const failed = outcomes.filter(item => item.error).length;
-      setNotice(failed ? `Updated ${refreshed} stock ${refreshed === 1 ? "holding" : "holdings"}; ${failed} skipped. Previous values were kept for skipped holdings.` : `Updated ${refreshed} NSE stock ${refreshed === 1 ? "holding" : "holdings"} using the latest available closing prices.`);
+      setNotice(failed ? `Updated ${refreshed} stock ${refreshed === 1 ? "holding" : "holdings"}; ${failed} skipped. Previous values were kept for skipped holdings.` : `Updated ${refreshed} NSE stock ${refreshed === 1 ? "holding" : "holdings"} using NSE delayed LTP / latest closing prices.`);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "NSE stock prices could not be refreshed. Previous values were kept.");
     } finally { setRefreshingStocks(false); }
@@ -383,7 +383,7 @@ export default function InvestmentsWorkspace() {
                 <small>Links the existing Activity record only. It does not create a second transaction.</small>
               </form>}
             </div>
-            {detailPanel === "history" && <div className="investment-history"><h4>Valuation history</h4>{data.investmentValuations.filter(item => item.holdingId === holding.id).sort((a,b) => b.effectiveDate.localeCompare(a.effectiveDate)).map(item => <div className="investment-history-row" key={item.id}><span><strong>{money(item.valuePaise)}</strong><small>{item.effectiveDate}{item.note ? ` · ${item.note}` : ""}</small></span><small>{item.source === "amfi" ? "AMFI · NAV" : item.source === "mfapi" ? "MFapi.in · NAV" : item.source === "nse" ? "NSE · Close" : "Manual valuation"}</small></div>)}{data.investmentValuations.every(item => item.holdingId !== holding.id) && <p>No dated valuations recorded yet.</p>}</div>}
+            {detailPanel === "history" && <div className="investment-history"><h4>Valuation history</h4>{data.investmentValuations.filter(item => item.holdingId === holding.id).sort((a,b) => b.effectiveDate.localeCompare(a.effectiveDate)).map(item => <div className="investment-history-row" key={item.id}><span><strong>{money(item.valuePaise)}</strong><small>{item.effectiveDate}{item.note ? ` · ${item.note}` : ""}</small></span><small>{item.source === "amfi" ? "AMFI · NAV" : item.source === "mfapi" ? "MFapi.in · NAV" : item.source === "nse-ltp" ? "NSE · Delayed LTP" : item.source === "nse-close" || item.source === "nse" ? "NSE · Close" : "Manual valuation"}</small></div>)}{data.investmentValuations.every(item => item.holdingId !== holding.id) && <p>No dated valuations recorded yet.</p>}</div>}
           </div>}
         </article>;
       })}
