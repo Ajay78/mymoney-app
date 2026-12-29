@@ -17,6 +17,28 @@ async function getAmfiFeed(fetcher:typeof fetch):Promise<string>{
  amfiFeedCache={expiresAt:now+300000,promise};promise.catch(()=>{if(amfiFeedCache?.promise===promise)amfiFeedCache=null;});return promise;
 }
 export function prefetchMutualFundNavFeed(): void { void getAmfiFeed(fetch).catch(() => undefined); }
+export async function searchMutualFundSchemes(query:string,fetcher:typeof fetch=fetch):Promise<{schemeCode:number;schemeName:string}[]>{
+ const normalized=normalizeSchemeName(query);
+ if(normalized.length<3)return [];
+ const compact=normalized.replace(/\s+/g,"");
+ const feed=await getAmfiFeed(fetcher);
+ const found=new Map<number,{schemeCode:number;schemeName:string}>();
+ for(const line of feed.split(/\r?\n/)){
+  const row=line.trim().split(";");
+  if(row.length!==8)continue;
+  const schemeCode=Number(row[0]);
+  if(!Number.isSafeInteger(schemeCode)||schemeCode<=0||!row[3]||!row[4]||!row[5])continue;
+  const schemeName=`${row[3]} - ${row[4]} - ${row[5]}`;
+  const candidate=normalizeSchemeName(schemeName);
+  if(candidate.includes(normalized)||candidate.replace(/\s+/g,"").includes(compact)){
+   if(!found.has(schemeCode))found.set(schemeCode,{schemeCode,schemeName});
+  }
+ }
+ return [...found.values()].sort((a,b)=>{
+  const aName=normalizeSchemeName(a.schemeName),bName=normalizeSchemeName(b.schemeName);
+  return Number(!aName.startsWith(normalized))-Number(!bName.startsWith(normalized))||a.schemeName.localeCompare(b.schemeName);
+ }).slice(0,10);
+}
 export async function fetchMutualFundValuationBySchemeCode(schemeName:string,units:number,schemeCode:number,fetcher:typeof fetch=fetch):Promise<MutualFundValuation>{
  if(!schemeName.trim()||!Number.isFinite(units)||units<=0||!Number.isSafeInteger(schemeCode)||schemeCode<=0)throw new Error("Enter a valid fund name, scheme and positive units.");
  const feed=await getAmfiFeed(fetcher);
