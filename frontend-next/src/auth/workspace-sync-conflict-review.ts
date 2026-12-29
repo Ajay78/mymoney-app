@@ -83,26 +83,43 @@ export function buildSyncConflictReview(
 
 /** Apply explicit item/field choices to a server-based starting workspace. */
 export function applySyncConflictChoices(
-  serverCollections: Record<string, unknown[]>,
+  startingCollections: Record<string, unknown[]>,
   deviceCollections: Record<string, unknown[]>,
   review: SyncConflictReview,
   choices: Record<string, SyncConflictChoice>,
-  serverSourceCollections: Record<string, unknown[]> = serverCollections
+  serverSourceCollections: Record<string, unknown[]> = startingCollections
 ): Record<string, unknown[]> {
   const result: Record<string, unknown[]> = Object.fromEntries(
-    Object.entries(serverCollections).map(([name, rows]) => [name, [...rows]])
+    Object.entries(startingCollections).map(([name, rows]) => [name, [...rows]])
   );
   for (const item of review.items) {
-    const choice = choices[item.id];
-    if (!choice) throw new Error("Resolve every highlighted conflict before applying the comparison.");
-    const source = choice === "device" ? deviceCollections : serverSourceCollections;
-    const selected = (source[item.collection] ?? []).find(row => rowId(item.collection, row) === item.recordId);
     const rows = result[item.collection] ?? [];
     const index = rows.findIndex(row => rowId(item.collection, row) === item.recordId);
-    if (selected === undefined) {
-      if (index >= 0) rows.splice(index, 1);
-    } else if (index >= 0) rows[index] = selected;
-    else rows.push(selected);
+    const current = index >= 0 ? record(rows[index]) : {};
+    if (item.fields.some(field => field.kind === "record")) {
+      const choice = choices[item.id];
+      if (!choice) throw new Error("Resolve every highlighted record conflict before applying the comparison.");
+      const source = choice === "device" ? deviceCollections : serverSourceCollections;
+      const selected = (source[item.collection] ?? []).find(row => rowId(item.collection, row) === item.recordId);
+      if (selected === undefined) {
+        if (index >= 0) rows.splice(index, 1);
+      } else if (index >= 0) rows[index] = selected;
+      else rows.push(selected);
+      result[item.collection] = rows;
+      continue;
+    }
+    const next = { ...current };
+    for (const field of item.fields) {
+      const choice = choices[item.id + "#" + field.key];
+      if (!choice) throw new Error("Resolve every highlighted field before applying the comparison.");
+      const source = choice === "device" ? deviceCollections : serverSourceCollections;
+      const selected = (source[item.collection] ?? []).find(row => rowId(item.collection, row) === item.recordId);
+      const value = record(selected)[field.key];
+      if (value === undefined) delete next[field.key];
+      else next[field.key] = value;
+    }
+    if (index >= 0) rows[index] = next;
+    else rows.push(next);
     result[item.collection] = rows;
   }
   return result;
