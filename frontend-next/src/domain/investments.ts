@@ -22,6 +22,8 @@ export interface ManualValuation {
   createdAt: string;
   valuePaise: MinorUnits;
   note?: string;
+  /** Data provider for the observation; omitted legacy values are manual. */
+  source?: "manual" | "mfapi";
 }
 export interface HoldingContribution {
   id: string;
@@ -68,7 +70,8 @@ export function upsertManualValuation(
     throw new Error("A holding, valid valuation date and creation timestamp are required.");
   }
   if (safeAmount(next.valuePaise) < 0) throw new Error("Valuation cannot be negative.");
-  const existing = valuations.filter(item => !(item.holdingId === next.holdingId && item.effectiveDate === next.effectiveDate));
+  const source = next.source ?? "manual";
+  const existing = valuations.filter(item => !(item.holdingId === next.holdingId && item.effectiveDate === next.effectiveDate && (item.source ?? "manual") === source));
   return [...existing, { ...next }].sort((a,b) => a.effectiveDate.localeCompare(b.effectiveDate) || a.createdAt.localeCompare(b.createdAt));
 }
 export function calculateHoldingPosition(
