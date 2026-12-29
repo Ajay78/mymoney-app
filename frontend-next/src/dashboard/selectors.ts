@@ -6,6 +6,7 @@ import {
   adaptLegacyLendingPoolOpening, deriveLendingPoolProjection,
 } from "../domain/lending-pool-postings";
 import type { WorkspaceSnapshot } from "../transactions/store";
+import { calculateHoldingPosition } from "../domain/investments";
 
 export type DashboardPeriod = "This month" | "Previous month" | "Overall";
 export type DashboardActivity = Readonly<{
@@ -23,6 +24,8 @@ export type DashboardModel = Readonly<{
   bankBalanceMinor: MinorUnits;
   cashBalanceMinor: MinorUnits;
   investmentAccountBalanceMinor: MinorUnits;
+  portfolioValueMinor: MinorUnits;
+  upcomingPayments: readonly Readonly<{ id: string; name: string; dueDate: DateOnly; amountMinor: MinorUnits; kind: string; overdue: boolean }>[];
   trackedAccountTotalMinor: MinorUnits;
   poolBalanceMinor: MinorUnits | null;
   recentActivity: readonly DashboardActivity[];
@@ -102,6 +105,33 @@ export function selectDashboardModel(
   const cashBalanceMinor = sumMinorUnits(accounts.filter((account) => account.type === "Cash").map((account) => account.balanceMinor));
   const investmentAccountBalanceMinor = sumMinorUnits(accounts.filter((account) => account.type === "Investment").map((account) => account.balanceMinor));
   const trackedAccountTotalMinor = sumMinorUnits(accounts.map((account) => account.balanceMinor));
+  const portfolioValueMinor = sumMinorUnits(workspace.investmentHoldings.filter((holding) => !holding.archived).map((holding) =>
+    calculateHoldingPosition(holding, workspace.investmentValuations, workspace.investmentContributions, workspace.investmentBasisAdjustments).currentValuePaise));
+  const upcomingPayments: { id: string; name: string; dueDate: DateOnly; amountMinor: MinorUnits; kind: string; overdue: boolean }[] = [];
+  for (const item of workspace.paymentCommitments) {
+    const dueDate = dateText(item.dueDate);
+    const total = safeMoney(item.amount);
+    const paid = safeMoney(item.paidAmount ?? 0) ?? zero();
+    if (!dueDate || total === null || total <= paid || item.status === "paid") continue;
+    upcomingPayments.push({ id: item.id, name: String(item.name ?? "Planned payment"), dueDate, amountMinor: assertMinorUnits(total - paid), kind: "Payment", overdue: dueDate < date });
+  }
+  const occurrenceTemplates = new Set<string>();
+  for (const item of workspace.recurringOccurrences) {
+    const dueDate = dateText(item.dueDate);
+    const total = safeMoney(item.amount);
+    const paid = safeMoney(item.paidAmount ?? 0) ?? zero();
+    if (!dueDate || total === null || total <= paid || item.status === "paid" || item.status === "missed") continue;
+    const templateId = String(item.templateId ?? "");
+    if (templateId) occurrenceTemplates.add(templateId);
+    upcomingPayments.push({ id: item.id, name: String(item.name ?? "Recurring payment"), dueDate, amountMinor: assertMinorUnits(total - paid), kind: String(item.kind ?? "Recurring"), overdue: dueDate < date });
+  }
+  for (const item of workspace.recurringTemplates) {
+    const dueDate = dateText(item.nextDueDate);
+    const total = safeMoney(item.amount);
+    if (item.active === false || !dueDate || total === null || total <= 0 || occurrenceTemplates.has(item.id)) continue;
+    upcomingPayments.push({ id: `template-${item.id}`, name: String(item.name ?? "Recurring payment"), dueDate, amountMinor: total, kind: String(item.kind ?? "Recurring"), overdue: dueDate < date });
+  }
+  upcomingPayments.sort((left, right) => left.dueDate.localeCompare(right.dueDate) || left.name.localeCompare(right.name));
 
   const periodAmounts = workspace.transactions.reduce((totals, transaction) => {
     const effectiveDate = dateText(transaction.date);
@@ -161,7 +191,7 @@ export function selectDashboardModel(
     asOfDate: date, period,
     totals: { ...periodAmounts, surplusMinor },
     accounts, bankBalanceMinor, cashBalanceMinor, investmentAccountBalanceMinor,
-    trackedAccountTotalMinor, poolBalanceMinor: hasPoolData ? projection.poolBalanceMinor : null,
+    trackedAccountTotalMinor, portfolioValueMinor, upcomingPayments: upcomingPayments.slice(0, 6), poolBalanceMinor: hasPoolData ? projection.poolBalanceMinor : null,
     recentActivity: recentActivity.slice(0, 10),
     projectionIssueCount: projection.accountProjection.issues.length + projection.issues.length,
     hasAccounts: accounts.length > 0,

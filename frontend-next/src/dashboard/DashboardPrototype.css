@@ -439,3 +439,5 @@
 .dashboard-prototype[data-theme="dark"] .dp-category-total span { color:#b0c0b7; }
 .dashboard-prototype[data-theme="dark"] .dp-category-total,
 .dashboard-prototype[data-theme="dark"] .dp-category-track { background:#202e28; border-color:#304239; }
+
+.dp-upcoming-list{display:grid;gap:0;margin-top:10px}.dp-upcoming-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid #deded3}.dp-upcoming-item>div{display:grid;gap:5px;min-width:0}.dp-upcoming-item strong{font-size:11px;overflow-wrap:anywhere}.dp-upcoming-item small{font-size:9px;color:#899188}.dp-upcoming-item>strong{white-space:nowrap;font-variant-numeric:tabular-nums}.dashboard-prototype[data-theme="dark"] .dp-upcoming-item{border-color:#3b4740}.dashboard-prototype[data-theme="dark"] .dp-upcoming-item strong{color:#e7eeea}.dashboard-prototype[data-theme="dark"] .dp-upcoming-item small{color:#a3ada2}

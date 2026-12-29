@@ -82,7 +82,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
             <span className="dp-hero-label">Tracked account balances</span>
             <h2 id="dp-position-title">{mask(money(tracked))}</h2>
             <p className="dp-hero-caption">Derived from this browser’s staging workspace and date-effective account projection. This is not a net-worth calculation.</p>
-            <div className="dp-hero-foot"><span>↗ <b>{model.accounts.length} tracked account{model.accounts.length === 1 ? "" : "s"}</b></span><span>Portfolio values & liabilities not connected</span></div>
+            <div className="dp-hero-foot"><span>↗ <b>{model.accounts.length} tracked account{model.accounts.length === 1 ? "" : "s"}</b></span><span>Portfolio holdings shown separately below</span></div>
           </div>
           <div className="dp-asset-visual" aria-label="Tracked account balance mix">
             <div className="dp-asset-ring" style={{ background: `conic-gradient(#86a85a 0 ${widths[0]}%, #7298a8 ${widths[0]}% ${widths[0] + widths[1]}%, #d3ad72 ${widths[0] + widths[1]}% 100%)` }}><div><span>ACCOUNTS</span><strong>{mask(money(tracked))}</strong><small>staging projection</small></div></div>
@@ -91,9 +91,9 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
         </section>
 
         <section className="dp-asset-strip" aria-label="Account balance breakdown">
-          {[{ label: "Bank accounts", value: model.bankBalanceMinor, tone: "bank" }, { label: "Investment accounts", value: model.investmentAccountBalanceMinor, tone: "invest" }, { label: "Cash Wallet", value: model.cashBalanceMinor, tone: "cash" }].map((item) => <div className="dp-asset-item" key={item.label}><span className={"dp-asset-dot " + item.tone} /><span className="dp-asset-name">{item.label}</span><strong>{mask(moneyMinor(item.value))}</strong></div>)}
+          {[{ label: "Bank accounts", value: model.bankBalanceMinor, tone: "bank" }, { label: "Investment accounts", value: model.investmentAccountBalanceMinor, tone: "invest" }, { label: "Cash Wallet", value: model.cashBalanceMinor, tone: "cash" }, { label: "Investment holdings", value: model.portfolioValueMinor, tone: "invest" }].map((item) => <div className="dp-asset-item" key={item.label}><span className={"dp-asset-dot " + item.tone} /><span className="dp-asset-name">{item.label}</span><strong>{mask(moneyMinor(item.value))}</strong></div>)}
           {model.poolBalanceMinor !== null && <div className="dp-asset-item"><span className="dp-asset-dot lend" /><span className="dp-asset-name">Lending Pool (separate)</span><strong>{mask(moneyMinor(model.poolBalanceMinor))}</strong></div>}
-          <p>Account balances only · investment holdings and liabilities are not included · Lending Pool is shown separately and not added to account totals.</p>
+          <p>Account balances and portfolio holdings are shown separately · holdings are not added to investment-account balances · Lending Pool remains separate.</p>
         </section></>}
 
         <div className="dp-main-grid">
@@ -113,7 +113,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
 
           {visibleSections.attention && <section className="dp-attention" aria-labelledby="dp-attention-title">
             <div className="dp-attention-heading"><div><p className="dp-eyebrow">ON YOUR RADAR</p><h2 id="dp-attention-title">Worth a look.</h2></div><span className="dp-attention-count">—</span></div>
-            <article className="dp-empty-state"><strong>Commitments & alerts aren’t connected yet</strong><p>Upcoming payments and reminders will appear here when the Payments & Recurring module is integrated. No sample alerts are shown.</p></article>
+            {model.upcomingPayments.length === 0 ? <article className="dp-empty-state"><strong>No upcoming payments</strong><p>Your pending commitments and active recurring reminders will appear here.</p></article> : <div className="dp-upcoming-list">{model.upcomingPayments.map((item) => <article className="dp-upcoming-item" key={item.id}><div><strong>{item.name}</strong><small>{item.kind} · {dateLabel(item.dueDate)}{item.overdue ? " · Overdue" : ""}</small></div><strong>{mask(moneyMinor(item.amountMinor))}</strong></article>)}</div>}
             <button className="dp-text-link" type="button" onClick={() => onNavigate("activity")}>Review your money activity <span>↗</span></button>
           </section>}
         </div>
