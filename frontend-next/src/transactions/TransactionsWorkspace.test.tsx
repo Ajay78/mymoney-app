@@ -860,14 +860,47 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getByText("Test transfer")).toBeInTheDocument();
   });
 
+  it("adjusts a bank account without creating income or expense activity", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getAllByText("Primary savings").find((element) => element.closest(".tw-account-card"))?.closest(".tw-account-card") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Adjust balance" }));
+    fireEvent.change(within(bankCard).getByLabelText("Adjustment"), { target: { value: "decrease" } });
+    fireEvent.change(within(bankCard).getByLabelText("Amount (₹)"), { target: { value: "1000" } });
+    fireEvent.change(within(bankCard).getByLabelText("Reason (required)"), { target: { value: "Small unrecorded expenses" } });
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Save balance adjustment" }));
+    expect(within(bankCard).getAllByText("₹2,33,500")).toHaveLength(3);
+    expect(within(bankCard).getByText(/Small unrecorded expenses/)).toBeInTheDocument();
+    expect(getWorkspaceSnapshot().cashAdjustments).toHaveLength(1);
+    cleanup();
+    render(<TransactionsWorkspace mode="activity" />);
+    const summary = screen.getByRole("region", { name: "Activity summary" });
+    expect(within(summary).getByText("₹50,000")).toBeInTheDocument();
+    expect(within(summary).getByText("₹15,500")).toBeInTheDocument();
+  });
+
+  it("blocks a balance decrease that would make the account negative", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getAllByText("Primary savings").find((element) => element.closest(".tw-account-card"))?.closest(".tw-account-card") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Adjust balance" }));
+    fireEvent.change(within(bankCard).getByLabelText("Adjustment"), { target: { value: "decrease" } });
+    fireEvent.change(within(bankCard).getByLabelText("Amount (₹)"), { target: { value: "300000" } });
+    fireEvent.change(within(bankCard).getByLabelText("Reason (required)"), { target: { value: "Correction test" } });
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Save balance adjustment" }));
+    expect(screen.getByRole("alert")).toHaveTextContent(/cannot make the account balance negative/);
+    expect(getWorkspaceSnapshot().cashAdjustments).toHaveLength(0);
+    expect(within(bankCard).getByRole("button", { name: "Save balance adjustment" })).toBeInTheDocument();
+  });
+
   it("records reasoned physical-cash adjustments and reflects them in the wallet balance", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     const cashCard = screen.getAllByText("Cash Wallet").find((element) => element.closest(".tw-account-card"))?.closest(".tw-account-card") as HTMLElement;
     fireEvent.click(within(cashCard).getByRole("button", { name: "Details" }));
-    fireEvent.click(within(cashCard).getByRole("button", { name: "Adjust physical cash" }));
+    fireEvent.click(within(cashCard).getByRole("button", { name: "Adjust balance" }));
     fireEvent.change(within(cashCard).getByLabelText("Amount (₹)"), { target: { value: "1000" } });
     fireEvent.change(within(cashCard).getByLabelText("Reason (required)"), { target: { value: "Physical cash count found extra notes" } });
-    fireEvent.click(within(cashCard).getByRole("button", { name: "Save adjustment" }));
+    fireEvent.click(within(cashCard).getByRole("button", { name: "Save balance adjustment" }));
     expect(within(cashCard).getAllByText("₹9,650")).toHaveLength(3);
     expect(within(cashCard).getByText("Balance breakdown")).toBeInTheDocument();
     expect(within(cashCard).getByText(/Physical cash count found extra notes/)).toBeInTheDocument();

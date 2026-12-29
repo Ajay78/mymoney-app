@@ -24,7 +24,7 @@ export type AccountPosting = Readonly<{
 export type AccountProjectionIssue = Readonly<{
   code: "invalid-opening-amount" | "invalid-transaction-amount" | "invalid-cash-adjustment" | "invalid-cash-adjustment-direction"
     | "undated-transaction" | "undated-cash-adjustment" | "unknown-transaction-kind"
-    | "unknown-cash-treatment" | "cash-adjustment-on-non-cash-account"
+    | "unknown-cash-treatment"
     | "missing-account-reference" | "unlinked-transaction" | "invalid-transfer-links";
   sourceRecordType: "account" | "transaction" | "cash-adjustment";
   sourceRecordId: string;
@@ -64,7 +64,7 @@ function sum(postings: readonly AccountPosting[], component: AccountPostingCompo
 }
 
 /**
- * Derive account cash effects from canonical Account, Transaction and Cash
+ * Derive account cash effects from canonical Account, Transaction and Balance
  * Adjustment records. This is a pure read model: it never mutates or persists
  * source records and does not create a second authoritative ledger.
  *
@@ -188,31 +188,23 @@ export function deriveAccountPostings(
 
       for (const adjustment of cashAdjustments) {
         if (adjustment.accountId !== account.id) continue;
-        if (!isCash) {
-          issues.push({
-            code: "cash-adjustment-on-non-cash-account", sourceRecordType: "cash-adjustment",
-            sourceRecordId: adjustment.id, accountId: account.id,
-            message: "Cash adjustments are valid only for the Cash Wallet; no posting was created.",
-          });
-          continue;
-        }
         if (adjustment.effectiveDate === null) {
           undatedCount += 1;
           issues.push({
             code: "undated-cash-adjustment", sourceRecordType: "cash-adjustment",
             sourceRecordId: adjustment.id, accountId: account.id,
-            message: "The Cash adjustment has no valid date; no amount was posted.",
+            message: "The balance adjustment has no valid date; no amount was posted.",
           });
           continue;
         }
         if (compareDateOnly(adjustment.effectiveDate, asOfDate) > 0) continue;
-        if (cashOpeningDate !== null
-          && compareDateOnly(adjustment.effectiveDate, cashOpeningDate) < 0) continue;
+        if (account.openingDate !== null
+          && compareDateOnly(adjustment.effectiveDate, account.openingDate) < 0) continue;
         if (adjustment.amountMinor === null || adjustment.amountMinor <= 0) {
           issues.push({
             code: "invalid-cash-adjustment", sourceRecordType: "cash-adjustment",
             sourceRecordId: adjustment.id, accountId: account.id,
-            message: "The Cash adjustment amount is missing, malformed or non-positive; no amount was posted.",
+            message: "The balance adjustment amount is missing, malformed or non-positive; no amount was posted.",
           });
           continue;
         }
@@ -220,7 +212,7 @@ export function deriveAccountPostings(
           issues.push({
             code: "invalid-cash-adjustment-direction", sourceRecordType: "cash-adjustment",
             sourceRecordId: adjustment.id, accountId: account.id,
-            message: "The Cash adjustment direction is unsupported; no sign was guessed and no amount was posted.",
+            message: "The balance adjustment direction is unsupported; no sign was guessed and no amount was posted.",
           });
           continue;
         }
