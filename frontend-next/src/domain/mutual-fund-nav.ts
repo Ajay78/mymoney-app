@@ -13,10 +13,10 @@ type LatestNavResponse = {
 };
 const API_BASE = "https://api.mfapi.in";
 function normalizeSchemeName(value: string): string {
-  return value.toLocaleLowerCase("en-IN").replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+  return value.toLocaleLowerCase("en-IN").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
 }
 function parseNavDate(value: string): string {
-  const match = /^(\\d{2})-(\\d{2})-(\\d{4})$/.exec(value);
+  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
   if (!match) throw new Error("The NAV provider returned an invalid date.");
   return `${match[3]}-${match[2]}-${match[1]}`;
 }
