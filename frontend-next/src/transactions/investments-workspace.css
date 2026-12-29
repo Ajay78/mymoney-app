@@ -39,6 +39,7 @@
 .investment-panel-heading { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:16px; }
 .investment-panel-heading h3 { margin:0 0 4px; font-size:17px; }
 .investment-panel-heading p { margin:0; color:var(--color-text-muted,#68777c); font-size:12px; }
+.investment-scheme-field { display:flex; flex-direction:column; gap:6px; min-width:0; }
 .investment-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:12px; }
 .investment-form-grid label,.investment-inline-form label { display:flex; flex-direction:column; gap:6px; color:var(--color-text,#172b36); font-size:12px; font-weight:650; min-width:0; }
 .investments-workspace input,.investments-workspace select { width:100%; min-width:0; box-sizing:border-box; border:1px solid var(--color-border-strong,#d7dfdc); border-radius:9px; padding:10px 11px; background:var(--color-surface-raised,#f8faf9); color:var(--color-text,#172b36); font:inherit; font-size:14px; }
