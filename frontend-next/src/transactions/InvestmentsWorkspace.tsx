@@ -4,6 +4,7 @@ import {
   type HoldingType, type InvestmentHolding, type InvestmentHoldingDetails,
 } from "../domain/investments";
 import { minorUnitsToRupees, rupeesToMinorUnits } from "../domain/money";
+import { fetchMutualFundValuation } from "../domain/mutual-fund-nav";
 import { getWorkspaceSnapshot, linkInvestmentContribution, setSharedInvestmentRecords, subscribeWorkspace } from "./store";
 import "./investments-workspace.css";
 
@@ -91,6 +92,7 @@ export default function InvestmentsWorkspace() {
   const [transactionId, setTransactionId] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
 
   const holdings = data.investmentHoldings.filter(item => !item.archived);
   const positions = useMemo(() => holdings.map(holding => ({
@@ -103,6 +105,40 @@ export default function InvestmentsWorkspace() {
   const linkedTransactions = new Set(data.investmentContributions.map(item => item.transactionId));
   const eligibleTransactions = data.transactions.filter(item => item.kind === "Investment" && !item.systemManaged && !item.linkedRecordType && !item.recurringTemplateId && !item.recurringOccurrenceId && !item.lendingLoanId && !item.plannedPaymentId && item.amount > 0 && item.date <= today() && !linkedTransactions.has(item.id));
 
+  async function refreshMutualFundNavs() {
+    if (refreshing) return;
+    const eligible = holdings.filter(item => item.type === "Mutual Fund");
+    if (!eligible.length) { setNotice("Add a mutual fund holding to refresh NAV."); return; }
+    setRefreshing(true); clearMessages();
+    const createdAt = new Date().toISOString();
+    const outcomes = await Promise.all(eligible.map(async holding => {
+      try {
+        const units = Number(holding.details?.units);
+        if (!Number.isFinite(units) || units <= 0) throw new Error("Units held are missing or invalid.");
+        const quote = await fetchMutualFundValuation(holding.name, units);
+        return { holding, quote };
+      } catch (cause) {
+        return { holding, error: cause instanceof Error ? cause.message : "NAV could not be refreshed." };
+      }
+    }));
+    const successful = outcomes.filter((item): item is { holding: InvestmentHolding; quote: Awaited<ReturnType<typeof fetchMutualFundValuation>> } => "quote" in item);
+    if (successful.length) {
+      const next = successful.reduce((all, item) => upsertManualValuation(all, {
+        id: makeId("valuation"), holdingId: item.holding.id, effectiveDate: item.quote.effectiveDate,
+        createdAt, valuePaise: item.quote.valuePaise,
+        note: `NAV ₹${item.quote.nav} × ${item.quote.units} units · ${item.quote.schemeName}`,
+        source: "mfapi",
+      }), data.investmentValuations);
+      try { setSharedInvestmentRecords({ investmentValuations: next }, "Refresh mutual fund valuations from MFapi.in"); }
+      catch (cause) { setError(cause instanceof Error ? cause.message : "Could not save refreshed valuations."); setRefreshing(false); return; }
+    }
+    const failed = outcomes.filter(item => "error" in item);
+    setNotice(successful.length
+      ? `Refreshed ${successful.length} mutual fund ${successful.length === 1 ? "valuation" : "valuations"} from MFapi.in.${failed.length ? ` ${failed.length} could not be refreshed; previous values were kept.` : ""}`
+      : "No mutual fund valuations were refreshed. Existing values were kept.");
+    if (failed.length) setError(failed.map(item => `${item.holding.name}: ${item.error}`).join(" "));
+    setRefreshing(false);
+  }
   function clearMessages() { setError(""); setNotice(""); }
   function resetHoldingForm() {
     setShowHoldingForm(false); setEditingId(null); setName(""); setType("Mutual Fund");
@@ -167,16 +203,16 @@ export default function InvestmentsWorkspace() {
 
   return <section className="section-workspace investments-workspace">
     <div className="section-heading investments-heading">
-      <p className="eyebrow">INVESTMENTS · MANUAL TRACKING</p>
+      <p className="eyebrow">INVESTMENTS · MANUAL + NAV REFRESH</p>
       <h1>Investments</h1>
-      <p className="welcome-copy">Track holdings, update valuations and reconcile invested amounts. No live market connection is used.</p>
+      <p className="welcome-copy">Track holdings and invested amounts. Refresh mutual fund NAVs on demand; other asset types remain manually valued for now.</p>
     </div>
     <div className="investment-summary-grid">
       <article className="investment-summary-card"><span>Current value</span><strong title={money(totals.value)}>{moneyCompact(totals.value)}</strong><small>{holdings.length} active {holdings.length === 1 ? "holding" : "holdings"}</small></article>
       <article className="investment-summary-card"><span>Invested amount</span><strong title={money(totals.invested)}>{moneyCompact(totals.invested)}</strong><small>Includes explicitly linked contributions and basis corrections</small></article>
       <article className="investment-summary-card"><span>Overall gain / loss</span><strong className={totals.value >= totals.invested ? "positive" : "negative"} title={money(totals.value - totals.invested)}>{moneyCompact(totals.value - totals.invested)}</strong><small>Based on your latest manual valuations</small></article>
     </div>
-    <div className="investment-toolbar"><div><h2>Your holdings</h2><p>Each holding keeps its own valuation and activity history.</p></div><button type="button" className="investment-primary" onClick={startCreate}>＋ Add holding</button></div>
+    <div className="investment-toolbar"><div><h2>Your holdings</h2><p>Each holding keeps its own valuation and activity history.</p></div><div className="investment-toolbar-actions"><button type="button" className="investment-secondary" onClick={refreshMutualFundNavs} disabled={refreshing || !holdings.some(item => item.type === "Mutual Fund")}>{refreshing ? "Refreshing…" : "↻ Refresh NAVs"}</button><button type="button" className="investment-primary" onClick={startCreate}>＋ Add holding</button></div></div>
     {showHoldingForm && <form className="investment-form-panel" onSubmit={saveHolding}>
       <div className="investment-panel-heading"><div><h3>{editingId ? "Edit holding" : "Add an investment holding"}</h3><p>Enter opening figures from a statement or your own records.</p></div><button type="button" className="investment-text-button" onClick={resetHoldingForm}>Cancel</button></div>
       <div className="investment-form-grid">
@@ -239,13 +275,13 @@ export default function InvestmentsWorkspace() {
                 <small>Links the existing Activity record only. It does not create a second transaction.</small>
               </form>}
             </div>
-            {detailPanel === "history" && <div className="investment-history"><h4>Valuation history</h4>{data.investmentValuations.filter(item => item.holdingId === holding.id).sort((a,b) => b.effectiveDate.localeCompare(a.effectiveDate)).map(item => <div className="investment-history-row" key={item.id}><span><strong>{money(item.valuePaise)}</strong><small>{item.effectiveDate}{item.note ? ` · ${item.note}` : ""}</small></span><small>Manual valuation</small></div>)}{data.investmentValuations.every(item => item.holdingId !== holding.id) && <p>No dated valuations recorded yet.</p>}</div>}
+            {detailPanel === "history" && <div className="investment-history"><h4>Valuation history</h4>{data.investmentValuations.filter(item => item.holdingId === holding.id).sort((a,b) => b.effectiveDate.localeCompare(a.effectiveDate)).map(item => <div className="investment-history-row" key={item.id}><span><strong>{money(item.valuePaise)}</strong><small>{item.effectiveDate}{item.note ? ` · ${item.note}` : ""}</small></span><small>{item.source === "mfapi" ? "MFapi.in · NAV" : "Manual valuation"}</small></div>)}{data.investmentValuations.every(item => item.holdingId !== holding.id) && <p>No dated valuations recorded yet.</p>}</div>}
           </div>}
         </article>;
       })}
     </div>
     {error && <p className="investment-message error" role="alert">{error}</p>}
     {notice && <p className="investment-message success" role="status">{notice}</p>}
-    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. Values are stored locally in this workspace; live market prices are not fetched.</p>
+    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. Mutual fund NAVs are fetched only when you tap Refresh NAVs (MFapi.in). Stock and gold prices are not fetched; all other valuations remain manual.</p>
   </section>;
 }
