@@ -158,8 +158,8 @@ export default function InvestmentsWorkspace() {
     const outcomes: { holding: InvestmentHolding; price?: number; quoteDate?: string; error?: string }[] = [];
     try {
       const symbols = [...new Set(eligible.map(item => (item.details?.ticker ?? "").trim().toUpperCase()))];
-      const quotes = await fetchNseStockQuotes(symbols);
-      const bySymbol = new Map(quotes.map(quote => [quote.symbol, quote]));
+      const quoteBatches = await Promise.all(Array.from({ length: Math.ceil(symbols.length / 50) }, (_, index) => fetchNseStockQuotes(symbols.slice(index * 50, (index + 1) * 50))));
+      const bySymbol = new Map(quoteBatches.flat().map(quote => [quote.symbol, quote]));
       for (const holding of eligible) {
         const symbol = (holding.details?.ticker ?? "").trim().toUpperCase();
         const quote = bySymbol.get(symbol);
