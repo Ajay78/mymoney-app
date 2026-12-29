@@ -842,7 +842,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       <section className="tw-form-section" aria-label="Purpose and notes">
         <h4>Purpose & notes</h4>
         <div className="tw-form-grid">
-          <label>Purpose<select className="ds-input" value={accountPurposeOther ? "Other" : accountPurpose} onChange={(event) => setAccountPurposeOther(event.target.value === "Other")}><option value="">Select purpose</option>{accountPurposeSuggestions.map((purpose) => <option key={purpose} value={purpose}>{purpose}</option>)}<option value="Other">Other</option></select></label>{accountPurposeOther && <label>Custom purpose<input className="ds-input" value={accountCustomPurpose} onChange={(event) => setAccountCustomPurpose(event.target.value)} placeholder="Enter a purpose" /></label>}
+          <label>Purpose<select className="ds-input" value={accountPurposeOther ? "Other" : accountPurpose} onChange={(event) => { const value = event.target.value; setAccountPurposeOther(value === "Other"); if (value !== "Other") setAccountPurpose(value); }}><option value="">Select purpose</option>{accountPurposeSuggestions.map((purpose) => <option key={purpose} value={purpose}>{purpose}</option>)}<option value="Other">Other</option></select></label>{accountPurposeOther && <label>Custom purpose<input className="ds-input" value={accountCustomPurpose} onChange={(event) => setAccountCustomPurpose(event.target.value)} placeholder="Enter a purpose" /></label>}
           <label>Notes (optional)<textarea className="ds-input" value={accountNotes} onChange={(event) => setAccountNotes(event.target.value)} rows={3} /></label>
         </div>
       </section>
