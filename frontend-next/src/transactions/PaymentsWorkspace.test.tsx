@@ -22,6 +22,19 @@ describe("FM-01F Payments & Recurring workspace", () => {
     expect(screen.getByText(/Upcoming dates appear automatically in Calendar/i)).toBeInTheDocument();
   });
 
+  it("does not preselect a reminder's funding account as the actual payment source", () => {
+    setSharedPlanningRecords({
+      paymentCommitments: [{ id: "insurance", name: "Health insurance", amount: 7300, dueDate: "2026-12-30", accountId: "acc-bank-1", status: "pending" }],
+    });
+    render(<PaymentsWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: "Record payment" }));
+    expect(screen.getByLabelText("Actual payment source")).toHaveValue("account");
+    expect(screen.getByLabelText("Paid from")).toHaveValue("");
+    fireEvent.change(screen.getByLabelText("Actual payment source"), { target: { value: "external" } });
+    expect(screen.queryByLabelText("Paid from")).not.toBeInTheDocument();
+    expect(screen.getByText(/does not debit a bank account or create a card balance/i)).toBeInTheDocument();
+  });
+
   it("keeps recurring reminders as templates without creating future occurrence placeholders", () => {
     setSharedPlanningRecords({ recurringTemplates: [{ id: "rent-template", name: "Rent", amount: 10000, nextDueDate: "2026-12-28", frequency: "monthly", kind: "Expense", active: true, endMode: "forever" }] });
     const before = getWorkspaceSnapshot();
