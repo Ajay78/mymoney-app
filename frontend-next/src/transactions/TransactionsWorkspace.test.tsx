@@ -270,6 +270,18 @@ describe("FM-01E accounts and activity workspace", () => {
   });
 
 
+  it("saves a selected standard purpose when creating an account", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
+    fireEvent.change(screen.getByLabelText("Account name"), { target: { value: "Emergency savings" } });
+    fireEvent.change(screen.getByLabelText("Purpose"), { target: { value: "Emergency fund" } });
+    expect(screen.getByLabelText("Purpose")).toHaveValue("Emergency fund");
+    fireEvent.click(screen.getByRole("button", { name: "Save account" }));
+    const card = screen.getByText("Emergency savings").closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("button", { name: "Details" }));
+    expect(within(card).getByText("Purpose: Emergency fund")).toBeInTheDocument();
+  });
+
   it("shows the selected bank logo in the account form and account list", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     fireEvent.click(screen.getByRole("button", { name: /Add account/i }));
