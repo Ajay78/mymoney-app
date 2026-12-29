@@ -2,12 +2,6 @@ name: Deploy My Money Next production Pages
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "frontend-next/**"
-      - ".github/workflows/deploy-next-production-pages.yml"
 
 permissions:
   contents: read
