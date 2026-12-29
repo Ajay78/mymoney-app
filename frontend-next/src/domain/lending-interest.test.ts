@@ -5,6 +5,7 @@ import {
   lendingAnniversaryDate,
   lendingInterestStartDate,
   lendingMonthMatch,
+  lendingPrincipalOutstandingAtDate,
   lendingOutstanding,
 } from "./lending-interest";
 
@@ -71,6 +72,8 @@ describe("canonical Personal Lending interest", () => {
       ],
     };
     expect(lendingInterestStartDate(loan, "2026-12-29")).toBe("2026-08-07");
+    expect(lendingPrincipalOutstandingAtDate(loan, "2026-08-06")).toBe(50000);
+    expect(lendingPrincipalOutstandingAtDate(loan, "2026-08-07")).toBe(25000);
     const position = getLendingInterestPosition(loan, "2026-12-29");
     expect(position.principalOutstanding).toBe(25000);
     expect(position.storedDue).toBe(4000);
