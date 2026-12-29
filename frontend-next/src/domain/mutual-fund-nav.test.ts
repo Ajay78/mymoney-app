@@ -3,7 +3,7 @@ import {fetchMutualFundValuation,fetchMutualFundValuationBySchemeCode} from "./m
 const row="147445;INF769K01FA9;-;Mirae Asset Midcap Fund;Direct Plan;Growth Option;43.1280;28-Dec-2026";
 describe("official AMFI mutual fund NAV lookup",()=>{
  it("uses exact AMFI scheme row and calculates value from latest NAV",async()=>{
-  const f=vi.fn().mockResolvedValueOnce({ok:true,text:async()=>`Scheme Code;ISIN;ISIN;Scheme Name;Plan;Option;NAV;Date\\n${row}\\n`});
+  const f=vi.fn().mockResolvedValueOnce({ok:true,text:async()=>row});
   const r=await fetchMutualFundValuationBySchemeCode("Mirae Asset Midcap Fund - Direct Plan - Growth",10,147445,f as unknown as typeof fetch);
   expect(r).toMatchObject({schemeCode:147445,effectiveDate:"2026-12-28",valuePaise:43128,nav:"43.128",units:"10"});expect(f).toHaveBeenCalledTimes(1);
  });

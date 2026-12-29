@@ -93,10 +93,13 @@ export default function InvestmentsWorkspace() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
-  const [schemeSuggestions, setSchemeSuggestions] = useState<{ schemeCode: number; schemeName: string }[]>([]);\n  const [schemeSearchLoading, setSchemeSearchLoading] = useState(false);\n  const [selectedSchemeCode, setSelectedSchemeCode] = useState<number | null>(null);\n  const [savingHolding, setSavingHolding] = useState(false);
+  const [schemeSuggestions, setSchemeSuggestions] = useState<{ schemeCode: number; schemeName: string }[]>([]);\n  const [schemeSearchLoading, setSchemeSearchLoading] = useState(false);
+  const [selectedSchemeCode, setSelectedSchemeCode] = useState<number | null>(null);
+  const [savingHolding, setSavingHolding] = useState(false);
 
   useEffect(() => {
-    if (selectedSchemeCode !== null) return;\n    if (!showHoldingForm || type !== "Mutual Fund" || name.trim().length < 3) {
+    if (selectedSchemeCode !== null) return;
+    if (!showHoldingForm || type !== "Mutual Fund" || name.trim().length < 3) {
       setSchemeSuggestions([]);
       return;
     }
@@ -140,7 +143,8 @@ export default function InvestmentsWorkspace() {
       try {
         const units = Number(holding.details?.units);
         if (!Number.isFinite(units) || units <= 0) throw new Error("Units held are missing or invalid.");
-        const code = Number(holding.details?.schemeCode);\n        const quote = Number.isSafeInteger(code) && code > 0 ? await fetchMutualFundValuationBySchemeCode(holding.name, units, code) : await fetchMutualFundValuation(holding.name, units);
+        const code = Number(holding.details?.schemeCode);
+        const quote = Number.isSafeInteger(code) && code > 0 ? await fetchMutualFundValuationBySchemeCode(holding.name, units, code) : await fetchMutualFundValuation(holding.name, units);
         return { holding, quote };
       } catch (cause) {
         return { holding, error: cause instanceof Error ? cause.message : "NAV could not be refreshed." };
