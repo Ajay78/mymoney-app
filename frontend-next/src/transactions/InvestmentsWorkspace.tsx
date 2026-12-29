@@ -215,7 +215,7 @@ export default function InvestmentsWorkspace() {
           const unit = (holding.details?.weightUnit ?? "").trim().toLowerCase();
           const grams = ["kg", "kilogram", "kilograms"].includes(unit) ? weight * 1000 : ["g", "gram", "grams"].includes(unit) ? weight : NaN;
           if (!Number.isFinite(grams) || grams <= 0) throw new Error("Set weight unit to grams or kg.");
-          const rawPurity = (holding.details?.purity ?? "").trim().toUpperCase().replace(/\\s/g, "");
+          const rawPurity = (holding.details?.purity ?? "").trim().toUpperCase().replace(/\s/g, "");
           const purity: "24K" | "22K" | "18K" | null = ["24K", "999", "999.9", "9999"].includes(rawPurity) ? "24K"
             : ["22K", "916", "916.7"].includes(rawPurity) ? "22K"
             : ["18K", "750"].includes(rawPurity) ? "18K" : null;
