@@ -21,6 +21,13 @@ describe("first secure sync local-data protection", () => {
     local.accounts[0] = { ...local.accounts[0], name: "Device-only account name" };
     expect(workspaceDataMatches(local, remote)).toBe(false);
   });
+
+  it("does not treat collection ordering alone as a financial data difference", () => {
+    const local = createFullTestSnapshot();
+    const remote = structuredClone(local);
+    remote.accounts.reverse();
+    expect(workspaceDataMatches(local, remote)).toBe(true);
+  });
 });
 
 describe("workspace sync exclusive-operation barrier", () => {
