@@ -91,14 +91,14 @@ function isRegularNseSession(date = new Date()): boolean {
 function parseMarketTimestamp(raw: unknown): { iso: string; date: string } | null {
   if (typeof raw !== "string" || !raw.trim()) return null;
   const value = raw.trim();
-  const indiaMatch = /^(\\d{1,2})-([A-Za-z]{3})-(\\d{4})[ T](\\d{1,2}):(\\d{2})(?::(\\d{2}))?$/.exec(value);
+  const indiaMatch = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(value);
   let parsed: Date;
   if (indiaMatch && MONTHS[indiaMatch[2]]) {
     parsed = new Date(Date.UTC(Number(indiaMatch[3]), Number(MONTHS[indiaMatch[2]]) - 1, Number(indiaMatch[1]), Number(indiaMatch[4]) - 5, Number(indiaMatch[5]) - 30, Number(indiaMatch[6] ?? 0)));
   } else {
     parsed = new Date(value);
-    if (Number.isFinite(parsed.getTime()) && !/(Z|[+-]\\d{2}:?\\d{2})$/i.test(value)) {
-      const isoLocal = /^(\\d{4})-(\\d{2})-(\\d{2})[ T](\\d{2}):(\\d{2})(?::(\\d{2}))?$/.exec(value);
+    if (Number.isFinite(parsed.getTime()) && !/(Z|[+-]\d{2}:?\d{2})$/i.test(value)) {
+      const isoLocal = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
       if (isoLocal) parsed = new Date(Date.UTC(Number(isoLocal[1]), Number(isoLocal[2]) - 1, Number(isoLocal[3]), Number(isoLocal[4]) - 5, Number(isoLocal[5]) - 30, Number(isoLocal[6] ?? 0)));
     }
   }
