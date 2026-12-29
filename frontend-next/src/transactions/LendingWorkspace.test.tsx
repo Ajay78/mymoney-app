@@ -42,6 +42,9 @@ describe("Personal Lending workspace presentation", () => {
     fireEvent.change(borrowerInput, { target: { value: "Asha" } });
     const suggestion = screen.getByRole("option", { name: /Asha Sharma.*9876543210/ });
     expect(suggestion).toBeInTheDocument();
+    // Mobile Safari may blur the input as the user taps a suggestion; keep the list
+    // mounted long enough for the option click to be delivered.
+    fireEvent.blur(borrowerInput);
     fireEvent.click(suggestion);
     expect(borrowerInput).toHaveValue("Asha Sharma");
     expect(screen.getByLabelText("Mobile number (optional)")).toHaveValue("9876543210");
