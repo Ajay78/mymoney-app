@@ -18,7 +18,10 @@ function normalizeSchemeName(value: string): string {
 function parseNavDate(value: string): string {
   const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
   if (!match) throw new Error("The NAV provider returned an invalid date.");
-  return `${match[3]}-${match[2]}-${match[1]}`;
+  const iso = `${match[3]}-${match[2]}-${match[1]}`;
+  const parsed = new Date(`${iso}T00:00:00.000Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== iso) throw new Error("The NAV provider returned an invalid date.");
+  return iso;
 }
 export async function fetchMutualFundValuation(
   schemeName: string,
@@ -38,7 +41,7 @@ export async function fetchMutualFundValuation(
   const payload = await navResponse.json() as LatestNavResponse;
   const latest = payload.data?.[0];
   const nav = Number(latest?.nav);
-  if (payload.status !== "SUCCESS" || !latest?.date || !payload.meta?.scheme_name || !Number.isFinite(nav) || nav <= 0) {
+  if (payload.status !== "SUCCESS" || !latest?.date || !payload.meta?.scheme_name || normalizeSchemeName(payload.meta.scheme_name) !== normalizeSchemeName(schemeName) || !Number.isFinite(nav) || nav <= 0) {
     throw new Error("The NAV provider returned incomplete or invalid valuation data.");
   }
   const valuePaise = Math.round(nav * units * 100);
