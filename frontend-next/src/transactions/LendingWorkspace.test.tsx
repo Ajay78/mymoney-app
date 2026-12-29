@@ -14,7 +14,7 @@ describe("Personal Lending workspace presentation", () => {
   });
 
   const expandBorrowerLoans = () => {
-    const toggle = screen.queryByRole("button", { name: /Expand loans/ });
+    const toggle = screen.queryByRole("button", { name: /View loan details/ });
     if (toggle) fireEvent.click(toggle);
   };
 
