@@ -24,6 +24,7 @@ let workspaceState: WorkspaceSyncState | null = null;
 let latestLocal: WorkspaceSnapshot | null = null;
 let conflictBase: WorkspaceSnapshot | null = null;
 let conflictLocal: WorkspaceSnapshot | null = null;
+let initialHydrationConflict = false;
 let applyLocalSnapshot: ((snapshot: WorkspaceSnapshot) => void) | null = null;
 let draining: Promise<void> | null = null;
 let queueWriteChain: Promise<void> = Promise.resolve();
@@ -273,6 +274,12 @@ export function downloadLatestPreSyncLocalArchive(): boolean {
   } catch { return false; }
 }
 
+function workspaceDataMatches(left: WorkspaceSnapshot, right: WorkspaceSnapshot): boolean {
+  const { auditLog: _leftAudit, ...leftData } = left;
+  const { auditLog: _rightAudit, ...rightData } = right;
+  return JSON.stringify(leftData) === JSON.stringify(rightData);
+}
+
 function archiveLocalSnapshot(workspaceId: string, snapshot: WorkspaceSnapshot) {
   const archivedAt = new Date().toISOString();
   const key = "mymoney-next:pre-remote-hydration:" + workspaceId + ":" + archivedAt;
@@ -333,11 +340,24 @@ async function performWorkspaceSyncConnect(
       await drainQueue();
       return;
     }
-    archiveLocalSnapshot(current.workspaceId, getLocal());
-    applySyncedSnapshot(replaceLocal, remote.snapshot);
+    const localSnapshot = getLocal();
+    archiveLocalSnapshot(current.workspaceId, localSnapshot);
     activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state;
-    latestLocal = remote.snapshot; bootstrapped = true;
-    publish("synced", "Authenticated workspace loaded. The server snapshot is now the source of truth; previous local data was preserved in a local archive.");
+    bootstrapped = true;
+    if (!workspaceDataMatches(localSnapshot, remote.snapshot)) {
+      // There is no common revision proving which copy is newer. Preserve the device
+      // copy in place and require an explicit choice instead of silently hydrating.
+      latestLocal = localSnapshot;
+      conflictBase = remote.snapshot;
+      conflictLocal = localSnapshot;
+      initialHydrationConflict = true;
+      publish("conflict", "This device has local financial data that differs from the server, but no encrypted pending queue proves how it got there. Both copies are preserved. Choose the device copy or server copy before continuing.");
+      return;
+    }
+    initialHydrationConflict = false;
+    applySyncedSnapshot(replaceLocal, remote.snapshot);
+    latestLocal = remote.snapshot;
+    publish("synced", "Authenticated workspace loaded and verified against this device.");
   } catch (error) {
     bootstrapped = true;
     publish("unavailable", error instanceof Error ? error.message : "Secure workspace sync is unavailable. Local data remains available.");
@@ -457,6 +477,27 @@ export async function resolveWorkspaceConflict(preference: "server" | "device"):
     assertWorkspaceWritable();
     if (status !== "conflict" || !conflictBase || !conflictLocal || !baseSnapshot || !workspaceState || !activeWorkspaceId) {
       throw new Error("There is no active workspace conflict to resolve.");
+    }
+    if (initialHydrationConflict) {
+      const deviceSnapshot = conflictLocal;
+      initialHydrationConflict = false;
+      conflictBase = null; conflictLocal = null;
+      if (preference === "server") {
+        latestLocal = baseSnapshot;
+        applySyncedSnapshot(applyLocalSnapshot, baseSnapshot);
+        await clearQueue();
+        publish("synced", "Server copy selected. The preserved device archive remains available for recovery.");
+        return;
+      }
+      latestLocal = deviceSnapshot;
+      applySyncedSnapshot(applyLocalSnapshot, deviceSnapshot);
+      await persistQueue({
+        workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: deviceSnapshot,
+        revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions
+      });
+      publish("syncing", "Device copy selected. Uploading its changes against the verified server revision.");
+      await drainQueue();
+      return;
     }
     const merged = mergeWorkspaceSnapshots(conflictBase, baseSnapshot, conflictLocal, preference === "device");
     latestLocal = merged.snapshot;
