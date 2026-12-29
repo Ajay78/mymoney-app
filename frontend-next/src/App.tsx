@@ -283,46 +283,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       </li>)}</ul> : <p className="settings-footnote">No local recovery points have been created yet.</p>}
       <p className="settings-footnote">Important: browser recovery points are not an off-device backup. Clearing website data, losing this device or browser storage eviction can remove them. Keep using Export local data for a portable copy. Remote backup is not connected.</p>
     </section>
-    <section className="settings-card" aria-labelledby="settings-legacy-title">
-      <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">⌕</span><span><h2 id="settings-legacy-title">Legacy backup · dry run</h2><p>Check an older My Money backup before any migration decision.</p></span></div>
-      <p className="settings-footnote">The file is read locally in this browser. The dry run is read-only. Production import is restricted to this exact production origin, an authenticated owner workspace, and a personal backup that passes every preflight check.</p>
-      {window.location.hostname === "staging-next.mymoney-next-staging.pages.dev" && !isTestWorkspaceEnabled() && <div className="settings-data-actions">
-        <button type="button" className="ds-button ds-button--secondary" disabled={busy} onClick={downloadSyntheticLegacyFixture}>Download synthetic test backup</button>
-      </div>}
-      <div className="settings-data-actions">
-        <label className="ds-button ds-button--secondary settings-import-label">Choose legacy backup<input type="file" accept="application/json,.json" disabled={busy} onChange={(event) => void previewLegacyFile(event.currentTarget.files?.[0])} /></label>
-        {legacyPreview && <button type="button" className="ds-button ds-button--ghost" onClick={() => { setLegacyPreview(null); setLegacyManifest(null); setLegacyPreflight(null); setLegacyPreflightMessage(""); setLegacyFileName(""); setLegacySourceBytes(null); }}>Clear dry run</button>}
-      </div>
-      {legacyPreview && <div className="settings-import-preview" role="region" aria-label="Legacy migration dry-run results">
-        <strong>{legacyFileName} · {legacyPreview.candidate ? "Candidate checks passed" : "Review required"}</strong>
-        {legacyManifest && <p><strong>Source SHA-256:</strong> <code style={{ overflowWrap: "anywhere" }}>{legacyManifest.source.sha256}</code><br />{legacyManifest.source.byteLength.toLocaleString("en-IN")} bytes · mapper {legacyManifest.mapperVersion} · {legacyManifest.source.totalRecordCount} source records including {legacyManifest.source.nestedRepaymentCount} nested repayments.</p>}
-        <p>{legacyPreview.candidate ? "A conversion candidate was built in memory. It has not changed this workspace." : "Blocking issues were found. No candidate can be used for import."} The manifest is a local dry-run summary only; no source file is uploaded or changed.</p>
-        {legacyManifest && <p>{legacyManifest.diagnostics.blockingCount} blocking issues · {legacyManifest.diagnostics.warningCount} warnings · import eligible: {String(legacyManifest.importEligible)}.</p>}
-        {legacyManifest?.target.collectionCounts && <p>{legacyManifest.target.totalRecordCount} remote records across {Object.keys(legacyManifest.target.collectionCounts).length} synced collections · {legacyManifest.target.settingsCount} non-default settings · {legacyManifest.target.retainedLocalAuditCount} local audit events retained separately.</p>}
-        {legacyPreflight && <div className="settings-migration-preflight" role="region" aria-label="Read-only live workspace preflight">
-          <p><strong>Live workspace comparison · revision {legacyPreflight.workspaceRevision}</strong></p>
-          <p>{legacyPreflight.changes.inserts} inserts · {legacyPreflight.changes.updates} updates · {legacyPreflight.changes.deletes} deletes · {legacyPreflight.changes.settings} settings changes · {legacyPreflight.changes.total} total atomic changes.</p>
-          <p>Exact request size: {legacyPreflight.requestByteLength === null ? "not calculated (change limit exceeded or revision unavailable)" : `${legacyPreflight.requestByteLength.toLocaleString("en-IN")} bytes`} · limits: {legacyPreflight.limits.maxChanges} changes / {legacyPreflight.limits.maxRequestBytes.toLocaleString("en-IN")} bytes.</p>
-          <p><strong>{legacyPreflight.eligible ? "Preflight checks passed" : "Preflight blocked"}</strong></p>
-          {legacyPreflight.blockers.length > 0 && <ul>{legacyPreflight.blockers.map((item, index) => <li key={index}>{item}</li>)}</ul>}
-        </div>}
-        {legacyPreflightMessage && <p role="status"><strong>Live workspace preflight unavailable:</strong> {legacyPreflightMessage}</p>}
-        {window.location.hostname === "mymoney-next.pages.dev" && !isTestWorkspaceEnabled() && new URLSearchParams(window.location.search).get("testData") !== "1" && legacyPreview?.candidate && legacyManifest?.importEligible && legacyPreflight?.eligible && legacyPreflight.changes.total > 0 && legacySourceBytes && !isApprovedSyntheticLegacyFixture(legacySourceBytes) && <div className="settings-data-actions"><button type="button" className="ds-button ds-button--primary" disabled={busy} onClick={() => void runProductionLegacyImportFromSettings()}>Import into production</button></div>}
-        {legacyManifest?.diagnostics.unmappedSettings.length ? <p>Settings not mapped: {legacyManifest.diagnostics.unmappedSettings.join(", ")}.</p> : null}
-        <ul>{Object.entries(legacyPreview.counts).map(([key, value]) => <li key={key}>{key.replace(/([A-Z])/g, " $1")}: {value}</li>)}</ul>
-        {legacyPreview.financialProjection && <div className="settings-migration-projection">
-          <p><strong>Projected balances through {legacyPreview.financialProjection.asOfDate}</strong></p>
-          <p>{legacyPreview.financialProjection.accountPostingCount} account postings · {legacyPreview.financialProjection.poolPostingCount} Lending Pool postings</p>
-          <ul>{legacyPreview.financialProjection.accountBalances.map(account => <li key={account.accountId}>{account.name}: {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(account.calculatedMinor / 100)}</li>)}</ul>
-          {legacyPreview.financialProjection.poolBalanceMinor !== null && <p>Projected Lending Pool balance: {new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(legacyPreview.financialProjection.poolBalanceMinor / 100)}</p>}
-          <p>These are calculated projections, not lender or bank statement reconciliations.</p>
-        </div>}
-        <p><strong>{legacyPreview.issues.filter(item => item.severity === "error").length} blocking issues · {legacyPreview.issues.filter(item => item.severity === "warning").length} warnings</strong></p>
-        {legacyPreview.issues.length > 0 && <ul>{legacyPreview.issues.slice(0, 30).map((item, index) => <li key={index}><strong>{item.collection}{item.field ? ` · ${item.field}` : ""}:</strong> {item.message}</li>)}</ul>}
-        {legacyPreview.issues.length > 30 && <p>Showing the first 30 issues. The complete source file remains unchanged.</p>}
-      </div>}
-      <p className="settings-footnote">This preview processes the selected file locally; it is not uploaded during the dry run. The live comparison is read-only. The production import action appears only when the candidate passes manifest checks and the authenticated live atomic preflight. Tapping it opens a separate confirmation; no import is submitted unless you confirm.</p>
-    </section>
+    {/* One-time migration tools remain in the codebase but are hidden after migration; they can be re-enabled deliberately if needed. */}
     <section className="settings-card" aria-labelledby="settings-data-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Local data file</h2><p>Export a private copy or restore a validated file.</p></span></div>
       <p className="settings-footnote">This is a device-local JSON file, not cloud backup or sync. Files contain financial records: keep them private. The current public staging preview is for synthetic test data only—never import personal financial data here.</p>
