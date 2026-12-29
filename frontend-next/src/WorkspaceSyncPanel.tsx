@@ -32,7 +32,8 @@ export default function WorkspaceSyncPanel({ onRetry, onResolveConflict }: {
     if (status !== "conflict") setChoices({});
   }), []);
   const review = useMemo(() => state.status === "conflict" ? getWorkspaceConflictReview() : { items: [], twoWay: false }, [state.status, state.message]);
-  const resolvedCount = review.items.filter(item => Boolean(choices[item.id])).length;
+  const choiceKeys = review.items.flatMap(item => item.fields.some(field => field.kind === "record") ? [item.id] : item.fields.map(field => item.id + "#" + field.key));
+  const resolvedCount = choiceKeys.filter(key => Boolean(choices[key])).length;
   return <section className="settings-card" aria-labelledby="workspace-sync-title">
     <div className="settings-card-heading">
       <span className="settings-card-icon" aria-hidden="true">⇄</span>
@@ -47,7 +48,7 @@ export default function WorkspaceSyncPanel({ onRetry, onResolveConflict }: {
       <h3 id="sync-conflict-review-title">Compare device and server changes</h3>
       <p className="settings-footnote">{review.twoWay ? "First-sync comparison: there is no shared base revision, so each differing record needs your choice." : "Only overlapping changes need review. Non-overlapping changes are combined automatically."}</p>
       {review.items.length === 0 ? <p className="settings-footnote">No record-level differences were returned. Keep both copies and contact support before continuing.</p> : <>
-        <p className="settings-footnote">{resolvedCount} of {review.items.length} conflicts reviewed.</p>
+        <p className="settings-footnote">{resolvedCount} of {choiceKeys.length} differences reviewed.</p>
         {review.items.map(item => <article className="sync-conflict-item" key={item.id}>
           <h4>{item.label}</h4>
           <p className="settings-footnote">{item.collection} · {item.recordId}</p>
@@ -56,13 +57,17 @@ export default function WorkspaceSyncPanel({ onRetry, onResolveConflict }: {
             <div><span>Device</span><p>{display(field.deviceValue)}</p></div>
             <div><span>Server</span><p>{display(field.serverValue)}</p></div>
           </div>)}
-          <div className="settings-inline-actions" role="group" aria-label={"Choose version for " + item.label}>
-            <button type="button" className={choices[item.id] === "device" ? "ds-button ds-button--primary" : "ds-button ds-button--secondary"} aria-pressed={choices[item.id] === "device"} onClick={() => setChoices(current => ({ ...current, [item.id]: "device" }))}>Keep device</button>
-            <button type="button" className={choices[item.id] === "server" ? "ds-button ds-button--primary" : "ds-button ds-button--secondary"} aria-pressed={choices[item.id] === "server"} onClick={() => setChoices(current => ({ ...current, [item.id]: "server" }))}>Keep server</button>
-          </div>
+          {(item.fields.some(field => field.kind === "record") ? [item.fields[0]] : item.fields).map(field => {
+            const choiceKey = field.kind === "record" ? item.id : item.id + "#" + field.key;
+            return <div className="settings-inline-actions" role="group" aria-label={"Choose " + field.label + " for " + item.label} key={choiceKey}>
+              <span>{field.label}</span>
+              <button type="button" className={choices[choiceKey] === "device" ? "ds-button ds-button--primary" : "ds-button ds-button--secondary"} aria-pressed={choices[choiceKey] === "device"} onClick={() => setChoices(current => ({ ...current, [choiceKey]: "device" }))}>Device</button>
+              <button type="button" className={choices[choiceKey] === "server" ? "ds-button ds-button--primary" : "ds-button ds-button--secondary"} aria-pressed={choices[choiceKey] === "server"} onClick={() => setChoices(current => ({ ...current, [choiceKey]: "server" }))}>Server</button>
+            </div>;
+          })}
         </article>)}
         <div className="settings-inline-actions">
-          <button type="button" className="ds-button ds-button--primary" disabled={resolvedCount !== review.items.length || !review.items.length} onClick={() => onResolveConflict(choices)}>Apply reviewed choices</button>
+          <button type="button" className="ds-button ds-button--primary" disabled={resolvedCount !== choiceKeys.length || !choiceKeys.length} onClick={() => onResolveConflict(choices)}>Apply reviewed choices</button>
         </div>
       </>}
       <p className="settings-footnote">Neither original copy is intentionally discarded during comparison. Sync stays paused until the resolved workspace is saved and verified.</p>
