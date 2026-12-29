@@ -843,3 +843,11 @@ The client-side recovery protocol now has a deterministic end-to-end restart tes
 ## FM-01K Worker/D1-compatible integration — 28 December 2026
 
 The actual Worker route and mutation/idempotency/read/audit functions now have integration coverage using all seven migrations on an isolated in-memory SQLite database. It verifies commit-after-lost-response recovery, read-back, one audit event, idempotent replay and distinct non-terminal lookup states. This does not deploy or touch D1. New personal-data import submission remains disabled.
+
+## EN-SYNC-01 — Granular workspace conflict reconciliation
+
+| ID | Related feature | Enhancement idea | Rationale / expected value | Priority | Status |
+|---|---|---|---|---|---|
+| EN-SYNC-01 | FM-01K authenticated workspace sync | Compare device and server snapshots, automatically combine non-overlapping changes, and let the user resolve conflicting records/fields individually with a final review before applying. Preserve both original snapshots until validated persistence and server read-back succeed. | Avoids forcing an all-device/all-server choice and reduces the risk of losing valid financial changes on either side. Includes explicit handling for additions, deletions, linked records, and first-sync comparisons without a common base. | P1 | In progress |
+
+Design: `docs/WORKSPACE_CONFLICT_RECONCILIATION_DESIGN.md`. Implementation and verification are not yet complete.
