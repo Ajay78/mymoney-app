@@ -228,3 +228,20 @@ Do not interpret a feature being present in the route or component as proof of c
 ## 8. Scope and delivery guidance
 
 This document records the audit and proposed acceptance criteria only. It does not authorize implementation, schema changes, production deployment or a merge. Bundle approved parity fixes into a coherent implementation PR rather than repeated documentation-only or micro PRs. Use a reviewable PR preview for user testing; do not merge without explicit user approval.
+
+
+## Cross-module payment-source finding — 29 December 2026
+
+A recurring template's assigned account must not be assumed to be the actual source used to pay each occurrence. Example: monthly funds are set aside in a dedicated insurance savings account, while the insurer charges a credit card quarterly.
+
+Current source observation: PaymentsWorkspace preselects the payment form's paymentAccountId from the planned record's accountId. The user can choose another account, but the assigned account is the default actual posting source. recordPlannedPayment then creates the linked transaction against the selected request accountId. This does not explicitly distinguish the funding/reserve account from the actual payment source.
+
+Required future contract:
+- Treat the template's account as a funding/reserve reference, not an automatic debit instruction.
+- Ask for the actual payment source separately for each payment/partial payment.
+- Recording a credit-card payment must not debit the funding bank account.
+- Card bill settlement must not create a second expense.
+- Preserve one expense and show both funding reference and actual payment source in history.
+- Do not implement by inventing a card balance or silently changing legacy accountId semantics; first define the card-ledger/settlement contract.
+
+Acceptance: a quarterly insurance charge to a credit card leaves the dedicated savings account unchanged; later card settlement does not duplicate the insurance expense; explicitly choosing the savings account as actual source does debit it.
