@@ -66,8 +66,10 @@ In frontend-next/src/transactions/store.ts, recordPlannedPayment creates the lin
 
 - Rename/clarify the template's existing account field as **Funding account** or **Set-aside account**; it is a planning reference, not an instruction to debit it.
 - When recording a payment, ask for the **Actual payment source** independently. Do not silently post against the funding account.
-- Support a credit-card payment source/method without reducing the funding bank account.
-- Preserve the underlying expense exactly once. When the card bill is later settled from the bank, represent settlement as a transfer/payment of the card liability—not a second insurance expense.
+- **Current limitation:** My Money does not currently have a Credit Cards module or a credit-card liability/account ledger. Do not present a credit card as an available account source or imply that card settlement can already be tracked.
+- Before implementation, define a minimal safe interim behaviour: optionally record an external payment method/reference (for example, “Credit card — tracked outside My Money”) without debiting the funding account or pretending a card balance was updated. Clearly disclose that the card liability and later bill settlement are not tracked by this interim record.
+- Treat a full Credit Cards feature as a separate product/module design decision. It must define card purchases, statement cycles/due dates, outstanding balance, repayments/settlement transfers, refunds/fees and how card purchases link to the original expense without double-counting.
+- Preserve the underlying expense exactly once. When a future card bill is settled from the bank, represent settlement as a transfer/payment of the card liability—not a second insurance expense.
 - Show both references in the payment history: funded from/reserved in (if supplied) and actually paid via.
 - Keep the source explicit for every partial payment; a single recurring occurrence may be paid in multiple instalments or through different sources.
 - For legacy records, preserve their existing account meaning during import/readback; do not reinterpret old accountId values without an explicit mapping decision.
@@ -77,8 +79,8 @@ In frontend-next/src/transactions/store.ts, recordPlannedPayment creates the lin
 
 1. Health-insurance template: funding account = dedicated insurance savings account.
 2. Quarterly payment: actual source = credit card. Record payment; insurance savings account balance remains unchanged.
-3. Card bill settlement later: bank-to-card settlement does not create a second insurance expense.
-4. Partial quarterly payment: each payment can specify its own actual source; remaining scheduled amount is correct.
+3. Current limitation: because no Credit Cards ledger exists, the interim workflow must not claim to track the card liability or settlement. A future card-module acceptance test must verify bank-to-card settlement does not create a second insurance expense.
+4. Partial quarterly payment: each payment can specify its own actual source/method; remaining scheduled amount is correct, without inventing an in-app card balance.
 5. User explicitly chooses the funding bank account as actual source: only then is that bank account debited.
 6. Edit/reverse a payment: actual source posting and recurring occurrence/payment history are updated together.
 7. Calendar, Dashboard and Reports show the expense once and do not count the reserve contribution as an insurance expense.
@@ -88,10 +90,10 @@ In frontend-next/src/transactions/store.ts, recordPlannedPayment creates the lin
 ## 5. Prioritised next audit plan
 
 ### P0 — Financial correctness and linked-record integrity
-- Reconcile the funding-account vs actual-payment-source model.
+- Reconcile the funding-account vs actual-payment-source model, including an explicit interim path while no Credit Cards ledger exists.
 - Cross-module exactly-once posting/reversal for Payments, Recurring, Activity and Accounts.
 - Verify account deletion/reassignment guards across every linked module.
-- Verify transfer, Cash Wallet, Lending Pool and credit-card settlement semantics.
+- Verify transfer, Cash Wallet and Lending Pool semantics. Mark credit-card settlement as unsupported until a dedicated card-ledger contract is designed.
 - Reconcile Dashboard/Wealth/Reports totals against canonical source records.
 
 ### P1 — Legacy parity gaps and incomplete workflows
@@ -108,6 +110,7 @@ In frontend-next/src/transactions/store.ts, recordPlannedPayment creates the lin
 - Budget pacing, goal progress insight, borrower ranking, portfolio return and clearer report explanations.
 
 ### P3 — Optional future enhancements
+- Credit Cards module discovery/design: card purchase capture, statement generation/cycles, due dates, outstanding liability, payment/settlement transfers, refunds/fees, and expense deduplication. This is a new capability, not legacy parity; assess scope and accounting rules before implementation.
 - Additional reminders, forecasting scenarios, richer charts and convenience automation only after correctness and parity gates are met.
 
 ## 6. Audit method and evidence required
