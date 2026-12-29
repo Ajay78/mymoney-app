@@ -2,12 +2,6 @@ name: Deploy My Money Next production Worker
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "worker-next/**"
-      - ".github/workflows/deploy-next-production-worker.yml"
 
 permissions:
   contents: read
