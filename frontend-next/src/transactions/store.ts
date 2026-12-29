@@ -554,7 +554,7 @@ export function recordPlannedPayment(request: PlannedPaymentRequest): Transactio
   const paymentSource = request.paymentSource ?? "account";
   if (paymentSource === "external") {
     if (kind !== "Expense") throw new Error("External payment recording is available for expenses only.");
-    const payment = { paymentId: request.paymentId, amount: request.amount, date: request.date, source: "external" as const };
+    const payment = { paymentId: request.paymentId, amount: request.amount, date: request.date, source: "external" as const, transactionId: undefined };
     const updated = { ...record };
     if (request.target === "commitment") {
       const nextPaid = Math.round((paidAmount + request.amount) * 100) / 100;
