@@ -5,6 +5,8 @@ import {
 } from "../domain/investments";
 import { assertMinorUnits, minorUnitsToRupees, rupeesToMinorUnits } from "../domain/money";
 import { fetchMutualFundValuation, fetchMutualFundValuationBySchemeCode, prefetchMutualFundNavFeed, searchMutualFundSchemes } from "../domain/mutual-fund-nav";
+import { fetchNseStockQuotes } from "../domain/nse-stock-quotes";
+import { calculateDigitalGoldValuePaise, fetchDigitalGoldBenchmark } from "../domain/digital-gold-rates";
 import { getWorkspaceSnapshot, linkInvestmentContribution, setSharedInvestmentRecords, subscribeWorkspace } from "./store";
 import "./investments-workspace.css";
 
@@ -61,6 +63,8 @@ const categoryFields: Record<HoldingType, { key: string; label: string; placehol
     { key: "description", label: "Description", placeholder: "Add useful details" },
   ],
 };
+const isDigitalGold = (holding: InvestmentHolding) => /digital/i.test(holding.details?.goldForm ?? "") || /safe\s*gold|cred/i.test(holding.details?.storage ?? "");
+const hasProviderSpecificGoldRate = (holding: InvestmentHolding) => /safe\s*gold|cred/i.test(`${holding.details?.storage ?? ""} ${holding.details?.provider ?? ""}`);
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(minorUnitsToRupees(paise as never)));
@@ -98,6 +102,8 @@ export default function InvestmentsWorkspace() {
   const [schemeSearchError, setSchemeSearchError] = useState("");
   const [selectedSchemeCode, setSelectedSchemeCode] = useState<number | null>(null);
   const [savingHolding, setSavingHolding] = useState(false);
+  const [refreshingStocks, setRefreshingStocks] = useState(false);
+  const [refreshingGold, setRefreshingGold] = useState(false);
 
   useEffect(() => {
     if (selectedSchemeCode !== null) return;
@@ -147,6 +153,91 @@ export default function InvestmentsWorkspace() {
   const selectedPosition = positions.find(item => item.holding.id === selectedId)?.position ?? null;
   const linkedTransactions = new Set(data.investmentContributions.map(item => item.transactionId));
   const eligibleTransactions = data.transactions.filter(item => item.kind === "Investment" && !item.systemManaged && !item.linkedRecordType && !item.recurringTemplateId && !item.recurringOccurrenceId && !item.lendingLoanId && !item.plannedPaymentId && item.amount > 0 && item.date <= today() && !linkedTransactions.has(item.id));
+
+  async function refreshNseStockValues() {
+    if (refreshingStocks) return;
+    const eligible = holdings.filter(item => item.type === "Stocks" && (item.details?.exchange ?? "NSE").trim().toUpperCase() === "NSE" && /^[A-Z0-9&.-]{1,24}$/.test((item.details?.ticker ?? "").trim().toUpperCase()));
+    if (!eligible.length) { setNotice("Add an NSE ticker and share quantity to refresh stock values."); return; }
+    setRefreshingStocks(true); clearMessages();    const outcomes: { holding: InvestmentHolding; price?: number; quoteDate?: string; priceType?: "ltp" | "close"; timestamp?: string; error?: string }[] = [];
+    try {
+      const symbols = [...new Set(eligible.map(item => (item.details?.ticker ?? "").trim().toUpperCase()))];
+      const quoteBatches = await Promise.all(Array.from({ length: Math.ceil(symbols.length / 50) }, (_, index) => fetchNseStockQuotes(symbols.slice(index * 50, (index + 1) * 50))));
+      const bySymbol = new Map(quoteBatches.flat().map(quote => [quote.symbol, quote]));
+      for (const holding of eligible) {
+        const symbol = (holding.details?.ticker ?? "").trim().toUpperCase();
+        const quote = bySymbol.get(symbol);
+        const quantity = Number(holding.details?.quantity);
+        if (!Number.isFinite(quantity) || quantity <= 0) { outcomes.push({ holding, error: "Quantity is missing or invalid." }); continue; }
+        if (!quote) { outcomes.push({ holding, error: "NSE did not return a fresh quote or closing price." }); continue; }
+        outcomes.push({ holding, price: quote.price, quoteDate: quote.marketDate, priceType: quote.priceType, timestamp: quote.timestamp });
+      }
+      const createdAt = new Date().toISOString();
+      let next = data.investmentValuations;
+      let refreshed = 0;
+      for (const item of outcomes) {
+        if (item.price === undefined || !item.quoteDate || !item.priceType || !item.timestamp) continue;
+        try {
+          const quantity = Number(item.holding.details?.quantity);
+          const valuePaise = rupeesToMinorUnits((item.price * quantity).toFixed(2));
+          next = upsertManualValuation(next, {
+            id: makeId("valuation"), holdingId: item.holding.id, effectiveDate: today(),
+            createdAt, valuePaise, source: item.priceType === "ltp" ? "nse-ltp" : "nse-close",
+            note: `NSE ${item.priceType === "ltp" ? "delayed LTP" : "closing price"} ₹${item.price.toFixed(2)} × ${quantity} shares · ${item.holding.details?.ticker?.toUpperCase()} · market date ${item.quoteDate} ${item.priceType === "ltp" ? ` · quote time ${new Date(item.timestamp).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST` : ""}`,
+          });
+          refreshed++;
+        } catch (cause) {
+          item.error = cause instanceof Error ? cause.message : "Could not calculate stock value.";
+        }
+      }
+      if (refreshed) setSharedInvestmentRecords({ investmentValuations: next }, `Refreshed ${refreshed} NSE stock ${refreshed === 1 ? "holding" : "holdings"}.`);
+      const failed = outcomes.filter(item => item.error).length;
+      setNotice(failed ? `Updated ${refreshed} stock ${refreshed === 1 ? "holding" : "holdings"}; ${failed} skipped. Previous values were kept for skipped holdings.` : `Updated ${refreshed} NSE stock ${refreshed === 1 ? "holding" : "holdings"} using NSE delayed LTP / latest closing prices.`);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "NSE stock prices could not be refreshed. Previous values were kept.");
+    } finally { setRefreshingStocks(false); }
+  }
+
+  async function refreshDigitalGoldValues() {
+    if (refreshingGold) return;
+    const digitalGold = holdings.filter(item => item.type === "Gold" && isDigitalGold(item));
+    const providerPriced = digitalGold.filter(hasProviderSpecificGoldRate);
+    const eligible = digitalGold.filter(item => !hasProviderSpecificGoldRate(item));
+    if (!eligible.length) { setNotice(providerPriced.length ? "CRED / SafeGold holdings were left unchanged. Use the sell-back value shown in the provider app and enter it under Update valuation; the indicative benchmark is not a provider redemption quote." : "Add a Gold holding and set Gold type to Digital to refresh it."); return; }
+    setRefreshingGold(true); clearMessages();
+    try {
+      const benchmark = await fetchDigitalGoldBenchmark();
+      const createdAt = new Date().toISOString();
+      let next = data.investmentValuations;
+      const failures: string[] = [];
+      let refreshed = 0;
+      for (const holding of eligible) {
+        try {
+          const weight = Number(holding.details?.weight);
+          const weightUnit = holding.details?.weightUnit ?? "";
+          const purity = (holding.details?.purity ?? "").trim().toUpperCase().replace(/\s/g, "");
+          const normalizedPurity = ["24K", "999", "999.9", "9999"].includes(purity) ? "24K"
+            : ["22K", "916", "916.7"].includes(purity) ? "22K"
+            : ["18K", "750"].includes(purity) ? "18K" : "unsupported";
+          const grams = ["kg", "kilogram", "kilograms"].includes(weightUnit.trim().toLowerCase()) ? weight * 1000 : weight;
+          const valuePaise = calculateDigitalGoldValuePaise(weight, weightUnit, purity, benchmark.ratesPer10g);
+          const ratePer10g = benchmark.ratesPer10g[normalizedPurity as "24K" | "22K" | "18K"];
+          next = upsertManualValuation(next, {
+            id: makeId("valuation"), holdingId: holding.id, effectiveDate: today(), createdAt,
+            valuePaise: assertMinorUnits(valuePaise), source: "gold-benchmark",
+            note: `Estimated digital gold · ${normalizedPurity} · ${grams.toFixed(4)} g × ₹${(ratePer10g / 10).toFixed(2)}/g · Bhavflow indicative benchmark dated ${benchmark.effectiveDate} (INR rate excludes GST and making charges)`,
+          });
+          refreshed++;
+        } catch (cause) {
+          failures.push(`${holding.name}: ${cause instanceof Error ? cause.message : "Could not calculate estimated value."}`);
+        }
+      }
+      if (refreshed) setSharedInvestmentRecords({ investmentValuations: next }, `Refreshed ${refreshed} estimated digital gold ${refreshed === 1 ? "valuation" : "valuations"}.`);
+      setNotice(refreshed ? `Updated ${refreshed} non-provider digital gold ${refreshed === 1 ? "holding" : "holdings"} using the indicative Indian gold benchmark.${providerPriced.length ? " CRED / SafeGold holdings were left unchanged; enter their displayed sell-back values manually." : ""}` : "No digital gold valuations were refreshed; previous values were kept.");
+      if (failures.length) setError(failures.join(" "));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Digital gold benchmark could not be fetched. Previous values were kept.");
+    } finally { setRefreshingGold(false); }
+  }
 
   async function refreshMutualFundNavs() {
     if (refreshing) return;
@@ -228,8 +319,7 @@ export default function InvestmentsWorkspace() {
       };
       setSharedInvestmentRecords({ investmentHoldings: editingId ? data.investmentHoldings.map(item => item.id === editingId ? record : item) : [...data.investmentHoldings, record] }, editingId ? "Investment holding details updated." : "Investment holding created.");
       setSelectedId(record.id); resetHoldingForm(); setNotice(editingId ? "Holding updated." : navRefreshedOnCreate ? "Holding added using the latest published NAV and units." : "Holding added with your manual opening value.");
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not save holding."); }
-    finally { setSavingHolding(false); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save holding."); }    finally { setSavingHolding(false); }
   }
   function saveValuation(event: React.FormEvent) {
     event.preventDefault();
@@ -267,14 +357,14 @@ export default function InvestmentsWorkspace() {
     <div className="section-heading investments-heading">
       <p className="eyebrow">INVESTMENTS · MANUAL + NAV REFRESH</p>
       <h1>Investments</h1>
-      <p className="welcome-copy">Track holdings and invested amounts. Refresh mutual fund NAVs on demand; other asset types remain manually valued for now.</p>
+      <p className="welcome-copy">Track holdings and invested amounts. Refresh mutual fund NAVs, NSE stock quotes and indicative digital-gold values on demand; provider redemption quotes are not available.</p>
     </div>
     <div className="investment-summary-grid">
       <article className="investment-summary-card"><span>Current value</span><strong title={money(totals.value)}>{moneyCompact(totals.value)}</strong><small>{holdings.length} active {holdings.length === 1 ? "holding" : "holdings"}</small></article>
       <article className="investment-summary-card"><span>Invested amount</span><strong title={money(totals.invested)}>{moneyCompact(totals.invested)}</strong><small>Includes explicitly linked contributions and basis corrections</small></article>
       <article className="investment-summary-card"><span>Overall gain / loss</span><strong className={totals.value >= totals.invested ? "positive" : "negative"} title={money(totals.value - totals.invested)}>{moneyCompact(totals.value - totals.invested)}</strong><small>Based on your latest recorded valuations</small></article>
     </div>
-    <div className="investment-toolbar"><div><h2>Your holdings</h2><p>Each holding keeps its own valuation and activity history.</p></div><div className="investment-toolbar-actions"><button type="button" className="investment-secondary" onClick={refreshMutualFundNavs} disabled={refreshing || !holdings.some(item => item.type === "Mutual Fund")}>{refreshing ? "Refreshing…" : "↻ Refresh NAVs"}</button><button type="button" className="investment-primary" onClick={startCreate}>＋ Add holding</button></div></div>
+    <div className="investment-toolbar"><div><h2>Your holdings</h2><p>Each holding keeps its own valuation and activity history.</p></div><div className="investment-toolbar-actions"><button type="button" className="investment-secondary" onClick={refreshMutualFundNavs} disabled={refreshing || !holdings.some(item => item.type === "Mutual Fund")}>{refreshing ? "Refreshing…" : "↻ Refresh NAVs"}</button><button type="button" className="investment-secondary" onClick={refreshNseStockValues} disabled={refreshingStocks || !holdings.some(item => item.type === "Stocks" && (item.details?.exchange ?? "NSE").trim().toUpperCase() === "NSE")}>{refreshingStocks ? "Refreshing…" : "↻ Refresh NSE stocks"}</button><button type="button" className="investment-secondary" onClick={refreshDigitalGoldValues} disabled={refreshingGold || !holdings.some(item => item.type === "Gold" && isDigitalGold(item))}>{refreshingGold ? "Refreshing…" : "↻ Refresh digital gold"}</button><button type="button" className="investment-primary" onClick={startCreate}>＋ Add holding</button></div></div>
     {showHoldingForm && <form className="investment-form-panel" onSubmit={saveHolding}>
       <div className="investment-panel-heading"><div><h3>{editingId ? "Edit holding" : "Add an investment holding"}</h3><p>For mutual funds, select the exact scheme, enter invested amount and units. The latest published NAV calculates the opening value automatically; manual value is a fallback.</p></div><button type="button" className="investment-text-button" onClick={resetHoldingForm}>Cancel</button></div>
       <div className="investment-form-grid">
@@ -337,13 +427,13 @@ export default function InvestmentsWorkspace() {
                 <small>Links the existing Activity record only. It does not create a second transaction.</small>
               </form>}
             </div>
-            {detailPanel === "history" && <div className="investment-history"><h4>Valuation history</h4>{data.investmentValuations.filter(item => item.holdingId === holding.id).sort((a,b) => b.effectiveDate.localeCompare(a.effectiveDate)).map(item => <div className="investment-history-row" key={item.id}><span><strong>{money(item.valuePaise)}</strong><small>{item.effectiveDate}{item.note ? ` · ${item.note}` : ""}</small></span><small>{item.source === "amfi" ? "AMFI · NAV" : item.source === "mfapi" ? "MFapi.in · NAV" : "Manual valuation"}</small></div>)}{data.investmentValuations.every(item => item.holdingId !== holding.id) && <p>No dated valuations recorded yet.</p>}</div>}
+            {detailPanel === "history" && <div className="investment-history"><h4>Valuation history</h4>{data.investmentValuations.filter(item => item.holdingId === holding.id).sort((a,b) => b.effectiveDate.localeCompare(a.effectiveDate)).map(item => <div className="investment-history-row" key={item.id}><span><strong>{money(item.valuePaise)}</strong><small>{item.effectiveDate}{item.note ? ` · ${item.note}` : ""}</small></span><small>{item.source === "amfi" ? "AMFI · NAV" : item.source === "mfapi" ? "MFapi.in · NAV" : item.source === "nse-ltp" ? "NSE · Delayed LTP" : item.source === "nse-close" || item.source === "nse" ? "NSE · Close" : item.source === "gold-benchmark" ? "Gold · Indicative benchmark" : "Manual valuation"}</small></div>)}{data.investmentValuations.every(item => item.holdingId !== holding.id) && <p>No dated valuations recorded yet.</p>}</div>}
           </div>}
         </article>;
       })}
     </div>
     {error && <p className="investment-message error" role="alert">{error}</p>}
     {notice && <p className="investment-message success" role="status">{notice}</p>}
-    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. For mutual funds, enter the exact scheme name (including Direct/Regular and Growth/IDCW) and units held under More details. Refresh NAVs fetches the latest published AMFI NAV and multiplies it by those units. Stock and gold prices remain manual.</p>
+    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. For mutual funds, enter the exact scheme name (including Direct/Regular and Growth/IDCW) and units held under More details. Refresh NAVs fetches the latest published AMFI NAV and multiplies it by those units. NSE stock values can be refreshed on demand; non-provider digital gold can be refreshed using Bhavflow’s indicative Indian gold rates (CC BY 4.0, https://bhavflow.com/data/); CRED/SafeGold holdings must use the provider-displayed sell-back value entered manually because benchmark rates do not represent their redemption price. Physical gold and other assets remain manual.</p>
   </section>;
 }
