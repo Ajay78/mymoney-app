@@ -879,6 +879,25 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(summary).getByText("₹15,500")).toBeInTheDocument();
   });
 
+  it("lets users remove balance adjustments before deleting an account", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    setSharedCashAdjustments([
+      { id: "adjustment-one", accountId: "acc-bank-1", date: "2026-12-01", direction: "decrease", amount: 100, reason: "Small cash expenses" },
+      { id: "adjustment-two", accountId: "acc-bank-1", date: "2026-12-02", direction: "decrease", amount: 200, reason: "Correction" },
+    ]);
+    render(<TransactionsWorkspace mode="accounts" />);
+    const bankCard = screen.getByText("Primary savings").closest(".tw-account-card") as HTMLElement;
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Details" }));
+
+    fireEvent.click(within(bankCard).getByRole("button", { name: /Delete adjustment 2026-12-01/ }));
+    expect(getWorkspaceSnapshot().cashAdjustments).toHaveLength(1);
+    fireEvent.click(within(bankCard).getByRole("button", { name: /Delete adjustment 2026-12-02/ }));
+    expect(getWorkspaceSnapshot().cashAdjustments).toHaveLength(0);
+
+    fireEvent.click(within(bankCard).getByRole("button", { name: "Delete" }));
+    expect(getWorkspaceSnapshot().accounts.some((account) => account.id === "acc-bank-1")).toBe(false);
+  });
+
   it("blocks a balance decrease that would make the account negative", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     const bankCard = screen.getAllByText("Primary savings").find((element) => element.closest(".tw-account-card"))?.closest(".tw-account-card") as HTMLElement;
