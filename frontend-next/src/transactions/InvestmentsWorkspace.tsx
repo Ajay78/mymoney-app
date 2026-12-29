@@ -3,21 +3,21 @@ import {
   calculateHoldingPosition, createBasisAdjustment, upsertManualValuation,
   type HoldingType, type InvestmentHolding, type InvestmentHoldingDetails,
 } from "../domain/investments";
-import { minorUnitsToRupees, rupeesToMinorUnits } from "../domain/money";
+import { assertMinorUnits, minorUnitsToRupees, rupeesToMinorUnits } from "../domain/money";
 import { fetchMutualFundValuation } from "../domain/mutual-fund-nav";
 import { getWorkspaceSnapshot, linkInvestmentContribution, setSharedInvestmentRecords, subscribeWorkspace } from "./store";
 import "./investments-workspace.css";
 
 const types: HoldingType[] = ["Mutual Fund", "Stocks", "EPF/PPF", "Gold", "Other"];
 const holdingNameLabels: Record<HoldingType, string> = {
-  "Mutual Fund": "Fund / scheme name",
+  "Mutual Fund": "Exact fund / scheme name",
   Stocks: "Company / security name",
   "EPF/PPF": "Account name",
   Gold: "Gold holding name",
   Other: "Asset name",
 };
 const holdingNamePlaceholders: Record<HoldingType, string> = {
-  "Mutual Fund": "e.g. Parag Parikh Flexi Cap Fund",
+  "Mutual Fund": "Paste full scheme name from Groww (include Direct/Regular and Growth/IDCW)",
   Stocks: "e.g. Reliance Industries",
   "EPF/PPF": "e.g. Employee Provident Fund",
   Gold: "e.g. 22K jewellery / Digital Gold",
@@ -125,7 +125,7 @@ export default function InvestmentsWorkspace() {
     if (successful.length) {
       const next = successful.reduce((all, item) => upsertManualValuation(all, {
         id: makeId("valuation"), holdingId: item.holding.id, effectiveDate: item.quote.effectiveDate,
-        createdAt, valuePaise: item.quote.valuePaise,
+        createdAt, valuePaise: assertMinorUnits(item.quote.valuePaise),
         note: `NAV ₹${item.quote.nav} × ${item.quote.units} units · ${item.quote.schemeName}`,
         source: "mfapi",
       }), data.investmentValuations);
@@ -214,7 +214,7 @@ export default function InvestmentsWorkspace() {
     </div>
     <div className="investment-toolbar"><div><h2>Your holdings</h2><p>Each holding keeps its own valuation and activity history.</p></div><div className="investment-toolbar-actions"><button type="button" className="investment-secondary" onClick={refreshMutualFundNavs} disabled={refreshing || !holdings.some(item => item.type === "Mutual Fund")}>{refreshing ? "Refreshing…" : "↻ Refresh NAVs"}</button><button type="button" className="investment-primary" onClick={startCreate}>＋ Add holding</button></div></div>
     {showHoldingForm && <form className="investment-form-panel" onSubmit={saveHolding}>
-      <div className="investment-panel-heading"><div><h3>{editingId ? "Edit holding" : "Add an investment holding"}</h3><p>Enter opening figures from a statement or your own records.</p></div><button type="button" className="investment-text-button" onClick={resetHoldingForm}>Cancel</button></div>
+      <div className="investment-panel-heading"><div><h3>{editingId ? "Edit holding" : "Add an investment holding"}</h3><p>For mutual funds, use the exact scheme name and enter units held. Enter invested amount and today’s value from Groww; NAV refresh can update the value later.</p></div><button type="button" className="investment-text-button" onClick={resetHoldingForm}>Cancel</button></div>
       <div className="investment-form-grid">
         <label>{holdingNameLabels[type]}<input value={name} onChange={e => setName(e.target.value)} placeholder={holdingNamePlaceholders[type]} required /></label>
         <label>Investment type<select value={type} onChange={e => { const next = e.target.value as HoldingType; if (next !== type) setHoldingDetails({}); setType(next); }}>{types.map(item => <option key={item}>{item}</option>)}</select></label>
@@ -282,6 +282,6 @@ export default function InvestmentsWorkspace() {
     </div>
     {error && <p className="investment-message error" role="alert">{error}</p>}
     {notice && <p className="investment-message success" role="status">{notice}</p>}
-    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. Mutual fund NAVs are fetched only when you tap Refresh NAVs (MFapi.in). Stock and gold prices are not fetched; all other valuations remain manual.</p>
+    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. For mutual funds, enter the exact scheme name (including Direct/Regular and Growth/IDCW) and units held under More details. Refresh NAVs fetches the latest published NAV and multiplies it by those units. Stock and gold prices remain manual.</p>
   </section>;
 }
