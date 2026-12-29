@@ -30,11 +30,11 @@ describe("Personal Lending workspace presentation", () => {
     setSharedLendingRecords({ lendingLoans: [
       { id: "existing-borrower-loan", borrower: "Asha Sharma", borrowerPhone: "9876543210", principal: 2500, date: "2026-02-01", repayments: [] },
     ] });
-    render(<LendingWorkspace />);
+    const { container } = render(<LendingWorkspace />);
     fireEvent.click(screen.getByRole("button", { name: /New loan/i }));
     const borrowerInput = screen.getByLabelText("Borrower name") as HTMLInputElement;
     expect(borrowerInput).toHaveAttribute("list", "lending-borrower-suggestions");
-    expect(screen.getByRole("option", { name: /Asha Sharma/ })).toHaveAttribute("value", "Asha Sharma");
+    expect(container.querySelector('#lending-borrower-suggestions option[value="Asha Sharma"]')).toHaveAttribute("label", "9876543210");
     fireEvent.change(borrowerInput, { target: { value: "Asha Sharma" } });
     expect(screen.getByLabelText("Mobile number (optional)")).toHaveValue("9876543210");
   });
