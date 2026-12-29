@@ -179,7 +179,7 @@ export default function InvestmentsWorkspace() {
           next = upsertManualValuation(next, {
             id: makeId("valuation"), holdingId: item.holding.id, effectiveDate: today(),
             createdAt, valuePaise, source: item.priceType === "ltp" ? "nse-ltp" : "nse-close",
-            note: `NSE ${item.priceType === "ltp" ? "delayed LTP" : "closing price"} ₹${item.price.toFixed(2)} × ${quantity} shares · ${item.holding.details?.ticker?.toUpperCase()} · market date ${item.quoteDate} · quote time ${item.timestamp}`,
+            note: `NSE ${item.priceType === "ltp" ? "delayed LTP" : "closing price"} ₹${item.price.toFixed(2)} × ${quantity} shares · ${item.holding.details?.ticker?.toUpperCase()} · market date ${item.quoteDate} ${item.priceType === "ltp" ? ` · quote time ${new Date(item.timestamp).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })} IST` : ""}`,
           });
           refreshed++;
         } catch (cause) {
