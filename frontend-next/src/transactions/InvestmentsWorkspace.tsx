@@ -183,9 +183,10 @@ export default function InvestmentsWorkspace() {
     try {
       if (!name.trim()) throw new Error("Enter a holding name.");
       const openingInvestedPaise = rupeesToMinorUnits(invested);
-      let openingValuePaise = rupeesToMinorUnits(openingValue);
+      let openingValuePaise = openingValue.trim() ? rupeesToMinorUnits(openingValue) : assertMinorUnits(0);
       let effectiveOpeningDate = openingDate;
       let navRefreshedOnCreate = false;
+      let savedDetails = holdingDetails;
       if (openingInvestedPaise < 0 || openingValuePaise < 0) throw new Error("Amounts cannot be negative.");
       if (openingDate && !validDate(openingDate)) throw new Error("Choose a valid opening valuation date.");
       const existing = data.investmentHoldings.find(item => item.id === editingId);
@@ -195,7 +196,7 @@ export default function InvestmentsWorkspace() {
           openingValuePaise = assertMinorUnits(quote.valuePaise);
           effectiveOpeningDate = quote.effectiveDate;
           navRefreshedOnCreate = true;
-          setHoldingDetails(current => ({ ...current, nav: quote.nav }));
+          savedDetails = { ...holdingDetails, nav: quote.nav };
         } catch (cause) {
           if (!openingValue.trim()) throw new Error("Latest NAV could not be fetched. Enter the current value manually or try again.");
         }
@@ -203,7 +204,7 @@ export default function InvestmentsWorkspace() {
       if (!openingValue.trim() && !navRefreshedOnCreate) throw new Error("Enter an opening current value, or add valid mutual fund units so the latest NAV can calculate it.");
       const record: InvestmentHolding = {
         ...(existing ?? {}), id: editingId ?? makeId("holding"), name: name.trim(), type,
-        details: Object.fromEntries(Object.entries(holdingDetails).filter(([, value]) => value.trim())) ,
+        details: Object.fromEntries(Object.entries(savedDetails).filter(([, value]) => value.trim())) ,
         openingInvestedPaise, openingValuePaise, openingValuationDate: effectiveOpeningDate || null,
         ...(effectiveOpeningDate ? { openingValuationCreatedAt: existing?.openingValuationCreatedAt ?? new Date().toISOString() } : { openingValuationCreatedAt: null }),
       };
