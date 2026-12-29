@@ -34,6 +34,7 @@ describe("digital gold valuation calculation", () => {
   it("calculates estimated value from grams and matching purity", () => {
     expect(calculateDigitalGoldValuePaise(2.5, "grams", "24K", rates)).toBe(3125000);
     expect(calculateDigitalGoldValuePaise(0.001, "kg", "999", rates)).toBe(1250000);
+    expect(calculateDigitalGoldValuePaise(1, "gms", "999", rates)).toBe(1250000);
     expect(calculateDigitalGoldValuePaise(10, "g", "916", rates)).toBe(11400000);
   });
   it("rejects unsupported weight units, missing weight and unknown purity", () => {
