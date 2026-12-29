@@ -506,10 +506,11 @@ export function getWorkspaceConflictReview(): SyncConflictReview {
     return { items: [], twoWay: false };
   }
   const twoWay = initialHydrationConflict;
+  const settingsAsRows = (snapshot: WorkspaceSnapshot) => [{ id: "workspace-settings", ...toRemoteSettings(snapshot) }];
   return buildSyncConflictReview(
-    twoWay ? {} : toRemoteCollections(conflictBase),
-    toRemoteCollections(conflictLocal),
-    toRemoteCollections(baseSnapshot),
+    { ...(twoWay ? {} : toRemoteCollections(conflictBase)), workspaceSettings: twoWay ? [] : settingsAsRows(conflictBase) },
+    { ...toRemoteCollections(conflictLocal), workspaceSettings: settingsAsRows(conflictLocal) },
+    { ...toRemoteCollections(baseSnapshot), workspaceSettings: settingsAsRows(baseSnapshot) },
     twoWay
   );
 }
@@ -530,7 +531,14 @@ export async function resolveWorkspaceConflictChoices(choices: Record<string, Sy
       choices,
       toRemoteCollections(baseSnapshot)
     );
-    const resolved = { ...merged.snapshot, ...(collections as unknown as Partial<WorkspaceSnapshot>) };
+    const { workspaceSettings, ...resolvedCollections } = collections;
+    const selectedSettings = (workspaceSettings?.[0] ?? toRemoteSettings(merged.snapshot)) as Record<string, unknown>;
+    const resolved = {
+      ...merged.snapshot,
+      ...(resolvedCollections as unknown as Partial<WorkspaceSnapshot>),
+      brokerCashAccountIds: (selectedSettings.brokerCashAccountIds ?? []) as string[],
+      lendingPoolOpeningBalance: (selectedSettings.lendingPoolOpeningBalance ?? null) as WorkspaceSnapshot["lendingPoolOpeningBalance"]
+    };
     latestLocal = resolved;
     applySyncedSnapshot(applyLocalSnapshot, resolved);
     conflictBase = null; conflictLocal = null; initialHydrationConflict = false;
