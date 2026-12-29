@@ -89,16 +89,44 @@ export function calculateLendingInterest(
   return { months, rate, amount: cents(principal * rate * months / 100) };
 }
 
-export function lendingMonthCountForDate(loan: LendingLoanRecord, date: string): number | null {
-  const saved = (loan.repayments ?? []).filter(repayment =>
-    repayment.date === date && repayment.interestMonths !== undefined &&
-    repayment.interestMonths !== null && repayment.interestMonths !== "",
-  );
-  if (saved.length) {
-    const value = Number(saved[saved.length - 1].interestMonths);
-    return Number.isFinite(value) ? value : null;
-  }
-  return lendingMonthMatch(loan.date, date);
+export function lendingPrincipalOutstandingAtDate(loan: LendingLoanRecord, date: string, excludeRepaymentId = ""): number {
+  const returned = (loan.repayments ?? []).reduce((sum, repayment) => {
+    const repaymentDate = String(repayment.date ?? "");
+    return repayment.id !== excludeRepaymentId && isLendingDate(repaymentDate) && repaymentDate <= date
+      ? sum + amount(repayment.principal)
+      : sum;
+  }, 0);
+  return Math.max(0, cents(amount(loan.principal) - returned));
+}
+
+export function lendingInterestStartDate(loan: LendingLoanRecord, date: string, excludeRepaymentId = ""): string {
+  return (loan.repayments ?? [])
+    .filter(repayment =>
+      repayment.id !== excludeRepaymentId &&
+      amount(repayment.principal) > 0 &&
+      isLendingDate(String(repayment.date ?? "")) &&
+      String(repayment.date) <= date,
+    )
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]?.date ?? loan.date;
+}
+
+function calendarElapsedMonths(startDate: string, endDate: string): number | null {
+  if (!isLendingDate(startDate) || !isLendingDate(endDate) || endDate < startDate) return null;
+  const [startYear, startMonth] = startDate.split("-").map(Number);
+  const [endYear, endMonth] = endDate.split("-").map(Number);
+  return (endYear - startYear) * 12 + endMonth - startMonth;
+}
+
+export function lendingMonthCountForDate(loan: LendingLoanRecord, date: string, excludeRepaymentId = ""): number | null {
+  const startDate = lendingInterestStartDate(loan, date, excludeRepaymentId);
+  const cumulativeMonths = (targetDate: string) =>
+    lendingMonthMatch(loan.date, targetDate) ?? calendarElapsedMonths(loan.date, targetDate);
+  const totalMonths = cumulativeMonths(date);
+  const monthsBeforeSegment = cumulativeMonths(startDate);
+  if (totalMonths === null || monthsBeforeSegment === null) return null;
+  // Derive each segment from the same original-loan month scale. This preserves
+  // the legacy anniversary tolerance while ensuring split periods add up.
+  return Math.max(0, totalMonths - monthsBeforeSegment);
 }
 
 export function getLendingInterestPosition(
@@ -114,11 +142,17 @@ export function getLendingInterestPosition(
   const received = cents(included.reduce((sum, repayment) => sum + amount(repayment.interest), 0));
   const principalReturned = cents(included.reduce((sum, repayment) => sum + amount(repayment.principal), 0));
   const principalOutstanding = Math.max(0, cents(amount(loan.principal) - principalReturned));
-  const matched = lendingMonthCountForDate(loan, asOfDate);
+  const interestStartDate = lendingInterestStartDate(
+    { ...loan, repayments: included },
+    asOfDate,
+  );
+  const matched = lendingMonthCountForDate({ ...loan, repayments: included }, asOfDate);
   const months = monthsOverride !== undefined && monthsOverride !== null
     ? Number(monthsOverride)
     : matched;
-  const accrued = months === null ? 0 : calculateLendingInterest(loan, principalOutstanding, asOfDate, months).amount;
+  const accrued = months === null
+    ? 0
+    : calculateLendingInterest({ ...loan, date: interestStartDate }, principalOutstanding, asOfDate, months).amount;
   const totalDue = cents(storedDue + accrued);
   const net = cents(totalDue - received);
   return {

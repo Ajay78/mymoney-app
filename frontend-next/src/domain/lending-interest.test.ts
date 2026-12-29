@@ -3,7 +3,9 @@ import {
   calculateLendingInterest,
   getLendingInterestPosition,
   lendingAnniversaryDate,
+  lendingInterestStartDate,
   lendingMonthMatch,
+  lendingPrincipalOutstandingAtDate,
   lendingOutstanding,
 } from "./lending-interest";
 
@@ -50,16 +52,34 @@ describe("canonical Personal Lending interest", () => {
       date: "2026-08-18", principal: 10000, monthlyInterestRate: 3,
       repayments: [
         { id: "interest-only", date: "2026-10-18", principal: 0, interest: 300, interestDue: 0, interestMonths: 2 },
-        { id: "partial", date: "2026-11-18", principal: 5000, interest: 0, interestDue: 300, interestMonths: 3 },
+        { id: "partial", date: "2026-11-18", principal: 5000, interest: 0, interestDue: 900, interestMonths: 3 },
       ],
     };
     expect(lendingOutstanding(loan)).toBe(5000);
     const position = getLendingInterestPosition(loan, "2026-12-18");
-    expect(position.storedDue).toBe(300);
-    expect(position.accrued).toBe(600);
-    expect(position.totalDue).toBe(900);
+    expect(position.storedDue).toBe(900);
+    expect(position.accrued).toBe(150);
+    expect(position.totalDue).toBe(1050);
     expect(position.received).toBe(300);
-    expect(position.pending).toBe(600);
+    expect(position.pending).toBe(750);
+  });
+
+  it("starts post-prepayment accrual from the principal repayment date and uses the prepayment balance for due interest", () => {
+    const loan = {
+      date: "2026-04-01", principal: 50000, monthlyInterestRate: 2,
+      repayments: [
+        { id: "partial", date: "2026-08-07", principal: 25000, interest: 0, interestDue: 4000, interestMonths: 4 },
+      ],
+    };
+    expect(lendingInterestStartDate(loan, "2026-12-29")).toBe("2026-08-07");
+    expect(lendingPrincipalOutstandingAtDate(loan, "2026-08-06")).toBe(50000);
+    expect(lendingPrincipalOutstandingAtDate(loan, "2026-08-07")).toBe(25000);
+    const position = getLendingInterestPosition(loan, "2026-12-29");
+    expect(position.principalOutstanding).toBe(25000);
+    expect(position.storedDue).toBe(4000);
+    expect(position.months).toBe(5);
+    expect(position.accrued).toBe(2500);
+    expect(position.totalDue).toBe(6500);
   });
 
   it("excludes future-dated repayments from an as-of position", () => {
