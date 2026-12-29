@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   calculateHoldingPosition, createBasisAdjustment, upsertManualValuation,
   type HoldingType, type InvestmentHolding, type InvestmentHoldingDetails,
@@ -93,6 +93,34 @@ export default function InvestmentsWorkspace() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [schemeSuggestions, setSchemeSuggestions] = useState<{ schemeCode: number; schemeName: string }[]>([]);
+
+  useEffect(() => {
+    if (!showHoldingForm || type !== "Mutual Fund" || name.trim().length < 3) {
+      setSchemeSuggestions([]);
+      return;
+    }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      fetch(`https://api.mfapi.in/mf/search?q=${encodeURIComponent(name.trim())}`, { headers: { Accept: "application/json" } })
+        .then(response => { if (!response.ok) throw new Error("Scheme search unavailable"); return response.json(); })
+        .then((items: unknown) => {
+          if (!active || !Array.isArray(items)) return;
+          const seen = new Set<string>();
+          const matches = items.filter((item): item is { schemeCode: number; schemeName: string } =>
+            !!item && typeof item === "object" && typeof (item as { schemeCode?: unknown }).schemeCode === "number" && typeof (item as { schemeName?: unknown }).schemeName === "string"
+          ).filter(item => {
+            const key = item.schemeName.trim().toLocaleLowerCase("en-IN");
+            if (!key || seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          }).slice(0, 12);
+          setSchemeSuggestions(matches);
+        })
+        .catch(() => { if (active) setSchemeSuggestions([]); });
+    }, 300);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [name, type, showHoldingForm]);
 
   const holdings = data.investmentHoldings.filter(item => !item.archived);
   const positions = useMemo(() => holdings.map(holding => ({
@@ -216,7 +244,7 @@ export default function InvestmentsWorkspace() {
     {showHoldingForm && <form className="investment-form-panel" onSubmit={saveHolding}>
       <div className="investment-panel-heading"><div><h3>{editingId ? "Edit holding" : "Add an investment holding"}</h3><p>For mutual funds, use the exact scheme name and enter units held. Enter invested amount and today’s value from Groww; NAV refresh can update the value later.</p></div><button type="button" className="investment-text-button" onClick={resetHoldingForm}>Cancel</button></div>
       <div className="investment-form-grid">
-        <label>{holdingNameLabels[type]}<input value={name} onChange={e => setName(e.target.value)} placeholder={holdingNamePlaceholders[type]} required /></label>
+        <label>{holdingNameLabels[type]}<input value={name} onChange={e => setName(e.target.value)} placeholder={holdingNamePlaceholders[type]} list={type === "Mutual Fund" ? "mutual-fund-scheme-options" : undefined} autoComplete="off" required />{type === "Mutual Fund" && <datalist id="mutual-fund-scheme-options">{schemeSuggestions.map(item => <option key={item.schemeCode} value={item.schemeName} />)}</datalist>}</label>
         <label>Investment type<select value={type} onChange={e => { const next = e.target.value as HoldingType; if (next !== type) setHoldingDetails({}); setType(next); }}>{types.map(item => <option key={item}>{item}</option>)}</select></label>
         <label>Invested amount (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={invested} onChange={e => setInvested(e.target.value)} placeholder="0.00" required /></label>
         <label>Opening current value (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={openingValue} onChange={e => setOpeningValue(e.target.value)} placeholder="0.00" required /></label>
