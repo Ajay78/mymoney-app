@@ -275,9 +275,8 @@ export function downloadLatestPreSyncLocalArchive(): boolean {
 }
 
 export function workspaceDataMatches(left: WorkspaceSnapshot, right: WorkspaceSnapshot): boolean {
-  const { auditLog: _leftAudit, ...leftData } = left;
-  const { auditLog: _rightAudit, ...rightData } = right;
-  return JSON.stringify(leftData) === JSON.stringify(rightData);
+  return JSON.stringify(toRemoteCollections(left)) === JSON.stringify(toRemoteCollections(right))
+    && JSON.stringify(toRemoteSettings(left)) === JSON.stringify(toRemoteSettings(right));
 }
 
 function archiveLocalSnapshot(workspaceId: string, snapshot: WorkspaceSnapshot) {
