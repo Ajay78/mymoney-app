@@ -58,6 +58,29 @@ describe("FM-01F linked planned payments", () => {
     expect(accountBalance(getWorkspaceSnapshot().accounts[0], getWorkspaceSnapshot().transactions)).toBe(before);
   });
 
+  it("records an externally paid commitment without debiting its funding account and can reverse it", () => {
+    setSharedPlanningRecords({
+      paymentCommitments: [{ id: "insurance", name: "Health insurance", amount: 7300, dueDate: "2026-12-30", accountId: "acc-bank-1", status: "pending" }],
+    });
+    const before = getWorkspaceSnapshot();
+    const beforeBalance = accountBalance(before.accounts[0], before.transactions);
+    const request = { target: "commitment" as const, recordId: "insurance", paymentId: "insurance-card-payment-1", amount: 7300, date: "2026-12-29", paymentSource: "external" as const };
+    expect(recordPlannedPayment(request)).toBeNull();
+    expect(recordPlannedPayment(request)).toBeNull();
+    let snapshot = getWorkspaceSnapshot();
+    expect(snapshot.transactions).toEqual(before.transactions);
+    expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(beforeBalance);
+    expect(snapshot.paymentCommitments[0]).toMatchObject({
+      paidAmount: 7300, status: "paid",
+      payments: [{ paymentId: "insurance-card-payment-1", amount: 7300, date: "2026-12-29", source: "external" }],
+    });
+    removePlannedPayment("insurance-card-payment-1");
+    snapshot = getWorkspaceSnapshot();
+    expect(snapshot.paymentCommitments[0]).toMatchObject({ paidAmount: 0, status: "upcoming", payments: [] });
+    expect(snapshot.transactions).toEqual(before.transactions);
+    expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(beforeBalance);
+  });
+
   it("marks only due unpaid occurrences missed without posting a transaction", () => {
     setSharedPlanningRecords({
       recurringOccurrences: [{ id: "phone::2026-12-01", templateId: "phone", name: "Phone bill", kind: "Expense", amount: 500, dueDate: "2026-12-01", status: "upcoming", payments: [], transactionIds: [] }],
