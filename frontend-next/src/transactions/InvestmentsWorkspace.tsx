@@ -182,6 +182,8 @@ export default function InvestmentsWorkspace() {
   }
   async function saveHolding(event: React.FormEvent) {
     event.preventDefault();
+    if (savingHolding) return;
+    setSavingHolding(true);
     try {
       if (!name.trim()) throw new Error("Enter a holding name.");
       const openingInvestedPaise = rupeesToMinorUnits(invested);
@@ -213,6 +215,7 @@ export default function InvestmentsWorkspace() {
       setSharedInvestmentRecords({ investmentHoldings: editingId ? data.investmentHoldings.map(item => item.id === editingId ? record : item) : [...data.investmentHoldings, record] }, editingId ? "Investment holding details updated." : "Investment holding created.");
       setSelectedId(record.id); resetHoldingForm(); setNotice(editingId ? "Holding updated." : navRefreshedOnCreate ? "Holding added using the latest published NAV and units." : "Holding added with your manual opening value.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save holding."); }
+    finally { setSavingHolding(false); }
   }
   function saveValuation(event: React.FormEvent) {
     event.preventDefault();
