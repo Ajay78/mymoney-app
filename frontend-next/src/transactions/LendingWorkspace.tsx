@@ -54,7 +54,7 @@ function interestCalculationBreakdown(l:Loan) {
    <div className="is-total"><span>Interest pending</span><strong>{money(position.pending)}</strong></div>
    <h4>Saved repayment-by-repayment interest</h4>
    {l.repayments.length===0?<small>No repayments saved.</small>:l.repayments.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=><div className="lend-interest-breakdown__repayment" key={r.id}>
-    <b>{r.date}</b><span>Stored due {money(n(r.interestDue))} · Months {r.interestMonths??"not saved"}</span>
+    <b>{r.date}</b><span>Stored due {money(n(r.interestDue))} · Months {r.interestMonths==null?"not saved":String(r.interestMonths)}</span>
     <span>Principal {money(n(r.principal))} · Received {money(n(r.interest))} · Written off {money(n(r.interestWrittenOff))}</span>
    </div>)}
   </div>
