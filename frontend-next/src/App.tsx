@@ -172,6 +172,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     finally { setBusy(false); }
   }
 
+  function confirmImport() {
     if (!importDraft || !importPreview) return;
     setBusy(true);
     try {
