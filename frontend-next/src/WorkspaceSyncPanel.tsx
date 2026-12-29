@@ -29,7 +29,7 @@ export default function WorkspaceSyncPanel({ onRetry, onResolveConflict }: {
   const [choices, setChoices] = useState<Record<string, SyncConflictChoice>>({});
   useEffect(() => subscribeWorkspaceSync((status, message) => {
     setState({ status, message });
-    if (status === "synced") setLastSyncAt(getLastSuccessfulWorkspaceSyncAt());
+    setLastSyncAt(getLastSuccessfulWorkspaceSyncAt());
     setArchiveAvailable(hasPreSyncLocalArchive());
     if (status !== "conflict") setChoices({});
   }), []);
