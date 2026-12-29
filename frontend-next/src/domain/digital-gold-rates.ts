@@ -1,3 +1,4 @@
+import { rupeesToMinorUnits } from "./money";
 export type DigitalGoldPurity = "24K" | "22K" | "18K";
 export interface DigitalGoldBenchmark {
   source: "Bhavflow (bhavflow.com)";
@@ -8,7 +9,6 @@ export interface DigitalGoldBenchmark {
 }
 const ENDPOINT = "/api/digital-gold-rates";
 const LICENSE_URL = "https://creativecommons.org/licenses/by/4.0/";
-import { rupeesToMinorUnits } from "./money";
 
 export async function fetchDigitalGoldBenchmark(fetcher: typeof fetch = fetch): Promise<DigitalGoldBenchmark> {
   const response = await fetcher(ENDPOINT, { headers: { Accept: "application/json" }, cache: "no-store" });
@@ -40,7 +40,7 @@ export function calculateDigitalGoldValuePaise(weight: number, weightUnit: strin
   const grams = ["kg", "kilogram", "kilograms"].includes(unit) ? weight * 1000
     : ["g", "gram", "grams"].includes(unit) ? weight : NaN;
   if (!Number.isFinite(grams) || grams <= 0) throw new Error("Set weight unit to grams or kg.");
-  const purity = purityInput.trim().toUpperCase().replace(/\\s/g, "");
+  const purity = purityInput.trim().toUpperCase().replace(/\s/g, "");
   const key: DigitalGoldPurity | null = ["24K", "999", "999.9", "9999"].includes(purity) ? "24K"
     : ["22K", "916", "916.7"].includes(purity) ? "22K"
     : ["18K", "750"].includes(purity) ? "18K" : null;
