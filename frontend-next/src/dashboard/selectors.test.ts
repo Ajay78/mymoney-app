@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assertDateOnly } from "../domain/dates";
-import { minorUnitsToRupeeNumber } from "../domain/money";
+import { assertMinorUnits, minorUnitsToRupeeNumber } from "../domain/money";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, type WorkspaceSnapshot } from "../transactions/store";
 import { selectDashboardModel } from "./selectors";
 
@@ -77,8 +77,8 @@ describe("selectDashboardModel", () => {
     resetTransactionWorkspaceStore();
     const workspace = cloneWorkspace();
     workspace.paymentCommitments = [
-      { id: "bill-1", name: "Electricity", amount: 1800, paidAmount: 300, dueDate: "2026-12-28", status: "partial" },
-      { id: "bill-paid", name: "Already paid", amount: 500, paidAmount: 500, dueDate: "2026-12-29", status: "paid" },
+      { id: "bill-1", name: "Electricity", amount: assertMinorUnits(180000), paidAmount: assertMinorUnits(30000), dueDate: "2026-12-28", status: "partial" },
+      { id: "bill-paid", name: "Already paid", amount: assertMinorUnits(50000), paidAmount: assertMinorUnits(50000), dueDate: "2026-12-29", status: "paid" },
     ];
     workspace.recurringTemplates = [
       { id: "sip-1", name: "Monthly SIP", amount: 5000, kind: "Investment", nextDueDate: "2027-01-05", frequency: "monthly", active: true },
