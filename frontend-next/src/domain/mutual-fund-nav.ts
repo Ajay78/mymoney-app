@@ -1,6 +1,6 @@
 export interface MutualFundValuation { schemeName:string; schemeCode:number; nav:string; units:string; effectiveDate:string; valuePaise:number; }
 type SchemeSearchItem={schemeCode?:number;schemeName?:string};
-const API_BASE="https://api.mfapi.in", AMFI_NAV_URL="https://portal.amfiindia.com/spages/NAVAll.txt";
+const API_BASE="https://api.mfapi.in", AMFI_NAV_URL="/api/mutual-fund-nav";
 let amfiFeedCache:{expiresAt:number;promise:Promise<string>}|null=null;
 function normalizeSchemeName(value:string):string{return value.toLocaleLowerCase("en-IN").replace(/[^a-z0-9]+/g," ").replace(/\boption\b/g," ").trim().replace(/\s+/g," ");}
 function parseNavDate(value:string):string{
