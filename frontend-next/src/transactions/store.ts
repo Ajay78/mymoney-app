@@ -1,4 +1,5 @@
 import { createTransaction, sampleAccounts, sampleTransactions, type Account, type Transaction } from "./ledger";
+import { isDateOnly } from "../domain/dates";
 import { recurringOccurrencePaymentState } from "../domain/planning";
 import { calculateGoalLedgerBalance, validateGoalLedger, type GoalActivityEntry } from "../domain/goal-ledger";
 import { createFullTestSnapshot } from "./test-fixtures";
@@ -543,6 +544,7 @@ export function recordPlannedPayment(request: PlannedPaymentRequest): Transactio
   if (!Number.isFinite(request.amount) || request.amount <= 0 || Math.round(request.amount * 100) !== request.amount * 100) {
     throw new Error("Enter a payment amount greater than zero with up to two decimal places.");
   }
+  if (!isDateOnly(request.date)) throw new Error("Enter a valid payment date.");
   const remaining = request.target === "commitment"
     ? Math.round((scheduledAmount - paidAmount) * 100) / 100
     : recurringOccurrencePaymentState(scheduledAmount, Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string }[] : []).remainingAmount;
@@ -649,8 +651,13 @@ export function removePlannedPayment(paymentId: string): void {
       const payments = (commitment.payments as Record<string, unknown>[]).filter(payment => payment.paymentId !== paymentId);
       const paidAmount = Math.max(0, Math.round((Number(commitment.paidAmount ?? 0) - Number((commitment.payments as Record<string, unknown>[]).find(payment => payment.paymentId === paymentId)?.amount ?? 0)) * 100) / 100);
       const status = paidAmount === 0 ? "upcoming" : paidAmount >= Number(commitment.amount ?? 0) - 0.000001 ? "paid" : "partial";
+      const remainingDates = [
+        ...payments.map(payment => typeof payment.date === "string" ? payment.date : ""),
+        ...(Array.isArray(commitment.paymentTransactionIds) ? (commitment.paymentTransactionIds as string[]).map(id => snapshot.transactions.find(tx => tx.id === id)?.date ?? "") : []),
+      ].filter(Boolean).sort();
       const next = { ...commitment, payments, paidAmount, status };
-      if (status !== "paid") delete next.paidDate;
+      if (status === "paid" && remainingDates.length) next.paidDate = remainingDates[remainingDates.length - 1];
+      else delete next.paidDate;
       commit({ paymentCommitments: snapshot.paymentCommitments.map(item => item.id === commitment.id ? next : item) }, "Reverse externally paid commitment without changing account balances.");
       return;
     }
