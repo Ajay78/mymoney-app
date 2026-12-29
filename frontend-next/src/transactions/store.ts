@@ -564,7 +564,7 @@ export function recordPlannedPayment(request: PlannedPaymentRequest): Transactio
       if (nextStatus !== "paid") delete updated.paidDate;
       commit({ paymentCommitments: snapshot.paymentCommitments.map(item => item.id === record.id ? updated : item) }, "Record externally paid commitment without an account transaction.");
     } else {
-      const payments = Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string }[] : [];
+      const payments = Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string; paymentId?: string; source?: string; date?: string }[] : [];
       const nextPayments = [...payments, payment];
       const state = recurringOccurrencePaymentState(scheduledAmount, nextPayments);
       Object.assign(updated, { payments: nextPayments, transactionIds: nextPayments.map(item => item.transactionId).filter((id): id is string => Boolean(id)), paidAmount: state.paidAmount, status: state.status });
@@ -655,7 +655,7 @@ export function removePlannedPayment(paymentId: string): void {
         ...payments.map(payment => typeof payment.date === "string" ? payment.date : ""),
         ...(Array.isArray(commitment.paymentTransactionIds) ? (commitment.paymentTransactionIds as string[]).map(id => snapshot.transactions.find(tx => tx.id === id)?.date ?? "") : []),
       ].filter(Boolean).sort();
-      const next = { ...commitment, payments, paidAmount, status };
+      const next: PlanningSourceRecord = { ...commitment, payments, paidAmount, status };
       if (status === "paid" && remainingDates.length) next.paidDate = remainingDates[remainingDates.length - 1];
       else delete next.paidDate;
       commit({ paymentCommitments: snapshot.paymentCommitments.map(item => item.id === commitment.id ? next : item) }, "Reverse externally paid commitment without changing account balances.");
