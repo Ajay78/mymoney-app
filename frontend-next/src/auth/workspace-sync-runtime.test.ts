@@ -68,13 +68,13 @@ describe("workspace sync three-way reconciliation", () => {
     const remote = structuredClone(base);
     const local = structuredClone(base);
     remote.accounts[0] = { ...remote.accounts[0], name: "Server account name" };
-    local.accounts[0] = { ...local.accounts[0], balance: 4321 };
+    local.accounts[0] = { ...local.accounts[0], institution: "Device bank" };
 
     const result = mergeWorkspaceSnapshots(base, remote, local);
 
     expect(result.conflicts).toEqual([]);
     expect(result.snapshot.accounts[0].name).toBe("Server account name");
-    expect(result.snapshot.accounts[0].balance).toBe(4321);
+    expect(result.snapshot.accounts[0].institution).toBe("Device bank");
   });
 
   it("pauses when both sides change the same record differently", () => {
