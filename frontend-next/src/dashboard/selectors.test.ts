@@ -60,4 +60,35 @@ describe("selectDashboardModel", () => {
     expect(minorUnitsToRupeeNumber(model.trackedAccountTotalMinor)).toBe(243150);
     expect(model.poolBalanceMinor === null ? null : minorUnitsToRupeeNumber(model.poolBalanceMinor)).toBe(5000);
   });
+  it("includes current investment holding values without counting investment accounts twice", () => {
+    resetTransactionWorkspaceStore();
+    const workspace = cloneWorkspace();
+    workspace.investmentHoldings = [{
+      id: "holding-1", name: "Index fund", type: "Mutual Fund",
+      openingInvestedPaise: 1000000, openingValuePaise: 1250000,
+      openingValuationDate: "2026-12-20",
+    }];
+    const model = selectDashboardModel(workspace, "This month", today);
+    expect(minorUnitsToRupeeNumber(model.portfolioValueMinor)).toBe(12500);
+    expect(minorUnitsToRupeeNumber(model.investmentAccountBalanceMinor)).toBe(0);
+  });
+
+  it("surfaces unpaid commitments and active recurring reminders in due-date order", () => {
+    resetTransactionWorkspaceStore();
+    const workspace = cloneWorkspace();
+    workspace.paymentCommitments = [
+      { id: "bill-1", name: "Electricity", amount: 1800, paidAmount: 300, dueDate: "2026-12-28", status: "partial" },
+      { id: "bill-paid", name: "Already paid", amount: 500, paidAmount: 500, dueDate: "2026-12-29", status: "paid" },
+    ];
+    workspace.recurringTemplates = [
+      { id: "sip-1", name: "Monthly SIP", amount: 5000, kind: "Investment", nextDueDate: "2027-01-05", frequency: "monthly", active: true },
+      { id: "paused-1", name: "Paused bill", amount: 700, nextDueDate: "2026-12-30", frequency: "monthly", active: false },
+    ];
+    const model = selectDashboardModel(workspace, "This month", today);
+    expect(model.upcomingPayments).toEqual([
+      expect.objectContaining({ id: "bill-1", amountMinor: 150000, dueDate: "2026-12-28" }),
+      expect.objectContaining({ id: "template-sip-1", amountMinor: 500000, dueDate: "2027-01-05", kind: "Investment" }),
+    ]);
+  });
+
 });
