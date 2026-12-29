@@ -59,7 +59,7 @@ const sampleSnapshot = (): WorkspaceSnapshot => ({
 });
 let snapshot = sampleSnapshot();
 let storageError = "";
-let syncBootstrapPending = typeof window !== "undefined" && window.location.hostname === "staging-next.mymoney-next-staging.pages.dev" && import.meta.env.MODE !== "test" && !TEST_WORKSPACE_ACTIVE;
+let syncBootstrapPending = typeof window !== "undefined" && import.meta.env.MODE !== "test" && !TEST_WORKSPACE_ACTIVE;
 let createdAt = new Date().toISOString();
 const listeners = new Set<() => void>();
 
