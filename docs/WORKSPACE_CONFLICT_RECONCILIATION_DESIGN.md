@@ -75,3 +75,10 @@ When device and server workspaces differ, show a readable comparison and let the
 - Deploy and test only on the dedicated `mymoney-next-staging` Pages project using synthetic data.
 - Complete iPhone Safari acceptance and documentation review before requesting merge approval.
 - Do not mark the enhancement complete until post-merge deployment and behaviour verification.
+
+
+## Current status — 29 December 2026
+
+The implementation described by this design was delivered through PR #346, with the runtime correction in PR #347; both are merged to `main`. The earlier rollout steps above are historical implementation guidance and are not a request to resume development. The user has instructed that sync development be paused because it is nearly complete and working as expected. Do not undertake further sync feature work, protocol changes or refactoring unless a confirmed defect or data-safety issue requires it.
+
+The current implementation should remain the baseline. Deployment success does not by itself prove every device-level conflict-choice persistence, retry and server read-back scenario; record any such runtime acceptance evidence separately. This design document is retained as the historical technical specification and rationale.
