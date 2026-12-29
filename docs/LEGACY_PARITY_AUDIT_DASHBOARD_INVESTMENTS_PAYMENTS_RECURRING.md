@@ -96,7 +96,7 @@ Do not interpret a feature being present in the route or component as proof of c
 ### Legacy behaviour observed
 - Commitment fields include name, amount, due date, category, account, notes, pending/paid status, paid date and linked transaction reference.
 - Pending commitments are shown as planned obligations; they are not actual expenses.
-- Explicitly marking a commitment paid creates one linked Expense transaction with the selected account/category. The commitment is then paid.
+- The commitment row has an explicit **Mark paid** action. Using it records the actual payment as one linked Expense transaction with the selected account/category, then changes the commitment to paid. This is an intentional user action; merely saving or reaching the due date does not post an expense.
 - Pending items can be edited/deleted; actual transaction history is not deleted when a planning reminder is removed.
 - Upcoming commitments are used in Wealth/forecast summaries without being treated as liabilities or cash movements.
 
@@ -113,19 +113,20 @@ Do not interpret a feature being present in the route or component as proof of c
 |---|---|---|
 | Commitment details | Name, amount, due date, category, account, notes | Preserved |
 | Planning-only creation | No posting on save | Preserved |
-| Explicit payment posting | Linked Activity transaction | Preserved |
+| **Mark paid** action | Explicitly posts one linked Expense transaction and marks the commitment paid | Preserved; confirm the current UI exposes the same clear one-tap action and linked details |
 | Exactly-once posting / reversal | Central planned-payment action and linked reversal | Improved safety; verify with tests |
-| Partial payment | Supported | Improvement over basic paid/unpaid model |
+| Partial payment | Supported through **Record payment** | Improvement over basic paid/unpaid model |
 | Due/overdue grouping | Chronological list, limited status distinction | UX gap |
 | Payment history per commitment | Aggregate paid amount and latest undo affordance | Visibility gap |
 | Safe deletion | Requires reversing linked payments first | Preserves history; more restrictive but safe |
 
 ### Payments follow-up
-1. Group commitments into **Overdue**, **Due soon**, **Upcoming** and **Paid/completed** without changing financial meaning.
+1. Retain a clear **Mark paid** action for a one-time commitment. It must create exactly one linked Expense transaction, set paid status/date, and show the linked payment; saving/editing a pending commitment must never post.
 2. Show amount paid, remaining amount and a payment-history drill-down with dates, accounts and linked Activity entries.
-3. Keep partial payments and exactly-once posting. Reversal must update the commitment, transaction, account balance and Activity view atomically.
-4. Confirm account deletion/reassignment guards for commitments with account references.
-5. Ensure dashboard and forecast projections count only unpaid remaining commitment amounts, not original amounts already paid.
+3. Group commitments into **Overdue**, **Due soon**, **Upcoming** and **Paid/completed** without changing financial meaning.
+4. Keep partial payments and exactly-once posting. Reversal must update the commitment, transaction, account balance and Activity view atomically.
+5. Confirm account deletion/reassignment guards for commitments with account references.
+6. Ensure dashboard and forecast projections count only unpaid remaining commitment amounts, not original amounts already paid.
 
 ## 5. Recurring reminders and occurrences
 
@@ -135,7 +136,7 @@ Do not interpret a feature being present in the route or component as proof of c
 - End conditions: ongoing, fixed duration or end date; end-date inclusivity and duration bounds are part of the domain rules.
 - Pause/resume affects future generated occurrences while retaining existing occurrence and payment history.
 - Occurrences distinguish upcoming, overdue, partially paid, paid and missed.
-- Multiple partial payments can be linked to one occurrence. The occurrence remains partial until the scheduled amount is fully covered; next due advances only after full payment.
+- Each due occurrence has an explicit **Record payment** action. The user records the actual payment; multiple partial payments can be linked to one occurrence. The occurrence remains partial until the scheduled amount is fully covered; next due advances only after full payment.
 - Each actual payment creates a linked transaction. A reminder becoming due never creates a transaction automatically.
 - A user can explicitly mark an eligible due occurrence missed without a transaction or balance change.
 - An SIP already recorded in Activity can be linked to the occurrence without a duplicate Investment transaction.
@@ -159,7 +160,7 @@ Do not interpret a feature being present in the route or component as proof of c
 | Weekly/monthly/quarterly/yearly | Present | Preserved |
 | End conditions and duration bounds | Present | Preserved/improved |
 | Pause/resume | Present; history retained | Preserved |
-| Partial occurrence payments | Present | Preserved |
+| **Record payment** action and partial occurrence payments | Present | Preserved; verify the action is discoverable from each due occurrence |
 | Missed occurrence | Explicit action | Preserved |
 | SIP existing-transaction linking | Present with confirmation | Preserved |
 | Transaction lifecycle recomputation | Controlled reversal/rerecord path | Safety improvement; full lifecycle validation required |
@@ -170,10 +171,11 @@ Do not interpret a feature being present in the route or component as proof of c
 ### Recurring follow-up
 1. Confirm the recurrence engine matches legacy month-end, leap-year, end-date-inclusive and missed/partial/paid pointer rules.
 2. Preserve legacy `name` and `title` fields losslessly. If the UI combines them, document the mapping and verify Activity transaction titles remain correct.
-3. Show each occurrence's scheduled amount, paid amount, remaining amount, due date/status and linked payment history.
-4. Validate editing, reversing and re-recording partial/full payments, including next-due rewind/advance behaviour and no orphaned transaction references.
-5. Confirm pausing/resuming and template deletion never erase existing occurrences, transactions, liabilities or repayment records.
-6. Verify SIP linking is idempotent and never changes the account balance a second time.
+3. Retain a clear **Record payment** action on each eligible occurrence. It must support full or partial amounts, create/link exactly one Activity transaction per payment, and update the occurrence status and remaining amount.
+4. Show each occurrence's scheduled amount, paid amount, remaining amount, due date/status and linked payment history.
+5. Validate editing, reversing and re-recording partial/full payments, including next-due rewind/advance behaviour and no orphaned transaction references.
+6. Confirm pausing/resuming and template deletion never erase existing occurrences, transactions, liabilities or repayment records.
+7. Verify SIP linking is idempotent and never changes the account balance a second time.
 
 ## 6. Cross-module invariants
 
