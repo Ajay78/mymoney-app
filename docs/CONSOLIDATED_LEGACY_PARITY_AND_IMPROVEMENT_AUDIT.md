@@ -246,3 +246,36 @@ The next free preview pass should verify only these high-value scenarios:
 4. **P2 — Device/accessibility:** one compact iPhone Safari and Home Screen PWA pass for forms, dialogs, keyboard, contrast, overflow and action discoverability.
 
 **Still outstanding:** live iPhone/preview acceptance and full cross-module fixture reconciliation. This audit is therefore not yet complete. Personal Lending remains frozen. No application code, financial records, schema, Cloudflare configuration or production deployment was changed by this audit refresh. PR #363 remains open and unmerged pending the user's review and explicit approval.
+
+## 9. Payments source fix and Cloudflare legacy Worker deployment audit — 29 December 2026
+
+**Current main:** `b5959b2b23931c84a47637b1cb791634982f25d8` (PR #375 merged).
+
+### Payments source separation — implementation prepared, not merged
+
+- P0 root cause remains confirmed: the optional account on a planned payment is a funding/reserve planning field, but the current payment form reused it as the actual posting account.
+- PR #376 proposes an explicit actual payment source. A My Money account must be deliberately selected and is the only path that posts an Activity transaction and updates an account balance.
+- The external expense option records the payment against the bill and its payment history without posting an Activity transaction or changing any My Money account balance. It does not create a credit-card liability or settlement record.
+- The planning account is relabelled as a funding/reserve account and is no longer preselected as the actual source. Undo handles external payments and keeps account-linked reversals/history consistent.
+- Regression tests cover external payment idempotency, unchanged account balance, reversal and UI source selection.
+- PR #376 GitHub checks passed: TypeScript typecheck, ESLint, unit tests and production build. Both Pages staging previews passed: `mymoney-staging` and `mymoney-next-staging`.
+- No iPhone Safari acceptance has been performed. PR #376 remains open and unmerged.
+
+### Cloudflare Workers Builds — legacy production trigger confirmed
+
+Read-only Cloudflare API inspection established that the legacy `mymoney-app` Worker has a separate Workers Builds configuration, independent of GitHub Actions workflows:
+
+- Production build trigger watches branch `main`, includes all repository paths (`*`), has auto-build enabled, and runs `npx wrangler deploy`.
+- This trigger ran after PR #375 was merged. Build `0f763e8e-1d81-4217-a6db-507b3a435e9a` completed successfully for commit `b5959b2` and deployed Worker version `64ebf2bd-1b7f-4b2d-b2ea-a8264cbacdfe` to the legacy production Worker.
+- PR #375 changed only the Next production workflow triggers; it did not modify the legacy Worker source. Nevertheless, the legacy Worker was redeployed as a result of the main-branch push.
+- This means PR #375 protects Next production Pages/Worker only. It does not provide full production-deploy protection for the legacy Worker.
+- PR #376's separate branch-preview build failed because its `npx wrangler preview` command requires a `previews` block in root `wrangler.jsonc`. No branch preview was deployed. Do not add the suggested preview D1 binding with the production database ID; a preview needs an isolated staging database.
+- No Cloudflare build trigger/settings, Worker configuration, D1 data/schema, secrets or bindings were changed during this audit.
+
+### Updated release-control disposition
+
+- Treat the legacy Workers Builds main trigger as a P0 release-control gap. Any merge to main—including a frontend-only PR—currently starts a legacy Worker production deployment.
+- Keep PR #376 unmerged until the user explicitly authorises how to address the Cloudflare Workers Builds main trigger. Changing that trigger is a Cloudflare configuration change and must not be performed without approval.
+- Do not merge PRs under the assumption that PR #375 blocks all production deployments; it only blocks the two Next GitHub Actions deploy workflows.
+
+**Audit status:** still incomplete. The source fix is proposed in PR #376 but awaits user review, legacy Worker release protection requires explicit approval, and live iPhone Safari acceptance plus cross-module fixture reconciliation remain outstanding. Personal Lending remains frozen. No production rollback, Worker configuration edit, Cloudflare setting change, or D1 mutation was performed.
