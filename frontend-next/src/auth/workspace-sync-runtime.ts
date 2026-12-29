@@ -6,6 +6,7 @@ import {
 } from "./workspace-sync";
 import type { WorkspaceSnapshot } from "../transactions/store";
 import { assertWorkspaceWritable, withTrustedWorkspaceWrite } from "./workspace-write-gate";
+import { buildSyncConflictReview, applySyncConflictChoices, type SyncConflictReview, type SyncConflictChoice } from "./workspace-sync-conflict-review";
 
 export type WorkspaceSyncStatus = "checking" | "signed-out" | "connecting" | "synced" | "syncing" | "offline" | "conflict" | "needs-attention" | "unavailable";
 type PendingQueue = { workspaceId: string; base: WorkspaceSnapshot; baseSettings: Record<string, unknown>; local: WorkspaceSnapshot; revision: number; revisions: Record<string, number> };
@@ -213,7 +214,30 @@ export function mergeWorkspaceSnapshots(
       let selected: unknown;
       if (!localChanged) selected = r;
       else if (!remoteChanged || JSON.stringify(r) === JSON.stringify(l)) selected = l;
-      else { conflicts.push(collection + ":" + id); selected = preferLocalOnConflict ? l : r; }
+      else if (r && l && typeof r === "object" && typeof l === "object" && !Array.isArray(r) && !Array.isArray(l)) {
+        const baseRow = (b && typeof b === "object" && !Array.isArray(b) ? b : {}) as Record<string, unknown>;
+        const remoteRow = r as Record<string, unknown>;
+        const localRow = l as Record<string, unknown>;
+        const combined: Record<string, unknown> = {};
+        const keys = new Set([...Object.keys(baseRow), ...Object.keys(remoteRow), ...Object.keys(localRow)]);
+        for (const key of keys) {
+          const baseValue = baseRow[key], remoteValue = remoteRow[key], localValue = localRow[key];
+          const localFieldChanged = JSON.stringify(baseValue) !== JSON.stringify(localValue);
+          const remoteFieldChanged = JSON.stringify(baseValue) !== JSON.stringify(remoteValue);
+          let value: unknown;
+          if (!localFieldChanged) value = remoteValue;
+          else if (!remoteFieldChanged || JSON.stringify(remoteValue) === JSON.stringify(localValue)) value = localValue;
+          else {
+            conflicts.push(collection + ":" + id + "#" + key);
+            value = preferLocalOnConflict ? localValue : remoteValue;
+          }
+          if (value !== undefined) combined[key] = value;
+        }
+        selected = combined;
+      } else {
+        conflicts.push(collection + ":" + id);
+        selected = preferLocalOnConflict ? l : r;
+      }
       if (selected !== undefined) merged.push(selected);
     }
     mergedCollections[collection] = merged;
@@ -475,6 +499,58 @@ async function drainQueue(): Promise<void> {
     publish("needs-attention", "Workspace kept changing during sync. Local changes are preserved; retry when ready.");
   })().finally(() => { draining = null; });
   return draining;
+}
+
+export function getWorkspaceConflictReview(): SyncConflictReview {
+  if (status !== "conflict" || !conflictBase || !conflictLocal || !baseSnapshot) {
+    return { items: [], twoWay: false };
+  }
+  const twoWay = initialHydrationConflict;
+  const settingsAsRows = (snapshot: WorkspaceSnapshot) => [{ id: "workspace-settings", ...toRemoteSettings(snapshot) }];
+  return buildSyncConflictReview(
+    { ...(twoWay ? {} : toRemoteCollections(conflictBase)), workspaceSettings: twoWay ? [] : settingsAsRows(conflictBase) },
+    { ...toRemoteCollections(conflictLocal), workspaceSettings: settingsAsRows(conflictLocal) },
+    { ...toRemoteCollections(baseSnapshot), workspaceSettings: settingsAsRows(baseSnapshot) },
+    twoWay
+  );
+}
+
+export async function resolveWorkspaceConflictChoices(choices: Record<string, SyncConflictChoice>): Promise<void> {
+  try {
+    assertWorkspaceWritable();
+    if (status !== "conflict" || !conflictBase || !conflictLocal || !baseSnapshot || !workspaceState || !activeWorkspaceId) {
+      throw new Error("There is no active workspace conflict to resolve.");
+    }
+    const review = getWorkspaceConflictReview();
+    if (!review.items.length) throw new Error("No record-level conflicts are available to review.");
+    const merged = mergeWorkspaceSnapshots(conflictBase, baseSnapshot, conflictLocal);
+    const collections = applySyncConflictChoices(
+      merged.snapshot as unknown as Record<string, unknown[]>,
+      { ...toRemoteCollections(conflictLocal), workspaceSettings: [{ id: "workspace-settings", ...toRemoteSettings(conflictLocal) }] },
+      review,
+      choices,
+      { ...toRemoteCollections(baseSnapshot), workspaceSettings: [{ id: "workspace-settings", ...toRemoteSettings(baseSnapshot) }] }
+    );
+    const { workspaceSettings, ...resolvedCollections } = collections;
+    const selectedSettings = (workspaceSettings?.[0] ?? toRemoteSettings(merged.snapshot)) as Record<string, unknown>;
+    const resolved = {
+      ...merged.snapshot,
+      ...(resolvedCollections as unknown as Partial<WorkspaceSnapshot>),
+      brokerCashAccountIds: (selectedSettings.brokerCashAccountIds ?? []) as string[],
+      lendingPoolOpeningBalance: (selectedSettings.lendingPoolOpeningBalance ?? null) as WorkspaceSnapshot["lendingPoolOpeningBalance"]
+    };
+    latestLocal = resolved;
+    applySyncedSnapshot(applyLocalSnapshot, resolved);
+    conflictBase = null; conflictLocal = null; initialHydrationConflict = false;
+    await persistQueue({
+      workspaceId: activeWorkspaceId, base: baseSnapshot, baseSettings, local: resolved,
+      revision: workspaceState.workspaceRevision, revisions: workspaceState.revisions
+    });
+    publish("syncing", "Your selected device/server records are being saved atomically. Both original copies remain archived until verification.");
+    await drainQueue();
+  } catch (error) {
+    publish("needs-attention", error instanceof Error ? error.message : "Workspace conflict resolution could not be saved. Both copies remain available.");
+  }
 }
 
 export async function resolveWorkspaceConflict(preference: "server" | "device"): Promise<void> {
