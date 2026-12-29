@@ -236,7 +236,7 @@ export function deriveLendingPoolProjection(args: {
     }
   }
   for (const loan of args.loans) for (const repayment of loan.repayments) {
-    if (duplicateLoanIds.has(loan.id) || duplicateRepaymentIds.has(repayment.id)) continue;
+    if (duplicateLoanIds.has(loan.id) || duplicateRepaymentIds.has(repayment.id) || loan.balanceAffecting === false) continue;
     const mode = repayment.paymentMode;
     if (repayment.balanceAffecting !== false
       && (repayment.raw.balanceAffecting === undefined || typeof repayment.raw.balanceAffecting === "boolean")
