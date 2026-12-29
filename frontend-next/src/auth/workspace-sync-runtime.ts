@@ -526,10 +526,10 @@ export async function resolveWorkspaceConflictChoices(choices: Record<string, Sy
     const merged = mergeWorkspaceSnapshots(conflictBase, baseSnapshot, conflictLocal);
     const collections = applySyncConflictChoices(
       merged.snapshot as unknown as Record<string, unknown[]>,
-      toRemoteCollections(conflictLocal),
+      { ...toRemoteCollections(conflictLocal), workspaceSettings: [{ id: "workspace-settings", ...toRemoteSettings(conflictLocal) }] },
       review,
       choices,
-      toRemoteCollections(baseSnapshot)
+      { ...toRemoteCollections(baseSnapshot), workspaceSettings: [{ id: "workspace-settings", ...toRemoteSettings(baseSnapshot) }] }
     );
     const { workspaceSettings, ...resolvedCollections } = collections;
     const selectedSettings = (workspaceSettings?.[0] ?? toRemoteSettings(merged.snapshot)) as Record<string, unknown>;
