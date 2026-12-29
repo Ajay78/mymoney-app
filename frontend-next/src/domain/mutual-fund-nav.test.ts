@@ -5,7 +5,7 @@ describe("official AMFI mutual fund NAV lookup",()=>{
  it("uses exact AMFI scheme row and calculates value from latest NAV",async()=>{
   const f=vi.fn().mockResolvedValueOnce({ok:true,text:async()=>row});
   const r=await fetchMutualFundValuationBySchemeCode("Mirae Asset Midcap Fund - Direct Plan - Growth",10,147445,f as unknown as typeof fetch);
-  expect(r).toMatchObject({schemeCode:147445,effectiveDate:"2026-12-28",valuePaise:43128,nav:"43.128",units:"10"});expect(f).toHaveBeenCalledTimes(1);
+  expect(r).toMatchObject({schemeCode:147445,effectiveDate:"2026-12-28",valuePaise:43128,nav:"43.128",units:"10"}); expect(r.nav).not.toBe("43.082"); expect(f).toHaveBeenCalledTimes(1);
  });
  it("resolves a unique scheme then reads AMFI NAV",async()=>{
   const f=vi.fn().mockResolvedValueOnce({ok:true,json:async()=>[{schemeCode:147445,schemeName:"Mirae Asset Midcap Fund - Direct Plan - Growth"}]}).mockResolvedValueOnce({ok:true,text:async()=>row});
