@@ -117,8 +117,8 @@ function calendarElapsedMonths(startDate: string, endDate: string): number | nul
   return (endYear - startYear) * 12 + endMonth - startMonth;
 }
 
-export function lendingMonthCountForDate(loan: LendingLoanRecord, date: string): number | null {
-  const startDate = lendingInterestStartDate(loan, date);
+export function lendingMonthCountForDate(loan: LendingLoanRecord, date: string, excludeRepaymentId = ""): number | null {
+  const startDate = lendingInterestStartDate(loan, date, excludeRepaymentId);
   const cumulativeMonths = (targetDate: string) =>
     lendingMonthMatch(loan.date, targetDate) ?? calendarElapsedMonths(loan.date, targetDate);
   const totalMonths = cumulativeMonths(date);
