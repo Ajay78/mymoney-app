@@ -77,7 +77,7 @@ describe("selectDashboardModel", () => {
     resetTransactionWorkspaceStore();
     const workspace = cloneWorkspace();
     workspace.paymentCommitments = [
-      { id: "bill-1", name: "Electricity", amount: assertMinorUnits(180000), paidAmount: assertMinorUnits(30000), dueDate: "2026-12-28", status: "partial" },
+      { id: "bill-1", name: "Electricity", amount: assertMinorUnits(1800), paidAmount: assertMinorUnits(300), dueDate: "2026-12-28", status: "partial" },
       { id: "bill-paid", name: "Already paid", amount: assertMinorUnits(50000), paidAmount: assertMinorUnits(50000), dueDate: "2026-12-29", status: "paid" },
     ];
     workspace.recurringTemplates = [
