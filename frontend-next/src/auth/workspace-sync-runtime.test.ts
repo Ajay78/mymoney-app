@@ -1,6 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { createFullTestSnapshot } from "../transactions/test-fixtures";
-import { mergeWorkspaceSnapshots } from "./workspace-sync-runtime";
+import { mergeWorkspaceSnapshots, workspaceDataMatches } from "./workspace-sync-runtime";
+
+
+describe("first secure sync local-data protection", () => {
+  it("ignores device-only audit history when comparing financial workspace data", () => {
+    const local = createFullTestSnapshot();
+    const remote = structuredClone(local);
+    local.auditLog.push({
+      id: "local-audit-only", timestamp: "2026-12-29T00:00:00.000Z",
+      action: "create", entityType: "account", entityId: "local-only",
+      label: "Local audit entry", before: null, after: { id: "local-only" },
+    });
+    expect(workspaceDataMatches(local, remote)).toBe(true);
+  });
+
+  it("detects a financial record difference so first sync can require an explicit choice", () => {
+    const local = createFullTestSnapshot();
+    const remote = structuredClone(local);
+    local.accounts[0] = { ...local.accounts[0], name: "Device-only account name" };
+    expect(workspaceDataMatches(local, remote)).toBe(false);
+  });
+});
 
 describe("workspace sync exclusive-operation barrier", () => {
   it("pauses outbound sync until the exclusive operation is explicitly resumed", async () => {
