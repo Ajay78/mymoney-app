@@ -1,50 +1,37 @@
-export interface MutualFundValuation {
-  schemeName: string;
-  nav: string;
-  units: string;
-  effectiveDate: string;
-  valuePaise: number;
+export interface MutualFundValuation { schemeName:string; schemeCode:number; nav:string; units:string; effectiveDate:string; valuePaise:number; }
+type SchemeSearchItem={schemeCode?:number;schemeName?:string};
+const API_BASE="https://api.mfapi.in", AMFI_NAV_URL="https://portal.amfiindia.com/spages/NAVAll.txt";
+let amfiFeedCache:{expiresAt:number;promise:Promise<string>}|null=null;
+function normalizeSchemeName(value:string):string{return value.toLocaleLowerCase("en-IN").replace(/[^a-z0-9]+/g," ").replace(/\boption\b/g," ").trim().replace(/\s+/g," ");}
+function parseNavDate(value:string):string{
+ const m=/^(\d{2})-([A-Za-z]{3})-(\d{4})$/.exec(value.trim()); if(!m)throw new Error("AMFI returned an invalid NAV date.");
+ const months:Record<string,string>={jan:"01",feb:"02",mar:"03",apr:"04",may:"05",jun:"06",jul:"07",aug:"08",sep:"09",oct:"10",nov:"11",dec:"12"};
+ const month=months[m[2].toLowerCase()];if(!month)throw new Error("AMFI returned an invalid NAV date.");
+ const iso=`${m[3]}-${month}-${m[1]}`,parsed=new Date(`${iso}T00:00:00.000Z`);
+ if(Number.isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==iso)throw new Error("AMFI returned an invalid NAV date.");return iso;
 }
-type SchemeSearchItem = { schemeCode?: number; schemeName?: string };
-type LatestNavResponse = {
-  status?: string;
-  meta?: { scheme_name?: string };
-  data?: Array<{ nav?: string; date?: string }>;
-};
-const API_BASE = "https://api.mfapi.in";
-function normalizeSchemeName(value: string): string {
-  return value.toLocaleLowerCase("en-IN").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+async function getAmfiFeed(fetcher:typeof fetch):Promise<string>{
+ if(fetcher!==fetch){const r=await fetcher(AMFI_NAV_URL,{headers:{Accept:"text/plain"}});if(!r.ok)throw new Error("The official AMFI NAV feed is temporarily unavailable.");return r.text();}
+ const now=Date.now();if(amfiFeedCache&&amfiFeedCache.expiresAt>now)return amfiFeedCache.promise;
+ const promise=fetcher(AMFI_NAV_URL,{headers:{Accept:"text/plain"}}).then(r=>{if(!r.ok)throw new Error("The official AMFI NAV feed is temporarily unavailable.");return r.text();});
+ amfiFeedCache={expiresAt:now+300000,promise};promise.catch(()=>{if(amfiFeedCache?.promise===promise)amfiFeedCache=null;});return promise;
 }
-function parseNavDate(value: string): string {
-  const match = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
-  if (!match) throw new Error("The NAV provider returned an invalid date.");
-  const iso = `${match[3]}-${match[2]}-${match[1]}`;
-  const parsed = new Date(`${iso}T00:00:00.000Z`);
-  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== iso) throw new Error("The NAV provider returned an invalid date.");
-  return iso;
+export async function fetchMutualFundValuationBySchemeCode(schemeName:string,units:number,schemeCode:number,fetcher:typeof fetch=fetch):Promise<MutualFundValuation>{
+ if(!schemeName.trim()||!Number.isFinite(units)||units<=0||!Number.isSafeInteger(schemeCode)||schemeCode<=0)throw new Error("Enter a valid fund name, scheme and positive units.");
+ const feed=await getAmfiFeed(fetcher);
+ const rows=feed.split(/\r?\n/).map(line=>line.trim().split(";")).filter(p=>p.length===8&&p[0]===String(schemeCode));
+ const exact=rows.filter(p=>normalizeSchemeName(`${p[3]} ${p[4]} ${p[5]}`)===normalizeSchemeName(schemeName));
+ if(exact.length!==1)throw new Error(exact.length?"AMFI returned duplicate rows for this exact scheme.":"The exact scheme was not found in the official AMFI NAV feed.");
+ const row=exact[0],nav=Number(row[6]);if(!Number.isFinite(nav)||nav<=0||!row[3])throw new Error("AMFI returned an incomplete or invalid NAV.");
+ const valuePaise=Math.round(nav*units*100);if(!Number.isSafeInteger(valuePaise)||valuePaise<0)throw new Error("Calculated valuation is outside the supported amount range.");
+ return {schemeName:`${row[3]} - ${row[4]} - ${row[5]}`,schemeCode,nav:nav.toString(),units:units.toString(),effectiveDate:parseNavDate(row[7]),valuePaise};
 }
-export async function fetchMutualFundValuation(
-  schemeName: string,
-  units: number,
-  fetcher: typeof fetch = fetch,
-): Promise<MutualFundValuation> {
-  if (!schemeName.trim() || !Number.isFinite(units) || units <= 0) throw new Error("Enter a valid fund name and positive units.");
-  const searchUrl = `${API_BASE}/mf/search?q=${encodeURIComponent(schemeName.trim())}`;
-  const searchResponse = await fetcher(searchUrl, { headers: { Accept: "application/json" } });
-  if (!searchResponse.ok) throw new Error("Mutual fund scheme search is temporarily unavailable.");
-  const matches = await searchResponse.json() as SchemeSearchItem[];
-  if (!Array.isArray(matches)) throw new Error("The NAV provider returned an unexpected scheme search response.");
-  const exact = matches.filter(item => typeof item.schemeCode === "number" && normalizeSchemeName(item.schemeName ?? "") === normalizeSchemeName(schemeName));
-  if (exact.length !== 1) throw new Error(exact.length ? "More than one exact scheme match was found; use manual valuation until the scheme can be identified." : "No exact scheme-name match was found; check the holding name against the fund statement.");
-  const navResponse = await fetcher(`${API_BASE}/mf/${exact[0].schemeCode}/latest`, { headers: { Accept: "application/json" } });
-  if (!navResponse.ok) throw new Error("Latest NAV is temporarily unavailable.");
-  const payload = await navResponse.json() as LatestNavResponse;
-  const latest = payload.data?.[0];
-  const nav = Number(latest?.nav);
-  if (payload.status !== "SUCCESS" || !latest?.date || !payload.meta?.scheme_name || normalizeSchemeName(payload.meta.scheme_name) !== normalizeSchemeName(schemeName) || !Number.isFinite(nav) || nav <= 0) {
-    throw new Error("The NAV provider returned incomplete or invalid valuation data.");
-  }
-  const valuePaise = Math.round(nav * units * 100);
-  if (!Number.isSafeInteger(valuePaise) || valuePaise < 0) throw new Error("Calculated valuation is outside the supported amount range.");
-  return { schemeName: payload.meta.scheme_name, nav: nav.toString(), units: units.toString(), effectiveDate: parseNavDate(latest.date), valuePaise };
+export async function fetchMutualFundValuation(schemeName:string,units:number,fetcher:typeof fetch=fetch):Promise<MutualFundValuation>{
+ if(!schemeName.trim()||!Number.isFinite(units)||units<=0)throw new Error("Enter a valid fund name and positive units.");
+ const response=await fetcher(`${API_BASE}/mf/search?q=${encodeURIComponent(schemeName.trim())}`,{headers:{Accept:"application/json"}});
+ if(!response.ok)throw new Error("Mutual fund scheme search is temporarily unavailable.");
+ const matches=await response.json() as SchemeSearchItem[];if(!Array.isArray(matches))throw new Error("The scheme provider returned an unexpected response.");
+ const exact=matches.filter(i=>typeof i.schemeCode==="number"&&normalizeSchemeName(i.schemeName??"")===normalizeSchemeName(schemeName));
+ if(exact.length!==1)throw new Error(exact.length?"More than one exact scheme match was found; select the scheme explicitly.":"No exact scheme-name match was found; select the scheme or use manual valuation.");
+ return fetchMutualFundValuationBySchemeCode(schemeName,units,exact[0].schemeCode!,fetcher);
 }

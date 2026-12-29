@@ -1,27 +1,24 @@
-import { describe, expect, it, vi } from "vitest";
-import { fetchMutualFundValuation } from "./mutual-fund-nav";
-
-describe("free mutual fund NAV lookup", () => {
-  it("requires one exact scheme match and values units at the latest published NAV", async () => {
-    const fetcher = vi.fn()
-      .mockResolvedValueOnce({ ok: true, json: async () => [{ schemeCode: 123, schemeName: "Example Fund - Direct Plan - Growth" }] })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ status: "SUCCESS", meta: { scheme_name: "Example Fund - Direct Plan - Growth" }, data: [{ nav: "125.50000", date: "28-12-2026" }] }) });
-    const result = await fetchMutualFundValuation("Example Fund - Direct Plan - Growth", 10, fetcher as unknown as typeof fetch);
-    expect(result).toMatchObject({ effectiveDate: "2026-12-28", valuePaise: 125500, nav: "125.5", units: "10" });
-    expect(fetcher).toHaveBeenCalledTimes(2);
-  });
-  it("rejects ambiguous or partial scheme matches without requesting a NAV", async () => {
-    const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => [
-      { schemeCode: 1, schemeName: "Example Fund - Direct Plan - Growth" },
-      { schemeCode: 2, schemeName: "Example Fund - Direct Plan - Growth" },
-    ] });
-    await expect(fetchMutualFundValuation("Example Fund - Direct Plan - Growth", 10, fetcher as unknown as typeof fetch)).rejects.toThrow(/More than one exact/);
-    expect(fetcher).toHaveBeenCalledTimes(1);
-  });
-  it("rejects invalid NAV and preserves invalid units", async () => {
-    const fetcher = vi.fn().mockResolvedValueOnce({ ok: true, json: async () => [{ schemeCode: 1, schemeName: "Fund" }] })
-      .mockResolvedValueOnce({ ok: true, json: async () => ({ status: "SUCCESS", meta: { scheme_name: "Fund" }, data: [{ nav: "NaN", date: "28-12-2026" }] }) });
-    await expect(fetchMutualFundValuation("Fund", 1, fetcher as unknown as typeof fetch)).rejects.toThrow(/incomplete or invalid/);
-    await expect(fetchMutualFundValuation("Fund", 0, fetcher as unknown as typeof fetch)).rejects.toThrow(/positive units/);
-  });
+import {describe,expect,it,vi} from "vitest";
+import {fetchMutualFundValuation,fetchMutualFundValuationBySchemeCode} from "./mutual-fund-nav";
+const row="147445;INF769K01FA9;-;Mirae Asset Midcap Fund;Direct Plan;Growth Option;43.1280;28-Dec-2026";
+describe("official AMFI mutual fund NAV lookup",()=>{
+ it("uses exact AMFI scheme row and calculates value from latest NAV",async()=>{
+  const f=vi.fn().mockResolvedValueOnce({ok:true,text:async()=>`Scheme Code;ISIN;ISIN;Scheme Name;Plan;Option;NAV;Date\\n${row}\\n`});
+  const r=await fetchMutualFundValuationBySchemeCode("Mirae Asset Midcap Fund - Direct Plan - Growth",10,147445,f as unknown as typeof fetch);
+  expect(r).toMatchObject({schemeCode:147445,effectiveDate:"2026-12-28",valuePaise:43128,nav:"43.128",units:"10"});expect(f).toHaveBeenCalledTimes(1);
+ });
+ it("resolves a unique scheme then reads AMFI NAV",async()=>{
+  const f=vi.fn().mockResolvedValueOnce({ok:true,json:async()=>[{schemeCode:147445,schemeName:"Mirae Asset Midcap Fund - Direct Plan - Growth"}]}).mockResolvedValueOnce({ok:true,text:async()=>row});
+  const r=await fetchMutualFundValuation("Mirae Asset Midcap Fund - Direct Plan - Growth",10,f as unknown as typeof fetch);
+  expect(r.nav).toBe("43.128");expect(r.effectiveDate).toBe("2026-12-28");expect(f).toHaveBeenCalledTimes(2);
+ });
+ it("rejects duplicate exact scheme matches before NAV request",async()=>{
+  const f=vi.fn().mockResolvedValue({ok:true,json:async()=>[{schemeCode:1,schemeName:"Example Fund - Direct Plan - Growth"},{schemeCode:2,schemeName:"Example Fund - Direct Plan - Growth"}]});
+  await expect(fetchMutualFundValuation("Example Fund - Direct Plan - Growth",10,f as unknown as typeof fetch)).rejects.toThrow(/More than one exact/);expect(f).toHaveBeenCalledTimes(1);
+ });
+ it("rejects invalid NAV rows and units",async()=>{
+  const f=vi.fn().mockResolvedValueOnce({ok:true,text:async()=>"147445;A;-;Mirae Asset Midcap Fund;Direct Plan;Growth Option;NaN;28-Dec-2026"});
+  await expect(fetchMutualFundValuationBySchemeCode("Mirae Asset Midcap Fund - Direct Plan - Growth",10,147445,f as unknown as typeof fetch)).rejects.toThrow(/invalid NAV/);
+  await expect(fetchMutualFundValuationBySchemeCode("Fund",0,147445,f as unknown as typeof fetch)).rejects.toThrow(/positive units/);
+ });
 });
