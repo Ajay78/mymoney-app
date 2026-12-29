@@ -146,7 +146,7 @@ export function getLendingInterestPosition(
     { ...loan, repayments: included },
     asOfDate,
   );
-  const matched = lendingMonthMatch(interestStartDate, asOfDate) ?? calendarElapsedMonths(interestStartDate, asOfDate);
+  const matched = lendingMonthCountForDate({ ...loan, repayments: included }, asOfDate);
   const months = monthsOverride !== undefined && monthsOverride !== null
     ? Number(monthsOverride)
     : matched;
