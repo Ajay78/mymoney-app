@@ -177,9 +177,9 @@ export default function InvestmentsWorkspace() {
           const quantity = Number(item.holding.details?.quantity);
           const valuePaise = rupeesToMinorUnits((item.price * quantity).toFixed(2));
           next = upsertManualValuation(next, {
-            id: makeId("valuation"), holdingId: item.holding.id, effectiveDate: item.quoteDate,
+            id: makeId("valuation"), holdingId: item.holding.id, effectiveDate: today(),
             createdAt, valuePaise, source: "nse",
-            note: `NSE closing price ₹${item.price.toFixed(2)} × ${quantity} shares · ${item.holding.details?.ticker?.toUpperCase()}`,
+            note: `NSE closing price ₹${item.price.toFixed(2)} × ${quantity} shares · ${item.holding.details?.ticker?.toUpperCase()} · market date ${item.quoteDate}` ,
           });
           refreshed++;
         } catch (cause) {
