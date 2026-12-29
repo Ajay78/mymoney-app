@@ -100,6 +100,7 @@ export default function InvestmentsWorkspace() {
       setSchemeSuggestions([]);
       return;
     }
+    if (typeof fetch !== "function") return;
     let active = true;
     const timer = window.setTimeout(() => {
       fetch(`https://api.mfapi.in/mf/search?q=${encodeURIComponent(name.trim())}`, { headers: { Accept: "application/json" } })
