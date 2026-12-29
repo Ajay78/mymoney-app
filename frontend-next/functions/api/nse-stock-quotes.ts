@@ -128,7 +128,7 @@ function parseClosingQuote(payload: unknown, expectedSymbols: string[]): Quote[]
     const india = /^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/.exec(rawDate);
     const marketDate = iso ? `${iso[1]}-${iso[2]}-${iso[3]}` : india && MONTHS[india[2]] ? `${india[3]}-${MONTHS[india[2]]}-${india[1].padStart(2, "0")}` : "";
     if (expected.has(symbol) && SYMBOL_PATTERN.test(symbol) && Number.isFinite(price) && price > 0 && /^\d{4}-\d{2}-\d{2}$/.test(marketDate)) {
-      result.push({ symbol, price, priceType: "close", marketDate, timestamp: `${marketDate}T10:00:00.000Z` });
+      result.push({ symbol, price, priceType: "close", marketDate, timestamp: marketDate });
     }
   }
   return result;
