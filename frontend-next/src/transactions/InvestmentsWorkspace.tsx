@@ -93,7 +93,8 @@ export default function InvestmentsWorkspace() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
-  const [schemeSuggestions, setSchemeSuggestions] = useState<{ schemeCode: number; schemeName: string }[]>([]);\n  const [schemeSearchLoading, setSchemeSearchLoading] = useState(false);
+  const [schemeSuggestions, setSchemeSuggestions] = useState<{ schemeCode: number; schemeName: string }[]>([]);
+  const [schemeSearchLoading, setSchemeSearchLoading] = useState(false);
   const [selectedSchemeCode, setSelectedSchemeCode] = useState<number | null>(null);
   const [savingHolding, setSavingHolding] = useState(false);
 
