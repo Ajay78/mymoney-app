@@ -6,6 +6,44 @@ import { getSharedTransactions, resetTransactionWorkspaceStore, setSharedTransac
 describe("FM-01E accounts and activity workspace", () => {
   afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); });
 
+  it("edits account purpose through the purpose dropdown", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+    const purpose = screen.getByRole("combobox", { name: "Purpose" });
+    fireEvent.change(purpose, { target: { value: "Emergency fund" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+    expect(getWorkspaceSnapshot().accounts.find((account) => account.id === "acc-bank-1")?.purpose).toBe("Emergency fund");
+  });
+
+  it("adds money directly from an account as income without leaving Accounts", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const primary = screen.getByText("Primary savings").closest(".tw-account-card");
+    expect(primary).not.toBeNull();
+    fireEvent.click(within(primary as HTMLElement).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(primary as HTMLElement).getByRole("button", { name: /Add money/ }));
+    expect(screen.getByRole("heading", { name: "Add money to account" })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "1000" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Cashback credit" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    const added = getWorkspaceSnapshot().transactions.find((transaction) => transaction.title === "Cashback credit");
+    expect(added).toMatchObject({ kind: "Income", amount: 1000, accountId: "acc-bank-1" });
+  });
+
+  it("supports adding money to an account by transfer without classifying it as income", () => {
+    render(<TransactionsWorkspace mode="accounts" />);
+    const primary = screen.getByText("Primary savings").closest(".tw-account-card");
+    expect(primary).not.toBeNull();
+    fireEvent.click(within(primary as HTMLElement).getByRole("button", { name: "Details" }));
+    fireEvent.click(within(primary as HTMLElement).getByRole("button", { name: /Add money/ }));
+    fireEvent.change(screen.getByLabelText("Type"), { target: { value: "Transfer" } });
+    expect(screen.getByLabelText("To account")).toHaveValue("acc-bank-1");
+    fireEvent.change(screen.getByLabelText("Amount (₹)"), { target: { value: "100" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Move savings" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save transaction" }));
+    const transfer = getWorkspaceSnapshot().transactions.find((transaction) => transaction.title === "Move savings");
+    expect(transfer).toMatchObject({ kind: "Transfer", amount: 100, toAccountId: "acc-bank-1" });
+  });
+
   it("shows separate bank and Cash Wallet balances", () => {
     render(<TransactionsWorkspace mode="accounts" />);
     expect(screen.getAllByText("₹2,34,500")).toHaveLength(2);
