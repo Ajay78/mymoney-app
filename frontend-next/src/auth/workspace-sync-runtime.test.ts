@@ -63,6 +63,20 @@ describe("workspace sync three-way reconciliation", () => {
     expect(result.snapshot.transactions[0].title).toBe("Device transaction title");
   });
 
+  it("automatically combines independent field edits on the same record", () => {
+    const base = createFullTestSnapshot();
+    const remote = structuredClone(base);
+    const local = structuredClone(base);
+    remote.accounts[0] = { ...remote.accounts[0], name: "Server account name" };
+    local.accounts[0] = { ...local.accounts[0], balance: 4321 };
+
+    const result = mergeWorkspaceSnapshots(base, remote, local);
+
+    expect(result.conflicts).toEqual([]);
+    expect(result.snapshot.accounts[0].name).toBe("Server account name");
+    expect(result.snapshot.accounts[0].balance).toBe(4321);
+  });
+
   it("pauses when both sides change the same record differently", () => {
     const base = createFullTestSnapshot();
     const remote = structuredClone(base);
@@ -72,7 +86,7 @@ describe("workspace sync three-way reconciliation", () => {
 
     const result = mergeWorkspaceSnapshots(base, remote, local);
 
-    expect(result.conflicts).toContain("accounts:test-acc-hdfc");
+    expect(result.conflicts).toContain("accounts:test-acc-hdfc#name");
     expect(result.snapshot.accounts[0].name).toBe("Server account name");
   });
 
@@ -87,7 +101,7 @@ describe("workspace sync three-way reconciliation", () => {
 
     const result = mergeWorkspaceSnapshots(base, remote, local, true);
 
-    expect(result.conflicts).toContain("accounts:test-acc-hdfc");
+    expect(result.conflicts).toContain("accounts:test-acc-hdfc#name");
     expect(result.snapshot.accounts[0].name).toBe("Device account name");
     expect(result.snapshot.transactions[0].title).toBe("Server transaction title");
     expect(result.snapshot.transactions[1].title).toBe("Device-only transaction title");
