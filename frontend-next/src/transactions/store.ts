@@ -694,14 +694,20 @@ export function removePlannedPayment(paymentId: string): void {
     if (!record) throw new Error("The payment commitment is missing. The transaction was not changed.");
     const ids = Array.isArray(record.paymentTransactionIds) ? record.paymentTransactionIds as string[] : [];
     const nextIds = ids.filter(id => id !== transaction.id);
+    const payments = Array.isArray(record.payments)
+      ? (record.payments as Record<string, unknown>[]).filter(payment => payment.transactionId !== transaction.id)
+      : [];
     const paidAmount = Math.max(0, Math.round((Number(record.paidAmount ?? 0) - transaction.amount) * 100) / 100);
     const status = paidAmount === 0 ? "upcoming" : paidAmount >= Number(record.amount ?? 0) - 0.000001 ? "paid" : "partial";
-    const remainingPaymentDates = nextIds.map(id => snapshot.transactions.find(item => item.id === id)?.date ?? "").filter(Boolean).sort();
+    const remainingPaymentDates = [
+      ...payments.map(payment => typeof payment.date === "string" ? payment.date : ""),
+      ...nextIds.map(id => snapshot.transactions.find(item => item.id === id)?.date ?? ""),
+    ].filter(Boolean).sort();
     commit({
       transactions: snapshot.transactions.filter(item => item.id !== transaction.id),
       paymentCommitments: snapshot.paymentCommitments.map(item => {
         if (item.id !== record.id) return item;
-        const updated: PlanningSourceRecord = { ...item, paymentTransactionIds: nextIds, paidAmount, status };
+        const updated: PlanningSourceRecord = { ...item, paymentTransactionIds: nextIds, payments, paidAmount, status };
         if (status === "paid" && remainingPaymentDates.length) updated.paidDate = remainingPaymentDates[remainingPaymentDates.length - 1];
         else delete updated.paidDate;
         return updated;
