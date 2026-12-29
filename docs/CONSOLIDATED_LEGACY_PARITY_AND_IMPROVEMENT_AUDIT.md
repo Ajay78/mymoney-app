@@ -214,3 +214,35 @@ The next free preview pass should verify only these high-value scenarios:
 8. Confirm Dashboard, Calendar and Reports show each recorded expense once and exclude paid/missed items from unpaid forecasts.
 
 **Audit disposition:** P0 source defect confirmed for funding/payment-source conflation; legacy Mark paid affordance and payment history are parity improvements; recurring date boundaries and Activity edit/delete lifecycle require additional evidence. No runtime changes, financial data changes, deployment or merge are part of this audit.
+
+
+## 8. Validation refresh against latest main — 29 December 2026
+
+**Current main:** `cc9d0338b2c72bd8856b6c4bc2f7457cccf31213`. The audit PR's original base is `1e4ca4a`; main is now nine commits ahead. Those intervening commits are the Personal Lending workstream (#364, #366–#371, #373 and #374). Personal Lending is frozen by the user and is excluded from this active audit refresh; do not change or re-audit it unless the user reopens that scope.
+
+### Automated-test coverage inspected (source review only; tests were not executed in this audit pass)
+
+| Area | Existing coverage confirmed | Remaining evidence gap |
+|---|---|---|
+| Payments store | Partial payments, duplicate payment-ID idempotency, completion, reversal and account-balance reconciliation. | Actual-source/funding-account separation, one-tap legacy Mark paid parity, per-payment history and due-state grouping. |
+| Recurring store/UI | Partial payment and overpayment rejection, missed occurrence without posting, existing SIP link/unlink without duplicate posting or balance movement, template save without posting. | Month-end/leap-year/end-date boundary matrix; Activity edit/delete and next-due pointer lifecycle; visible source distinction; full occurrence payment-history review on device. |
+| Dashboard | Effective-date filtering, Lending/Pool separation, investment holding totals without investment-account double count, unpaid commitment and active recurring reminder selectors; widget/theme/privacy UI tests. | Live Goals/Budget progress parity, full recent-event coverage and cross-module canonical fixture reconciliation. |
+| Investments | Dated valuation/contribution ordering, invalid-date and contribution validation, non-cash basis correction, investment-account anti-double-counting. | A complete create-contribution-from-holding flow with exactly-one Activity posting; headline return percentage and safe archive/removal acceptance. |
+| Wealth | Canonical asset/liability aggregation, investments counted from holdings, Pool and planned commitments excluded from net worth. | Full live source drill-through and reconciliation against the same fixture in Dashboard and Reports. |
+| Reports | Income/expense/investment/transfer separation, split and uncategorised expenses, six-month trends, recurring normalisation and CSV row export. | Rendered PDF/CSV acceptance and formula reconciliation against Dashboard/Calendar on a common fixture. |
+
+### Preview and deployment evidence
+
+- PR #363's Cloudflare Pages previews completed successfully for `mymoney-staging` and `mymoney-next-staging`. These are build/deployment checks, not iPhone acceptance.
+- The PR's separate Cloudflare Workers build check failed. PR #363 changes documentation only, so this failure does not demonstrate a regression in the audited app code; it remains a check failure and must not be described as a passing build.
+- No test suite was executed as part of this audit refresh. No live browser or iPhone Safari acceptance was performed. Do not mark those checks complete based on source inspection or Pages deployment.
+- **Production deployment boundary observation:** after the already-merged #374 change reached main at `cc9d033`, GitHub Actions reported successful `Build production frontend` and `Deploy production Pages project` steps, and a successful GitHub Pages deploy. This audit refresh did not trigger those jobs. This is evidence that the current main-branch workflow can deploy production automatically on merge; it should be treated as a release-control risk against the staging-first requirement. Do not merge further PRs until the production-deploy trigger/guard is reviewed and explicitly authorised.
+
+### Updated priority and disposition
+
+1. **P0 — Payments source correctness:** funding/reserve account must not be silently debited when a payment is made externally. Design and implement a clearly labelled actual-source choice; until a card ledger exists, external-card recording must not claim to track card liability or settlement and must not post against the reserve account.
+2. **P0 — Exactly-once lifecycle:** complete source-selection, payment edit/reversal and linked-record checks across Payments, Recurring, Activity and Accounts.
+3. **P1 — Legacy parity:** restore clear one-time Mark paid affordance; add payment-level history and overdue/due-soon/upcoming grouping; validate recurring date boundaries and lifecycle; complete the holding contribution workflow and return display; decide/implement Dashboard Goals/Budget parity; finish Reports export/formula reconciliation.
+4. **P2 — Device/accessibility:** one compact iPhone Safari and Home Screen PWA pass for forms, dialogs, keyboard, contrast, overflow and action discoverability.
+
+**Still outstanding:** live iPhone/preview acceptance and full cross-module fixture reconciliation. This audit is therefore not yet complete. Personal Lending remains frozen. No application code, financial records, schema, Cloudflare configuration or production deployment was changed by this audit refresh. PR #363 remains open and unmerged pending the user's review and explicit approval.
