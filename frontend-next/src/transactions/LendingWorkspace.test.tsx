@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LendingWorkspace from "./LendingWorkspace";
+import { getLendingInterestPosition } from "../domain/lending-interest";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedLendingRecords } from "./store";
 
 describe("Personal Lending workspace presentation", () => {
@@ -311,6 +312,32 @@ describe("Personal Lending workspace presentation", () => {
     expandBorrowerLoans();
     expect(screen.getByText("Principal recovered")).toBeInTheDocument();
     expect(screen.getByText("₹40.00 interest still pending.")).toBeInTheDocument();
+  });
+
+  it("records an interest discount separately from cash received and reduces future interest to remaining principal", () => {
+    const accountId = getWorkspaceSnapshot().accounts.find(account => account.type !== "Cash")!.id;
+    const now = new Date();
+    const date = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate())].join("-");
+    setSharedLendingRecords({ lendingLoans: [{
+      id: "interest-writeoff-loan", borrower: "Discount borrower", principal: 10000,
+      date, monthlyInterestRate: 4, paymentMode: "Account", accountId, repayments: [],
+    }] });
+    render(<LendingWorkspace />);
+    expandBorrowerLoans();
+    fireEvent.click(screen.getByRole("button", { name: /Repayment/ }));
+    fireEvent.change(screen.getByLabelText("Principal received (₹)"), { target: { value: "5000" } });
+    fireEvent.change(screen.getByLabelText("Interest actually received (₹)"), { target: { value: "300" } });
+    fireEvent.change(screen.getByLabelText("Months since last principal repayment (0.5 steps)"), { target: { value: "1" } });
+    fireEvent.change(screen.getByLabelText("Interest discount / write-off (₹)"), { target: { value: "100" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save repayment" }));
+    const saved = getWorkspaceSnapshot();
+    const loan = saved.lendingLoans.find(item => item.id === "interest-writeoff-loan")!;
+    const repayment = (loan.repayments as Array<Record<string, unknown>>)[0];
+    expect(repayment).toMatchObject({ principal: 5000, interest: 300, interestDue: 400, interestWrittenOff: 100 });
+    const linkedIncome = saved.transactions.find(transaction => (transaction as unknown as Record<string, unknown>).lendingRepaymentId === repayment.id);
+    expect(linkedIncome?.amount).toBe(300);
+    expect(getLendingInterestPosition(loan as never, date).principalOutstanding).toBe(5000);
+    expect(getLendingInterestPosition(loan as never, date).pending).toBe(0);
   });
 
 });
