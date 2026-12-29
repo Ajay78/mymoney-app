@@ -102,4 +102,19 @@ describe("canonical Personal Lending interest", () => {
     expect(position.received).toBe(0);
     expect(position.months).toBe(4);
   });
+  it("writes off discounted interest without changing principal or future accrual", () => {
+    const loan = {
+      date: "2026-01-01", principal: 10000, monthlyInterestRate: 2,
+      repayments: [{ id: "discounted", date: "2026-02-01", principal: 5000, interest: 3000,
+        interestDue: 4000, interestWrittenOff: 1000, interestMonths: 1 }],
+    };
+    const position = getLendingInterestPosition(loan, "2026-03-01");
+    expect(position.principalOutstanding).toBe(5000);
+    expect(position.storedDue).toBe(4000);
+    expect(position.received).toBe(3000);
+    expect(position.writtenOff).toBe(1000);
+    expect(position.accrued).toBe(100);
+    expect(position.pending).toBe(100);
+  });
+
 });

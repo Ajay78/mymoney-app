@@ -4,6 +4,7 @@ export type LendingRepaymentRecord = {
   principal?: number;
   interest?: number;
   interestDue?: number;
+  interestWrittenOff?: number;
   interestMonths?: number | string | null;
 };
 
@@ -21,6 +22,7 @@ export type LendingInterestPosition = {
   accrued: number;
   totalDue: number;
   received: number;
+  writtenOff: number;
   net: number;
   pending: number;
   prepaid: number;
@@ -140,6 +142,7 @@ export function getLendingInterestPosition(
   );
   const storedDue = cents(included.reduce((sum, repayment) => sum + amount(repayment.interestDue), 0));
   const received = cents(included.reduce((sum, repayment) => sum + amount(repayment.interest), 0));
+  const writtenOff = cents(included.reduce((sum, repayment) => sum + amount(repayment.interestWrittenOff), 0));
   const principalReturned = cents(included.reduce((sum, repayment) => sum + amount(repayment.principal), 0));
   const principalOutstanding = Math.max(0, cents(amount(loan.principal) - principalReturned));
   const interestStartDate = lendingInterestStartDate(
@@ -154,9 +157,9 @@ export function getLendingInterestPosition(
     ? 0
     : calculateLendingInterest({ ...loan, date: interestStartDate }, principalOutstanding, asOfDate, months).amount;
   const totalDue = cents(storedDue + accrued);
-  const net = cents(totalDue - received);
+  const net = cents(totalDue - received - writtenOff);
   return {
-    principalOutstanding, principalReturned, storedDue, accrued, totalDue, received, net,
+    principalOutstanding, principalReturned, storedDue, accrued, totalDue, received, writtenOff, net,
     pending: Math.max(0, net), prepaid: Math.max(0, -net), months,
   };
 }
