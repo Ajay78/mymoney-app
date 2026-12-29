@@ -14,7 +14,7 @@ import ReportsWorkspace from "./transactions/ReportsWorkspace";
 import SecureAccessPanel from "./SecureAccessPanel";
 import WorkspaceSyncPanel from "./WorkspaceSyncPanel";
 import LegacyImportRecoveryPanel from "./LegacyImportRecoveryPanel";
-import { connectWorkspaceSync, readWorkspaceImportPreflightState, resolveWorkspaceConflict, stopWorkspaceSync } from "./auth/workspace-sync-runtime";
+import { connectWorkspaceSync, readWorkspaceImportPreflightState, resolveWorkspaceConflictChoices, stopWorkspaceSync } from "./auth/workspace-sync-runtime";
 import { getWorkspaceSnapshot, hydrateWorkspaceFromRemote, setWorkspaceSyncBootstrapPending } from "./transactions/store";
 import { isTestWorkspaceEnabled, loadTestWorkspaceSnapshot, resetTestWorkspaceSnapshot, serializeWorkspaceBackup, previewWorkspaceImport, restoreWorkspaceBackup, WORKSPACE_STORAGE_KEY, type WorkspaceImportPreview } from "./transactions/store";
 import { convertLegacyBackup, type LegacyMigrationResult } from "./transactions/legacy-migration";
@@ -254,7 +254,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   return <section id="settings-workspace" className="section-workspace settings-workspace">
     <div className="section-heading"><p className="eyebrow">MAKE IT YOURS</p><h1>Settings</h1><p className="welcome-copy">Your app preferences and local data tools.</p></div>
     <SecureAccessPanel />
-    <WorkspaceSyncPanel onRetry={() => { setWorkspaceSyncBootstrapPending(true); void inspectLegacyImportRecoveryAtStartup().then(recovery => recovery.status === "clear" ? connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote) : undefined).finally(() => setWorkspaceSyncBootstrapPending(false)); }} onResolveConflict={(preference) => { void resolveWorkspaceConflict(preference); }} />
+    <WorkspaceSyncPanel onRetry={() => { setWorkspaceSyncBootstrapPending(true); void inspectLegacyImportRecoveryAtStartup().then(recovery => recovery.status === "clear" ? connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote) : undefined).finally(() => setWorkspaceSyncBootstrapPending(false)); }} onResolveConflict={(choices) => { void resolveWorkspaceConflictChoices(choices); }} />
     <LegacyImportRecoveryPanel />
     <section className="settings-card" aria-labelledby="settings-appearance-title">
       <details className="settings-appearance-disclosure">
