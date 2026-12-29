@@ -525,7 +525,7 @@ export async function resolveWorkspaceConflictChoices(choices: Record<string, Sy
     if (!review.items.length) throw new Error("No record-level conflicts are available to review.");
     const merged = mergeWorkspaceSnapshots(conflictBase, baseSnapshot, conflictLocal);
     const collections = applySyncConflictChoices(
-      merged.snapshot as unknown as Record<string, unknown[]>,
+      { ...toRemoteCollections(merged.snapshot), workspaceSettings: [{ id: "workspace-settings", ...toRemoteSettings(merged.snapshot) }] },
       { ...toRemoteCollections(conflictLocal), workspaceSettings: [{ id: "workspace-settings", ...toRemoteSettings(conflictLocal) }] },
       review,
       choices,
