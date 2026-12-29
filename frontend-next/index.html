@@ -11,6 +11,15 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      window.addEventListener("error", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLScriptElement) || target.type !== "module") return;
+        const root = document.getElementById("root");
+        if (!root || root.childElementCount > 0) return;
+        root.innerHTML = '<main role="alert" style="min-height:100dvh;display:grid;place-content:center;padding:24px;box-sizing:border-box;background:#f5f7f6;color:#172b36;font-family:system-ui,sans-serif;text-align:center"><section style="width:min(100%,420px)"><p style="font-size:12px;font-weight:700;letter-spacing:.12em">MY MONEY</p><h1 style="font-size:24px">My Money could not start</h1><p style="line-height:1.55;color:#52616b">The app files did not finish loading. Your saved data has not been changed. Check your connection and try again.</p><button type="button" onclick="window.location.reload()" style="margin-top:12px;min-height:48px;padding:0 22px;border:0;border-radius:12px;background:#176e56;color:#fff;font-weight:700;font-size:16px">Reload My Money</button></section></main>';
+      }, true);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
