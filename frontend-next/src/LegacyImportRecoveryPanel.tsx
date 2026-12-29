@@ -134,6 +134,8 @@ export default function LegacyImportRecoveryPanel() {
     }
   };
 
+  if (!loading && journals.length === 0 && !error) return null;
+
   return <section className="settings-card" aria-labelledby="settings-import-recovery-title">
     <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">!</span><span><h2 id="settings-import-recovery-title">Legacy import recovery</h2><p>Inspect an interrupted import without changing financial records.</p></span></div>
     <p className="settings-footnote">This inspector reads the device-local import journal and checks server evidence. A permanent server fence can be followed by strict checkpoint and full workspace reconciliation. The journal is resolved only after every check passes.</p>
