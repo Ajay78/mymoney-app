@@ -21,6 +21,12 @@ describe("borrower-first lending helpers", () => {
     expect(groups).toHaveLength(2);
   });
 
+  it("uses repayment-date calendar months as the default when no anniversary override is supplied", () => {
+    expect(suggestElapsedMonths("2026-01-10", "2026-03-25")).toBe(2);
+    expect(suggestElapsedMonths("2026-01-10", "2026-01-10")).toBe(0);
+    expect(suggestElapsedMonths("2026-01-10", "2026-01-09")).toBeNull();
+  });
+
   it("suggests calendar elapsed months without silently choosing an interest override", () => {
     expect(suggestElapsedMonths("2026-08-18", "2026-10-12")).toBe(2);
     expect(suggestElapsedMonths("2026-08-18", "2026-08-10")).toBeNull();
