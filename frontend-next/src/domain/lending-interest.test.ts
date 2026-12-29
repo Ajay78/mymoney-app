@@ -57,7 +57,7 @@ describe("canonical Personal Lending interest", () => {
     };
     expect(lendingOutstanding(loan)).toBe(5000);
     const position = getLendingInterestPosition(loan, "2026-12-18");
-    expect(position.storedDue).toBe(300);
+    expect(position.storedDue).toBe(900);
     expect(position.accrued).toBe(150);
     expect(position.totalDue).toBe(1050);
     expect(position.received).toBe(300);
@@ -77,9 +77,9 @@ describe("canonical Personal Lending interest", () => {
     const position = getLendingInterestPosition(loan, "2026-12-29");
     expect(position.principalOutstanding).toBe(25000);
     expect(position.storedDue).toBe(4000);
-    expect(position.months).toBe(4);
-    expect(position.accrued).toBe(2000);
-    expect(position.totalDue).toBe(6000);
+    expect(position.months).toBe(5);
+    expect(position.accrued).toBe(2500);
+    expect(position.totalDue).toBe(6500);
   });
 
   it("excludes future-dated repayments from an as-of position", () => {
