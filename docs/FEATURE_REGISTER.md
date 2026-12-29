@@ -1488,3 +1488,12 @@ The same open implementation batch also adds a protected, read-only idempotency 
 - PR #292 financial projection and ambiguous-import recovery foundations are merged (squash `9bcc15f8485cd29fe60a5d410503277bcab3edb8`). The recovery classifier now keeps a missing idempotency lookup ambiguous; exact-head frontend and Worker CI passed.
 - Original PR #284 diverged from current staging and was superseded by reconciled PR #293. PR #293 carries the atomic passkey enrolment/recovery implementation and synthetic rollback/rotation tests onto the latest staging head; it remains subject to exact-head Worker verification before merge.
 - Legacy import remains disabled. No real financial data, production resources, or legacy resources have been changed. No importer, automatic retry, compensation, or live idempotency route has been activated.
+
+
+## Documentation status reconciliation — 29 December 2026
+
+The older FM-01K rows and dated status sections above are retained as historical checkpoints and must not be interpreted as the latest overall delivery state. PR #346, #347 and #348 are merged to `main`; PR #348 merge commit is `910be90f073b9edd752fcd7a4a3c622a6642169b`. The production Pages workflow for that commit completed successfully. This deployment result is not a claim that every possible real-device conflict, retry and server read-back scenario has been separately re-tested.
+
+Per user direction, further sync development is paused while the current implementation is working as expected. Do not open additional sync enhancements or refactoring tasks unless a confirmed defect or data-safety issue is found. Treat this as a delivery/maintenance pause, not as authorisation to mark unrelated migration, data-reconciliation or cutover gates complete. Real-data migration and production data cutover remain separately gated.
+
+The 29 December documentation comparison found 81 Markdown files on main and 80 on staging-next. The missing staging-next path is `docs/WORKSPACE_CONFLICT_RECONCILIATION_DESIGN.md`; copy/reconcile it through the controlled main-to-staging-next workflow.
