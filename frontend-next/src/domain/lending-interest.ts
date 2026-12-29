@@ -119,7 +119,14 @@ function calendarElapsedMonths(startDate: string, endDate: string): number | nul
 
 export function lendingMonthCountForDate(loan: LendingLoanRecord, date: string): number | null {
   const startDate = lendingInterestStartDate(loan, date);
-  return lendingMonthMatch(startDate, date) ?? calendarElapsedMonths(startDate, date);
+  const cumulativeMonths = (targetDate: string) =>
+    lendingMonthMatch(loan.date, targetDate) ?? calendarElapsedMonths(loan.date, targetDate);
+  const totalMonths = cumulativeMonths(date);
+  const monthsBeforeSegment = cumulativeMonths(startDate);
+  if (totalMonths === null || monthsBeforeSegment === null) return null;
+  // Derive each segment from the same original-loan month scale. This preserves
+  // the legacy anniversary tolerance while ensuring split periods add up.
+  return Math.max(0, totalMonths - monthsBeforeSegment);
 }
 
 export function getLendingInterestPosition(
