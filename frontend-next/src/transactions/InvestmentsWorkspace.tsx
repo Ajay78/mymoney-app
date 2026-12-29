@@ -64,6 +64,7 @@ const categoryFields: Record<HoldingType, { key: string; label: string; placehol
   ],
 };
 const isDigitalGold = (holding: InvestmentHolding) => /digital/i.test(holding.details?.goldForm ?? "") || /safe\s*gold|cred/i.test(holding.details?.storage ?? "");
+const hasProviderSpecificGoldRate = (holding: InvestmentHolding) => /safe\s*gold|cred/i.test(`${holding.details?.storage ?? ""} ${holding.details?.provider ?? ""}`);
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(minorUnitsToRupees(paise as never)));
@@ -157,8 +158,7 @@ export default function InvestmentsWorkspace() {
     if (refreshingStocks) return;
     const eligible = holdings.filter(item => item.type === "Stocks" && (item.details?.exchange ?? "NSE").trim().toUpperCase() === "NSE" && /^[A-Z0-9&.-]{1,24}$/.test((item.details?.ticker ?? "").trim().toUpperCase()));
     if (!eligible.length) { setNotice("Add an NSE ticker and share quantity to refresh stock values."); return; }
-    setRefreshingStocks(true); clearMessages();
-    const outcomes: { holding: InvestmentHolding; price?: number; quoteDate?: string; priceType?: "ltp" | "close"; timestamp?: string; error?: string }[] = [];
+    setRefreshingStocks(true); clearMessages();    const outcomes: { holding: InvestmentHolding; price?: number; quoteDate?: string; priceType?: "ltp" | "close"; timestamp?: string; error?: string }[] = [];
     try {
       const symbols = [...new Set(eligible.map(item => (item.details?.ticker ?? "").trim().toUpperCase()))];
       const quoteBatches = await Promise.all(Array.from({ length: Math.ceil(symbols.length / 50) }, (_, index) => fetchNseStockQuotes(symbols.slice(index * 50, (index + 1) * 50))));
@@ -199,8 +199,10 @@ export default function InvestmentsWorkspace() {
 
   async function refreshDigitalGoldValues() {
     if (refreshingGold) return;
-    const eligible = holdings.filter(item => item.type === "Gold" && isDigitalGold(item));
-    if (!eligible.length) { setNotice("Add a Gold holding and set Gold type to Digital (or provider to CRED / SafeGold) to refresh it."); return; }
+    const digitalGold = holdings.filter(item => item.type === "Gold" && isDigitalGold(item));
+    const providerPriced = digitalGold.filter(hasProviderSpecificGoldRate);
+    const eligible = digitalGold.filter(item => !hasProviderSpecificGoldRate(item));
+    if (!eligible.length) { setNotice(providerPriced.length ? "CRED / SafeGold holdings were left unchanged. Use the sell-back value shown in the provider app and enter it under Update valuation; the indicative benchmark is not a provider redemption quote." : "Add a Gold holding and set Gold type to Digital to refresh it."); return; }
     setRefreshingGold(true); clearMessages();
     try {
       const benchmark = await fetchDigitalGoldBenchmark();
@@ -230,7 +232,7 @@ export default function InvestmentsWorkspace() {
         }
       }
       if (refreshed) setSharedInvestmentRecords({ investmentValuations: next }, `Refreshed ${refreshed} estimated digital gold ${refreshed === 1 ? "valuation" : "valuations"}.`);
-      setNotice(refreshed ? `Updated ${refreshed} digital gold ${refreshed === 1 ? "holding" : "holdings"} using the indicative Indian gold benchmark. This is not the CRED/SafeGold redemption quote.` : "No digital gold valuations were refreshed; previous values were kept.");
+      setNotice(refreshed ? `Updated ${refreshed} non-provider digital gold ${refreshed === 1 ? "holding" : "holdings"} using the indicative Indian gold benchmark.${providerPriced.length ? " CRED / SafeGold holdings were left unchanged; enter their displayed sell-back values manually." : ""}` : "No digital gold valuations were refreshed; previous values were kept.");
       if (failures.length) setError(failures.join(" "));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Digital gold benchmark could not be fetched. Previous values were kept.");
@@ -317,8 +319,7 @@ export default function InvestmentsWorkspace() {
       };
       setSharedInvestmentRecords({ investmentHoldings: editingId ? data.investmentHoldings.map(item => item.id === editingId ? record : item) : [...data.investmentHoldings, record] }, editingId ? "Investment holding details updated." : "Investment holding created.");
       setSelectedId(record.id); resetHoldingForm(); setNotice(editingId ? "Holding updated." : navRefreshedOnCreate ? "Holding added using the latest published NAV and units." : "Holding added with your manual opening value.");
-    } catch (e) { setError(e instanceof Error ? e.message : "Could not save holding."); }
-    finally { setSavingHolding(false); }
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not save holding."); }    finally { setSavingHolding(false); }
   }
   function saveValuation(event: React.FormEvent) {
     event.preventDefault();
@@ -433,6 +434,6 @@ export default function InvestmentsWorkspace() {
     </div>
     {error && <p className="investment-message error" role="alert">{error}</p>}
     {notice && <p className="investment-message success" role="status">{notice}</p>}
-    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. For mutual funds, enter the exact scheme name (including Direct/Regular and Growth/IDCW) and units held under More details. Refresh NAVs fetches the latest published AMFI NAV and multiplies it by those units. NSE stock values can be refreshed on demand; digital gold can be refreshed using Bhavflow’s indicative Indian gold rates (CC BY 4.0, https://bhavflow.com/data/); these are not CRED/SafeGold redemption quotes and exclude GST / making charges. Physical gold and other assets remain manual.</p>
+    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. For mutual funds, enter the exact scheme name (including Direct/Regular and Growth/IDCW) and units held under More details. Refresh NAVs fetches the latest published AMFI NAV and multiplies it by those units. NSE stock values can be refreshed on demand; non-provider digital gold can be refreshed using Bhavflow’s indicative Indian gold rates (CC BY 4.0, https://bhavflow.com/data/); CRED/SafeGold holdings must use the provider-displayed sell-back value entered manually because benchmark rates do not represent their redemption price. Physical gold and other assets remain manual.</p>
   </section>;
 }
