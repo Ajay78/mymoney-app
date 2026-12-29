@@ -178,23 +178,37 @@ export default function InvestmentsWorkspace() {
     setInvested(amountInput(holding.openingInvestedPaise)); setOpeningValue(amountInput(holding.openingValuePaise));
     setOpeningDate(holding.openingValuationDate ?? ""); setHoldingDetails({ ...(holding.details ?? {}) }); setShowHoldingForm(true); clearMessages();
   }
-  function saveHolding(event: React.FormEvent) {
+  async function saveHolding(event: React.FormEvent) {
     event.preventDefault();
     try {
       if (!name.trim()) throw new Error("Enter a holding name.");
       const openingInvestedPaise = rupeesToMinorUnits(invested);
-      const openingValuePaise = rupeesToMinorUnits(openingValue);
+      let openingValuePaise = rupeesToMinorUnits(openingValue);
+      let effectiveOpeningDate = openingDate;
+      let navRefreshedOnCreate = false;
       if (openingInvestedPaise < 0 || openingValuePaise < 0) throw new Error("Amounts cannot be negative.");
       if (openingDate && !validDate(openingDate)) throw new Error("Choose a valid opening valuation date.");
       const existing = data.investmentHoldings.find(item => item.id === editingId);
+      if (!editingId && type === "Mutual Fund" && Number(holdingDetails.units) > 0) {
+        try {
+          const quote = await fetchMutualFundValuation(name.trim(), Number(holdingDetails.units));
+          openingValuePaise = assertMinorUnits(quote.valuePaise);
+          effectiveOpeningDate = quote.effectiveDate;
+          navRefreshedOnCreate = true;
+          setHoldingDetails(current => ({ ...current, nav: quote.nav }));
+        } catch (cause) {
+          if (!openingValue.trim()) throw new Error("Latest NAV could not be fetched. Enter the current value manually or try again.");
+        }
+      }
+      if (!openingValue.trim() && !navRefreshedOnCreate) throw new Error("Enter an opening current value, or add valid mutual fund units so the latest NAV can calculate it.");
       const record: InvestmentHolding = {
         ...(existing ?? {}), id: editingId ?? makeId("holding"), name: name.trim(), type,
         details: Object.fromEntries(Object.entries(holdingDetails).filter(([, value]) => value.trim())) ,
-        openingInvestedPaise, openingValuePaise, openingValuationDate: openingDate || null,
-        ...(openingDate ? { openingValuationCreatedAt: existing?.openingValuationCreatedAt ?? new Date().toISOString() } : { openingValuationCreatedAt: null }),
+        openingInvestedPaise, openingValuePaise, openingValuationDate: effectiveOpeningDate || null,
+        ...(effectiveOpeningDate ? { openingValuationCreatedAt: existing?.openingValuationCreatedAt ?? new Date().toISOString() } : { openingValuationCreatedAt: null }),
       };
       setSharedInvestmentRecords({ investmentHoldings: editingId ? data.investmentHoldings.map(item => item.id === editingId ? record : item) : [...data.investmentHoldings, record] }, editingId ? "Investment holding details updated." : "Investment holding created.");
-      setSelectedId(record.id); resetHoldingForm(); setNotice(editingId ? "Holding updated." : "Holding added.");
+      setSelectedId(record.id); resetHoldingForm(); setNotice(editingId ? "Holding updated." : navRefreshedOnCreate ? "Holding added using the latest published NAV and units." : "Holding added with your manual opening value.");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not save holding."); }
   }
   function saveValuation(event: React.FormEvent) {
@@ -247,7 +261,7 @@ export default function InvestmentsWorkspace() {
         <label>{holdingNameLabels[type]}<input value={name} onChange={e => setName(e.target.value)} placeholder={holdingNamePlaceholders[type]} list={type === "Mutual Fund" ? "mutual-fund-scheme-options" : undefined} autoComplete="off" required />{type === "Mutual Fund" && <datalist id="mutual-fund-scheme-options">{schemeSuggestions.map(item => <option key={item.schemeCode} value={item.schemeName} />)}</datalist>}</label>
         <label>Investment type<select value={type} onChange={e => { const next = e.target.value as HoldingType; if (next !== type) setHoldingDetails({}); setType(next); }}>{types.map(item => <option key={item}>{item}</option>)}</select></label>
         <label>Invested amount (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={invested} onChange={e => setInvested(e.target.value)} placeholder="0.00" required /></label>
-        <label>Opening current value (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={openingValue} onChange={e => setOpeningValue(e.target.value)} placeholder="0.00" required /></label>
+        <label>Opening current value (₹)<input inputMode="decimal" type="number" min="0" step="0.01" value={openingValue} onChange={e => setOpeningValue(e.target.value)} placeholder={type === "Mutual Fund" ? "Auto-calculated from NAV when units are entered" : "0.00"} required={type !== "Mutual Fund" || !(Number(holdingDetails.units) > 0)} /></label>
         <label>Opening valuation date <span className="investment-optional">(optional if unknown)</span><input type="date" value={openingDate} onChange={e => setOpeningDate(e.target.value)} /></label>
         <details className="investment-category-fields">
           <summary>More {type} details <span>Optional</span></summary>
