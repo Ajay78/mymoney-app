@@ -87,3 +87,12 @@ No real financial records have been imported or synced. No production or legacy 
 - PR #348 is a separate Settings presentation cleanup. It retains local IndexedDB recovery and local JSON export/restore, removes one-time legacy import controls from normal Settings, and conditionally hides an empty legacy recovery panel. Its export timestamp is local to the current browser/device and records download initiation only; it is not cloud-backup evidence.
 - Google Drive backup is not connected to the current Next flow. Local recovery, portable JSON export, and authenticated workspace sync must remain clearly distinguished in UI and documentation.
 - Remaining acceptance must include local-versus-server conflict choice persistence, retry behaviour, and server read-back after the chosen resolution. Do not mark sync fully accepted solely because the crash fix deployed.
+
+
+## Current sync and documentation status — 29 December 2026
+
+PR #346's granular conflict-resolution implementation and PR #347's runtime correction are merged to `main`; PR #348's Settings cleanup and backup wording are also merged at `910be90f073b9edd752fcd7a4a3c622a6642169b`. The production Pages workflow for the PR #348 merge completed successfully (run `52447587376`). Do not treat a successful build/deployment as proof of all runtime conflict-choice persistence, retry and server read-back scenarios.
+
+The user has instructed that sync development be paused because it is nearly complete and currently working as expected. No additional sync feature work, protocol changes, or cleanup/refactoring should be undertaken. Reopen only for a confirmed defect or data-safety issue. Preserve the current implementation as the working baseline. This pause does not erase the distinction between deployment evidence and any remaining real-device acceptance evidence.
+
+During the 29 December documentation comparison, `main` had 81 Markdown files and `staging-next` had 80. The only missing Markdown path on staging-next was this design companion, `docs/WORKSPACE_CONFLICT_RECONCILIATION_DESIGN.md`. Bring it across through the controlled main-to-staging-next reconciliation; do not blindly merge diverged branch histories.

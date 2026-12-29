@@ -851,3 +851,8 @@ The actual Worker route and mutation/idempotency/read/audit functions now have i
 | EN-SYNC-01 | FM-01K authenticated workspace sync | Compare device and server snapshots, automatically combine non-overlapping changes, and let the user resolve conflicting records/fields individually with a final review before applying. Preserve both original snapshots until validated persistence and server read-back succeed. | Avoids forcing an all-device/all-server choice and reduces the risk of losing valid financial changes on either side. Includes explicit handling for additions, deletions, linked records, and first-sync comparisons without a common base. | P1 | In progress |
 
 Design: `docs/WORKSPACE_CONFLICT_RECONCILIATION_DESIGN.md`. Implementation and verification are not yet complete.
+
+
+## EN-SYNC-01 status reconciliation — 29 December 2026
+
+EN-SYNC-01's earlier “In progress” status above is a historical snapshot. The granular conflict-resolution implementation was merged in PR #346 and the runtime correction in PR #347; PR #348 subsequently cleaned Settings and clarified backup semantics. The user has instructed that further sync development be paused because the current implementation is working as expected and nearly complete. Accordingly, do not treat this backlog item as an invitation to continue implementation, add features, or refactor. Keep the current implementation as the baseline and reopen only for a confirmed defect or data-safety issue. Deployment evidence and any remaining device-level runtime acceptance evidence remain distinct.

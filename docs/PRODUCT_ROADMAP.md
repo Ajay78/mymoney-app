@@ -1710,3 +1710,12 @@ The implementation batch now includes a read-only idempotency lookup foundation 
 - PR #347's granular conflict-resolution crash fix is merged to `main` at `5e98818e166c56bae22afc6909a10bc2ee4b20bd`; exact-head frontend CI passed and the production Pages workflow completed. Keep end-to-end conflict-choice persistence, retry, and server read-back as separate runtime acceptance evidence.
 - PR #348 is a Settings usability/backup-clarity cleanup, not a new product module or financial feature. It retains device-local recovery and portable JSON export/restore, hides one-time legacy migration controls from normal Settings, and records the local export-download initiation time. No feature milestone status changes are implied.
 - README, current staging operations and FM-01K implementation notes now distinguish legacy V1 Google Drive backup from current Next IndexedDB recovery, local JSON export and authenticated workspace sync. Earlier roadmap status snapshots remain historical and must not be treated as today's live branch or deployment state.
+
+
+## Documentation and sync status checkpoint — 29 December 2026
+
+This checkpoint supersedes older operational status snapshots in this roadmap; prior entries remain historical. PR #346 (granular conflict-resolution work), #347 (runtime correction), and #348 (Settings/backup-clarity cleanup) are merged to `main`. PR #348 merge commit: `910be90f073b9edd752fcd7a4a3c622a6642169b`. Its production Pages workflow completed successfully (run `52447587376`). Deployment status must not be used as a proxy for every device-level sync acceptance scenario.
+
+**Sync development is paused by user direction.** Do not schedule further sync enhancements, protocol changes, or refactoring while the current implementation is working. Reopen only for a confirmed defect or data-safety issue. Historical roadmap entries that describe sync implementation as in progress should be read as dated records, not current instructions to resume development.
+
+The documentation audit found 81 Markdown files on main and 80 on staging-next; `docs/WORKSPACE_CONFLICT_RECONCILIATION_DESIGN.md` is the identified missing path on staging-next. Reconcile this through the established controlled branch workflow. Retain Legacy V1 documentation as reference/history; it is not a current Next product roadmap or user-facing application asset.
