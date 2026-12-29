@@ -31,17 +31,20 @@ describe("Personal Lending workspace presentation", () => {
     expect(getWorkspaceSnapshot()).toEqual(before);
   });
 
-  it("suggests existing borrowers and reuses a unique matching mobile number", () => {
+  it("shows an in-form borrower picker and reuses the selected borrower's mobile number", () => {
     setSharedLendingRecords({ lendingLoans: [
       { id: "existing-borrower-loan", borrower: "Asha Sharma", borrowerPhone: "9876543210", principal: 2500, date: "2026-02-01", repayments: [] },
     ] });
-    const { container } = render(<LendingWorkspace />);
+    render(<LendingWorkspace />);
     fireEvent.click(screen.getByRole("button", { name: /New loan/i }));
-    const borrowerInput = screen.getByLabelText("Borrower name") as HTMLInputElement;
-    expect(borrowerInput).toHaveAttribute("list", "lending-borrower-suggestions");
-    expect(container.querySelector('#lending-borrower-suggestions option[value="Asha Sharma"]')).toHaveAttribute("label", "9876543210");
-    fireEvent.change(borrowerInput, { target: { value: "Asha Sharma" } });
+    const borrowerInput = screen.getByRole("combobox", { name: "Borrower name" });
+    fireEvent.change(borrowerInput, { target: { value: "Asha" } });
+    const suggestion = screen.getByRole("option", { name: /Asha Sharma.*9876543210/ });
+    expect(suggestion).toBeInTheDocument();
+    fireEvent.click(suggestion);
+    expect(borrowerInput).toHaveValue("Asha Sharma");
     expect(screen.getByLabelText("Mobile number (optional)")).toHaveValue("9876543210");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
 
   it("shows settled loans in the default All view", () => {
