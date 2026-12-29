@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  downloadLatestPreSyncLocalArchive, getWorkspaceConflictReview, getWorkspaceSyncStatus,
+  downloadLatestPreSyncLocalArchive, getLastSuccessfulWorkspaceSyncAt, getWorkspaceConflictReview, getWorkspaceSyncStatus,
   hasPreSyncLocalArchive, subscribeWorkspaceSync, type WorkspaceSyncStatus
 } from "./auth/workspace-sync-runtime";
 import type { SyncConflictChoice } from "./auth/workspace-sync-conflict-review";
@@ -23,11 +23,13 @@ export default function WorkspaceSyncPanel({ onRetry, onResolveConflict }: {
   onResolveConflict: (choices: Record<string, SyncConflictChoice>) => void;
 }) {
   const [state, setState] = useState(getWorkspaceSyncStatus());
+  const [lastSyncAt, setLastSyncAt] = useState(getLastSuccessfulWorkspaceSyncAt());
   const [archiveAvailable, setArchiveAvailable] = useState(hasPreSyncLocalArchive());
   const [archiveMessage, setArchiveMessage] = useState("");
   const [choices, setChoices] = useState<Record<string, SyncConflictChoice>>({});
   useEffect(() => subscribeWorkspaceSync((status, message) => {
     setState({ status, message });
+    if (status === "synced") setLastSyncAt(getLastSuccessfulWorkspaceSyncAt());
     setArchiveAvailable(hasPreSyncLocalArchive());
     if (status !== "conflict") setChoices({});
   }), []);
@@ -40,6 +42,7 @@ export default function WorkspaceSyncPanel({ onRetry, onResolveConflict }: {
       <div><h2 id="workspace-sync-title">Financial workspace sync</h2><p>Passkey-protected, single-owner cloud workspace.</p></div>
     </div>
     <p role="status" aria-live="polite"><strong>{labels[state.status]}</strong></p>
+    <p className="settings-footnote"><strong>Last successful sync:</strong> {lastSyncAt ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(lastSyncAt)) : "Not yet recorded on this device"}</p>
     <p className="settings-footnote">{state.message}</p>
     {state.status === "offline" && <p className="settings-footnote">Queued changes are encrypted at rest in this browser and will retry when connectivity returns. Large batches are never split.</p>}
     {archiveAvailable && <div className="settings-inline-actions"><button type="button" className="ds-button ds-button--secondary" onClick={() => setArchiveMessage(downloadLatestPreSyncLocalArchive() ? "Your preserved local workspace archive was downloaded." : "The local archive could not be downloaded from this browser.")}>Download preserved local workspace</button></div>}
