@@ -15,6 +15,7 @@ type Listener = (status: WorkspaceSyncStatus, message: string) => void;
 const DB_NAME = "mymoney-next-secure-sync";
 const DB_VERSION = 1;
 const QUEUE_KEY = "pending-workspace-mutation";
+const LAST_SUCCESSFUL_SYNC_KEY = "mymoney:last-successful-workspace-sync";
 let status: WorkspaceSyncStatus = "checking";
 let message = "Checking passkey session before enabling workspace sync.";
 let listener: Listener | null = null;
@@ -41,6 +42,17 @@ function publish(next: WorkspaceSyncStatus, detail: string) {
   status = next; message = detail; listener?.(status, message);
 }
 export function getWorkspaceSyncStatus() { return { status, message }; }
+
+export function getLastSuccessfulWorkspaceSyncAt(): string | null {
+  try {
+    const value = localStorage.getItem(LAST_SUCCESSFUL_SYNC_KEY);
+    return value && Number.isFinite(Date.parse(value)) ? value : null;
+  } catch { return null; }
+}
+
+function recordSuccessfulWorkspaceSync(): void {
+  try { localStorage.setItem(LAST_SUCCESSFUL_SYNC_KEY, new Date().toISOString()); } catch { /* Timestamp is informational; sync success must not depend on storage availability. */ }
+}
 
 export async function readWorkspaceImportPreflightState(): Promise<{
   workspaceRevision: number;
@@ -386,6 +398,7 @@ async function performWorkspaceSyncConnect(
     initialHydrationConflict = false;
     applySyncedSnapshot(replaceLocal, remote.snapshot);
     latestLocal = remote.snapshot;
+    recordSuccessfulWorkspaceSync();
     publish("synced", "Authenticated workspace loaded and verified against this device.");
   } catch (error) {
     bootstrapped = true;
@@ -456,6 +469,7 @@ async function drainQueue(): Promise<void> {
         const request = createWorkspaceMutation(workspaceState, changes, crypto.randomUUID(), settings);
         await mutateWorkspace(activeWorkspaceId, request);
         const confirmed = await readRemote(activeWorkspaceId, localAtStart.auditLog);
+        recordSuccessfulWorkspaceSync();
         baseSnapshot = confirmed.snapshot; baseSettings = confirmed.response.settings ?? {}; workspaceState = confirmed.state;
         if (latestLocal === localAtStart) {
           latestLocal = confirmed.snapshot;
