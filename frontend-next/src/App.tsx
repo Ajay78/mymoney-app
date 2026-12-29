@@ -115,6 +115,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
   const [legacyFileName, setLegacyFileName] = useState("");
   const [legacySourceBytes, setLegacySourceBytes] = useState<Uint8Array | null>(null);
   const [dataMessage, setDataMessage] = useState("");
+  const [lastExportAt, setLastExportAt] = useState<string | null>(() => { try { return window.localStorage.getItem("mymoney:last-local-export-at"); } catch { return null; } });
   const [busy, setBusy] = useState(false);
   const [backupStatus, setBackupStatus] = useState<BackupStatus>(() => getLocalBackupStatus(WORKSPACE_STORAGE_KEY));
   const [checkpoints, setCheckpoints] = useState<Omit<LocalCheckpoint, "payload">[]>([]);
@@ -163,7 +164,10 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
       anchor.href = url;
       anchor.download = `my-money-local-backup-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(anchor); anchor.click(); anchor.remove(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setDataMessage("Local data file exported. Store it somewhere private and secure.");
+      const exportedAt = new Date().toISOString();
+      setLastExportAt(exportedAt);
+      try { window.localStorage.setItem("mymoney:last-local-export-at", exportedAt); } catch { /* Keep the visible timestamp for this session if storage is unavailable. */ }
+      setDataMessage("Local data file export started. Store the downloaded file somewhere private and secure.");
     } catch (error) { setDataMessage(error instanceof Error ? error.message : "Could not export this workspace."); }
   }
   async function selectImport(file?: File) {
@@ -286,6 +290,7 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     {/* One-time migration tools remain in the codebase but are hidden after migration; they can be re-enabled deliberately if needed. */}
     <section className="settings-card" aria-labelledby="settings-data-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">↗</span><span><h2 id="settings-data-title">Local data file</h2><p>Export a private copy or restore a validated file.</p></span></div>
+      <p className="settings-footnote" role="status">Last local file export: <strong>{lastExportAt ? new Date(lastExportAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Not recorded on this device yet"}</strong>. This is separate from automatic local recovery and does not indicate a cloud backup.</p>
       <p className="settings-footnote">This is a device-local JSON file, not cloud backup or sync. Files contain financial records: keep them private. The current public staging preview is for synthetic test data only—never import personal financial data here.</p>
       <div className="settings-data-actions">
         <button type="button" className="ds-button ds-button--primary" onClick={exportBackup}>Export local data</button>
