@@ -38,7 +38,7 @@ export function calculateDigitalGoldValuePaise(weight: number, weightUnit: strin
   if (!Number.isFinite(weight) || weight <= 0) throw new Error("Gold weight is missing or invalid.");
   const unit = weightUnit.trim().toLowerCase();
   const grams = ["kg", "kilogram", "kilograms"].includes(unit) ? weight * 1000
-    : ["g", "gram", "grams"].includes(unit) ? weight : NaN;
+    : ["g", "gm", "gms", "gram", "grams"].includes(unit) ? weight : NaN;
   if (!Number.isFinite(grams) || grams <= 0) throw new Error("Set weight unit to grams or kg.");
   const purity = purityInput.trim().toUpperCase().replace(/\s/g, "");
   const key: DigitalGoldPurity | null = ["24K", "999", "999.9", "9999"].includes(purity) ? "24K"
