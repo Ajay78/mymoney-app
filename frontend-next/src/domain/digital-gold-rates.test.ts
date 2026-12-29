@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { fetchDigitalGoldBenchmark } from "./digital-gold-rates";
+import { calculateDigitalGoldValuePaise, fetchDigitalGoldBenchmark } from "./digital-gold-rates";
 
 const valid = {
   source: "Bhavflow (bhavflow.com)",
@@ -26,5 +26,19 @@ describe("digital gold benchmark client", () => {
   it("preserves the provider error when refresh fails", async () => {
     const fetcher = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: "Gold benchmark data is stale." }) });
     await expect(fetchDigitalGoldBenchmark(fetcher as unknown as typeof fetch)).rejects.toThrow(/data is stale/);
+  });
+});
+
+describe("digital gold valuation calculation", () => {
+  const rates = { "24K": 125000, "22K": 114000, "18K": 94000 };
+  it("calculates estimated value from grams and matching purity", () => {
+    expect(calculateDigitalGoldValuePaise(2.5, "grams", "24K", rates)).toBe(3125000);
+    expect(calculateDigitalGoldValuePaise(0.001, "kg", "999", rates)).toBe(12500);
+    expect(calculateDigitalGoldValuePaise(10, "g", "916", rates)).toBe(11400000);
+  });
+  it("rejects unsupported weight units, missing weight and unknown purity", () => {
+    expect(() => calculateDigitalGoldValuePaise(1, "tola", "24K", rates)).toThrow(/weight unit/);
+    expect(() => calculateDigitalGoldValuePaise(0, "grams", "24K", rates)).toThrow(/weight/);
+    expect(() => calculateDigitalGoldValuePaise(1, "grams", "14K", rates)).toThrow(/purity/);
   });
 });
