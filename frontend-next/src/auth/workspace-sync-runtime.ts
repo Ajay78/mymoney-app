@@ -504,7 +504,8 @@ export async function resolveWorkspaceConflictChoices(choices: Record<string, Sy
       merged.snapshot as unknown as Record<string, unknown[]>,
       toRemoteCollections(conflictLocal),
       review,
-      choices
+      choices,
+      toRemoteCollections(baseSnapshot)
     );
     const resolved = { ...merged.snapshot, ...(collections as unknown as Partial<WorkspaceSnapshot>) };
     latestLocal = resolved;
