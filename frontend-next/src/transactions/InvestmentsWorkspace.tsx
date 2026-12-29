@@ -201,7 +201,7 @@ export default function InvestmentsWorkspace() {
           effectiveOpeningDate = quote.effectiveDate;
           navRefreshedOnCreate = true;
           savedDetails = { ...holdingDetails, nav: quote.nav, schemeCode: String(quote.schemeCode) };
-        } catch (cause) {
+        } catch {
           if (!openingValue.trim()) throw new Error("Latest NAV could not be fetched. Enter the current value manually or try again.");
         }
       }
