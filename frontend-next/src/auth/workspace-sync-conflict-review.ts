@@ -86,7 +86,8 @@ export function applySyncConflictChoices(
   serverCollections: Record<string, unknown[]>,
   deviceCollections: Record<string, unknown[]>,
   review: SyncConflictReview,
-  choices: Record<string, SyncConflictChoice>
+  choices: Record<string, SyncConflictChoice>,
+  serverSourceCollections: Record<string, unknown[]> = serverCollections
 ): Record<string, unknown[]> {
   const result: Record<string, unknown[]> = Object.fromEntries(
     Object.entries(serverCollections).map(([name, rows]) => [name, [...rows]])
@@ -94,7 +95,7 @@ export function applySyncConflictChoices(
   for (const item of review.items) {
     const choice = choices[item.id];
     if (!choice) throw new Error("Resolve every highlighted conflict before applying the comparison.");
-    const source = choice === "device" ? deviceCollections : serverCollections;
+    const source = choice === "device" ? deviceCollections : serverSourceCollections;
     const selected = (source[item.collection] ?? []).find(row => rowId(item.collection, row) === item.recordId);
     const rows = result[item.collection] ?? [];
     const index = rows.findIndex(row => rowId(item.collection, row) === item.recordId);
