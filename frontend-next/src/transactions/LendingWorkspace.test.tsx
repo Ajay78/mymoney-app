@@ -133,6 +133,26 @@ describe("Personal Lending workspace presentation", () => {
     expect(screen.getByLabelText("Principal lent (₹)")).not.toBeDisabled();
   });
 
+  it("accepts a manual full-interest period when a loan is repaid early", () => {
+    const accountId = getWorkspaceSnapshot().accounts.find(account => account.type !== "Cash")!.id;
+    const now = new Date();
+    const date = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate()).padStart(2,"0")].join("-");
+    setSharedLendingRecords({ lendingLoans: [{
+      id: "early-full-interest-loan", borrower: "Early repayment borrower", principal: 1000,
+      date, monthlyInterestRate: 2, paymentMode: "Account", accountId, repayments: [],
+    }] });
+    render(<LendingWorkspace />);
+    fireEvent.click(screen.getByRole("button", { name: /Repayment/ }));
+    fireEvent.change(screen.getByLabelText("Principal received (₹)"), { target: { value: "1000" } });
+    fireEvent.change(screen.getByLabelText("Interest actually received (₹)"), { target: { value: "20" } });
+    fireEvent.change(screen.getByLabelText("Months since last principal repayment (0.5 steps)"), { target: { value: "1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save repayment" }));
+    expect(screen.queryByText(/cannot exceed the date-based elapsed months/)).not.toBeInTheDocument();
+    const saved = getWorkspaceSnapshot().lendingLoans.find(loan => loan.id === "early-full-interest-loan")!;
+    expect(saved.repayments).toHaveLength(1);
+    expect(saved.repayments[0]).toMatchObject({ principal: 1000, interest: 20, interestMonths: 1, interestDue: 20 });
+  });
+
   it("selects the actual Cash Wallet account when repayment mode changes to Cash", () => {
     const accountId = getWorkspaceSnapshot().accounts.find(account => account.type !== "Cash")!.id;
     const cashWallet = getWorkspaceSnapshot().accounts.find(account => account.type === "Cash")!;
