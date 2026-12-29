@@ -433,6 +433,6 @@ export default function InvestmentsWorkspace() {
     </div>
     {error && <p className="investment-message error" role="alert">{error}</p>}
     {notice && <p className="investment-message success" role="status">{notice}</p>}
-    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. For mutual funds, enter the exact scheme name (including Direct/Regular and Growth/IDCW) and units held under More details. Refresh NAVs fetches the latest published AMFI NAV and multiplies it by those units. NSE stock values can be refreshed on demand; digital gold can be refreshed using a licensed indicative benchmark (not provider redemption prices); physical gold and other assets remain manual.</p>
+    <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. For mutual funds, enter the exact scheme name (including Direct/Regular and Growth/IDCW) and units held under More details. Refresh NAVs fetches the latest published AMFI NAV and multiplies it by those units. NSE stock values can be refreshed on demand; digital gold can be refreshed using Bhavflow’s indicative Indian gold rates (CC BY 4.0, https://bhavflow.com/data/); these are not CRED/SafeGold redemption quotes and exclude GST / making charges. Physical gold and other assets remain manual.</p>
   </section>;
 }
