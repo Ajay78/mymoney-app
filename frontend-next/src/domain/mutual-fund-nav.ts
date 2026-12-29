@@ -16,7 +16,8 @@ async function getAmfiFeed(fetcher:typeof fetch):Promise<string>{
  const promise=fetcher(AMFI_NAV_URL,{headers:{Accept:"text/plain"}}).then(r=>{if(!r.ok)throw new Error("The official AMFI NAV feed is temporarily unavailable.");return r.text();});
  amfiFeedCache={expiresAt:now+300000,promise};promise.catch(()=>{if(amfiFeedCache?.promise===promise)amfiFeedCache=null;});return promise;
 }
-export function prefetchMutualFundNavFeed(): void { void getAmfiFeed(fetch).catch(() => undefined); }\nexport async function fetchMutualFundValuationBySchemeCode(schemeName:string,units:number,schemeCode:number,fetcher:typeof fetch=fetch):Promise<MutualFundValuation>{
+export function prefetchMutualFundNavFeed(): void { void getAmfiFeed(fetch).catch(() => undefined); }
+export async function fetchMutualFundValuationBySchemeCode(schemeName:string,units:number,schemeCode:number,fetcher:typeof fetch=fetch):Promise<MutualFundValuation>{
  if(!schemeName.trim()||!Number.isFinite(units)||units<=0||!Number.isSafeInteger(schemeCode)||schemeCode<=0)throw new Error("Enter a valid fund name, scheme and positive units.");
  const feed=await getAmfiFeed(fetcher);
  const rows=feed.split(/\r?\n/).map(line=>line.trim().split(";")).filter(p=>p.length===8&&p[0]===String(schemeCode));
