@@ -41,7 +41,7 @@ describe("AI assistant route", () => {
     assert.equal(ASSISTANT_ROUTE_POLICY.maxOutputTokens, 160);
     assert.equal(ASSISTANT_ROUTE_POLICY.dailyRequestsPerOwner, 200);
     assert.equal(ASSISTANT_ROUTE_POLICY.storesConversationHistory, false);
-    assert.equal(ASSISTANT_ROUTE_POLICY.readsFinancialData, false);
+    assert.match(ASSISTANT_ROUTE_POLICY.readsFinancialData, /one-turn explicit consent/);
     assert.equal(ASSISTANT_ROUTE_POLICY.writesFinancialData, false);
   });
 
