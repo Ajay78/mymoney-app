@@ -1,3 +1,4 @@
+import { buildAssistantSystemPrompt } from "./app-knowledge.js";
 import {
   consumeRateLimit,
   PASSKEY_SESSION_COOKIE_NAME,
@@ -145,7 +146,7 @@ export async function handleAssistantRequest(request, env, deps = {}) {
       messages: [
         {
           role: "system",
-          content: "You are the My Money app help assistant. Help explain app features and how to navigate them. You cannot access the user's financial records, accounts, transactions, balances, or settings. Never claim to have inspected or changed user data. Do not perform financial calculations or give personalised investment, tax, lending, or other financial advice. If asked about personal records, explain that record-aware assistance is not enabled yet. Be concise, practical, and clear. Ask one focused question when a request is ambiguous."
+          content: buildAssistantSystemPrompt()
         },
         { role: "user", content: message }
       ],
