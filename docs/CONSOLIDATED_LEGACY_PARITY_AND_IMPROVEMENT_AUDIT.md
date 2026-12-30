@@ -476,6 +476,6 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - Budget actuals now accept an explicit as-of date. The Planning workspace supplies the current app date, so future-dated transactions remain visible in Calendar but do not inflate current or prior budget actuals before their effective date.
 - Added regression tests for canonical goal progress and read-only behaviour, Dashboard goal rendering, and budget actuals on either side of a future transaction's effective date.
 - Initial PR #382 commit e75f6a8e4bc83c83a8d4883c3086488a0835a50a passed GitHub Actions run #1652 (TypeScript, ESLint, unit tests and production build).
-- User requested merge and production deployment on 30 December 2026. Final merge/deployment commit and production workflow result will be recorded after those operations are verified.
+- User requested merge and production deployment on 30 December 2026. PR #382 was squash-merged as `dbba2fb0764987c20265ffbf08342999d558e032` after CI and both staging Pages checks passed. The Next production Pages workflow is manual-only; production deployment is pending the manual workflow dispatch and must be recorded after its successful result is verified.
 
-**Audit disposition:** Dashboard Goals and budget effective-date parity are implemented and automated checks passed. Production deployment is not considered complete until the manual Pages workflow reports success for the merge commit.
+**Audit disposition:** Dashboard Goals and budget effective-date parity are implemented; CI and staging checks passed; PR #382 is merged. Production deployment remains pending and is not considered complete until the manual Pages workflow reports success for the merge commit.
