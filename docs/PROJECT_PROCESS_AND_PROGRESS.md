@@ -154,3 +154,23 @@ There is no active feature implementation queued after FM-01K closeout and the #
 4. Deliver one coherent, tested PR and follow the approval/release process above.
 
 **Production remains unchanged unless the user separately authorizes a production deployment.** This document itself is documentation-only and does not authorize deployment, Worker/D1 changes, data mutation or new feature scope.
+
+
+## 6A. Mandatory post-merge deployment handoff
+
+**Immediately after every PR merge, provide the user with the relevant manual deployment workflow link in the same response.** Do not wait for the user to ask for it.
+
+For the current Next production Pages release, the handoff link is:
+
+- **Manual production deployment:** https://github.com/Ajay78/mymoney-app/actions/workflows/deploy-next-production-pages.yml
+- **Production site:** https://mymoney-next.pages.dev
+
+The handoff must clearly distinguish:
+1. PR merged to `main`.
+2. Manual workflow available and awaiting user action/authorization, if not yet dispatched.
+3. Workflow run status and deployed commit, only after independently verified.
+4. Production URL and post-deployment verification, only after deployment succeeds.
+
+Do not dispatch a production workflow merely because a PR was merged. The user must have separately authorized production deployment. If that authorization already exists, provide the manual workflow link anyway and proceed only through an available, approved deployment mechanism. Never imply that sharing the link means deployment occurred.
+
+This is a required communication step as well as a documentation requirement. Record the workflow URL in the release ledger entry for each applicable merged release.
