@@ -200,6 +200,47 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /Budgets: ₹200\.00 planned/);
     assert.match(result.reply, /Upcoming known commitments: ₹600\.00/);
   });
+  it("answers a named borrower's principal outstanding only", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans[0].borrowerName = "ABC";
+    const result = await answerFinancialQuestion({ ...options, message: "What is pending outstanding for ABC borrower?", readWorkspace: async () => financialSnapshot });
+    assert.equal(result.financialIntent, "borrower_outstanding");
+    assert.match(result.reply, /Borrower: ABC/);
+    assert.match(result.reply, /Principal outstanding: ₹4,000.00/);
+    assert.doesNotMatch(result.reply, /interest|received|written off|other borrower/i);
+  });
+  it("asks for clarification when a borrower name matches multiple loans", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans[0].borrowerName = "ABC";
+    financialSnapshot.collections.lendingLoans.push({ ...financialSnapshot.collections.lendingLoans[0], id: "loan-duplicate" });
+    const result = await answerFinancialQuestion({ ...options, message: "What is borrower ABC outstanding?", readWorkspace: async () => financialSnapshot });
+    assert.match(result.reply, /multiple lending records/i);
+    assert.doesNotMatch(result.reply, /₹/);
+  });
+  it("answers borrower-name questions with names only, never lending totals", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans[0].borrowerName = "Ravi";
+    financialSnapshot.collections.lendingLoans.push({ id: "loan-2", borrowerName: "Meera", date: "2026-12-01", principal: 2000 });
+    const result = await answerFinancialQuestion({ ...options, message: "What are all my borrower names?" , readWorkspace: async () => financialSnapshot });
+    assert.equal(result.financialIntent, "list_borrowers");
+    assert.match(result.reply, /Ravi, Meera/);
+    assert.doesNotMatch(result.reply, /₹|interest|principal still owed/i);
+  });
+  it("prioritises exact list requests across supported modules", async () => {
+    for (const [message, intent, expected] of [
+      ["Show all my bank accounts", "list_accounts", "Main Bank"],
+      ["List my investment holdings", "list_investments", "Fund"],
+      ["What are my liabilities?", "liabilities", "outstanding"],
+      ["List my savings goals", "list_goals", "Emergency"],
+      ["Show my budget categories", "list_budgets", "Food"],
+      ["List my recurring items", "list_recurring", "Internet"],
+      ["Show my manual assets", "list_assets", "Gold"]
+    ]) {
+      const result = await answerFinancialQuestion({ ...options, message });
+      assert.equal(result.financialIntent, intent, message);
+      assert.match(result.reply, new RegExp(expected, "i"), message);
+    }
+  });
   it("returns null for an unsupported question rather than guessing an intent", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "Tell me a joke" });
     assert.equal(result, null);

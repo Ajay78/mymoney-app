@@ -499,8 +499,100 @@ function forecastTotals(collections, asOfDate) {
   return { income, outflows, net: income - outflows, count, horizonDate, incomplete };
 }
 
+const LIST_INTENTS = Object.freeze({
+  borrowers: { collection: "lendingLoans", fields: ["borrowerName", "borrower", "name"], label: "Borrowers" },
+  accounts: { collection: "accounts", fields: ["name"], label: "Accounts" },
+  investments: { collection: "investmentHoldings", fields: ["name", "schemeName", "fundName"], label: "Investment holdings" },
+  liabilities: { collection: "liabilities", fields: ["name", "lender", "provider"], label: "Liabilities" },
+  goals: { collection: "goals", fields: ["name", "title"], label: "Savings goals" },
+  budgets: { collection: "budgets", fields: ["category", "name"], label: "Budget categories" },
+  payments: { collection: "paymentCommitments", fields: ["name", "title"], label: "Upcoming payment commitments" },
+  recurring: { collection: "recurringTemplates", fields: ["name", "title"], label: "Recurring items" },
+  assets: { collection: "manualAssets", fields: ["name", "title"], label: "Manual assets" }
+});
+
+function chooseListIntent(query) {
+  if (/\b(?:balances?|amount|total|value|progress|due|spend|spent|interest|outstanding|how much|forecast|income|expense|emi)\b/i.test(query)) return null;
+  if (!/\b(?:list|show|name|names|which|all my)\b/i.test(query)) return null;
+  if (/\b(?:borrower|borrowers|people i lent|who owes me)\b/i.test(query)) return "list_borrowers";
+  if (/\b(?:accounts?|banks?)\b/i.test(query)) return "list_accounts";
+  if (/\b(?:investments?|holdings?|funds?|portfolio items?)\b/i.test(query)) return "list_investments";
+  if (/\b(?:liabilities|loans|debts|lenders?)\b/i.test(query)) return "list_liabilities";
+  if (/\b(?:goals?|savings goals?)\b/i.test(query)) return "list_goals";
+  if (/\b(?:budgets?|budget categories)\b/i.test(query)) return "list_budgets";
+  if (/\b(?:upcoming payments?|payment commitments?|bills?)\b/i.test(query)) return "list_payments";
+  if (/\b(?:recurring|subscriptions?)\b/i.test(query)) return "list_recurring";
+  if (/\b(?:manual assets?|other assets?|property)\b/i.test(query)) return "list_assets";
+  return null;
+}
+
+function requestedEntityName(query) {
+  const patterns = [
+    /\bfor\s+["']?([a-z0-9][a-z0-9 .&'-]*?)["']?\s+(?:borrower|loan)\b/i,
+    /\b(?:borrower|loan)\s+["']?([a-z0-9][a-z0-9 .&'-]*?)["']?\s+(?:outstanding|pending|remaining|owed|due)\b/i,
+    /\b(?:for|named|name)\s+["']?([^?.,]+?)["']?\s*\??$/i
+  ];
+  for (const pattern of patterns) {
+    const match = query.match(pattern);
+    if (match?.[1]) return match[1].trim().replace(/\s+(?:borrower|loan)$/i, "");
+  }
+  return null;
+}
+function lendingBorrowerName(loan) {
+  for (const field of ["borrowerName", "borrower", "name", "personName"]) {
+    if (typeof loan?.[field] === "string" && loan[field].trim()) return loan[field].trim();
+  }
+  return null;
+}
+function borrowerOutstandingDetail(query, collections, asOfDate) {
+  if (!/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query) || !/\b(?:borrower|borrowers|lent|lending|loan)\b/i.test(query)) return null;
+  const name = requestedEntityName(query);
+  if (!name) return null;
+  const matches = rows(collections, "lendingLoans").filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
+  if (matches.length > 1) return { answer: "I found multiple lending records for " + name + ". Please specify which loan.", intent: "borrower_outstanding" };
+  if (!matches.length) return { answer: "I couldn't find a borrower named " + name + " in your lending records.", intent: "borrower_outstanding" };
+  const loan = matches[0];
+  if (!isDate(loan.date) || loan.date > asOfDate) return { answer: "I couldn't calculate an outstanding balance for " + name + " from the available dated record.", intent: "borrower_outstanding" };
+  const original = toPaise(loan.principal);
+  if (original === null || original < 0) return { answer: "The principal record for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
+  let repaid = 0;
+  for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
+    if (!isDate(repayment?.date) || repayment.date > asOfDate) continue;
+    const amount = toPaise(repayment.principal ?? 0);
+    if (amount === null || amount < 0) return { answer: "A repayment record for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
+    repaid = add(repaid, amount);
+  }
+  return { answer: "Borrower: " + lendingBorrowerName(loan) + ". Principal outstanding: " + formatINR(Math.max(0, original - repaid)) + ".", intent: "borrower_outstanding" };
+}
+
+function answerListIntent(intent, collections) {
+  const key = intent.slice(5);
+  const config = LIST_INTENTS[key];
+  if (!config) return null;
+  const values = [];
+  const seen = new Set();
+  for (const item of rows(collections, config.collection)) {
+    if (!isRecord(item) || item.archived === true || item.active === false) continue;
+    let value = "";
+    for (const field of config.fields) {
+      if (typeof item[field] === "string" && item[field].trim()) { value = item[field].trim(); break; }
+    }
+    if (!value || seen.has(value.toLocaleLowerCase())) continue;
+    seen.add(value.toLocaleLowerCase());
+    values.push(value);
+  }
+  return values.length
+    ? "Your " + config.label.toLowerCase() + ": " + values.join(", ") + "."
+    : "I couldn't find any " + config.label.toLowerCase() + " in the recorded workspace data.";
+}
+
 function chooseIntent(message) {
   const query = message.toLowerCase();
+  const listIntent = chooseListIntent(query);
+  if (listIntent) return listIntent;
+  if (/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query)
+    && /\b(?:borrower|borrowers|lent|lending|loan)\b/i.test(query)
+    && requestedEntityName(message)) return "borrower_outstanding";
   if (/overall financial picture|financial summary|all my finances|complete financial picture/.test(query)) return "overview";
   if (/net worth|total wealth|wealth breakdown|assets and liabilities/.test(query)) return "net_worth";
   if (/investment|portfolio|mutual fund|stock holding|invested|investment return/.test(query)) return "investments";
@@ -515,7 +607,6 @@ function chooseIntent(message) {
   if (/spend|expense|monthly expense|monthly spending|category spend/.test(query)) return "spending";
   return null;
 }
-
 function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
   const transactionData = transactionTotals(collections, period, periodCutoff);
   const accounts = accountBalances(collections, asOfDate);
@@ -600,9 +691,15 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
 /** One consent-gated read-only permission. Raw workspace records never leave this Worker. */
 export async function answerFinancialQuestion({ db, principal, message, now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
   const intent = chooseIntent(message);
-  if (!intent) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
+  const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
+  if (!targeted && intent?.startsWith("list_")) {
+    const list = answerListIntent(intent, snapshot.collections);
+    return Object.freeze({ reply: list, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: intent, asOfDate, warnings: Object.freeze([]) });
+  }
+  if (targeted) return Object.freeze({ reply: targeted.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: targeted.intent, asOfDate, warnings: Object.freeze([]) });
+  if (!intent) return null;
   const { period, cutoff } = resolvePeriod(message, asOfDate);
   const collections = { ...snapshot.collections, __diagnostics: snapshot.diagnostics };
   const result = calculateAnswer(intent, collections, asOfDate, period, cutoff);
