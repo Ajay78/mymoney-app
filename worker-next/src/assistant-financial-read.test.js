@@ -2,7 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { VERIFIED_PRINCIPAL_ISSUER } from "./workspace-access.js";
-import { readCurrentMonthSpending, isMonthlySpendingQuestion } from "./assistant-financial-read.js";
+import { readCurrentMonthSpending, readAuthorizedFinancialWorkspace, isMonthlySpendingQuestion } from "./assistant-financial-read.js";
+import { WORKSPACE_COLLECTIONS } from "./workspace-read.js";
 
 const principal = { issuer: VERIFIED_PRINCIPAL_ISSUER, id: "owner-1" };
 function setup() {
@@ -65,5 +66,56 @@ describe("monthly spending intent detection", () => {
     assert.equal(isMonthlySpendingQuestion("How much did I spend this month?"), true);
     assert.equal(isMonthlySpendingQuestion("Show my monthly spending"), true);
     assert.equal(isMonthlySpendingQuestion("How do I export a backup?"), false);
+  });
+});
+
+describe("broad owner-only financial workspace permission", () => {
+  function snapshotDb(role = "owner") {
+    const calls = [];
+    const db = {
+      prepare(sql) {
+        return {
+          bind(...values) {
+            return {
+              sql, values,
+              async all() {
+                calls.push({ sql, values });
+                if (sql.includes("FROM workspace_memberships")) return { success: true, results: [{ workspace_id: "ws-1", principal_id: "owner-1", role }] };
+                throw new Error("Snapshot reads must execute through the D1 batch.");
+              }
+            };
+          }
+        };
+      },
+      async batch(statements) {
+        return Promise.all(statements.map(async statement => {
+          calls.push({ sql: statement.sql, values: statement.values });
+          if (statement.sql.includes("FROM workspace_memberships")) return { success: true, results: [{ workspace_id: "ws-1", principal_id: "owner-1", role }] };
+          if (statement.sql.includes("FROM workspace_records")) return { success: true, results: [
+            { collection: "accounts", record_id: "acct-1", payload_json: JSON.stringify({ id: "acct-1", name: "Private savings" }), revision: 1 },
+            { collection: "transactions", record_id: "tx-1", payload_json: JSON.stringify({ id: "tx-1", kind: "Expense", amount: 25, date: "2026-12-01" }), revision: 1 }
+          ] };
+          if (statement.sql.includes("FROM workspace_settings")) return { success: true, results: [] };
+          if (statement.sql.includes("FROM workspaces")) return { success: true, results: [{ revision: 7 }] };
+          throw new Error("Unexpected snapshot query.");
+        }));
+      }
+    };
+    return { db, calls };
+  }
+  it("authorises one verified owner and makes every workspace collection available inside the Worker", async () => {
+    const { db, calls } = snapshotDb();
+    const result = await readAuthorizedFinancialWorkspace({ db, principal });
+    assert.equal(result.workspaceRevision, 7);
+    assert.deepEqual(Object.keys(result.collections), [...WORKSPACE_COLLECTIONS]);
+    assert.deepEqual(result.collections.accounts, [{ id: "acct-1", name: "Private savings" }]);
+    assert.deepEqual(result.collections.transactions, [{ id: "tx-1", kind: "Expense", amount: 25, date: "2026-12-01" }]);
+    assert.equal(calls.some(call => /workspace_records/.test(call.sql)), true);
+    assert.equal(calls.every(call => !/UPDATE|INSERT|DELETE/i.test(call.sql)), true);
+  });
+  it("rejects a non-owner before reading workspace records", async () => {
+    const { db, calls } = snapshotDb("editor");
+    await assert.rejects(readAuthorizedFinancialWorkspace({ db, principal }), error => error.code === "financial_workspace_forbidden");
+    assert.equal(calls.some(call => /workspace_records/.test(call.sql)), false);
   });
 });
