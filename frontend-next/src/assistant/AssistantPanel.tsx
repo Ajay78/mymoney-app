@@ -12,7 +12,7 @@ export default function AssistantPanel({section}:{section:AssistantSection}){
  async function sendMessage(value:string){
   const message=value.trim();if(!message||busy)return;setDraft("");setError("");setMessages(current=>[...current,{id:Date.now(),role:"user",content:message}]);setBusy(true);
   try{
-   const response=await fetch("/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({message,...(shareSection?{screenContext:section}:{}),...(shareFinancialData?{financialConsent:true}:{})})});
+   const response=await fetch("/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({message,history:messages.slice(-2).map(({role,content})=>({role,content})),...(shareSection?{screenContext:section}:{}),...(shareFinancialData?{financialConsent:true}:{})})});
    const payload=await response.json().catch(()=>({})) as {reply?:string;message?:string};
    if(!response.ok||typeof payload.reply!=="string")throw new Error(response.status===401?"Please sign in with your passkey and try again.":payload.message||"The assistant is temporarily unavailable. Please try again.");
    setMessages(current=>[...current,{id:Date.now()+1,role:"assistant",content:payload.reply!}]);
