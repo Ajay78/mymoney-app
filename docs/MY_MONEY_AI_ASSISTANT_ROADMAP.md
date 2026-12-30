@@ -1,7 +1,7 @@
 # My Money — Zero-Cost-First Conversational Assistant
 
-**Document status:** Approved future initiative; implementation deferred  
-**Recorded:** 24 December 2026  
+**Document status:** Restricted app-help Stage 1 operational; broader financial-data/action roadmap deferred  
+**Originally recorded:** 24 December 2026 · **Status updated:** 30 December 2026  
 **Related enhancement:** EN-FM-AI-01  
 **Related decision:** DEC-047  
 **Prerequisite programme:** My Money Next technical foundation and migration-readiness gates  
@@ -13,7 +13,9 @@ Add an in-app conversational assistant that helps the user find information, nav
 
 The assistant is an additional interaction layer, not a replacement for the normal application UI. Existing screens, manual workflows, reports, calculations and controls must remain fully usable.
 
-This is a future initiative. My Money Next is still undergoing architectural and data-model evolution. Do not begin assistant implementation until the readiness gates in Section 4 are satisfied and the user separately authorises the work.
+**Status update (30 December 2026):** The restricted app-help assistant has now been implemented and is working on production following PRs #393 and #394. Its current scope is limited to explaining My Money and guiding navigation. It does not access financial records, persist conversation history, or create/edit/delete records. The existing implementation uses Cloudflare Workers AI Gemma 4 26B A4B with the previously approved request/output/rate limits and no paid model fallback.
+
+The current active improvement is a focused Stage 1 app-knowledge and reliability pass. Follow [AI Assistant Development Workflow & Project Progress](AI_ASSISTANT_DEVELOPMENT_WORKFLOW.md) for the current scope, implementation sequence and acceptance criteria. The broader roadmap below remains a future direction only: financial search, financial analysis, screen context, draft creation and execution are not enabled or authorized by the current app-help release.
 
 ## 2. Product goals
 
@@ -54,7 +56,7 @@ Voice input/output is also optional and must not introduce a paid dependency int
 
 ## 4. Implementation readiness gates
 
-Assistant implementation must remain deferred until the user and project review confirm that the relevant My Money Next foundation is technically ready.
+The readiness gates in this section apply to any future expansion into financial-data access or financial actions. They do not reopen the already deployed restricted app-help capability.
 
 Required evidence:
 

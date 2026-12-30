@@ -1,6 +1,6 @@
 # My Money — Delivery Process and Project Progress
 
-**As of:** 30 December 2026  
+**As of:** 30 December 2026 (updated after PR #394)  
 **Repository:** `Ajay78/mymoney-app`  
 **Operating mode:** Maintenance-first; user-directed changes only
 
@@ -128,6 +128,15 @@ The module statuses above describe product implementation and user acceptance. T
 - The Next production Pages workflow is manual-only. Production deployment remains a separate, approval-gated action.
 - No Worker or D1 deployment is implied by any Pages deployment.
 
+
+## 3A. AI assistant — active app-help reliability milestone
+
+The restricted app-help assistant is now working on production, as confirmed by the user on 30 December 2026. PR #393 introduced the guarded app-help route; PR #394 enabled the same restricted capability through the production Pages/Worker integration. The assistant remains limited to My Money app help and navigation: it has no financial-record access and cannot create or modify records. Its existing authentication, same-origin checks, rate limits, message/output caps and no-history behaviour remain in force. There is no paid model fallback or plan upgrade.
+
+The newly selected active improvement is **Stage 1: smarter app assistance**. Audit the actual production assistant implementation and current app source, build a source-backed help/navigation inventory for all modules, correct stale or inaccurate answers, and add focused safety/navigation regression tests. Validate on staging and iPhone before requesting merge approval. Do not add screen context, financial-data access, conversation-history storage, tool execution or write capability in this stage. The detailed sequence and later-stage approval gates are in [AI Assistant Development Workflow & Project Progress](AI_ASSISTANT_DEVELOPMENT_WORKFLOW.md).
+
+The prior statement that the conversational assistant is deferred is superseded only for this restricted app-help Stage 1. Later financial-data and action capabilities remain deferred and require separate approval.
+
 ## 4. Deferred, frozen and closed areas
 
 | Area | Direction |
@@ -139,19 +148,14 @@ The module statuses above describe product implementation and user acceptance. T
 | New Google OAuth / Drive backup integration | Not approved active work. |
 | Additional Worker/D1/backend expansion | Not approved active work. |
 | New PWA/offline scope | Not approved active work. |
-| Conversational assistant roadmap | Deferred until readiness gates and separate authorization. |
+| AI assistant — app-help Stage 1 | Active, user-selected improvement; production app-help is operational. Broader financial-data and action capabilities remain deferred. |
 | Optional market-benchmark features and broad redesign | Deferred unless explicitly selected. |
 
 These statuses do not authorize removal of existing functionality or changes to infrastructure.
 
 ## 5. Immediate next step
 
-There is no active feature implementation queued after FM-01K closeout and the #386 roadmap cleanup. The next action is ordinary app use and maintenance triage:
-
-1. Capture a specific defect or desired change.
-2. Reproduce it and identify the affected financial/data paths.
-3. Confirm it meets one of the approved work triggers in Section 1.
-4. Deliver one coherent, tested PR and follow the approval/release process above.
+The user has selected one active improvement: complete the Stage 1 AI app-help baseline audit and knowledge/reliability pass described in [AI Assistant Development Workflow & Project Progress](AI_ASSISTANT_DEVELOPMENT_WORKFLOW.md). Keep it app-help-only and staging-first. After that milestone, return to maintenance triage unless the user selects another improvement.
 
 **Production remains unchanged unless the user separately authorizes a production deployment.** This document itself is documentation-only and does not authorize deployment, Worker/D1 changes, data mutation or new feature scope.
 
