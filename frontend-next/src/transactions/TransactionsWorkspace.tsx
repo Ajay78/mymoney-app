@@ -217,7 +217,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setShowTransactionForm(true);
     setFormError("");
     onInitialTransactionKindHandled?.();
-  }, [initialTransactionKind, mode]);
+  }, [initialTransactionKind, mode, accounts, lastUsedPaymentMode, lastUsedSourceId, onInitialTransactionKindHandled]);
 
   const sourceOptions = transactionKind === "Transfer" ? accounts : accounts.filter((account) => paymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash");
   const destinationOptions = accounts;
