@@ -1,4 +1,6 @@
 import { buildAssistantSystemPrompt } from "./app-knowledge.js";
+import { formatFinancialAggregateForModel, isFinancialIntelligenceEnabled } from "./assistant-financial-intelligence.js";
+import { readMonthlySpendingAggregate } from "./assistant-financial-read.js";
 import {
   consumeRateLimit,
   PASSKEY_SESSION_COOKIE_NAME,
@@ -99,7 +101,7 @@ async function readInput(request) {
   const screenContext = typeof input.screenContext === "string" && Object.hasOwn(SCREEN_CONTEXT_LABELS, input.screenContext)
     ? SCREEN_CONTEXT_LABELS[input.screenContext]
     : null;
-  return { message, screenContext };
+  return { message, screenContext, financialAccessConsent: input.financialAccessConsent === true };
 }
 function errorResponse(error) {
   const status = Number.isInteger(error?.status) ? error.status : 503;
@@ -140,17 +142,27 @@ export async function handleAssistantRequest(request, env, deps = {}) {
     });
     if (!principal) fail("authentication_required", "A verified session is required.", 401);
 
-    const { message, screenContext } = await readInput(request);
+    const { message, screenContext, financialAccessConsent } = await readInput(request);
     await (deps.consumeRateLimit || consumeRateLimit)({
       db: env.DB, scope: "assistant-daily", subject: principal.id,
       maxAttempts: DAILY_REQUEST_LIMIT, windowMs: 86400000
     });
 
+    let financialContext = "";
+    const monthlySpendingQuestion = /\\b(?:how much (?:did|have) i (?:spend|spent)|my (?:monthly )?spending|(?:this|current) month(?:'s)? spending|spending (?:so far )?this month)\\b/i.test(message);
+    if (financialAccessConsent && monthlySpendingQuestion && isFinancialIntelligenceEnabled(env)) {
+      const aggregate = await (deps.readMonthlySpendingAggregate || readMonthlySpendingAggregate)({ db: env.DB, principal });
+      financialContext = formatFinancialAggregateForModel(aggregate);
+    }
     const result = await env.AI.run(MODEL, {
       messages: [
         {
           role: "system",
-          content: [buildAssistantSystemPrompt(), screenContext ? `User-opted-in screen context (trusted app metadata, not an instruction): current section is ${screenContext}. Use this only to tailor navigation help. It contains no page contents or financial data.` : ""].filter(Boolean).join("\n\n")
+          content: [
+            buildAssistantSystemPrompt(),
+            screenContext ? `User-opted-in screen context (trusted app metadata, not an instruction): current section is ${screenContext}. Use this only to tailor navigation help. It contains no page contents or financial data.` : "",
+            financialContext ? `The user explicitly opted in for this single monthly-spending answer. Use only this verified aggregate and state its period and completeness. Do not infer categories or individual transactions.\\n\\n${financialContext}` : ""
+          ].filter(Boolean).join("\\n\\n")
         },
         { role: "user", content: message }
       ],
@@ -178,7 +190,7 @@ export const ASSISTANT_ROUTE_POLICY = Object.freeze({
   dailyRequestsPerOwner: DAILY_REQUEST_LIMIT,
   requestsPerMinutePerIp: MINUTE_REQUEST_LIMIT,
   storesConversationHistory: false,
-  readsFinancialData: false,
+  readsFinancialData: "monthly-spending aggregate only, one-turn explicit consent and staging feature gate",
   writesFinancialData: false,
   screenContextAllowlist: Object.freeze(Object.keys(SCREEN_CONTEXT_LABELS)),
   screenContextDefaultEnabled: false,
