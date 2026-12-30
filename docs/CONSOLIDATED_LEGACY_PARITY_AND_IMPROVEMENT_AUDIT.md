@@ -279,3 +279,22 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - Do not merge PRs under the assumption that PR #375 blocks all production deployments; it only blocks the two Next GitHub Actions deploy workflows.
 
 **Audit status:** still incomplete. The source fix is proposed in PR #376 but awaits user review, legacy Worker release protection requires explicit approval, and live iPhone Safari acceptance plus cross-module fixture reconciliation remain outstanding. Personal Lending remains frozen. No production rollback, Worker configuration edit, Cloudflare setting change, or D1 mutation was performed.
+
+
+## 10. Legacy Worker release guard completed — 30 December 2026
+
+**User authorisation:** the user explicitly approved disabling the legacy Worker automatic main-branch deployment trigger.
+
+- Deleted the Cloudflare Workers Builds trigger for the legacy `mymoney-app` Worker that watched `main` and all repository paths and ran `npx wrangler deploy`.
+- Read-after-write verification returned an empty trigger list for the legacy Worker build script tag. The associated automatic-build configuration was no longer present.
+- The change was limited to that legacy production trigger. No Worker source, Worker version, D1 database/data/schema, bindings, secrets, domains, authentication, or other Cloudflare resources were changed. No deployment or rollback was initiated.
+- The already deployed production Worker version remains the version deployed at commit `b5959b2`; this trigger change does not roll back or alter that version.
+- The legacy Worker will no longer auto-deploy from main through this Workers Builds trigger. A deliberate manual deployment is required for future releases. The separate Next production workflows remain manual-only under PR #375.
+
+### Updated PR disposition
+
+- PR #376 is no longer blocked by the legacy main-branch auto-deploy trigger. Its Worker branch-preview check remains failed because the root Wrangler configuration lacks an isolated preview D1 binding; no production D1 binding should be reused to fix that. Its GitHub CI and both Pages staging previews passed, but iPhone Safari acceptance remains outstanding.
+- PR #363's earlier statements that the legacy trigger remains active are superseded by this section. It remains a documentation audit with live iPhone acceptance and cross-module fixture reconciliation outstanding.
+- Neither PR #376 nor PR #363 is merged. No merge is implied by this Cloudflare change.
+
+**Current release-control status:** the unexpected legacy Worker auto-deploy path is disabled and verified. Production deployment remains manual. Personal Lending remains frozen.
