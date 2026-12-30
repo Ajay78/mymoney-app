@@ -17,6 +17,7 @@ const monthLabel = (month: string) => new Date(Number(month.slice(0, 4)), Number
 
 export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
   const workspace = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
+  const asOfDate = today();
   const [month, setMonth] = useState(currentMonth());
   const [category, setCategory] = useState("");
   const [amount, setAmount] = useState("");
@@ -34,10 +35,10 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
     .map((value) => value.trim()).filter(Boolean)])).sort(), [workspace.transactions]);
   const overall = budgets.find((item) => item.category === "__overall__");
   const overallLimit = Number(overall?.amount ?? 0);
-  const overallActual = budgetActual(workspace.transactions, month, "__overall__");
+  const overallActual = budgetActual(workspace.transactions, month, "__overall__", asOfDate);
   const overallPerformance = overallLimit > 0 ? budgetPerformance(overallActual, overallLimit) : null;
   const priorMonth = previousMonth(month);
-  const previousActual = budgetActual(workspace.transactions, priorMonth, "__overall__");
+  const previousActual = budgetActual(workspace.transactions, priorMonth, "__overall__", asOfDate);
   const monthToDate = today().slice(0, 7) === month;
   const futureMonth = month > currentMonth();
   const elapsedDays = futureMonth ? 0 : monthToDate ? Number(today().slice(8, 10)) : monthDays(month);
@@ -125,7 +126,7 @@ export default function PlanningWorkspace({ mode, onOpenTransaction }: Props) {
         const pct = Math.min(100, Math.max(0, performance.percentUsed ?? 0));
         const priorCategoryActual = budgetActual(workspace.transactions, priorMonth, key);
         const categoryChange = priorCategoryActual > 0 ? ((actual - priorCategoryActual) / priorCategoryActual) * 100 : null;
-        const matches = workspace.transactions.filter(tx => tx.kind === "Expense" && tx.date.slice(0, 7) === month && (key === "__overall__" || (tx.allocations?.length ? tx.allocations.some(part => part.category.trim() === key) : tx.category.trim() === key)));
+        const matches = workspace.transactions.filter(tx => tx.kind === "Expense" && tx.date.slice(0, 7) === month && tx.date <= asOfDate && (key === "__overall__" || (tx.allocations?.length ? tx.allocations.some(part => part.category.trim() === key) : tx.category.trim() === key)));
         return <article className="planning-record budget-record" key={item.id}><div className="planning-record-top"><div><strong>{key === "__overall__" ? "Overall monthly budget" : key}</strong><small>{money(actual)} spent of {money(limit)}</small></div><div className="planning-record-actions"><span className={`planning-status ${performance.status}`}>{performance.status === "over-budget" ? "Over limit" : performance.status === "limit-reached" ? "Limit reached" : performance.status === "near-limit" ? "Near limit" : "On track"}</span><button type="button" onClick={() => editBudget(item)}>Edit</button><button type="button" onClick={() => deleteBudget(item)}>Delete</button></div></div><div className="planning-progress"><i style={{ width: `${pct}%` }} /></div><div className="budget-record-foot"><small className="planning-remaining">{performance.remaining! >= 0 ? `${money(performance.remaining!)} remaining` : `${money(Math.abs(performance.remaining!))} over limit`}</small>{categoryChange !== null && <small className={categoryChange > 0 ? "budget-change-up" : categoryChange < 0 ? "budget-change-down" : "budget-change-flat"}>{categoryChange > 0 ? "+" : ""}{categoryChange.toFixed(0)}% vs last month</small>}</div><button type="button" className="planning-drilldown-toggle" aria-expanded={expandedBudgetId === item.id} onClick={() => setExpandedBudgetId(expandedBudgetId === item.id ? null : item.id)}>{expandedBudgetId === item.id ? "Hide transactions" : `View ${matches.length} transaction(s)`}</button>{expandedBudgetId === item.id && <div className="planning-budget-transactions">{matches.map(tx => { const allocation = key !== "__overall__" && tx.allocations?.length ? tx.allocations.filter(part => part.category.trim() === key).reduce((sum, part) => sum + Number(part.amount), 0) : tx.amount; return <div className="planning-budget-transaction" key={tx.id}><span><strong>{tx.title}</strong><small>{tx.date}{tx.allocations?.length && key !== "__overall__" ? " · Split allocation" : ""}</small></span><strong>{money(allocation)}</strong>{onOpenTransaction && <button type="button" onClick={() => onOpenTransaction(tx.id)}>Open Activity</button>}</div>; })}{!matches.length && <small>No matching expense transactions in this month.</small>}</div>}</article>;
       })}</div>}
     </div></div>
