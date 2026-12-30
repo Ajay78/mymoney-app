@@ -34,6 +34,19 @@ describe("FM-01I report selectors", () => {
     ]);
   });
 
+  it("excludes future-dated transactions from current-month and lifetime actual totals", () => {
+    const transactions = [
+      tx("past", "Expense", 100, "2026-12-29"),
+      tx("future", "Expense", 900, "2026-12-31"),
+      tx("future-income", "Income", 5000, "2027-01-02"),
+    ];
+    const current = buildReportMonth(transactions, "2026-12", "2026-12-30");
+    expect(current.expensePaise).toBe(10000);
+    expect(current.rows.map((row) => row.id)).toEqual(["past"]);
+    expect(buildLifetimeTotals(transactions, "2026-12-30").expense).toBe(10000);
+    expect(buildSixMonthTrend(transactions, "2026-12", "2026-12-30")[5].expense).toBe(10000);
+  });
+
   it("keeps uncategorised expense allocations visible outside named categories", () => {
     const report = buildReportMonth([
       tx("unknown-category", "Expense", 125, "2026-12-09", "Uncategorised"),
@@ -71,6 +84,15 @@ describe("FM-01I report selectors", () => {
     expect(estimate).toBe(120000 + 520000 + 100000 + 10000);
   });
 
+  it("retains split allocation detail in report exports", () => {
+    const exported = reportCsvRows([tx("split-export", "Expense", 1000, "2026-12-03", "Food", {
+      allocations: [{ category: "Food", amount: 600 }, { category: "Travel", amount: 400 }],
+    })]);
+    expect(exported[0].category).toBe("Food");
+    expect(exported[0].amount).toBe(1000);
+    expect(exported[0].allocationDetails).toBe("Food: ₹600.00; Travel: ₹400.00");
+  });
+
   it("uses the legacy alert thresholds and suppresses comparisons without history", () => {
     const prior = buildReportMonth([
       tx("old-food", "Expense", 1000, "2026-11-01", "Food"),
@@ -87,7 +109,7 @@ describe("FM-01I report selectors", () => {
   });
 
   it("builds six consecutive month buckets across a year boundary", () => {
-    const trend = buildSixMonthTrend([tx("jan", "Income", 1, "2027-01-03")], "2027-01");
+    const trend = buildSixMonthTrend([tx("jan", "Income", 1, "2027-01-03")], "2027-01", "2027-01-31");
     expect(trend.map((item) => item.month)).toEqual(["2026-08", "2026-09", "2026-10", "2026-11", "2026-12", "2027-01"]);
     expect(trend[5].income).toBe(100);
   });
@@ -100,6 +122,7 @@ describe("FM-01I report selectors", () => {
     const exported = reportCsvRows(rows);
     expect(exported).toHaveLength(1);
     expect(exported[0].transferTo).toBe("account-b");
+    expect(exported[0].allocationDetails).toBe("");
     expect(rows).toHaveLength(2);
   });
   it("calculates lifetime totals and ranks the largest category movements", async () => {
