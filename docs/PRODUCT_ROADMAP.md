@@ -1,33 +1,28 @@
 # My Money — Product Roadmap & Direction
 
 **Document status:** Product direction and development guardrails  
-**Roadmap version:** 1.6  
-**Last reviewed:** 27 December 2026  
+**Roadmap version:** 1.7  
+**Last reviewed:** 30 December 2026  
 **Repository:** `Ajay78/mymoney-app`
 
 This document is the durable source of truth for the product direction discussed and agreed for My Money. It exists to preserve continuity across development sessions and prevent feature drift. Before proposing or implementing a new feature, read this document and check the current application and open pull requests.
 
+## Current scope correction — 30 December 2026
+
+**This notice supersedes the dated migration/release direction below wherever it conflicts.** The user has confirmed that the legacy-to-Next data migration is already complete. Treat migration implementation, import UI enablement, import-journal recovery, migration cutover, migration rollback design, and the server terminal-fence proposal as closed historical work—not active roadmap items or release blockers. Do not reopen them or build additional migration machinery unless the user reports a specific data discrepancy or explicitly requests a migration-related change.
+
+The user also asked to remove unnecessary future implementation from the active plan. The following are not approved active projects: granular local/server conflict-resolution redesign (#344/#345), new Next Google OAuth/Drive backup integration, additional Worker/D1 backend expansion, and new PWA/offline scope. Existing working functionality and safety controls must be preserved; this is a scope reduction, not permission to remove runtime code or alter infrastructure.
+
+FM-01J Data Health/Audit/Settings remains deferred. Personal Lending remains frozen. Completed and production-accepted modules stay closed to routine redesign. New work should be limited to a concrete defect, a missing already-agreed requirement, or a feature the user explicitly selects.
+
+This documentation correction does not authorize production deployment, Worker/D1/Cloudflare changes, authentication changes, backup changes, or data mutation. Historical design documents remain for traceability and must be read as archived proposals, not implementation instructions.
+
+
 ## Read this first — current operating direction
 
-**One-go execution direction — 27 December 2026:** The active workstream is **FM-01K Integration & Release**. The consolidated migration-safety foundation is merged to `staging-next` in PR #294 at `87c53b7e9c01fc864901653015598e11704a945a`. It includes the device-local persistent import journal, restart-safe one-shot coordinator, exact-body workspace mutation/idempotency API clients, checkpoint verification, audit-event checks, full 23-collection/settings/account/Lending Pool reconciliation adapter, synthetic tests and documentation. Exact-head frontend CI passed (typecheck, lint, unit tests and build); the dedicated `mymoney-next-staging` Pages deployment succeeded at the stable staging origin. The adapter is not yet connected to the user-facing migration screen or app-level sync freeze/resume controls; import remains disabled. The next development slice is to connect that UI safely and run a full synthetic end-to-end import/recovery drill before any real-data import is considered.
+The product is in a **maintenance and user-directed improvement** phase. The user has confirmed the legacy-to-Next migration is complete. There is no active migration workstream. Do not schedule import-journal recovery, server terminal fencing, migration cutover, or additional migration tooling.
 
-**Current verified operating state — 27 December 2026:** PRs #287, #290–#294 are merged to `staging-next`; migration 0007 is applied to the dedicated staging D1 and user-verified passkey/workspace-sync/offline/recovery acceptance for the current staging flow is recorded. PR #293 merged at `711d82d716d686e7a646ac88332623b876ea62a2`; PR #294 merged at `87c53b7e9c01fc864901653015598e11704a945a`. Dedicated Next Pages deployment for PR #294 completed successfully with `MY_MONEY_API_ENV=staging` and the Service Binding targeting `mymoney-next-staging-api`. The manual competing-edit conflict test remains uncompleted; automated conflict coverage is the evidence for that case. No D1 migration was added by PR #294 and no real financial data was imported. A temporary default-branch file commit during development was immediately reverted; the file is absent from final `main`, and the production-configured `mymoney-app` Worker was restored to its prior version (version 150, unchanged code fingerprint). Do not infer production cutover or real-data import approval.
-
-**FM-01E D2 update — 24 December 2026:** D1 is closed (PR #162); D2's approved pure-domain scope is implemented by PRs #163–#165, merge documentation was reconciled by PR #166, and D2 closeout PR #167 is merged. See [FM-01E D2 closeout](FM-01E_D2_CLOSEOUT.md). D3's pure posting projection (PR #168) and pure DEC-050 assessment (PR #170) are merged. PR #171 merged the staging command/UI path as `7f673e87bd97aead7a70c5338bc31e50776792e3`; exact-head CI passed and the user confirmed the staging warning behaviour works. Remaining FM-01E work includes historical correction/import behaviour, linked-module integration and full legacy parity.
-
-
-The highest active priority is FM-01, documented in [the My Money Next modernisation plan](FRONTEND_MODERNIZATION_PLAN.md). The legacy roadmap phases below remain preserved but paused; do not resume them without a new explicit user instruction.
-
-**Live FM-01 update — 24 December 2026:** FM-03 foundation and FM-01 foundation/design/navigation work are merged to `staging-next`; the complete PR-by-PR record, including subsequent FM-01E D1/D2/D3 slices, is in [FM-01 PR history and documentation audit](FM-01_PR_HISTORY_AUDIT.md). FM-01E PRs #141–#151 cover the mock-only account/transaction workspace, payment modes, transaction/account editing safeguards, Activity filters, account details, Cash adjustments, reconciliation, isolated browser-local persistence, audit capture, readable audit history and two CSV export formats. PR #151 merged as `f43688e871a260ecfc77b5c6e7da30dae0d20f4e`; the user reported “Preview passed” and the matching merged staging deployment succeeded. PRs #134 and #136 were closed unmerged; neither is part of the staging baseline. The canonical module sequence remains FM-01E Transactions & Accounts, FM-01F Budgets/Goals/Recurring, FM-01G Personal Lending, FM-01H Investments/Wealth, FM-01I Analytics/Reports, FM-01J Settings/Platform and FM-01K Integration/Release. My Money Next remains synthetic-only; no production `main` merge, production deployment, backend integration or cutover occurred. FM-01E remains In progress because its complete legacy parity and cross-module acceptance gates remain open.
-
-Current operating state (24 December 2026; verify live GitHub state before acting):
-- FM-01 remains In progress. The latest feature-code merge is PR #171 at `7f673e87bd97aead7a70c5338bc31e50776792e3`; DEC-050 command/UI integration is merged to `staging-next`.
-- FM-01E is the active canonical module. PRs #141–#152 and subsequent D1/D2/D3 plus #192/#195 integration are merged to `staging-next`. PRs #134, #136, #193 and #194 are closed unmerged/superseded and their relevant work is either excluded or carried into later merges. Draft PR #197 implements historical Cash review. See the PR history ledger and parity audit.
-- The current mobile navigation is Home / Activity / Accounts / More, with a contextual module tab. More remains the final primary destination.
-- The current Next workspace is mock/synthetic-only and uses browser-local persistence on the dedicated staging origin. It is not encrypted, synced, or a production backup; never enter private financial data.
-- Do not connect APIs, Worker, D1, OAuth, Google Drive or production data. Do not alter Cloudflare settings or production infrastructure as part of module work.
-- The stable staging alias is `https://staging-next.mymoney-next-staging.pages.dev`; verify the exact deployed commit before future testing.
-- Production `main` and the production Pages app remain unchanged. Branch protection is not confirmed/configured.
+There is no blanket authorization for new platform work. Keep deferred initiatives deferred, preserve completed modules, and work only on concrete defects or features explicitly selected by the user. Check the current application and release ledger before treating any old design note as current.
 
 ## Future initiative — Zero-cost-first conversational assistant (DEC-047)
 
