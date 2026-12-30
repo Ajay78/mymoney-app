@@ -103,6 +103,16 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(overview).getByText("₹2,31,500")).toBeInTheDocument();
   });
 
+  it("opens the existing transaction form with a Dashboard-selected type", () => {
+    const onHandled = vi.fn();
+    render(<TransactionsWorkspace mode="activity" initialTransactionKind="Income" onInitialTransactionKindHandled={onHandled} />);
+    expect(screen.getByRole("heading", { name: "New transaction" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Type")).toHaveValue("Income");
+    expect(screen.getByLabelText("Amount (₹)")).toBeInTheDocument();
+    expect(onHandled).toHaveBeenCalled();
+    expect(getSharedTransactions()).toHaveLength(2);
+  });
+
   it("keeps account balance summary cards off the Activity page", () => {
     render(<TransactionsWorkspace mode="activity" />);
     expect(screen.queryByText("Bank & other accounts")).not.toBeInTheDocument();
