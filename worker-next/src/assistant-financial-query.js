@@ -739,7 +739,7 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
 /** One consent-gated read-only permission. Raw workspace records never leave this Worker. */
 export async function answerFinancialQuestion({ db, principal, message, now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
   const intent = chooseIntent(message);
-  const mayBeNamedOutstanding = /\\b(?:outstanding|pending|remaining|owed|due)\\b/i.test(message);
+  const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|due)\b/i.test(message);
   if (!intent && !mayBeNamedOutstanding) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
