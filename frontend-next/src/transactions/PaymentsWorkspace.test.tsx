@@ -52,13 +52,38 @@ describe("FM-01F Payments & Recurring workspace", () => {
     expect(screen.getAllByText(/External payment/)).toHaveLength(2);
   });
 
-  it("keeps recurring reminders as templates without creating future occurrence placeholders", () => {
-    setSharedPlanningRecords({ recurringTemplates: [{ id: "rent-template", name: "Rent", amount: 10000, nextDueDate: "2026-12-28", frequency: "monthly", kind: "Expense", active: true, endMode: "forever" }] });
-    const before = getWorkspaceSnapshot();
+  it("materializes due recurring dates and exposes Make payment and Mark missed actions", () => {
+    const current = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const due = new Date(current + "T00:00:00Z");
+    due.setUTCDate(due.getUTCDate() - 1);
+    const dueDate = due.toISOString().slice(0, 10);
+    setSharedPlanningRecords({ recurringTemplates: [{ id: "rent-template", name: "Rent", amount: 10000, nextDueDate: dueDate, startDate: dueDate, frequency: "monthly", kind: "Expense", active: true, endMode: "forever" }] });
     render(<PaymentsWorkspace />);
     fireEvent.click(screen.getByRole("tab", { name: "Recurring reminders" }));
     expect(screen.getByText("Rent")).toBeInTheDocument();
-    expect(getWorkspaceSnapshot().recurringOccurrences).toEqual(before.recurringOccurrences);
+    expect(screen.getByRole("heading", { name: "Due & upcoming occurrences" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Make payment" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("button", { name: "Mark missed" }).length).toBeGreaterThan(0);
+    expect(getWorkspaceSnapshot().recurringOccurrences.some(item => item.id === "rent-template::" + dueDate)).toBe(true);
+  });
+
+  it("records a recurring occurrence as externally paid without creating an Activity transaction", () => {
+    const current = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const due = new Date(current + "T00:00:00Z");
+    due.setUTCDate(due.getUTCDate() - 1);
+    const dueDate = due.toISOString().slice(0, 10);
+    setSharedPlanningRecords({ recurringTemplates: [{ id: "rent-template", name: "Rent", amount: 10000, nextDueDate: dueDate, startDate: dueDate, frequency: "monthly", kind: "Expense", active: true, endMode: "forever" }] });
+    render(<PaymentsWorkspace />);
+    fireEvent.click(screen.getByRole("tab", { name: "Recurring reminders" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Make payment" })[0]);
+    fireEvent.change(screen.getByLabelText("Amount paid (₹)"), { target: { value: "10000" } });
+    fireEvent.change(screen.getByLabelText("Actual payment source"), { target: { value: "external" } });
+    const beforeTransactions = getWorkspaceSnapshot().transactions.length;
+    fireEvent.click(screen.getByRole("button", { name: "Record payment" }));
+    const occurrence = getWorkspaceSnapshot().recurringOccurrences.find(item => item.id === "rent-template::" + dueDate);
+    expect(occurrence?.status).toBe("paid");
+    expect(occurrence?.paidAmount).toBe(10000);
+    expect(getWorkspaceSnapshot().transactions).toHaveLength(beforeTransactions);
   });
 
   it("opens the recurring form without posting a transaction", () => {
