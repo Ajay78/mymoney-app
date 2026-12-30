@@ -42,6 +42,17 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /₹100\.00/);
     assert.match(result.reply, /Food ₹100\.00/);
   });
+  it("supports previous-month transaction reporting", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.transactions.push({
+      id: "previous-month-expense", kind: "Expense", amount: 250, date: "2026-11-30", category: "Travel", accountId: "bank-1"
+    });
+    const result = await answerFinancialQuestion({
+      ...options, message: "How much did I spend last month?", readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "spending");
+    assert.match(result.reply, /2026-11 total ₹250\.00/);
+  });
   it("answers income and net cash flow without counting transfers", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "Show my income and cash flow this month" });
     assert.equal(result.financialIntent, "income");
