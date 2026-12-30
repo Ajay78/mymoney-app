@@ -54,3 +54,13 @@ Do not mark a release as production-accepted merely because its PR was merged or
 
 
 | [#389](https://github.com/Ajay78/mymoney-app/pull/389) | `f1603bd8718abb10ad0a062f80c6f4b783e5dcd3` (2026-12-30) | Fixed Dashboard “Add a record” quick capture: Expense, Income, Investment and Transfer open the existing Activity entry form with the type preselected; form scrolls into view; Lending repayment routes to Lending. Moved the compact dynamic light/dark toggle to the top bar and removed duplicate Appearance controls from Customize and Settings. Reuses existing validation and save logic; no parallel persistence path or new record schema. | Exact-head CI run [52732504298](https://github.com/Ajay78/mymoney-app/actions/runs/52732504298) passed TypeScript, ESLint, unit tests and production build for `e65306cb7527b82e1a066a8bf9df54bd8554779b`. Staging preview/user iPhone acceptance not independently recorded at merge. | User explicitly authorized merge and production deployment (“Merge to prod”; “Fix and merge”; “Merge”). Production Pages deployment is pending independent workflow dispatch and verification. No Worker, D1, Cloudflare configuration, authentication, backup or existing financial-data changes. Pages frontend only. |
+
+
+## Post-merge deployment handoff — PR #389
+
+PR #389 is merged to `main`, but production deployment is still pending. The user has explicitly authorized production deployment. Provide this manual workflow link immediately after the merge and keep it visible in the release handoff:
+
+- **Run the manual Next production Pages deployment:** https://github.com/Ajay78/mymoney-app/actions/workflows/deploy-next-production-pages.yml
+- **Production URL:** https://mymoney-next.pages.dev
+
+The workflow has not been dispatched or verified from this record. Do not describe PR #389 as deployed until a successful workflow run and deployed commit are confirmed. This handoff link is a required part of every applicable post-merge response, not something to provide only when asked.
