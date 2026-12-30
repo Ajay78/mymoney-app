@@ -32,7 +32,7 @@ describe("FM-01I Reports workspace", () => {
     expect(screen.queryByText("₹10,000")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("tab", { name: "Spending analysis" }));
-    fireEvent.click(screen.getByRole("button", { name: /Food/ }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Food/ })[0]);
     fireEvent.click(screen.getByRole("button", { name: /Groceries/ }));
 
     expect(onOpenTransaction).toHaveBeenCalledWith("groceries-report");
