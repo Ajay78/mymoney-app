@@ -1,0 +1,45 @@
+# Merge and Release Ledger
+
+Repository: `Ajay78/mymoney-app`  
+Last reconciled: 2026-12-30
+
+This ledger is the durable record of merged pull requests and release state. **A merge is not a production deployment.** Staging, production Pages, and Worker/D1 changes are tracked separately. Future merged PRs must be appended here with merge SHA/date, scope, CI evidence, staging acceptance, production deployment evidence, and explicit user authorization.
+
+## Recent merged PRs
+
+| PR | Merge commit | Scope | Validation / acceptance | Production status |
+|---|---|---|---|---|
+| [#375](https://github.com/Ajay78/mymoney-app/pull/375) | `b5959b2b23931c84a47637b1cb791634982f25d8` | Made Next production Pages and Worker GitHub workflows manual-only (`workflow_dispatch`). | Workflow changes reviewed. | Next production workflows are manual-only. The merge also triggered a legacy Cloudflare Worker build; the user explicitly approved disabling that legacy auto-deploy trigger, which was removed and verified absent. No Worker source/config, D1, bindings, secrets, domains, or auth changes were made. |
+| [#376](https://github.com/Ajay78/mymoney-app/pull/376) | `f899454672fa773778ef32aa7fac7b70589827c2` | Separated funding/reserve account from actual payment source; added external payment option, per-occurrence payment history, partial payments, Make payment / Mark missed, and link-integrity safeguards. | CI run 1628 passed typecheck, lint, tests, build. User accepted payment-source and per-payment history workflow on iPhone; recurring occurrence workflow was subsequently accepted through #378. | No production deployment recorded for this PR. |
+| [#377](https://github.com/Ajay78/mymoney-app/pull/377) | `4d8879629b66d91fe083a03bb2ca25781063cd3f` | Aligned effective-date reporting and split expense category allocation across Dashboard, Reports, Calendar and exports. | CI run 1634 passed typecheck, lint, tests, build; staging preview deployed; user confirmed original reporting scenarios on Next staging. | No production deployment recorded. |
+| [#378](https://github.com/Ajay78/mymoney-app/pull/378) | `d4a8c1755489c52f27c2c98e95233cf10a2e3187` | Fixed recurring occurrence materialization after async workspace hydration; retained deterministic IDs and 90-day horizon. | CI run 1640 passed. User accepted staging; production acceptance confirmed on iPhone. | User authorized production deployment. Pages workflow run 52686641358 completed successfully for commit `d4a8c17`. |
+| [#379](https://github.com/Ajay78/mymoney-app/pull/379) | `0024a173572f5f39e7dfefb9217fc6ce714aaf75` | Added Dashboard Payment Radar grouping overdue, due today and next five days. | CI run 52687701906 passed. | User authorized production deployment. Pages workflow run 52689307013 completed successfully for commit `0024a17`. |
+| [#380](https://github.com/Ajay78/mymoney-app/pull/380) | `7890129b55a97aa42729044b604fd7f7c6edc556` | Protected local workspace during browser-storage quota failures; prevents overwriting local data when a safety archive cannot be written. | CI run 52689870571 passed typecheck, lint, tests, build. | User requested production deployment. Pages workflow run 52690452013 completed successfully for commit `7890129b`. |
+| [#381](https://github.com/Ajay78/mymoney-app/pull/381) | `a97ded712d5eb6a9598adf8159c8f15921745c48` | Restored account count and distinct purpose count in Accounts overview. | CI run 1651 passed. User confirmed production acceptance. | User authorized production deployment. Pages workflow run 52695736616 completed successfully for commit `a97ded7`. |
+| [#382](https://github.com/Ajay78/mymoney-app/pull/382) | `dbba2fb0764987c20265ffbf08342999d558e032` | Connected Dashboard Goals to canonical goal ledger and aligned Budget effective-date actuals. | CI run 52713159317 passed typecheck, lint, tests, build and both staging Pages checks. | User authorized production deployment. Production Pages workflow run 52713346375 completed successfully on main at docs-updated commit `13e766a648d054524baf4b29e9165b5dcb0b8f8a`. No Worker/D1 deployment. |
+| [#383](https://github.com/Ajay78/mymoney-app/pull/383) | `891e7d61bc49a1fcee9f3fa3a378a91c973d421a` | FM-01H Investments & Wealth: explicit holding contributions, atomic Activity + contribution record, return percentage, safe archive/restore, valuation source. | CI run 1655 passed typecheck, lint, unit tests and production build. Consolidated iPhone staging acceptance remains pending. | **Merged to main only. Not deployed to production.** |
+| [#384](https://github.com/Ajay78/mymoney-app/pull/384) | `df18a26fccb00911bc61b1c3f93abad8024996b9` | FM-01I Reports and Calendar parity safeguards; added Reports UI tests and corrected exact 30/60/90-calendar-day forecast boundaries. | CI run 1660 passed 645 unit tests, typecheck, lint and production build. Consolidated iPhone staging acceptance remains pending. | **Merged to main only. Not deployed to production.** No push-triggered production workflow run was found for the merge commit. |
+
+## Current release position
+
+- Latest feature merges #383 and #384 are on `main`.
+- Neither #383 nor #384 has been deployed to production as of this ledger checkpoint.
+- Next production Pages deployment is manual-only. Use the [manual Next production Pages workflow](https://github.com/Ajay78/mymoney-app/actions/workflows/deploy-next-production-pages.yml) only after explicit user authorization.
+- Production URL: https://mymoney-next.pages.dev
+- Staging URL: https://mymoney-next-staging.pages.dev
+- Personal Lending remains frozen.
+- No Worker or D1 deployment is implied by any Pages deployment.
+
+## Required entry format for every future merge
+
+For each merged PR, append:
+1. PR number and title, with URL.
+2. Merge commit SHA and merge date.
+3. Scope and material financial/data-safety implications.
+4. Exact-head CI run and outcome.
+5. Staging preview and user acceptance status.
+6. Production deployment status; if deployed, workflow run ID, deployed commit and URL.
+7. Worker/D1/configuration impact, explicitly stating none when applicable.
+8. The user's explicit merge/deployment authorization.
+
+Do not mark a release as production-accepted merely because its PR was merged or its CI passed.
