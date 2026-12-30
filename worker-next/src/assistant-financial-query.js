@@ -57,7 +57,7 @@ function transactionTotals(collections, period, cutoff) {
     if (!isRecord(loan) || !Array.isArray(loan.repayments)) continue;
     for (const repayment of loan.repayments) {
       if (isRecord(repayment) && typeof loan.id === "string" && typeof repayment.id === "string") {
-        repaymentByKey.set(String(loan.id) + ":" + String(repayment.id), { loan, repayment });
+        const key = String(loan.id) + ":" + String(repayment.id);\n        if (repaymentByKey.has(key)) repaymentByKey.set(key, null);\n        else repaymentByKey.set(key, { loan, repayment });
       }
     }
   }
