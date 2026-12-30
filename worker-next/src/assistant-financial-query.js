@@ -580,10 +580,15 @@ function answerListIntent(intent, collections) {
 
 function chooseIntent(message) {
   const query = message.toLowerCase();
+  const listIntent = chooseListIntent(query);
+  if (listIntent) return listIntent;
+  if (/\\b(?:outstanding|pending|remaining|owed|due)\\b/i.test(query)
+    && /\\b(?:borrower|borrowers|lent|lending|loan)\\b/i.test(query)
+    && requestedEntityName(message)) return "borrower_outstanding";
   if (/overall financial picture|financial summary|all my finances|complete financial picture/.test(query)) return "overview";
   if (/net worth|total wealth|wealth breakdown|assets and liabilities/.test(query)) return "net_worth";
   if (/investment|portfolio|mutual fund|stock holding|invested|investment return/.test(query)) return "investments";
-  if (/money lent|\blent\b|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
+  if (/money lent|\\blent\\b|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
   if (/liabilit|home loan|personal loan|vehicle loan|credit card balance|emi total|outstanding loan|how much.*owe|debt/.test(query)) return "liabilities";
   if (/budget|planned vs actual|budget remaining/.test(query)) return "budgets";
   if (/saving goal|savings goal|goal progress|goal contribution|how much.*saved/.test(query)) return "goals";
@@ -594,7 +599,6 @@ function chooseIntent(message) {
   if (/spend|expense|monthly expense|monthly spending|category spend/.test(query)) return "spending";
   return null;
 }
-
 function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
   const transactionData = transactionTotals(collections, period, periodCutoff);
   const accounts = accountBalances(collections, asOfDate);
