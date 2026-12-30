@@ -17,6 +17,8 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [inputFocused, setInputFocused] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const transcriptRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLElement>(null);
 
@@ -27,6 +29,7 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
     const updateViewport = () => {
       overlay.style.setProperty("--assistant-visual-top", `${viewport?.offsetTop ?? 0}px`);
       overlay.style.setProperty("--assistant-visual-height", `${viewport?.height ?? window.innerHeight}px`);
+      setKeyboardOpen(Boolean(viewport && window.innerHeight - viewport.height > 120));
     };
     updateViewport();
     viewport?.addEventListener("resize", updateViewport);
@@ -105,7 +108,7 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
           ))}
           {busy && <div className="assistant-message assistant-message--assistant assistant-typing" role="status">Thinking…</div>}
         </div>
-        {messages.length === 1 && <div className="assistant-suggestions" aria-label="Suggested questions">
+        {messages.length === 1 && !inputFocused && !keyboardOpen && <div className="assistant-suggestions" aria-label="Suggested questions">
           <p>Try asking</p>
           {suggestions.map(prompt => <button type="button" key={prompt} disabled={busy} onClick={() => void sendMessage(prompt)}>{prompt}<span aria-hidden="true">↗</span></button>)}
         </div>}
@@ -117,6 +120,8 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
               id="assistant-message"
               value={draft}
               onChange={event => setDraft(event.target.value)}
+              onFocus={() => setInputFocused(true)}
+              onBlur={() => setInputFocused(false)}
               placeholder="Ask about using My Money…"
               maxLength={800}
               autoComplete="off"
