@@ -1,4 +1,5 @@
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import "./assistant.css";
 
 type Message = { id: number; role: "user" | "assistant"; content: string };
@@ -21,7 +22,7 @@ export default function AssistantPanel() {
   useEffect(() => {
     if (open) {
       window.setTimeout(() => inputRef.current?.focus(), 0);
-      endRef.current?.scrollIntoView({ block: "end" });
+      endRef.current?.scrollIntoView?.({ block: "end" });
     }
   }, [open, messages, busy]);
 
