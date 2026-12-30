@@ -45,3 +45,21 @@ The request-count cap is deliberately conservative, not an exact Neuron meter. A
 - Worker staging build / dry run.
 - Isolated staging Worker deployment and synthetic-data smoke test, once deployment permissions and staging isolation are confirmed.
 - iPhone Safari chat-shell acceptance before calling the first user-facing phase complete.
+
+## Chat interface progress — 30 December 2026
+
+The first iPhone-friendly chat surface is now implemented on this branch:
+
+- Added a compact **Ask AI** entry point in the shared app header; it does not add a permanent bottom-navigation tab or change the selected workspace.
+- Added a full-screen mobile chat surface and a centred desktop panel, using the existing design tokens and light/dark theme variables.
+- Includes an app-help-only scope notice, suggested questions, loading/error states, an 800-character input limit, accessible labels, Escape-to-close and safe-area-aware iPhone spacing.
+- Sends only the current message to the same-origin `POST /api/assistant/chat` endpoint with same-origin credentials and no-store caching.
+- The UI does not persist chat messages or conversation history. It does not call workspace APIs or expose financial data/actions.
+- Added component tests for request shape, service errors and close behaviour, plus an app-shell entry/close test.
+
+### Validation status
+
+- Source changes are committed on `ai-assistant-staging`; latest commit: `c0eabf7b41ce7a9caf5b4593e06fc5edebbe9552`.
+- No frontend or Worker CI run is available for this commit yet. The existing frontend workflow runs on pull requests to its configured base branches, not on pushes to this isolated branch. A PR has deliberately not been opened because the slice is not yet validated.
+- Typecheck, lint, unit tests and production build remain **unverified**. Do not treat the UI or backend slice as accepted or ready for deployment.
+- No staging Worker deployment or model inference has occurred. Cloudflare account plan/free-usage posture still needs verification before live inference.
