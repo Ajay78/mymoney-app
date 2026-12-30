@@ -251,6 +251,32 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
 function App() {
   const [appearance, setAppearance] = useState<AppearancePreference>(() => { try { const saved = localStorage.getItem("mymoney-appearance"); return saved === "dark" || saved === "system" ? saved : "light"; } catch { return "light"; } });
   const [assistantOpen, setAssistantOpen] = useState(false);
+  useEffect(() => {
+    if (!assistantOpen) return;
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const html = document.documentElement;
+    const previous = {
+      bodyPosition: body.style.position,
+      bodyTop: body.style.top,
+      bodyWidth: body.style.width,
+      bodyOverflow: body.style.overflow,
+      htmlOverflow: html.style.overflow,
+    };
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    return () => {
+      body.style.position = previous.bodyPosition;
+      body.style.top = previous.bodyTop;
+      body.style.width = previous.bodyWidth;
+      body.style.overflow = previous.bodyOverflow;
+      html.style.overflow = previous.htmlOverflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, [assistantOpen]);
   const [writeLock, setWriteLock] = useState(getWorkspaceWriteLock);
   useEffect(() => subscribeWorkspaceWriteLock(setWriteLock), []);
   const [systemDark, setSystemDark] = useState(() => typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)").matches : false);
