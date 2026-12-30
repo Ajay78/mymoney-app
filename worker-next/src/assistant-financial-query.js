@@ -108,8 +108,31 @@ function investmentTotals(c, asOf) {
   }
   return { current, invested, gain: current - invested, count: holdings.length, incomplete };
 }
+function anniversaryDate(startDate, months) {
+  if (!isDate(startDate) || !Number.isInteger(months) || months < 0) return null;
+  const [year, month, day] = startDate.split("-").map(Number);
+  const index = year * 12 + month - 1 + months;
+  const targetYear = Math.floor(index / 12), targetMonth = index % 12;
+  const last = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  return [String(targetYear).padStart(4, "0"), String(targetMonth + 1).padStart(2, "0"), String(Math.min(day, last)).padStart(2, "0")].join("-");
+}
+function lendingMonths(startDate, endDate) {
+  if (!isDate(startDate) || !isDate(endDate) || endDate < startDate) return null;
+  if (endDate === startDate) return 0;
+  const [sy, sm] = startDate.split("-").map(Number), [ey, em] = endDate.split("-").map(Number);
+  const difference = (ey - sy) * 12 + em - sm;
+  for (let count = 1; count <= difference + 1; count++) {
+    const anniversary = anniversaryDate(startDate, count);
+    const [year, month, day] = anniversary.split("-").map(Number);
+    const stamp = Date.UTC(year, month - 1, day);
+    const from = day === 1 ? new Date(Date.UTC(year, month - 2, 25)).toISOString().slice(0, 10) : new Date(stamp - 5 * 86400000).toISOString().slice(0, 10);
+    const to = day === 1 ? [String(year).padStart(4, "0"), String(month).padStart(2, "0"), "05"].join("-") : new Date(stamp + 5 * 86400000).toISOString().slice(0, 10);
+    if (endDate >= from && endDate <= to) return count;
+  }
+  return (ey - sy) * 12 + em - sm;
+}
 function lendingTotals(c, asOf) {
-  let principal = 0, interestDue = 0, interestReceived = 0, writtenOff = 0, incomplete = false;
+  let principal = 0, interestDue = 0, interestReceived = 0, writtenOff = 0, accruedInterest = 0, incomplete = false;
   for (const loan of rows(c, "lendingLoans")) {
     if (!record(loan) || loan.balanceAffecting === false || !isDate(loan.date) || loan.date > asOf) continue;
     const original = paise(loan.principal);
@@ -120,7 +143,7 @@ function lendingTotals(c, asOf) {
       for (const [field, target] of [["principal", "returned"], ["interestDue", "due"], ["interest", "received"], ["interestWrittenOff", "written"]]) {
         const amount = paise(repayment[field] ?? 0);
         if (amount === null || amount < 0) { incomplete = true; continue; }
-        if (target === "returned") returned = add(returned, amount);
+        if (target === "returned") { returned = add(returned, amount); if (amount > 0) lastPrincipalDate = repayment.date; }
         else if (target === "due") interestDue = add(interestDue, amount);
         else if (target === "received") interestReceived = add(interestReceived, amount);
         else writtenOff = add(writtenOff, amount);
@@ -254,7 +277,7 @@ function formatAnswer(intent, c, asOf, period) {
   } else if (intent === "budgets") answer = budgets.count ? "For " + period + ", planned budgets total " + inr(budgets.planned) + " and matching-category recorded expenses total " + inr(budgets.actual) + ". " + (budgets.remaining >= 0 ? inr(budgets.remaining) + " remains." : inr(-budgets.remaining) + " over plan.") : "I couldn't find budget records for " + period + ".";
   else if (intent === "goals") answer = "Across " + goals.count + " savings goal(s), recorded progress is " + inr(goals.saved) + " against targets of " + inr(goals.target) + "; remaining target gap is " + inr(goals.remaining) + ".";
   else if (intent === "payments") answer = payments.count ? "Known upcoming one-time commitments and next scheduled recurring expenses total " + inr(payments.due) + " from " + asOf + " onward (recurring items use each template’s next due date). Next: " + payments.next.name + " on " + payments.next.date + " (" + inr(payments.next.amount) + ")." : "No upcoming payment commitments or active recurring expenses were found from " + asOf + " onward.";
-  else if (intent === "lending") answer = "Recorded principal still owed to you is " + inr(lending.principal) + ". Recorded interest due is " + inr(lending.interestDue) + ", interest received " + inr(lending.interestReceived) + ", written off " + inr(lending.writtenOff) + ", leaving recorded unpaid interest of " + inr(lending.interestPending) + ". This is based on stored repayment entries; it does not invent unrecorded accrued interest.";
+  else if (intent === "lending") answer = "Recorded principal still owed to you is " + inr(lending.principal) + ". Recorded and accrued interest due is " + inr(lending.interestDue) + " (including estimated current accrual of " + inr(lending.accruedInterest) + "), interest received " + inr(lending.interestReceived) + ", written off " + inr(lending.writtenOff) + ", leaving recorded unpaid interest of " + inr(lending.interestPending) + ". This is based on stored repayment entries; it does not invent unrecorded accrued interest.";
   else if (intent === "liabilities") answer = "Recorded liabilities total " + inr(liabilities.total) + " outstanding across " + liabilities.count + " item(s), with recorded monthly EMIs totalling " + inr(liabilities.emi) + ".";
   else if (intent === "investments") answer = "Across " + investments.count + " active investment holding(s), current recorded value is " + inr(investments.current) + " against invested basis of " + inr(investments.invested) + ", a recorded gain/loss of " + inr(investments.gain) + ". Values use the latest stored valuations and are not live market prices.";
   else if (intent === "net_worth") {
