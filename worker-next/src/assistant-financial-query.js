@@ -227,14 +227,20 @@ function lendingMonthCount(startDate, endDate) {
 function lendingTotals(collections, asOfDate) {
   let principal = 0, storedInterestDue = 0, interestReceived = 0, writtenOff = 0, accruedInterest = 0, incomplete = false;
   for (const loan of rows(collections, "lendingLoans")) {
-    if (!isRecord(loan) || loan.balanceAffecting === false || !isDate(loan.date) || loan.date > asOfDate) continue;
+    if (!isRecord(loan) || loan.balanceAffecting === false) continue;
+    if (loan.balanceAffecting !== undefined && typeof loan.balanceAffecting !== "boolean") { incomplete = true; continue; }
+    if (!isDate(loan.date)) { incomplete = true; continue; }
+    if (loan.date > asOfDate) continue;
     const original = toPaise(loan.principal);
     if (original === null || original < 0) { incomplete = true; continue; }
+    if (loan.repayments !== undefined && !Array.isArray(loan.repayments)) { incomplete = true; continue; }
     let returned = 0, interestStart = loan.date;
     for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
       if (!isRecord(repayment) || repayment.balanceAffecting === false) continue;
+      if (repayment.balanceAffecting !== undefined && typeof repayment.balanceAffecting !== "boolean") { incomplete = true; continue; }
       if (!isDate(repayment.date)) { incomplete = true; continue; }
       if (repayment.date > asOfDate) continue;
+      if (repayment.date < loan.date) { incomplete = true; continue; }
       for (const [field, kind] of [["principal", "principal"], ["interestDue", "due"], ["interest", "received"], ["interestWrittenOff", "writtenOff"]]) {
         const amount = toPaise(repayment[field] ?? 0);
         if (amount === null || amount < 0) { incomplete = true; continue; }
@@ -249,6 +255,7 @@ function lendingTotals(collections, asOfDate) {
     const outstanding = Math.max(0, original - returned);
     principal = add(principal, outstanding);
     const rate = numeric(loan.monthlyInterestRate);
+    if (loan.monthlyInterestRate !== undefined && (!Number.isFinite(rate) || rate < 0)) incomplete = true;
     if (outstanding > 0 && Number.isFinite(rate) && rate > 0) {
       const months = lendingMonthCount(interestStart, asOfDate);
       if (months === null) incomplete = true;
