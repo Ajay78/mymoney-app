@@ -527,8 +527,16 @@ function chooseListIntent(query) {
 }
 
 function requestedEntityName(query) {
-  const match = query.match(/\b(?:for|of|named|name)\s+["']?([^?.,]+?)["']?\s*$/i);
-  return match?.[1]?.trim() ?? null;
+  const patterns = [
+    /\bfor\s+["']?([a-z0-9][a-z0-9 .&'-]*?)["']?\s+(?:borrower|loan)\b/i,
+    /\b(?:borrower|loan)\s+["']?([a-z0-9][a-z0-9 .&'-]*?)["']?\s+(?:outstanding|pending|remaining|owed|due)\b/i,
+    /\b(?:for|named|name)\s+["']?([^?.,]+?)["']?\s*\??$/i
+  ];
+  for (const pattern of patterns) {
+    const match = query.match(pattern);
+    if (match?.[1]) return match[1].trim().replace(/\s+(?:borrower|loan)$/i, "");
+  }
+  return null;
 }
 function lendingBorrowerName(loan) {
   for (const field of ["borrowerName", "borrower", "name", "personName"]) {
@@ -686,6 +694,10 @@ export async function answerFinancialQuestion({ db, principal, message, now = ne
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
+  if (!targeted && intent?.startsWith("list_")) {
+    const list = answerListIntent(intent, snapshot.collections);
+    return Object.freeze({ reply: list, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: intent, asOfDate, warnings: Object.freeze([]) });
+  }
   if (targeted) return Object.freeze({ reply: targeted.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: targeted.intent, asOfDate, warnings: Object.freeze([]) });
   if (!intent) return null;
   const { period, cutoff } = resolvePeriod(message, asOfDate);
