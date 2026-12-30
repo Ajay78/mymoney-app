@@ -431,8 +431,22 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - GitHub Actions run #1623 passed: TypeScript typecheck, ESLint, unit tests and production build.
 - Cloudflare Pages deployment for `mymoney-staging` passed: https://6c43724b.mymoney-staging.pages.dev
 - Cloudflare Pages deployment for `mymoney-next-staging` passed: https://a3bc93d3.mymoney-next-staging.pages.dev
-- iPhone acceptance for future-dated transaction visibility/status and split-expense category/export behaviour is still pending user confirmation.
+- User confirmed iPhone staging acceptance for future-dated transaction visibility/status and split-expense category/export behaviour on 30 December 2026.
 - The cross-module shared-fixture reconciliation is still outstanding; the focused PR tests do not by themselves close that broader audit item.
 - PR #377 remains open and unmerged. No production deployment, D1/schema, Cloudflare configuration, authentication, migration or real financial data changes were made. Personal Lending remains frozen.
 
-**Updated audit disposition:** CI and both Pages staging deployments are green. Await iPhone staging acceptance and complete the shared cross-module fixture reconciliation before marking the consolidated audit complete.
+**Updated audit disposition:** CI, both Pages staging deployments and user iPhone acceptance are complete. The shared cross-module fixture reconciliation remains outstanding before the consolidated audit can be marked complete.
+ 
+## 17. Recurring payment action gap found during acceptance follow-through — 30 December 2026
+
+- User reported that recurring reminders still had no visible **Mark paid / Make payment** action.
+- Source review confirmed the gap: Calendar projected recurring dates, but the Payments & Recurring workspace only listed saved templates and already-persisted occurrence history. The UI had no actionable queue for generated due dates. A regression test explicitly asserted that future occurrence placeholders were not persisted.
+- PR #376 now materializes due and near-term occurrences individually (overdue dates plus the next 90 days) and adds **Make payment** and **Mark missed** actions for each open occurrence.
+- The payment form supports partial payments and an explicit actual payment source. Selecting an external source records bill payment/history only and does not post an Activity transaction or debit a My Money account. Account payments require choosing the account that actually paid; the reminder's funding/reserve account is not preselected.
+- New regression coverage verifies occurrence materialization, Make payment / Mark missed availability, and external payment completion without an Activity transaction.
+- GitHub Actions run #1628 passed typecheck, ESLint, unit tests and production build for commit `3089d83304f8a3821b3b2565f30a0a5aba723758`.
+- The corresponding `mymoney-staging` Pages preview deployed successfully: https://46a5fcf8.mymoney-staging.pages.dev. The new recurring action workflow still requires user iPhone staging acceptance.
+- The legacy Worker branch-preview check remains failed/not deployed because the isolated previews D1 binding is not configured; production D1 must not be reused.
+- PR #376 remains open and unmerged. No production deployment, D1/schema, Cloudflare configuration, authentication, migration or real financial data changes were made. Personal Lending remains frozen.
+
+**Audit disposition:** Recurring payment actions are now implemented and automated validation/staging deployment are green; iPhone acceptance remains pending. The consolidated cross-module fixture reconciliation also remains open.
