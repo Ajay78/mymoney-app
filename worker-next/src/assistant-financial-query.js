@@ -339,10 +339,12 @@ function budgetTotals(collections, period, transactionData) {
 }
 
 function paymentTotals(collections, asOfDate) {
-  let due = 0, incomplete = false, next = null;
-  let count = 0;
+  let due = 0, incomplete = false, next = null, count = 0;
   for (const item of rows(collections, "paymentCommitments")) {
-    if (!isRecord(item) || ["paid", "cancelled"].includes(item.status) || !isDate(item.dueDate) || item.dueDate < asOfDate) continue;
+    if (!isRecord(item)) { incomplete = true; continue; }
+    if (["paid", "cancelled"].includes(item.status)) continue;
+    if (!isDate(item.dueDate)) { incomplete = true; continue; }
+    if (item.dueDate < asOfDate) continue;
     const amount = toPaise(item.amount), paid = toPaise(item.paidAmount ?? 0);
     if (amount === null || paid === null || amount < 0 || paid < 0) { incomplete = true; continue; }
     const remaining = Math.max(0, amount - paid);
@@ -352,7 +354,8 @@ function paymentTotals(collections, asOfDate) {
   }
   const occurrenceKeys = new Set();
   for (const occurrence of rows(collections, "recurringOccurrences")) {
-    if (!isRecord(occurrence) || ["paid", "missed"].includes(occurrence.status)) continue;
+    if (!isRecord(occurrence)) { incomplete = true; continue; }
+    if (["paid", "missed"].includes(occurrence.status)) continue;
     if (!isDate(occurrence.dueDate)) { incomplete = true; continue; }
     if (occurrence.dueDate < asOfDate) continue;
     const amount = toPaise(occurrence.amount), paid = toPaise(occurrence.paidAmount ?? 0);
@@ -365,9 +368,11 @@ function paymentTotals(collections, asOfDate) {
     if (!next || occurrence.dueDate < next.date) next = { date: occurrence.dueDate, amount: remaining, name: String(occurrence.name ?? "Recurring payment") };
   }
   for (const template of rows(collections, "recurringTemplates")) {
-    if (!isRecord(template) || template.active === false || template.kind !== "Expense") continue;
+    if (!isRecord(template)) { incomplete = true; continue; }
+    if (template.active === false || template.kind !== "Expense") continue;
     const date = template.nextDueDate ?? template.nextDue;
-    if (!isDate(date) || date < asOfDate || occurrenceKeys.has(String(template.id) + "|" + date)) continue;
+    if (!isDate(date)) { incomplete = true; continue; }
+    if (date < asOfDate || occurrenceKeys.has(String(template.id) + "|" + date)) continue;
     const amount = toPaise(template.amount);
     if (amount === null || amount < 0) { incomplete = true; continue; }
     due = add(due, amount); count++;
