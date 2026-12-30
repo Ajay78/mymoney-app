@@ -155,6 +155,19 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /₹600\.00/);
     assert.match(result.reply, /Internet/);
   });
+  it("lists exactly the requested next two upcoming payments in due-date order", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.paymentCommitments.push({
+      id: "payment-sooner", name: "Mobile Bill", amount: 250, paidAmount: 0, dueDate: "2026-12-30", status: "pending"
+    });
+    const result = await answerFinancialQuestion({
+      ...options, message: "Upcoming 2 payments", readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "upcoming_payment_list");
+    assert.match(result.reply, /Mobile Bill.*2026-12-30.*₹250\.00/);
+    assert.match(result.reply, /Internet.*2026-12-30.*₹100\.00/);
+    assert.doesNotMatch(result.reply, /total|₹600\.00|Insurance/);
+  });
   it("forecasts the next 30 days from future transactions and recurring schedules", async () => {
     const financialSnapshot = structuredClone(snapshot);
     financialSnapshot.collections.paymentCommitments = [];
