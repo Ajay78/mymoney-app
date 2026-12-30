@@ -43,6 +43,8 @@ Navigation answers must reflect the real current app. There is no bottom-navigat
 
 ## 2. Selected next milestone — Stage 1: smarter app assistance
 
+**Baseline audit:** Completed against `main` at `29ed15b`. See [Stage 1 Baseline Audit & Knowledge Coverage](AI_ASSISTANT_STAGE1_BASELINE_AUDIT.md) for the inspected source files, module-by-module gaps, updated coverage and outstanding validation. The first implementation slice expands the canonical Worker app-knowledge prompt and its focused tests only.
+
 The next improvement is a focused knowledge and reliability pass. It does not expand the assistant's data permissions.
 
 ### Goals
@@ -155,5 +157,5 @@ For the assistant milestone and all future work:
 
 ## 6. Immediate next action
 
-Begin the Stage 1 baseline audit on a feature branch. First produce a concise, source-backed gap list of the assistant's current app-help answers and the actual module/navigation workflows. Implement only the verified gaps as one coherent staging-tested change. Do not add financial-data permissions or new infrastructure.
+The source-backed baseline audit is complete and the first app-knowledge/test update is prepared on a feature branch. Complete exact-head CI, review the staging preview and perform concise iPhone acceptance. Fix only verified issues, then request merge approval. Do not add financial-data permissions or new infrastructure.
 
