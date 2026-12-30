@@ -809,7 +809,10 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const intent = chooseIntent(message);
   const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|due)\b/i.test(message);
   const mayBeNamedInterest = /\binterest\b/i.test(message) && /\b(?:paid|received|from|by)\b/i.test(message);
-  if (!intent && !mayBeNamedOutstanding && !mayBeNamedInterest) return null;
+  const priorAssistant = Array.isArray(conversationHistory) ? conversationHistory.at(-1) : null;
+  const mayBeOutstandingFollowUp = /^(?:the\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i.test(message.trim()) &&
+    priorAssistant?.role === "assistant" && /I found multiple lending records for/i.test(priorAssistant.content);
+  if (!intent && !mayBeNamedOutstanding && !mayBeNamedInterest && !mayBeOutstandingFollowUp) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
   const followUp = resolveOutstandingFollowUp(message, conversationHistory, snapshot.collections, asOfDate);
