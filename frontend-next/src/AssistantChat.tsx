@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 
 type Message = { id: number; role: "assistant" | "user"; content: string };
 
@@ -93,7 +94,7 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
     void sendMessage(draft);
   }
 
-  return (
+  return createPortal(
     <section ref={overlayRef} className="assistant-overlay" role="dialog" aria-modal="true" aria-labelledby="assistant-title">
       <div className="assistant-panel">
         <header className="assistant-header">
@@ -136,6 +137,7 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
           <small>{draft.length}/800 · Messages aren’t saved in chat history.</small>
         </form>
       </div>
-    </section>
+    </section>,
+    document.body
   );
 }
