@@ -1,9 +1,30 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createFullTestSnapshot } from "../transactions/test-fixtures";
-import { mergeWorkspaceSnapshots, workspaceDataMatches } from "./workspace-sync-runtime";
+import { archiveLocalSnapshot, mergeWorkspaceSnapshots, workspaceDataMatches } from "./workspace-sync-runtime";
 
 
 describe("first secure sync local-data protection", () => {
+  it("does not fail local preservation when the browser localStorage quota is full", () => {
+    const snapshot = createFullTestSnapshot();
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("The quota has been exceeded.", "QuotaExceededError");
+    });
+
+    expect(archiveLocalSnapshot("test-workspace", snapshot)).toBe(false);
+
+    setItem.mockRestore();
+  });
+
+  it("writes a safety archive when browser storage is available", () => {
+    const snapshot = createFullTestSnapshot();
+    const keyPrefix = "mymoney-next:pre-remote-hydration:test-workspace:";
+    expect(archiveLocalSnapshot("test-workspace", snapshot)).toBe(true);
+    expect(Object.keys(localStorage).some(key => key.startsWith(keyPrefix))).toBe(true);
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(keyPrefix)) localStorage.removeItem(key);
+    }
+  });
+
   it("ignores device-only audit history when comparing financial workspace data", () => {
     const local = createFullTestSnapshot();
     const remote = structuredClone(local);
