@@ -9,7 +9,7 @@ describe("My Money assistant panel", () => {
     render(<AssistantPanel section="dashboard" />);
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     expect(screen.getByRole("dialog", { name: "My Money assistant" })).toBeInTheDocument();
-    expect(screen.getByText(/read-only monthly expense total only when you explicitly enable it/i)).toBeInTheDocument();
+    expect(screen.getByText(/read financial information across your My Money workspace/i)).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /Allow read-only financial access/i })).not.toBeChecked();
     expect(screen.getByText(/Off · No financial records are read/i)).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /Share current section/i })).not.toBeChecked();
