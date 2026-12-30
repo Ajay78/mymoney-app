@@ -80,7 +80,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
           </div>
         </section>
 
-        {storageError && <div className="dp-projection-warning" role="alert">Staging workspace is read-only because storage needs attention: {storageError}</div>}
+        {storageError && <div className="dp-projection-warning" role="alert">Workspace is read-only because storage needs attention: {storageError}</div>}
         {model.projectionIssueCount > 0 && <div className="dp-projection-warning" role="status">{model.projectionIssueCount} source record issue(s) need review. The Dashboard has not guessed missing amounts, dates or account links.</div>}
 
         {visibleSections.assets && <><section className="dp-hero" aria-labelledby="dp-position-title">
@@ -88,11 +88,11 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
             <div className="dp-hero-kicker"><span className="dp-live-dot" /> FINANCIAL POSITION <span className="dp-hero-period">AS OF {model.asOfDate}</span></div>
             <span className="dp-hero-label">Tracked account balances</span>
             <h2 id="dp-position-title">{mask(money(tracked))}</h2>
-            <p className="dp-hero-caption">Derived from this browser’s staging workspace and date-effective account projection. This is not a net-worth calculation.</p>
+            <p className="dp-hero-caption">Derived from saved records and date-effective account projection. This is not a net-worth calculation.</p>
             <div className="dp-hero-foot"><span>↗ <b>{model.accounts.length} tracked account{model.accounts.length === 1 ? "" : "s"}</b></span><span>Portfolio holdings shown separately below</span></div>
           </div>
           <div className="dp-asset-visual" aria-label="Tracked account balance mix">
-            <div className="dp-asset-ring" style={{ background: `conic-gradient(#86a85a 0 ${widths[0]}%, #7298a8 ${widths[0]}% ${widths[0] + widths[1]}%, #d3ad72 ${widths[0] + widths[1]}% 100%)` }}><div><span>ACCOUNTS</span><strong>{mask(money(tracked))}</strong><small>staging projection</small></div></div>
+            <div className="dp-asset-ring" style={{ background: `conic-gradient(#86a85a 0 ${widths[0]}%, #7298a8 ${widths[0]}% ${widths[0] + widths[1]}%, #d3ad72 ${widths[0] + widths[1]}% 100%)` }}><div><span>ACCOUNTS</span><strong>{mask(money(tracked))}</strong><small>account projection</small></div></div>
             <div className="dp-ring-legend"><span><i className="bank" />Bank</span><span><i className="invest" />Investment accounts</span><span><i className="cash" />Cash</span></div>
           </div>
         </section>
@@ -180,8 +180,8 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
         </section>}
 
         {visibleSections.goals && <section className="dp-goals" aria-labelledby="dp-goals-title">
-          <div className="dp-section-top"><div><p className="dp-eyebrow">INTENTIONAL MONEY</p><h2 id="dp-goals-title">Progress with a purpose.</h2></div><span className="dp-muted-tag">NOT CONNECTED</span></div>
-          <div className="dp-empty-state"><strong>Savings goals aren’t connected yet</strong><p>Goal targets and progress will appear here when the Budgets & Savings Goals module provides a canonical workspace source. No illustrative progress is mixed into your figures.</p></div>
+          <div className="dp-section-top"><div><p className="dp-eyebrow">INTENTIONAL MONEY</p><h2 id="dp-goals-title">Progress with a purpose.</h2></div><span className="dp-muted-tag">{model.goals.length} tracked</span></div>
+          {model.goals.length ? <div className="dp-goal-list">{model.goals.map((goal) => <article className="dp-goal-row" key={goal.id}><div className="dp-goal-heading"><span><strong>{goal.name}</strong><small>{mask(money(goal.saved))} saved of {mask(money(goal.target))}</small></span><b>{Math.round(goal.percentComplete)}%</b></div><div className="dp-goal-track" role="img" aria-label={`${goal.name}: ${Math.round(goal.percentComplete)}% complete`}><span style={{ width: `${goal.percentComplete}%` }} /></div><small className="dp-goal-status">{goal.planStatus === "behind-plan" ? "Behind plan" : goal.planStatus === "completed" ? "Completed" : goal.planStatus === "on-track" ? "On track" : "No monthly plan"}</small></article>)}</div> : <p className="dp-empty-state">No savings goals yet. Add a goal in Budgets & Savings Goals to see its progress here.</p>}
         </section>}
 
         {visibleSections.activity && <section className="dp-activity" id="dp-activity" aria-labelledby="dp-activity-title">
@@ -190,7 +190,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
         </section>}
 
 
-        <footer className="dp-footer"><span>MY MONEY <i>·</i> READ-ONLY DASHBOARD</span><span>Staging workspace · Values derived from source records</span></footer>
+        <footer className="dp-footer"><span>MY MONEY <i>·</i> READ-ONLY DASHBOARD</span><span>Values derived from source records</span></footer>
       </div>
 
       {quickAddOpen && <div className="dp-sheet-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setQuickAddOpen(false); }}><section className="dp-sheet" role="dialog" aria-modal="true" aria-labelledby="dp-sheet-title"><div className="dp-sheet-handle" /><div className="dp-section-top"><div><p className="dp-eyebrow">QUICK CAPTURE</p><h2 id="dp-sheet-title">What are we recording?</h2></div><Button variant="ghost" size="sm" onClick={() => { setQuickAddOpen(false); setSelectedQuickType(null); }}>Close</Button></div><div className="dp-quick-grid">{["Expense", "Income", "Investment", "Transfer", "Lending repayment"].map((item, index) => <button type="button" key={item} aria-pressed={selectedQuickType === item} onClick={() => setSelectedQuickType(item)}><span>{["−", "+", "↗", "⇄", "↩"][index]}</span>{item}</button>)}</div>{selectedQuickType ? <div className="dp-quick-preview"><strong>{selectedQuickType} selected</strong><p>Continue in the existing Activity workflow. The Dashboard does not create a parallel save path.</p><button className="dp-continue-link" type="button" onClick={() => onNavigate("activity")}>Continue to Activity <span>↗</span></button></div> : <p className="dp-flow-note">Choose an action to continue to the existing Activity workflow. Nothing is saved from this sheet.</p>}</section></div>}

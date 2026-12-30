@@ -43,6 +43,17 @@ describe("selectDashboardModel", () => {
     expect(categories.map((item) => [item.category, minorUnitsToRupeeNumber(item.amountMinor)])).toEqual([["Food", 600], ["Travel", 400]]);
   });
 
+  it("derives goal progress from the canonical goal ledger without mutating it", () => {
+    resetTransactionWorkspaceStore();
+    const workspace = cloneWorkspace();
+    workspace.goals = [{ id: "goal-trip", name: "Japan trip", target: 100000, saved: 30000, ledgerOpeningBalance: 20000, ledgerStartDate: "2026-12-01", monthlyContribution: 10000, planStartDate: "2026-12-01", planStartSaved: 20000 }];
+    workspace.goalEntries = [{ id: "goal-entry-1", goalId: "goal-trip", kind: "contribution", amount: 10000, date: "2026-12-10", source: "manual" }];
+    const before = JSON.stringify(workspace.goals);
+    const model = selectDashboardModel(workspace, "This month", today);
+    expect(model.goals).toEqual([expect.objectContaining({ id: "goal-trip", name: "Japan trip", saved: 30000, target: 100000, percentComplete: 30 })]);
+    expect(JSON.stringify(workspace.goals)).toBe(before);
+  });
+
   it("includes Lending principal and matched interest exactly once in account balance", () => {
     resetTransactionWorkspaceStore();
     const workspace = cloneWorkspace();

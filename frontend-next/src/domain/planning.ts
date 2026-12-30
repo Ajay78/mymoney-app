@@ -13,12 +13,12 @@ function minor(value: number): number {
 function fromMinor(value: number): number { return value / 100; }
 
 /** Expense-only budget actuals. A split receipt contributes each allocation to its category, but its parent total only once to the overall budget. */
-export function budgetActual(transactions: Transaction[], month: string, category: string): number {
+export function budgetActual(transactions: Transaction[], month: string, category: string, asOfDate?: string): number {
   if (!/^\d{4}-\d{2}$/.test(month)) return 0;
   const start = `${month}-01`;
   const nextMonth = (() => { const [year, monthNumber] = month.split("-").map(Number); const d = new Date(Date.UTC(year, monthNumber, 1)); return d.toISOString().slice(0, 7); })();
   const end = `${nextMonth}-01`;
-  const totalMinor = transactions.filter((item) => item.kind === "Expense" && isDateOnly(item.date) && item.date >= start && item.date < end)
+  const totalMinor = transactions.filter((item) => item.kind === "Expense" && isDateOnly(item.date) && item.date >= start && item.date < end && (!asOfDate || item.date <= asOfDate))
     .reduce((sum, item) => {
       if (category === "__overall__") return sum + minor(item.amount);
       if (Array.isArray(item.allocations) && item.allocations.length > 0) {

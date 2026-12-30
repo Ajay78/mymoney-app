@@ -467,3 +467,15 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - The new recurring Make payment / Mark missed workflow in PR #376 still requires iPhone staging acceptance. Its CI and Pages staging deployment are green; see section 17.
 
 **Audit disposition:** The cross-module shared-fixture reconciliation is complete. The consolidated audit's remaining acceptance gate is the new recurring occurrence payment workflow in PR #376. No production deployment, D1/schema, Cloudflare configuration, authentication, migration or real financial data changes were made. Personal Lending remains frozen.
+
+
+## 19. Dashboard goals and budget effective dates — 30 December 2026
+
+- PR #382 connects the Dashboard Goals section to the canonical Goals ledger (workspace.goals and workspace.goalEntries). Goal cards show saved amount, target, percentage progress and plan status without mutating goal records.
+- Removed hard-coded “Staging workspace” and “staging projection” labels from Dashboard copy so production does not describe itself as staging.
+- Budget actuals now accept an explicit as-of date. The Planning workspace supplies the current app date, so future-dated transactions remain visible in Calendar but do not inflate current or prior budget actuals before their effective date.
+- Added regression tests for canonical goal progress and read-only behaviour, Dashboard goal rendering, and budget actuals on either side of a future transaction's effective date.
+- Initial PR #382 commit e75f6a8e4bc83c83a8d4883c3086488a0835a50a passed GitHub Actions run #1652 (TypeScript, ESLint, unit tests and production build).
+- User requested merge and production deployment on 30 December 2026. Final merge/deployment commit and production workflow result will be recorded after those operations are verified.
+
+**Audit disposition:** Dashboard Goals and budget effective-date parity are implemented and automated checks passed. Production deployment is not considered complete until the manual Pages workflow reports success for the merge commit.
