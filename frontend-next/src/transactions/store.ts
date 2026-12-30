@@ -385,8 +385,9 @@ function validatePlannedPaymentIntegrity(next: WorkspaceSnapshot, patch: Partial
   const occurrences = new Map(next.recurringOccurrences.map(item => [item.id, item]));
   const transactions = new Map(next.transactions.map(item => [item.id, item]));
   const paymentIds = new Set<string>();
+  const changedRecords = [...(patch.paymentCommitments ?? []), ...(patch.recurringOccurrences ?? [])];
 
-  for (const record of [...next.paymentCommitments, ...next.recurringOccurrences]) {
+  for (const record of changedRecords) {
     if (!Array.isArray(record.payments)) continue;
     for (const raw of record.payments) {
       if (!isRecord(raw)) throw new Error("Payment history contains an invalid entry. No changes were saved.");
