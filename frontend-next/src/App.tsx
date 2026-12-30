@@ -238,8 +238,8 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
 }
 
 type LoanFocus = { loanId: string; repaymentId?: string } | null;
-function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, appearance, onAppearanceChange, onOpenTransaction, onOpenLoan, onTransactionFocusHandled, onLoanFocusHandled }: {
-  section: SectionId; onNavigate: (section: SectionId) => void; focusTransactionId: string | null; focusLoan: LoanFocus; appearance: AppearancePreference; onAppearanceChange: (value: AppearancePreference) => void;
+function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, initialTransactionKind, onInitialTransactionKindHandled, appearance, onAppearanceChange, onOpenTransaction, onOpenLoan, onTransactionFocusHandled, onLoanFocusHandled }: {
+  section: SectionId; onNavigate: (section: SectionId) => void; focusTransactionId: string | null; focusLoan: LoanFocus; initialTransactionKind: "Expense" | "Income" | "Investment" | "Transfer" | null; onInitialTransactionKindHandled: () => void; appearance: AppearancePreference; onAppearanceChange: (value: AppearancePreference) => void;
   onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void;
   onTransactionFocusHandled: () => void; onLoanFocusHandled: () => void;
 }) {
@@ -251,7 +251,7 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
     <div className="more-menu-grid">{moreNav.map((item) => <button type="button" className="more-menu-card" key={item.id} onClick={() => onNavigate(item.id as SectionId)}><span className="more-menu-icon" aria-hidden="true"><NavIcon section={item.id as SectionId} /></span><span className="more-menu-copy"><strong>{item.label}</strong><small>{item.description}</small></span><span className="more-menu-arrow" aria-hidden="true">›</span></button>)}</div>
   </section>;
   if (section === "reports") return <ReportsWorkspace onOpenTransaction={onOpenTransaction} onBack={() => onNavigate("more")} />;
-  if (section === "activity") return <TransactionsWorkspace mode="activity" focusTransactionId={focusTransactionId} onFocusHandled={onTransactionFocusHandled} />;
+  if (section === "activity") return <TransactionsWorkspace mode="activity" focusTransactionId={focusTransactionId} onFocusHandled={onTransactionFocusHandled} initialTransactionKind={initialTransactionKind} onInitialTransactionKindHandled={onInitialTransactionKindHandled} />;
   if (section === "accounts") return <TransactionsWorkspace mode="accounts" />;
   if (section === "investments") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><InvestmentsWorkspace /></>;
   if (section === "wealth") return <><button type="button" className="workspace-back-link workspace-back-top" onClick={() => onNavigate("more")}>← Back to More</button><WealthWorkspace onNavigate={onNavigate} /></>;
@@ -280,6 +280,7 @@ function App() {
   });
   const [settingsReturnSection, setSettingsReturnSection] = useState<SectionId>("dashboard");
   const [focusTransactionId, setFocusTransactionId] = useState<string | null>(null);
+  const [initialTransactionKind, setInitialTransactionKind] = useState<"Expense" | "Income" | "Investment" | "Transfer" | null>(null);
   const [focusLoan, setFocusLoan] = useState<LoanFocus>(null);
   const [contextualSection, setContextualSection] = useState<SectionId | null>(() => {
     const requested = new URLSearchParams(window.location.search).get("section") as SectionId | null;
@@ -344,7 +345,14 @@ function App() {
     setActiveSection(destination);
   }
 
-  function openTransactionFromHealth(id: string) { setFocusTransactionId(id); setFocusLoan(null); navigateTo("activity"); }
+  function openTransactionFromHealth(id: string) { setFocusTransactionId(id); setFocusLoan(null); setInitialTransactionKind(null); navigateTo("activity"); }
+  function openDashboardQuickAdd(kind: "Expense" | "Income" | "Investment" | "Transfer" | "Lending repayment") {
+    setFocusTransactionId(null);
+    setFocusLoan(null);
+    if (kind === "Lending repayment") { setInitialTransactionKind(null); navigateTo("lending"); return; }
+    setInitialTransactionKind(kind);
+    navigateTo("activity");
+  }
   function openLoanFromHealth(loanId: string, repaymentId?: string) { setFocusLoan({ loanId, repaymentId }); setFocusTransactionId(null); navigateTo("lending"); }
 
   return (
@@ -379,7 +387,7 @@ function App() {
           <span>{writeLock.reason}. Your existing records are protected; editing and restore actions are paused until this operation is safely released.</span>
         </div>}
         <div className="content">
-          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} theme={theme} onThemeChange={(nextTheme) => setAppearance(nextTheme)} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} appearance={appearance} onAppearanceChange={setAppearance} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
+          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} onQuickAdd={openDashboardQuickAdd} theme={theme} onThemeChange={(nextTheme) => setAppearance(nextTheme)} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} initialTransactionKind={initialTransactionKind} onInitialTransactionKindHandled={() => setInitialTransactionKind(null)} appearance={appearance} onAppearanceChange={setAppearance} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
         </div>
       </section>
       <nav className="mobile-tabs" aria-label="Main navigation">
