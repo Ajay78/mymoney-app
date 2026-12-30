@@ -17,7 +17,7 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const transcriptEnd = useRef<HTMLDivElement>(null);
+  const transcriptRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -48,7 +48,9 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   useEffect(() => {
-    transcriptEnd.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
+    const transcript = transcriptRef.current;
+    if (!transcript) return;
+    transcript.scrollTo({ top: transcript.scrollHeight, behavior: "smooth" });
   }, [messages, busy]);
 
   async function sendMessage(value: string) {
@@ -97,14 +99,13 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
           <button type="button" className="assistant-close" onClick={onClose} aria-label="Close assistant">×</button>
         </header>
         <div className="assistant-scope-note">I can explain app features and navigation. I can’t access balances, transactions or personal financial data.</div>
-        <div className="assistant-transcript" aria-live="polite" aria-relevant="additions text">
+        <div ref={transcriptRef} className="assistant-transcript" aria-live="polite" aria-relevant="additions text">
           {messages.map(message => (
             <div className={`assistant-message assistant-message--${message.role}`} key={message.id}>
               <span>{message.content}</span>
             </div>
           ))}
           {busy && <div className="assistant-message assistant-message--assistant assistant-typing" role="status">Thinking…</div>}
-          <div ref={transcriptEnd} />
         </div>
         {messages.length === 1 && <div className="assistant-suggestions" aria-label="Suggested questions">
           <p>Try asking</p>
