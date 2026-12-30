@@ -71,7 +71,7 @@ export default function CalendarWorkspace({ onOpenTransaction, onOpenPlanning }:
   const calendarDays = Array.from({ length: dayCount }, (_, index) => shiftDate(calendarStart, index));
   const forecast = useMemo(() => {
     const start = today();
-    const end = shiftDate(start, forecastDays);
+    const end = shiftDate(start, forecastDays - 1);
     const existingOccurrenceIds = data.recurringOccurrences.map(item => item.id);
     const projectedOccurrences = data.recurringTemplates.flatMap(template => {
       try {

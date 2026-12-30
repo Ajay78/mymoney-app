@@ -82,4 +82,25 @@ describe("FM-01F Calendar and forecast", () => {
     expect(screen.getByText("1 planned event(s) in the selected horizon.")).toBeInTheDocument();
   });
 
+
+  it("uses an inclusive horizon of exactly 30 calendar days", () => {
+    const now = new Date();
+    const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const shift = (date: string, days: number) => {
+      const value = new Date(`${date}T00:00:00Z`);
+      value.setUTCDate(value.getUTCDate() + days);
+      return value.toISOString().slice(0, 10);
+    };
+    setSharedPlanningRecords({
+      paymentCommitments: [
+        { id: "inside-horizon", name: "Inside horizon", amount: 100, dueDate: shift(start, 29), status: "pending" },
+        { id: "outside-horizon", name: "Outside horizon", amount: 200, dueDate: shift(start, 30), status: "pending" },
+      ],
+    });
+    render(<CalendarWorkspace onOpenTransaction={vi.fn()} onOpenPlanning={vi.fn()} />);
+    expect(screen.getByText("1 planned event(s) in the selected horizon.")).toBeInTheDocument();
+    expect(screen.getByText(/₹100(?:\.00)?/)).toBeInTheDocument();
+    expect(screen.queryByText(/₹300(?:\.00)?/)).not.toBeInTheDocument();
+  });
+
 });
