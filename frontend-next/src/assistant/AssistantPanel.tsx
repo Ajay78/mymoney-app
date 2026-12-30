@@ -18,6 +18,7 @@ export default function AssistantPanel({ section }: { section: AssistantSection 
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
   const [shareSection, setShareSection] = useState(false);
+  const [allowMonthlySpending, setAllowMonthlySpending] = useState(false);
   const [error, setError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -32,6 +33,8 @@ export default function AssistantPanel({ section }: { section: AssistantSection 
   async function sendMessage(value: string) {
     const message = value.trim();
     if (!message || busy) return;
+    const oneTimeFinancialConsent = allowMonthlySpending;
+    setAllowMonthlySpending(false);
     setDraft("");
     setError("");
     setMessages(current => [...current, { id: Date.now(), role: "user", content: message }]);
@@ -42,7 +45,7 @@ export default function AssistantPanel({ section }: { section: AssistantSection 
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         cache: "no-store",
-        body: JSON.stringify({ message, ...(shareSection ? { screenContext: section } : {}) })
+        body: JSON.stringify({ message, ...(shareSection ? { screenContext: section } : {}), ...(oneTimeFinancialConsent ? { financialAccessConsent: true } : {}) })
       });
       const payload = await response.json().catch(() => ({})) as { reply?: string; message?: string };
       if (!response.ok || typeof payload.reply !== "string") {
@@ -75,7 +78,11 @@ export default function AssistantPanel({ section }: { section: AssistantSection 
           <button type="button" className="assistant-close" onClick={() => setOpen(false)} aria-label="Close assistant">×</button>
         </header>
         <div className="assistant-privacy" role="note">
-          Help with app features only. The assistant cannot see your accounts, transactions or financial records. Don't enter financial details.
+          By default, the assistant cannot see your financial records. For a current-month spending question only, you can allow one-time read access below. My Money calculates the total on its server; only the amount, month and completeness are sent to AI. Individual transactions are not shared, and nothing can be changed.
+        </div>
+        <div className="assistant-financial-consent">
+          <label><input type="checkbox" checked={allowMonthlySpending} onChange={event => setAllowMonthlySpending(event.target.checked)} aria-describedby="assistant-financial-consent-description" /> <span>Allow one-time access to my current-month spending</span></label>
+          <span id="assistant-financial-consent-description" className="assistant-context-description">{allowMonthlySpending ? "On for your next message only. It resets after sending." : "Off · No financial records will be read."}</span>
         </div>
         <div className="assistant-context-control">
           <label><input type="checkbox" checked={shareSection} onChange={event => setShareSection(event.target.checked)} aria-describedby="assistant-context-description" /> <span>Share current section</span></label>
