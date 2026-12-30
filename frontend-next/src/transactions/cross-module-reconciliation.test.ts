@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { selectDashboardExpenseCategories, selectDashboardModel } from "../dashboard/selectors";
+import { assertDateOnly } from "../domain/dates";
 import { selectUpcomingCommitments, selectWealthModel } from "../domain/wealth";
 import { createFullTestSnapshot } from "./test-fixtures";
 import { buildReportMonth, reportCsvRows } from "./reports";
@@ -11,7 +12,7 @@ import TransactionsWorkspace from "./TransactionsWorkspace";
 import { resetTransactionWorkspaceStore, setSharedTransactions } from "./store";
 import type { Transaction } from "./ledger";
 
-const asOfDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const asOfDate = assertDateOnly(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()));
 const futureDateValue = new Date(asOfDate + "T00:00:00Z");
 futureDateValue.setUTCDate(futureDateValue.getUTCDate() + 1);
 const futureDate = futureDateValue.toISOString().slice(0, 10);
