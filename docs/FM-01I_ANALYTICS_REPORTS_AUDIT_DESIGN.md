@@ -256,3 +256,30 @@ Next `staging-next`:
 - `frontend-next/src/transactions/ledger.ts` and account projection modules: account and transaction source semantics.
 - `frontend-next/src/transactions/test-fixtures.ts`: isolated synthetic test workspace.
 
+
+
+## 12. Implementation status reconciliation — 30 December 2026
+
+The original I0 design snapshot above is historical and its “Current Next state” description is no longer current. Source inspection of `main` on 30 December 2026 confirms:
+
+- More → Reports is wired to `ReportsWorkspace` in `frontend-next/src/App.tsx`; it is not a generic placeholder.
+- `frontend-next/src/transactions/reports.ts` contains pure selectors for month totals, category allocations, uncategorised spend, largest expenses, daily averages, recurring monthly estimates, threshold alerts, six-month trends, lifetime totals, category movements and CSV rows.
+- `ReportsWorkspace.tsx` provides the month selector, Overview and Spending Analysis tabs, monthly summary, savings definitions, cash-flow/lifetime totals, category drill-down, recurring estimate, six-month trends, month comparison, review alerts, CSV export and printable PDF statement.
+- Existing `reports.test.ts` covers core formula, period, split-allocation, future-date, recurring estimate, alert-threshold and CSV-row behaviour.
+- The reports workspace is read-only. Transaction drill-down opens the canonical Activity transaction; it does not edit report copies.
+
+### Current closeout status
+
+I1 selector implementation and core unit coverage are present in source. I2 Reports and Spending Analysis workspace is present. I3 CSV and printable PDF/statement output are present. These are implementation findings, not a claim of complete legacy parity or production acceptance.
+
+The remaining FM-01I work is I4 cross-module reconciliation and evidence:
+- Verify linked Lending interest appears once while principal and Pool movements remain excluded from income/expense.
+- Verify recurring/payment records do not duplicate linked actual transactions.
+- Verify Investment and Goal contribution links do not double-count activity.
+- Reconcile budget/category semantics and report totals against the same synthetic fixture used by source modules.
+- Inspect PDF pagination and long text on an actual generated statement, plus CSV special-character handling.
+- Complete responsive, light/dark and iPhone staging acceptance.
+
+A focused `ReportsWorkspace.test.tsx` has now been added to cover UI summary exclusion of future-dated transactions, split-expense category drill-down to the canonical Activity record, and unavailable savings rates when income is zero. Exact-head CI is required before these additions are considered validated.
+
+No new financial formula, threshold, data mutation, real-data migration, Worker/D1/auth/configuration change, production deployment or release approval is included in this closeout.
