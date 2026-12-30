@@ -65,3 +65,15 @@ PR #389 is merged to `main`, but production deployment is still pending. The use
 - **Production URL:** https://mymoney-next.pages.dev
 
 The workflow has not been dispatched or verified from this record. Do not describe PR #389 as deployed until a successful workflow run and deployed commit are confirmed. This handoff link is a required part of every applicable post-merge response, not something to provide only when asked.
+
+
+| [#390](https://github.com/Ajay78/mymoney-app/pull/390) | `e053cfd3a250b8742b67dff071c3cc248bead1c7` (2026-12-30) | Smoothly scrolls the page to the top whenever a workspace tab is selected, including tapping the already-active tab. Navigation-only UI behaviour; no financial calculations, records, persistence, schemas or data changes. | Exact-head CI run [52734637725](https://github.com/Ajay78/mymoney-app/actions/runs/52734637725) passed TypeScript typecheck, ESLint, unit tests and production build for `4e025b11bffe08f99817bbae4a0c89e399edcdc1`. Staging preview and iPhone acceptance not independently recorded. | **Merged; production deployment not authorized or performed.** Pages frontend only. No Worker, D1, Cloudflare configuration, authentication, backup or financial-data changes. User explicitly authorized merge with “Merge” on 2026-12-30. |
+
+## Post-merge deployment handoff — PR #390
+
+PR #390 is merged to `main`. Production deployment has not been authorized or performed. If the user later authorizes a production release, use the manual workflow:
+
+- **Manual Next production Pages workflow:** https://github.com/Ajay78/mymoney-app/actions/workflows/deploy-next-production-pages.yml
+- **Production URL:** https://mymoney-next.pages.dev
+
+Do not describe PR #390 as deployed until a successful workflow run and deployed commit are independently verified.
