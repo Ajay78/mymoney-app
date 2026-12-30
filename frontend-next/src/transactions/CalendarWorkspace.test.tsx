@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import CalendarWorkspace from "./CalendarWorkspace";
-import { resetTransactionWorkspaceStore, setSharedPlanningRecords } from "./store";
+import { resetTransactionWorkspaceStore, setSharedPlanningRecords, setSharedTransactions } from "./store";
 
 describe("FM-01F Calendar and forecast", () => {
   beforeEach(() => resetTransactionWorkspaceStore());
@@ -23,6 +23,17 @@ describe("FM-01F Calendar and forecast", () => {
     expect(onOpenPlanning).toHaveBeenCalledOnce();
     expect(screen.getByText("Planned expenses")).toBeInTheDocument();
     expect(screen.getByText("2 planned event(s) in the selected horizon.")).toBeInTheDocument();
+  });
+
+  it("keeps future-dated transactions visible with an explicit status", () => {
+    setSharedTransactions([{
+      id: "future-calendar", kind: "Expense", amount: 250, date: "2026-12-31",
+      title: "Future purchase", category: "Shopping",
+    }]);
+    render(<CalendarWorkspace onOpenTransaction={vi.fn()} onOpenPlanning={vi.fn()} />);
+    fireEvent.click(screen.getByRole("gridcell", { name: "2026-12-31, 1 events" }));
+    expect(screen.getByText("Future purchase")).toBeInTheDocument();
+    expect(screen.getByText("Future-dated")).toBeInTheDocument();
   });
 
   it("filters actual and scheduled events independently", () => {
