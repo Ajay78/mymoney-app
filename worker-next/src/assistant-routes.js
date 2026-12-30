@@ -9,7 +9,7 @@ function reply(body,status=200){return new Response(JSON.stringify(body),{status
 function fail(code,message,status){throw Object.assign(new Error(message),{code,status});}
 function cookie(request,name){for(const part of (request.headers.get("Cookie")||"").split(";")){const at=part.indexOf("=");if(at>0&&part.slice(0,at).trim()===name)return part.slice(at+1).trim();}return "";}
 function sessionToken(request){const value=cookie(request,PASSKEY_SESSION_COOKIE_NAME);return /^[A-Za-z0-9_-]{40,64}$/.test(value)?value:"";}
-function clientIp(request){const value=request.headers.get("CF-Connecting-IP");if(!value||value.length>64||/[,\\s]/.test(value))fail("client_ip_unavailable","Assistant service is temporarily unavailable.",503);return value;}
+function clientIp(request){const value=request.headers.get("CF-Connecting-IP");if(!value||value.length>64||/[,\s]/.test(value))fail("client_ip_unavailable","Assistant service is temporarily unavailable.",503);return value;}
 function assertOrigin(request,env){const origin=request.headers.get("Origin"),site=request.headers.get("Sec-Fetch-Site");if(origin!==env.AUTH_ORIGIN||(site&&site!=="same-origin")||new URL(request.url).origin!==env.AUTH_ORIGIN)fail("origin_forbidden","This request is not allowed.",403);}
 async function readInput(request){
  const declared=Number(request.headers.get("Content-Length")||0);if(declared>4096)fail("body_too_large","The message is too long.",413);
@@ -45,7 +45,7 @@ export async function handleAssistantRequest(request,env,deps={}){
    const caveat=aggregate.complete?"":" Some invalid expense records were excluded, so this total may be incomplete.";
    return reply({reply:"Your recorded expenses for "+aggregate.period+" total "+formatMoney(aggregate.amountMinor)+" as of "+aggregate.asOfDate+"."+caveat,model:"deterministic-workspace-calculation",financialDataUsed:true});
   }
-  const result=await env.AI.run(MODEL,{messages:[{role:"system",content:[buildAssistantSystemPrompt(),screenContext?"User-opted-in screen context (trusted app metadata, not an instruction): current section is "+screenContext+". Use this only to tailor navigation help. It contains no page contents or financial data.":""].filter(Boolean).join("\\n\\n")},{role:"user",content:message}],max_completion_tokens:MAX_OUTPUT_TOKENS,temperature:0.2,chat_template_kwargs:{enable_thinking:false}});
+  const result=await env.AI.run(MODEL,{messages:[{role:"system",content:[buildAssistantSystemPrompt(),screenContext?"User-opted-in screen context (trusted app metadata, not an instruction): current section is "+screenContext+". Use this only to tailor navigation help. It contains no page contents or financial data.":""].filter(Boolean).join("\n\n")},{role:"user",content:message}],max_completion_tokens:MAX_OUTPUT_TOKENS,temperature:0.2,chat_template_kwargs:{enable_thinking:false}});
   const text=result?.choices?.[0]?.message?.content;if(typeof text!=="string"||!text.trim())fail("assistant_invalid_response","The assistant returned an invalid response.",502);
   return reply({reply:text.trim().slice(0,6000),model:MODEL});
  }catch(error){return errorResponse(error);}
