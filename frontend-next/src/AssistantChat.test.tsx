@@ -8,6 +8,11 @@ afterEach(() => {
 });
 
 describe("AssistantChat", () => {
+  it("opens without focusing the message field or opening the mobile keyboard", () => {
+    render(<AssistantChat onClose={() => undefined} />);
+    expect(screen.getByRole("textbox", { name: "Your message" })).not.toHaveFocus();
+  });
+
   it("sends only the current help question to the same-origin assistant route", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
