@@ -1,5 +1,6 @@
 import { createTransaction, sampleAccounts, sampleTransactions, type Account, type Transaction } from "./ledger";
-import { recurringOccurrencePaymentState } from "../domain/planning";
+import { isDateOnly } from "../domain/dates";
+import { generateRecurringOccurrences, recurringOccurrencePaymentState } from "../domain/planning";
 import { calculateGoalLedgerBalance, validateGoalLedger, type GoalActivityEntry } from "../domain/goal-ledger";
 import { createFullTestSnapshot } from "./test-fixtures";
 import type { InvestmentHolding, ManualValuation, HoldingContribution, InvestedBasisAdjustment } from "../domain/investments";
@@ -376,6 +377,93 @@ function localToday(): string {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
+function validatePlannedPaymentIntegrity(next: WorkspaceSnapshot, patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>) {
+  const changedPlanning = Boolean(patch.paymentCommitments || patch.recurringOccurrences);
+  const changedTransactions = Boolean(patch.transactions);
+  if (!changedPlanning && !changedTransactions) return;
+  const commitments = new Map(next.paymentCommitments.map(item => [item.id, item]));
+  const occurrences = new Map(next.recurringOccurrences.map(item => [item.id, item]));
+  const transactions = new Map(next.transactions.map(item => [item.id, item]));
+  const paymentIds = new Set<string>();
+  const changedRecords = [...(patch.paymentCommitments ?? []), ...(patch.recurringOccurrences ?? [])];
+
+  for (const record of changedRecords) {
+    if (!Array.isArray(record.payments)) continue;
+    for (const raw of record.payments) {
+      if (!isRecord(raw)) throw new Error("Payment history contains an invalid entry. No changes were saved.");
+      const paymentId = typeof raw.paymentId === "string" ? raw.paymentId : "";
+      const transactionId = typeof raw.transactionId === "string" ? raw.transactionId : "";
+      if (paymentId) {
+        if (paymentIds.has(paymentId)) throw new Error("A payment reference can belong to only one planned payment.");
+        paymentIds.add(paymentId);
+      }
+      if (raw.source === "external" && transactionId) throw new Error("An external payment cannot also link to an Activity transaction.");
+      if (raw.source === "account" && !transactionId) throw new Error("An account payment must retain its linked Activity transaction.");
+      if (transactionId) {
+        const transaction = transactions.get(transactionId);
+        if (!transaction) throw new Error("A payment-history entry points to a missing Activity transaction. Reverse or repair the link before saving.");
+        if (paymentId && transaction.plannedPaymentId !== paymentId) throw new Error("The payment reference does not match its linked Activity transaction.");
+        const correctTarget = commitments.has(record.id)
+          ? transaction.paymentCommitmentId === record.id
+          : transaction.recurringOccurrenceId === record.id;
+        if (!correctTarget) throw new Error("The Activity transaction points to a different planned payment record.");
+      }
+    }
+  }
+
+  if (changedTransactions) {
+    for (const transaction of next.transactions) {
+      const previous = snapshot.transactions.find(item => item.id === transaction.id);
+      if (previous && (previous.plannedPaymentId || previous.paymentCommitmentId || previous.recurringOccurrenceId)
+        && JSON.stringify(previous) !== JSON.stringify(transaction)) {
+        const occurrence = previous.recurringOccurrenceId ? occurrences.get(previous.recurringOccurrenceId) : undefined;
+        const commitment = previous.paymentCommitmentId ? commitments.get(previous.paymentCommitmentId) : undefined;
+        const stillLinked = Boolean(
+          (occurrence && ((Array.isArray(occurrence.transactionIds) && occurrence.transactionIds.includes(previous.id))
+            || (Array.isArray(occurrence.payments) && occurrence.payments.some(raw => isRecord(raw) && raw.transactionId === previous.id))))
+          || (commitment && ((Array.isArray(commitment.paymentTransactionIds) && commitment.paymentTransactionIds.includes(previous.id))
+            || (Array.isArray(commitment.payments) && commitment.payments.some(raw => isRecord(raw) && raw.transactionId === previous.id))))
+        );
+        const isSupportedUnlink = Boolean(previous.linkedExistingTransaction && !transaction.plannedPaymentId
+          && !transaction.paymentCommitmentId && !transaction.recurringOccurrenceId && !transaction.linkedRecordType
+          && !transaction.systemManaged && !stillLinked);
+        if (!isSupportedUnlink) {
+          throw new Error("A linked planned-payment transaction cannot be edited directly in Activity. Use its payment record in Payments & Recurring.");
+        }
+      }
+      if (transaction.paymentCommitmentId) {
+        const record = commitments.get(transaction.paymentCommitmentId);
+        if (!record) throw new Error("This Activity transaction is linked to a missing payment commitment. Keep the commitment or reverse the linked payment first.");
+        const hasPaymentRow = (Array.isArray(record.payments) && record.payments.some(raw => isRecord(raw) && raw.transactionId === transaction.id))
+          || (Array.isArray(record.paymentTransactionIds) && record.paymentTransactionIds.includes(transaction.id));
+        if (!hasPaymentRow) throw new Error("The Activity transaction is missing its matching payment-history entry.");
+      }
+      if (transaction.recurringOccurrenceId) {
+        const record = occurrences.get(transaction.recurringOccurrenceId);
+        if (!record) throw new Error("This Activity transaction is linked to a missing recurring occurrence. Keep the occurrence or unlink the transaction first.");
+        const hasPaymentRow = (Array.isArray(record.payments) && record.payments.some(raw => isRecord(raw) && raw.transactionId === transaction.id))
+          || (Array.isArray(record.transactionIds) && record.transactionIds.includes(transaction.id));
+        if (!hasPaymentRow) throw new Error("The Activity transaction is missing its matching recurring payment-history entry.");
+      }
+    }
+    const nextIds = new Set(next.transactions.map(item => item.id));
+    for (const old of snapshot.transactions) {
+      if (nextIds.has(old.id) || (!old.paymentCommitmentId && !old.recurringOccurrenceId)) continue;
+      const stillReferenced = old.paymentCommitmentId
+        ? (() => {
+            const record = commitments.get(old.paymentCommitmentId);
+            return Boolean(record && ((Array.isArray(record.paymentTransactionIds) && record.paymentTransactionIds.includes(old.id))
+              || (Array.isArray(record.payments) && record.payments.some(raw => isRecord(raw) && raw.transactionId === old.id))));
+          })()
+        : (() => {
+            const record = occurrences.get(String(old.recurringOccurrenceId));
+            return Boolean(record && ((Array.isArray(record.transactionIds) && record.transactionIds.includes(old.id))
+              || (Array.isArray(record.payments) && record.payments.some(raw => isRecord(raw) && raw.transactionId === old.id))));
+          })();
+      if (stillReferenced) throw new Error("This Activity transaction is still recorded in payment history. Use Undo or Unlink from Payments & Recurring so both records update together.");
+    }
+  }
+}
 function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: string) {
   assertWorkspaceWritable();
   if (syncBootstrapPending) throw new Error("My Money is checking secure workspace access. Please wait a moment before making changes.");
@@ -424,6 +512,7 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     });
   }
   const next = { ...snapshot, ...patch };
+  validatePlannedPaymentIntegrity(next, patch);
   const events: AuditEvent[] = [
     ...(patch.accounts ? auditDiff(snapshot.accounts, patch.accounts, "account", (item) => item.name, reason) : []),
     ...(patch.transactions ? auditDiff(snapshot.transactions, patch.transactions, "transaction", (item) => item.title, reason) : []),
@@ -515,22 +604,53 @@ export function linkInvestmentContribution(holdingId: string, transactionId: str
   const contribution: HoldingContribution = { id: contributionId, holdingId, transactionId, date: transaction.date, createdAt: new Date().toISOString(), amountPaise: rupeesToMinorUnits(transaction.amount) };
   commit({ investmentContributions: [...snapshot.investmentContributions, contribution] }, `Existing Investment transaction linked to ${holding.name}. No duplicate transaction or account posting created.`);
 }
+/** Materialize due and near-term recurring dates so each can be paid or marked missed independently. */
+export function materializeRecurringOccurrences(throughDate: string): void {
+  if (!isDateOnly(throughDate)) throw new Error("Choose a valid occurrence horizon date.");
+  const existingIds = snapshot.recurringOccurrences.map(item => item.id);
+  const additions: PlanningSourceRecord[] = [];
+  for (const template of snapshot.recurringTemplates) {
+    const generated = generateRecurringOccurrences({
+      id: template.id, amount: Number(template.amount),
+      nextDueDate: String(template.nextDueDate ?? ""),
+      startDate: String(template.startDate ?? template.nextDueDate ?? ""),
+      frequency: String(template.frequency ?? "monthly") as "weekly" | "monthly" | "quarterly" | "yearly",
+      active: template.active !== false,
+      endMode: template.endMode as "forever" | "duration" | "date" | undefined,
+      durationMonths: Number(template.durationMonths),
+      durationQuarters: typeof template.durationQuarters === "number" ? template.durationQuarters : undefined,
+      durationWeeks: typeof template.durationWeeks === "number" ? template.durationWeeks : undefined,
+      durationYears: typeof template.durationYears === "number" ? template.durationYears : undefined,
+      endDate: String(template.endDate ?? ""),
+    }, throughDate, existingIds);
+    for (const occurrence of generated) additions.push({
+      ...occurrence, name: String(template.name ?? "Recurring item"),
+      kind: String(template.kind ?? "Expense"), category: String(template.category ?? ""),
+      notes: String(template.notes ?? ""), paidAmount: 0, payments: [],
+    });
+  }
+  if (additions.length) commit({ recurringOccurrences: [...snapshot.recurringOccurrences, ...additions] }, "Generate actionable recurring payment occurrences.");
+}
 export type PlannedPaymentRequest = {
   target: "commitment" | "occurrence";
   recordId: string;
   paymentId: string;
   amount: number;
   date: string;
-  accountId: string;
+  accountId?: string;
+  paymentSource?: "account" | "external";
   paymentMode?: "Account" | "Cash";
   allowNegativeBalance?: boolean;
 };
 
-/** Atomically creates one linked transaction and updates its planning record. */
-export function recordPlannedPayment(request: PlannedPaymentRequest): Transaction {
+/** Atomically records one payment, posting a transaction only when a My Money account paid it. */
+export function recordPlannedPayment(request: PlannedPaymentRequest): Transaction | null {
   if (!request.paymentId.trim()) throw new Error("A unique payment reference is required.");
   const existingPayment = snapshot.transactions.find(item => item.plannedPaymentId === request.paymentId);
   if (existingPayment) return existingPayment;
+  const alreadyRecordedExternally = [...snapshot.paymentCommitments, ...snapshot.recurringOccurrences]
+    .some(item => Array.isArray(item.payments) && (item.payments as Record<string, unknown>[]).some(payment => payment.paymentId === request.paymentId));
+  if (alreadyRecordedExternally) return null;
   const collection = request.target === "commitment" ? snapshot.paymentCommitments : snapshot.recurringOccurrences;
   const record = collection.find(item => item.id === request.recordId);
   if (!record) throw new Error("This planned payment could not be found. Refresh and try again.");
@@ -539,37 +659,60 @@ export function recordPlannedPayment(request: PlannedPaymentRequest): Transactio
   if (!Number.isFinite(request.amount) || request.amount <= 0 || Math.round(request.amount * 100) !== request.amount * 100) {
     throw new Error("Enter a payment amount greater than zero with up to two decimal places.");
   }
+  if (!isDateOnly(request.date)) throw new Error("Enter a valid payment date.");
   const remaining = request.target === "commitment"
     ? Math.round((scheduledAmount - paidAmount) * 100) / 100
     : recurringOccurrencePaymentState(scheduledAmount, Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string }[] : []).remainingAmount;
   if (request.amount > remaining + 0.000001) throw new Error(`Payment exceeds the remaining amount of ₹${remaining.toLocaleString("en-IN")}.`);
   const kind = String(record.kind ?? "Expense");
   if (!["Income", "Expense", "Investment"].includes(kind)) throw new Error("This planned item has an unsupported transaction type.");
+  const paymentSource = request.paymentSource ?? "account";
+  if (paymentSource === "external") {
+    if (kind !== "Expense") throw new Error("External payment recording is available for expenses only.");
+    const payment = { paymentId: request.paymentId, amount: request.amount, date: request.date, source: "external" as const, transactionId: undefined };
+    const updated = { ...record };
+    if (request.target === "commitment") {
+      const nextPaid = Math.round((paidAmount + request.amount) * 100) / 100;
+      const nextStatus = nextPaid >= scheduledAmount - 0.000001 ? "paid" : "partial";
+      const payments = Array.isArray(record.payments) ? record.payments as Record<string, unknown>[] : [];
+      Object.assign(updated, { payments: [...payments, payment], paidAmount: nextPaid, status: nextStatus, ...(nextStatus === "paid" ? { paidDate: request.date } : {}) });
+      if (nextStatus !== "paid") delete updated.paidDate;
+      commit({ paymentCommitments: snapshot.paymentCommitments.map(item => item.id === record.id ? updated : item) }, "Record externally paid commitment without an account transaction.");
+    } else {
+      const payments = Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string; paymentId?: string; source?: string; date?: string }[] : [];
+      const nextPayments = [...payments, payment];
+      const state = recurringOccurrencePaymentState(scheduledAmount, nextPayments);
+      Object.assign(updated, { payments: nextPayments, transactionIds: nextPayments.map(item => item.transactionId).filter((id): id is string => Boolean(id)), paidAmount: state.paidAmount, status: state.status });
+      commit({ recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === record.id ? updated : item) }, "Record externally paid recurring occurrence without an account transaction.");
+    }
+    return null;
+  }
+  if (!request.accountId) throw new Error("Choose the My Money account that actually paid this expense.");
   const transaction = createTransaction({
     kind, amount: request.amount, date: request.date, title: String(record.name ?? "Planned payment"),
     category: String(record.category ?? "Uncategorised"), accountId: request.accountId,
     paymentMode: request.paymentMode ?? "Account", notes: String(record.notes ?? ""),
     systemManaged: true, linkedRecordType: "planned-payment",
     plannedPaymentId: request.paymentId,
-    ...(request.target === "commitment" ? { paymentCommitmentId: record.id } : { recurringOccurrenceId: record.id, recurringTemplateId: String(record.templateId ?? "") , recurringDueDate: String(record.dueDate ?? "") }),
+    ...(request.target === "commitment" ? { paymentCommitmentId: record.id } : { recurringOccurrenceId: record.id, recurringTemplateId: String(record.templateId ?? ""), recurringDueDate: String(record.dueDate ?? "") }),
   }, snapshot.accounts, snapshot.transactions, request.allowNegativeBalance ?? false);
   const updated = { ...record };
   if (request.target === "commitment") {
     const nextPaid = Math.round((paidAmount + request.amount) * 100) / 100;
     const nextStatus = nextPaid >= scheduledAmount - 0.000001 ? "paid" : "partial";
-    Object.assign(updated, { paidAmount: nextPaid, status: nextStatus, paymentTransactionIds: [...(Array.isArray(record.paymentTransactionIds) ? record.paymentTransactionIds as string[] : []), transaction.id], ...(nextStatus === "paid" ? { paidDate: request.date } : {}) });
+    const payments = Array.isArray(record.payments) ? record.payments as Record<string, unknown>[] : [];
+    Object.assign(updated, { paidAmount: nextPaid, status: nextStatus, paymentTransactionIds: [...(Array.isArray(record.paymentTransactionIds) ? record.paymentTransactionIds as string[] : []), transaction.id], payments: [...payments, { paymentId: request.paymentId, amount: request.amount, date: request.date, source: "account", transactionId: transaction.id }], ...(nextStatus === "paid" ? { paidDate: request.date } : {}) });
     if (nextStatus !== "paid") delete updated.paidDate;
     commit({ transactions: [...snapshot.transactions, transaction], paymentCommitments: snapshot.paymentCommitments.map(item => item.id === record.id ? updated : item) }, "Record payment against commitment.");
   } else {
-    const payments = Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string; date?: string }[] : [];
-    const nextPayments = [...payments, { amount: request.amount, transactionId: transaction.id, date: request.date }];
+    const payments = Array.isArray(record.payments) ? record.payments as { amount: number; transactionId?: string }[] : [];
+    const nextPayments = [...payments, { paymentId: request.paymentId, amount: request.amount, transactionId: transaction.id, date: request.date, source: "account" }];
     const state = recurringOccurrencePaymentState(scheduledAmount, nextPayments);
     Object.assign(updated, { payments: nextPayments, transactionIds: nextPayments.map(item => item.transactionId).filter((id): id is string => Boolean(id)), paidAmount: state.paidAmount, status: state.status });
     commit({ transactions: [...snapshot.transactions, transaction], recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === record.id ? updated : item) }, "Record payment against recurring occurrence.");
   }
   return transaction;
 }
-
 
 /** Link an already-recorded Investment transaction to an Investment occurrence without posting it again. */
 export function linkExistingRecurringInvestment(occurrenceId: string, transactionId: string, paymentId: string): Transaction {
@@ -591,7 +734,7 @@ export function linkExistingRecurringInvestment(occurrenceId: string, transactio
     recurringOccurrenceId: occurrence.id, recurringTemplateId: String(occurrence.templateId ?? ""),
     recurringDueDate: String(occurrence.dueDate ?? ""),
   };
-  const nextPayments = [...payments, { amount: transaction.amount, transactionId: transaction.id, date: transaction.date }];
+  const nextPayments = [...payments, { paymentId, amount: transaction.amount, transactionId: transaction.id, date: transaction.date, source: "account" }];
   const state = recurringOccurrencePaymentState(Number(occurrence.amount ?? 0), nextPayments);
   commit({
     transactions: snapshot.transactions.map(item => item.id === transaction.id ? linked : item),
@@ -616,7 +759,36 @@ export function markRecurringOccurrenceMissed(occurrenceId: string, markedDate: 
 /** Remove a linked planned payment and reverse its planning totals in one commit. */
 export function removePlannedPayment(paymentId: string): void {
   const transaction = snapshot.transactions.find(item => item.plannedPaymentId === paymentId);
-  if (!transaction) throw new Error("This linked payment could not be found. Refresh and try again.");
+  if (!transaction) {
+    const commitment = snapshot.paymentCommitments.find(item => Array.isArray(item.payments)
+      && (item.payments as Record<string, unknown>[]).some(payment => payment.paymentId === paymentId && payment.source === "external"));
+    if (commitment) {
+      const payments = (commitment.payments as Record<string, unknown>[]).filter(payment => payment.paymentId !== paymentId);
+      const paidAmount = Math.max(0, Math.round((Number(commitment.paidAmount ?? 0) - Number((commitment.payments as Record<string, unknown>[]).find(payment => payment.paymentId === paymentId)?.amount ?? 0)) * 100) / 100);
+      const status = paidAmount === 0 ? "upcoming" : paidAmount >= Number(commitment.amount ?? 0) - 0.000001 ? "paid" : "partial";
+      const remainingDates = [
+        ...payments.map(payment => typeof payment.date === "string" ? payment.date : ""),
+        ...(Array.isArray(commitment.paymentTransactionIds) ? (commitment.paymentTransactionIds as string[]).map(id => snapshot.transactions.find(tx => tx.id === id)?.date ?? "") : []),
+      ].filter(Boolean).sort();
+      const next: PlanningSourceRecord = { ...commitment, payments, paidAmount, status };
+      if (status === "paid" && remainingDates.length) next.paidDate = remainingDates[remainingDates.length - 1];
+      else delete next.paidDate;
+      commit({ paymentCommitments: snapshot.paymentCommitments.map(item => item.id === commitment.id ? next : item) }, "Reverse externally paid commitment without changing account balances.");
+      return;
+    }
+    const occurrence = snapshot.recurringOccurrences.find(item => Array.isArray(item.payments)
+      && (item.payments as Record<string, unknown>[]).some(payment => payment.paymentId === paymentId && payment.source === "external"));
+    if (occurrence) {
+      const payments = (occurrence.payments as Record<string, unknown>[]).filter(payment => payment.paymentId !== paymentId);
+      const state = recurringOccurrencePaymentState(Number(occurrence.amount ?? 0), payments as { amount: number; transactionId?: string }[]);
+      commit({ recurringOccurrences: snapshot.recurringOccurrences.map(item => item.id === occurrence.id ? {
+        ...item, payments, transactionIds: payments.map(payment => payment.transactionId).filter((id): id is string => typeof id === "string"),
+        paidAmount: state.paidAmount, status: state.status,
+      } : item) }, "Reverse externally paid recurring occurrence without changing account balances.");
+      return;
+    }
+    throw new Error("This linked payment could not be found. Refresh and try again.");
+  }
   if (transaction.linkedExistingTransaction && transaction.recurringOccurrenceId) {
     const record = snapshot.recurringOccurrences.find(item => item.id === transaction.recurringOccurrenceId);
     if (!record) throw new Error("The recurring occurrence is missing. The transaction was not changed.");
@@ -644,14 +816,20 @@ export function removePlannedPayment(paymentId: string): void {
     if (!record) throw new Error("The payment commitment is missing. The transaction was not changed.");
     const ids = Array.isArray(record.paymentTransactionIds) ? record.paymentTransactionIds as string[] : [];
     const nextIds = ids.filter(id => id !== transaction.id);
+    const payments = Array.isArray(record.payments)
+      ? (record.payments as Record<string, unknown>[]).filter(payment => payment.transactionId !== transaction.id)
+      : [];
     const paidAmount = Math.max(0, Math.round((Number(record.paidAmount ?? 0) - transaction.amount) * 100) / 100);
     const status = paidAmount === 0 ? "upcoming" : paidAmount >= Number(record.amount ?? 0) - 0.000001 ? "paid" : "partial";
-    const remainingPaymentDates = nextIds.map(id => snapshot.transactions.find(item => item.id === id)?.date ?? "").filter(Boolean).sort();
+    const remainingPaymentDates = [
+      ...payments.map(payment => typeof payment.date === "string" ? payment.date : ""),
+      ...nextIds.map(id => snapshot.transactions.find(item => item.id === id)?.date ?? ""),
+    ].filter(Boolean).sort();
     commit({
       transactions: snapshot.transactions.filter(item => item.id !== transaction.id),
       paymentCommitments: snapshot.paymentCommitments.map(item => {
         if (item.id !== record.id) return item;
-        const updated: PlanningSourceRecord = { ...item, paymentTransactionIds: nextIds, paidAmount, status };
+        const updated: PlanningSourceRecord = { ...item, paymentTransactionIds: nextIds, payments, paidAmount, status };
         if (status === "paid" && remainingPaymentDates.length) updated.paidDate = remainingPaymentDates[remainingPaymentDates.length - 1];
         else delete updated.paidDate;
         return updated;

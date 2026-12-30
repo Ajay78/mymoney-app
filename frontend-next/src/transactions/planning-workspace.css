@@ -635,3 +635,8 @@
 .app-shell[data-theme="dark"] .payments-workspace .planning-notice {
   color: var(--color-positive);
 }
+
+.planning-payment-history { margin-top: .65rem; border-top: 1px solid var(--border, #d8dce5); padding-top: .55rem; }
+.planning-payment-history > summary { cursor: pointer; font-size: .88rem; font-weight: 600; }
+.planning-payment-history .planning-record-list { margin-top: .5rem; gap: .45rem; }
+.planning-payment-history .planning-record { padding: .55rem .65rem; }
