@@ -412,11 +412,24 @@ function validatePlannedPaymentIntegrity(next: WorkspaceSnapshot, patch: Partial
 
   if (changedTransactions) {
     for (const transaction of next.transactions) {
-      if (transaction.paymentCommitmentId && !commitments.has(transaction.paymentCommitmentId)) {
-        throw new Error("This Activity transaction is linked to a missing payment commitment. Keep the commitment or reverse the linked payment first.");
+      const previous = snapshot.transactions.find(item => item.id === transaction.id);
+      if (previous && (previous.plannedPaymentId || previous.paymentCommitmentId || previous.recurringOccurrenceId)
+        && JSON.stringify(previous) !== JSON.stringify(transaction)) {
+        throw new Error("A linked planned-payment transaction cannot be edited directly in Activity. Use its payment record in Payments & Recurring.");
       }
-      if (transaction.recurringOccurrenceId && !occurrences.has(transaction.recurringOccurrenceId)) {
-        throw new Error("This Activity transaction is linked to a missing recurring occurrence. Keep the occurrence or unlink the transaction first.");
+      if (transaction.paymentCommitmentId) {
+        const record = commitments.get(transaction.paymentCommitmentId);
+        if (!record) throw new Error("This Activity transaction is linked to a missing payment commitment. Keep the commitment or reverse the linked payment first.");
+        const hasPaymentRow = (Array.isArray(record.payments) && record.payments.some(raw => isRecord(raw) && raw.transactionId === transaction.id))
+          || (Array.isArray(record.paymentTransactionIds) && record.paymentTransactionIds.includes(transaction.id));
+        if (!hasPaymentRow) throw new Error("The Activity transaction is missing its matching payment-history entry.");
+      }
+      if (transaction.recurringOccurrenceId) {
+        const record = occurrences.get(transaction.recurringOccurrenceId);
+        if (!record) throw new Error("This Activity transaction is linked to a missing recurring occurrence. Keep the occurrence or unlink the transaction first.");
+        const hasPaymentRow = (Array.isArray(record.payments) && record.payments.some(raw => isRecord(raw) && raw.transactionId === transaction.id))
+          || (Array.isArray(record.transactionIds) && record.transactionIds.includes(transaction.id));
+        if (!hasPaymentRow) throw new Error("The Activity transaction is missing its matching recurring payment-history entry.");
       }
     }
     const nextIds = new Set(next.transactions.map(item => item.id));
