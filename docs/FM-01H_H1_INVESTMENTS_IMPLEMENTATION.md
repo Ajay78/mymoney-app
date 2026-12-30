@@ -48,3 +48,15 @@ The H1 workspace now stores optional category-specific holding metadata separate
 - Refresh is user-triggered only. It does not change units, invested basis, linked contributions, transactions or account balances. Failed lookups retain the previous valuation.
 - Same-day manual and provider valuations remain distinct source observations; the latest timestamp drives the current position.
 - Stock and digital-gold market-price sources are not enabled in this slice. They remain manual until a free source can be validated for correct instrument matching, timestamps and (for CRED/SafeGold gold) a defensible sell-side valuation.
+
+## FM-01H follow-up batch — contribution, return and archive safeguards (30 December 2026)
+
+- Added an explicit **Record contribution** holding action. The user supplies amount, date and paying account; the workflow creates one Investment transaction and its holding-contribution link in one workspace commit.
+- Uses the existing transaction validation and dated account-balance guard. An insufficient source balance rejects the save before either collection changes. Contribution dates are limited to today or earlier.
+- Contribution linking remains explicit; historical Activity transactions are not auto-matched. The existing “Link activity” action remains available for transactions already recorded elsewhere.
+- Added invested-basis return percentage to the portfolio and holding detail, with a neutral empty state when invested basis is zero.
+- Added holding archive with a confirmation preview of current value, invested basis and linked contribution count. Archive retains the holding, valuations, contribution links, underlying Activity transactions and audit history; it removes the archived holding from active Investments and Wealth totals.
+- Holding detail now identifies the latest valuation source (AMFI, MFapi.in, NSE delayed LTP/close, indicative gold benchmark or manual/opening value).
+- Added domain and store regression coverage for return percentage, atomic contribution posting and insufficient-balance rejection.
+- Staging implementation only. No merge, production deployment, Worker/D1/auth/configuration change or real-data migration is included. Exact-head CI and iPhone staging acceptance remain pending.
+- The broader Wealth projection and liability tests remain unchanged; investment-type account balances continue to be excluded from the net-worth sum to prevent double counting.
