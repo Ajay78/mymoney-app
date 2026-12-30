@@ -1322,38 +1322,74 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
   }
 }
 
-/* Assistant is a true modal: opaque full-screen backdrop, with only its panel
-   following the iOS visual viewport when the keyboard is open. */
+/* The overlay itself tracks the iOS visual viewport. Its panel never exceeds
+   that viewport; only the transcript owns vertical scrolling. */
 .assistant-overlay {
   position: fixed;
-  inset: 0;
+  top: var(--assistant-visual-top, 0px);
+  right: 0;
+  bottom: auto;
+  left: 0;
   width: 100%;
-  height: 100%;
-  min-height: 100%;
+  height: var(--assistant-visual-height, 100dvh);
+  min-height: 0;
   z-index: 10000;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
   overflow: hidden;
+  overscroll-behavior: none;
   isolation: isolate;
   background: var(--color-canvas);
+  touch-action: none;
 }
 .assistant-panel {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   background: var(--color-canvas);
+  touch-action: pan-y;
+}
+.assistant-header,
+.assistant-scope-note,
+.assistant-composer {
+  flex: 0 0 auto;
+}
+.assistant-transcript {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 @media (max-width: 640px) {
   .assistant-overlay {
-    inset: 0;
-    height: 100%;
-    min-height: 100%;
     padding: 0;
-    align-items: flex-start;
-    justify-content: flex-start;
     background: var(--color-canvas);
+    backdrop-filter: none;
   }
   .assistant-panel {
     width: 100%;
-    height: var(--assistant-visual-height, 100dvh);
-    max-height: var(--assistant-visual-height, 100dvh);
-    margin-top: var(--assistant-visual-top, 0px);
-    flex: 0 0 auto;
-    overflow: hidden;
+    height: 100%;
+    max-height: 100%;
+  }
+  .assistant-header {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+  .assistant-composer {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
 }
