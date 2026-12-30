@@ -181,3 +181,57 @@ A further read-only check was performed against the Cloudflare account and GitHu
 - No Pages setting, Access setting, GitHub branch rule, Worker, D1 database, secret, deployment or production resource was changed.
 
 **Gate result:** staging privacy and enforced branch controls are not accepted. Keep previews synthetic-data-only. Before any backend integration or private-data handling, Access must be enabled and configured for the exact staging hostnames with an owner-approved identity policy, and branch controls must be verified through an authorized read path. If identity details or an administrator permission are required, request only that specific input/approval; do not ask the user to perform unrelated manual setup.
+
+
+## 8. Current release-readiness checkpoint — 30 December 2026
+
+**Review target:** merged `main` after PR #385.  
+**Current repository HEAD at review start:** `b3cb14734e4bafb992e5313aecfa4c068682e3b4` (release-ledger documentation update).  
+**Overall status: NOT READY for production release or migration cutover.**
+
+### Verified progress
+
+- PR #385, “FM-01K: Complete Budget and Goals cross-module reconciliation,” was explicitly approved by the user and squash-merged on 30 December 2026.
+- Merge commit: `529626bcbbbedd20b0c2919f6bb2ecf8f17a377e`.
+- Exact PR-head commit `72dd4bba381ceeea208a16a8093cba4d98629689` passed CI run `52718304336`: typecheck, lint, tests and production build.
+- Both PR-head Pages previews completed successfully:
+  - `mymoney-staging`: https://232d2f95.mymoney-staging.pages.dev
+  - `mymoney-next-staging`: https://d27d78c1.mymoney-next-staging.pages.dev
+- Scope is a synthetic cross-module test fixture only. It does not alter runtime code, financial calculations, user records, schema, migration, Worker/D1, Cloudflare configuration, authentication or production services.
+- The user previously confirmed production acceptance for PRs #383 and #384. That acceptance is retained as user-reported evidence; it is not used to infer deployment run IDs or commits.
+
+### Remaining release gates
+
+| Gate | Current evidence | Status |
+|---|---|---|
+| PR #385 exact-head CI | All four CI stages passed on the PR head | Passed |
+| PR #385 branch previews | Both Pages previews succeeded | Passed |
+| Merged-main CI | No push-triggered workflow run was found for merge commit `529626bc...`; PR-head CI is not a substitute for a separately verified main run | Not independently verified |
+| Merged-main staging deployment | Only the PR-head previews above are verified in this review; no successful deployment of the merged-main commit is established | Not verified |
+| Manual iPhone acceptance of #385 | No user acceptance reported yet | Pending |
+| Cross-module browser/device regression | The new test fixture improves automated coverage but does not constitute a complete manual browser/device matrix | Pending |
+| Import journal recovery | Last user-reported state was one unresolved journal with outcome `unknown`; editing and sync must remain paused. This review did not inspect or mutate the user's device journal. | **Blocking; preserve freeze** |
+| Server terminal fence for ambiguous import | GitHub issue #337 remains open. The recorded SQLite race-primitive check is not a deployed implementation; authenticated endpoint, migration, read-back and route/service tests remain outstanding. | **Blocking for safe terminal recovery** |
+| Worker/D1 backend integration | Next staging API remains a placeholder; no approved backend integration or production resource change | Not ready / intentionally gated |
+| Legacy data copy and migration | No verified complete personal-data copy and reconciliation; import remains disabled | Not ready / intentionally gated |
+| PWA/offline decision and validation | No approved service-worker/cache design or consolidated iPhone install/offline acceptance | Pending decision/validation |
+| Rollback rehearsal | No approved production cutover or rollback rehearsal | Not performed |
+| Production release approval | No production deployment authorization was given for PR #385 or this checkpoint | Not authorized |
+
+### Safety decisions
+
+1. Keep the unresolved import journal and workspace write/sync barriers intact. A plain `not_found_now` idempotency lookup is not proof that a delayed mutation cannot still commit. Do not retry, mint a new key, clear the journal, compensate, or unlock based on that result.
+2. Do not implement or deploy the server terminal fence against production. Issue #337 describes the required race-safe behavior; its local SQL primitive verification is not sufficient evidence of a deployed, authenticated solution.
+3. Do not use public staging previews for personal financial data or private backup files.
+4. Do not change Worker, D1, Cloudflare settings, bindings, secrets, OAuth/Drive, DNS, production Pages or the legacy app as part of this checkpoint.
+5. Do not merge further work or deploy production without the user's explicit approval. Merge approval for PR #385 does not authorize production deployment.
+
+### Review conclusion and next safe sequence
+
+- The Budget/Goals cross-module reconciliation test is merged and validated at PR head.
+- FM-01K integration/release readiness remains open. PR #385 closes one automated coverage gap; it does not close the broader release audit.
+- First obtain the missing manual iPhone acceptance for the PR #385 synthetic regression, without entering personal data.
+- Separately resolve the ambiguous import journal only through a verified terminal outcome and fresh complete reconciliation; keep editing/sync paused until then.
+- Re-run and record exact-main CI and a successful merged-main staging deployment when an approved workflow is available; then complete the consolidated browser/device regression.
+- Keep backend, legacy migration, PWA/offline, rollback and production cutover as separately gated decisions. No production release is implied by this checkpoint.
+
