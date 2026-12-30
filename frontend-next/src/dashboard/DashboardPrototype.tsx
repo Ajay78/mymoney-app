@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "../design-system/components";
 import { dateOnlyFromInstant } from "../domain/dates";
-import { assertMinorUnits, minorUnitsToRupeeNumber } from "../domain/money";
+import { assertMinorUnits, minorUnitsToRupeeNumber, sumMinorUnits } from "../domain/money";
 import { getStorageError, getWorkspaceSnapshot, subscribeWorkspace } from "../transactions/store";
 import { selectDashboardExpenseCategories, selectDashboardModel, selectDashboardSixMonthFlow, type DashboardPeriod } from "./selectors";
 import "./DashboardPrototype.css";
@@ -60,7 +60,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   const overduePayments = radarPayments.filter((item) => item.overdue);
   const dueTodayPayments = radarPayments.filter((item) => !item.overdue && item.dueDate === today);
   const upcomingRadarPayments = radarPayments.filter((item) => !item.overdue && item.dueDate > today);
-  const radarTotalMinor = radarPayments.reduce((total, item) => total + item.amountMinor, 0);
+  const radarTotalMinor = sumMinorUnits(radarPayments.map((item) => item.amountMinor));
 
   return (
     <div className="dashboard-prototype" data-theme={theme}>
