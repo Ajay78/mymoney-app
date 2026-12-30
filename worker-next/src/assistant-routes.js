@@ -36,7 +36,7 @@ function sessionToken(request) {
 }
 function clientIp(request) {
   const value = request.headers.get("CF-Connecting-IP");
-  if (!value || value.length > 64 || /[,\\s]/.test(value)) {
+  if (!value || value.length > 64 || /[,\s]/.test(value)) {
     fail("client_ip_unavailable", "Assistant service is temporarily unavailable.", 503);
   }
   return value;
