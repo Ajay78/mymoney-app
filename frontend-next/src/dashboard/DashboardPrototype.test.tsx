@@ -66,6 +66,18 @@ describe("DashboardPrototype", () => {
     expect(screen.getByText("Total recorded expenses")).toBeInTheDocument();
   });
 
+  it("renders saved goal progress from the canonical goal ledger", () => {
+    act(() => setSharedPlanningRecords({
+      goals: [{ id: "goal-trip", name: "Japan trip", target: 100000, saved: 30000, ledgerOpeningBalance: 20000, ledgerStartDate: "2026-12-01", monthlyContribution: 10000, planStartDate: "2026-12-01", planStartSaved: 20000 }],
+      goalEntries: [{ id: "goal-entry-1", goalId: "goal-trip", kind: "contribution", amount: 10000, date: "2026-12-10", source: "manual" }],
+    }));
+    render(<DashboardPrototype />);
+    expect(screen.getByText("Japan trip")).toBeInTheDocument();
+    expect(screen.getByText("30%")).toBeInTheDocument();
+    expect(screen.getByText("On track")).toBeInTheDocument();
+    expect(screen.queryByText("NOT CONNECTED")).not.toBeInTheDocument();
+  });
+
   it("masks and restores displayed currency values", () => {
     render(<DashboardPrototype />);
     fireEvent.click(screen.getByRole("button", { name: "Hide amounts" }));
