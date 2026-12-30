@@ -149,7 +149,7 @@ export async function handleAssistantRequest(request, env, deps = {}) {
     });
 
     let financialContext = "";
-    const monthlySpendingQuestion = /\b(?:how much (?:did|have) i (?:spend|spent) (?:so far )?(?:this|in the current) month|my (?:current )?(?:monthly )?spending|(?:this|current) month(?:'s)? spending|spending (?:so far )?this month)\b/i.test(message);
+    const monthlySpendingQuestion = /\b(?:how much (?:did|have) i (?:spend|spent) (?:so far )?(?:this|in the current) month|(?:this|current) month(?:'s)? spending|spending (?:so far )?this month|my current month(?:'s)? spending)\b/i.test(message);
     if (financialAccessConsent && monthlySpendingQuestion && isFinancialIntelligenceEnabled(env)) {
       const aggregate = await (deps.readMonthlySpendingAggregate || readMonthlySpendingAggregate)({ db: env.DB, principal });
       financialContext = formatFinancialAggregateForModel(aggregate);
