@@ -289,10 +289,12 @@ describe("read-only financial question engine", () => {
   it("asks for clarification when a borrower name matches multiple loans", async () => {
     const financialSnapshot = structuredClone(snapshot);
     financialSnapshot.collections.lendingLoans[0].borrowerName = "ABC";
-    financialSnapshot.collections.lendingLoans.push({ ...financialSnapshot.collections.lendingLoans[0], id: "loan-duplicate" });
+    financialSnapshot.collections.lendingLoans.push({
+      ...financialSnapshot.collections.lendingLoans[0], id: "loan-duplicate", date: "2026-12-01", principal: 2000, purpose: "Education"
+    });
     const result = await answerFinancialQuestion({ ...options, message: "What is borrower ABC outstanding?", readWorkspace: async () => financialSnapshot });
     assert.match(result.reply, /multiple lending records/i);
-    assert.doesNotMatch(result.reply, /₹/);
+    assert.match(result.reply, /2026-11-30.*₹5,000\.00.*2026-12-01.*₹2,000\.00.*Education/);
   });
   it("answers borrower-name questions with names only, never lending totals", async () => {
     const financialSnapshot = structuredClone(snapshot);
