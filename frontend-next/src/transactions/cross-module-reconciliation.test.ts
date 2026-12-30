@@ -10,14 +10,24 @@ import TransactionsWorkspace from "./TransactionsWorkspace";
 import { resetTransactionWorkspaceStore, setSharedTransactions } from "./store";
 import type { Transaction } from "./ledger";
 
-const asOfDate = "2026-12-30";
+const asOfDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const futureDateValue = new Date(asOfDate + "T00:00:00Z");
+futureDateValue.setUTCDate(futureDateValue.getUTCDate() + 1);
+const futureDate = futureDateValue.toISOString().slice(0, 10);
+const nextMonthValue = new Date(asOfDate + "T00:00:00Z");
+nextMonthValue.setUTCDate(1);
+nextMonthValue.setUTCMonth(nextMonthValue.getUTCMonth() + 1);
+const nextMonthStart = nextMonthValue.toISOString().slice(0, 10);
+const insuranceDueValue = new Date(nextMonthStart + "T00:00:00Z");
+insuranceDueValue.setUTCDate(15);
+const insuranceDueDate = insuranceDueValue.toISOString().slice(0, 10);
 const splitExpense: Transaction = {
   id: "cross-split-expense", kind: "Expense", amount: 1000, date: asOfDate,
   title: "Split household purchase", category: "Other", accountId: "test-acc-hdfc",
   allocations: [{ category: "Groceries", amount: 600 }, { category: "Household", amount: 400 }],
 };
 const futureExpense: Transaction = {
-  id: "cross-future-expense", kind: "Expense", amount: 2000, date: "2026-12-31",
+  id: "cross-future-expense", kind: "Expense", amount: 2000, date: futureDate,
   title: "Future electricity bill", category: "Utilities", accountId: "test-acc-hdfc",
 };
 const transfer: Transaction = {
@@ -44,7 +54,7 @@ describe("shared cross-module financial fixture", () => {
       ["Groceries", 60000], ["Household", 40000],
     ]);
 
-    const report = buildReportMonth(workspace.transactions, "2026-12", asOfDate);
+    const report = buildReportMonth(workspace.transactions, asOfDate.slice(0, 7), asOfDate);
     expect(report.expensePaise).toBe(100000);
     expect(report.rows.map(item => item.id)).toContain(splitExpense.id);
     expect(report.rows.map(item => item.id)).not.toContain(futureExpense.id);
@@ -75,21 +85,21 @@ describe("shared cross-module financial fixture", () => {
       accountId: "acc-bank-1",
     }]);
     render(<CalendarWorkspace onOpenTransaction={() => undefined} onOpenPlanning={() => undefined} />);
-    if ("2026-12-31".slice(0, 7) !== asOfDate.slice(0, 7)) {
+    if (futureDate.slice(0, 7) !== asOfDate.slice(0, 7)) {
       fireEvent.click(screen.getByRole("button", { name: "Next month" }));
     }
-    fireEvent.click(screen.getByRole("gridcell", { name: "2026-12-31, 1 events" }));
+    fireEvent.click(screen.getByRole("gridcell", { name: `${futureDate}, 1 events` }));
     expect(screen.getByText("Future-dated")).toBeInTheDocument();
 
     // Planned commitments are visible in the cash-flow plan, never included in net worth.
     const planned = JSON.parse(JSON.stringify(workspace)) as typeof workspace;
     planned.paymentCommitments = [{
-      id: "cross-bill", name: "Insurance premium", amount: 7300, dueDate: "2027-01-15",
+      id: "cross-bill", name: "Insurance premium", amount: 7300, dueDate: insuranceDueDate,
       category: "Insurance", status: "pending",
     }];
     planned.recurringTemplates = [{
-      id: "cross-recurring", name: "Internet", amount: 1200, nextDueDate: "2027-01-05",
-      startDate: "2027-01-05", frequency: "monthly", kind: "Expense", active: true, endMode: "forever",
+      id: "cross-recurring", name: "Internet", amount: 1200, nextDueDate: nextMonthStart,
+      startDate: nextMonthStart, frequency: "monthly", kind: "Expense", active: true, endMode: "forever",
     }];
     const wealthBefore = selectWealthModel(workspace, asOfDate);
     const wealthAfter = selectWealthModel(planned, asOfDate);
