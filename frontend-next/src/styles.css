@@ -1342,7 +1342,7 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
   overscroll-behavior: none;
   isolation: isolate;
   background: var(--color-canvas);
-  touch-action: none;
+  touch-action: pan-y;
 }
 .assistant-panel {
   width: 100%;
