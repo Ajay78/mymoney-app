@@ -79,11 +79,10 @@ function accountBalances(collections, asOfDate) {
   let incomplete = false;
   for (const account of accounts) {
     if (!isRecord(account) || typeof account.id !== "string") { incomplete = true; continue; }
-    if (account.type === "Cash" && account.openingDate !== undefined && account.openingDate !== null && !isDate(account.openingDate)) incomplete = true;
+    if (account.type === "Cash" && account.openingDate != null && !isDate(account.openingDate)) incomplete = true;
     const opening = toPaise(account.openingBalance);
     if (opening === null) { incomplete = true; continue; }
-    const isCash = account.type === "Cash";
-    const active = !isCash || !isDate(account.openingDate) || account.openingDate <= asOfDate;
+    const active = account.type !== "Cash" || !isDate(account.openingDate) || account.openingDate <= asOfDate;
     if (active) balances.set(account.id, opening);
   }
   const canPost = (accountId, date, cashTreatment) => {
@@ -94,6 +93,7 @@ function accountBalances(collections, asOfDate) {
   };
   for (const tx of rows(collections, "transactions")) {
     if (!isRecord(tx) || tx.balanceAffecting === false) continue;
+    if (tx.balanceAffecting !== undefined && typeof tx.balanceAffecting !== "boolean") { incomplete = true; continue; }
     if (!isDate(tx.date)) { if (tx.accountId || tx.toAccountId) incomplete = true; continue; }
     if (tx.date > asOfDate) continue;
     if (tx.cashBalanceTreatment === "exclude") continue;
@@ -102,18 +102,20 @@ function accountBalances(collections, asOfDate) {
     if (amount === null || amount <= 0) { if (tx.accountId || tx.toAccountId) incomplete = true; continue; }
     if (tx.kind === "Transfer") {
       const source = accountById.get(tx.accountId), destination = accountById.get(tx.toAccountId);
+      if (!source || !destination || source.id === destination.id) { incomplete = true; continue; }
       const touchesUnopenedCash = [source, destination].some(account =>
-        account?.type === "Cash" && isDate(account.openingDate) && tx.date < account.openingDate);
+        account.type === "Cash" && isDate(account.openingDate) && tx.date < account.openingDate);
       if (touchesUnopenedCash && tx.cashBalanceTreatment !== "include") continue;
       if (canPost(tx.accountId, tx.date, tx.cashBalanceTreatment)) balances.set(tx.accountId, add(balances.get(tx.accountId), -amount));
       if (canPost(tx.toAccountId, tx.date, tx.cashBalanceTreatment)) balances.set(tx.toAccountId, add(balances.get(tx.toAccountId), amount));
     } else if (tx.accountId && canPost(tx.accountId, tx.date, tx.cashBalanceTreatment)) {
-      const positive = tx.kind === "Income";
-      balances.set(tx.accountId, add(balances.get(tx.accountId), positive ? amount : -amount));
+      balances.set(tx.accountId, add(balances.get(tx.accountId), tx.kind === "Income" ? amount : -amount));
     }
   }
   for (const adjustment of rows(collections, "cashAdjustments")) {
-    if (!isRecord(adjustment) || !isDate(adjustment.date) || adjustment.date > asOfDate || !canPost(adjustment.accountId, adjustment.date, "exclude")) continue;
+    if (!isRecord(adjustment)) { incomplete = true; continue; }
+    if (!isDate(adjustment.date)) { incomplete = true; continue; }
+    if (adjustment.date > asOfDate || !canPost(adjustment.accountId, adjustment.date, "exclude")) continue;
     const amount = toPaise(adjustment.amount);
     if (amount === null || amount <= 0) { incomplete = true; continue; }
     if (adjustment.direction === "increase") balances.set(adjustment.accountId, add(balances.get(adjustment.accountId), amount));
@@ -122,22 +124,25 @@ function accountBalances(collections, asOfDate) {
   }
   for (const loan of rows(collections, "lendingLoans")) {
     if (!isRecord(loan) || loan.balanceAffecting === false) continue;
+    if (loan.balanceAffecting !== undefined && typeof loan.balanceAffecting !== "boolean") { incomplete = true; continue; }
     if (!isDate(loan.date)) { incomplete = true; continue; }
-    if (loan.date > asOfDate) continue;
-    if (loan.paymentMode !== "Account" && loan.paymentMode !== "Cash") continue;
+    if (loan.date > asOfDate || (loan.paymentMode !== "Account" && loan.paymentMode !== "Cash")) continue;
     if (!loan.accountId || !canPost(loan.accountId, loan.date, "exclude")) { incomplete = true; continue; }
     const amount = toPaise(loan.principal);
     if (amount === null || amount <= 0) { incomplete = true; continue; }
     balances.set(loan.accountId, add(balances.get(loan.accountId), -amount));
     for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
       if (!isRecord(repayment) || repayment.balanceAffecting === false) continue;
+      if (repayment.balanceAffecting !== undefined && typeof repayment.balanceAffecting !== "boolean") { incomplete = true; continue; }
       if (!isDate(repayment.date)) { incomplete = true; continue; }
       if (repayment.date > asOfDate) continue;
+      if (repayment.date < loan.date) { incomplete = true; continue; }
       const mode = repayment.paymentMode ?? loan.paymentMode;
       if (mode !== "Account" && mode !== "Cash") continue;
       const accountId = repayment.accountId;
       if (!accountId) { incomplete = true; continue; }
       if (repayment.cashBalanceTreatment === "exclude") continue;
+      if (repayment.cashBalanceTreatment !== undefined && repayment.cashBalanceTreatment !== "include") { incomplete = true; continue; }
       if (!canPost(accountId, repayment.date, repayment.cashBalanceTreatment)) { incomplete = true; continue; }
       const principal = toPaise(repayment.principal ?? 0);
       if (principal === null || principal < 0) { incomplete = true; continue; }
@@ -145,15 +150,17 @@ function accountBalances(collections, asOfDate) {
     }
   }
   for (const fund of rows(collections, "lendingPoolFunds")) {
-    if (!isRecord(fund) || fund.balanceAffecting === false || !isDate(fund.date) || fund.date > asOfDate) continue;
-    if (fund.sourceMode !== "Account" && !(fund.sourceMode === "Cash" && fund.accountId)) continue;
+    if (!isRecord(fund) || fund.balanceAffecting === false) continue;
+    if (fund.balanceAffecting !== undefined && typeof fund.balanceAffecting !== "boolean") { incomplete = true; continue; }
+    if (!isDate(fund.date)) { incomplete = true; continue; }
+    if (fund.date > asOfDate || (fund.sourceMode !== "Account" && !(fund.sourceMode === "Cash" && fund.accountId))) continue;
     if (!fund.accountId || !canPost(fund.accountId, fund.date, "exclude")) { incomplete = true; continue; }
     const amount = toPaise(fund.amount);
     if (amount === null || amount <= 0) { incomplete = true; continue; }
     balances.set(fund.accountId, add(balances.get(fund.accountId), -amount));
   }
   const total = [...balances.values()].reduce(add, 0);
-  const bankCashTotal = accounts.filter(item => isRecord(item) && (item.type === "Savings" || item.type === "Current" || item.type === "Cash"))
+  const bankCashTotal = accounts.filter(item => isRecord(item) && ["Savings", "Current", "Cash"].includes(item.type))
     .reduce((sum, item) => add(sum, balances.get(item.id) ?? 0), 0);
   return { accounts, balances, total, bankCashTotal, incomplete };
 }
