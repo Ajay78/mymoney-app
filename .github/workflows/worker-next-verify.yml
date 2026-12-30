@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fm01k-next-d1-schema-v1
+      - ai-assistant-main-staging
     paths:
       - "worker-next/**"
       - ".github/workflows/worker-next-verify.yml"

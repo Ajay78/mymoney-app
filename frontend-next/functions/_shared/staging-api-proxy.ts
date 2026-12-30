@@ -54,7 +54,7 @@ function exactHttpsOrigin(value: unknown): value is string {
 export async function proxyToStagingApi(
   request: Request,
   env: StagingApiEnvironment,
-  allowedPathPrefix: "/auth/" | "/api/workspaces/"
+  allowedPathPrefix: "/auth/" | "/api/workspaces/" | "/api/assistant/"
 ): Promise<Response> {
   const requestUrl = new URL(request.url);
   const configuredOrigin = env?.MY_MONEY_API_ORIGIN;
