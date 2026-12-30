@@ -71,6 +71,9 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
     expect(document.querySelector(".dp-customise .dp-appearance-row")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open Settings" }));
+    expect(screen.queryByRole("heading", { name: "Appearance" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
   });
   it("keeps More last and preserves one replaceable contextual module tab", () => {
     render(<App />);
