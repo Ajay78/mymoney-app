@@ -1,6 +1,7 @@
 import { WORKSPACE_COLLECTIONS } from "./workspace-read.js";
 
-export const FINANCIAL_DATA_COLLECTIONS = Object.freeze([...WORKSPACE_COLLECTIONS]);\nexport const FINANCIAL_INTELLIGENCE_INTENTS=Object.freeze({
+export const FINANCIAL_DATA_COLLECTIONS = Object.freeze([...WORKSPACE_COLLECTIONS]);
+export const FINANCIAL_INTELLIGENCE_INTENTS=Object.freeze({
  monthly_spending:Object.freeze({label:"Monthly spending",requiredPeriod:true,sourceCollections:Object.freeze(["transactions"]),calculationOwner:"deterministic-server"}),
  net_worth:Object.freeze({label:"Net worth",requiredPeriod:false,sourceCollections:Object.freeze(["accounts","transactions","investmentHoldings","investmentValuations","investmentContributions","investmentBasisAdjustments","lendingLoans","liabilities","manualAssets"]),calculationOwner:"existing-wealth-domain"}),
  lending_receivables:Object.freeze({label:"Money lent",requiredPeriod:false,sourceCollections:Object.freeze(["lendingLoans"]),calculationOwner:"existing-lending-domain"}),
@@ -25,5 +26,6 @@ export function sanitizeFinancialAggregate(value){
 }
 export function formatFinancialAggregateForModel(aggregate){
  const safe=sanitizeFinancialAggregate(aggregate);
- return ["Verified read-only financial aggregate from the user's authorised workspace.","Metric: "+safe.label,"Amount: INR "+(safe.amountMinor/100).toFixed(2),safe.period?"Period: "+safe.period:null,"As of: "+safe.asOfDate,"Complete: "+(safe.complete?"yes":"no"),safe.limitations.length?"Limitations: "+safe.limitations.join("; "):null,"Calculation version: "+safe.calculationVersion,"Treat these figures as source data; do not recalculate, extrapolate, or infer missing records."].filter(Boolean).join("\n");
+ return ["Verified read-only financial aggregate from the user's authorised workspace.","Metric: "+safe.label,"Amount: INR "+(safe.amountMinor/100).toFixed(2),safe.period?"Period: "+safe.period:null,"As of: "+safe.asOfDate,"Complete: "+(safe.complete?"yes":"no"),safe.limitations.length?"Limitations: "+safe.limitations.join("; "):null,"Calculation version: "+safe.calculationVersion,"Treat these figures as source data; do not recalculate, extrapolate, or infer missing records."].filter(Boolean).join("
+");
 }
