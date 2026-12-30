@@ -52,8 +52,46 @@ function resolvePeriod(message, asOfDate) {
 function transactionTotals(collections, period, cutoff) {
   let expenses = 0, income = 0, invalid = 0;
   const categories = new Map();
+  const repaymentByKey = new Map();
+  for (const loan of rows(collections, "lendingLoans")) {
+    if (!isRecord(loan) || !Array.isArray(loan.repayments)) continue;
+    for (const repayment of loan.repayments) {
+      if (isRecord(repayment) && typeof loan.id === "string" && typeof repayment.id === "string") {
+        repaymentByKey.set(String(loan.id) + ":" + String(repayment.id), { loan, repayment });
+      }
+    }
+  }
+  const linkedGroups = new Map();
   for (const tx of rows(collections, "transactions")) {
-    if (!isRecord(tx) || tx.balanceAffecting === false) continue;
+    if (!isRecord(tx) || (!tx.lendingLoanId && !tx.lendingRepaymentId)) continue;
+    const key = String(tx.lendingLoanId ?? "") + ":" + String(tx.lendingRepaymentId ?? "");
+    linkedGroups.set(key, [...(linkedGroups.get(key) ?? []), tx]);
+  }
+  const excludedLinkedTransactions = new Set();
+  for (const [key, linked] of linkedGroups) {
+    const match = repaymentByKey.get(key);
+    if (!match || linked.length !== 1) {
+      linked.forEach(tx => excludedLinkedTransactions.add(tx.id));
+      incomplete = true;
+      continue;
+    }
+    const { repayment } = match;
+    const tx = linked[0];
+    const repaymentMode = repayment.paymentMode;
+    const interest = toPaise(repayment.interest ?? 0);
+    const linkedShapeMatches = tx.kind === "Income" && interest !== null && interest > 0
+      && toPaise(tx.amount) === interest && tx.date === repayment.date
+      && tx.cashBalanceTreatment === repayment.cashBalanceTreatment;
+    const validAccountInterest = linkedShapeMatches && repayment.balanceAffecting !== false
+      && (repaymentMode === "Account" || repaymentMode === "Cash")
+      && !!repayment.accountId && tx.accountId === repayment.accountId;
+    if (!validAccountInterest) {
+      excludedLinkedTransactions.add(tx.id);
+      incomplete = true;
+    }
+  }
+  for (const tx of rows(collections, "transactions")) {
+    if (!isRecord(tx) || tx.balanceAffecting === false || excludedLinkedTransactions.has(tx.id)) continue;
     if (tx.balanceAffecting !== undefined && typeof tx.balanceAffecting !== "boolean") { incomplete = true; continue; }
     if (!isDate(tx.date)) {
       if (tx.kind === "Expense" || tx.kind === "Income") invalid++;
