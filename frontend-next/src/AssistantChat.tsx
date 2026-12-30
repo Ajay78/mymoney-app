@@ -18,7 +18,27 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const transcriptEnd = useRef<HTMLDivElement>(null);
+  const overlayRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+    const viewport = window.visualViewport;
+    const updateViewport = () => {
+      overlay.style.setProperty("--assistant-visual-top", `${viewport?.offsetTop ?? 0}px`);
+      overlay.style.setProperty("--assistant-visual-height", `${viewport?.height ?? window.innerHeight}px`);
+    };
+    updateViewport();
+    viewport?.addEventListener("resize", updateViewport);
+    viewport?.addEventListener("scroll", updateViewport);
+    window.addEventListener("resize", updateViewport);
+    return () => {
+      viewport?.removeEventListener("resize", updateViewport);
+      viewport?.removeEventListener("scroll", updateViewport);
+      window.removeEventListener("resize", updateViewport);
+    };
+  }, []);
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -67,7 +87,7 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <section className="assistant-overlay" role="dialog" aria-modal="true" aria-labelledby="assistant-title">
+    <section ref={overlayRef} className="assistant-overlay" role="dialog" aria-modal="true" aria-labelledby="assistant-title">
       <div className="assistant-panel">
         <header className="assistant-header">
           <div className="assistant-heading">
