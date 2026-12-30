@@ -416,7 +416,20 @@ function validatePlannedPaymentIntegrity(next: WorkspaceSnapshot, patch: Partial
       const previous = snapshot.transactions.find(item => item.id === transaction.id);
       if (previous && (previous.plannedPaymentId || previous.paymentCommitmentId || previous.recurringOccurrenceId)
         && JSON.stringify(previous) !== JSON.stringify(transaction)) {
-        throw new Error("A linked planned-payment transaction cannot be edited directly in Activity. Use its payment record in Payments & Recurring.");
+        const occurrence = previous.recurringOccurrenceId ? occurrences.get(previous.recurringOccurrenceId) : undefined;
+        const commitment = previous.paymentCommitmentId ? commitments.get(previous.paymentCommitmentId) : undefined;
+        const stillLinked = Boolean(
+          (occurrence && ((Array.isArray(occurrence.transactionIds) && occurrence.transactionIds.includes(previous.id))
+            || (Array.isArray(occurrence.payments) && occurrence.payments.some(raw => isRecord(raw) && raw.transactionId === previous.id))))
+          || (commitment && ((Array.isArray(commitment.paymentTransactionIds) && commitment.paymentTransactionIds.includes(previous.id))
+            || (Array.isArray(commitment.payments) && commitment.payments.some(raw => isRecord(raw) && raw.transactionId === previous.id))))
+        );
+        const isSupportedUnlink = Boolean(previous.linkedExistingTransaction && !transaction.plannedPaymentId
+          && !transaction.paymentCommitmentId && !transaction.recurringOccurrenceId && !transaction.linkedRecordType
+          && !transaction.systemManaged && !stillLinked);
+        if (!isSupportedUnlink) {
+          throw new Error("A linked planned-payment transaction cannot be edited directly in Activity. Use its payment record in Payments & Recurring.");
+        }
       }
       if (transaction.paymentCommitmentId) {
         const record = commitments.get(transaction.paymentCommitmentId);
