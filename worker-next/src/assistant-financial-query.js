@@ -359,6 +359,7 @@ function budgetTotals(collections, period, transactionData) {
 
 function paymentTotals(collections, asOfDate) {
   let due = 0, incomplete = false, next = null, count = 0;
+  const upcoming = [];
   for (const item of rows(collections, "paymentCommitments")) {
     if (!isRecord(item)) { incomplete = true; continue; }
     if (["paid", "cancelled"].includes(item.status)) continue;
@@ -369,7 +370,9 @@ function paymentTotals(collections, asOfDate) {
     const remaining = Math.max(0, amount - paid);
     if (!remaining) continue;
     due = add(due, remaining); count++;
-    if (!next || item.dueDate < next.date) next = { date: item.dueDate, amount: remaining, name: String(item.name ?? "Payment") };
+    const payment = { date: item.dueDate, amount: remaining, name: String(item.name ?? "Payment") };
+    upcoming.push(payment);
+    if (!next || item.dueDate < next.date) next = payment;
   }
   const occurrenceKeys = new Set();
   for (const occurrence of rows(collections, "recurringOccurrences")) {
@@ -382,9 +385,11 @@ function paymentTotals(collections, asOfDate) {
     const remaining = Math.max(0, amount - paid);
     if (!remaining) continue;
     due = add(due, remaining); count++;
+    const payment = { date: occurrence.dueDate, amount: remaining, name: String(occurrence.name ?? "Recurring payment") };
+    upcoming.push(payment);
     const templateId = String(occurrence.templateId ?? "");
     occurrenceKeys.add(templateId + "|" + occurrence.dueDate);
-    if (!next || occurrence.dueDate < next.date) next = { date: occurrence.dueDate, amount: remaining, name: String(occurrence.name ?? "Recurring payment") };
+    if (!next || occurrence.dueDate < next.date) next = payment;
   }
   for (const template of rows(collections, "recurringTemplates")) {
     if (!isRecord(template)) { incomplete = true; continue; }
@@ -395,9 +400,12 @@ function paymentTotals(collections, asOfDate) {
     const amount = toPaise(template.amount);
     if (amount === null || amount < 0) { incomplete = true; continue; }
     due = add(due, amount); count++;
-    if (!next || date < next.date) next = { date, amount, name: String(template.name ?? template.title ?? "Recurring payment") };
+    const payment = { date, amount, name: String(template.name ?? template.title ?? "Recurring payment") };
+    upcoming.push(payment);
+    if (!next || date < next.date) next = payment;
   }
-  return { due, count, next, incomplete };
+  upcoming.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+  return { due, count, next, upcoming, incomplete };
 }
 
 
@@ -545,24 +553,64 @@ function lendingBorrowerName(loan) {
   return null;
 }
 function borrowerOutstandingDetail(query, collections, asOfDate) {
-  if (!/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query) || !/\b(?:borrower|borrowers|lent|lending|loan)\b/i.test(query)) return null;
-  const name = requestedEntityName(query);
+  if (!/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query)) return null;
+  const loans = rows(collections, "lendingLoans");
+  const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const namedLoans = loans.filter(loan => {
+    const name = lendingBorrowerName(loan);
+    if (!name) return false;
+    const normalizedName = name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return normalizedName.length >= 3 && (" " + normalizedQuery + " ").includes(" " + normalizedName + " ");
+  });
+  const matchedNames = [...new Set(namedLoans.map(lendingBorrowerName))];
+  const name = matchedNames.length === 1 ? matchedNames[0] : requestedEntityName(query);
   if (!name) return null;
-  const matches = rows(collections, "lendingLoans").filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
+  const matches = loans.filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
   if (matches.length > 1) return { answer: "I found multiple lending records for " + name + ". Please specify which loan.", intent: "borrower_outstanding" };
   if (!matches.length) return { answer: "I couldn't find a borrower named " + name + " in your lending records.", intent: "borrower_outstanding" };
   const loan = matches[0];
   if (!isDate(loan.date) || loan.date > asOfDate) return { answer: "I couldn't calculate an outstanding balance for " + name + " from the available dated record.", intent: "borrower_outstanding" };
   const original = toPaise(loan.principal);
   if (original === null || original < 0) return { answer: "The principal record for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
+  if (loan.repayments !== undefined && !Array.isArray(loan.repayments)) return { answer: "The repayment history for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
   let repaid = 0;
   for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
-    if (!isDate(repayment?.date) || repayment.date > asOfDate) continue;
+    if (!isRecord(repayment) || !isDate(repayment.date)) return { answer: "A repayment record for " + name + " has an invalid date or structure, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
+    if (repayment.date > asOfDate) continue;
+    if (repayment.date < loan.date) return { answer: "A repayment record for " + name + " predates the lending record, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
     const amount = toPaise(repayment.principal ?? 0);
     if (amount === null || amount < 0) return { answer: "A repayment record for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
     repaid = add(repaid, amount);
   }
   return { answer: "Borrower: " + lendingBorrowerName(loan) + ". Principal outstanding: " + formatINR(Math.max(0, original - repaid)) + ".", intent: "borrower_outstanding" };
+}
+
+function accountBalanceDetail(query, collections, asOfDate) {
+  if (!/\b(?:balance|balances)\b/i.test(query) || !/\b(?:account|bank|cash)\b/i.test(query)) return null;
+  const calculated = accountBalances(collections, asOfDate);
+  const ignored = new Set(["my", "the", "what", "is", "are", "show", "tell", "me", "please", "account", "accounts", "bank", "banks", "cash", "balance", "balances", "current", "available", "amount"]);
+  const queryTokens = new Set(query.toLocaleLowerCase().split(/[^a-z0-9]+/).filter(token => token.length >= 3 && !ignored.has(token)));
+  const matches = calculated.accounts.filter(account => {
+    const name = String(account.name ?? account.accountName ?? "").toLocaleLowerCase();
+    const normalizedName = name.replace(/[^a-z0-9]+/g, " ").trim();
+    if (!normalizedName) return false;
+    if ((" " + query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ").includes(" " + normalizedName + " ")) return true;
+    return normalizedName.split(" ").some(token => token.length >= 3 && queryTokens.has(token));
+  }).filter(account => calculated.balances.has(account.id));
+  if (matches.length > 1) return { reply: "I found more than one matching account. Please specify the full account name.", intent: "account_balance_detail" };
+  if (matches.length === 1) {
+    const account = matches[0];
+    return { reply: "Reconstructed balance for " + String(account.name ?? account.accountName ?? "Account") + " as of " + asOfDate + ": " + formatINR(calculated.balances.get(account.id)) + "." + (calculated.incomplete ? " Some account records were incomplete, so verify the source records." : ""), intent: "account_balance_detail", warnings: calculated.incomplete ? ["Some account balances could not be fully reconstructed from opening balances and account movements."] : [] };
+  }
+  if (queryTokens.size) return { reply: "I couldn't find a matching account for that bank or account name in your recorded workspace.", intent: "account_balance_detail" };
+  return null;
+}
+
+function requestedUpcomingPaymentCount(query) {
+  const match = query.match(/\b(?:upcoming|next)\s+(\d{1,2})\s+(?:payments?|bills?|expenses?)\b/i);
+  if (!match) return null;
+  const count = Number(match[1]);
+  return Number.isInteger(count) && count >= 1 ? Math.min(count, 10) : null;
 }
 
 function answerListIntent(intent, collections) {
@@ -601,7 +649,7 @@ function chooseIntent(message) {
   if (/budget|planned vs actual|budget remaining/.test(query)) return "budgets";
   if (/saving goal|savings goal|goal progress|goal contribution|how much.*saved/.test(query)) return "goals";
   if (/forecast|projected cash flow|next 30 days|next month cash flow/.test(query)) return "forecast";
-  if (/recurring|payments?|upcoming payment|upcoming bill|payment due|commitment|emi due|calendar/.test(query)) return "payments";
+  if (/recurring|payments?|bills?|upcoming payment|upcoming bill|payment due|commitment|emi due|calendar/.test(query)) return "payments";
   if (/account balance|bank balance|cash balance|how much.*accounts|how much.*(bank|cash|account)|balance by account/.test(query)) return "accounts";
   if (/income|salary|cash flow|report|trend|month over month/.test(query)) return "income";
   if (/spend|expense|monthly expense|monthly spending|category spend/.test(query)) return "spending";
@@ -691,9 +739,22 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
 /** One consent-gated read-only permission. Raw workspace records never leave this Worker. */
 export async function answerFinancialQuestion({ db, principal, message, now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
   const intent = chooseIntent(message);
+  const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|due)\b/i.test(message);
+  if (!intent && !mayBeNamedOutstanding) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
+  const accountDetail = !targeted ? accountBalanceDetail(message, snapshot.collections, asOfDate) : null;
+  if (accountDetail) return Object.freeze({ reply: accountDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: accountDetail.intent, asOfDate, warnings: Object.freeze(accountDetail.warnings ?? []) });
+  const upcomingCount = requestedUpcomingPaymentCount(message);
+  if (upcomingCount !== null) {
+    const paymentData = paymentTotals(snapshot.collections, asOfDate);
+    const selected = paymentData.upcoming.slice(0, upcomingCount);
+    const reply = selected.length
+      ? "Your next " + selected.length + " upcoming payment(s): " + selected.map((item, index) => (index + 1) + ". " + item.name + " — " + item.date + " (" + formatINR(item.amount) + ")").join("; ") + "."
+      : "No upcoming payments were found from " + asOfDate + " onward.";
+    return Object.freeze({ reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: "upcoming_payment_list", asOfDate, warnings: Object.freeze(paymentData.incomplete ? ["Some payment records were incomplete."] : []) });
+  }
   if (!targeted && intent?.startsWith("list_")) {
     const list = answerListIntent(intent, snapshot.collections);
     return Object.freeze({ reply: list, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: intent, asOfDate, warnings: Object.freeze([]) });
