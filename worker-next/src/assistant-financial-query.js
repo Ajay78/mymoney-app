@@ -552,7 +552,7 @@ function lendingBorrowerName(loan) {
   }
   return null;
 }
-function borrowerOutstandingDetail(query, collections, asOfDate) {
+function borrowerOutstandingDetail(query, collections, asOfDate, selectedIndex = null) {
   if (!/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query)) return null;
   const loans = rows(collections, "lendingLoans");
   const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -566,7 +566,8 @@ function borrowerOutstandingDetail(query, collections, asOfDate) {
   const name = matchedNames.length === 1 ? matchedNames[0] : requestedEntityName(query);
   if (!name) return null;
   const matches = loans.filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
-  if (matches.length > 1) {
+  if (!matches.length) return { answer: "I couldn't find a borrower named " + name + " in your lending records.", intent: "borrower_outstanding" };
+  if (matches.length > 1 && (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= matches.length)) {
     const options = matches.map((loan, index) => {
       const date = isDate(loan.date) ? loan.date : "date unavailable";
       const principal = toPaise(loan.principal);
@@ -575,8 +576,7 @@ function borrowerOutstandingDetail(query, collections, asOfDate) {
     });
     return { answer: "I found multiple lending records for " + name + ". Which one do you mean? " + options.join("; ") + ".", intent: "borrower_outstanding" };
   }
-  if (!matches.length) return { answer: "I couldn't find a borrower named " + name + " in your lending records.", intent: "borrower_outstanding" };
-  const loan = matches[0];
+  const loan = matches.length > 1 ? matches[selectedIndex] : matches[0];
   if (!isDate(loan.date) || loan.date > asOfDate) return { answer: "I couldn't calculate an outstanding balance for " + name + " from the available dated record.", intent: "borrower_outstanding" };
   const original = toPaise(loan.principal);
   if (original === null || original < 0) return { answer: "The principal record for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
@@ -781,14 +781,39 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
   return { answer, warnings };
 }
 
+function resolveOutstandingFollowUp(message, history, collections, asOfDate) {
+  if (!Array.isArray(history) || history.length < 2) return null;
+  const selection = message.trim().match(/^(?:the\s+)?(first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i);
+  if (!selection) return null;
+  const previousUser = history[history.length - 2];
+  const previousAssistant = history[history.length - 1];
+  if (previousUser?.role !== "user" || previousAssistant?.role !== "assistant" ||
+      !/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(previousUser.content) ||
+      !/I found multiple lending records for/i.test(previousAssistant.content)) return null;
+  const nameMatch = previousAssistant.content.match(/I found multiple lending records for\s+(.+?)\.\s+Which one/i);
+  if (!nameMatch) return null;
+  const ordinal = selection[1].toLowerCase();
+  const index = ({ first: 0, "1st": 0, "1": 0, second: 1, "2nd": 1, "2": 1, third: 2, "3rd": 2, "3": 2, fourth: 3, "4th": 3, "4": 3 })[ordinal];
+  const matches = rows(collections, "lendingLoans").filter(loan =>
+    lendingBorrowerName(loan)?.toLocaleLowerCase() === nameMatch[1].trim().toLocaleLowerCase()
+  );
+  const selectedIndex = ordinal === "last" ? matches.length - 1 : index;
+  if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= matches.length) {
+    return { answer: "That choice doesn't match the loan options I listed. Please choose one of the numbered loans.", intent: "borrower_outstanding" };
+  }
+  return borrowerOutstandingDetail(previousUser.content, collections, asOfDate, selectedIndex);
+}
+
 /** One consent-gated read-only permission. Raw workspace records never leave this Worker. */
-export async function answerFinancialQuestion({ db, principal, message, now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
+export async function answerFinancialQuestion({ db, principal, message, conversationHistory = [], now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
   const intent = chooseIntent(message);
   const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|due)\b/i.test(message);
   const mayBeNamedInterest = /\binterest\b/i.test(message) && /\b(?:paid|received|from|by)\b/i.test(message);
   if (!intent && !mayBeNamedOutstanding && !mayBeNamedInterest) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
+  const followUp = resolveOutstandingFollowUp(message, conversationHistory, snapshot.collections, asOfDate);
+  if (followUp) return Object.freeze({ reply: followUp.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: followUp.intent, asOfDate, warnings: Object.freeze([]) });
   const interestDetail = borrowerInterestReceivedDetail(message, snapshot.collections, asOfDate);
   if (interestDetail) return Object.freeze({ reply: interestDetail.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: interestDetail.intent, asOfDate, warnings: Object.freeze([]) });
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
