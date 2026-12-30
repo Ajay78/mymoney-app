@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AssistantChat from "./AssistantChat";
 import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
 import CashLegacyReview from "./transactions/CashLegacyReview";
@@ -269,6 +270,7 @@ function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, 
 
 function App() {
   const [appearance, setAppearance] = useState<AppearancePreference>(() => { try { const saved = localStorage.getItem("mymoney-appearance"); return saved === "dark" || saved === "system" ? saved : "light"; } catch { return "light"; } });
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const [writeLock, setWriteLock] = useState(getWorkspaceWriteLock);
   useEffect(() => subscribeWorkspaceWriteLock(setWriteLock), []);
   const [systemDark, setSystemDark] = useState(() => typeof window !== "undefined" && window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)").matches : false);
@@ -368,6 +370,7 @@ function App() {
           <div className="mobile-brand"><span className="brand-symbol">m</span><strong>my money<span className="brand-light">.</span></strong></div>
           <div className="breadcrumb">Workspace <span>/</span> <strong>{activeSection === "dashboard" ? "Home" : activeSection === "more" ? "More" : activeSection === "settings" ? "Settings" : moreNav.find((item) => item.id === activeSection)?.label ?? (activeSection === "activity" ? "Activity" : "Accounts")}</strong></div>
           <div className="top-actions">
+            <button type="button" className="assistant-quick-action" onClick={() => setAssistantOpen(true)} aria-label="Open My Money assistant" title="Ask My Money assistant"><span aria-hidden="true">✦</span><span className="assistant-quick-label">Ask AI</span></button>
             <button type="button" className="app-refresh-quick-action" onClick={() => window.location.reload()} aria-label="Refresh app" title="Refresh app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4.9 9a7.5 7.5 0 0 1 12.7-2L20 12M4 17v-5h5"/><path d="M19.1 15a7.5 7.5 0 0 1-12.7 2L4 12"/></svg></button>
             <button type="button" className={"settings-quick-action" + (activeSection === "settings" ? " active" : "")} onClick={() => navigateTo("settings")} aria-label={activeSection === "settings" ? "Close Settings" : "Open Settings"} title={activeSection === "settings" ? "Close Settings" : "Settings"} aria-expanded={activeSection === "settings"} aria-controls="settings-workspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="M19.2 13.9a7.6 7.6 0 0 0 0-3.8l1.35-1.05-1.5-2.6-1.65.55a7.8 7.8 0 0 0-3.3-1.9L13.8 3.4h-3.6l-.3 1.7a7.8 7.8 0 0 0-3.3 1.9l-1.65-.55-1.5 2.6L4.8 10.1a7.6 7.6 0 0 0 0 3.8l-1.35 1.05 1.5 2.6 1.65-.55a7.8 7.8 0 0 0 3.3 1.9l.3 1.7h3.6l.3-1.7a7.8 7.8 0 0 0 3.3-1.9l1.65.55 1.5-2.6z"/></svg></button>
             <span className="avatar top-avatar" aria-label="Demo workspace">M</span>
@@ -382,6 +385,7 @@ function App() {
           {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} theme={theme} onThemeChange={(nextTheme) => setAppearance(nextTheme)} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} appearance={appearance} onAppearanceChange={setAppearance} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
         </div>
       </section>
+      {assistantOpen && <AssistantChat onClose={() => setAssistantOpen(false)} />}
       <nav className="mobile-tabs" aria-label="Main navigation">
         <button type="button" className={activeSection === "dashboard" ? "active" : ""} onClick={() => navigateTo("dashboard")} aria-current={activeSection === "dashboard" ? "page" : undefined}><NavIcon section="dashboard" /><b>Home</b></button>
         <button type="button" className={activeSection === "activity" ? "active" : ""} onClick={() => navigateTo("activity")} aria-current={activeSection === "activity" ? "page" : undefined}><NavIcon section="activity" /><b>Activity</b></button>
