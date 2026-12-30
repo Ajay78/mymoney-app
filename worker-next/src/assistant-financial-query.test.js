@@ -188,6 +188,49 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /₹4,000\.00/);
     assert.match(result.reply, /unpaid interest of ₹30\.00/);
   });
+  it("returns a concise named-borrower total-lent and repayments-received summary", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans = [
+      { id: "atul-1", borrowerName: "Atul Raut", date: "2026-10-01", principal: 5000, monthlyInterestRate: 2, repayments: [
+        { id: "atul-repay-1", date: "2026-11-01", principal: 1000, interest: 100, interestDue: 300, interestWrittenOff: 50 },
+        { id: "atul-future", date: "2027-01-01", principal: 500, interest: 75 }
+      ] },
+      { id: "atul-2", borrowerName: "Atul Raut", date: "2026-12-01", principal: 2000, repayments: [
+        { id: "atul-repay-2", date: "2026-12-20", principal: 0, interest: 0 }
+      ] },
+      { id: "other", borrowerName: "Other Person", date: "2026-10-01", principal: 9000, repayments: [
+        { id: "other-repay", date: "2026-11-01", principal: 4000, interest: 700 }
+      ] }
+    ];
+    for (const message of [
+      "Atul Raut total lent and repayment received",
+      "How much have I lent Atul Raut and how much has he paid back?",
+      "Show total amount lent and repayments received from Atul Raut"
+    ]) {
+      const result = await answerFinancialQuestion({
+        ...options, message, readWorkspace: async () => financialSnapshot
+      });
+      assert.equal(result.financialIntent, "borrower_lending_summary", message);
+      assert.match(result.reply, /Atul Raut/);
+      assert.match(result.reply, /total principal lent: ₹7,000\.00/);
+      assert.match(result.reply, /total repayments received: ₹1,100\.00/);
+      assert.doesNotMatch(result.reply, /₹9,000|₹4,700|interest due|accrued|written off|outstanding/i);
+    }
+  });
+  it("withholds a named-borrower lending summary when repayment records are malformed", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans = [{
+      id: "atul-1", borrowerName: "Atul Raut", date: "2026-10-01", principal: 5000,
+      repayments: [{ id: "bad", date: "not-a-date", principal: 100, interest: 10 }]
+    }];
+    const result = await answerFinancialQuestion({
+      ...options, message: "Atul Raut total lent and repayment received",
+      readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "borrower_lending_summary");
+    assert.match(result.reply, /incomplete records/i);
+    assert.doesNotMatch(result.reply, /total principal lent: ₹/);
+  });
   it("answers person-specific interest received across all lending records", async () => {
     const financialSnapshot = structuredClone(snapshot);
     financialSnapshot.collections.lendingLoans = [
