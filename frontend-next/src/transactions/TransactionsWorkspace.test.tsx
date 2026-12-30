@@ -103,12 +103,15 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(within(overview).getByText("₹2,31,500")).toBeInTheDocument();
   });
 
-  it("opens the existing transaction form with a Dashboard-selected type", () => {
+  it("opens and scrolls the existing transaction form into view with a Dashboard-selected type", () => {
     const onHandled = vi.fn();
+    const scrollIntoView = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scrollIntoView;
     render(<TransactionsWorkspace mode="activity" initialTransactionKind="Income" onInitialTransactionKindHandled={onHandled} />);
     expect(screen.getByRole("heading", { name: "New transaction" })).toBeInTheDocument();
     expect(screen.getByLabelText("Type")).toHaveValue("Income");
     expect(screen.getByLabelText("Amount (₹)")).toBeInTheDocument();
+    expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" });
     expect(onHandled).toHaveBeenCalled();
     expect(getSharedTransactions()).toHaveLength(2);
   });
