@@ -51,7 +51,7 @@ describe("read-only financial question engine", () => {
   it("answers account balances using account movements and excludes transfers from total cash", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "Show account balances" });
     assert.equal(result.financialIntent, "accounts");
-    assert.match(result.reply, /₹11,200.00 total/);
+    assert.match(result.reply, /total ₹11,200\.00/);
     assert.match(result.reply, /Main Bank/);
   });
   it("matches Cash Wallet opening-date, Lending and Lending Pool account postings", async () => {
