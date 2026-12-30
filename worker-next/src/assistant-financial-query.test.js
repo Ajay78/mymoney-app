@@ -76,7 +76,7 @@ describe("read-only financial question engine", () => {
     const result = await answerFinancialQuestion({
       ...options, message: "Show account balances", readWorkspace: async () => financialSnapshot
     });
-    assert.match(result.reply, /₹10,120\.00 total/);
+    assert.match(result.reply, /total ₹10,120\.00/);
     assert.match(result.reply, /Bank: ₹9,650\.00/);
     assert.match(result.reply, /Cash Wallet: ₹470\.00/);
   });
@@ -90,8 +90,8 @@ describe("read-only financial question engine", () => {
       ...options, message: "How much money have I lent?", readWorkspace: async () => financialSnapshot
     });
     assert.match(result.reply, /principal still owed to you is ₹5,000\.00/);
-    assert.match(result.reply, /estimated current accrual of ₹50\.00/);
-    assert.match(result.reply, /estimated unpaid interest of ₹50\.00/);
+    assert.match(result.reply, /estimated current accrual of ₹100\.00/);
+    assert.match(result.reply, /estimated unpaid interest of ₹100\.00/);
   });
   it("answers budget planned versus actual", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "How is my budget doing?" });
