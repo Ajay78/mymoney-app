@@ -2,52 +2,50 @@
 
 ## Scope and release boundary
 
-Stage 3 introduces carefully scoped answers based on the authenticated owner's My Money workspace. The first implementation slice is a **staging-only foundation**. It does not enable personal-record reads in the assistant, does not add a chat route, and does not deploy anything.
+Stage 3 adds one explicit, revocable, read-only permission for the authenticated owner's financial workspace. The permission is off by default, is sent with each opted-in message, and resets when the assistant panel closes.
 
-The user confirmed the preceding assistant deployment is complete and approved Stage 3 design and implementation as a staging-only prototype. Production remains unchanged.
+This branch is a staging-first implementation. The staging Worker feature flag is enabled in `worker-next/wrangler.jsonc`; the production config is unchanged and has no Stage 3 enablement flag. No production deployment or production financial access has been activated.
 
-## Approved first question families
+## Supported deterministic question families
 
-| Intent | Authoritative calculation owner | Source collections |
+| Area | Supported answers | Source collections |
 |---|---|---|
-| Monthly spending | Deterministic server calculation aligned with existing expense semantics | transactions |
-| Net worth | Existing Wealth domain projection | accounts, transactions, holdings/valuations/contributions/basis adjustments, lending loans, liabilities, manual assets |
-| Money lent | Existing lending-interest domain calculation | lendingLoans |
-| Liability balances | Deterministic server calculation | liabilities |
+| Transactions and Reports | Current month, previous month or explicit YYYY-MM income, expenses, net cash flow, top expense categories | transactions |
+| Accounts | Reconstructed bank, Cash Wallet and other account balances, including dated transactions, transfers, cash adjustments and supported lending/pool account movements | accounts, transactions, cashAdjustments, lendingLoans, lendingPoolFunds |
+| Budgets | Monthly planned amount versus recorded expenses by matching category | budgets, transactions |
+| Savings Goals | Saved balance, target and remaining gap using the goal ledger | goals, goalEntries |
+| Payments and Calendar | Known upcoming one-time commitments and each active recurring expense template's next due occurrence | paymentCommitments, recurringTemplates, recurringOccurrences |
+| Personal Lending | Principal outstanding, stored interest due/received/write-offs and estimated current interest using the app's monthly-rate and anniversary-tolerance rules | lendingLoans |
+| Loans and Liabilities | Recorded outstanding balances and monthly EMI totals | liabilities |
+| Investments | Active holdings, invested basis, stored valuation, gain/loss and valuation-age warning | investmentHoldings, investmentValuations, investmentContributions, investmentBasisAdjustments |
+| Wealth and Net Worth | Bank/Cash, investments, principal lent and manual assets less liabilities; Lending Pool cash is not counted as a separate asset and investment accounts are excluded to avoid double counting | accounts, transactions, cashAdjustments, lendingLoans, lendingPoolFunds, investment collections, liabilities, manualAssets |
+| Financial Overview | Combined snapshot across the above areas | Relevant workspace collections |
 
-The Lending Pool is not treated as money lent or a bank account. Planned commitments are not actual transactions. Transfers between own accounts must not be counted as income or spending. Investment contributions must not be double-counted as expenses. Incomplete or invalid source data must be reported as partial, not presented as a clean total.
+All money calculations use integer paise internally and display INR. Transfers are not counted as income or spending. Investment contributions are not treated as expenses. Future-dated transactions are excluded from as-of calculations. Stored investment valuations are used; no live market data is fetched.
 
-## Data boundary
+## Important calculation limits
 
-- Authentication must continue to derive the principal only from the verified passkey session.
-- Resolve the single owner workspace server-side; never accept a principal or workspace ID from the chat body.
-- One explicit permission covers all canonical financial collections in the owner workspace. The Worker resolves and verifies the owner workspace from the passkey principal; broad snapshot access remains inside the Worker. Query only the collections needed for each supported intent wherever possible. Never accept a workspace ID or principal ID from the chat body.
-- Calculate totals on the Worker with deterministic domain logic and integer minor units.
-- The language model may receive only a minimal aggregate: metric label, INR amount in minor units, explicit period/as-of date, completeness, bounded limitations, and calculation version.
-- Never send raw records, account/borrower/holding names, notes, identifiers, transaction descriptions, phone numbers, or backup contents to the model.
-- No conversation history, writes, exports, restore actions, third-party provider, or new paid model.
-- Read responses are no-store and rate-limited.
+- Account balances are reconstructed from opening balances and supported dated movements. Invalid or missing source information is surfaced as a data-quality warning; a clean total is not implied.
+- Lending interest includes stored repayment interest and a deterministic current accrual estimate based on the existing monthly rate and anniversary tolerance rules. It does not invent a missing rate.
+- Goal progress uses the saved/opening amount and recorded goal entries. It does not create or infer goal contributions from unrelated transactions.
+- Budget actuals match transaction categories to the current/selected month's budget categories.
+- Recurring commitments use each template's stored next due date, plus saved one-time commitments. This is not a full future amortisation or calendar-generation engine.
+- Liability balances and EMI totals use stored liability records; they are not lender-confirmed balances or a future payoff simulation.
+- Investment values are the latest stored valuations. Old or undated valuations are flagged; they are not live prices.
+- Net worth is an estimate from recorded assets and liabilities. It excludes planned future commitments and does not separately add Lending Pool cash.
 
-## Consent and activation
+## Data boundary and privacy
 
-Financial access requires an explicit per-message user opt-in and is off by default. The same permission covers all canonical financial collections, but the Worker retrieves only supported question data and keeps raw workspace records inside the Worker. The language model receives only a validated aggregate when a supported calculation is available. The UI explains this boundary and the permission resets when the assistant closes. Runtime activation is environment-gated; production remains disabled unless explicitly configured and separately deployed with user approval.
+- The principal comes only from the verified passkey session. The client cannot provide a principal or workspace ID.
+- The Worker resolves and verifies the single owner workspace server-side.
+- The current read boundary obtains a consistent workspace snapshot inside the Worker. Raw records, names, descriptions, notes, identifiers and account/borrower/holding details never leave the Worker and are never sent to Gemma.
+- Supported financial questions are answered directly by deterministic Worker calculations. The model is bypassed for those answers.
+- Unsupported questions fall back to the existing app-help assistant; financial records are not read unless the per-message permission is present and the feature flag is enabled.
+- The route remains authenticated, same-origin, no-store and rate-limited.
+- No financial writes, exports, restores, conversation history, third-party AI provider or paid model fallback are introduced.
 
-## Implementation slice
+## Validation
 
-- Added an allowlisted intent registry for the first four read-only question families and one shared collection permission spanning all canonical workspace financial collections.
-- Added strict aggregate validation that rejects arbitrary fields and row-level data.
-- Added an owner-only full-workspace read boundary for Worker-side analysis, plus a compact formatter that sends only validated aggregate facts to the model.
-- Added tests for disabled-by-default behaviour, production fail-closed behaviour, allowlisted intents, safe integer amounts, period/as-of completeness, and row-data rejection.
+Synthetic Worker tests cover each supported question family, transfer treatment, account movements, budget matching, goal ledger progress, recurring and one-time commitments, lending principal/interest, liability balances, stored investment valuations, net worth, combined overview, unsupported-intent refusal, consent routing, no raw-record model exposure and production fail-closed behaviour.
 
-## Remaining Stage 3 work
-
-1. Audit exact canonical record semantics and reuse the existing domain calculations; do not duplicate formulas by guesswork.
-2. Implement intent parsing and a server-side, workspace-authorized read path that fetches only required collections.
-3. Add explicit in-app opt-in and clear data disclosure.
-4. Add synthetic fixtures for edge cases: transfers, cash wallet, historical entries, partial repayments, investment valuation freshness, liabilities, and invalid/incomplete ledgers.
-5. Validate staging end-to-end with the user before any production release.
-6. Keep production assistant app-help-only until separately approved and deployed.
-
-## Non-goals
-
-No financial advice, recommendations to buy/sell, forecasting, transaction creation/edit/deletion, financial data mutation, schema migration, D1 binding changes, secret changes, production Worker/Pages deployment, or automatic market-data refresh.
+End-to-end staging verification is still required before any production rollout. Production stays app-help-only until a separate explicit production rollout authorization and deployment.
