@@ -572,9 +572,12 @@ function borrowerOutstandingDetail(query, collections, asOfDate) {
   if (!isDate(loan.date) || loan.date > asOfDate) return { answer: "I couldn't calculate an outstanding balance for " + name + " from the available dated record.", intent: "borrower_outstanding" };
   const original = toPaise(loan.principal);
   if (original === null || original < 0) return { answer: "The principal record for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
+  if (loan.repayments !== undefined && !Array.isArray(loan.repayments)) return { answer: "The repayment history for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
   let repaid = 0;
   for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
-    if (!isDate(repayment?.date) || repayment.date > asOfDate) continue;
+    if (!isRecord(repayment) || !isDate(repayment.date)) return { answer: "A repayment record for " + name + " has an invalid date or structure, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
+    if (repayment.date > asOfDate) continue;
+    if (repayment.date < loan.date) return { answer: "A repayment record for " + name + " predates the lending record, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
     const amount = toPaise(repayment.principal ?? 0);
     if (amount === null || amount < 0) return { answer: "A repayment record for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
     repaid = add(repaid, amount);
@@ -597,7 +600,7 @@ function accountBalanceDetail(query, collections, asOfDate) {
   if (matches.length > 1) return { reply: "I found more than one matching account. Please specify the full account name.", intent: "account_balance_detail" };
   if (matches.length === 1) {
     const account = matches[0];
-    return { reply: "Reconstructed balance for " + String(account.name ?? account.accountName ?? "Account") + " as of " + asOfDate + ": " + formatINR(calculated.balances.get(account.id)) + "." + (calculated.incomplete ? " Some account records were incomplete, so verify the source records." : ""), intent: "account_balance_detail" };
+    return { reply: "Reconstructed balance for " + String(account.name ?? account.accountName ?? "Account") + " as of " + asOfDate + ": " + formatINR(calculated.balances.get(account.id)) + "." + (calculated.incomplete ? " Some account records were incomplete, so verify the source records." : ""), intent: "account_balance_detail", warnings: calculated.incomplete ? ["Some account balances could not be fully reconstructed from opening balances and account movements."] : [] };
   }
   if (queryTokens.size) return { reply: "I couldn't find a matching account for that bank or account name in your recorded workspace.", intent: "account_balance_detail" };
   return null;
@@ -736,11 +739,13 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
 /** One consent-gated read-only permission. Raw workspace records never leave this Worker. */
 export async function answerFinancialQuestion({ db, principal, message, now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
   const intent = chooseIntent(message);
+  const mayBeNamedOutstanding = /\\b(?:outstanding|pending|remaining|owed|due)\\b/i.test(message);
+  if (!intent && !mayBeNamedOutstanding) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
   const accountDetail = !targeted ? accountBalanceDetail(message, snapshot.collections, asOfDate) : null;
-  if (accountDetail) return Object.freeze({ reply: accountDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: accountDetail.intent, asOfDate, warnings: Object.freeze([]) });
+  if (accountDetail) return Object.freeze({ reply: accountDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: accountDetail.intent, asOfDate, warnings: Object.freeze(accountDetail.warnings ?? []) });
   const upcomingCount = requestedUpcomingPaymentCount(message);
   if (upcomingCount !== null) {
     const paymentData = paymentTotals(snapshot.collections, asOfDate);
