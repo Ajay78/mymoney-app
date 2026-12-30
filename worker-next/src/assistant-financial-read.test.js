@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readMonthlySpendingAggregate } from "./assistant-financial-read.js";
-const principal = Object.freeze({ id: "owner-1", issuer: "verified-passkey" });
+const principal = Object.freeze({ id: "owner-1", issuer: "mymoney-next-verified-session" });
 function fakeDb(records, memberships = [{ workspace_id: "workspace-1", role: "owner" }]) {
   const calls = [];
   return { calls, prepare(sql) { return { bind(...values) { return { async all() { calls.push({ sql, values }); if (sql.includes("workspace_memberships")) return { success: true, results: memberships }; if (sql.includes("workspace_records")) return { success: true, results: records }; throw new Error("Unexpected query"); } }; } }; } };
