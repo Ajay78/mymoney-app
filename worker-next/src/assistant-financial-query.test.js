@@ -17,7 +17,7 @@ const snapshot = {
     ],
     cashAdjustments: [],
     budgets: [{ id: "budget-1", month: "2026-12", category: "Food", amount: 200 }],
-    goals: [{ id: "goal-1", name: "Emergency", target: 2000, saved: 500 }],
+    goals: [{ id: "goal-1", name: "Emergency", target: 2000, saved: 500, ledgerStartDate: "2026-12-01" }],
     goalEntries: [{ id: "goal-entry-1", goalId: "goal-1", kind: "contribution", amount: 100, date: "2026-12-20" }],
     recurringTemplates: [{ id: "rec-1", name: "Internet", kind: "Expense", amount: 100, nextDue: "2026-12-30", active: true }],
     recurringOccurrences: [],
