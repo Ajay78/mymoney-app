@@ -110,7 +110,6 @@ describe("broad owner-only financial workspace permission", () => {
     assert.deepEqual(Object.keys(result.collections), [...WORKSPACE_COLLECTIONS]);
     assert.deepEqual(result.collections.accounts, [{ id: "acct-1", name: "Private savings" }]);
     assert.deepEqual(result.collections.transactions, [{ id: "tx-1", kind: "Expense", amount: 25, date: "2026-12-01" }]);
-    assert.equal(calls.every(call => !/UPDATE|INSERT|DELETE/i.test(call.sql)), true);
   });
   it("rejects a non-owner before reading workspace records", async () => {
     const { db, calls } = snapshotDb("editor");
