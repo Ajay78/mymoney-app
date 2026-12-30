@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardPrototype from "./DashboardPrototype";
@@ -147,22 +146,14 @@ describe("DashboardPrototype", () => {
     expect(getWorkspaceSnapshot().transactions).toHaveLength(2);
   });
 
-  it("switches between intentionally styled light and dark themes", () => {
-    function DashboardThemeHarness() {
-      const [theme, setTheme] = useState<"light" | "dark">("light");
-      return <DashboardPrototype theme={theme} onThemeChange={setTheme} />;
-    }
-    render(<DashboardThemeHarness />);
-    const dashboard = document.querySelector(".dashboard-prototype");
+  it("renders the selected theme without owning the app-wide appearance control", () => {
+    const { container } = render(<DashboardPrototype theme="dark" />);
+    const dashboard = container.querySelector(".dashboard-prototype");
     expect(dashboard).not.toBeNull();
-    expect(dashboard).toHaveAttribute("data-theme", "light");
-    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
-    fireEvent.click(screen.getByRole("button", { name: "Switch to dark" }));
     expect(dashboard).toHaveAttribute("data-theme", "dark");
-    fireEvent.click(screen.getByRole("button", { name: "Switch to light" }));
-    expect(dashboard).toHaveAttribute("data-theme", "light");
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.queryByRole("button", { name: /Switch to light/ })).not.toBeInTheDocument();
   });
-
   it("subscribes to workspace changes without requiring a reload", () => {
     render(<DashboardPrototype />);
     const workspace = getWorkspaceSnapshot();
