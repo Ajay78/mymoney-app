@@ -359,6 +359,7 @@ function budgetTotals(collections, period, transactionData) {
 
 function paymentTotals(collections, asOfDate) {
   let due = 0, incomplete = false, next = null, count = 0;
+  const upcoming = [];
   for (const item of rows(collections, "paymentCommitments")) {
     if (!isRecord(item)) { incomplete = true; continue; }
     if (["paid", "cancelled"].includes(item.status)) continue;
@@ -369,7 +370,9 @@ function paymentTotals(collections, asOfDate) {
     const remaining = Math.max(0, amount - paid);
     if (!remaining) continue;
     due = add(due, remaining); count++;
-    if (!next || item.dueDate < next.date) next = { date: item.dueDate, amount: remaining, name: String(item.name ?? "Payment") };
+    const payment = { date: item.dueDate, amount: remaining, name: String(item.name ?? "Payment") };
+    upcoming.push(payment);
+    if (!next || item.dueDate < next.date) next = payment;
   }
   const occurrenceKeys = new Set();
   for (const occurrence of rows(collections, "recurringOccurrences")) {
@@ -382,9 +385,11 @@ function paymentTotals(collections, asOfDate) {
     const remaining = Math.max(0, amount - paid);
     if (!remaining) continue;
     due = add(due, remaining); count++;
+    const payment = { date: occurrence.dueDate, amount: remaining, name: String(occurrence.name ?? "Recurring payment") };
+    upcoming.push(payment);
     const templateId = String(occurrence.templateId ?? "");
     occurrenceKeys.add(templateId + "|" + occurrence.dueDate);
-    if (!next || occurrence.dueDate < next.date) next = { date: occurrence.dueDate, amount: remaining, name: String(occurrence.name ?? "Recurring payment") };
+    if (!next || occurrence.dueDate < next.date) next = payment;
   }
   for (const template of rows(collections, "recurringTemplates")) {
     if (!isRecord(template)) { incomplete = true; continue; }
@@ -395,9 +400,12 @@ function paymentTotals(collections, asOfDate) {
     const amount = toPaise(template.amount);
     if (amount === null || amount < 0) { incomplete = true; continue; }
     due = add(due, amount); count++;
-    if (!next || date < next.date) next = { date, amount, name: String(template.name ?? template.title ?? "Recurring payment") };
+    const payment = { date, amount, name: String(template.name ?? template.title ?? "Recurring payment") };
+    upcoming.push(payment);
+    if (!next || date < next.date) next = payment;
   }
-  return { due, count, next, incomplete };
+  upcoming.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+  return { due, count, next, upcoming, incomplete };
 }
 
 
@@ -595,6 +603,13 @@ function accountBalanceDetail(query, collections, asOfDate) {
   return null;
 }
 
+function requestedUpcomingPaymentCount(query) {
+  const match = query.match(/\b(?:upcoming|next)\s+(\d{1,2})\s+(?:payments?|bills?|expenses?)\b/i);
+  if (!match) return null;
+  const count = Number(match[1]);
+  return Number.isInteger(count) && count >= 1 ? Math.min(count, 10) : null;
+}
+
 function answerListIntent(intent, collections) {
   const key = intent.slice(5);
   const config = LIST_INTENTS[key];
@@ -726,6 +741,15 @@ export async function answerFinancialQuestion({ db, principal, message, now = ne
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
   const accountDetail = !targeted ? accountBalanceDetail(message, snapshot.collections, asOfDate) : null;
   if (accountDetail) return Object.freeze({ reply: accountDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: accountDetail.intent, asOfDate, warnings: Object.freeze([]) });
+  const upcomingCount = requestedUpcomingPaymentCount(message);
+  if (upcomingCount !== null) {
+    const paymentData = paymentTotals(snapshot.collections, asOfDate);
+    const selected = paymentData.upcoming.slice(0, upcomingCount);
+    const reply = selected.length
+      ? "Your next " + selected.length + " upcoming payment(s): " + selected.map((item, index) => (index + 1) + ". " + item.name + " — " + item.date + " (" + formatINR(item.amount) + ")").join("; ") + "."
+      : "No upcoming payments were found from " + asOfDate + " onward.";
+    return Object.freeze({ reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: "upcoming_payment_list", asOfDate, warnings: Object.freeze(paymentData.incomplete ? ["Some payment records were incomplete."] : []) });
+  }
   if (!targeted && intent?.startsWith("list_")) {
     const list = answerListIntent(intent, snapshot.collections);
     return Object.freeze({ reply: list, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: intent, asOfDate, warnings: Object.freeze([]) });
