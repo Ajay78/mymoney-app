@@ -1393,3 +1393,20 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
     padding-bottom: max(8px, env(safe-area-inset-bottom));
   }
 }
+
+/* Portal modal isolation: opaque surface and no scroll chaining to the app. */
+.assistant-overlay,
+.assistant-panel {
+  background-color: var(--color-canvas) !important;
+}
+.assistant-overlay {
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+.assistant-panel {
+  overscroll-behavior: none;
+}
+.assistant-transcript {
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
