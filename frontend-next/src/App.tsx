@@ -323,6 +323,7 @@ function App() {
     window.history.pushState({ section: destination }, "", url);
     if (destination !== "settings" && moreNav.some((item) => item.id === destination)) setContextualSection(destination);
     setActiveSection(destination);
+    if (typeof window.scrollTo === "function") window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function openTransactionFromHealth(id: string) { setFocusTransactionId(id); setFocusLoan(null); setInitialTransactionKind(null); navigateTo("activity"); }

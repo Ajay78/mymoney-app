@@ -38,6 +38,19 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("heading", { name: "Accounts" })).toBeInTheDocument();
   });
 
+  it("scrolls to the top whenever a navigation tab is selected, including the already-active tab", () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    render(<App />);
+    const navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
+    fireEvent.click(navigation.getByRole("button", { name: "Activity" }));
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: "smooth" });
+    scrollTo.mockClear();
+    fireEvent.click(navigation.getByRole("button", { name: "Activity" }));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: "smooth" });
+  });
+
   it("opens More and returns to the workspace-backed Home without a page reload", () => {
     render(<App />);
     let navigation = screen.getByRole("navigation", { name: "Main navigation" });
