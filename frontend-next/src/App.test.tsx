@@ -50,12 +50,10 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("heading", { name: "See the whole picture." })).toBeInTheDocument();
   });
 
-  it("opens the existing Activity entry form with the Dashboard-selected type without saving", () => {
+  it("opens the existing Activity entry form immediately with the Dashboard-selected type without saving", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /Add a record/ }));
     fireEvent.click(screen.getByRole("button", { name: /Income/ }));
-    expect(screen.getByText("Income selected")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Continue to entry form/ }));
     expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "New transaction" })).toBeInTheDocument();
     expect(screen.getByLabelText("Type")).toHaveValue("Income");
