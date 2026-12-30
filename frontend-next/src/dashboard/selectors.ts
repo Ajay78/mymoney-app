@@ -191,7 +191,7 @@ export function selectDashboardModel(
     asOfDate: date, period,
     totals: { ...periodAmounts, surplusMinor },
     accounts, bankBalanceMinor, cashBalanceMinor, investmentAccountBalanceMinor,
-    trackedAccountTotalMinor, portfolioValueMinor, upcomingPayments: upcomingPayments.slice(0, 6), poolBalanceMinor: hasPoolData ? projection.poolBalanceMinor : null,
+    trackedAccountTotalMinor, portfolioValueMinor, upcomingPayments: upcomingPayments.slice(0, 50), poolBalanceMinor: hasPoolData ? projection.poolBalanceMinor : null,
     recentActivity: recentActivity.slice(0, 10),
     projectionIssueCount: projection.accountProjection.issues.length + projection.issues.length,
     hasAccounts: accounts.length > 0,

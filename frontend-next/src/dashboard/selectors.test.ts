@@ -100,6 +100,7 @@ describe("selectDashboardModel", () => {
       expect.objectContaining({ id: "bill-1", amountMinor: 150000, dueDate: "2026-12-28" }),
       expect.objectContaining({ id: "template-sip-1", amountMinor: 500000, dueDate: "2027-01-05", kind: "Investment" }),
     ]);
+    expect(model.upcomingPayments.filter(item => item.overdue || item.dueDate <= "2026-12-29")).toHaveLength(1);
   });
 
 });

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import DashboardPrototype from "./DashboardPrototype";
-import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedTransactions } from "../transactions/store";
+import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedPlanningRecords, setSharedTransactions } from "../transactions/store";
 
 describe("DashboardPrototype", () => {
   beforeEach(() => resetTransactionWorkspaceStore());
@@ -18,6 +18,29 @@ describe("DashboardPrototype", () => {
     expect(screen.queryByText("Vehicle finance · Due in 3 days")).not.toBeInTheDocument();
     expect(screen.queryByText("Rainy-day reserve")).not.toBeInTheDocument();
     expect(screen.getByText(/not a net-worth calculation/i)).toBeInTheDocument();
+  });
+
+  it("puts overdue, due-today and next-five-day payments on the radar", () => {
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const shift = (days: number) => { const date = new Date(`${today}T00:00:00Z`); date.setUTCDate(date.getUTCDate() + days); return date.toISOString().slice(0, 10); };
+    act(() => setSharedPlanningRecords({
+      paymentCommitments: [
+        { id: "radar-overdue", name: "Overdue electricity", amount: 1200, paidAmount: 0, dueDate: shift(-2), status: "pending" },
+        { id: "radar-today", name: "Due today insurance", amount: 7300, paidAmount: 0, dueDate: today, status: "pending" },
+      ],
+      recurringTemplates: [
+        { id: "radar-upcoming", name: "Upcoming EMI", amount: 6350, kind: "Expense", nextDueDate: shift(4), frequency: "monthly", active: true },
+        { id: "radar-later", name: "Later bill", amount: 900, kind: "Expense", nextDueDate: shift(8), frequency: "monthly", active: true },
+      ],
+    }));
+    render(<DashboardPrototype />);
+    expect(screen.getByRole("heading", { name: "Stay ahead of bills." })).toBeInTheDocument();
+    expect(screen.getByText("Overdue electricity")).toBeInTheDocument();
+    expect(screen.getByText("Due today insurance")).toBeInTheDocument();
+    expect(screen.getByText("Upcoming EMI")).toBeInTheDocument();
+    expect(screen.queryByText("Later bill")).not.toBeInTheDocument();
+    expect(screen.getByText("₹14,850")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Open Payments & Recurring/ })).toBeInTheDocument();
   });
 
   it("updates flow metrics when the selected period changes", () => {
