@@ -53,6 +53,21 @@ describe("FM-01F linked planned payments", () => {
     expect(getWorkspaceSnapshot().paymentCommitments[0].paidAmount).toBe(400);
   });
 
+  it("rejects direct edits to a system-managed payment transaction", () => {
+    setSharedPlanningRecords({
+      paymentCommitments: [{ id: "guarded-bill", name: "Insurance", amount: 1000, dueDate: "2026-12-31", status: "pending" }],
+    });
+    const tx = recordPlannedPayment({
+      target: "commitment", recordId: "guarded-bill", paymentId: "guarded-payment-1",
+      amount: 400, date: "2026-12-29", accountId: "acc-bank-1",
+    });
+    expect(tx).not.toBeNull();
+    const current = getWorkspaceSnapshot().transactions;
+    expect(() => setSharedTransactions(current.map(item => item.id === tx!.id ? { ...item, amount: 450 } : item)))
+      .toThrow(/cannot be edited directly in Activity/);
+    expect(getWorkspaceSnapshot().transactions.find(item => item.id === tx!.id)?.amount).toBe(400);
+  });
+
   it("rejects a payment-history row whose reference does not match its Activity transaction", () => {
     setSharedPlanningRecords({
       paymentCommitments: [{ id: "guarded-bill", name: "Insurance", amount: 1000, dueDate: "2026-12-31", status: "pending" }],
