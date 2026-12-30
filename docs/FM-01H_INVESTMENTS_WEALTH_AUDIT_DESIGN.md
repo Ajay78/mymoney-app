@@ -4,11 +4,11 @@
 **Legacy source:** main at 0bd19e7df9607ca3b06e550ae0e5fe7261de3a37  
 **Next source:** staging-next at 3a9d1296dcfc5a619d6e16f1b641ed65f032b107  
 **Scope:** read-only legacy/current-source audit and proposed experience/domain design.  
-**Status:** Discovery and design in progress. No runtime implementation is authorised by this document.
+**Status:** Historical discovery/design baseline (26 December 2026). H1 Investments, H2 Loans & Liabilities and H3 Wealth have since been implemented in subsequent slices; the current follow-up batch is tracked in FM-01H_H1_INVESTMENTS_IMPLEMENTATION.md and remains staging-only pending CI and user acceptance.
 
 ## 1. Executive finding
 
-The legacy product has three connected areas: manually maintained investment holdings, manually maintained assets/liabilities, and a Wealth overview that consolidates their current values with account balances and Personal Lending receivables. The current Next application has the Investments and Wealth navigation destinations, but both still render the generic “Module not implemented” placeholder. The Next workspace does not yet define canonical investment holdings, valuation history, manual assets or liabilities.
+The legacy product has three connected areas: manually maintained investment holdings, manually maintained assets/liabilities, and a Wealth overview that consolidates their current values with account balances and Personal Lending receivables. At the time of this historical audit, the Next application still rendered generic placeholders and had not yet defined canonical investment, asset or liability records. Subsequent H1/H2/H3 implementation slices added these records and workspaces; see the implementation documents for current status.
 
 FM-01H should be delivered in dependency-aware slices:
 
@@ -392,3 +392,14 @@ The More → Wealth route now opens WealthWorkspace (previously it rendered only
 
 ## 18. Wealth action contrast refinement
 The follow-up corrects low-contrast action labels identified during staging review. Add asset, Manage and View details now render as solid evergreen primary actions with white text and clear hover/active feedback. Secondary Edit/Delete and form actions use high-contrast text and stronger borders. Explicit focus-visible outlines are provided in both light and dark themes. This is a presentation-only change; no behavior or financial logic changes.
+
+
+## Current follow-up status — 30 December 2026
+
+The implementation baseline above has been superseded by the H1/H2/H3 slices. The current FM-01H follow-up batch adds:
+- explicit contribution creation with selected account, account-balance validation, and one atomic transaction-plus-holding-link commit;
+- portfolio and holding return percentages;
+- confirmed holding archive that preserves contribution, valuation and transaction history;
+- valuation-source visibility.
+
+The batch is being staged on a branch from current main. No merge or production deployment is authorised by this status note. See FM-01H_H1_INVESTMENTS_IMPLEMENTATION.md for details and test evidence.
