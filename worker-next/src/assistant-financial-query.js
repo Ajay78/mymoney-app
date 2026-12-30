@@ -127,7 +127,8 @@ function accountBalances(collections, asOfDate) {
       if (repayment.date > asOfDate) continue;
       const mode = repayment.paymentMode ?? loan.paymentMode;
       if (mode !== "Account" && mode !== "Cash") continue;
-      const accountId = repayment.accountId;\n      if (!accountId) { incomplete = true; continue; }
+      const accountId = repayment.accountId;
+      if (!accountId) { incomplete = true; continue; }
       if (repayment.cashBalanceTreatment === "exclude") continue;
       if (!canPost(accountId, repayment.date, repayment.cashBalanceTreatment)) { incomplete = true; continue; }
       const principal = toPaise(repayment.principal ?? 0);
