@@ -122,6 +122,20 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /₹600\.00/);
     assert.match(result.reply, /Internet/);
   });
+  it("forecasts the next 30 days from future transactions and recurring schedules", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.recurringTemplates.push(
+      { id: "future-income", name: "Salary", kind: "Income", amount: 1000, nextDue: "2027-01-01", frequency: "monthly", active: true },
+      { id: "future-expense", name: "Rent", kind: "Expense", amount: 200, nextDue: "2027-01-15", frequency: "monthly", active: true }
+    );
+    const result = await answerFinancialQuestion({
+      ...options, message: "Forecast my cash flow for the next 30 days", readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "forecast");
+    assert.match(result.reply, /expected income of ₹1,000\.00/);
+    assert.match(result.reply, /expected outflows of ₹200\.00/);
+    assert.match(result.reply, /estimated net cash flow of ₹800\.00/);
+  });
   it("answers lending principal and recorded interest position", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "How much money have I lent?" });
     assert.equal(result.financialIntent, "lending");
