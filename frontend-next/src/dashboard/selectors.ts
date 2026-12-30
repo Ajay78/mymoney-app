@@ -257,9 +257,15 @@ export function selectDashboardExpenseCategories(
     if (transaction.kind !== "Expense" || !effectiveDate || !inPeriod(effectiveDate, period, date)) continue;
     const amount = safeMoney(transaction.amount);
     if (amount === null || amount <= 0) continue;
-    const category = typeof transaction.category === "string" && transaction.category.trim()
-      ? transaction.category.trim() : "Uncategorised";
-    totals.set(category, addMinorUnits(totals.get(category) ?? zero(), amount));
+    const allocations = Array.isArray(transaction.allocations) && transaction.allocations.length
+      ? transaction.allocations : [{ category: transaction.category, amount: transaction.amount }];
+    for (const allocation of allocations) {
+      const allocated = safeMoney(allocation.amount);
+      if (allocated === null || allocated <= 0) continue;
+      const category = typeof allocation.category === "string" && allocation.category.trim()
+        ? allocation.category.trim() : "Uncategorised";
+      totals.set(category, addMinorUnits(totals.get(category) ?? zero(), allocated));
+    }
   }
   return [...totals.entries()]
     .map(([category, amountMinor]) => ({ category, amountMinor }))
