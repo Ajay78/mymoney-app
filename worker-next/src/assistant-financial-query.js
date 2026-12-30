@@ -1,7 +1,7 @@
 import { readAuthorizedFinancialWorkspace } from "./assistant-financial-read.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const isDate = value => typeof value === "string" && DATE_RE.test(value) && new Date(value + "T00:00:00.000Z").toISOString?.().slice(0, 10) === value;
+const isDate = value => { if (typeof value !== "string" || !DATE_RE.test(value)) return false; const d = new Date(value + "T00:00:00.000Z"); return Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === value; };
 const rows = (collections, name) => Array.isArray(collections?.[name]) ? collections[name] : [];
 const record = value => value && typeof value === "object" && !Array.isArray(value);
 const number = value => typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
@@ -116,7 +116,7 @@ function lendingTotals(c, asOf) {
     if (original === null || original < 0) { incomplete = true; continue; }
     let returned = 0;
     for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
-      if (!record(repayment) || repayment.balanceAffecting === false || !isDate(repayment.date) || repayment.date > asOf) continue;
+      if (!record(repayment) || repayment.balanceAffecting === false) continue;\n      if (!isDate(repayment.date)) { incomplete = true; continue; }\n      if (repayment.date > asOf) continue;
       for (const [field, target] of [["principal", "returned"], ["interestDue", "due"], ["interest", "received"], ["interestWrittenOff", "written"]]) {
         const amount = paise(repayment[field] ?? 0);
         if (amount === null || amount < 0) { incomplete = true; continue; }
@@ -168,12 +168,18 @@ function goalsTotals(c, asOf) {
 function budgetTotals(c, period, totals) {
   const budgets = rows(c, "budgets").filter(b => record(b) && String(b.month ?? "") === period);
   let planned = 0, actual = 0, incomplete = false;
+  const categories = new Set();
   for (const budget of budgets) {
     const amount = paise(budget.amount);
     if (amount === null || amount < 0) { incomplete = true; continue; }
     planned = add(planned, amount);
-    const category = String(budget.category ?? "").toLowerCase();
-    actual = add(actual, totals.byCategory.get(String(budget.category ?? "Uncategorised")) ?? 0);
+    const category = String(budget.category ?? "Uncategorised");
+    const key = category.toLowerCase();
+    if (!categories.has(key)) {
+      categories.add(key);
+      const matched = [...totals.byCategory.entries()].filter(([name]) => name.toLowerCase() === key).reduce((sum, [,value]) => add(sum,value), 0);
+      actual = add(actual, matched);
+    }
   }
   return { planned, actual, remaining: planned - actual, count: budgets.length, incomplete };
 }
@@ -191,7 +197,7 @@ function paymentTotals(c, asOf) {
     if (!next || item.dueDate < next.date) next = { date: item.dueDate, amount: remaining, name: String(item.name ?? "Payment") };
     commitments.push({ date: item.dueDate, amount: remaining });
   }
-  const upcoming = rows(c, "recurringTemplates").filter(t => record(t) && t.active !== false && t.kind === "Expense");
+  const paidRecurring = rows(c, "recurringOccurrences").filter(o => record(o) && o.status === "paid").map(o => String(o.templateId) + "|" + String(o.dueDate));\n  const upcoming = rows(c, "recurringTemplates").filter(t => record(t) && t.active !== false && t.kind === "Expense");
   for (const template of upcoming) {
     const date = template.nextDueDate ?? template.nextDue;
     if (!isDate(date) || date < asOf) continue;
@@ -247,7 +253,7 @@ function formatAnswer(intent, c, asOf, period) {
     answer = "Reconstructed account and Cash Wallet balances as of " + asOf + ": " + inr(account.total) + " total. " + (list.length ? list.join("; ") + "." : "No account balances are available.");
   } else if (intent === "budgets") answer = budgets.count ? "For " + period + ", planned budgets total " + inr(budgets.planned) + " and matching-category recorded expenses total " + inr(budgets.actual) + ". " + (budgets.remaining >= 0 ? inr(budgets.remaining) + " remains." : inr(-budgets.remaining) + " over plan.") : "I couldn't find budget records for " + period + ".";
   else if (intent === "goals") answer = "Across " + goals.count + " savings goal(s), recorded progress is " + inr(goals.saved) + " against targets of " + inr(goals.target) + "; remaining target gap is " + inr(goals.remaining) + ".";
-  else if (intent === "payments") answer = payments.count ? "Recorded upcoming commitments and active recurring expenses total " + inr(payments.due) + " from " + asOf + " onward. Next: " + payments.next.name + " on " + payments.next.date + " (" + inr(payments.next.amount) + ")." : "No upcoming payment commitments or active recurring expenses were found from " + asOf + " onward.";
+  else if (intent === "payments") answer = payments.count ? "Known upcoming one-time commitments and next scheduled recurring expenses total " + inr(payments.due) + " from " + asOf + " onward (recurring items use each template’s next due date). Next: " + payments.next.name + " on " + payments.next.date + " (" + inr(payments.next.amount) + ")." : "No upcoming payment commitments or active recurring expenses were found from " + asOf + " onward.";
   else if (intent === "lending") answer = "Recorded principal still owed to you is " + inr(lending.principal) + ". Recorded interest due is " + inr(lending.interestDue) + ", interest received " + inr(lending.interestReceived) + ", written off " + inr(lending.writtenOff) + ", leaving recorded unpaid interest of " + inr(lending.interestPending) + ". This is based on stored repayment entries; it does not invent unrecorded accrued interest.";
   else if (intent === "liabilities") answer = "Recorded liabilities total " + inr(liabilities.total) + " outstanding across " + liabilities.count + " item(s), with recorded monthly EMIs totalling " + inr(liabilities.emi) + ".";
   else if (intent === "investments") answer = "Across " + investments.count + " active investment holding(s), current recorded value is " + inr(investments.current) + " against invested basis of " + inr(investments.invested) + ", a recorded gain/loss of " + inr(investments.gain) + ". Values use the latest stored valuations and are not live market prices.";
