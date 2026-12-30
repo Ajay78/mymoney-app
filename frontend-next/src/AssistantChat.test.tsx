@@ -13,6 +13,16 @@ describe("AssistantChat", () => {
     expect(screen.getByRole("textbox", { name: "Your message" })).not.toHaveFocus();
   });
 
+  it("hides suggested prompts while the message field is focused and restores them on blur", () => {
+    render(<AssistantChat onClose={() => undefined} />);
+    const input = screen.getByRole("textbox", { name: "Your message" });
+    expect(screen.getByRole("region", { name: "Suggested questions" })).toBeInTheDocument();
+    fireEvent.focus(input);
+    expect(screen.queryByRole("region", { name: "Suggested questions" })).not.toBeInTheDocument();
+    fireEvent.blur(input);
+    expect(screen.getByRole("region", { name: "Suggested questions" })).toBeInTheDocument();
+  });
+
   it("sends only the current help question to the same-origin assistant route", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
