@@ -12,6 +12,41 @@ Granular local/server conflict-resolution proposals #344 and #345 are not select
 
 FM-01J Data Health/Audit/Settings remains deferred. Personal Lending remains frozen. Other entries below remain optional proposals only and must not be treated as commitments or scheduled work without user selection.
 
+## Backlog disposition — 30 December 2026
+
+This section is the current status authority for the older dated entries retained below. Those entries are preserved as project history; their old labels such as Proposed, Prioritised, In progress or Deferred do not independently authorise work.
+
+### Not selected — no implementation planned
+
+The following optional ideas are not required for the accepted product and are retired from the active queue:
+- EN-P1A-01, EN-P1A-02, EN-P1A-03: additional reconciliation assistance, bank-statement import and automated matching.
+- EN-P1B-01, EN-P1B-02: duplicate-warning explanation/tuning and bulk duplicate review.
+- EN-P1C-02: optional audit CSV presentation polish.
+- EN-P6-01: additional monthly financial-insight summary.
+- EN-UX-01: further Recent Activity row redesign; revisit only if a current device-specific defect is reported.
+- EN-FM-UX-05: separate global appearance enhancement; existing theme controls and accepted module appearance are the baseline.
+- EN-DASH-03 through EN-DASH-06: old Dashboard dependency, asset-strip, navigation and trend proposals are superseded by the accepted Dashboard and current cross-module work.
+- EN-FM01F-REC-01 and EN-FM01E-INS-01: recurring recognition and merchant/category suggestions.
+
+Do not recreate these as issues, PRs, roadmap milestones or tests unless the user explicitly selects one or a concrete defect demonstrates it is required.
+
+### Frozen or separately deferred
+
+- EN-P4-01 and EN-FM-UX-03: Personal Lending principal editing and redesign remain frozen with the Personal Lending module.
+- EN-FM-AI-01 and `docs/MY_MONEY_AI_ASSISTANT_ROADMAP.md`: the conversational assistant remains a distant optional idea, not an approved active initiative. No assistant build, external AI, API spend or financial-data access is authorised.
+- FM-01J Data Health/Audit/Settings remains deferred.
+- Advanced loan amortisation / lender schedule work remains on hold until dependable lender-provided principal and interest data is available.
+- Optional Google Drive/OAuth backup expansion, further Worker/D1 infrastructure work, PWA/offline expansion and new sync/conflict redesign remain unapproved.
+
+### Completed or superseded by accepted delivery
+
+- EN-FM-UX-01, EN-FM-UX-02 and EN-FM-UX-04: the product-wide modernisation direction, Dashboard-led experience work and shared design-system foundation have served their purpose; the accepted modules are not an invitation to restart broad redesign.
+- EN-DASH-01 and EN-DASH-02: delivered in the Dashboard implementation history.
+- EN-FM01E-ACT-01, EN-FM01E-TXN-02 through EN-FM01E-TXN-05, EN-FM01E-ACT-05 through EN-FM01E-ACT-07, EN-FM01F-GOALS-01 and EN-FM01F-BUDGETS-01: delivered and subsequently included in accepted module scope; historical checkpoint wording below is not an outstanding work list.
+- EN-SYNC-01: its implementation history is recorded below; the current sync implementation is the baseline. Do not continue granular conflict-resolution work or refactor it absent a confirmed defect or data-safety issue.
+
+The compact current roadmap is maintenance-first: fix confirmed defects, financial inaccuracies, data-safety problems and missing already-agreed requirements. Optional polish is considered only when the user explicitly selects it. Historical entries remain for traceability, not as an implicit development queue.
+
 ## Initial backlog
 
 | ID | Related feature | Enhancement idea | Rationale / expected value | Priority | Status |
