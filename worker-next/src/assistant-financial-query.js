@@ -856,7 +856,9 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const asOfDate = indiaDate(now);
   const followUp = resolveOutstandingFollowUp(message, conversationHistory, snapshot.collections, asOfDate);
   if (followUp) return Object.freeze({ reply: followUp.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: followUp.intent, asOfDate, warnings: Object.freeze([]) });
-  const borrowerSummary = borrowerLendingSummaryDetail(message, snapshot.collections, asOfDate);\n  if (borrowerSummary) return Object.freeze({ reply: borrowerSummary.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: borrowerSummary.intent, asOfDate, warnings: Object.freeze([]) });\n  const interestDetail = borrowerInterestReceivedDetail(message, snapshot.collections, asOfDate);
+  const borrowerSummary = borrowerLendingSummaryDetail(message, snapshot.collections, asOfDate);
+  if (borrowerSummary) return Object.freeze({ reply: borrowerSummary.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: borrowerSummary.intent, asOfDate, warnings: Object.freeze([]) });
+  const interestDetail = borrowerInterestReceivedDetail(message, snapshot.collections, asOfDate);
   if (interestDetail) return Object.freeze({ reply: interestDetail.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: interestDetail.intent, asOfDate, warnings: Object.freeze([]) });
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
   const accountDetail = !targeted ? accountBalanceDetail(message, snapshot.collections, asOfDate) : null;
