@@ -1,21 +1,16 @@
 # My Money — Enhancement Backlog
 
-**Purpose:** Preserve useful future improvements without expanding active scope or preventing an otherwise complete feature from being marked Completed.
+**Purpose:** Preserve optional improvements without expanding active scope or preventing an otherwise complete feature from being marked Completed.
 
-Items are proposals, not commitments. They become active only when prioritised and explicitly selected. Defects, missing agreed requirements, financial inaccuracies and data-safety issues belong in active scope/blocker tracking, not here.
+Items are proposals, not commitments. They become active only when explicitly prioritised and selected by the user. Defects, missing agreed requirements, financial inaccuracies and data-safety issues belong in active scope/blocker tracking, not here.
 
-## Priority definitions
+## Current scope correction — 30 December 2026
 
-- **P0 — Critical:** data loss, incorrect balances or security/privacy risk.
-- **P1 — High:** materially improves financial correctness or prevents common user harm.
-- **P2 — Medium:** meaningful workflow/usability improvement.
-- **P3 — Low:** convenience or polish.
+The user has confirmed the legacy-to-Next data migration is complete. The previous “Active safety work — FM-01K one-go migration closeout” section is retired; import UI integration, journal recovery, terminal-fence engineering, migration cutover and further migration tooling are not active backlog items. Do not revive them absent a specific user-reported discrepancy or explicit request.
 
-Priorities are provisional; confirm dependencies and current implementation before scheduling.
+Granular local/server conflict-resolution proposals #344 and #345 are not selected for implementation and are being closed as not planned. Next OAuth/Google Drive backup expansion, additional Worker/D1 backend work and PWA/offline expansion are not approved active initiatives. Keep existing functionality intact; this does not authorize infrastructure or runtime changes.
 
-## Active safety work — FM-01K one-go migration closeout
-
-The consolidated safety foundation is merged to `staging-next` in PR #294 (`87c53b7e9c01fc864901653015598e11704a945a`): persistent device-local journal, restart-safe no-resubmit recovery, exact-body mutation/idempotency API, checkpoint verification, single-request 100-change/256-KiB bounds, runtime adapter, audit checks, full read-back reconciliation and synthetic tests. Exact-head frontend CI and dedicated Next Pages staging deployment passed. Remaining active work is UI/runtime integration: connect the existing legacy dry-run screen to the adapter, implement app-level sync freeze/resume controls, and run a synthetic end-to-end import/restart/recovery drill. The import UI remains disabled; no real financial data is eligible for import without a separate explicit approval.
+FM-01J Data Health/Audit/Settings remains deferred. Personal Lending remains frozen. Other entries below remain optional proposals only and must not be treated as commitments or scheduled work without user selection.
 
 ## Initial backlog
 
