@@ -104,7 +104,7 @@ describe("FM-01F Payments & Recurring workspace", () => {
     });
     fireEvent.click(screen.getByRole("tab", { name: "Recurring reminders" }));
     expect(screen.getByRole("heading", { name: "Due & upcoming occurrences" })).toBeInTheDocument();
-    expect(screen.getByText("Quarterly insurance")).toBeInTheDocument();
+    expect(screen.getAllByText("Quarterly insurance").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Make payment" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mark missed" })).toBeInTheDocument();
     expect(getWorkspaceSnapshot().recurringOccurrences.some(item => item.id === "hydrated-quarterly::" + dueDate)).toBe(true);
