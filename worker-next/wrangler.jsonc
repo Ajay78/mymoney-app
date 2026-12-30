@@ -8,7 +8,9 @@
   "vars": {
     "AUTH_ORIGIN": "https://staging-next.mymoney-next-staging.pages.dev",
     "AUTH_RP_ID": "staging-next.mymoney-next-staging.pages.dev",
-    "AUTH_RP_NAME": "My Money"
+    "AUTH_RP_NAME": "My Money",
+    "ENVIRONMENT": "staging",
+    "ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED": "true"
   },
   "observability": {
     "enabled": true,
