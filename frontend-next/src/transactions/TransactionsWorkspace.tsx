@@ -809,6 +809,10 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     {mode === "accounts" && <section className="tw-account-overview" aria-label="Account balance overview">
       <article className="tw-balance-card tw-balance-total"><span>Total account balance</span><strong>{formatMoney(bankTotal + cashTotal)}</strong>
         <div className="tw-balance-breakdown"><span>Bank & other accounts <strong>{formatMoney(bankTotal)}</strong></span><span>Cash Wallet <strong>{formatMoney(cashTotal)}</strong></span></div>
+        <div className="tw-account-overview-stats" aria-label="Account summary">
+          <span><strong>{accounts.length}</strong> Accounts</span>
+          <span><strong>{new Set(accounts.map((account) => account.purpose.trim().toLocaleLowerCase()).filter(Boolean)).size}</strong> Purposes</span>
+        </div>
       </article>
     </section>}
     {mode === "accounts" && <div className="tw-account-add-row"><button className="ds-button ds-button--primary" type="button" onClick={() => { setShowAccountForm((value) => !value); setFormError(""); }}>＋ Add account</button></div>}
