@@ -7,6 +7,20 @@
 **Prerequisite programme:** My Money Next technical foundation and migration-readiness gates  
 **Cost constraint:** No mandatory paid AI API, subscription, hosting service or new paid infrastructure
 
+## Implementation status update — 30 December 2026
+
+The user has now approved a limited staging-only AI model integration. This update supersedes the earlier deferred/not-approved wording below **only for the first app-help slice**:
+
+- Model: Cloudflare Workers AI `@cf/google/gemma-4-26b-a4b-it`.
+- Scope: authenticated app-help and navigation questions only.
+- Environment: dedicated `ai-assistant-staging` development branch and staging Worker configuration only.
+- Cost: no paid model, provider fallback, paid key, plan upgrade or automatic paid usage. Keep strict request caps and verify the Cloudflare account's free-plan/billing posture before live inference.
+- Privacy: no financial records, balances, transactions or conversation history are sent to or stored by the model.
+- Safety: no financial calculations, tool execution, writes or direct database access.
+- Production: no production Worker, D1, Pages, account billing or production configuration changes.
+
+Financial-data read capabilities, deterministic financial analysis, and all create/edit/delete capabilities remain gated by separate design, testing and explicit approval. See `docs/AI_ASSISTANT_STAGING_IMPLEMENTATION.md` for the implementation contract.
+
 ## 1. Purpose
 
 Add an in-app conversational assistant that helps the user find information, navigate My Money, understand application features, analyse their own financial records and, eventually, prepare and perform supported application operations.
