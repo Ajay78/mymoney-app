@@ -1,6 +1,12 @@
 name: Frontend Next verification
 
 on:
+  push:
+    branches:
+      - ai-assistant-staging
+    paths:
+      - "frontend-next/**"
+      - ".github/workflows/frontend-next-verify.yml"
   pull_request:
     branches:
       - main
