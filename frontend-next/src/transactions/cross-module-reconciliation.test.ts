@@ -11,7 +11,7 @@ import { createFullTestSnapshot } from "./test-fixtures";
 import { buildReportMonth, reportCsvRows } from "./reports";
 import CalendarWorkspace from "./CalendarWorkspace";
 import TransactionsWorkspace from "./TransactionsWorkspace";
-import { resetTransactionWorkspaceStore, setSharedPlanningRecords, setSharedTransactions } from "./store";
+import { resetTransactionWorkspaceStore, setSharedTransactions } from "./store";
 import { totalAccountBalances, type Transaction } from "./ledger";
 
 const asOfDate = assertDateOnly(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()));
