@@ -108,7 +108,7 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
           ))}
           {busy && <div className="assistant-message assistant-message--assistant assistant-typing" role="status">Thinking…</div>}
         </div>
-        {messages.length === 1 && !inputFocused && !keyboardOpen && <div className="assistant-suggestions" aria-label="Suggested questions">
+        {messages.length === 1 && !inputFocused && !keyboardOpen && <div className="assistant-suggestions" role="region" aria-label="Suggested questions">
           <p>Try asking</p>
           {suggestions.map(prompt => <button type="button" key={prompt} disabled={busy} onClick={() => void sendMessage(prompt)}>{prompt}<span aria-hidden="true">↗</span></button>)}
         </div>}
