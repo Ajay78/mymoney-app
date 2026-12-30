@@ -20,7 +20,7 @@ const signedActivityAmount = (value: number, tone: string) => {
   return tone === "transfer" ? `↔ ${amount}` : value >= 0 ? `+${amount}` : `−${amount}`;
 };
 
-export default function DashboardPrototype({ onNavigate = (section) => { window.location.assign(section === "dashboard" ? "/" : `/?section=${section}`); }, onQuickAdd, theme = "light", onThemeChange = () => undefined }: { onNavigate?: (section: "dashboard" | "activity" | "accounts" | "more" | "recurring" | "lending") => void; onQuickAdd?: (kind: "Expense" | "Income" | "Investment" | "Transfer" | "Lending repayment") => void; theme?: "light" | "dark"; onThemeChange?: (theme: "light" | "dark") => void } = {})
+export default function DashboardPrototype({ onNavigate = (section) => { window.location.assign(section === "dashboard" ? "/" : `/?section=${section}`); }, onQuickAdd, theme = "light", onThemeChange = () => undefined }: { onNavigate?: (section: "dashboard" | "activity" | "accounts" | "more" | "recurring" | "lending") => void; onQuickAdd?: (kind: "Expense" | "Income" | "Investment" | "Transfer" | "Lending repayment") => void; theme?: "light" | "dark"; onThemeChange?: (theme: "light" | "dark") => void } = {}) {
   const workspace = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
   const storageError = getStorageError();
   const [period, setPeriod] = useState<DashboardPeriod>("This month");
