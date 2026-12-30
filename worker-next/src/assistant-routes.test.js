@@ -73,6 +73,7 @@ describe("AI assistant route", () => {
   });
 
   it("rejects malformed client IP headers before consuming rate limits", async () => {
+    calls.length = 0;
     const limits = [];
     const response = await handleAssistantRequest(request("Help", { ip: "192.0.2.10 invalid" }), env, {
       ...deps,
