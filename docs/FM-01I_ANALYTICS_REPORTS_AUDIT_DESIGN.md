@@ -283,3 +283,14 @@ The remaining FM-01I work is I4 cross-module reconciliation and evidence:
 A focused `ReportsWorkspace.test.tsx` has now been added to cover UI summary exclusion of future-dated transactions, split-expense category drill-down to the canonical Activity record, and unavailable savings rates when income is zero. Exact-head CI is required before these additions are considered validated.
 
 No new financial formula, threshold, data mutation, real-data migration, Worker/D1/auth/configuration change, production deployment or release approval is included in this closeout.
+
+
+## 13. Calendar & Forecast boundary review — 30 December 2026
+
+The existing Calendar & Forecast workspace was reviewed alongside Reports because both consume canonical transaction and planning records. Calendar keeps actual transactions distinct from one-time commitments and recurring occurrences; its forecast is explicitly a planning signal, not a guaranteed balance projection. Recurring placeholders are generated read-only and persisted occurrence history takes precedence, including partial-payment remaining amounts.
+
+A boundary review found that the forecast end date was calculated as today plus the selected number of days and then included both endpoints. That made “Next 30 days” cover 31 calendar dates. The horizon now ends at today plus 29 days for a 30-day selection (and analogously for 60/90), so each label represents the exact inclusive number of calendar dates. A UI regression test covers the last included date and first excluded date.
+
+This is a date-window correction only. It does not change payment status, due dates, recurrence generation, transactions, account balances, or saved records. Calendar's existing tests cover actual/scheduled separation, future-dated actual visibility, independent filters, recurrence projection, and persisted partial-occurrence precedence.
+
+The shared staging acceptance remains consolidated: verify Calendar month boundaries, 30/60/90-day forecast edges, overdue/partial/paid/missed records, recurring end modes, and no duplicate scheduled items alongside Reports, Accounts, Activity, Payments & Recurring, Investments & Wealth, Budget and Goals.
