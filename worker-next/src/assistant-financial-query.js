@@ -385,13 +385,13 @@ function chooseIntent(message) {
   const query = message.toLowerCase();
   if (/overall financial picture|financial summary|all my finances|complete financial picture/.test(query)) return "overview";
   if (/net worth|total wealth|wealth breakdown|assets and liabilities/.test(query)) return "net_worth";
-  if (/investment|portfolio|mutual fund|stock holding|invested amount|investment return/.test(query)) return "investments";
+  if (/investment|portfolio|mutual fund|stock holding|invested|investment return/.test(query)) return "investments";
   if (/money lent|\blent\b|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
-  if (/liabilit|home loan|personal loan|vehicle loan|credit card balance|emi total|outstanding loan/.test(query)) return "liabilities";
+  if (/liabilit|home loan|personal loan|vehicle loan|credit card balance|emi total|outstanding loan|how much.*owe|debt/.test(query)) return "liabilities";
   if (/budget|planned vs actual|budget remaining/.test(query)) return "budgets";
-  if (/saving goal|savings goal|goal progress|goal contribution/.test(query)) return "goals";
+  if (/saving goal|savings goal|goal progress|goal contribution|how much.*saved/.test(query)) return "goals";
   if (/recurring|payments?|upcoming payment|upcoming bill|payment due|commitment|emi due|calendar|forecast/.test(query)) return "payments";
-  if (/account balance|bank balance|cash balance|how much.*accounts|balance by account/.test(query)) return "accounts";
+  if (/account balance|bank balance|cash balance|how much.*accounts|how much.*(bank|cash|account)|balance by account/.test(query)) return "accounts";
   if (/income|salary|cash flow|report|trend|month over month/.test(query)) return "income";
   if (/spend|expense|monthly expense|monthly spending|category spend/.test(query)) return "spending";
   return null;
