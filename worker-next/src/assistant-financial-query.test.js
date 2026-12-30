@@ -95,6 +95,13 @@ describe("read-only financial question engine", () => {
     assert.equal(result.financialIntent, "net_worth");
     assert.match(result.reply, /estimated net worth of ₹14,700.00/);
   });
+  it("returns a combined overview across financial modules", async () => {
+    const result = await answerFinancialQuestion({ ...options, message: "Give me my complete financial summary" });
+    assert.equal(result.financialIntent, "overview");
+    assert.match(result.reply, /estimated net worth of ₹14,700\.00/);
+    assert.match(result.reply, /Budgets: ₹200\.00 planned/);
+    assert.match(result.reply, /Upcoming known commitments: ₹600\.00/);
+  });
   it("returns null for an unsupported question rather than guessing an intent", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "Tell me a joke" });
     assert.equal(result, null);
