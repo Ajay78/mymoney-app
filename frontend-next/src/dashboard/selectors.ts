@@ -7,6 +7,7 @@ import {
 } from "../domain/lending-pool-postings";
 import type { WorkspaceSnapshot } from "../transactions/store";
 import { calculateHoldingPosition } from "../domain/investments";
+import { calculateGoalLedgerSummary, type GoalActivityEntry } from "../domain/goal-ledger";
 
 export type DashboardPeriod = "This month" | "Previous month" | "Overall";
 export type DashboardActivity = Readonly<{
@@ -26,6 +27,7 @@ export type DashboardModel = Readonly<{
   investmentAccountBalanceMinor: MinorUnits;
   portfolioValueMinor: MinorUnits;
   upcomingPayments: readonly Readonly<{ id: string; name: string; dueDate: DateOnly; amountMinor: MinorUnits; kind: string; overdue: boolean }>[];
+  goals: readonly Readonly<{ id: string; name: string; saved: number; target: number; percentComplete: number; planStatus: string }>[];
   trackedAccountTotalMinor: MinorUnits;
   poolBalanceMinor: MinorUnits | null;
   recentActivity: readonly DashboardActivity[];
@@ -57,7 +59,7 @@ function signedAmount(amount: MinorUnits, positive: boolean): MinorUnits {
 }
 function dateText(value: unknown): DateOnly | null { return isDateOnly(value) ? value : null; }
 
-/** Build the Dashboard read model exclusively from canonical staging workspace records. */
+/** Build the Dashboard read model exclusively from canonical workspace records. */
 export function selectDashboardModel(
   workspace: WorkspaceSnapshot,
   period: DashboardPeriod,
@@ -107,6 +109,13 @@ export function selectDashboardModel(
   const trackedAccountTotalMinor = sumMinorUnits(accounts.map((account) => account.balanceMinor));
   const portfolioValueMinor = sumMinorUnits(workspace.investmentHoldings.filter((holding) => !holding.archived).map((holding) =>
     calculateHoldingPosition(holding, workspace.investmentValuations, workspace.investmentContributions, workspace.investmentBasisAdjustments).currentValuePaise));
+  const goalEntries = workspace.goalEntries as unknown as GoalActivityEntry[];
+  const goals = workspace.goals.flatMap((goal) => {
+    try {
+      const summary = calculateGoalLedgerSummary(goal, goalEntries, date);
+      return [{ id: goal.id, name: String(goal.name ?? "Savings goal"), saved: summary.saved, target: summary.target, percentComplete: summary.percentComplete, planStatus: summary.planStatus }];
+    } catch { return []; }
+  });
   const upcomingPayments: { id: string; name: string; dueDate: DateOnly; amountMinor: MinorUnits; kind: string; overdue: boolean }[] = [];
   for (const item of workspace.paymentCommitments) {
     const dueDate = dateText(item.dueDate);
@@ -191,7 +200,7 @@ export function selectDashboardModel(
     asOfDate: date, period,
     totals: { ...periodAmounts, surplusMinor },
     accounts, bankBalanceMinor, cashBalanceMinor, investmentAccountBalanceMinor,
-    trackedAccountTotalMinor, portfolioValueMinor, upcomingPayments: upcomingPayments.slice(0, 50), poolBalanceMinor: hasPoolData ? projection.poolBalanceMinor : null,
+    trackedAccountTotalMinor, portfolioValueMinor, upcomingPayments: upcomingPayments.slice(0, 50), goals, poolBalanceMinor: hasPoolData ? projection.poolBalanceMinor : null,
     recentActivity: recentActivity.slice(0, 10),
     projectionIssueCount: projection.accountProjection.issues.length + projection.issues.length,
     hasAccounts: accounts.length > 0,
