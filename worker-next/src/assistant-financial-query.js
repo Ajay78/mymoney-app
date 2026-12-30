@@ -172,27 +172,33 @@ function investmentTotals(collections, asOfDate) {
     let basis = toPaise(holding.openingInvestedPaise, "paise");
     let value = toPaise(holding.openingValuePaise, "paise");
     if (basis === null || value === null) { incomplete = true; continue; }
-    const valuations = rows(collections, "investmentValuations")
-      .filter(item => item?.holdingId === holding.id && isDate(item.effectiveDate) && item.effectiveDate <= asOfDate)
+    const holdingValuations = rows(collections, "investmentValuations").filter(item => item?.holdingId === holding.id);
+    if (holdingValuations.some(item => !isDate(item.effectiveDate))) incomplete = true;
+    const valuations = holdingValuations
+      .filter(item => isDate(item.effectiveDate) && item.effectiveDate <= asOfDate)
       .sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate) || String(a.createdAt ?? "").localeCompare(String(b.createdAt ?? "")));
     const latest = valuations.at(-1);
     if (latest) {
       const latestValue = toPaise(latest.valuePaise, "paise");
-      if (latestValue === null) incomplete = true; else value = latestValue;
+      if (latestValue === null || latestValue < 0) incomplete = true; else value = latestValue;
     }
-    const valuationDate = latest?.effectiveDate ?? holding.openingValuationDate;
-    if (!isDate(valuationDate)) incomplete = true;
-    else if (dateAgeDays(valuationDate, asOfDate) > 90) stale++;
+    const baselineDate = latest?.effectiveDate ?? holding.openingValuationDate;
+    if (!isDate(baselineDate)) incomplete = true;
+    else if (dateAgeDays(baselineDate, asOfDate) > 90) stale++;
     for (const contribution of rows(collections, "investmentContributions")) {
-      if (contribution?.holdingId !== holding.id || !isDate(contribution.date) || contribution.date > asOfDate) continue;
+      if (contribution?.holdingId !== holding.id) continue;
+      if (!isDate(contribution.date)) { incomplete = true; continue; }
+      if (contribution.date > asOfDate) continue;
       const amount = toPaise(contribution.amountPaise, "paise");
       if (amount === null || amount <= 0) { incomplete = true; continue; }
       basis = add(basis, amount);
-      if (!latest || contribution.date > latest.effectiveDate) value = add(value, amount);
-      else if (contribution.date === latest.effectiveDate) incomplete = true;
+      if (!isDate(baselineDate) || contribution.date > baselineDate) value = add(value, amount);
+      else if (contribution.date === baselineDate) incomplete = true;
     }
     for (const adjustment of rows(collections, "investmentBasisAdjustments")) {
-      if (adjustment?.holdingId !== holding.id || !isDate(adjustment.date) || adjustment.date > asOfDate) continue;
+      if (adjustment?.holdingId !== holding.id) continue;
+      if (!isDate(adjustment.date)) { incomplete = true; continue; }
+      if (adjustment.date > asOfDate) continue;
       const delta = toPaise(adjustment.deltaPaise, "paise");
       if (delta === null) incomplete = true; else basis = add(basis, delta);
     }
