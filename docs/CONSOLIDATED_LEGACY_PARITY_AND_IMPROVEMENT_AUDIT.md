@@ -432,7 +432,7 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - Cloudflare Pages deployment for `mymoney-staging` passed: https://6c43724b.mymoney-staging.pages.dev
 - Cloudflare Pages deployment for `mymoney-next-staging` passed: https://a3bc93d3.mymoney-next-staging.pages.dev
 - User confirmed iPhone staging acceptance for future-dated transaction visibility/status and split-expense category/export behaviour on 30 December 2026.
-- The cross-module shared-fixture reconciliation is still outstanding; the focused PR tests do not by themselves close that broader audit item.
+- The shared cross-module fixture reconciliation was added in PR #377 and passed CI; see section 18. The new fixture exercises Activity, Dashboard, Calendar, Wealth and Reports together.
 - PR #377 remains open and unmerged. No production deployment, D1/schema, Cloudflare configuration, authentication, migration or real financial data changes were made. Personal Lending remains frozen.
 
 **Updated audit disposition:** CI, both Pages staging deployments and user iPhone acceptance are complete. The shared cross-module fixture reconciliation remains outstanding before the consolidated audit can be marked complete.
@@ -449,4 +449,21 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - The legacy Worker branch-preview check remains failed/not deployed because the isolated previews D1 binding is not configured; production D1 must not be reused.
 - PR #376 remains open and unmerged. No production deployment, D1/schema, Cloudflare configuration, authentication, migration or real financial data changes were made. Personal Lending remains frozen.
 
-**Audit disposition:** Recurring payment actions are now implemented and automated validation/staging deployment are green; iPhone acceptance remains pending. The consolidated cross-module fixture reconciliation also remains open.
+**Audit disposition:** Recurring payment actions are implemented and automated validation/staging deployment are green; iPhone acceptance remains pending. The shared cross-module fixture reconciliation is now complete; see section 18.
+
+## 18. Shared cross-module fixture reconciliation — 30 December 2026
+
+- Added `frontend-next/src/transactions/cross-module-reconciliation.test.ts` to PR #377, using the deterministic synthetic workspace fixture plus a split expense, a future-dated expense and a transfer.
+- The same synthetic records are exercised across all five surfaces:
+  - **Activity:** future-dated and split transactions remain visible as single saved transaction records; split details are identified in the activity row.
+  - **Dashboard:** future-dated expense is excluded from actual totals until its effective date; split allocations are attributed to Groceries and Household without duplicating the ₹1,000 overall expense; transfers do not enter income/expense/investment flow totals.
+  - **Calendar:** the future transaction remains on its effective date and is labelled **Future-dated**.
+  - **Reports:** the future row is excluded from as-of month totals; split category totals match Dashboard and CSV allocation details remain on one transaction row.
+  - **Wealth:** bank/cash reconciles to Dashboard bank plus cash; asset components reconcile with investment holdings and lending receivables without including Investment-type account balances as bank cash; adding upcoming one-time/recurring plans does not change net worth.
+- GitHub Actions run #1634 on commit `95506c570aed296ce1192360a3e0656315758c03` passed TypeScript typecheck, ESLint, all unit tests and production build.
+- Latest `mymoney-staging` Pages deployment for the fixture commit succeeded: https://0cd0c7f7.mymoney-staging.pages.dev.
+- The two reporting scenarios were already accepted by the user on My Money Next staging on 30 December 2026.
+- PR #377 remains open and unmerged; the shared-fixture addition is test-only and does not change product runtime behaviour.
+- The new recurring Make payment / Mark missed workflow in PR #376 still requires iPhone staging acceptance. Its CI and Pages staging deployment are green; see section 17.
+
+**Audit disposition:** The cross-module shared-fixture reconciliation is complete. The consolidated audit's remaining acceptance gate is the new recurring occurrence payment workflow in PR #376. No production deployment, D1/schema, Cloudflare configuration, authentication, migration or real financial data changes were made. Personal Lending remains frozen.
