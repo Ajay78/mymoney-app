@@ -11,9 +11,28 @@ function validDate(value) {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 function amountToMinor(value) {
-  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return null;
-  const scaled = value * 100, rounded = Math.round(scaled);
-  return Number.isSafeInteger(rounded) && Math.abs(scaled - rounded) <= 1e-7 ? rounded : null;
+  if (typeof value !== "number" && typeof value !== "string") return null;
+  if (typeof value === "number" && !Number.isFinite(value)) return null;
+  const match = /^([+-]?)(\\d+)(?:\\.(\\d*))?(?:[eE]([+-]?\\d+))?$/.exec(String(value));
+  if (!match) return null;
+  const exponent = Number(match[4] ?? "0");
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 1000) return null;
+  const digits = BigInt(`${match[2]}${match[3] ?? ""}`);
+  const power = 2 + exponent - (match[3] ?? "").length;
+  let absolute;
+  if (power >= 0) {
+    if (power > 18) return null;
+    absolute = digits * (10n ** BigInt(power));
+  } else {
+    const divisorPower = -power;
+    if (divisorPower > 1000) return digits === 0n ? 0 : null;
+    const divisor = 10n ** BigInt(divisorPower);
+    if (digits % divisor !== 0n) return null;
+    absolute = digits / divisor;
+  }
+  const minor = absolute * (match[1] === "-" ? -1n : 1n);
+  if (minor > BigInt(Number.MAX_SAFE_INTEGER) || minor < BigInt(Number.MIN_SAFE_INTEGER)) return null;
+  return Number(minor);
 }
 function rowsFrom(result) {
   if (!result || result.success === false || !Array.isArray(result.results)) throw Object.assign(new Error("Financial records could not be read."), { code: "financial_read_failed", status: 500 });
@@ -35,7 +54,7 @@ export async function readMonthlySpendingAggregate({ db, principal, now = new Da
     let transaction;
     try { transaction = JSON.parse(stored.payload_json); } catch { complete = false; continue; }
     if (!transaction || typeof transaction !== "object" || Array.isArray(transaction) || transaction.id !== stored.record_id) { complete = false; continue; }
-    if (transaction.kind !== "Expense" || transaction.balanceAffecting === false) continue;
+    if (transaction.kind !== "Expense") continue;
     if (!validDate(transaction.date)) { complete = false; continue; }
     if (transaction.date.slice(0, 7) !== period || transaction.date > asOfDate) continue;
     const minor = amountToMinor(transaction.amount);
