@@ -1,7 +1,7 @@
 # Merge and Release Ledger
 
 Repository: `Ajay78/mymoney-app`  
-Last reconciled: 2026-12-30
+Last reconciled: 2026-12-30 (PRs #393 and #394)
 
 This ledger is the durable record of merged pull requests and release state. **A merge is not a production deployment.** Staging, production Pages, and Worker/D1 changes are tracked separately. Future merged PRs must be appended here with merge SHA/date, scope, CI evidence, staging acceptance, production deployment evidence, and explicit user authorization.
 
@@ -24,6 +24,10 @@ This ledger is the durable record of merged pull requests and release state. **A
 | [#388](https://github.com/Ajay78/mymoney-app/pull/388) | `43321865702f15f714c18ff8473c2fb4e31a7594` (2026-12-30) | Documentation-only delivery process and project progress handover: records scope triage, financial/data safeguards, validation, approval gates, separate deployment authorization, release ledger requirements, completed modules, deferred areas and maintenance-first next steps. | Content reviewed against the current release ledger and project status. No runtime CI or iPhone acceptance required for this docs-only change. User explicitly authorized merge on 2026-12-30. | **Not deployed to production.** No production deployment authorized or performed. No runtime, financial data, Worker, D1, Cloudflare configuration, authentication, backup or deployment changes. |
 | [#386](https://github.com/Ajay78/mymoney-app/pull/386) | `cd39501b3544f07361abe2dbb647a32bde66a323` (2026-12-30) | Documentation-only scope cleanup: retired completed migration/cutover/import-recovery work and marked unselected sync, backup, Worker/D1, PWA, and optional enhancement proposals as inactive; clarified maintenance-first roadmap and deferred/frozen areas. | No CI workflow run was found for the docs-only PR. No staging acceptance required; documentation review only. | **Not deployed to production.** No production deployment authorized or performed. No runtime, financial data, Worker, D1, Cloudflare configuration, OAuth, backup or device journal changes. User explicitly authorized merge on 2026-12-30. |
 
+
+| [#393](https://github.com/Ajay78/mymoney-app/pull/393) | `cbe1e4d0cdfe56607bf3e9c39a4b7261c9d2c557` | Added the guarded, zero-paid-fallback app-help assistant route using Cloudflare Workers AI Gemma 4 26B A4B. App-help/navigation only; no financial-record access or writes; current-message-only behaviour, passkey/session guards, request/output limits and rate limits retained. | Exact-head CI passed and the user completed the restricted staging checks: correct Recurring navigation, refusal to disclose personal balances, refusal to create an expense, off-topic scope restriction and prompt-injection refusal. | Later production enablement was delivered by #394. No independent production deployment evidence should be attributed to #393 alone. |
+| [#394](https://github.com/Ajay78/mymoney-app/pull/394) | `c5fa6a868747324b7aa85af1f2b21ed5bd5de6fd` (2026-12-30) | Enabled the same restricted app-help assistant on production: production-only Pages-to-Worker bridge, origin/path checks, production Worker AI binding, route tests and removal of the Preview label. No financial-data access, record mutation, conversation-history storage, paid fallback or plan upgrade. | Exact-head Frontend Next verification run [52778631509](https://github.com/Ajay78/mymoney-app/actions/runs/52778631509) and Next Worker verification run [52778631545](https://github.com/Ajay78/mymoney-app/actions/runs/52778631545) passed. User subsequently confirmed the assistant is working on production. | **Production operational by user confirmation.** Exact production Pages/Worker workflow run IDs and deployed commit identities were not independently recorded here. No paid-plan change. |
+
 ## Current release position
 
 - FM-01K cross-module test closeout: Budget split-allocation totals reconcile with Dashboard; canonical Goal ledger progress reconciles with Dashboard; planning records do not alter Activity rows, account balances or Wealth net worth. These safeguards are covered by the merged synthetic fixture and successful exact-head CI. No further iPhone test is meaningful for this test-only change.
@@ -37,6 +41,7 @@ This ledger is the durable record of merged pull requests and release state. **A
 - Production URL: https://mymoney-next.pages.dev
 - Staging URL: https://mymoney-next-staging.pages.dev
 - Personal Lending remains frozen.
+- PRs #393 and #394 are merged; the restricted app-help assistant is working on production by user confirmation. Its broader financial-data and action capabilities remain deferred. Stage 1 app-help reliability/knowledge improvement is the currently selected active work item.
 - No Worker or D1 deployment is implied by any Pages deployment.
 
 ## Required entry format for every future merge
