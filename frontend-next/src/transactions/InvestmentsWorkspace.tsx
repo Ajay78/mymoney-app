@@ -7,7 +7,7 @@ import { assertMinorUnits, minorUnitsToRupees, rupeesToMinorUnits } from "../dom
 import { fetchMutualFundValuation, fetchMutualFundValuationBySchemeCode, prefetchMutualFundNavFeed, searchMutualFundSchemes } from "../domain/mutual-fund-nav";
 import { fetchNseStockQuotes } from "../domain/nse-stock-quotes";
 import { calculateDigitalGoldValuePaise, fetchDigitalGoldBenchmark } from "../domain/digital-gold-rates";
-import { getWorkspaceSnapshot, linkInvestmentContribution, setSharedInvestmentRecords, subscribeWorkspace } from "./store";
+import { getWorkspaceSnapshot, linkInvestmentContribution, recordInvestmentContribution, setSharedInvestmentRecords, subscribeWorkspace } from "./store";
 import "./investments-workspace.css";
 
 const types: HoldingType[] = ["Mutual Fund", "Stocks", "EPF/PPF", "Gold", "Other"];
@@ -91,13 +91,17 @@ export default function InvestmentsWorkspace() {
   const [openingValue, setOpeningValue] = useState("");
   const [openingDate, setOpeningDate] = useState("");
   const [holdingDetails, setHoldingDetails] = useState<InvestmentHoldingDetails>({});
-  const [detailPanel, setDetailPanel] = useState<"valuation" | "basis" | "link" | "history">("valuation");
+  const [detailPanel, setDetailPanel] = useState<"valuation" | "basis" | "link" | "history" | "contribute">("valuation");
   const [valuationDate, setValuationDate] = useState(today());
   const [valuationValue, setValuationValue] = useState("");
   const [valuationNote, setValuationNote] = useState("");
   const [basisTarget, setBasisTarget] = useState("");
   const [basisReason, setBasisReason] = useState("");
   const [transactionId, setTransactionId] = useState("");
+  const [contributionAmount, setContributionAmount] = useState("");
+  const [contributionDate, setContributionDate] = useState(today());
+  const [contributionAccountId, setContributionAccountId] = useState("");
+  const [savingContribution, setSavingContribution] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
@@ -157,6 +161,7 @@ export default function InvestmentsWorkspace() {
   const selectedPosition = positions.find(item => item.holding.id === selectedId)?.position ?? null;
   const linkedTransactions = new Set(data.investmentContributions.map(item => item.transactionId));
   const eligibleTransactions = data.transactions.filter(item => item.kind === "Investment" && !item.systemManaged && !item.linkedRecordType && !item.recurringTemplateId && !item.recurringOccurrenceId && !item.lendingLoanId && !item.plannedPaymentId && item.amount > 0 && item.date <= today() && !linkedTransactions.has(item.id));
+  const contributionAccounts = data.accounts.filter(item => ["Savings", "Current", "Investment"].includes(item.type));
 
   async function refreshNseStockValues() {
     if (refreshingStocks) return;
@@ -367,6 +372,27 @@ export default function InvestmentsWorkspace() {
       setBasisTarget(""); setBasisReason(""); setNotice("Invested basis corrected. No Activity transaction or account balance was changed."); setError("");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not correct invested basis."); }
   }
+  function saveContribution(event: React.FormEvent) {
+    event.preventDefault();
+    if (!selected || savingContribution) return;
+    setSavingContribution(true);
+    try {
+      const amount = Number(contributionAmount);
+      recordInvestmentContribution(selected.id, {
+        amount, date: contributionDate, accountId: contributionAccountId,
+      }, makeId("contribution"));
+      setContributionAmount("");
+      setContributionDate(today());
+      setContributionAccountId("");
+      setNotice(`Contribution recorded for ${selected.name}. One Investment transaction and one holding link were saved together.`);
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not record this contribution.");
+    } finally {
+      setSavingContribution(false);
+    }
+  }
+
   function linkTransaction(event: React.FormEvent) {
     event.preventDefault();
     if (!selected || !transactionId) return;
@@ -427,12 +453,20 @@ export default function InvestmentsWorkspace() {
             <div className="investment-detail-actions"><button type="button" className="investment-secondary" onClick={() => startEdit(holding)}>Edit details</button><button type="button" className="investment-secondary" onClick={() => archiveHolding(holding)}>Archive holding</button></div>
             {holding.details && Object.entries(holding.details).some(([, value]) => value) && <div className="investment-category-details">{categoryFields[holding.type].filter(field => holding.details?.[field.key]).map(field => <div key={field.key}><span>{field.label}</span><strong>{holding.details?.[field.key]}</strong></div>)}</div>}
             <div className="investment-detail-tabs" role="group" aria-label="Holding actions">
-              <button type="button" className={detailPanel === "valuation" ? "active" : ""} onClick={() => setDetailPanel("valuation")}>Valuation</button>
+              <button type="button" className={detailPanel === "contribute" ? "active" : ""} onClick={() => setDetailPanel("contribute")}>Record contribution</button><button type="button" className={detailPanel === "valuation" ? "active" : ""} onClick={() => setDetailPanel("valuation")}>Valuation</button>
               <button type="button" className={detailPanel === "basis" ? "active" : ""} onClick={() => setDetailPanel("basis")}>Invested amount</button>
               <button type="button" className={detailPanel === "link" ? "active" : ""} onClick={() => setDetailPanel("link")}>Link activity</button>
               <button type="button" className={detailPanel === "history" ? "active" : ""} onClick={() => setDetailPanel("history")}>History</button>
             </div>
             <div className="investment-action-grid">
+              {detailPanel === "contribute" && <form className="investment-inline-form investment-contribution-form" onSubmit={saveContribution}>
+                <h4>Record a contribution</h4>
+                <p className="investment-contribution-explainer">This creates one Investment transaction against the account you choose and links it to this holding in the same save. The account balance is checked first.</p>
+                <label>Amount (₹)<input type="number" inputMode="decimal" min="0.01" step="0.01" value={contributionAmount} onChange={event => setContributionAmount(event.target.value)} placeholder="0.00" required /></label>
+                <label>Contribution date<input type="date" max={today()} value={contributionDate} onChange={event => setContributionDate(event.target.value)} required /></label>
+                <label>Paid from account<select value={contributionAccountId} onChange={event => setContributionAccountId(event.target.value)} required><option value="">Choose account</option>{contributionAccounts.map(account => <option key={account.id} value={account.id}>{account.name} · {account.type}</option>)}</select></label>
+                <button type="submit" className="investment-secondary" disabled={savingContribution || !contributionAccountId}>{savingContribution ? "Saving…" : "Record contribution"}</button>
+              </form>}
               {detailPanel === "valuation" && <form className="investment-inline-form" onSubmit={saveValuation}>
                 <h4>Update valuation</h4><label>As of date<input type="date" value={valuationDate} max={today()} onChange={e => setValuationDate(e.target.value)} required /></label>
                 <label>Current value (₹)<input type="number" inputMode="decimal" min="0" step="0.01" value={valuationValue} onChange={e => setValuationValue(e.target.value)} placeholder="0.00" required /></label>
