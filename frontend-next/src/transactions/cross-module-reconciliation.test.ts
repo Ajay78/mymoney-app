@@ -4,13 +4,15 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { selectDashboardExpenseCategories, selectDashboardModel } from "../dashboard/selectors";
 import { assertDateOnly } from "../domain/dates";
+import { budgetActual } from "../domain/planning";
+import { calculateGoalLedgerSummary, type GoalActivityEntry } from "../domain/goal-ledger";
 import { selectUpcomingCommitments, selectWealthModel } from "../domain/wealth";
 import { createFullTestSnapshot } from "./test-fixtures";
 import { buildReportMonth, reportCsvRows } from "./reports";
 import CalendarWorkspace from "./CalendarWorkspace";
 import TransactionsWorkspace from "./TransactionsWorkspace";
-import { resetTransactionWorkspaceStore, setSharedTransactions } from "./store";
-import type { Transaction } from "./ledger";
+import { resetTransactionWorkspaceStore, setSharedPlanningRecords, setSharedTransactions } from "./store";
+import { totalAccountBalances, type Transaction } from "./ledger";
 
 const asOfDate = assertDateOnly(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()));
 const futureDateValue = new Date(asOfDate + "T00:00:00Z");
@@ -110,4 +112,58 @@ describe("shared cross-module financial fixture", () => {
     expect(wealthAfter.totals.netWorthPaise).toBe(wealthBefore.totals.netWorthPaise);
     expect(selectUpcomingCommitments(planned, asOfDate).map(item => item.name)).toEqual(["Internet", "Insurance premium"]);
   });
+
+  it("reconciles Budget and Goals with the same canonical records without financial side effects", () => {
+    const workspace = createFullTestSnapshot();
+    workspace.transactions = [splitExpense, futureExpense, transfer];
+    const month = asOfDate.slice(0, 7);
+    workspace.budgets = [
+      { id: "budget-overall", month, category: "__overall__", amount: 1500 },
+      { id: "budget-groceries", month, category: "Groceries", amount: 700 },
+      { id: "budget-household", month, category: "Household", amount: 500 },
+    ];
+    const goal = {
+      id: "cross-goal", name: "Emergency reserve", target: 1000, saved: 200,
+      ledgerOpeningBalance: 200, ledgerStartDate: asOfDate,
+      monthlyContribution: 0, planStartDate: asOfDate, planStartSaved: 200,
+    };
+    const goalEntry: GoalActivityEntry = {
+      id: "cross-goal-entry", goalId: goal.id, kind: "contribution",
+      amount: 100, date: asOfDate, source: "manual",
+    };
+    workspace.goals = [goal];
+    workspace.goalEntries = [goalEntry] as never;
+
+    // Budget overall actual counts the split parent once; category actuals use allocations.
+    expect(budgetActual(workspace.transactions, month, "__overall__", asOfDate)).toBe(1000);
+    expect(budgetActual(workspace.transactions, month, "Groceries", asOfDate)).toBe(600);
+    expect(budgetActual(workspace.transactions, month, "Household", asOfDate)).toBe(400);
+    const dashboard = selectDashboardModel(workspace, "This month", asOfDate);
+    const dashboardCategories = selectDashboardExpenseCategories(workspace, "This month", asOfDate);
+    expect(dashboard.totals.expensesMinor).toBe(100000);
+    expect(dashboardCategories.map(item => [item.category, item.amountMinor])).toEqual([
+      ["Groceries", 60000], ["Household", 40000],
+    ]);
+    expect(budgetActual(workspace.transactions, month, "Groceries", asOfDate) * 100)
+      .toBe(dashboardCategories.find(item => item.category === "Groceries")?.amountMinor);
+
+    // Goal ledger progress is reflected in Dashboard from the canonical goal collection.
+    const goalSummary = calculateGoalLedgerSummary(goal, [goalEntry], asOfDate);
+    expect(goalSummary.saved).toBe(300);
+    expect(dashboard.goals).toEqual([expect.objectContaining({
+      id: goal.id, saved: 300, target: 1000, percentComplete: 30,
+    })]);
+
+    // Adding budget/goal planning records is read-only for accounts and Activity.
+    const baseline = createFullTestSnapshot();
+    baseline.transactions = [splitExpense, futureExpense, transfer];
+    const beforeBalances = totalAccountBalances(baseline.accounts, baseline.transactions);
+    const beforeTransactions = JSON.stringify(baseline.transactions);
+    const afterBalances = totalAccountBalances(workspace.accounts, workspace.transactions);
+    expect(afterBalances).toBe(beforeBalances);
+    expect(JSON.stringify(workspace.transactions)).toBe(beforeTransactions);
+    expect(selectWealthModel(workspace, asOfDate).totals.netWorthPaise)
+      .toBe(selectWealthModel(baseline, asOfDate).totals.netWorthPaise);
+  });
+
 });
