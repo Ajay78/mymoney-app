@@ -322,13 +322,16 @@ function goalsTotals(collections, asOfDate) {
     const ledgerStart = isDate(goal.ledgerStartDate) ? goal.ledgerStartDate : null;
     const goalEntries = rows(collections, "goalEntries").filter(entry => entry?.goalId === goal.id);
     if (!ledgerStart && goalEntries.length) incomplete = true;
-    for (const entry of goalEntries) {
-      if (!isDate(entry.date) || entry.date > asOfDate || !ledgerStart || entry.date < ledgerStart) continue;
+    const orderedEntries = goalEntries.filter(entry => isDate(entry?.date) && entry.date <= asOfDate && ledgerStart && entry.date >= ledgerStart)
+      .sort((a, b) => a.date.localeCompare(b.date) || String(a.id ?? "").localeCompare(String(b.id ?? "")));
+    if (goalEntries.some(entry => !isDate(entry?.date))) incomplete = true;
+    for (const entry of orderedEntries) {
       const amount = toPaise(entry.amount);
       if (amount === null || amount <= 0) { incomplete = true; continue; }
       if (entry.kind === "contribution" || entry.kind === "adjustment-increase") balance = add(balance, amount);
       else if (entry.kind === "withdrawal" || entry.kind === "adjustment-decrease") balance = add(balance, -amount);
       else incomplete = true;
+      if (balance < 0) incomplete = true;
     }
     if (balance < 0) incomplete = true; else saved = add(saved, balance);
   }
