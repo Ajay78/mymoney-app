@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import AssistantPanel from "./assistant/AssistantPanel";
 import TransactionsWorkspace from "./transactions/TransactionsWorkspace";
 import AuditHistory from "./transactions/AuditHistory";
 import CashLegacyReview from "./transactions/CashLegacyReview";
@@ -372,6 +373,7 @@ function App() {
           {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} onQuickAdd={openDashboardQuickAdd} theme={theme} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} initialTransactionKind={initialTransactionKind} onInitialTransactionKindHandled={() => setInitialTransactionKind(null)} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
         </div>
       </section>
+      <AssistantPanel />
       <nav className="mobile-tabs" aria-label="Main navigation">
         <button type="button" className={activeSection === "dashboard" ? "active" : ""} onClick={() => navigateTo("dashboard")} aria-current={activeSection === "dashboard" ? "page" : undefined}><NavIcon section="dashboard" /><b>Home</b></button>
         <button type="button" className={activeSection === "activity" ? "active" : ""} onClick={() => navigateTo("activity")} aria-current={activeSection === "activity" ? "page" : undefined}><NavIcon section="activity" /><b>Activity</b></button>
