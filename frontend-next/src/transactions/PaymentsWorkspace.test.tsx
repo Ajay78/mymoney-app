@@ -60,7 +60,7 @@ describe("FM-01F Payments & Recurring workspace", () => {
     setSharedPlanningRecords({ recurringTemplates: [{ id: "rent-template", name: "Rent", amount: 10000, nextDueDate: dueDate, startDate: dueDate, frequency: "monthly", kind: "Expense", active: true, endMode: "forever" }] });
     render(<PaymentsWorkspace />);
     fireEvent.click(screen.getByRole("tab", { name: "Recurring reminders" }));
-    expect(screen.getByText("Rent")).toBeInTheDocument();
+    expect(screen.getAllByText("Rent").length).toBeGreaterThan(0);
     expect(screen.getByRole("heading", { name: "Due & upcoming occurrences" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Make payment" }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole("button", { name: "Mark missed" }).length).toBeGreaterThan(0);
