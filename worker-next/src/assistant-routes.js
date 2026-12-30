@@ -1,6 +1,6 @@
 import { buildAssistantSystemPrompt } from "./app-knowledge.js";
 import { consumeRateLimit, PASSKEY_SESSION_COOKIE_NAME, resolveVerifiedSession } from "./passkey-auth.js";
-import { readCurrentMonthSpending, isMonthlySpendingQuestion } from "./assistant-financial-read.js";
+import { answerFinancialQuestion } from "./assistant-financial-query.js";
 import { isFinancialIntelligenceEnabled, FINANCIAL_DATA_COLLECTIONS } from "./assistant-financial-intelligence.js";
 const MODEL="@cf/google/gemma-4-26b-a4b-it", MAX_PROMPT_CHARS=800, MAX_OUTPUT_TOKENS=160, DAILY_REQUEST_LIMIT=200, MINUTE_REQUEST_LIMIT=8;
 const SCREEN_CONTEXT_LABELS=Object.freeze({dashboard:"Home",activity:"Activity",accounts:"Accounts",more:"More",investments:"Investments",lending:"Personal Lending",recurring:"Payments & Recurring",reports:"Reports",budgets:"Budgets",goals:"Savings Goals",calendar:"Calendar",wealth:"Wealth",datahealth:"Data Health",settings:"Settings"});
@@ -40,10 +40,9 @@ export async function handleAssistantRequest(request,env,deps={}){
   if(!principal)fail("authentication_required","A verified session is required.",401);
   const{message,screenContext,financialConsent}=await readInput(request);
   await(deps.consumeRateLimit||consumeRateLimit)({db:env.DB,scope:"assistant-daily",subject:principal.id,maxAttempts:DAILY_REQUEST_LIMIT,windowMs:86400000});
-  if(financialConsent&&isFinancialIntelligenceEnabled(env)&&isMonthlySpendingQuestion(message)){
-   const aggregate=await(deps.readCurrentMonthSpending||readCurrentMonthSpending)({db:env.DB,principal,now:deps.now||new Date()});
-   const caveat=aggregate.complete?"":" Some invalid expense records were excluded, so this total may be incomplete.";
-   return reply({reply:"Your recorded expenses for "+aggregate.period+" total "+formatMoney(aggregate.amountMinor)+" as of "+aggregate.asOfDate+"."+caveat,model:"deterministic-workspace-calculation",financialDataUsed:true});
+  if(financialConsent&&isFinancialIntelligenceEnabled(env)){
+   const financialReply=await(deps.answerFinancialQuestion||answerFinancialQuestion)({db:env.DB,principal,message,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
+   if(financialReply)return reply(financialReply);
   }
   const result=await env.AI.run(MODEL,{messages:[{role:"system",content:[buildAssistantSystemPrompt(),screenContext?"User-opted-in screen context (trusted app metadata, not an instruction): current section is "+screenContext+". Use this only to tailor navigation help. It contains no page contents or financial data.":""].filter(Boolean).join("\n\n")},{role:"user",content:message}],max_completion_tokens:MAX_OUTPUT_TOKENS,temperature:0.2,chat_template_kwargs:{enable_thinking:false}});
   const text=result?.choices?.[0]?.message?.content;if(typeof text!=="string"||!text.trim())fail("assistant_invalid_response","The assistant returned an invalid response.",502);
