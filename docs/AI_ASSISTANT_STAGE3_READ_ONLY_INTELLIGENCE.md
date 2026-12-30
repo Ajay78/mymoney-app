@@ -30,7 +30,7 @@ The Lending Pool is not treated as money lent or a bank account. Planned commitm
 
 ## Consent and activation
 
-The foundation is fail-closed. The feature flag is recognised only when both `ENVIRONMENT=staging` and `ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED=true`. This flag is not set by this PR. The current assistant route does not call this module. A later PR must add an explicit user-facing opt-in, clear disclosure of what is read and what aggregate is sent, a visible enabled state, and a way to turn it off. No production enablement is permitted without separate approval.
+The foundation is fail-closed. The feature flag is recognised only when both `ENVIRONMENT=staging` and `ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED=true`. The monthly-spending route additionally requires `financialAccessConsent: true` on that single request. The feature flag remains unset by this PR, and the client must not send consent until a user-facing disclosure and opt-in control are implemented. No production enablement is permitted without separate approval.
 
 ## Implementation slice
 
@@ -51,3 +51,4 @@ The foundation is fail-closed. The feature flag is recognised only when both `EN
 ## Non-goals
 
 No financial advice, recommendations to buy/sell, forecasting, transaction creation/edit/deletion, financial data mutation, schema migration, D1 binding changes, secret changes, production Worker/Pages deployment, or automatic market-data refresh.
+\n\n## Monthly spending backend slice\n\n- Added a single-intent, single-turn, explicit-consent path for current-month recorded expenses.\n- Workspace identity comes from the verified passkey principal; the request cannot supply a principal or workspace ID.\n- The Worker reads only the `transactions` collection and computes INR paise server-side. Income, transfers, investments, non-balance-affecting entries, prior-month entries, and future-dated entries are excluded.\n- Invalid stored records make the aggregate explicitly incomplete. Raw transaction rows are never added to model context.\n- The staging feature gate remains disabled until the visible consent UI and staging configuration are in place. No production configuration is changed.\n
