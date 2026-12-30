@@ -394,3 +394,32 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - Next coherent validation should add one synthetic cross-module fixture assertion covering: future-dated transaction policy; split-expense category allocation and export; transfer neutrality; one-time/recurring payment actual-vs-planned separation; holding vs investment-account no-double-counting; and planned commitments excluded from net worth.
 - Do not use real financial data. Keep Personal Lending frozen; any fixture use of lending is read-only and must not modify the lending model.
 - **Audit disposition:** cross-module reconciliation is partially complete. CM-01 and CM-02 need an explicit product-rule decision and a grouped implementation/test proposal before the full audit can be marked complete. No changes to production, Cloudflare, D1, authentication, migration scope or financial records were made.
+
+
+## 15. CM-01 / CM-02 implementation in progress — PR #377
+
+**Implementation PR:** https://github.com/Ajay78/mymoney-app/pull/377  
+**Branch:** `fix/reporting-effective-dates-split-categories`  
+**Status at documentation update:** implementation branch created; code and focused regression tests added; CI and staging evidence pending.
+
+### Agreed product rules
+
+- A transaction whose effective date is after the current India-local date is not yet an actual for Dashboard flow/category totals, Reports month/lifetime/trend totals, or report exports.
+- The future-dated record remains visible in Calendar on its effective date and is explicitly labelled **Future-dated**. It is not deleted, rewritten, or silently posted.
+- Split-expense allocations are the category-level source of truth in Dashboard and Reports. The transaction's overall expense remains counted once at its full amount.
+- CSV and PDF exports retain allocation details alongside the original transaction row; they do not expand a split transaction into multiple rows that could be mistaken for multiple cash events.
+
+### Implementation and regression coverage added
+
+- Dashboard expense-category selector now sums allocation amounts per category, with the original category/amount as the fallback for non-split expenses.
+- Reports month rows, six-month trend buckets and lifetime totals exclude records dated after the supplied as-of date. Historical month totals remain complete.
+- Report CSV output includes an allocation-details field; PDF transaction detail includes the same allocation breakdown while preserving one transaction row and its full amount.
+- Calendar continues to show future-dated transaction records and assigns the explicit **Future-dated** status.
+- Focused tests cover Dashboard split-category allocation, Reports future-date exclusion and export detail, and Calendar future-date visibility/status.
+
+### Validation still required
+
+- Run CI for PR #377 and inspect the actual results; no passing status is implied by code or test additions.
+- Deploy and inspect the Pages staging preview, then complete the short iPhone acceptance pass.
+- Confirm the shared fixture covers these two rules with existing transfer, payment-plan and Wealth no-double-count assertions. Until this is verified, the broader cross-module fixture reconciliation remains open.
+- Update this audit's disposition only after CI and staging evidence are recorded. PR #377 must remain unmerged until explicit user approval.
