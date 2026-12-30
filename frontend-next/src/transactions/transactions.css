@@ -475,3 +475,9 @@
 .lend-opening-preview > div { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--color-text-muted); font-size:11px; }
 .lend-opening-preview strong { color:var(--color-text); font-variant-numeric:tabular-nums; }
 .lend-opening-preview small { color:var(--color-text-muted); font-size:10px; line-height:1.5; }
+
+/* Restore the legacy account and purpose context without adding another balance card. */
+.tw-account-overview-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 10px; color: var(--color-text-muted); font-size: 10px; }
+.tw-account-overview-stats > span { display: inline-flex; align-items: baseline; gap: 5px; }
+.tw-account-overview-stats strong { color: var(--color-text); font: 700 12px var(--font-display); }
+@media (max-width: 600px) { .tw-account-overview-stats { gap: 8px 16px; } }
