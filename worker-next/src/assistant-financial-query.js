@@ -73,42 +73,80 @@ function transactionTotals(collections, period, cutoff) {
 
 function accountBalances(collections, asOfDate) {
   const accounts = rows(collections, "accounts");
+  const accountById = new Map(accounts.filter(item => isRecord(item) && typeof item.id === "string").map(item => [item.id, item]));
   const balances = new Map();
   let incomplete = false;
   for (const account of accounts) {
     if (!isRecord(account) || typeof account.id !== "string") { incomplete = true; continue; }
-    if ((account.accountType ?? account.type) === "Investment") continue;
-    if (account.openingBalance === undefined) incomplete = true;
-    const opening = toPaise(account.openingBalance ?? 0);
+    const opening = toPaise(account.openingBalance);
     if (opening === null) { incomplete = true; continue; }
-    balances.set(account.id, opening);
+    const isCash = account.type === "Cash";
+    const active = !isCash || !isDate(account.openingDate) || account.openingDate <= asOfDate;
+    if (active) balances.set(account.id, opening);
   }
+  const canPost = (accountId, date, cashTreatment) => {
+    const account = accountById.get(accountId);
+    if (!account || !balances.has(accountId)) return false;
+    if (account.type === "Cash" && isDate(account.openingDate) && date < account.openingDate && cashTreatment !== "include") return false;
+    return true;
+  };
   for (const tx of rows(collections, "transactions")) {
-    if (!isRecord(tx) || tx.balanceAffecting === false || !isDate(tx.date) || tx.date > asOfDate) continue;
+    if (!isRecord(tx) || tx.balanceAffecting === false) continue;
+    if (!isDate(tx.date)) { if (tx.accountId || tx.toAccountId) incomplete = true; continue; }
+    if (tx.date > asOfDate) continue;
+    if (tx.cashBalanceTreatment === "exclude") continue;
+    if (tx.cashBalanceTreatment !== undefined && tx.cashBalanceTreatment !== "include") incomplete = true;
     const amount = toPaise(tx.amount);
-    if (tx.kind === "Transfer" || tx.kind === "Expense" || tx.kind === "Income" || tx.kind === "Investment") {
-      if (amount === null || amount < 0) { incomplete = true; continue; }
-    } else continue;
-    if (tx.kind === "Expense" || tx.kind === "Investment") {
-      if (balances.has(tx.accountId)) balances.set(tx.accountId, add(balances.get(tx.accountId), -amount));
-    } else if (tx.kind === "Income") {
-      if (balances.has(tx.accountId)) balances.set(tx.accountId, add(balances.get(tx.accountId), amount));
-    } else {
-      if (balances.has(tx.accountId)) balances.set(tx.accountId, add(balances.get(tx.accountId), -amount));
-      if (balances.has(tx.toAccountId)) balances.set(tx.toAccountId, add(balances.get(tx.toAccountId), amount));
+    if (amount === null || amount <= 0) { if (tx.accountId || tx.toAccountId) incomplete = true; continue; }
+    if (tx.kind === "Transfer") {
+      if (canPost(tx.accountId, tx.date, tx.cashBalanceTreatment)) balances.set(tx.accountId, add(balances.get(tx.accountId), -amount));
+      if (canPost(tx.toAccountId, tx.date, tx.cashBalanceTreatment)) balances.set(tx.toAccountId, add(balances.get(tx.toAccountId), amount));
+    } else if (tx.accountId && canPost(tx.accountId, tx.date, tx.cashBalanceTreatment)) {
+      const positive = tx.kind === "Income";
+      balances.set(tx.accountId, add(balances.get(tx.accountId), positive ? amount : -amount));
     }
   }
   for (const adjustment of rows(collections, "cashAdjustments")) {
-    if (!isRecord(adjustment) || !isDate(adjustment.date) || adjustment.date > asOfDate || !balances.has(adjustment.accountId)) continue;
+    if (!isRecord(adjustment) || !isDate(adjustment.date) || adjustment.date > asOfDate || !canPost(adjustment.accountId, adjustment.date, "include")) continue;
     const amount = toPaise(adjustment.amount);
-    if (amount === null || amount < 0) { incomplete = true; continue; }
-    const direction = adjustment.direction ?? adjustment.kind;
-    if (["increase", "add", "Income"].includes(direction)) balances.set(adjustment.accountId, add(balances.get(adjustment.accountId), amount));
-    else if (["decrease", "remove", "Expense"].includes(direction)) balances.set(adjustment.accountId, add(balances.get(adjustment.accountId), -amount));
+    if (amount === null || amount <= 0) { incomplete = true; continue; }
+    if (adjustment.direction === "increase") balances.set(adjustment.accountId, add(balances.get(adjustment.accountId), amount));
+    else if (adjustment.direction === "decrease") balances.set(adjustment.accountId, add(balances.get(adjustment.accountId), -amount));
     else incomplete = true;
   }
+  for (const loan of rows(collections, "lendingLoans")) {
+    if (!isRecord(loan) || loan.balanceAffecting === false || !isDate(loan.date) || loan.date > asOfDate) continue;
+    if (loan.paymentMode !== "Account" && loan.paymentMode !== "Cash") continue;
+    if (!loan.accountId || !canPost(loan.accountId, loan.date, "exclude")) { incomplete = true; continue; }
+    const amount = toPaise(loan.principal);
+    if (amount === null || amount <= 0) { incomplete = true; continue; }
+    balances.set(loan.accountId, add(balances.get(loan.accountId), -amount));
+    for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
+      if (!isRecord(repayment) || repayment.balanceAffecting === false) continue;
+      if (!isDate(repayment.date)) { incomplete = true; continue; }
+      if (repayment.date > asOfDate) continue;
+      const mode = repayment.paymentMode ?? loan.paymentMode;
+      if (mode !== "Account" && mode !== "Cash") continue;
+      const accountId = repayment.accountId ?? loan.accountId;
+      if (repayment.cashBalanceTreatment === "exclude") continue;
+      if (!canPost(accountId, repayment.date, repayment.cashBalanceTreatment)) { incomplete = true; continue; }
+      const principal = toPaise(repayment.principal ?? 0);
+      if (principal === null || principal < 0) { incomplete = true; continue; }
+      balances.set(accountId, add(balances.get(accountId), principal));
+    }
+  }
+  for (const fund of rows(collections, "lendingPoolFunds")) {
+    if (!isRecord(fund) || fund.balanceAffecting === false || !isDate(fund.date) || fund.date > asOfDate) continue;
+    if (fund.sourceMode !== "Account" && !(fund.sourceMode === "Cash" && fund.accountId)) continue;
+    if (!fund.accountId || !canPost(fund.accountId, fund.date, "exclude")) { incomplete = true; continue; }
+    const amount = toPaise(fund.amount);
+    if (amount === null || amount <= 0) { incomplete = true; continue; }
+    balances.set(fund.accountId, add(balances.get(fund.accountId), -amount));
+  }
   const total = [...balances.values()].reduce(add, 0);
-  return { accounts, balances, total, incomplete };
+  const bankCashTotal = accounts.filter(item => isRecord(item) && (item.type === "Savings" || item.type === "Current" || item.type === "Cash"))
+    .reduce((sum, item) => add(sum, balances.get(item.id) ?? 0), 0);
+  return { accounts, balances, total, bankCashTotal, incomplete };
 }
 
 function investmentTotals(collections, asOfDate) {
@@ -368,7 +406,7 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
       manualAssets = add(manualAssets, value);
     }
     if (invalidManualAssets) warnings.push(invalidManualAssets + " manual asset record(s) had invalid values and were excluded.");
-    const assets = add(add(add(accounts.total, investments.current), lending.principal), manualAssets);
+    const assets = add(add(add(accounts.bankCashTotal, investments.current), lending.principal), manualAssets);
     answer = "Based on recorded data as of " + asOfDate + ", assets total " + formatINR(assets) + " (bank/Cash " + formatINR(accounts.total) + ", investments " + formatINR(investments.current) + ", principal lent " + formatINR(lending.principal) + ", manual assets " + formatINR(manualAssets) + ") less liabilities of " + formatINR(liabilities.total) + " gives estimated net worth of " + formatINR(assets - liabilities.total) + ". Lending Pool cash is not counted as a separate asset.";
   }
   if (warnings.length) answer += " Data-quality note: " + warnings.join(" ");
