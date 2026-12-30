@@ -47,7 +47,7 @@ export default function PaymentsWorkspace() {
     const horizon = new Date(today() + "T00:00:00Z");
     horizon.setUTCDate(horizon.getUTCDate() + 90);
     materializeRecurringOccurrences(horizon.toISOString().slice(0, 10));
-  }, [data.recurringTemplates]);
+  }, [data]);
   function startPayment(target: "commitment" | "occurrence", record: PlanningSourceRecord) {
     setPaying({ target, recordId: record.id, name: String(record.name ?? "Planned payment") });
     setPaymentAmount(String(Math.max(0, Number(record.amount ?? 0) - Number(record.paidAmount ?? 0))));
