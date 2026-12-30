@@ -67,7 +67,7 @@ export default function AssistantPanel() {
           <div className="assistant-avatar" aria-hidden="true">✦</div>
           <div className="assistant-heading">
             <strong id="assistant-title">My Money assistant</strong>
-            <span>App help · Preview</span>
+            <span>App help</span>
           </div>
           <button type="button" className="assistant-close" onClick={() => setOpen(false)} aria-label="Close assistant">×</button>
         </header>
