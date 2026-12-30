@@ -299,11 +299,11 @@ function chooseIntent(message) {
   const query = message.toLowerCase();
   if (/net worth|total wealth|wealth breakdown|assets and liabilities|overall financial picture|financial summary/.test(query)) return "net_worth";
   if (/investment|portfolio|mutual fund|stock holding|invested amount|investment return/.test(query)) return "investments";
-  if (/money lent|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
+  if (/money lent|\blent\b|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
   if (/liabilit|home loan|personal loan|vehicle loan|credit card balance|emi total|outstanding loan/.test(query)) return "liabilities";
   if (/budget|planned vs actual|budget remaining/.test(query)) return "budgets";
   if (/saving goal|savings goal|goal progress|goal contribution/.test(query)) return "goals";
-  if (/recurring|upcoming payment|upcoming bill|payment due|commitment|emi due|calendar|forecast/.test(query)) return "payments";
+  if (/recurring|payments?|upcoming payment|upcoming bill|payment due|commitment|emi due|calendar|forecast/.test(query)) return "payments";
   if (/account balance|bank balance|cash balance|how much.*accounts|balance by account/.test(query)) return "accounts";
   if (/income|salary|cash flow|report|trend|month over month/.test(query)) return "income";
   if (/spend|expense|monthly expense|monthly spending|category spend/.test(query)) return "spending";
