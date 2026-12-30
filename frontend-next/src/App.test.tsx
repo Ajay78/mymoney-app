@@ -27,6 +27,23 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("heading", { name: "See the whole picture." })).toBeInTheDocument();
   });
 
+  it("locks the page behind the assistant and restores scrolling when it closes", () => {
+    const scrollTo = vi.fn();
+    vi.stubGlobal("scrollTo", scrollTo);
+    const originalPosition = document.body.style.position;
+    const originalOverflow = document.documentElement.style.overflow;
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
+    expect(document.body.style.position).toBe("fixed");
+    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.documentElement.style.overflow).toBe("hidden");
+    expect(document.querySelector(".assistant-overlay")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close assistant" }));
+    expect(document.body.style.position).toBe(originalPosition);
+    expect(document.documentElement.style.overflow).toBe(originalOverflow);
+    expect(scrollTo).toHaveBeenCalled();
+  });
+
   it("renders the workspace-backed Dashboard as the default Home instead of legacy sample figures", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "See the whole picture." })).toBeInTheDocument();
