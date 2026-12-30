@@ -41,7 +41,9 @@ describe("AI assistant route", () => {
     assert.equal(ASSISTANT_ROUTE_POLICY.maxOutputTokens, 160);
     assert.equal(ASSISTANT_ROUTE_POLICY.dailyRequestsPerOwner, 200);
     assert.equal(ASSISTANT_ROUTE_POLICY.storesConversationHistory, false);
-    assert.equal(ASSISTANT_ROUTE_POLICY.readsFinancialData, false);
+    assert.equal(ASSISTANT_ROUTE_POLICY.readsFinancialData, "explicit-consent-only");
+    assert.equal(ASSISTANT_ROUTE_POLICY.financialDataDefaultEnabled, false);
+    assert.deepEqual(ASSISTANT_ROUTE_POLICY.financialDataScopes, ["monthly_spending"]);
     assert.equal(ASSISTANT_ROUTE_POLICY.writesFinancialData, false);
   });
 
@@ -141,4 +143,47 @@ describe("AI assistant route", () => {
     const body = await response.text();
     assert.equal(body.includes("private provider detail"), false);
   });
+
+  it("does not read financial data without the per-message opt-in", async () => {
+    let reads = 0;
+    calls.length = 0;
+    const response = await handleAssistantRequest(request("How much did I spend this month?"), {
+      ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
+    }, { ...deps, readCurrentMonthSpending: async () => { reads += 1; return { amountMinor: 1000, period: "2026-12", asOfDate: "2026-12-30", complete: true }; } });
+    assert.equal(response.status, 200);
+    assert.equal(reads, 0);
+    assert.equal(calls.length, 1);
+  });
+
+  it("returns a deterministic total after explicit consent without sending records to the model", async () => {
+    let reads = 0;
+    calls.length = 0;
+    const response = await handleAssistantRequest(request("How much did I spend this month?", {
+      body: JSON.stringify({ message: "How much did I spend this month?", financialConsent: true })
+    }), {
+      ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
+    }, { ...deps, readCurrentMonthSpending: async () => { reads += 1; return { amountMinor: 123456, period: "2026-12", asOfDate: "2026-12-30", complete: true }; } });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      reply: "Your recorded expenses for 2026-12 total ₹1,234.56 as of 2026-12-30.",
+      model: "deterministic-workspace-calculation",
+      financialDataUsed: true
+    });
+    assert.equal(reads, 1);
+    assert.equal(calls.length, 0);
+  });
+
+  it("keeps production financial access disabled unless separately configured", async () => {
+    let reads = 0;
+    calls.length = 0;
+    const response = await handleAssistantRequest(request("How much did I spend this month?", {
+      body: JSON.stringify({ message: "How much did I spend this month?", financialConsent: true })
+    }), { ...env, ENVIRONMENT: "production" }, {
+      ...deps, readCurrentMonthSpending: async () => { reads += 1; return {}; }
+    });
+    assert.equal(response.status, 200);
+    assert.equal(reads, 0);
+    assert.equal(calls.length, 1);
+  });
+
 });
