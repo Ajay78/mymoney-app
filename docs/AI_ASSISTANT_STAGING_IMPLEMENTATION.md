@@ -25,9 +25,10 @@
 - Maximum 200 requests per authenticated owner in a rolling 24-hour window, enforced using the existing D1-backed rate-limit mechanism.
 - The model is invoked only after authentication, origin checks, validation and both rate-limit checks.
 - There is no model fallback, alternate provider, paid key, or automatic plan upgrade.
-- Cloudflare's Workers Free plan enforces its daily 10,000-Neuron allowance by rejecting further inference after the allowance is exhausted. Keep the account on a no-paid-fallback basis; if the account is on a paid Workers plan, the application request cap remains an additional safeguard but is not a substitute for account billing controls.
+- Do not assume the Workers Free allowance is a hard billing ceiling or that an application request cap prevents charges. Workers AI usage and billing depend on the account's actual plan and current model pricing.
+- Before any live inference, verify that the Cloudflare account is on the Free plan and that no paid fallback, automatic upgrade, or billable route is enabled. If the plan or billing posture cannot be verified, keep inference disabled.
 
-The request-count cap is deliberately conservative, not an exact Neuron meter. Actual tokenization and model billing are provider-controlled. Recheck current model pricing and the account's plan before enabling live inference.
+The request-count limits reduce abuse but are not a Neuron meter and do not guarantee zero cost. Actual tokenization, model usage and billing are provider-controlled. Recheck current model pricing and account plan before enabling live inference.
 
 ## Boundaries
 
