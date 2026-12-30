@@ -512,21 +512,22 @@ const LIST_INTENTS = Object.freeze({
 });
 
 function chooseListIntent(query) {
-  if (/\\b(?:balance|amount|total|value|progress|due|spend|spent|interest|outstanding|how much|forecast|income|expense|emi)\\b/i.test(query)) return null;\n  if (!/\\b(?:list|show|name|names|which|all my)\\b/i.test(query)) return null;
-  if (/\\b(?:borrower|borrowers|people i lent|who owes me)\\b/i.test(query)) return "list_borrowers";
-  if (/\\b(?:accounts?|banks?)\\b/i.test(query)) return "list_accounts";
-  if (/\\b(?:investments?|holdings?|funds?|portfolio items?)\\b/i.test(query)) return "list_investments";
-  if (/\\b(?:liabilities|loans|debts|lenders?)\\b/i.test(query)) return "list_liabilities";
-  if (/\\b(?:goals?|savings goals?)\\b/i.test(query)) return "list_goals";
-  if (/\\b(?:budgets?|budget categories)\\b/i.test(query)) return "list_budgets";
-  if (/\\b(?:upcoming payments?|payment commitments?|bills?)\\b/i.test(query)) return "list_payments";
-  if (/\\b(?:recurring|subscriptions?)\\b/i.test(query)) return "list_recurring";
-  if (/\\b(?:manual assets?|other assets?|property)\\b/i.test(query)) return "list_assets";
+  if (/\b(?:balance|amount|total|value|progress|due|spend|spent|interest|outstanding|how much|forecast|income|expense|emi)\b/i.test(query)) return null;
+  if (!/\b(?:list|show|name|names|which|all my)\b/i.test(query)) return null;
+  if (/\b(?:borrower|borrowers|people i lent|who owes me)\b/i.test(query)) return "list_borrowers";
+  if (/\b(?:accounts?|banks?)\b/i.test(query)) return "list_accounts";
+  if (/\b(?:investments?|holdings?|funds?|portfolio items?)\b/i.test(query)) return "list_investments";
+  if (/\b(?:liabilities|loans|debts|lenders?)\b/i.test(query)) return "list_liabilities";
+  if (/\b(?:goals?|savings goals?)\b/i.test(query)) return "list_goals";
+  if (/\b(?:budgets?|budget categories)\b/i.test(query)) return "list_budgets";
+  if (/\b(?:upcoming payments?|payment commitments?|bills?)\b/i.test(query)) return "list_payments";
+  if (/\b(?:recurring|subscriptions?)\b/i.test(query)) return "list_recurring";
+  if (/\b(?:manual assets?|other assets?|property)\b/i.test(query)) return "list_assets";
   return null;
 }
 
 function requestedEntityName(query) {
-  const match = query.match(/\\b(?:for|of|named|name)\\s+["']?([^?.,]+?)["']?\\s*$/i);
+  const match = query.match(/\b(?:for|of|named|name)\s+["']?([^?.,]+?)["']?\s*$/i);
   return match?.[1]?.trim() ?? null;
 }
 function lendingBorrowerName(loan) {
@@ -536,7 +537,7 @@ function lendingBorrowerName(loan) {
   return null;
 }
 function borrowerOutstandingDetail(query, collections, asOfDate) {
-  if (!/\\b(?:outstanding|pending|remaining|owed|due)\\b/i.test(query) || !/\\b(?:borrower|borrowers|lent|lending|loan)\\b/i.test(query)) return null;
+  if (!/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query) || !/\b(?:borrower|borrowers|lent|lending|loan)\b/i.test(query)) return null;
   const name = requestedEntityName(query);
   if (!name) return null;
   const matches = rows(collections, "lendingLoans").filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
