@@ -1,6 +1,6 @@
 import { createTransaction, sampleAccounts, sampleTransactions, type Account, type Transaction } from "./ledger";
 import { isDateOnly } from "../domain/dates";
-import { recurringOccurrencePaymentState } from "../domain/planning";
+import { generateRecurringOccurrences, recurringOccurrencePaymentState } from "../domain/planning";
 import { calculateGoalLedgerBalance, validateGoalLedger, type GoalActivityEntry } from "../domain/goal-ledger";
 import { createFullTestSnapshot } from "./test-fixtures";
 import type { InvestmentHolding, ManualValuation, HoldingContribution, InvestedBasisAdjustment } from "../domain/investments";
@@ -603,6 +603,33 @@ export function linkInvestmentContribution(holdingId: string, transactionId: str
   if (snapshot.investmentContributions.some(item => item.transactionId === transactionId)) throw new Error("This Investment transaction is already linked to a holding.");
   const contribution: HoldingContribution = { id: contributionId, holdingId, transactionId, date: transaction.date, createdAt: new Date().toISOString(), amountPaise: rupeesToMinorUnits(transaction.amount) };
   commit({ investmentContributions: [...snapshot.investmentContributions, contribution] }, `Existing Investment transaction linked to ${holding.name}. No duplicate transaction or account posting created.`);
+}
+/** Materialize due and near-term recurring dates so each can be paid or marked missed independently. */
+export function materializeRecurringOccurrences(throughDate: string): void {
+  if (!isDateOnly(throughDate)) throw new Error("Choose a valid occurrence horizon date.");
+  const existingIds = snapshot.recurringOccurrences.map(item => item.id);
+  const additions: PlanningSourceRecord[] = [];
+  for (const template of snapshot.recurringTemplates) {
+    const generated = generateRecurringOccurrences({
+      id: template.id, amount: Number(template.amount),
+      nextDueDate: String(template.nextDueDate ?? ""),
+      startDate: String(template.startDate ?? template.nextDueDate ?? ""),
+      frequency: String(template.frequency ?? "monthly") as "weekly" | "monthly" | "quarterly" | "yearly",
+      active: template.active !== false,
+      endMode: template.endMode as "forever" | "duration" | "date" | undefined,
+      durationMonths: Number(template.durationMonths),
+      durationQuarters: typeof template.durationQuarters === "number" ? template.durationQuarters : undefined,
+      durationWeeks: typeof template.durationWeeks === "number" ? template.durationWeeks : undefined,
+      durationYears: typeof template.durationYears === "number" ? template.durationYears : undefined,
+      endDate: String(template.endDate ?? ""),
+    }, throughDate, existingIds);
+    for (const occurrence of generated) additions.push({
+      ...occurrence, name: String(template.name ?? "Recurring item"),
+      kind: String(template.kind ?? "Expense"), category: String(template.category ?? ""),
+      notes: String(template.notes ?? ""), paidAmount: 0, payments: [],
+    });
+  }
+  if (additions.length) commit({ recurringOccurrences: [...snapshot.recurringOccurrences, ...additions] }, "Generate actionable recurring payment occurrences.");
 }
 export type PlannedPaymentRequest = {
   target: "commitment" | "occurrence";
