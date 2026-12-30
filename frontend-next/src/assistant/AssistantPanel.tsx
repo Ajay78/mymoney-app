@@ -3,6 +3,8 @@ import type { FormEvent } from "react";
 import "./assistant.css";
 
 type Message = { id: number; role: "user" | "assistant"; content: string };
+type AssistantSection = "dashboard" | "activity" | "accounts" | "more" | "investments" | "lending" | "recurring" | "reports" | "budgets" | "goals" | "calendar" | "wealth" | "datahealth" | "settings";
+const SECTION_LABELS: Record<AssistantSection, string> = { dashboard: "Home", activity: "Activity", accounts: "Accounts", more: "More", investments: "Investments", lending: "Personal Lending", recurring: "Payments & Recurring", reports: "Reports", budgets: "Budgets", goals: "Savings Goals", calendar: "Calendar", wealth: "Wealth", datahealth: "Data Health", settings: "Settings" };
 
 const suggestions = [
   "How do I export a backup?",
@@ -10,11 +12,12 @@ const suggestions = [
   "How do I switch to dark mode?"
 ];
 
-export default function AssistantPanel() {
+export default function AssistantPanel({ section }: { section: AssistantSection }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [busy, setBusy] = useState(false);
+  const [shareSection, setShareSection] = useState(false);
   const [error, setError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -39,7 +42,7 @@ export default function AssistantPanel() {
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         cache: "no-store",
-        body: JSON.stringify({ message })
+        body: JSON.stringify({ message, ...(shareSection ? { screenContext: section } : {}) })
       });
       const payload = await response.json().catch(() => ({})) as { reply?: string; message?: string };
       if (!response.ok || typeof payload.reply !== "string") {
@@ -72,7 +75,11 @@ export default function AssistantPanel() {
           <button type="button" className="assistant-close" onClick={() => setOpen(false)} aria-label="Close assistant">×</button>
         </header>
         <div className="assistant-privacy" role="note">
-          Help with app features only. Messages are sent independently; this assistant cannot see your accounts or transactions. Don't enter financial details.
+          Help with app features only. The assistant cannot see your accounts, transactions or financial records. Don't enter financial details.
+        </div>
+        <div className="assistant-context-control">
+          <label><input type="checkbox" checked={shareSection} onChange={event => setShareSection(event.target.checked)} aria-describedby="assistant-context-description" /> <span>Share current section</span></label>
+          <span id="assistant-context-description" className="assistant-context-description">{shareSection ? `On · Sharing ${SECTION_LABELS[section]} with each message.` : "Off · No screen context is shared."} Only the section name is shared; no screen contents or financial data.</span>
         </div>
         <div className="assistant-messages" aria-live="polite" aria-relevant="additions text">
           {messages.length === 0 ? <div className="assistant-welcome">

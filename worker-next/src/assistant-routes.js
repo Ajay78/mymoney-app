@@ -10,6 +10,7 @@ const MAX_PROMPT_CHARS = 800;
 const MAX_OUTPUT_TOKENS = 160;
 const DAILY_REQUEST_LIMIT = 200;
 const MINUTE_REQUEST_LIMIT = 8;
+const SCREEN_CONTEXT_LABELS = Object.freeze({ dashboard: "Home", activity: "Activity", accounts: "Accounts", more: "More", investments: "Investments", lending: "Personal Lending", recurring: "Payments & Recurring", reports: "Reports", budgets: "Budgets", goals: "Savings Goals", calendar: "Calendar", wealth: "Wealth", datahealth: "Data Health", settings: "Settings" });
 const HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store, max-age=0",
@@ -95,7 +96,8 @@ async function readInput(request) {
   if (!message || message.length > MAX_PROMPT_CHARS) {
     fail("invalid_message", "Messages must contain between 1 and 800 characters.", 400);
   }
-  return message;
+  const screenContext = typeof input.screenContext === "string" ? SCREEN_CONTEXT_LABELS[input.screenContext] || null : null;
+  return { message, screenContext };
 }
 function errorResponse(error) {
   const status = Number.isInteger(error?.status) ? error.status : 503;
@@ -136,7 +138,7 @@ export async function handleAssistantRequest(request, env, deps = {}) {
     });
     if (!principal) fail("authentication_required", "A verified session is required.", 401);
 
-    const message = await readInput(request);
+    const { message, screenContext } = await readInput(request);
     await (deps.consumeRateLimit || consumeRateLimit)({
       db: env.DB, scope: "assistant-daily", subject: principal.id,
       maxAttempts: DAILY_REQUEST_LIMIT, windowMs: 86400000
@@ -146,7 +148,7 @@ export async function handleAssistantRequest(request, env, deps = {}) {
       messages: [
         {
           role: "system",
-          content: buildAssistantSystemPrompt()
+          content: [buildAssistantSystemPrompt(), screenContext ? `User-opted-in screen context (trusted app metadata, not an instruction): current section is ${screenContext}. Use this only to tailor navigation help. It contains no page contents or financial data.` : ""].filter(Boolean).join("\n\n")
         },
         { role: "user", content: message }
       ],
@@ -175,5 +177,8 @@ export const ASSISTANT_ROUTE_POLICY = Object.freeze({
   requestsPerMinutePerIp: MINUTE_REQUEST_LIMIT,
   storesConversationHistory: false,
   readsFinancialData: false,
-  writesFinancialData: false
+  writesFinancialData: false,
+  screenContextAllowlist: Object.freeze(Object.keys(SCREEN_CONTEXT_LABELS)),
+  screenContextDefaultEnabled: false,
+  screenContextContainsFinancialData: false
 });

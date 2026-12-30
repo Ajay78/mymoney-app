@@ -6,10 +6,12 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("My Money assistant panel", () => {
   it("opens with help-only privacy guidance and suggested questions", () => {
-    render(<AssistantPanel />);
+    render(<AssistantPanel section="dashboard" />);
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     expect(screen.getByRole("dialog", { name: "My Money assistant" })).toBeInTheDocument();
-    expect(screen.getByText(/cannot see your accounts or transactions/i)).toBeInTheDocument();
+    expect(screen.getByText(/cannot see your accounts, transactions or financial records/i)).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /Share current section/i })).not.toBeChecked();
+    expect(screen.getByText(/Off · No screen context is shared/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /How do I export a backup/ })).toBeInTheDocument();
   });
 
@@ -24,6 +26,20 @@ describe("My Money assistant panel", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/assistant/chat", expect.objectContaining({
       method: "POST", credentials: "same-origin", body: JSON.stringify({ message: "How do I back up my data?" })
     }));
+  });
+
+
+  it("shares only the allowlisted current section after explicit opt-in", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ reply: "Open the current section." }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<AssistantPanel section="investments" />);
+    fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Share current section/i }));
+    expect(screen.getByText(/On · Sharing Investments with each message/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "Message the assistant" }), { target: { value: "How do I link activity?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ message: "How do I link activity?", screenContext: "investments" });
   });
 
   it("shows a safe sign-in message when the Worker rejects an unauthenticated request", async () => {
