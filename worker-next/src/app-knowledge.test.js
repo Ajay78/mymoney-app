@@ -54,6 +54,25 @@ describe("canonical My Money assistant knowledge", () => {
     assert.match(prompt, /The current user message is the only conversation context provided/);
   });
 
+
+  it("prioritises direct, transparent and actionable answers without inventing personal record counts", () => {
+    for (const phrase of [
+      "Lead with the direct answer or the clearest useful fact",
+      "Separate three kinds of information",
+      "Do not claim to remember earlier conversations",
+      "do not estimate, infer or invent a number",
+      "exact in-app route to check",
+      "Cash Wallet is included in a bank-account count",
+      "shortest actionable route",
+      "ask one focused clarification"
+    ]) {
+      assert.ok(MY_MONEY_APP_KNOWLEDGE.includes(phrase), `Missing response-quality rule: ${phrase}`);
+    }
+    const prompt = buildAssistantSystemPrompt();
+    assert.match(prompt, /current user message is the only conversation context provided/);
+    assert.match(prompt, /cannot access financial records/);
+  });
+
   it("keeps the important navigation corrections explicit", () => {
     assert.match(MY_MONEY_APP_KNOWLEDGE, /Do not direct users to a Transactions tab or a Subscriptions filter/);
     assert.match(MY_MONEY_APP_KNOWLEDGE, /Data Health is present in the current More menu/);
