@@ -246,6 +246,36 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /Budgets: ₹200\.00 planned/);
     assert.match(result.reply, /Upcoming known commitments: ₹600\.00/);
   });
+  it("resolves a numbered borrower-loan clarification as a follow-up turn", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans = [
+      { id: "akshay-1", borrowerName: "Akshay Hagawane", date: "2026-10-01", principal: 5000, repayments: [
+        { id: "repay-1", date: "2026-11-01", principal: 1000, interest: 100 }
+      ] },
+      { id: "akshay-2", borrowerName: "Akshay Hagawane", date: "2026-12-01", principal: 9000, repayments: [
+        { id: "repay-2", date: "2026-12-15", principal: 2000, interest: 90 }
+      ] }
+    ];
+    const history = [
+      { role: "user", content: "Akshay Hagawane total outstanding" },
+      { role: "assistant", content: "I found multiple lending records for Akshay Hagawane. Which one do you mean? 1. 2026-10-01, principal ₹5,000.00; 2. 2026-12-01, principal ₹9,000.00." }
+    ];
+    const result = await answerFinancialQuestion({
+      ...options, message: "The first one", conversationHistory: history,
+      readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "borrower_outstanding");
+    assert.match(result.reply, /Akshay Hagawane/);
+    assert.match(result.reply, /Principal outstanding: ₹4,000\.00/);
+    assert.doesNotMatch(result.reply, /₹7,000\.00/);
+  });
+  it("does not resolve a numbered loan choice without a matching prior clarification", async () => {
+    const result = await answerFinancialQuestion({
+      ...options, message: "The first one",
+      conversationHistory: [{ role: "user", content: "Hello" }, { role: "assistant", content: "How can I help?" }]
+    });
+    assert.equal(result, null);
+  });
   it("answers a named borrower's principal outstanding only", async () => {
     const financialSnapshot = structuredClone(snapshot);
     financialSnapshot.collections.lendingLoans[0].borrowerName = "ABC";
