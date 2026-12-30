@@ -512,7 +512,7 @@ const LIST_INTENTS = Object.freeze({
 });
 
 function chooseListIntent(query) {
-  if (/\b(?:balance|amount|total|value|progress|due|spend|spent|interest|outstanding|how much|forecast|income|expense|emi)\b/i.test(query)) return null;
+  if (/\b(?:balances?|amount|total|value|progress|due|spend|spent|interest|outstanding|how much|forecast|income|expense|emi)\b/i.test(query)) return null;
   if (!/\b(?:list|show|name|names|which|all my)\b/i.test(query)) return null;
   if (/\b(?:borrower|borrowers|people i lent|who owes me)\b/i.test(query)) return "list_borrowers";
   if (/\b(?:accounts?|banks?)\b/i.test(query)) return "list_accounts";
@@ -590,13 +590,13 @@ function chooseIntent(message) {
   const query = message.toLowerCase();
   const listIntent = chooseListIntent(query);
   if (listIntent) return listIntent;
-  if (/\\b(?:outstanding|pending|remaining|owed|due)\\b/i.test(query)
-    && /\\b(?:borrower|borrowers|lent|lending|loan)\\b/i.test(query)
+  if (/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query)
+    && /\b(?:borrower|borrowers|lent|lending|loan)\b/i.test(query)
     && requestedEntityName(message)) return "borrower_outstanding";
   if (/overall financial picture|financial summary|all my finances|complete financial picture/.test(query)) return "overview";
   if (/net worth|total wealth|wealth breakdown|assets and liabilities/.test(query)) return "net_worth";
   if (/investment|portfolio|mutual fund|stock holding|invested|investment return/.test(query)) return "investments";
-  if (/money lent|\\blent\\b|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
+  if (/money lent|\blent\b|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
   if (/liabilit|home loan|personal loan|vehicle loan|credit card balance|emi total|outstanding loan|how much.*owe|debt/.test(query)) return "liabilities";
   if (/budget|planned vs actual|budget remaining/.test(query)) return "budgets";
   if (/saving goal|savings goal|goal progress|goal contribution|how much.*saved/.test(query)) return "goals";
