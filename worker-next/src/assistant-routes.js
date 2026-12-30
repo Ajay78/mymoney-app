@@ -1,7 +1,7 @@
 import { buildAssistantSystemPrompt } from "./app-knowledge.js";
 import { consumeRateLimit, PASSKEY_SESSION_COOKIE_NAME, resolveVerifiedSession } from "./passkey-auth.js";
 import { readCurrentMonthSpending, isMonthlySpendingQuestion } from "./assistant-financial-read.js";
-import { isFinancialIntelligenceEnabled } from "./assistant-financial-intelligence.js";
+import { isFinancialIntelligenceEnabled, FINANCIAL_DATA_COLLECTIONS } from "./assistant-financial-intelligence.js";
 const MODEL="@cf/google/gemma-4-26b-a4b-it", MAX_PROMPT_CHARS=800, MAX_OUTPUT_TOKENS=160, DAILY_REQUEST_LIMIT=200, MINUTE_REQUEST_LIMIT=8;
 const SCREEN_CONTEXT_LABELS=Object.freeze({dashboard:"Home",activity:"Activity",accounts:"Accounts",more:"More",investments:"Investments",lending:"Personal Lending",recurring:"Payments & Recurring",reports:"Reports",budgets:"Budgets",goals:"Savings Goals",calendar:"Calendar",wealth:"Wealth",datahealth:"Data Health",settings:"Settings"});
 const HEADERS={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store, max-age=0","Pragma":"no-cache","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
@@ -50,4 +50,4 @@ export async function handleAssistantRequest(request,env,deps={}){
   return reply({reply:text.trim().slice(0,6000),model:MODEL});
  }catch(error){return errorResponse(error);}
 }
-export const ASSISTANT_ROUTE_POLICY=Object.freeze({model:MODEL,maxPromptChars:MAX_PROMPT_CHARS,maxOutputTokens:MAX_OUTPUT_TOKENS,dailyRequestsPerOwner:DAILY_REQUEST_LIMIT,requestsPerMinutePerIp:MINUTE_REQUEST_LIMIT,storesConversationHistory:false,readsFinancialData:"explicit-consent-only",writesFinancialData:false,financialDataDefaultEnabled:false,financialDataScopes:Object.freeze(["monthly_spending"]),screenContextAllowlist:Object.freeze(Object.keys(SCREEN_CONTEXT_LABELS)),screenContextDefaultEnabled:false,screenContextContainsFinancialData:false});
+export const ASSISTANT_ROUTE_POLICY=Object.freeze({model:MODEL,maxPromptChars:MAX_PROMPT_CHARS,maxOutputTokens:MAX_OUTPUT_TOKENS,dailyRequestsPerOwner:DAILY_REQUEST_LIMIT,requestsPerMinutePerIp:MINUTE_REQUEST_LIMIT,storesConversationHistory:false,readsFinancialData:"explicit-consent-only",writesFinancialData:false,financialDataDefaultEnabled:false,financialDataScopes:FINANCIAL_DATA_COLLECTIONS,screenContextAllowlist:Object.freeze(Object.keys(SCREEN_CONTEXT_LABELS)),screenContextDefaultEnabled:false,screenContextContainsFinancialData:false});
