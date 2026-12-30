@@ -78,7 +78,7 @@ export default function AssistantPanel({ section }: { section: AssistantSection 
           <button type="button" className="assistant-close" onClick={() => setOpen(false)} aria-label="Close assistant">×</button>
         </header>
         <div className="assistant-privacy" role="note">
-          By default, the assistant cannot see your financial records. For a current-month spending question only, you can allow one-time read access below. My Money calculates the total on its server; only the amount, month and completeness are sent to AI. Individual transactions are not shared, and nothing can be changed.
+          By default, the assistant cannot see your financial records. For a current-month spending question only, you can allow one-time read access below. My Money calculates the total on its server; only the total, month, as-of date and any completeness note are sent to AI. Individual transactions are not shared, and nothing can be changed.
         </div>
         <div className="assistant-financial-consent">
           <label><input type="checkbox" checked={allowMonthlySpending} onChange={event => setAllowMonthlySpending(event.target.checked)} aria-describedby="assistant-financial-consent-description" /> <span>Allow one-time access to my current-month spending</span></label>
