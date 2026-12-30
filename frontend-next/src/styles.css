@@ -1040,6 +1040,12 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .app-refresh-quick-action:hover { color: var(--color-primary, #176e56); border-color: var(--color-border-strong, #a9bdb1); background: var(--color-surface-subtle, #f0f5f1); }
 .app-refresh-quick-action:focus-visible { outline: 2px solid var(--color-primary, #176e56); outline-offset: 3px; }
 
+/* Compact appearance toggle sits between Refresh and Settings in the shared top bar. */
+.appearance-quick-action { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--color-border, #e4ebe6); border-radius: 10px; background: var(--color-surface, #fff); color: var(--color-text-muted, #66766f); transition: background .16s ease, border-color .16s ease, color .16s ease; }
+.appearance-quick-action svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.appearance-quick-action:hover { color: var(--color-primary, #176e56); border-color: var(--color-border-strong, #a9bdb1); background: var(--color-surface-subtle, #f0f5f1); }
+.appearance-quick-action:focus-visible { outline: 2px solid var(--color-primary, #176e56); outline-offset: 3px; }
+
 /* FM-01J Settings: shared top-bar shortcut and focused appearance controls. */
 .settings-quick-action { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--color-border, #e4ebe6); border-radius: 11px; background: var(--color-surface, #fff); color: var(--color-text-muted, #66766f); transition: background .16s ease, border-color .16s ease, color .16s ease; }
 .settings-quick-action svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }

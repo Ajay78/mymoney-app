@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { getWorkspaceSnapshot } from "./transactions/store";
 import { acquireWorkspaceWriteLock } from "./auth/workspace-write-gate";
 
 describe("My Money Next staging Home", () => {
@@ -49,26 +50,31 @@ describe("My Money Next staging Home", () => {
     expect(screen.getByRole("heading", { name: "See the whole picture." })).toBeInTheDocument();
   });
 
-  it("hands Quick Capture choices to the existing Activity workflow without saving from Dashboard", () => {
+  it("opens the existing Activity entry form immediately with the Dashboard-selected type without saving", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /Add a record/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Expense/ }));
-    expect(screen.getByText("Expense selected")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Continue to Activity/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Income/ }));
     expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "New transaction" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Type")).toHaveValue("Income");
+    expect(getWorkspaceSnapshot().transactions).toHaveLength(2);
   });
 
-  it("supports period selection, balance masking and the preview Light/Dark switch", () => {
+  it("supports period selection, balance masking and the shared top-bar appearance switch", () => {
     render(<App />);
     fireEvent.change(screen.getByRole("combobox", { name: "Period" }), { target: { value: "Previous month" } });
     expect(screen.getByText("Your month, decoded.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Hide amounts/ }));
     expect(screen.getAllByText("••••••").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
-    fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     expect(document.querySelector(".dashboard-prototype[data-theme=\"dark\"]")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(document.querySelector(".dp-customise .dp-appearance-row")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Open Settings" }));
+    expect(screen.queryByRole("heading", { name: "Appearance" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
   });
-
   it("keeps More last and preserves one replaceable contextual module tab", () => {
     render(<App />);
     let navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
@@ -97,8 +103,7 @@ describe("My Money Next staging Home", () => {
 
   it("applies the selected appearance to the shared shell and Lending forms", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
-    fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /Activity/ }));
     expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
     expect(document.querySelector('.app-shell[data-theme="dark"]')).toBeTruthy();

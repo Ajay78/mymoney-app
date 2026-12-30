@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { adaptLegacyAccount, adaptLegacyCashAdjustment, adaptLegacyTransaction } from "../domain/records";
 import { findAccountReferences } from "../domain/account-references";
 import { deriveWorkspaceAccountBalances } from "../domain/workspace-account-balances";
@@ -64,7 +64,7 @@ function BankMark({ institution, cash = false }: { institution: string; cash?: b
     : <span className="tw-bank-fallback" aria-label={institution || "Other bank"}>BK</span>;
 }
 
-export default function TransactionsWorkspace({ mode, focusTransactionId = null, onFocusHandled }: { mode: Mode; focusTransactionId?: string | null; onFocusHandled?: () => void }) {
+export default function TransactionsWorkspace({ mode, focusTransactionId = null, onFocusHandled, initialTransactionKind = null, onInitialTransactionKindHandled }: { mode: Mode; focusTransactionId?: string | null; onFocusHandled?: () => void; initialTransactionKind?: TransactionKind | null; onInitialTransactionKindHandled?: () => void }) {
   const [accounts, setAccountsState] = useState<Account[]>(getSharedAccounts);
   const [workspaceRevision, setWorkspaceRevision] = useState(0);
   const [transactions, setTransactionsState] = useState<Transaction[]>(getSharedTransactions);
@@ -92,6 +92,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
   const [accountCustomPurpose, setAccountCustomPurpose] = useState("");
   const [accountNotes, setAccountNotes] = useState("");
   const [showTransactionForm, setShowTransactionForm] = useState(false);
+  const transactionFormRef = useRef<HTMLFormElement>(null);
   const [editingTransactionId, setEditingTransactionId] = useState<string | null>(null);
   const [expandedTransactionId, setExpandedTransactionId] = useState<string | null>(null);
   const [selectedTransactionIds, setSelectedTransactionIds] = useState<string[]>([]);
@@ -194,6 +195,38 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setBulkCategory("");
     setFormError("");
   }, [mode]);
+
+  useEffect(() => {
+    if (mode !== "activity" || !initialTransactionKind) return;
+    const preferredSources = initialTransactionKind === "Transfer" ? accounts : accounts.filter((account) => lastUsedPaymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash");
+    const preferredSource = preferredSources.find((account) => account.id === lastUsedSourceId) ?? preferredSources[0];
+    setPendingBalanceConfirmation(null);
+    setEditingTransactionId(null);
+    setIsDuplicatingTransaction(false);
+    setAccountAddMoneyTargetId(null);
+    setTransactionKind(initialTransactionKind);
+    setPaymentMode(initialTransactionKind === "Income" || initialTransactionKind === "Expense" ? lastUsedPaymentMode : "Account");
+    setSourceId(preferredSource?.id ?? "");
+    setDestinationId(accounts.find((account) => account.id !== preferredSource?.id)?.id ?? "");
+    setAmount("");
+    setDate(today);
+    setTitle("");
+    setCategory(initialTransactionKind === "Transfer" ? "" : transactionCategories[initialTransactionKind][0]);
+    setSplitExpense(false);
+    setAllocationDrafts([]);
+    setNotes("");
+    setShowTransactionForm(true);
+    setFormError("");
+    onInitialTransactionKindHandled?.();
+  }, [initialTransactionKind, mode, accounts, lastUsedPaymentMode, lastUsedSourceId, onInitialTransactionKindHandled]);
+
+  useEffect(() => {
+    if (!showTransactionForm) return;
+    const form = transactionFormRef.current;
+    if (form && typeof form.scrollIntoView === "function") {
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [showTransactionForm]);
 
   const sourceOptions = transactionKind === "Transfer" ? accounts : accounts.filter((account) => paymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash");
   const destinationOptions = accounts;
@@ -986,7 +1019,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
         </>}
       </section>
     </>}
-    {showTransactionForm && <form className="tw-form tw-transaction-edit-form" onSubmit={submitTransaction}>
+    {showTransactionForm && <form ref={transactionFormRef} className="tw-form tw-transaction-edit-form" onSubmit={submitTransaction}>
       <div className="tw-form-heading"><h3>{editingTransactionId ? "Edit transaction" : accountAddMoneyTargetId ? "Add money to account" : "New transaction"}</h3><Badge tone="info">Preview only</Badge></div>
       {duplicateMatch && <div className="tw-duplicate-warning" role="status" aria-live="polite"><strong>Possible duplicate found</strong><span>A matching {duplicateMatch.kind.toLowerCase()} already exists: {duplicateMatch.title} · {formatMoney(duplicateMatch.amount)} · {duplicateMatch.date}.</span><small>Check the existing entry. If this is intentional, choose Save anyway.</small></div>}
       <section className="tw-transaction-primary-fields" aria-label="Transaction essentials">
