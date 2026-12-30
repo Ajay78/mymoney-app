@@ -31,7 +31,7 @@ test("financial intelligence requires an explicit environment flag", () => {
 test("intent registry is limited to approved read-only question families", () => {
   assert.deepEqual(Object.keys(FINANCIAL_INTELLIGENCE_INTENTS), [
     "monthly_spending", "income_summary", "account_balances", "budget_status",
-    "goal_progress", "upcoming_commitments", "lending_position", "liability_balances",
+    "goal_progress", "upcoming_commitments", "cash_flow_forecast", "lending_position", "liability_balances",
     "investment_position", "net_worth", "financial_overview"
   ]);
   for (const intent of Object.values(FINANCIAL_INTELLIGENCE_INTENTS)) {
