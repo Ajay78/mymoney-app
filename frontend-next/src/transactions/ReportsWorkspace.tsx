@@ -48,8 +48,8 @@ export default function ReportsWorkspace({ onOpenTransaction, onBack }: { onOpen
 
   function exportCsv() {
     const rows = reportCsvRows(current.rows, data.accounts);
-    const header = ["Date", "Type", "Description", "Category", "Account", "Transfer to", "Amount (INR)", "Notes"];
-    const body = rows.map((row) => [row.date, row.kind, row.description, row.category, row.account, row.transferTo, row.amount.toFixed(2), row.notes].map(csvCell).join(","));
+    const header = ["Date", "Type", "Description", "Category", "Allocation details", "Account", "Transfer to", "Amount (INR)", "Notes"];
+    const body = rows.map((row) => [row.date, row.kind, row.description, row.category, row.allocationDetails, row.account, row.transferTo, row.amount.toFixed(2), row.notes].map(csvCell).join(","));
     const blob = new Blob(["\uFEFF", [header.map(csvCell).join(","), ...body].join("\r\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a"); link.href = url; link.download = `my-money-report-${month}.csv`; link.click();
@@ -61,7 +61,7 @@ export default function ReportsWorkspace({ onOpenTransaction, onBack }: { onOpen
       <td class="date">${safeText(row.date)}</td>
       <td class="kind">${safeText(row.kind)}</td>
       <td class="description">${safeText(row.description || "Untitled transaction")}</td>
-      <td class="category">${safeText(row.category || "Uncategorised")}</td>
+      <td class="category">${safeText(row.category || "Uncategorised")}${row.allocationDetails ? `<small>${safeText(row.allocationDetails)}</small>` : ""}</td>
       <td class="amount">₹${row.amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
     </tr>`).join("");
     const categoryRows = current.categoryTotals.slice(0, 8).map((item) => {

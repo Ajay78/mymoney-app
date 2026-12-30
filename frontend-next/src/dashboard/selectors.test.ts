@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { assertDateOnly } from "../domain/dates";
 import { assertMinorUnits, minorUnitsToRupeeNumber } from "../domain/money";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, type WorkspaceSnapshot } from "../transactions/store";
-import { selectDashboardModel } from "./selectors";
+import { selectDashboardExpenseCategories, selectDashboardModel } from "./selectors";
 
 const today = assertDateOnly("2026-12-24");
 const cloneWorkspace = (): WorkspaceSnapshot => JSON.parse(JSON.stringify(getWorkspaceSnapshot())) as WorkspaceSnapshot;
@@ -30,6 +30,17 @@ describe("selectDashboardModel", () => {
     expect(minorUnitsToRupeeNumber(current.totals.incomeMinor)).toBe(50000);
     expect(minorUnitsToRupeeNumber(previous.totals.incomeMinor)).toBe(0);
     expect(current.recentActivity.some((item) => item.id === "future-income")).toBe(false);
+  });
+
+  it("allocates split expenses across Dashboard categories without changing overall expense totals", () => {
+    resetTransactionWorkspaceStore();
+    const workspace = cloneWorkspace();
+    workspace.transactions = [{ id: "split-expense", kind: "Expense", amount: 1000, date: "2026-12-10", title: "Mixed purchase", category: "Food",
+      allocations: [{ category: "Food", amount: 600 }, { category: "Travel", amount: 400 }] }];
+    const model = selectDashboardModel(workspace, "This month", today);
+    const categories = selectDashboardExpenseCategories(workspace, "This month", today);
+    expect(minorUnitsToRupeeNumber(model.totals.expensesMinor)).toBe(1000);
+    expect(categories.map((item) => [item.category, minorUnitsToRupeeNumber(item.amountMinor)])).toEqual([["Food", 600], ["Travel", 400]]);
   });
 
   it("includes Lending principal and matched interest exactly once in account balance", () => {

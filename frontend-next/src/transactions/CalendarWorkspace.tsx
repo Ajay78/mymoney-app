@@ -20,7 +20,10 @@ export default function CalendarWorkspace({ onOpenTransaction, onOpenPlanning }:
   const [selectedDate, setSelectedDate] = useState(today());
   const bounds = monthBounds(month);
   const events = useMemo<CalendarEvent[]>(() => {
-    const actual: CalendarEvent[] = data.transactions.map(tx => ({ id: tx.id, date: tx.date, title: tx.title, kind: tx.kind, amount: tx.amount, status: "Actual", category: tx.category, source: "actual", transactionId: tx.id }));
+    const actual: CalendarEvent[] = data.transactions.map(tx => {
+      const futureDated = tx.date > today();
+      return { id: tx.id, date: tx.date, title: tx.title, kind: tx.kind, amount: tx.amount, status: futureDated ? "Future-dated" : "Actual", category: tx.category, source: "actual", transactionId: tx.id };
+    });
     const commitments: CalendarEvent[] = data.paymentCommitments.map(item => {
       const dueDate = String(item.dueDate ?? ""), paid = Number(item.paidAmount ?? 0), remaining = Math.max(0, Number(item.amount ?? 0) - paid);
       const status = item.status === "paid" || remaining <= 0 ? "Paid" : paid > 0 ? "Partial" : dueDate < today() ? "Overdue" : dueDate === today() ? "Due" : "Scheduled";
