@@ -33,7 +33,7 @@ function transactionTotals(c, period, asOf) {
   let expenses = 0, income = 0, invalid = 0;
   const byCategory = new Map();
   for (const tx of rows(c, "transactions")) {
-    if (!record(tx) || tx.balanceAffecting === false || !isDate(tx.date) || tx.date > asOf || (period && tx.date.slice(0, 7) !== period)) continue;
+    if (!record(tx) || tx.balanceAffecting === false) continue;\n    if (!isDate(tx.date)) { if (tx.kind === "Expense" || tx.kind === "Income") invalid++; continue; }\n    if (tx.date > asOf || (period && tx.date.slice(0, 7) !== period)) continue;
     if (tx.kind !== "Expense" && tx.kind !== "Income") continue;
     const amount = paise(tx.amount);
     if (amount === null || amount <= 0) { invalid++; continue; }
@@ -80,7 +80,7 @@ function accountBalances(c, asOf) {
   return { accounts, balances, total, incomplete };
 }
 function investmentTotals(c, asOf) {
-  let current = 0, invested = 0, incomplete = false;
+  let current = 0, invested = 0, incomplete = false, stale = 0;
   const holdings = rows(c, "investmentHoldings").filter(h => record(h) && h.archived !== true);
   for (const holding of holdings) {
     let basis = paise(holding.openingInvestedPaise, "paise");
@@ -106,7 +106,7 @@ function investmentTotals(c, asOf) {
     if (basis < 0 || value < 0) incomplete = true;
     else { invested = add(invested, basis); current = add(current, value); }
   }
-  return { current, invested, gain: current - invested, count: holdings.length, incomplete };
+  return { current, invested, gain: current - invested, count: holdings.length, incomplete, stale };
 }
 function anniversaryDate(startDate, months) {
   if (!isDate(startDate) || !Number.isInteger(months) || months < 0) return null;
@@ -153,8 +153,8 @@ function lendingTotals(c, asOf) {
   }
   return { principal, interestDue, interestReceived, writtenOff, interestPending: Math.max(0, interestDue - interestReceived - writtenOff), incomplete };
 }
-function liabilitiesTotal(c) {
-  let total = 0, emi = 0, incomplete = false;
+function liabilitiesTotal(c, asOf) {
+  let total = 0, emi = 0, incomplete = false, stale = 0;
   const liabilities = rows(c, "liabilities");
   for (const item of liabilities) {
     if (!record(item)) { incomplete = true; continue; }
@@ -164,7 +164,7 @@ function liabilitiesTotal(c) {
     const monthly = paise(item.emiPaise ?? 0, "paise");
     if (monthly === null) incomplete = true; else emi = add(emi, monthly);
   }
-  return { total, emi, count: liabilities.length, incomplete };
+  return { total, emi, count: liabilities.length, incomplete, stale };
 }
 function goalsTotals(c, asOf) {
   let saved = 0, target = 0, incomplete = false;
@@ -241,7 +241,7 @@ function chooseIntent(message) {
   if (/saving goal|savings goal|goal progress|goal contribution/.test(q)) return "goals";
   if (/recurring|upcoming payment|upcoming bill|payment due|commitment|emi due/.test(q)) return "payments";
   if (/account balance|bank balance|cash balance|how much.*accounts|balance by account/.test(q)) return "accounts";
-  if (/income|salary|cash flow/.test(q)) return "income";
+  if (/income|salary|cash flow|report|trend|month over month/.test(q)) return "income";
   if (/spend|expense|monthly expense|monthly spending|category spend/.test(q)) return "spending";
   return null;
 }
@@ -250,16 +250,16 @@ function formatAnswer(intent, c, asOf, period) {
   const account = accountBalances(c, asOf);
   const investments = investmentTotals(c, asOf);
   const lending = lendingTotals(c, asOf);
-  const liabilities = liabilitiesTotal(c);
+  const liabilities = liabilitiesTotal(c, asOf);
   const goals = goalsTotals(c, asOf);
   const budgets = budgetTotals(c, period, tx);
   const payments = paymentTotals(c, asOf);
   const warnings = [];
   if (tx.invalid) warnings.push(tx.invalid + " transaction record(s) had invalid amounts.");
   if (account.incomplete) warnings.push("Some account balances could not be fully reconstructed from the stored opening balances and movements.");
-  if (investments.incomplete) warnings.push("Some investment records were incomplete or had invalid amounts.");
+  if (investments.incomplete) warnings.push("Some investment records were incomplete or had invalid amounts.");\n  if (investments.stale) warnings.push(investments.stale + " investment holding valuation(s) are more than 90 days old.");
   if (lending.incomplete) warnings.push("Some lending records were incomplete or had invalid amounts.");
-  if (liabilities.incomplete) warnings.push("Some liability balances or EMI amounts were invalid.");
+  if (liabilities.incomplete) warnings.push("Some liability balances or EMI amounts were invalid.");\n  if (liabilities.stale) warnings.push(liabilities.stale + " liability balance snapshot(s) are more than 90 days old.");
   if (goals.incomplete) warnings.push("Some savings-goal entries were incomplete or invalid.");
   if (budgets.incomplete) warnings.push("Some budget amounts were invalid.");
   if (payments.incomplete) warnings.push("Some payment records were incomplete.");
