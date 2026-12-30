@@ -26,7 +26,7 @@ describe("My Money assistant panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() => expect(screen.getByText("Open Settings, then choose Export local data.")).toBeInTheDocument());
     expect(fetchMock).toHaveBeenCalledWith("/api/assistant/chat", expect.objectContaining({
-      method: "POST", credentials: "same-origin", body: JSON.stringify({ message: "How do I back up my data?" })
+      method: "POST", credentials: "same-origin", body: JSON.stringify({ message: "How do I back up my data?", history: [] })
     }));
   });
 
@@ -41,7 +41,7 @@ describe("My Money assistant panel", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Message the assistant" }), { target: { value: "How do I link activity?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ message: "How do I link activity?", screenContext: "investments" });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ message: "How do I link activity?", history: [], screenContext: "investments" });
   });
 
   it("shows a safe sign-in message when the Worker rejects an unauthenticated request", async () => {
@@ -62,7 +62,7 @@ describe("My Money assistant panel", () => {
     fireEvent.change(screen.getByRole("textbox", { name: "Message the assistant" }), { target: { value: "How much did I spend this month?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ message: "How much did I spend this month?", financialConsent: true });
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ message: "How much did I spend this month?", history: [], financialConsent: true });
     fireEvent.click(screen.getByRole("button", { name: "Close assistant" }));
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     expect(screen.getByRole("checkbox", { name: /Allow read-only financial access/i })).not.toBeChecked();
