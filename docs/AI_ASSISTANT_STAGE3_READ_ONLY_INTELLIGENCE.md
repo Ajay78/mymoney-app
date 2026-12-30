@@ -59,4 +59,4 @@ No financial advice, recommendations to buy/sell, forecasting, transaction creat
 - Workspace identity comes from the verified passkey principal; the request cannot supply a principal or workspace ID.
 - The Worker reads only the `transactions` collection and computes INR paise server-side. Income, transfers, investments, prior-month entries, and future-dated entries are excluded.
 - Invalid stored records make the aggregate explicitly incomplete. Raw transaction rows are never added to model context.
-- The staging feature gate remains disabled until the visible consent UI and staging configuration are in place. No production configuration is changed.
+- The staging feature gate is enabled only in `worker-next/wrangler.jsonc`, and the UI requires a separate one-time consent checkbox for each eligible request. Production configuration is unchanged.
