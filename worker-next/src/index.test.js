@@ -56,6 +56,19 @@ describe("My Money Next Worker staging route boundary", () => {
     });
   });
 
+  it("keeps the assistant endpoint unavailable until the AI binding is explicitly configured", async () => {
+    const response = await worker.fetch(new Request(ORIGIN + "/api/assistant/chat", {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "Help" })
+    }), env);
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), {
+      error: "assistant_not_ready",
+      message: "The assistant is not configured."
+    });
+  });
+
   it("does not expose database or environment details on unknown routes", async () => {
     const response = await worker.fetch(new Request(ORIGIN + "/health"), env);
     const body = await response.text();

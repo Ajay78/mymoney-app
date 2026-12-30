@@ -12,7 +12,9 @@
   },
   "observability": {
     "enabled": true,
-    "traces": { "enabled": true }
+    "traces": {
+      "enabled": true
+    }
   },
   "d1_databases": [
     {
@@ -21,5 +23,9 @@
       "database_id": "44c9f8e1-6f03-4bf4-a022-3d43d001a5e3",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  "ai": {
+    "binding": "AI",
+    "remote": true
+  }
 }

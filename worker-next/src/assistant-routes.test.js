@@ -1,0 +1,110 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { handleAssistantRequest, ASSISTANT_ROUTE_POLICY } from "./assistant-routes.js";
+
+const ORIGIN = "https://staging-next.mymoney-next-staging.pages.dev";
+const SESSION = "A".repeat(43);
+const principal = Object.freeze({ id: "owner-1", issuer: "verified-passkey" });
+const calls = [];
+const env = {
+  AUTH_ORIGIN: ORIGIN,
+  DB: {},
+  AI: {
+    async run(model, input) {
+      calls.push({ model, input });
+      return { choices: [{ message: { content: "Here is how to use the app." } }] };
+    }
+  }
+};
+const deps = {
+  consumeRateLimit: async args => ({ allowed: true, args }),
+  resolveVerifiedSession: async ({ sessionToken }) => sessionToken === SESSION ? principal : null
+};
+function request(message, options = {}) {
+  return new Request(ORIGIN + "/api/assistant/chat", {
+    method: options.method || "POST",
+    headers: {
+      Origin: options.origin || ORIGIN,
+      "Sec-Fetch-Site": options.site || "same-origin",
+      "CF-Connecting-IP": "192.0.2.10",
+      Cookie: "__Host-mymoney_session=" + (options.session ?? SESSION),
+      "Content-Type": "application/json"
+    },
+    body: options.body ?? JSON.stringify({ message })
+  });
+}
+
+describe("AI assistant route", () => {
+  it("declares the approved model and application request limits", () => {
+    assert.equal(ASSISTANT_ROUTE_POLICY.model, "@cf/google/gemma-4-26b-a4b-it");
+    assert.equal(ASSISTANT_ROUTE_POLICY.maxPromptChars, 800);
+    assert.equal(ASSISTANT_ROUTE_POLICY.maxOutputTokens, 160);
+    assert.equal(ASSISTANT_ROUTE_POLICY.dailyRequestsPerOwner, 200);
+    assert.equal(ASSISTANT_ROUTE_POLICY.storesConversationHistory, false);
+    assert.equal(ASSISTANT_ROUTE_POLICY.readsFinancialData, false);
+    assert.equal(ASSISTANT_ROUTE_POLICY.writesFinancialData, false);
+  });
+
+  it("requires a verified passkey session before model inference", async () => {
+    const response = await handleAssistantRequest(request("How do I use budgets?", { session: "" }), env, deps);
+    assert.equal(response.status, 401);
+    assert.equal(calls.length, 0);
+  });
+
+  it("rejects cross-origin requests before model inference", async () => {
+    const response = await handleAssistantRequest(request("Help", { origin: "https://evil.example" }), env, deps);
+    assert.equal(response.status, 403);
+    assert.equal(calls.length, 0);
+  });
+
+  it("sends only the current help question and bounded output to Gemma", async () => {
+    calls.length = 0;
+    const response = await handleAssistantRequest(request("How do I find recurring payments?"), env, deps);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      reply: "Here is how to use the app.",
+      model: "@cf/google/gemma-4-26b-a4b-it"
+    });
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].input.messages.length, 2);
+    assert.equal(calls[0].input.messages[1].content, "How do I find recurring payments?");
+    assert.equal(calls[0].input.max_completion_tokens, 160);
+    assert.equal(calls[0].input.chat_template_kwargs.enable_thinking, false);
+  });
+
+  it("rejects oversized messages without invoking the model", async () => {
+    calls.length = 0;
+    const response = await handleAssistantRequest(request("x".repeat(801)), env, deps);
+    assert.equal(response.status, 400);
+    assert.equal(calls.length, 0);
+  });
+
+  it("enforces both per-minute and per-owner daily limits", async () => {
+    const limits = [];
+    const limitedDeps = {
+      ...deps,
+      consumeRateLimit: async args => {
+        limits.push(args);
+        if (args.scope === "assistant-daily") {
+          throw Object.assign(new Error("Too many requests."), { code: "rate_limited", status: 429 });
+        }
+        return { allowed: true };
+      }
+    };
+    calls.length = 0;
+    const response = await handleAssistantRequest(request("Help"), env, limitedDeps);
+    assert.equal(response.status, 429);
+    assert.deepEqual(limits.map(item => item.scope), ["assistant-minute", "assistant-daily"]);
+    assert.equal(limits[1].maxAttempts, 200);
+    assert.equal(limits[1].windowMs, 86400000);
+    assert.equal(calls.length, 0);
+  });
+
+  it("does not expose model errors or upstream details", async () => {
+    const broken = { ...env, AI: { run: async () => { throw new Error("private provider detail"); } } };
+    const response = await handleAssistantRequest(request("Help"), broken, deps);
+    assert.equal(response.status, 503);
+    const body = await response.text();
+    assert.equal(body.includes("private provider detail"), false);
+  });
+});

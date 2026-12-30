@@ -1,5 +1,6 @@
 import { handlePasskeyRequest } from "./passkey-routes.js";
 import { handleWorkspaceRequest } from "./workspace-routes.js";
+import { handleAssistantRequest } from "./assistant-routes.js";
 
 const HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
