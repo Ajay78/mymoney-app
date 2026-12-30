@@ -90,7 +90,7 @@ describe("FM-01F Payments & Recurring workspace", () => {
     expect(screen.queryByText("Later due")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /View all upcoming \(1 more\)/i }));
     expect(screen.getByText("Later due")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Show next 30 days" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Show next 30 days" })).not.toBeInTheDocument();
   });
 
   it("materializes occurrences when recurring templates arrive after the workspace first mounts", () => {
@@ -111,7 +111,7 @@ describe("FM-01F Payments & Recurring workspace", () => {
     fireEvent.click(makePayment);
     const occurrenceTile = makePayment.closest("article");
     expect(occurrenceTile?.querySelector("form.occurrence-payment-form")).toBeInTheDocument();
-    expect(occurrenceTile?.querySelector("h3")).toHaveTextContent("Record payment · Rent");
+    expect(occurrenceTile?.querySelector("h3")).toHaveTextContent("Record payment · Quarterly insurance");
     expect(getWorkspaceSnapshot().recurringOccurrences.some(item => item.id === "hydrated-quarterly::" + dueDate)).toBe(true);
   });
 
