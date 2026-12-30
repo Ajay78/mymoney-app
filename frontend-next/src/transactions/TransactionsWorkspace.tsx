@@ -807,11 +807,16 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
       </article>
     </section>}
     {mode === "accounts" && <section className="tw-account-overview" aria-label="Account balance overview">
-      <article className="tw-balance-card tw-balance-total"><span>Total account balance</span><strong>{formatMoney(bankTotal + cashTotal)}</strong>
-        <div className="tw-balance-breakdown"><span>Bank & other accounts <strong>{formatMoney(bankTotal)}</strong></span><span>Cash Wallet <strong>{formatMoney(cashTotal)}</strong></span></div>
+      <article className="tw-balance-card tw-balance-total tw-account-overview-tile">
+        <div className="tw-account-overview-heading"><span>Total account balance</span><span className="tw-account-overview-eyebrow">Accounts overview</span></div>
+        <strong className="tw-account-overview-total">{formatMoney(bankTotal + cashTotal)}</strong>
+        <div className="tw-account-overview-breakdown">
+          <div><span>Bank & other accounts</span><strong>{formatMoney(bankTotal)}</strong></div>
+          <div><span>Cash Wallet</span><strong>{formatMoney(cashTotal)}</strong></div>
+        </div>
         <div className="tw-account-overview-stats" aria-label="Account summary">
-          <span><strong>{accounts.length}</strong> Accounts</span>
-          <span><strong>{new Set(accounts.map((account) => account.purpose.trim().toLocaleLowerCase()).filter(Boolean)).size}</strong> Purposes</span>
+          <div><strong>{accounts.length}</strong><span>Accounts</span></div>
+          <div><strong>{new Set(accounts.map((account) => account.purpose.trim().toLocaleLowerCase()).filter(Boolean)).size}</strong><span>Purposes</span></div>
         </div>
       </article>
     </section>}
