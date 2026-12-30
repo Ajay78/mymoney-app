@@ -44,6 +44,37 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+    let touchStartY = 0;
+    const onTouchStart = (event: TouchEvent) => {
+      touchStartY = event.touches[0]?.clientY ?? 0;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const target = event.target;
+      const transcript = target instanceof Element ? target.closest(".assistant-transcript") as HTMLDivElement | null : null;
+      if (!transcript) {
+        event.preventDefault();
+        return;
+      }
+      const currentY = event.touches[0]?.clientY ?? touchStartY;
+      const fingerDelta = currentY - touchStartY;
+      const atTop = transcript.scrollTop <= 0;
+      const atBottom = transcript.scrollTop + transcript.clientHeight >= transcript.scrollHeight - 1;
+      const cannotScroll = transcript.scrollHeight <= transcript.clientHeight + 1;
+      if (cannotScroll || (atTop && fingerDelta > 0) || (atBottom && fingerDelta < 0)) {
+        event.preventDefault();
+      }
+    };
+    overlay.addEventListener("touchstart", onTouchStart, { passive: true });
+    overlay.addEventListener("touchmove", onTouchMove, { passive: false });
+    return () => {
+      overlay.removeEventListener("touchstart", onTouchStart);
+      overlay.removeEventListener("touchmove", onTouchMove);
+    };
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
