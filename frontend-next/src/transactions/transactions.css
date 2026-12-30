@@ -476,8 +476,23 @@
 .lend-opening-preview strong { color:var(--color-text); font-variant-numeric:tabular-nums; }
 .lend-opening-preview small { color:var(--color-text-muted); font-size:10px; line-height:1.5; }
 
-/* Restore the legacy account and purpose context without adding another balance card. */
-.tw-account-overview-stats { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-top: 10px; color: var(--color-text-muted); font-size: 10px; }
-.tw-account-overview-stats > span { display: inline-flex; align-items: baseline; gap: 5px; }
-.tw-account-overview-stats strong { color: var(--color-text); font: 700 12px var(--font-display); }
-@media (max-width: 600px) { .tw-account-overview-stats { gap: 8px 16px; } }
+/* Accounts overview tile follows the shared summary-card hierarchy used across modules. */
+.tw-account-overview-tile { gap: 12px; padding: 16px; }
+.tw-account-overview-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tw-account-overview-heading > span:first-child { color: var(--color-text-muted); font-size: 11px; font-weight: 650; }
+.tw-account-overview-heading .tw-account-overview-eyebrow { color: var(--color-primary); font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.tw-account-overview-tile .tw-account-overview-total { display: block; font: 780 clamp(24px, 5vw, 30px)/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
+.tw-account-overview-breakdown { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.tw-account-overview-breakdown > div { display: grid; gap: 5px; min-width: 0; padding: 10px 11px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); }
+.tw-account-overview-breakdown > div > span { color: var(--color-text-muted); font-size: 10px; line-height: 1.3; }
+.tw-account-overview-breakdown > div > strong { color: var(--color-text); font: 720 13px/1.25 var(--font-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tw-account-overview-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding-top: 11px; border-top: 1px solid var(--color-border); }
+.tw-account-overview-stats > div { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.tw-account-overview-stats > div > strong { color: var(--color-text); font: 760 15px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.tw-account-overview-stats > div > span { color: var(--color-text-muted); font-size: 10px; font-weight: 650; }
+@media (max-width: 380px) {
+  .tw-account-overview-tile { padding: 13px; }
+  .tw-account-overview-breakdown { gap: 7px; }
+  .tw-account-overview-breakdown > div { padding: 9px; }
+  .tw-account-overview-breakdown > div > strong { font-size: 12px; }
+}
