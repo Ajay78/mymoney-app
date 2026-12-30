@@ -94,13 +94,7 @@ function StagingTestDataTools() {
 
 type AppearancePreference = "light" | "dark" | "system";
 
-function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: AppearancePreference; onAppearanceChange: (value: AppearancePreference) => void }) {
-  const selectedChoice = appearance === "dark" ? "Dark" : appearance === "system" ? "System" : "Light";
-  const choices: { value: AppearancePreference; label: string; description: string; icon: string }[] = [
-    { value: "light", label: "Light", description: "A bright, clear workspace.", icon: "☀" },
-    { value: "dark", label: "Dark", description: "A softer look for low-light use.", icon: "☾" },
-    { value: "system", label: "System", description: "Follow your device appearance automatically.", icon: "◐" },
-  ];
+function SettingsWorkspace() {
   const [importDraft, setImportDraft] = useState("");
   const [importPreview, setImportPreview] = useState<WorkspaceImportPreview | null>(null);
   const [dataMessage, setDataMessage] = useState("");
@@ -187,20 +181,6 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
     <SecureAccessPanel />
     <WorkspaceSyncPanel onRetry={() => { setWorkspaceSyncBootstrapPending(true); void inspectLegacyImportRecoveryAtStartup().then(recovery => recovery.status === "clear" ? connectWorkspaceSync(getWorkspaceSnapshot, hydrateWorkspaceFromRemote) : undefined).finally(() => setWorkspaceSyncBootstrapPending(false)); }} onResolveConflict={(choices) => { void resolveWorkspaceConflictChoices(choices); }} />
     <LegacyImportRecoveryPanel />
-    <section className="settings-card" aria-labelledby="settings-appearance-title">
-      <details className="settings-appearance-disclosure">
-        <summary className="settings-appearance-summary">
-          <span className="settings-card-icon" aria-hidden="true">◐</span>
-          <span className="settings-appearance-summary-copy"><strong id="settings-appearance-title">Appearance</strong><small>Choose how My Money looks on this device.</small></span>
-          <span className="settings-current-choice">{selectedChoice}</span>
-          <svg className="settings-disclosure-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7.5 5 5 5-5"/></svg>
-        </summary>
-        <div className="settings-appearance-options" role="group" aria-label="Appearance preference">
-          {choices.map((choice) => <button type="button" key={choice.value} className={"settings-appearance-option" + (appearance === choice.value ? " selected" : "")} aria-pressed={appearance === choice.value} onClick={() => onAppearanceChange(choice.value)}><span className="settings-choice-icon" aria-hidden="true">{choice.icon}</span><span className="settings-choice-copy"><strong>{choice.label}</strong><small>{choice.description}</small></span><span className="settings-choice-check" aria-hidden="true">{appearance === choice.value ? "✓" : ""}</span></button>)}
-        </div>
-        <p className="settings-footnote">Your choice is saved on this device and applies across all pages.</p>
-      </details>
-    </section>
     <section className="settings-card" aria-labelledby="settings-recovery-title">
       <div className="settings-card-heading"><span className="settings-card-icon" aria-hidden="true">◷</span><span><h2 id="settings-recovery-title">Automatic local recovery</h2><p>Recent recovery points saved on this device.</p></span></div>
       <p className="settings-footnote">After a change is saved, My Money queues a recovery point and stores it in this browser. The latest five points are retained for this workspace. These copies stay on this device and are not uploaded anywhere.</p>
@@ -238,13 +218,13 @@ function SettingsWorkspace({ appearance, onAppearanceChange }: { appearance: App
 }
 
 type LoanFocus = { loanId: string; repaymentId?: string } | null;
-function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, initialTransactionKind, onInitialTransactionKindHandled, appearance, onAppearanceChange, onOpenTransaction, onOpenLoan, onTransactionFocusHandled, onLoanFocusHandled }: {
-  section: SectionId; onNavigate: (section: SectionId) => void; focusTransactionId: string | null; focusLoan: LoanFocus; initialTransactionKind: "Expense" | "Income" | "Investment" | "Transfer" | null; onInitialTransactionKindHandled: () => void; appearance: AppearancePreference; onAppearanceChange: (value: AppearancePreference) => void;
+function SectionWorkspace({ section, onNavigate, focusTransactionId, focusLoan, initialTransactionKind, onInitialTransactionKindHandled, onOpenTransaction, onOpenLoan, onTransactionFocusHandled, onLoanFocusHandled }: {
+  section: SectionId; onNavigate: (section: SectionId) => void; focusTransactionId: string | null; focusLoan: LoanFocus; initialTransactionKind: "Expense" | "Income" | "Investment" | "Transfer" | null; onInitialTransactionKindHandled: () => void;
   onOpenTransaction: (id: string) => void; onOpenLoan: (loanId: string, repaymentId?: string) => void;
   onTransactionFocusHandled: () => void; onLoanFocusHandled: () => void;
 }) {
   const selected = moreNav.find((item) => item.id === section);
-  if (section === "settings") return <SettingsWorkspace appearance={appearance} onAppearanceChange={onAppearanceChange} />;
+  if (section === "settings") return <SettingsWorkspace />;
   if (section === "more") return <section className="section-workspace">
     <div className="section-heading"><p className="eyebrow">YOUR FINANCIAL TOOLKIT</p><h1>More</h1><p className="welcome-copy">Planning, reports and specialist tools, all easy to reach.</p></div>
     <StagingTestDataTools />
@@ -388,7 +368,7 @@ function App() {
           <span>{writeLock.reason}. Your existing records are protected; editing and restore actions are paused until this operation is safely released.</span>
         </div>}
         <div className="content">
-          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} onQuickAdd={openDashboardQuickAdd} theme={theme} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} initialTransactionKind={initialTransactionKind} onInitialTransactionKindHandled={() => setInitialTransactionKind(null)} appearance={appearance} onAppearanceChange={setAppearance} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
+          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} onQuickAdd={openDashboardQuickAdd} theme={theme} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} initialTransactionKind={initialTransactionKind} onInitialTransactionKindHandled={() => setInitialTransactionKind(null)} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
         </div>
       </section>
       <nav className="mobile-tabs" aria-label="Main navigation">
