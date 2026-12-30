@@ -129,6 +129,20 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /planned budgets total ₹200\.00/);
     assert.match(result.reply, /₹100\.00 remains/);
   });
+  it("uses split expense allocations for category budget actuals without double-counting totals", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.transactions[0].allocations = [
+      { category: "Food", amount: 60 },
+      { category: "Travel", amount: 40 }
+    ];
+    financialSnapshot.collections.budgets = [{ id: "travel-budget", month: "2026-12", category: "Travel", amount: 50 }];
+    const result = await answerFinancialQuestion({
+      ...options, message: "How is my budget doing?", readWorkspace: async () => financialSnapshot
+    });
+    assert.match(result.reply, /planned budgets total ₹50\.00/);
+    assert.match(result.reply, /matching-category recorded expenses total ₹40\.00/);
+    assert.match(result.reply, /₹10\.00 remains/);
+  });
   it("answers savings goal progress", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "Show savings goal progress" });
     assert.equal(result.financialIntent, "goals");
