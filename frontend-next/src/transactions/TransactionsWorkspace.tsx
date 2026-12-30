@@ -222,7 +222,10 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
 
   useEffect(() => {
     if (!showTransactionForm) return;
-    transactionFormRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const form = transactionFormRef.current;
+    if (form && typeof form.scrollIntoView === "function") {
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }, [showTransactionForm]);
 
   const sourceOptions = transactionKind === "Transfer" ? accounts : accounts.filter((account) => paymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash");
