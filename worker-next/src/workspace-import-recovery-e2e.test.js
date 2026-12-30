@@ -167,7 +167,7 @@ describe("Worker/D1 synthetic legacy-import recovery boundary", () => {
 
       sqlite.prepare("INSERT INTO idempotency_keys (workspace_id,principal_id,idempotency_key,operation,request_hash,state,response_json,created_at,expires_at) VALUES (?,?,?,?,?,?,?,?,?)")
         .run(workspaceId, principal.id, "processing-key", "workspace.mutate", "a".repeat(64), "processing", null,
-          "2026-12-28T03:00:00.000Z", "2026-12-29T03:00:00.000Z");
+          "2026-12-28T03:00:00.000Z", "2099-12-29T03:00:00.000Z");
       const processing = await handleWorkspaceRequest(request("/api/workspaces/" + workspaceId + "/idempotency/processing-key"), env, deps);
       assert.equal((await processing.json()).status, "in_progress");
 
