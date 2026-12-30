@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { getWorkspaceSnapshot } from "./transactions/store";
 import { acquireWorkspaceWriteLock } from "./auth/workspace-write-gate";
 
 describe("My Money Next staging Home", () => {
