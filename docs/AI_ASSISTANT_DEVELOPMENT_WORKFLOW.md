@@ -8,7 +8,7 @@ This is the concise handover for the current assistant milestone and overall pro
 
 ## 1. Current assistant status
 
-<badge>Production operational — user confirmed</badge>
+**Status: Production operational — user confirmed**
 
 The restricted My Money app-help assistant is working in production, as confirmed by the user on 30 December 2026.
 
