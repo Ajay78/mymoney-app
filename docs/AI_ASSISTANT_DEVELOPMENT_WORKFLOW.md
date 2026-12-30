@@ -45,6 +45,18 @@ Navigation answers must reflect the real current app. There is no bottom-navigat
 
 **Baseline audit and implementation:** Completed; canonical source-backed knowledge and focused regression tests merged in PR #396 at `d6f6e86`. The staging runtime acceptance for the updated knowledge remains outstanding, so Stage 1 is not marked fully exited until that review is completed.
 
+### Response-quality follow-up
+
+A focused follow-up implements the agreed answer standard:
+
+1. Answer directly before explaining a limitation.
+2. Distinguish verified app behaviour, information in the current message, and unavailable live records.
+3. Never claim memory of earlier conversations or present a remembered/assumed figure as live app data.
+4. For personal record counts and totals, do not guess; explain the access boundary and give the exact in-app route.
+5. Use exact UI labels, concise mobile-friendly steps, and one focused clarification only when needed.
+
+For example, an account-count question must not produce an invented count or claim to inspect the account list. It should explain that live records are unavailable, direct the user to **Accounts**, and clarify that Cash Wallet is separate when relevant. This change does not enable record-aware assistance or alter authentication, model, limits, endpoint or deployment configuration.
+
 ### Goals
 
 1. Make answers accurate across the current modules and settings.
