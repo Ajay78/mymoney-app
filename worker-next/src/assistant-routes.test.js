@@ -150,23 +150,28 @@ describe("AI assistant route", () => {
     calls.length = 0;
     const response = await handleAssistantRequest(request("How much did I spend this month?"), {
       ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
-    }, { ...deps, readCurrentMonthSpending: async () => { reads += 1; return { amountMinor: 1000, period: "2026-12", asOfDate: "2026-12-30", complete: true }; } });
+    }, { ...deps, answerFinancialQuestion: async () => { reads += 1; return null; } });
     assert.equal(response.status, 200);
     assert.equal(reads, 0);
     assert.equal(calls.length, 1);
   });
 
-  it("returns a deterministic total after explicit consent without sending records to the model", async () => {
+  it("answers opted-in financial questions deterministically without sending records to the model", async () => {
     let reads = 0;
     calls.length = 0;
     const response = await handleAssistantRequest(request("How much did I spend this month?", {
       body: JSON.stringify({ message: "How much did I spend this month?", financialConsent: true })
     }), {
       ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
-    }, { ...deps, readCurrentMonthSpending: async () => { reads += 1; return { amountMinor: 123456, period: "2026-12", asOfDate: "2026-12-30", complete: true }; } });
+    }, { ...deps, answerFinancialQuestion: async ({ principal: actualPrincipal, message }) => {
+      reads += 1;
+      assert.equal(actualPrincipal, principal);
+      assert.equal(message, "How much did I spend this month?");
+      return { reply: "Your recorded expenses total ₹1,234.56.", model: "deterministic-workspace-calculation", financialDataUsed: true };
+    } });
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), {
-      reply: "Your recorded expenses for 2026-12 total ₹1,234.56 as of 2026-12-30.",
+      reply: "Your recorded expenses total ₹1,234.56.",
       model: "deterministic-workspace-calculation",
       financialDataUsed: true
     });
@@ -180,11 +185,10 @@ describe("AI assistant route", () => {
     const response = await handleAssistantRequest(request("How much did I spend this month?", {
       body: JSON.stringify({ message: "How much did I spend this month?", financialConsent: true })
     }), { ...env, ENVIRONMENT: "production" }, {
-      ...deps, readCurrentMonthSpending: async () => { reads += 1; return {}; }
+      ...deps, answerFinancialQuestion: async () => { reads += 1; return { reply: "must not happen" }; }
     });
     assert.equal(response.status, 200);
     assert.equal(reads, 0);
     assert.equal(calls.length, 1);
   });
-
 });

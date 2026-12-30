@@ -2,10 +2,18 @@ import { WORKSPACE_COLLECTIONS } from "./workspace-read.js";
 
 export const FINANCIAL_DATA_COLLECTIONS = Object.freeze([...WORKSPACE_COLLECTIONS]);
 export const FINANCIAL_INTELLIGENCE_INTENTS=Object.freeze({
- monthly_spending:Object.freeze({label:"Monthly spending",requiredPeriod:true,sourceCollections:Object.freeze(["transactions"]),calculationOwner:"deterministic-server"}),
- net_worth:Object.freeze({label:"Net worth",requiredPeriod:false,sourceCollections:Object.freeze(["accounts","transactions","investmentHoldings","investmentValuations","investmentContributions","investmentBasisAdjustments","lendingLoans","liabilities","manualAssets"]),calculationOwner:"existing-wealth-domain"}),
- lending_receivables:Object.freeze({label:"Money lent",requiredPeriod:false,sourceCollections:Object.freeze(["lendingLoans"]),calculationOwner:"existing-lending-domain"}),
- liability_balances:Object.freeze({label:"Loan and liability balances",requiredPeriod:false,sourceCollections:Object.freeze(["liabilities"]),calculationOwner:"deterministic-server"})
+ monthly_spending:Object.freeze({label:"Monthly spending",requiredPeriod:true,sourceCollections:Object.freeze(["transactions"]),calculationOwner:"deterministic-worker"}),
+ income_summary:Object.freeze({label:"Income and cash flow",requiredPeriod:true,sourceCollections:Object.freeze(["transactions"]),calculationOwner:"deterministic-worker"}),
+ account_balances:Object.freeze({label:"Account balances",requiredPeriod:false,sourceCollections:Object.freeze(["accounts","transactions","cashAdjustments","lendingLoans","lendingPoolFunds"]),calculationOwner:"deterministic-worker"}),
+ budget_status:Object.freeze({label:"Budget status",requiredPeriod:true,sourceCollections:Object.freeze(["budgets","transactions"]),calculationOwner:"deterministic-worker"}),
+ goal_progress:Object.freeze({label:"Savings goal progress",requiredPeriod:false,sourceCollections:Object.freeze(["goals","goalEntries"]),calculationOwner:"deterministic-worker"}),
+ upcoming_commitments:Object.freeze({label:"Upcoming payments",requiredPeriod:false,sourceCollections:Object.freeze(["paymentCommitments","recurringTemplates","recurringOccurrences"]),calculationOwner:"deterministic-worker"}),
+ cash_flow_forecast:Object.freeze({label:"30-day cash-flow forecast",requiredPeriod:false,sourceCollections:Object.freeze(["transactions","paymentCommitments","recurringTemplates","recurringOccurrences"]),calculationOwner:"deterministic-worker"}),
+ lending_position:Object.freeze({label:"Personal lending",requiredPeriod:false,sourceCollections:Object.freeze(["lendingLoans"]),calculationOwner:"deterministic-worker"}),
+ liability_balances:Object.freeze({label:"Loan and liability balances",requiredPeriod:false,sourceCollections:Object.freeze(["liabilities"]),calculationOwner:"deterministic-worker"}),
+ investment_position:Object.freeze({label:"Investment position",requiredPeriod:false,sourceCollections:Object.freeze(["investmentHoldings","investmentValuations","investmentContributions","investmentBasisAdjustments"]),calculationOwner:"deterministic-worker"}),
+ net_worth:Object.freeze({label:"Net worth",requiredPeriod:false,sourceCollections:Object.freeze(["accounts","transactions","cashAdjustments","lendingLoans","lendingPoolFunds","investmentHoldings","investmentValuations","investmentContributions","investmentBasisAdjustments","liabilities","manualAssets"]),calculationOwner:"deterministic-worker"}),
+ financial_overview:Object.freeze({label:"Financial overview",requiredPeriod:false,sourceCollections:FINANCIAL_DATA_COLLECTIONS,calculationOwner:"deterministic-worker"})
 });
 const SAFE_AGGREGATE_KEYS=new Set(["intent","label","amountMinor","currency","period","asOfDate","complete","limitations","calculationVersion"]);
 export function isFinancialIntelligenceEnabled(env){return (env?.ENVIRONMENT==="staging"||env?.ENVIRONMENT==="production")&&env?.ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED==="true";}

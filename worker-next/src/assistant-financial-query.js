@@ -1,0 +1,617 @@
+import { readAuthorizedFinancialWorkspace } from "./assistant-financial-read.js";
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isDate = value => {
+  if (typeof value !== "string" || !DATE_RE.test(value)) return false;
+  const date = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+const rows = (collections, name) => Array.isArray(collections?.[name]) ? collections[name] : [];
+const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const numeric = value => typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+
+function toPaise(value, unit = "rupees") {
+  const amount = numeric(value);
+  if (!Number.isFinite(amount)) return null;
+  const scaled = unit === "paise" ? amount : amount * 100;
+  const rounded = Math.round(scaled);
+  return Number.isSafeInteger(rounded) && Math.abs(scaled - rounded) < 1e-6 ? rounded : null;
+}
+function add(total, amount) {
+  const result = total + amount;
+  if (!Number.isSafeInteger(result)) throw new Error("Financial total exceeds the supported safe range.");
+  return result;
+}
+function formatINR(amountPaise) {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amountPaise / 100);
+}
+function indiaDate(now) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+function dateAgeDays(from, to) {
+  return Math.floor((Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 86400000);
+}
+function resolvePeriod(message, asOfDate) {
+  const explicit = message.match(/\b(20\d{2})-(0[1-9]|1[0-2])\b/);
+  if (explicit) {
+    const period = explicit[1] + "-" + explicit[2];
+    const [year, month] = period.split("-").map(Number);
+    const end = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+    return { period, cutoff: end < asOfDate ? end : asOfDate };
+  }
+  if (/\b(last|previous|prior) month\b/i.test(message)) {
+    const [year, month] = asOfDate.split("-").map(Number);
+    const first = new Date(Date.UTC(year, month - 2, 1));
+    const period = first.toISOString().slice(0, 7);
+    const end = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
+    return { period, cutoff: end };
+  }
+  return { period: asOfDate.slice(0, 7), cutoff: asOfDate };
+}
+
+function transactionTotals(collections, period, cutoff) {
+  let expenses = 0, income = 0, invalid = 0;
+  const categories = new Map();
+  for (const tx of rows(collections, "transactions")) {
+    if (!isRecord(tx) || tx.balanceAffecting === false) continue;
+    if (!isDate(tx.date)) {
+      if (tx.kind === "Expense" || tx.kind === "Income") invalid++;
+      continue;
+    }
+    if (tx.date > cutoff || tx.date.slice(0, 7) !== period) continue;
+    if (tx.kind !== "Expense" && tx.kind !== "Income") continue;
+    const amount = toPaise(tx.amount);
+    if (amount === null || amount <= 0) { invalid++; continue; }
+    if (tx.kind === "Expense") {
+      expenses = add(expenses, amount);
+      if (Array.isArray(tx.allocations) && tx.allocations.length > 0) {
+        let allocated = 0;
+        for (const allocation of tx.allocations) {
+          const allocationAmount = toPaise(allocation?.amount);
+          if (!isRecord(allocation) || typeof allocation.category !== "string" || !allocation.category.trim()
+            || allocationAmount === null || allocationAmount <= 0) { invalid++; continue; }
+          allocated = add(allocated, allocationAmount);
+          categories.set(allocation.category.trim(), add(categories.get(allocation.category.trim()) ?? 0, allocationAmount));
+        }
+        if (allocated !== amount) invalid++;
+      } else {
+        const category = typeof tx.category === "string" && tx.category.trim() ? tx.category.trim() : "Uncategorised";
+        categories.set(category, add(categories.get(category) ?? 0, amount));
+      }
+    } else income = add(income, amount);
+  }
+  return { expenses, income, invalid, categories };
+}
+
+function accountBalances(collections, asOfDate) {
+  const accounts = rows(collections, "accounts");
+  const accountById = new Map(accounts.filter(item => isRecord(item) && typeof item.id === "string").map(item => [item.id, item]));
+  const balances = new Map();
+  let incomplete = false;
+  for (const account of accounts) {
+    if (!isRecord(account) || typeof account.id !== "string") { incomplete = true; continue; }
+    if (account.type === "Cash" && account.openingDate != null && !isDate(account.openingDate)) incomplete = true;
+    const opening = toPaise(account.openingBalance);
+    if (opening === null) { incomplete = true; continue; }
+    const active = account.type !== "Cash" || !isDate(account.openingDate) || account.openingDate <= asOfDate;
+    if (active) balances.set(account.id, opening);
+  }
+  const canPost = (accountId, date, cashTreatment) => {
+    const account = accountById.get(accountId);
+    if (!account || !balances.has(accountId)) return false;
+    if (account.type === "Cash" && isDate(account.openingDate) && date < account.openingDate && cashTreatment !== "include") return false;
+    return true;
+  };
+  for (const tx of rows(collections, "transactions")) {
+    if (!isRecord(tx) || tx.balanceAffecting === false) continue;
+    if (tx.balanceAffecting !== undefined && typeof tx.balanceAffecting !== "boolean") { incomplete = true; continue; }
+    if (!isDate(tx.date)) { if (tx.accountId || tx.toAccountId) incomplete = true; continue; }
+    if (tx.date > asOfDate) continue;
+    if (tx.cashBalanceTreatment === "exclude") continue;
+    if (tx.cashBalanceTreatment !== undefined && tx.cashBalanceTreatment !== "include") incomplete = true;
+    const amount = toPaise(tx.amount);
+    if (amount === null || amount <= 0) { if (tx.accountId || tx.toAccountId) incomplete = true; continue; }
+    if (tx.kind === "Transfer") {
+      const source = accountById.get(tx.accountId), destination = accountById.get(tx.toAccountId);
+      if (!source || !destination || source.id === destination.id) { incomplete = true; continue; }
+      const touchesUnopenedCash = [source, destination].some(account =>
+        account.type === "Cash" && isDate(account.openingDate) && tx.date < account.openingDate);
+      if (touchesUnopenedCash && tx.cashBalanceTreatment !== "include") continue;
+      if (canPost(tx.accountId, tx.date, tx.cashBalanceTreatment)) balances.set(tx.accountId, add(balances.get(tx.accountId), -amount));
+      if (canPost(tx.toAccountId, tx.date, tx.cashBalanceTreatment)) balances.set(tx.toAccountId, add(balances.get(tx.toAccountId), amount));
+    } else if (tx.accountId && canPost(tx.accountId, tx.date, tx.cashBalanceTreatment)) {
+      balances.set(tx.accountId, add(balances.get(tx.accountId), tx.kind === "Income" ? amount : -amount));
+    }
+  }
+  for (const adjustment of rows(collections, "cashAdjustments")) {
+    if (!isRecord(adjustment)) { incomplete = true; continue; }
+    if (!isDate(adjustment.date)) { incomplete = true; continue; }
+    if (adjustment.date > asOfDate || !canPost(adjustment.accountId, adjustment.date, "exclude")) continue;
+    const adjustmentAccount = accountById.get(adjustment.accountId);
+    if (isDate(adjustmentAccount?.openingDate) && adjustment.date < adjustmentAccount.openingDate) continue;
+    const amount = toPaise(adjustment.amount);
+    if (amount === null || amount <= 0) { incomplete = true; continue; }
+    if (adjustment.direction === "increase") balances.set(adjustment.accountId, add(balances.get(adjustment.accountId), amount));
+    else if (adjustment.direction === "decrease") balances.set(adjustment.accountId, add(balances.get(adjustment.accountId), -amount));
+    else incomplete = true;
+  }
+  for (const loan of rows(collections, "lendingLoans")) {
+    if (!isRecord(loan) || loan.balanceAffecting === false) continue;
+    if (loan.balanceAffecting !== undefined && typeof loan.balanceAffecting !== "boolean") { incomplete = true; continue; }
+    if (!isDate(loan.date)) { incomplete = true; continue; }
+    if (loan.date > asOfDate || (loan.paymentMode !== "Account" && loan.paymentMode !== "Cash")) continue;
+    if (!loan.accountId || !canPost(loan.accountId, loan.date, "exclude")) { incomplete = true; continue; }
+    const amount = toPaise(loan.principal);
+    if (amount === null || amount <= 0) { incomplete = true; continue; }
+    balances.set(loan.accountId, add(balances.get(loan.accountId), -amount));
+    for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
+      if (!isRecord(repayment) || repayment.balanceAffecting === false) continue;
+      if (repayment.balanceAffecting !== undefined && typeof repayment.balanceAffecting !== "boolean") { incomplete = true; continue; }
+      if (!isDate(repayment.date)) { incomplete = true; continue; }
+      if (repayment.date > asOfDate) continue;
+      if (isDate(loan.date) && repayment.date < loan.date) { incomplete = true; continue; }
+      const mode = repayment.paymentMode ?? loan.paymentMode;
+      if (mode !== "Account" && mode !== "Cash") continue;
+      const accountId = repayment.accountId;
+      if (!accountId) { incomplete = true; continue; }
+      if (repayment.cashBalanceTreatment === "exclude") continue;
+      if (repayment.cashBalanceTreatment !== undefined && repayment.cashBalanceTreatment !== "include") { incomplete = true; continue; }
+      if (!canPost(accountId, repayment.date, repayment.cashBalanceTreatment)) { incomplete = true; continue; }
+      const principal = toPaise(repayment.principal ?? 0);
+      if (principal === null || principal < 0) { incomplete = true; continue; }
+      balances.set(accountId, add(balances.get(accountId), principal));
+    }
+  }
+  for (const fund of rows(collections, "lendingPoolFunds")) {
+    if (!isRecord(fund) || fund.balanceAffecting === false) continue;
+    if (fund.balanceAffecting !== undefined && typeof fund.balanceAffecting !== "boolean") { incomplete = true; continue; }
+    if (!isDate(fund.date)) { incomplete = true; continue; }
+    if (fund.date > asOfDate || (fund.sourceMode !== "Account" && !(fund.sourceMode === "Cash" && fund.accountId))) continue;
+    if (!fund.accountId || !canPost(fund.accountId, fund.date, "exclude")) { incomplete = true; continue; }
+    const amount = toPaise(fund.amount);
+    if (amount === null || amount <= 0) { incomplete = true; continue; }
+    balances.set(fund.accountId, add(balances.get(fund.accountId), -amount));
+  }
+  const total = [...balances.values()].reduce(add, 0);
+  const bankCashTotal = accounts.filter(item => isRecord(item) && ["Savings", "Current", "Cash"].includes(item.type))
+    .reduce((sum, item) => add(sum, balances.get(item.id) ?? 0), 0);
+  return { accounts, balances, total, bankCashTotal, incomplete };
+}
+
+function investmentTotals(collections, asOfDate) {
+  let current = 0, invested = 0, incomplete = false, stale = 0;
+  const holdings = rows(collections, "investmentHoldings").filter(item => isRecord(item) && item.archived !== true);
+  for (const holding of holdings) {
+    let basis = toPaise(holding.openingInvestedPaise, "paise");
+    let value = toPaise(holding.openingValuePaise, "paise");
+    if (basis === null || value === null) { incomplete = true; continue; }
+    const holdingValuations = rows(collections, "investmentValuations").filter(item => item?.holdingId === holding.id);
+    if (holdingValuations.some(item => !isDate(item.effectiveDate))) incomplete = true;
+    const valuations = holdingValuations
+      .filter(item => isDate(item.effectiveDate) && item.effectiveDate <= asOfDate)
+      .sort((a, b) => a.effectiveDate.localeCompare(b.effectiveDate) || String(a.createdAt ?? "").localeCompare(String(b.createdAt ?? "")));
+    const latest = valuations.at(-1);
+    if (latest) {
+      const latestValue = toPaise(latest.valuePaise, "paise");
+      if (latestValue === null || latestValue < 0) incomplete = true; else value = latestValue;
+    }
+    const baselineDate = latest?.effectiveDate ?? holding.openingValuationDate;
+    if (!isDate(baselineDate)) incomplete = true;
+    else if (dateAgeDays(baselineDate, asOfDate) > 90) stale++;
+    for (const contribution of rows(collections, "investmentContributions")) {
+      if (contribution?.holdingId !== holding.id) continue;
+      if (!isDate(contribution.date)) { incomplete = true; continue; }
+      if (contribution.date > asOfDate) continue;
+      const amount = toPaise(contribution.amountPaise, "paise");
+      if (amount === null || amount <= 0) { incomplete = true; continue; }
+      basis = add(basis, amount);
+      if (!isDate(baselineDate) || contribution.date > baselineDate) value = add(value, amount);
+      else if (contribution.date === baselineDate) incomplete = true;
+    }
+    for (const adjustment of rows(collections, "investmentBasisAdjustments")) {
+      if (adjustment?.holdingId !== holding.id) continue;
+      if (!isDate(adjustment.date)) { incomplete = true; continue; }
+      if (adjustment.date > asOfDate) continue;
+      const delta = toPaise(adjustment.deltaPaise, "paise");
+      if (delta === null) incomplete = true; else basis = add(basis, delta);
+    }
+    if (basis < 0 || value < 0) incomplete = true;
+    else { invested = add(invested, basis); current = add(current, value); }
+  }
+  return { current, invested, gain: current - invested, count: holdings.length, incomplete, stale };
+}
+
+function anniversaryDate(startDate, months) {
+  const [year, month, day] = startDate.split("-").map(Number);
+  const index = year * 12 + month - 1 + months;
+  const targetYear = Math.floor(index / 12), targetMonth = index % 12;
+  const last = new Date(Date.UTC(targetYear, targetMonth + 1, 0)).getUTCDate();
+  return [String(targetYear).padStart(4, "0"), String(targetMonth + 1).padStart(2, "0"), String(Math.min(day, last)).padStart(2, "0")].join("-");
+}
+function lendingMonthCount(startDate, endDate) {
+  if (!isDate(startDate) || !isDate(endDate) || endDate < startDate) return null;
+  if (endDate === startDate) return 0;
+  const [sy, sm] = startDate.split("-").map(Number), [ey, em] = endDate.split("-").map(Number);
+  const difference = (ey - sy) * 12 + em - sm;
+  for (let count = 1; count <= difference + 1; count++) {
+    const anniversary = anniversaryDate(startDate, count);
+    const [year, month, day] = anniversary.split("-").map(Number);
+    const stamp = Date.UTC(year, month - 1, day);
+    const from = day === 1 ? new Date(Date.UTC(year, month - 2, 25)).toISOString().slice(0, 10) : new Date(stamp - 5 * 86400000).toISOString().slice(0, 10);
+    const to = day === 1 ? [String(year).padStart(4, "0"), String(month).padStart(2, "0"), "05"].join("-") : new Date(stamp + 5 * 86400000).toISOString().slice(0, 10);
+    if (endDate >= from && endDate <= to) return count;
+  }
+  return difference;
+}
+function lendingTotals(collections, asOfDate) {
+  let principal = 0, storedInterestDue = 0, interestReceived = 0, writtenOff = 0, accruedInterest = 0, incomplete = false;
+  for (const loan of rows(collections, "lendingLoans")) {
+    if (!isRecord(loan)) { incomplete = true; continue; }
+    const loanDateValid = isDate(loan.date);
+    if (!loanDateValid) incomplete = true;
+    if (loanDateValid && loan.date > asOfDate) continue;
+    const original = toPaise(loan.principal);
+    if (original === null || original < 0) { incomplete = true; continue; }
+    if (loan.repayments !== undefined && !Array.isArray(loan.repayments)) { incomplete = true; continue; }
+    let returned = 0, interestStart = loanDateValid ? loan.date : null;
+    for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
+      if (!isRecord(repayment)) { incomplete = true; continue; }
+      if (!isDate(repayment.date)) { incomplete = true; continue; }
+      if (repayment.date > asOfDate) continue;
+      if (loanDateValid && repayment.date < loan.date) { incomplete = true; continue; }
+      for (const [field, kind] of [["principal", "principal"], ["interestDue", "due"], ["interest", "received"], ["interestWrittenOff", "writtenOff"]]) {
+        const amount = toPaise(repayment[field] ?? 0);
+        if (amount === null || amount < 0) { incomplete = true; continue; }
+        if (kind === "principal") {
+          returned = add(returned, amount);
+          if (amount > 0 && (!interestStart || repayment.date > interestStart)) interestStart = repayment.date;
+        } else if (kind === "due") storedInterestDue = add(storedInterestDue, amount);
+        else if (kind === "received") interestReceived = add(interestReceived, amount);
+        else writtenOff = add(writtenOff, amount);
+      }
+    }
+    const outstanding = Math.max(0, original - returned);
+    principal = add(principal, outstanding);
+    const hasRate = loan.monthlyInterestRate !== undefined && loan.monthlyInterestRate !== null && loan.monthlyInterestRate !== "";
+    const rate = hasRate ? numeric(loan.monthlyInterestRate) : null;
+    if (hasRate && (rate === null || !Number.isFinite(rate) || rate < 0)) incomplete = true;
+    if (outstanding > 0 && rate !== null && Number.isFinite(rate) && rate > 0) {
+      if (!interestStart) incomplete = true;
+      else {
+        const months = lendingMonthCount(interestStart, asOfDate);
+        if (months === null) incomplete = true;
+        else {
+          const accruedRupees = Math.round((outstanding / 100 * rate * months / 100 + Number.EPSILON) * 100) / 100;
+          const accruedPaise = toPaise(accruedRupees);
+          if (accruedPaise === null) incomplete = true; else accruedInterest = add(accruedInterest, accruedPaise);
+        }
+      }
+    }
+  }
+  const interestDue = add(storedInterestDue, accruedInterest);
+  return { principal, interestDue, storedInterestDue, accruedInterest, interestReceived, writtenOff,
+    interestPending: Math.max(0, interestDue - interestReceived - writtenOff), incomplete };
+}
+
+function liabilitiesTotals(collections, asOfDate) {
+  let total = 0, emi = 0, incomplete = false, stale = 0;
+  const liabilities = rows(collections, "liabilities");
+  for (const item of liabilities) {
+    if (!isRecord(item)) { incomplete = true; continue; }
+    const balance = toPaise(item.outstandingPaise, "paise");
+    if (balance === null || balance < 0) { incomplete = true; continue; }
+    total = add(total, balance);
+    const monthly = toPaise(item.emiPaise ?? 0, "paise");
+    if (monthly === null || monthly < 0) incomplete = true; else emi = add(emi, monthly);
+    const history = Array.isArray(item.balanceHistory) ? item.balanceHistory.filter(row => isDate(row?.date)).sort((a, b) => a.date.localeCompare(b.date)) : [];
+    const snapshotDate = history.at(-1)?.date ?? item.baseline?.date;
+    if (isDate(snapshotDate) && dateAgeDays(snapshotDate, asOfDate) > 90) stale++;
+  }
+  return { total, emi, count: liabilities.length, incomplete, stale };
+}
+
+function goalsTotals(collections, asOfDate) {
+  let saved = 0, target = 0, incomplete = false;
+  const goals = rows(collections, "goals");
+  for (const goal of goals) {
+    if (!isRecord(goal)) { incomplete = true; continue; }
+    const goalTarget = toPaise(goal.target);
+    if (goalTarget === null || goalTarget < 0) incomplete = true; else target = add(target, goalTarget);
+    let balance = toPaise(goal.ledgerOpeningBalance ?? goal.saved ?? 0);
+    if (balance === null || balance < 0) { incomplete = true; continue; }
+    const ledgerStart = isDate(goal.ledgerStartDate) ? goal.ledgerStartDate : null;
+    const goalEntries = rows(collections, "goalEntries").filter(entry => entry?.goalId === goal.id);
+    if (!ledgerStart && goalEntries.length) incomplete = true;
+    const orderedEntries = goalEntries.filter(entry => isDate(entry?.date) && entry.date <= asOfDate && ledgerStart && entry.date >= ledgerStart)
+      .sort((a, b) => a.date.localeCompare(b.date) || String(a.id ?? "").localeCompare(String(b.id ?? "")));
+    if (goalEntries.some(entry => !isDate(entry?.date))) incomplete = true;
+    for (const entry of orderedEntries) {
+      const amount = toPaise(entry.amount);
+      if (amount === null || amount <= 0) { incomplete = true; continue; }
+      if (entry.kind === "contribution" || entry.kind === "adjustment-increase") balance = add(balance, amount);
+      else if (entry.kind === "withdrawal" || entry.kind === "adjustment-decrease") balance = add(balance, -amount);
+      else incomplete = true;
+      if (balance < 0) incomplete = true;
+    }
+    if (balance < 0) incomplete = true; else saved = add(saved, balance);
+  }
+  return { saved, target, remaining: Math.max(0, target - saved), count: goals.length, incomplete };
+}
+
+function budgetTotals(collections, period, transactionData) {
+  const budgets = rows(collections, "budgets").filter(item => isRecord(item) && String(item.month ?? "") === period);
+  let planned = 0, actual = 0, incomplete = false;
+  const categories = new Set();
+  for (const budget of budgets) {
+    const amount = toPaise(budget.amount);
+    if (amount === null || amount < 0) { incomplete = true; continue; }
+    planned = add(planned, amount);
+    const category = String(budget.category ?? "Uncategorised").toLowerCase();
+    if (categories.has(category)) continue;
+    categories.add(category);
+    const categorySpend = [...transactionData.categories.entries()]
+      .filter(([name]) => name.toLowerCase() === category)
+      .reduce((sum, [, value]) => add(sum, value), 0);
+    actual = add(actual, categorySpend);
+  }
+  return { planned, actual, remaining: planned - actual, count: budgets.length, incomplete };
+}
+
+function paymentTotals(collections, asOfDate) {
+  let due = 0, incomplete = false, next = null, count = 0;
+  for (const item of rows(collections, "paymentCommitments")) {
+    if (!isRecord(item)) { incomplete = true; continue; }
+    if (["paid", "cancelled"].includes(item.status)) continue;
+    if (!isDate(item.dueDate)) { incomplete = true; continue; }
+    if (item.dueDate < asOfDate) continue;
+    const amount = toPaise(item.amount), paid = toPaise(item.paidAmount ?? 0);
+    if (amount === null || paid === null || amount < 0 || paid < 0) { incomplete = true; continue; }
+    const remaining = Math.max(0, amount - paid);
+    if (!remaining) continue;
+    due = add(due, remaining); count++;
+    if (!next || item.dueDate < next.date) next = { date: item.dueDate, amount: remaining, name: String(item.name ?? "Payment") };
+  }
+  const occurrenceKeys = new Set();
+  for (const occurrence of rows(collections, "recurringOccurrences")) {
+    if (!isRecord(occurrence)) { incomplete = true; continue; }
+    if (["paid", "missed"].includes(occurrence.status)) continue;
+    if (!isDate(occurrence.dueDate)) { incomplete = true; continue; }
+    if (occurrence.dueDate < asOfDate) continue;
+    const amount = toPaise(occurrence.amount), paid = toPaise(occurrence.paidAmount ?? 0);
+    if (amount === null || paid === null || amount < 0 || paid < 0) { incomplete = true; continue; }
+    const remaining = Math.max(0, amount - paid);
+    if (!remaining) continue;
+    due = add(due, remaining); count++;
+    const templateId = String(occurrence.templateId ?? "");
+    occurrenceKeys.add(templateId + "|" + occurrence.dueDate);
+    if (!next || occurrence.dueDate < next.date) next = { date: occurrence.dueDate, amount: remaining, name: String(occurrence.name ?? "Recurring payment") };
+  }
+  for (const template of rows(collections, "recurringTemplates")) {
+    if (!isRecord(template)) { incomplete = true; continue; }
+    if (template.active === false || template.kind !== "Expense") continue;
+    const date = template.nextDueDate ?? template.nextDue;
+    if (!isDate(date)) { incomplete = true; continue; }
+    if (date < asOfDate || occurrenceKeys.has(String(template.id) + "|" + date)) continue;
+    const amount = toPaise(template.amount);
+    if (amount === null || amount < 0) { incomplete = true; continue; }
+    due = add(due, amount); count++;
+    if (!next || date < next.date) next = { date, amount, name: String(template.name ?? template.title ?? "Recurring payment") };
+  }
+  return { due, count, next, incomplete };
+}
+
+
+function advanceRecurringDate(date, frequency) {
+  if (frequency === "weekly") return new Date(Date.parse(date + "T00:00:00Z") + 7 * 86400000).toISOString().slice(0, 10);
+  const [year, month, day] = date.split("-").map(Number);
+  const increment = frequency === "quarterly" ? 3 : frequency === "yearly" ? 12 : 1;
+  const target = new Date(Date.UTC(year, month - 1 + increment, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  return [String(target.getUTCFullYear()).padStart(4, "0"), String(target.getUTCMonth() + 1).padStart(2, "0"), String(Math.min(day, lastDay)).padStart(2, "0")].join("-");
+}
+function forecastTotals(collections, asOfDate) {
+  const horizonDate = new Date(Date.parse(asOfDate + "T00:00:00Z") + 30 * 86400000).toISOString().slice(0, 10);
+  let income = 0, outflows = 0, count = 0, incomplete = false;
+  const scheduledKeys = new Set();
+  for (const tx of rows(collections, "transactions")) {
+    if (!isRecord(tx) || tx.balanceAffecting === false || !isDate(tx.date) || tx.date <= asOfDate || tx.date > horizonDate) continue;
+    if (!["Income", "Expense", "Investment"].includes(tx.kind)) continue;
+    const amount = toPaise(tx.amount);
+    if (amount === null || amount <= 0) { incomplete = true; continue; }
+    const key = String(tx.recurringTemplateId ?? "") + "|" + String(tx.recurringDueDate ?? tx.date);
+    if (tx.recurringTemplateId) scheduledKeys.add(key);
+    if (tx.kind === "Income") income = add(income, amount); else outflows = add(outflows, amount);
+    count++;
+  }
+  for (const item of rows(collections, "paymentCommitments")) {
+    if (!isRecord(item) || ["paid", "cancelled"].includes(item.status)) continue;
+    if (!isDate(item.dueDate)) { incomplete = true; continue; }
+    if (item.dueDate <= asOfDate || item.dueDate > horizonDate) continue;
+    const amount = toPaise(item.amount), paid = toPaise(item.paidAmount ?? 0);
+    if (amount === null || paid === null || amount < 0 || paid < 0) { incomplete = true; continue; }
+    const remaining = Math.max(0, amount - paid);
+    if (remaining) { outflows = add(outflows, remaining); count++; }
+  }
+  const occurrenceByKey = new Map();
+  for (const occurrence of rows(collections, "recurringOccurrences")) {
+    if (!isRecord(occurrence) || !isDate(occurrence.dueDate)) { incomplete = true; continue; }
+    occurrenceByKey.set(String(occurrence.templateId ?? "") + "|" + occurrence.dueDate, occurrence);
+  }
+  for (const template of rows(collections, "recurringTemplates")) {
+    if (!isRecord(template)) { incomplete = true; continue; }
+    if (template.active === false) continue;
+    if (template.kind !== "Income" && template.kind !== "Expense") { incomplete = true; continue; }
+    const firstDate = template.nextDueDate ?? template.nextDue;
+    if (!isDate(firstDate)) { incomplete = true; continue; }
+    const amount = toPaise(template.amount);
+    if (amount === null || amount <= 0) { incomplete = true; continue; }
+    const frequency = template.frequency;
+    if (!["weekly", "monthly", "quarterly", "yearly"].includes(frequency)) {
+      if (firstDate > asOfDate && firstDate <= horizonDate) {
+        const key = String(template.id) + "|" + firstDate;
+        const occurrence = occurrenceByKey.get(key);
+        if (occurrence && ["paid", "missed"].includes(occurrence.status)) continue;
+        if (!scheduledKeys.has(key)) {
+          const scheduledAmount = occurrence ? toPaise(occurrence.amount ?? template.amount) : amount;
+          const paid = occurrence ? toPaise(occurrence.paidAmount ?? 0) : 0;
+          if (scheduledAmount === null || paid === null) incomplete = true;
+          else if (scheduledAmount > paid) {
+            const remaining = scheduledAmount - paid;
+            if (template.kind === "Income") income = add(income, remaining); else outflows = add(outflows, remaining);
+            count++;
+          }
+        }
+      }
+      incomplete = true;
+      continue;
+    }
+    let dueDate = firstDate, index = 0;
+    const durationCount = template.endMode === "duration"
+      ? frequency === "weekly" ? template.durationWeeks
+        : frequency === "quarterly" ? template.durationQuarters
+          : frequency === "yearly" ? template.durationYears : template.durationMonths
+      : null;
+    if (template.endMode === "duration" && (!Number.isInteger(durationCount) || durationCount < 1)) { incomplete = true; continue; }
+    while (dueDate <= horizonDate && index < 600) {
+      if (template.endMode === "date" && (!isDate(template.endDate) || dueDate > template.endDate)) break;
+      if (template.endMode === "duration" && index >= durationCount) break;
+      if (dueDate > asOfDate) {
+        const key = String(template.id) + "|" + dueDate;
+        const occurrence = occurrenceByKey.get(key);
+        if (occurrence && ["paid", "missed"].includes(occurrence.status)) {
+          scheduledKeys.add(key);
+        } else if (!scheduledKeys.has(key)) {
+          const scheduledAmount = occurrence ? toPaise(occurrence.amount ?? template.amount) : amount;
+          const paid = occurrence ? toPaise(occurrence.paidAmount ?? 0) : 0;
+          if (scheduledAmount === null || paid === null || scheduledAmount < 0 || paid < 0) incomplete = true;
+          else if (scheduledAmount > paid) {
+            const remaining = scheduledAmount - paid;
+            if (template.kind === "Income") income = add(income, remaining); else outflows = add(outflows, remaining);
+            count++;
+          }
+          scheduledKeys.add(key);
+        }
+      }
+      dueDate = advanceRecurringDate(dueDate, frequency);
+      index++;
+    }
+  }
+  return { income, outflows, net: income - outflows, count, horizonDate, incomplete };
+}
+
+function chooseIntent(message) {
+  const query = message.toLowerCase();
+  if (/overall financial picture|financial summary|all my finances|complete financial picture/.test(query)) return "overview";
+  if (/net worth|total wealth|wealth breakdown|assets and liabilities/.test(query)) return "net_worth";
+  if (/investment|portfolio|mutual fund|stock holding|invested|investment return/.test(query)) return "investments";
+  if (/money lent|\blent\b|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
+  if (/liabilit|home loan|personal loan|vehicle loan|credit card balance|emi total|outstanding loan|how much.*owe|debt/.test(query)) return "liabilities";
+  if (/budget|planned vs actual|budget remaining/.test(query)) return "budgets";
+  if (/saving goal|savings goal|goal progress|goal contribution|how much.*saved/.test(query)) return "goals";
+  if (/forecast|projected cash flow|next 30 days|next month cash flow/.test(query)) return "forecast";
+  if (/recurring|payments?|upcoming payment|upcoming bill|payment due|commitment|emi due|calendar/.test(query)) return "payments";
+  if (/account balance|bank balance|cash balance|how much.*accounts|how much.*(bank|cash|account)|balance by account/.test(query)) return "accounts";
+  if (/income|salary|cash flow|report|trend|month over month/.test(query)) return "income";
+  if (/spend|expense|monthly expense|monthly spending|category spend/.test(query)) return "spending";
+  return null;
+}
+
+function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
+  const transactionData = transactionTotals(collections, period, periodCutoff);
+  const accounts = accountBalances(collections, asOfDate);
+  const investments = investmentTotals(collections, asOfDate);
+  const lending = lendingTotals(collections, asOfDate);
+  const liabilities = liabilitiesTotals(collections, asOfDate);
+  const goals = goalsTotals(collections, asOfDate);
+  const budgets = budgetTotals(collections, period, transactionData);
+  const payments = paymentTotals(collections, asOfDate);
+  const forecast = forecastTotals(collections, asOfDate);
+  const warnings = [];
+  if (transactionData.invalid) warnings.push(transactionData.invalid + " transaction record(s) had invalid dates or amounts.");
+  if (accounts.incomplete) warnings.push("Some account balances could not be fully reconstructed from opening balances and account movements.");
+  if (investments.incomplete) warnings.push("Some investment records were incomplete or had invalid amounts.");
+  if (investments.stale) warnings.push(investments.stale + " investment valuation(s) are more than 90 days old.");
+  if (lending.incomplete) warnings.push("Some lending records were incomplete or had invalid amounts.");
+  if (liabilities.incomplete) warnings.push("Some liability balances or EMI amounts were invalid.");
+  if (liabilities.stale) warnings.push(liabilities.stale + " liability balance snapshot(s) are more than 90 days old.");
+  if (goals.incomplete) warnings.push("Some savings-goal entries were incomplete or invalid.");
+  if (budgets.incomplete) warnings.push("Some budget amounts were invalid.");
+  if (payments.incomplete) warnings.push("Some payment records were incomplete.");
+  if ((intent === "forecast" || intent === "overview") && forecast.incomplete) warnings.push("Some scheduled transaction or recurring records were incomplete; the forecast may be partial.");
+  const diagnosticCount = (collections.__diagnostics?.structuralIssueCount ?? 0) + (collections.__diagnostics?.financialIssueCount ?? 0);
+  if (diagnosticCount) warnings.push("Workspace validation reported " + diagnosticCount + " issue(s); verify the source records before relying on totals.");
+
+  let answer = "";
+  if (intent === "spending") {
+    const categories = [...transactionData.categories.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    answer = "Your recorded expenses for " + period + " total " + formatINR(transactionData.expenses) + ".";
+    if (categories.length) answer += " Top categories: " + categories.map(([name, amount]) => name + " " + formatINR(amount)).join("; ") + ".";
+  } else if (intent === "income") {
+    answer = "For " + period + ", recorded income is " + formatINR(transactionData.income) + " and expenses are " + formatINR(transactionData.expenses) + ", giving net recorded cash flow of " + formatINR(transactionData.income - transactionData.expenses) + ". Transfers are excluded.";
+  } else if (intent === "accounts") {
+    const list = accounts.accounts.filter(item => accounts.balances.has(item.id))
+      .map(item => String(item.name ?? item.accountName ?? "Account") + ": " + formatINR(accounts.balances.get(item.id)));
+    answer = "Reconstructed bank and Cash Wallet balances as of " + asOfDate + " total " + formatINR(accounts.total) + ". " + (list.length ? list.join("; ") + "." : "No account balances are available.");
+  } else if (intent === "budgets") {
+    answer = budgets.count
+      ? "For " + period + ", planned budgets total " + formatINR(budgets.planned) + " and matching-category recorded expenses total " + formatINR(budgets.actual) + ". " + (budgets.remaining >= 0 ? formatINR(budgets.remaining) + " remains." : formatINR(-budgets.remaining) + " over plan.")
+      : "I couldn't find budget records for " + period + ".";
+  } else if (intent === "goals") {
+    answer = "Across " + goals.count + " savings goal(s), recorded progress is " + formatINR(goals.saved) + " against targets of " + formatINR(goals.target) + "; the remaining target gap is " + formatINR(goals.remaining) + ".";
+  } else if (intent === "payments") {
+    answer = payments.count
+      ? "Known upcoming one-time commitments and next scheduled recurring expenses total " + formatINR(payments.due) + " from " + asOfDate + " onward. " + (payments.next ? "Next: " + payments.next.name + " on " + payments.next.date + " (" + formatINR(payments.next.amount) + ")." : "")
+      : "No upcoming payment commitments or active recurring expenses were found from " + asOfDate + " onward.";
+  } else if (intent === "forecast") {
+    answer = "For the next 30 days (through " + forecast.horizonDate + "), recorded future transactions and scheduled recurring items indicate expected income of " + formatINR(forecast.income) + " and expected outflows of " + formatINR(forecast.outflows) + ", for estimated net cash flow of " + formatINR(forecast.net) + ". This is a schedule-based estimate, not a guaranteed balance or a live bank forecast.";
+  } else if (intent === "lending") {
+    answer = "Recorded principal still owed to you is " + formatINR(lending.principal) + ". Recorded and accrued interest due is " + formatINR(lending.interestDue) + " (including estimated current accrual of " + formatINR(lending.accruedInterest) + "), interest received " + formatINR(lending.interestReceived) + ", written off " + formatINR(lending.writtenOff) + ", leaving estimated unpaid interest of " + formatINR(lending.interestPending) + ".";
+  } else if (intent === "liabilities") {
+    answer = "Recorded liabilities total " + formatINR(liabilities.total) + " outstanding across " + liabilities.count + " item(s), with recorded monthly EMIs totalling " + formatINR(liabilities.emi) + ".";
+  } else if (intent === "investments") {
+    answer = "Across " + investments.count + " active investment holding(s), current recorded value is " + formatINR(investments.current) + " against invested basis of " + formatINR(investments.invested) + ", a recorded gain/loss of " + formatINR(investments.gain) + ". Values use stored valuations and are not live market prices.";
+  } else if (intent === "overview") {
+    let manualAssets = 0;
+    for (const item of rows(collections, "manualAssets")) {
+      const value = toPaise(item?.valuePaise, "paise");
+      if (value === null || value < 0) { warnings.push("Some manual asset values were invalid and excluded."); continue; }
+      manualAssets = add(manualAssets, value);
+    }
+    const assets = add(add(add(accounts.bankCashTotal, investments.current), lending.principal), manualAssets);
+    answer = "Your recorded financial overview as of " + asOfDate + ": estimated net worth " + formatINR(assets - liabilities.total) + " (bank/Cash " + formatINR(accounts.bankCashTotal) + ", investments " + formatINR(investments.current) + ", principal lent " + formatINR(lending.principal) + ", manual assets " + formatINR(manualAssets) + " less liabilities " + formatINR(liabilities.total) + "). " +
+      period + " income " + formatINR(transactionData.income) + ", expenses " + formatINR(transactionData.expenses) + ", net cash flow " + formatINR(transactionData.income - transactionData.expenses) + ". " +
+      "Budgets: " + formatINR(budgets.planned) + " planned, " + formatINR(budgets.actual) + " spent. Savings goals: " + formatINR(goals.saved) + " saved against " + formatINR(goals.target) + ". " +
+      "Upcoming known commitments: " + formatINR(payments.due) + ". Next 30-day forecast: income " + formatINR(forecast.income) + ", outflows " + formatINR(forecast.outflows) + ", net " + formatINR(forecast.net) + ". Recorded unpaid lending interest: " + formatINR(lending.interestPending) + ".";
+  } else if (intent === "net_worth") {
+    let manualAssets = 0, invalidManualAssets = 0;
+    for (const item of rows(collections, "manualAssets")) {
+      const value = toPaise(item?.valuePaise, "paise");
+      if (value === null || value < 0) { invalidManualAssets++; continue; }
+      manualAssets = add(manualAssets, value);
+    }
+    if (invalidManualAssets) warnings.push(invalidManualAssets + " manual asset record(s) had invalid values and were excluded.");
+    const assets = add(add(add(accounts.bankCashTotal, investments.current), lending.principal), manualAssets);
+    answer = "Based on recorded data as of " + asOfDate + ", assets total " + formatINR(assets) + " (bank/Cash " + formatINR(accounts.total) + ", investments " + formatINR(investments.current) + ", principal lent " + formatINR(lending.principal) + ", manual assets " + formatINR(manualAssets) + ") less liabilities of " + formatINR(liabilities.total) + " gives estimated net worth of " + formatINR(assets - liabilities.total) + ". Lending Pool cash is not counted as a separate asset.";
+  }
+  if (warnings.length) answer += " Data-quality note: " + warnings.join(" ");
+  return { answer, warnings };
+}
+
+/** One consent-gated read-only permission. Raw workspace records never leave this Worker. */
+export async function answerFinancialQuestion({ db, principal, message, now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
+  const intent = chooseIntent(message);
+  if (!intent) return null;
+  const snapshot = await readWorkspace({ db, principal, now });
+  const asOfDate = indiaDate(now);
+  const { period, cutoff } = resolvePeriod(message, asOfDate);
+  const collections = { ...snapshot.collections, __diagnostics: snapshot.diagnostics };
+  const result = calculateAnswer(intent, collections, asOfDate, period, cutoff);
+  return Object.freeze({
+    reply: result.answer,
+    model: "deterministic-workspace-calculation",
+    financialDataUsed: true,
+    financialIntent: intent,
+    asOfDate,
+    warnings: Object.freeze(result.warnings)
+  });
+}
