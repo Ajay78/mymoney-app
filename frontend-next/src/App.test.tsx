@@ -16,6 +16,16 @@ describe("My Money Next staging Home", () => {
     localStorage.removeItem("mymoney-dashboard-layout-v1");
   });
 
+  it("opens and closes the app-help assistant without changing the selected workspace", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
+    expect(screen.getByRole("dialog", { name: "My Money assistant" })).toBeInTheDocument();
+    expect(screen.getByText(/I can’t see your financial records/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close assistant" }));
+    expect(screen.queryByRole("dialog", { name: "My Money assistant" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "See the whole picture." })).toBeInTheDocument();
+  });
+
   it("renders the workspace-backed Dashboard as the default Home instead of legacy sample figures", () => {
     render(<App />);
     expect(screen.getByRole("heading", { name: "See the whole picture." })).toBeInTheDocument();
