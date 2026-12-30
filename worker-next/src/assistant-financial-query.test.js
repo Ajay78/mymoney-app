@@ -209,6 +209,37 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /Principal outstanding: ₹4,000.00/);
     assert.doesNotMatch(result.reply, /interest|received|written off|other borrower/i);
   });
+  it("recognises a named borrower outstanding query without the word borrower", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans[0].borrowerName = "Akshay Hagawane";
+    const result = await answerFinancialQuestion({ ...options, message: "Akshay Hagawane total outstanding", readWorkspace: async () => financialSnapshot });
+    assert.equal(result.financialIntent, "borrower_outstanding");
+    assert.match(result.reply, /Akshay Hagawane/);
+    assert.match(result.reply, /Principal outstanding: ₹4,000\.00/);
+    assert.doesNotMatch(result.reply, /other borrower|interest received/i);
+  });
+  it("returns only the requested HDFC account balance", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.accounts = [
+      { id: "hdfc", name: "HDFC Bank", type: "Savings", openingBalance: 2500 },
+      { id: "axis", name: "Axis Bank", type: "Savings", openingBalance: 9000 }
+    ];
+    const result = await answerFinancialQuestion({ ...options, message: "My hdfc account balance", readWorkspace: async () => financialSnapshot });
+    assert.equal(result.financialIntent, "account_balance_detail");
+    assert.match(result.reply, /HDFC Bank/);
+    assert.match(result.reply, /₹2,500\.00/);
+    assert.doesNotMatch(result.reply, /Axis Bank|₹9,000/);
+  });
+  it("asks for clarification when a bank token matches multiple accounts", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.accounts = [
+      { id: "hdfc1", name: "HDFC Savings", type: "Savings", openingBalance: 2500 },
+      { id: "hdfc2", name: "HDFC Current", type: "Current", openingBalance: 9000 }
+    ];
+    const result = await answerFinancialQuestion({ ...options, message: "My HDFC account balance", readWorkspace: async () => financialSnapshot });
+    assert.match(result.reply, /more than one matching account/i);
+    assert.doesNotMatch(result.reply, /₹/);
+  });
   it("asks for clarification when a borrower name matches multiple loans", async () => {
     const financialSnapshot = structuredClone(snapshot);
     financialSnapshot.collections.lendingLoans[0].borrowerName = "ABC";
