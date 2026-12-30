@@ -381,6 +381,105 @@ function paymentTotals(collections, asOfDate) {
   return { due, count, next, incomplete };
 }
 
+
+function advanceRecurringDate(date, frequency) {
+  if (frequency === "weekly") return new Date(Date.parse(date + "T00:00:00Z") + 7 * 86400000).toISOString().slice(0, 10);
+  const [year, month, day] = date.split("-").map(Number);
+  const increment = frequency === "quarterly" ? 3 : frequency === "yearly" ? 12 : 1;
+  const target = new Date(Date.UTC(year, month - 1 + increment, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  return [String(target.getUTCFullYear()).padStart(4, "0"), String(target.getUTCMonth() + 1).padStart(2, "0"), String(Math.min(day, lastDay)).padStart(2, "0")].join("-");
+}
+function forecastTotals(collections, asOfDate) {
+  const horizonDate = new Date(Date.parse(asOfDate + "T00:00:00Z") + 30 * 86400000).toISOString().slice(0, 10);
+  let income = 0, outflows = 0, count = 0, incomplete = false;
+  const scheduledKeys = new Set();
+  for (const tx of rows(collections, "transactions")) {
+    if (!isRecord(tx) || tx.balanceAffecting === false || !isDate(tx.date) || tx.date <= asOfDate || tx.date > horizonDate) continue;
+    if (!["Income", "Expense", "Investment"].includes(tx.kind)) continue;
+    const amount = toPaise(tx.amount);
+    if (amount === null || amount <= 0) { incomplete = true; continue; }
+    const key = String(tx.recurringTemplateId ?? "") + "|" + String(tx.recurringDueDate ?? tx.date);
+    if (tx.recurringTemplateId) scheduledKeys.add(key);
+    if (tx.kind === "Income") income = add(income, amount); else outflows = add(outflows, amount);
+    count++;
+  }
+  for (const item of rows(collections, "paymentCommitments")) {
+    if (!isRecord(item) || ["paid", "cancelled"].includes(item.status)) continue;
+    if (!isDate(item.dueDate)) { incomplete = true; continue; }
+    if (item.dueDate <= asOfDate || item.dueDate > horizonDate) continue;
+    const amount = toPaise(item.amount), paid = toPaise(item.paidAmount ?? 0);
+    if (amount === null || paid === null || amount < 0 || paid < 0) { incomplete = true; continue; }
+    const remaining = Math.max(0, amount - paid);
+    if (remaining) { outflows = add(outflows, remaining); count++; }
+  }
+  const occurrenceByKey = new Map();
+  for (const occurrence of rows(collections, "recurringOccurrences")) {
+    if (!isRecord(occurrence) || !isDate(occurrence.dueDate)) { incomplete = true; continue; }
+    occurrenceByKey.set(String(occurrence.templateId ?? "") + "|" + occurrence.dueDate, occurrence);
+  }
+  for (const template of rows(collections, "recurringTemplates")) {
+    if (!isRecord(template)) { incomplete = true; continue; }
+    if (template.active === false) continue;
+    if (template.kind !== "Income" && template.kind !== "Expense") { incomplete = true; continue; }
+    const firstDate = template.nextDueDate ?? template.nextDue;
+    if (!isDate(firstDate)) { incomplete = true; continue; }
+    const amount = toPaise(template.amount);
+    if (amount === null || amount <= 0) { incomplete = true; continue; }
+    const frequency = template.frequency;
+    if (!["weekly", "monthly", "quarterly", "yearly"].includes(frequency)) {
+      if (firstDate > asOfDate && firstDate <= horizonDate) {
+        const key = String(template.id) + "|" + firstDate;
+        const occurrence = occurrenceByKey.get(key);
+        if (occurrence && ["paid", "missed"].includes(occurrence.status)) continue;
+        if (!scheduledKeys.has(key)) {
+          const scheduledAmount = occurrence ? toPaise(occurrence.amount ?? template.amount) : amount;
+          const paid = occurrence ? toPaise(occurrence.paidAmount ?? 0) : 0;
+          if (scheduledAmount === null || paid === null) incomplete = true;
+          else if (scheduledAmount > paid) {
+            const remaining = scheduledAmount - paid;
+            if (template.kind === "Income") income = add(income, remaining); else outflows = add(outflows, remaining);
+            count++;
+          }
+        }
+      }
+      incomplete = true;
+      continue;
+    }
+    let dueDate = firstDate, index = 0;
+    const durationCount = template.endMode === "duration"
+      ? frequency === "weekly" ? template.durationWeeks
+        : frequency === "quarterly" ? template.durationQuarters
+          : frequency === "yearly" ? template.durationYears : template.durationMonths
+      : null;
+    if (template.endMode === "duration" && (!Number.isInteger(durationCount) || durationCount < 1)) { incomplete = true; continue; }
+    while (dueDate <= horizonDate && index < 600) {
+      if (template.endMode === "date" && (!isDate(template.endDate) || dueDate > template.endDate)) break;
+      if (template.endMode === "duration" && index >= durationCount) break;
+      if (dueDate > asOfDate) {
+        const key = String(template.id) + "|" + dueDate;
+        const occurrence = occurrenceByKey.get(key);
+        if (occurrence && ["paid", "missed"].includes(occurrence.status)) {
+          scheduledKeys.add(key);
+        } else if (!scheduledKeys.has(key)) {
+          const scheduledAmount = occurrence ? toPaise(occurrence.amount ?? template.amount) : amount;
+          const paid = occurrence ? toPaise(occurrence.paidAmount ?? 0) : 0;
+          if (scheduledAmount === null || paid === null || scheduledAmount < 0 || paid < 0) incomplete = true;
+          else if (scheduledAmount > paid) {
+            const remaining = scheduledAmount - paid;
+            if (template.kind === "Income") income = add(income, remaining); else outflows = add(outflows, remaining);
+            count++;
+          }
+          scheduledKeys.add(key);
+        }
+      }
+      dueDate = advanceRecurringDate(dueDate, frequency);
+      index++;
+    }
+  }
+  return { income, outflows, net: income - outflows, count, horizonDate, incomplete };
+}
+
 function chooseIntent(message) {
   const query = message.toLowerCase();
   if (/overall financial picture|financial summary|all my finances|complete financial picture/.test(query)) return "overview";
@@ -390,7 +489,8 @@ function chooseIntent(message) {
   if (/liabilit|home loan|personal loan|vehicle loan|credit card balance|emi total|outstanding loan|how much.*owe|debt/.test(query)) return "liabilities";
   if (/budget|planned vs actual|budget remaining/.test(query)) return "budgets";
   if (/saving goal|savings goal|goal progress|goal contribution|how much.*saved/.test(query)) return "goals";
-  if (/recurring|payments?|upcoming payment|upcoming bill|payment due|commitment|emi due|calendar|forecast/.test(query)) return "payments";
+  if (/forecast|projected cash flow|next 30 days|next month cash flow/.test(query)) return "forecast";
+  if (/recurring|payments?|upcoming payment|upcoming bill|payment due|commitment|emi due|calendar/.test(query)) return "payments";
   if (/account balance|bank balance|cash balance|how much.*accounts|how much.*(bank|cash|account)|balance by account/.test(query)) return "accounts";
   if (/income|salary|cash flow|report|trend|month over month/.test(query)) return "income";
   if (/spend|expense|monthly expense|monthly spending|category spend/.test(query)) return "spending";
@@ -406,6 +506,7 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
   const goals = goalsTotals(collections, asOfDate);
   const budgets = budgetTotals(collections, period, transactionData);
   const payments = paymentTotals(collections, asOfDate);
+  const forecast = forecastTotals(collections, asOfDate);
   const warnings = [];
   if (transactionData.invalid) warnings.push(transactionData.invalid + " transaction record(s) had invalid dates or amounts.");
   if (accounts.incomplete) warnings.push("Some account balances could not be fully reconstructed from opening balances and account movements.");
@@ -417,6 +518,7 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
   if (goals.incomplete) warnings.push("Some savings-goal entries were incomplete or invalid.");
   if (budgets.incomplete) warnings.push("Some budget amounts were invalid.");
   if (payments.incomplete) warnings.push("Some payment records were incomplete.");
+  if (intent === "forecast" && forecast.incomplete) warnings.push("Some scheduled transaction or recurring records were incomplete; the forecast may be partial.");
   const diagnosticCount = (collections.__diagnostics?.structuralIssueCount ?? 0) + (collections.__diagnostics?.financialIssueCount ?? 0);
   if (diagnosticCount) warnings.push("Workspace validation reported " + diagnosticCount + " issue(s); verify the source records before relying on totals.");
 
@@ -441,6 +543,8 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
     answer = payments.count
       ? "Known upcoming one-time commitments and next scheduled recurring expenses total " + formatINR(payments.due) + " from " + asOfDate + " onward. " + (payments.next ? "Next: " + payments.next.name + " on " + payments.next.date + " (" + formatINR(payments.next.amount) + ")." : "")
       : "No upcoming payment commitments or active recurring expenses were found from " + asOfDate + " onward.";
+  } else if (intent === "forecast") {
+    answer = "For the next 30 days (through " + forecast.horizonDate + "), recorded future transactions and scheduled recurring items indicate expected income of " + formatINR(forecast.income) + " and expected outflows of " + formatINR(forecast.outflows) + ", for estimated net cash flow of " + formatINR(forecast.net) + ". This is a schedule-based estimate, not a guaranteed balance or a live bank forecast.";
   } else if (intent === "lending") {
     answer = "Recorded principal still owed to you is " + formatINR(lending.principal) + ". Recorded and accrued interest due is " + formatINR(lending.interestDue) + " (including estimated current accrual of " + formatINR(lending.accruedInterest) + "), interest received " + formatINR(lending.interestReceived) + ", written off " + formatINR(lending.writtenOff) + ", leaving estimated unpaid interest of " + formatINR(lending.interestPending) + ".";
   } else if (intent === "liabilities") {
