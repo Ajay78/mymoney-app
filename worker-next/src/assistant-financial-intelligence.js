@@ -8,6 +8,7 @@ export const FINANCIAL_INTELLIGENCE_INTENTS=Object.freeze({
  budget_status:Object.freeze({label:"Budget status",requiredPeriod:true,sourceCollections:Object.freeze(["budgets","transactions"]),calculationOwner:"deterministic-worker"}),
  goal_progress:Object.freeze({label:"Savings goal progress",requiredPeriod:false,sourceCollections:Object.freeze(["goals","goalEntries"]),calculationOwner:"deterministic-worker"}),
  upcoming_commitments:Object.freeze({label:"Upcoming payments",requiredPeriod:false,sourceCollections:Object.freeze(["paymentCommitments","recurringTemplates","recurringOccurrences"]),calculationOwner:"deterministic-worker"}),
+ cash_flow_forecast:Object.freeze({label:"30-day cash-flow forecast",requiredPeriod:false,sourceCollections:Object.freeze(["transactions","paymentCommitments","recurringTemplates","recurringOccurrences"]),calculationOwner:"deterministic-worker"}),
  lending_position:Object.freeze({label:"Personal lending",requiredPeriod:false,sourceCollections:Object.freeze(["lendingLoans"]),calculationOwner:"deterministic-worker"}),
  liability_balances:Object.freeze({label:"Loan and liability balances",requiredPeriod:false,sourceCollections:Object.freeze(["liabilities"]),calculationOwner:"deterministic-worker"}),
  investment_position:Object.freeze({label:"Investment position",requiredPeriod:false,sourceCollections:Object.freeze(["investmentHoldings","investmentValuations","investmentContributions","investmentBasisAdjustments"]),calculationOwner:"deterministic-worker"}),
