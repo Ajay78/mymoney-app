@@ -160,13 +160,18 @@ describe("AI assistant route", () => {
     let reads = 0;
     calls.length = 0;
     const response = await handleAssistantRequest(request("How much did I spend this month?", {
-      body: JSON.stringify({ message: "How much did I spend this month?", financialConsent: true })
+      body: JSON.stringify({ message: "The first one", financialConsent: true, history: [
+        { role: "user", content: "Akshay Hagawane total outstanding" },
+        { role: "assistant", content: "I found multiple lending records for Akshay Hagawane. Which one do you mean?" }
+      ] })
     }), {
       ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
-    }, { ...deps, answerFinancialQuestion: async ({ principal: actualPrincipal, message }) => {
+    }, { ...deps, answerFinancialQuestion: async ({ principal: actualPrincipal, message, conversationHistory }) => {
       reads += 1;
       assert.equal(actualPrincipal, principal);
-      assert.equal(message, "How much did I spend this month?");
+      assert.equal(message, "The first one");
+      assert.equal(conversationHistory.length, 2);
+      assert.equal(conversationHistory[0].content, "Akshay Hagawane total outstanding");
       return { reply: "Your recorded expenses total ₹1,234.56.", model: "deterministic-workspace-calculation", financialDataUsed: true };
     } });
     assert.equal(response.status, 200);
