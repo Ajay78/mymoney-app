@@ -525,6 +525,37 @@ function chooseListIntent(query) {
   return null;
 }
 
+function requestedEntityName(query) {
+  const match = query.match(/\\b(?:for|of|named|name)\\s+["']?([^?.,]+?)["']?\\s*$/i);
+  return match?.[1]?.trim() ?? null;
+}
+function lendingBorrowerName(loan) {
+  for (const field of ["borrowerName", "borrower", "name", "personName"]) {
+    if (typeof loan?.[field] === "string" && loan[field].trim()) return loan[field].trim();
+  }
+  return null;
+}
+function borrowerOutstandingDetail(query, collections, asOfDate) {
+  if (!/\\b(?:outstanding|pending|remaining|owed|due)\\b/i.test(query) || !/\\b(?:borrower|borrowers|lent|lending|loan)\\b/i.test(query)) return null;
+  const name = requestedEntityName(query);
+  if (!name) return null;
+  const matches = rows(collections, "lendingLoans").filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
+  if (matches.length > 1) return { answer: "I found multiple lending records for " + name + ". Please specify which loan.", intent: "borrower_outstanding" };
+  if (!matches.length) return { answer: "I couldn't find a borrower named " + name + " in your lending records.", intent: "borrower_outstanding" };
+  const loan = matches[0];
+  if (!isDate(loan.date) || loan.date > asOfDate) return { answer: "I couldn't calculate an outstanding balance for " + name + " from the available dated record.", intent: "borrower_outstanding" };
+  const original = toPaise(loan.principal);
+  if (original === null || original < 0) return { answer: "The principal record for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
+  let repaid = 0;
+  for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
+    if (!isDate(repayment?.date) || repayment.date > asOfDate) continue;
+    const amount = toPaise(repayment.principal ?? 0);
+    if (amount === null || amount < 0) return { answer: "A repayment record for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
+    repaid = add(repaid, amount);
+  }
+  return { answer: "Borrower: " + lendingBorrowerName(loan) + ". Principal outstanding: " + formatINR(Math.max(0, original - repaid)) + ".", intent: "borrower_outstanding" };
+}
+
 function answerListIntent(intent, collections) {
   const key = intent.slice(5);
   const config = LIST_INTENTS[key];
@@ -647,9 +678,11 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
 /** One consent-gated read-only permission. Raw workspace records never leave this Worker. */
 export async function answerFinancialQuestion({ db, principal, message, now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
   const intent = chooseIntent(message);
-  if (!intent) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
+  const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
+  if (targeted) return Object.freeze({ reply: targeted.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: targeted.intent, asOfDate, warnings: Object.freeze([]) });
+  if (!intent) return null;
   const { period, cutoff } = resolvePeriod(message, asOfDate);
   const collections = { ...snapshot.collections, __diagnostics: snapshot.diagnostics };
   const result = calculateAnswer(intent, collections, asOfDate, period, cutoff);
