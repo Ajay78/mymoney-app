@@ -1,3 +1,5 @@
+> **Superseded status notice — 30 December 2026:** This is a historical read-only checkpoint, not the current work queue. The user has since confirmed that the legacy-to-Next migration is complete. The old “unknown import journal”, import terminal-fence, migration cutover, Worker/D1 expansion, OAuth/Drive, PWA/offline and rollback-rehearsal items below are retained only as historical findings/proposals from the date of the audit; they are not current release blockers or approved future implementation. Do not implement them or use this checkpoint to freeze current app operation. If a concrete data discrepancy is reported, investigate that specific issue separately without assuming an old journal still exists. This notice does not authorize production deployment or infrastructure changes.
+
 # FM-01K — Post-merge release-readiness checkpoint
 
 **Date:** 27 December 2026  
