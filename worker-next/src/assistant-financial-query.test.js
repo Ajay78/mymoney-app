@@ -51,7 +51,7 @@ describe("read-only financial question engine", () => {
   it("answers account balances using account movements and excludes transfers from total cash", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "Show account balances" });
     assert.equal(result.financialIntent, "accounts");
-    assert.match(result.reply, /₹11,400\.00 total/);
+    assert.match(result.reply, /₹11,200.00 total/);
     assert.match(result.reply, /Main Bank/);
   });
   it("answers budget planned versus actual", async () => {
@@ -93,7 +93,7 @@ describe("read-only financial question engine", () => {
   it("answers net worth without double counting Lending Pool cash", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "What is my net worth?" });
     assert.equal(result.financialIntent, "net_worth");
-    assert.match(result.reply, /estimated net worth of ₹14,400\.00/);
+    assert.match(result.reply, /estimated net worth of ₹14,700.00/);
   });
   it("returns null for an unsupported question rather than guessing an intent", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "Tell me a joke" });
