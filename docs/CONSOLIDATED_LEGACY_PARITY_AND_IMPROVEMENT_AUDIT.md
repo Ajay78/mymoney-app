@@ -335,3 +335,13 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - No production deployment, Cloudflare configuration, D1 data/schema, or Personal Lending changes were made.
 
 **Updated audit disposition:** the user's iPhone acceptance for payment-source separation is complete. Payment-by-payment history and store-level link-integrity safeguards are implemented in the open PR #376 but await latest CI and staging-preview completion. Cross-module fixture reconciliation remains outstanding, so the consolidated audit is still incomplete.
+
+## 13. Payment history iPhone acceptance completed — 30 December 2026
+
+- User confirmed the latest PR #376 staging checks passed on iPhone, including expandable payment-by-payment history and the individual Undo/Unlink controls.
+- This completes the device-acceptance gate for PR #376's payment-source separation, payment history, and linked-record lifecycle safeguards.
+- PR #376's latest recorded CI run (#1622) passed TypeScript typecheck, ESLint, unit tests and production build. The latest `mymoney-staging` Pages preview deployed successfully at https://8a70cc60.mymoney-staging.pages.dev.
+- The separate legacy Worker branch-preview check remains failed/not deployed because it requires an isolated previews D1 binding. Production D1 must not be reused.
+- PR #376 remains open and unmerged. User approval to merge has not been given.
+- The audit's remaining material gap is cross-module fixture reconciliation across Dashboard, Calendar, Activity, Wealth and Reports, plus any outstanding module-specific parity evidence in the register. This confirmation does not mark the full consolidated audit complete.
+- Personal Lending remains frozen. No production data, Worker source/config, D1, secrets, authentication or production deployment was changed by this acceptance.
