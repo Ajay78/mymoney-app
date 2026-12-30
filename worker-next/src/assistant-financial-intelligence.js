@@ -1,4 +1,6 @@
-export const FINANCIAL_DATA_COLLECTIONS=Object.freeze(["accounts","transactions","cashAdjustments","reconciliations","cashLegacyReviews","dataHealthReviews","duplicateReviews","lendingLoans","lendingPoolFunds","lendingPoolAdjustments","lendingPoolReconciliations","budgets","goals","goalEntries","recurringTemplates","recurringOccurrences","paymentCommitments","investmentHoldings","investmentValuations","investmentContributions","investmentBasisAdjustments","liabilities","manualAssets"]);\nexport const FINANCIAL_INTELLIGENCE_INTENTS=Object.freeze({
+import { WORKSPACE_COLLECTIONS } from "./workspace-read.js";
+
+export const FINANCIAL_DATA_COLLECTIONS = Object.freeze([...WORKSPACE_COLLECTIONS]);\nexport const FINANCIAL_INTELLIGENCE_INTENTS=Object.freeze({
  monthly_spending:Object.freeze({label:"Monthly spending",requiredPeriod:true,sourceCollections:Object.freeze(["transactions"]),calculationOwner:"deterministic-server"}),
  net_worth:Object.freeze({label:"Net worth",requiredPeriod:false,sourceCollections:Object.freeze(["accounts","transactions","investmentHoldings","investmentValuations","investmentContributions","investmentBasisAdjustments","lendingLoans","liabilities","manualAssets"]),calculationOwner:"existing-wealth-domain"}),
  lending_receivables:Object.freeze({label:"Money lent",requiredPeriod:false,sourceCollections:Object.freeze(["lendingLoans"]),calculationOwner:"existing-lending-domain"}),
