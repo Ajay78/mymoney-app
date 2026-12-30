@@ -197,7 +197,7 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
 
   useEffect(() => {
     if (mode !== "activity" || !initialTransactionKind) return;
-    const preferredSources = accounts.filter((account) => initialTransactionKind === "Transfer" || lastUsedPaymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash");
+    const preferredSources = initialTransactionKind === "Transfer" ? accounts : accounts.filter((account) => lastUsedPaymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash");
     const preferredSource = preferredSources.find((account) => account.id === lastUsedSourceId) ?? preferredSources[0];
     setPendingBalanceConfirmation(null);
     setEditingTransactionId(null);
