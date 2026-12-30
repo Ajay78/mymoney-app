@@ -377,6 +377,66 @@ function localToday(): string {
   const date = new Date();
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
+function validatePlannedPaymentIntegrity(next: WorkspaceSnapshot, patch: Partial<Omit<WorkspaceSnapshot, "auditLog">>) {
+  const changedPlanning = Boolean(patch.paymentCommitments || patch.recurringOccurrences);
+  const changedTransactions = Boolean(patch.transactions);
+  if (!changedPlanning && !changedTransactions) return;
+  const commitments = new Map(next.paymentCommitments.map(item => [item.id, item]));
+  const occurrences = new Map(next.recurringOccurrences.map(item => [item.id, item]));
+  const transactions = new Map(next.transactions.map(item => [item.id, item]));
+  const paymentIds = new Set<string>();
+
+  for (const record of [...(patch.paymentCommitments ?? []), ...(patch.recurringOccurrences ?? [])]) {
+    if (!Array.isArray(record.payments)) continue;
+    for (const raw of record.payments) {
+      if (!isRecord(raw)) throw new Error("Payment history contains an invalid entry. No changes were saved.");
+      const paymentId = typeof raw.paymentId === "string" ? raw.paymentId : "";
+      const transactionId = typeof raw.transactionId === "string" ? raw.transactionId : "";
+      if (paymentId) {
+        if (paymentIds.has(paymentId)) throw new Error("A payment reference can belong to only one planned payment.");
+        paymentIds.add(paymentId);
+      }
+      if (raw.source === "external" && transactionId) throw new Error("An external payment cannot also link to an Activity transaction.");
+      if (raw.source === "account" && !transactionId) throw new Error("An account payment must retain its linked Activity transaction.");
+      if (transactionId) {
+        const transaction = transactions.get(transactionId);
+        if (!transaction) throw new Error("A payment-history entry points to a missing Activity transaction. Reverse or repair the link before saving.");
+        if (paymentId && transaction.plannedPaymentId !== paymentId) throw new Error("The payment reference does not match its linked Activity transaction.");
+        const correctTarget = commitments.has(record.id)
+          ? transaction.paymentCommitmentId === record.id
+          : transaction.recurringOccurrenceId === record.id;
+        if (!correctTarget) throw new Error("The Activity transaction points to a different planned payment record.");
+      }
+    }
+  }
+
+  if (changedTransactions) {
+    for (const transaction of next.transactions) {
+      if (transaction.paymentCommitmentId && !commitments.has(transaction.paymentCommitmentId)) {
+        throw new Error("This Activity transaction is linked to a missing payment commitment. Keep the commitment or reverse the linked payment first.");
+      }
+      if (transaction.recurringOccurrenceId && !occurrences.has(transaction.recurringOccurrenceId)) {
+        throw new Error("This Activity transaction is linked to a missing recurring occurrence. Keep the occurrence or unlink the transaction first.");
+      }
+    }
+    const nextIds = new Set(next.transactions.map(item => item.id));
+    for (const old of snapshot.transactions) {
+      if (nextIds.has(old.id) || (!old.paymentCommitmentId && !old.recurringOccurrenceId)) continue;
+      const stillReferenced = old.paymentCommitmentId
+        ? (() => {
+            const record = commitments.get(old.paymentCommitmentId);
+            return Boolean(record && ((Array.isArray(record.paymentTransactionIds) && record.paymentTransactionIds.includes(old.id))
+              || (Array.isArray(record.payments) && record.payments.some(raw => isRecord(raw) && raw.transactionId === old.id))));
+          })()
+        : (() => {
+            const record = occurrences.get(String(old.recurringOccurrenceId));
+            return Boolean(record && ((Array.isArray(record.transactionIds) && record.transactionIds.includes(old.id))
+              || (Array.isArray(record.payments) && record.payments.some(raw => isRecord(raw) && raw.transactionId === old.id))));
+          })();
+      if (stillReferenced) throw new Error("This Activity transaction is still recorded in payment history. Use Undo or Unlink from Payments & Recurring so both records update together.");
+    }
+  }
+}
 function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason?: string) {
   assertWorkspaceWritable();
   if (syncBootstrapPending) throw new Error("My Money is checking secure workspace access. Please wait a moment before making changes.");
@@ -425,6 +485,7 @@ function commit(inputPatch: Partial<Omit<WorkspaceSnapshot, "auditLog">>, reason
     });
   }
   const next = { ...snapshot, ...patch };
+  validatePlannedPaymentIntegrity(next, patch);
   const events: AuditEvent[] = [
     ...(patch.accounts ? auditDiff(snapshot.accounts, patch.accounts, "account", (item) => item.name, reason) : []),
     ...(patch.transactions ? auditDiff(snapshot.transactions, patch.transactions, "transaction", (item) => item.title, reason) : []),
