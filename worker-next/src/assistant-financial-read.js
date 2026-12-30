@@ -46,7 +46,7 @@ export async function readMonthlySpendingAggregate({ db, principal, now = new Da
     throw Object.assign(new Error("The owner workspace is missing or ambiguous."), { code: "workspace_unavailable", status: 503 });
   }
   const workspaceId = memberships[0].workspace_id;
-  authorizeWorkspaceAction({ principal: verified, workspaceId, membership: { workspace_id: workspaceId, principal_id: verified.id, role: "owner" }, action: "read" });
+  authorizeWorkspaceAction({ principal, workspaceId, membership: { workspace_id: workspaceId, principal_id: verified.id, role: "owner" }, action: "read" });
   const parts = localParts(now), period = `${parts.year}-${parts.month}`, asOfDate = `${parts.year}-${parts.month}-${parts.day}`;
   const transactions = rowsFrom(await db.prepare("SELECT record_id, payload_json FROM workspace_records WHERE workspace_id = ? AND collection = 'transactions' ORDER BY record_id").bind(workspaceId).all());
   let amountMinor = 0, complete = true;
