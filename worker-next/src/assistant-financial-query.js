@@ -499,6 +499,53 @@ function forecastTotals(collections, asOfDate) {
   return { income, outflows, net: income - outflows, count, horizonDate, incomplete };
 }
 
+const LIST_INTENTS = Object.freeze({
+  borrowers: { collection: "lendingLoans", fields: ["borrowerName", "borrower", "name"], label: "Borrowers" },
+  accounts: { collection: "accounts", fields: ["name"], label: "Accounts" },
+  investments: { collection: "investmentHoldings", fields: ["name", "schemeName", "fundName"], label: "Investment holdings" },
+  liabilities: { collection: "liabilities", fields: ["name", "lender", "provider"], label: "Liabilities" },
+  goals: { collection: "goals", fields: ["name", "title"], label: "Savings goals" },
+  budgets: { collection: "budgets", fields: ["category", "name"], label: "Budget categories" },
+  payments: { collection: "paymentCommitments", fields: ["name", "title"], label: "Upcoming payment commitments" },
+  recurring: { collection: "recurringTemplates", fields: ["name", "title"], label: "Recurring items" },
+  assets: { collection: "manualAssets", fields: ["name", "title"], label: "Manual assets" }
+});
+
+function chooseListIntent(query) {
+  if (!/\\b(?:list|show|name|names|which|what are|what is|who are|who is|all my|my)\\b/i.test(query)) return null;
+  if (/\\b(?:borrower|borrowers|people i lent|who owes me)\\b/i.test(query)) return "list_borrowers";
+  if (/\\b(?:accounts?|banks?)\\b/i.test(query)) return "list_accounts";
+  if (/\\b(?:investments?|holdings?|funds?|portfolio items?)\\b/i.test(query)) return "list_investments";
+  if (/\\b(?:liabilities|loans|debts|lenders?)\\b/i.test(query)) return "list_liabilities";
+  if (/\\b(?:goals?|savings goals?)\\b/i.test(query)) return "list_goals";
+  if (/\\b(?:budgets?|budget categories)\\b/i.test(query)) return "list_budgets";
+  if (/\\b(?:upcoming payments?|payment commitments?|bills?)\\b/i.test(query)) return "list_payments";
+  if (/\\b(?:recurring|subscriptions?)\\b/i.test(query)) return "list_recurring";
+  if (/\\b(?:manual assets?|other assets?|property)\\b/i.test(query)) return "list_assets";
+  return null;
+}
+
+function answerListIntent(intent, collections) {
+  const key = intent.slice(5);
+  const config = LIST_INTENTS[key];
+  if (!config) return null;
+  const values = [];
+  const seen = new Set();
+  for (const item of rows(collections, config.collection)) {
+    if (!isRecord(item) || item.archived === true || item.active === false) continue;
+    let value = "";
+    for (const field of config.fields) {
+      if (typeof item[field] === "string" && item[field].trim()) { value = item[field].trim(); break; }
+    }
+    if (!value || seen.has(value.toLocaleLowerCase())) continue;
+    seen.add(value.toLocaleLowerCase());
+    values.push(value);
+  }
+  return values.length
+    ? "Your " + config.label.toLowerCase() + ": " + values.join(", ") + "."
+    : "I couldn't find any " + config.label.toLowerCase() + " in the recorded workspace data.";
+}
+
 function chooseIntent(message) {
   const query = message.toLowerCase();
   if (/overall financial picture|financial summary|all my finances|complete financial picture/.test(query)) return "overview";
