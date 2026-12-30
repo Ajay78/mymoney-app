@@ -124,6 +124,7 @@ describe("read-only financial question engine", () => {
   });
   it("forecasts the next 30 days from future transactions and recurring schedules", async () => {
     const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.paymentCommitments = [];
     financialSnapshot.collections.recurringTemplates.push(
       { id: "future-income", name: "Salary", kind: "Income", amount: 1000, nextDue: "2027-01-01", frequency: "monthly", active: true },
       { id: "future-expense", name: "Rent", kind: "Expense", amount: 200, nextDue: "2027-01-15", frequency: "monthly", active: true }
