@@ -233,26 +233,25 @@ function lendingMonthCount(startDate, endDate) {
 function lendingTotals(collections, asOfDate) {
   let principal = 0, storedInterestDue = 0, interestReceived = 0, writtenOff = 0, accruedInterest = 0, incomplete = false;
   for (const loan of rows(collections, "lendingLoans")) {
-    if (!isRecord(loan) || loan.balanceAffecting === false) continue;
-    if (loan.balanceAffecting !== undefined && typeof loan.balanceAffecting !== "boolean") { incomplete = true; continue; }
-    if (!isDate(loan.date)) { incomplete = true; continue; }
-    if (loan.date > asOfDate) continue;
+    if (!isRecord(loan)) { incomplete = true; continue; }
+    const loanDateValid = isDate(loan.date);
+    if (!loanDateValid) incomplete = true;
+    if (loanDateValid && loan.date > asOfDate) continue;
     const original = toPaise(loan.principal);
     if (original === null || original < 0) { incomplete = true; continue; }
     if (loan.repayments !== undefined && !Array.isArray(loan.repayments)) { incomplete = true; continue; }
-    let returned = 0, interestStart = loan.date;
+    let returned = 0, interestStart = loanDateValid ? loan.date : null;
     for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
-      if (!isRecord(repayment) || repayment.balanceAffecting === false) continue;
-      if (repayment.balanceAffecting !== undefined && typeof repayment.balanceAffecting !== "boolean") { incomplete = true; continue; }
+      if (!isRecord(repayment)) { incomplete = true; continue; }
       if (!isDate(repayment.date)) { incomplete = true; continue; }
       if (repayment.date > asOfDate) continue;
-      if (repayment.date < loan.date) { incomplete = true; continue; }
+      if (loanDateValid && repayment.date < loan.date) { incomplete = true; continue; }
       for (const [field, kind] of [["principal", "principal"], ["interestDue", "due"], ["interest", "received"], ["interestWrittenOff", "writtenOff"]]) {
         const amount = toPaise(repayment[field] ?? 0);
         if (amount === null || amount < 0) { incomplete = true; continue; }
         if (kind === "principal") {
           returned = add(returned, amount);
-          if (amount > 0 && repayment.date > interestStart) interestStart = repayment.date;
+          if (amount > 0 && (!interestStart || repayment.date > interestStart)) interestStart = repayment.date;
         } else if (kind === "due") storedInterestDue = add(storedInterestDue, amount);
         else if (kind === "received") interestReceived = add(interestReceived, amount);
         else writtenOff = add(writtenOff, amount);
@@ -260,15 +259,19 @@ function lendingTotals(collections, asOfDate) {
     }
     const outstanding = Math.max(0, original - returned);
     principal = add(principal, outstanding);
-    const rate = numeric(loan.monthlyInterestRate);
-    if (loan.monthlyInterestRate !== undefined && (!Number.isFinite(rate) || rate < 0)) incomplete = true;
-    if (outstanding > 0 && Number.isFinite(rate) && rate > 0) {
-      const months = lendingMonthCount(interestStart, asOfDate);
-      if (months === null) incomplete = true;
+    const hasRate = loan.monthlyInterestRate !== undefined && loan.monthlyInterestRate !== null && loan.monthlyInterestRate !== "";
+    const rate = hasRate ? numeric(loan.monthlyInterestRate) : null;
+    if (hasRate && (rate === null || !Number.isFinite(rate) || rate < 0)) incomplete = true;
+    if (outstanding > 0 && rate !== null && Number.isFinite(rate) && rate > 0) {
+      if (!interestStart) incomplete = true;
       else {
-        const accruedRupees = Math.round((outstanding / 100 * rate * months / 100 + Number.EPSILON) * 100) / 100;
-        const accruedPaise = toPaise(accruedRupees);
-        if (accruedPaise === null) incomplete = true; else accruedInterest = add(accruedInterest, accruedPaise);
+        const months = lendingMonthCount(interestStart, asOfDate);
+        if (months === null) incomplete = true;
+        else {
+          const accruedRupees = Math.round((outstanding / 100 * rate * months / 100 + Number.EPSILON) * 100) / 100;
+          const accruedPaise = toPaise(accruedRupees);
+          if (accruedPaise === null) incomplete = true; else accruedInterest = add(accruedInterest, accruedPaise);
+        }
       }
     }
   }
