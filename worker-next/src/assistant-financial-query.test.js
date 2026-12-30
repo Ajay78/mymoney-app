@@ -200,6 +200,23 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /Budgets: ₹200\.00 planned/);
     assert.match(result.reply, /Upcoming known commitments: ₹600\.00/);
   });
+  it("answers a named borrower's principal outstanding only", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans[0].borrowerName = "ABC";
+    const result = await answerFinancialQuestion({ ...options, message: "What is pending outstanding for ABC borrower?", readWorkspace: async () => financialSnapshot });
+    assert.equal(result.financialIntent, "borrower_outstanding");
+    assert.match(result.reply, /Borrower: ABC/);
+    assert.match(result.reply, /Principal outstanding: ₹40\.00/);
+    assert.doesNotMatch(result.reply, /interest|received|written off|other borrower/i);
+  });
+  it("asks for clarification when a borrower name matches multiple loans", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans[0].borrowerName = "ABC";
+    financialSnapshot.collections.lendingLoans.push({ ...financialSnapshot.collections.lendingLoans[0], id: "loan-duplicate" });
+    const result = await answerFinancialQuestion({ ...options, message: "What is outstanding for ABC?", readWorkspace: async () => financialSnapshot });
+    assert.match(result.reply, /multiple lending records/i);
+    assert.doesNotMatch(result.reply, /₹/);
+  });
   it("answers borrower-name questions with names only, never lending totals", async () => {
     const financialSnapshot = structuredClone(snapshot);
     financialSnapshot.collections.lendingLoans[0].borrowerName = "Ravi";
