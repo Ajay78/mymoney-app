@@ -99,6 +99,10 @@ function accountBalances(collections, asOfDate) {
     const amount = toPaise(tx.amount);
     if (amount === null || amount <= 0) { if (tx.accountId || tx.toAccountId) incomplete = true; continue; }
     if (tx.kind === "Transfer") {
+      const source = accountById.get(tx.accountId), destination = accountById.get(tx.toAccountId);
+      const touchesUnopenedCash = [source, destination].some(account =>
+        account?.type === "Cash" && isDate(account.openingDate) && tx.date < account.openingDate);
+      if (touchesUnopenedCash && tx.cashBalanceTreatment !== "include") continue;
       if (canPost(tx.accountId, tx.date, tx.cashBalanceTreatment)) balances.set(tx.accountId, add(balances.get(tx.accountId), -amount));
       if (canPost(tx.toAccountId, tx.date, tx.cashBalanceTreatment)) balances.set(tx.toAccountId, add(balances.get(tx.toAccountId), amount));
     } else if (tx.accountId && canPost(tx.accountId, tx.date, tx.cashBalanceTreatment)) {
