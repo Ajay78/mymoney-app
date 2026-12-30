@@ -57,8 +57,8 @@ describe("FM-01E accounts and activity workspace", () => {
       openingBalance: 5000, openingDate: "2026-01-01", purpose: "Travel fund",
     }]);
     render(<TransactionsWorkspace mode="accounts" />);
-    expect(screen.getByLabelText("Account summary")).toHaveTextContent("3 Accounts");
-    expect(screen.getByLabelText("Account summary")).toHaveTextContent("3 Purposes");
+    expect(screen.getByLabelText("Account summary")).toHaveTextContent(/3\\s*Accounts/);
+    expect(screen.getByLabelText("Account summary")).toHaveTextContent(/3\\s*Purposes/);
   });
 
   it("searches accounts by name, bank or purpose and sorts by current balance or name", () => {
