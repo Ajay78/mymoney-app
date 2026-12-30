@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Transaction } from "./ledger";
-import { buildRecurringMonthlyEstimate, buildReportAlerts, buildReportMonth, buildSixMonthTrend, reportCsvRows } from "./reports";
+import { buildLifetimeTotals, buildRecurringMonthlyEstimate, buildReportAlerts, buildReportMonth, buildSixMonthTrend, reportCsvRows } from "./reports";
 
 const tx = (id: string, kind: string, amount: number, date: string, category = "General", extra: Partial<Transaction> = {}): Transaction =>
   ({ id, kind, amount, date, category, title: id, ...extra });
