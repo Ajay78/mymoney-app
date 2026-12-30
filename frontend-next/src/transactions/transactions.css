@@ -518,3 +518,41 @@
   border-color: #3b515b;
 }
 
+
+
+/* Final cascade guard: keep the Accounts total tile and every text layer paired. */
+.transactions-workspace .tw-account-overview > article.tw-account-overview-tile {
+  --tw-overview-bg: #172b36;
+  --tw-overview-text: #f4f5ef;
+  --tw-overview-muted: #c4d0cb;
+  --tw-overview-accent: #c7f36b;
+  --tw-overview-border: #ffffff38;
+  background: var(--tw-overview-bg) !important;
+  color: var(--tw-overview-text) !important;
+  border-color: #3b515b !important;
+}
+.transactions-workspace .tw-account-overview > article.tw-account-overview-tile .tw-account-overview-heading > span:first-child,
+.transactions-workspace .tw-account-overview > article.tw-account-overview-tile .tw-account-overview-breakdown > div > span,
+.transactions-workspace .tw-account-overview > article.tw-account-overview-tile .tw-account-overview-stats > div > span {
+  color: var(--tw-overview-muted) !important;
+}
+.transactions-workspace .tw-account-overview > article.tw-account-overview-tile .tw-account-overview-heading .tw-account-overview-eyebrow,
+.transactions-workspace .tw-account-overview > article.tw-account-overview-tile .tw-account-overview-stats > div > strong {
+  color: var(--tw-overview-accent) !important;
+}
+.transactions-workspace .tw-account-overview > article.tw-account-overview-tile .tw-account-overview-total,
+.transactions-workspace .tw-account-overview > article.tw-account-overview-tile .tw-account-overview-breakdown > div > strong {
+  color: var(--tw-overview-text) !important;
+}
+.transactions-workspace .tw-account-overview > article.tw-account-overview-tile .tw-account-overview-breakdown > div {
+  border-color: var(--tw-overview-border);
+  background: #ffffff0d;
+}
+[data-theme="dark"] .transactions-workspace .tw-account-overview > article.tw-account-overview-tile {
+  --tw-overview-bg: #111f28;
+  --tw-overview-text: #f7f8f3;
+  --tw-overview-muted: #d0dad5;
+  --tw-overview-accent: #d2fa7d;
+  --tw-overview-border: #ffffff45;
+  background: var(--tw-overview-bg) !important;
+}
