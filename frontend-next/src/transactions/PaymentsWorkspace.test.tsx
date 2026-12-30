@@ -107,6 +107,11 @@ describe("FM-01F Payments & Recurring workspace", () => {
     expect(screen.getAllByText("Quarterly insurance").length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "Make payment" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Mark missed" })).toBeInTheDocument();
+    const makePayment = screen.getAllByRole("button", { name: "Make payment" })[0];
+    fireEvent.click(makePayment);
+    const occurrenceTile = makePayment.closest("article");
+    expect(occurrenceTile?.querySelector("form.occurrence-payment-form")).toBeInTheDocument();
+    expect(occurrenceTile?.querySelector("h3")).toHaveTextContent("Record payment · Rent");
     expect(getWorkspaceSnapshot().recurringOccurrences.some(item => item.id === "hydrated-quarterly::" + dueDate)).toBe(true);
   });
 
