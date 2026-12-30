@@ -13,7 +13,7 @@ function validDate(value) {
 function amountToMinor(value) {
   if (typeof value !== "number" && typeof value !== "string") return null;
   if (typeof value === "number" && !Number.isFinite(value)) return null;
-  const match = /^([+-]?)(\d+)(?:\\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(String(value));
+  const match = /^([+-]?)(\d+)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(String(value));
   if (!match) return null;
   const exponent = Number(match[4] ?? "0");
   if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 1000) return null;
