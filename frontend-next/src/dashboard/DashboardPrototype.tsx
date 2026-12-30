@@ -14,12 +14,13 @@ const periods: DashboardPeriod[] = ["This month", "Previous month", "Overall"];
 type SectionKey = "assets" | "flow" | "attention" | "goals" | "activity" | "history" | "categories";
 const sectionLabels: Record<SectionKey, string> = { assets: "Financial position", flow: "Monthly money flow", attention: "On your radar", goals: "Goals & progress", activity: "Recent activity", history: "Past six months", categories: "Spending categories" };
 const dateLabel = (value: string) => new Date(`${value}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+const addDays = (value: string, days: number) => { const date = new Date(`${value}T00:00:00Z`); date.setUTCDate(date.getUTCDate() + days); return date.toISOString().slice(0, 10); };
 const signedActivityAmount = (value: number, tone: string) => {
   const amount = money(Math.abs(minorUnitsToRupeeNumber(assertMinorUnits(value))));
   return tone === "transfer" ? `↔ ${amount}` : value >= 0 ? `+${amount}` : `−${amount}`;
 };
 
-export default function DashboardPrototype({ onNavigate = (section) => { window.location.assign(section === "dashboard" ? "/" : `/?section=${section}`); }, theme = "light", onThemeChange = () => undefined }: { onNavigate?: (section: "dashboard" | "activity" | "accounts" | "more") => void; theme?: "light" | "dark"; onThemeChange?: (theme: "light" | "dark") => void } = {}) {
+export default function DashboardPrototype({ onNavigate = (section) => { window.location.assign(section === "dashboard" ? "/" : `/?section=${section}`); }, theme = "light", onThemeChange = () => undefined }: { onNavigate?: (section: "dashboard" | "activity" | "accounts" | "more" | "recurring") => void; theme?: "light" | "dark"; onThemeChange?: (theme: "light" | "dark") => void } = {}) {
   const workspace = useSyncExternalStore(subscribeWorkspace, getWorkspaceSnapshot, getWorkspaceSnapshot);
   const storageError = getStorageError();
   const [period, setPeriod] = useState<DashboardPeriod>("This month");
@@ -54,6 +55,12 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   const denominator = Math.max(income, expenses + investments, 1);
   const flowWidths = [expenses / denominator * 100, investments / denominator * 100, Math.max(0, surplus) / denominator * 100];
   const activity = showAllActivity ? model.recentActivity : model.recentActivity.slice(0, 4);
+  const radarEndDate = addDays(today, 5);
+  const radarPayments = model.upcomingPayments.filter((item) => item.overdue || item.dueDate <= radarEndDate);
+  const overduePayments = radarPayments.filter((item) => item.overdue);
+  const dueTodayPayments = radarPayments.filter((item) => !item.overdue && item.dueDate === today);
+  const upcomingRadarPayments = radarPayments.filter((item) => !item.overdue && item.dueDate > today);
+  const radarTotalMinor = radarPayments.reduce((total, item) => total + item.amountMinor, 0);
 
   return (
     <div className="dashboard-prototype" data-theme={theme}>
@@ -112,9 +119,16 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
           </section>}
 
           {visibleSections.attention && <section className="dp-attention" aria-labelledby="dp-attention-title">
-            <div className="dp-attention-heading"><div><p className="dp-eyebrow">ON YOUR RADAR</p><h2 id="dp-attention-title">Worth a look.</h2></div><span className="dp-attention-count">—</span></div>
-            {model.upcomingPayments.length === 0 ? <article className="dp-empty-state"><strong>No upcoming payments</strong><p>Your pending commitments and active recurring reminders will appear here.</p></article> : <div className="dp-upcoming-list">{model.upcomingPayments.map((item) => <article className="dp-upcoming-item" key={item.id}><div><strong>{item.name}</strong><small>{item.kind} · {dateLabel(item.dueDate)}{item.overdue ? " · Overdue" : ""}</small></div><strong>{mask(moneyMinor(item.amountMinor))}</strong></article>)}</div>}
-            <button className="dp-text-link" type="button" onClick={() => onNavigate("activity")}>Review your money activity <span>↗</span></button>
+            <div className="dp-attention-heading"><div><p className="dp-eyebrow">PAYMENT RADAR</p><h2 id="dp-attention-title">Stay ahead of bills.</h2><p className="dp-attention-subtitle">Overdue, due today and the next 5 days.</p></div><span className="dp-attention-count">{radarPayments.length}</span></div>
+            {radarPayments.length === 0 ? <article className="dp-radar-empty"><span aria-hidden="true">✓</span><div><strong>You're clear for now</strong><p>No overdue or upcoming payments in the next five days.</p></div></article> : <>
+              <div className="dp-radar-total"><span>AMOUNT TO COVER</span><strong>{mask(moneyMinor(radarTotalMinor))}</strong><small>{radarPayments.length} pending {radarPayments.length === 1 ? "payment" : "payments"}</small></div>
+              <div className="dp-radar-groups">
+                {overduePayments.length > 0 && <div className="dp-radar-group"><h3><span className="dp-radar-dot overdue" />Overdue <b>{overduePayments.length}</b></h3>{overduePayments.map(item => <article className="dp-radar-item overdue" key={item.id}><div><strong>{item.name}</strong><small>{item.kind} · Due {dateLabel(item.dueDate)}</small></div><strong>{mask(moneyMinor(item.amountMinor))}</strong></article>)}</div>}
+                {dueTodayPayments.length > 0 && <div className="dp-radar-group"><h3><span className="dp-radar-dot today" />Due today <b>{dueTodayPayments.length}</b></h3>{dueTodayPayments.map(item => <article className="dp-radar-item today" key={item.id}><div><strong>{item.name}</strong><small>{item.kind} · {dateLabel(item.dueDate)}</small></div><strong>{mask(moneyMinor(item.amountMinor))}</strong></article>)}</div>}
+                {upcomingRadarPayments.length > 0 && <div className="dp-radar-group"><h3><span className="dp-radar-dot upcoming" />Next 5 days <b>{upcomingRadarPayments.length}</b></h3>{upcomingRadarPayments.map(item => <article className="dp-radar-item" key={item.id}><div><strong>{item.name}</strong><small>{item.kind} · {dateLabel(item.dueDate)}</small></div><strong>{mask(moneyMinor(item.amountMinor))}</strong></article>)}</div>}
+              </div>
+            </>}
+            <button className="dp-text-link" type="button" onClick={() => onNavigate("recurring")}>Open Payments &amp; Recurring <span>↗</span></button>
           </section>}
         </div>
 
