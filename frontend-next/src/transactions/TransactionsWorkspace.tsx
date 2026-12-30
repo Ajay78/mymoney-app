@@ -64,7 +64,7 @@ function BankMark({ institution, cash = false }: { institution: string; cash?: b
     : <span className="tw-bank-fallback" aria-label={institution || "Other bank"}>BK</span>;
 }
 
-export default function TransactionsWorkspace({ mode, focusTransactionId = null, onFocusHandled }: { mode: Mode; focusTransactionId?: string | null; onFocusHandled?: () => void }) {
+export default function TransactionsWorkspace({ mode, focusTransactionId = null, onFocusHandled, initialTransactionKind = null, onInitialTransactionKindHandled }: { mode: Mode; focusTransactionId?: string | null; onFocusHandled?: () => void; initialTransactionKind?: TransactionKind | null; onInitialTransactionKindHandled?: () => void }) {
   const [accounts, setAccountsState] = useState<Account[]>(getSharedAccounts);
   const [workspaceRevision, setWorkspaceRevision] = useState(0);
   const [transactions, setTransactionsState] = useState<Transaction[]>(getSharedTransactions);
@@ -194,6 +194,30 @@ export default function TransactionsWorkspace({ mode, focusTransactionId = null,
     setBulkCategory("");
     setFormError("");
   }, [mode]);
+
+  useEffect(() => {
+    if (mode !== "activity" || !initialTransactionKind) return;
+    const preferredSources = accounts.filter((account) => initialTransactionKind === "Transfer" || lastUsedPaymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash");
+    const preferredSource = preferredSources.find((account) => account.id === lastUsedSourceId) ?? preferredSources[0];
+    setPendingBalanceConfirmation(null);
+    setEditingTransactionId(null);
+    setIsDuplicatingTransaction(false);
+    setAccountAddMoneyTargetId(null);
+    setTransactionKind(initialTransactionKind);
+    setPaymentMode(initialTransactionKind === "Income" || initialTransactionKind === "Expense" ? lastUsedPaymentMode : "Account");
+    setSourceId(preferredSource?.id ?? "");
+    setDestinationId(accounts.find((account) => account.id !== preferredSource?.id)?.id ?? "");
+    setAmount("");
+    setDate(today);
+    setTitle("");
+    setCategory(initialTransactionKind === "Transfer" ? "" : transactionCategories[initialTransactionKind][0]);
+    setSplitExpense(false);
+    setAllocationDrafts([]);
+    setNotes("");
+    setShowTransactionForm(true);
+    setFormError("");
+    onInitialTransactionKindHandled?.();
+  }, [initialTransactionKind, mode]);
 
   const sourceOptions = transactionKind === "Transfer" ? accounts : accounts.filter((account) => paymentMode === "Cash" ? account.type === "Cash" : account.type !== "Cash");
   const destinationOptions = accounts;
