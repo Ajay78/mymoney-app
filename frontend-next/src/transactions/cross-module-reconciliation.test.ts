@@ -105,6 +105,8 @@ describe("shared cross-module financial fixture", () => {
     }];
     const wealthBefore = selectWealthModel(workspace, asOfDate);
     const wealthAfter = selectWealthModel(planned, asOfDate);
+    expect(wealthBefore.bankCashPaise).toBe(dashboard.bankBalanceMinor + dashboard.cashBalanceMinor);
+    expect(wealthBefore.totals.assetsPaise).toBe(wealthBefore.bankCashPaise + wealthBefore.holdingsPaise + wealthBefore.manualAssetsPaise + wealthBefore.lendingReceivablesPaise);
     expect(wealthAfter.totals.netWorthPaise).toBe(wealthBefore.totals.netWorthPaise);
     expect(selectUpcomingCommitments(planned, asOfDate).map(item => item.name)).toEqual(["Internet", "Insurance premium"]);
   });
