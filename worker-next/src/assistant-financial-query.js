@@ -649,7 +649,7 @@ function chooseIntent(message) {
   if (/budget|planned vs actual|budget remaining/.test(query)) return "budgets";
   if (/saving goal|savings goal|goal progress|goal contribution|how much.*saved/.test(query)) return "goals";
   if (/forecast|projected cash flow|next 30 days|next month cash flow/.test(query)) return "forecast";
-  if (/recurring|payments?|upcoming payment|upcoming bill|payment due|commitment|emi due|calendar/.test(query)) return "payments";
+  if (/recurring|payments?|bills?|upcoming payment|upcoming bill|payment due|commitment|emi due|calendar/.test(query)) return "payments";
   if (/account balance|bank balance|cash balance|how much.*accounts|how much.*(bank|cash|account)|balance by account/.test(query)) return "accounts";
   if (/income|salary|cash flow|report|trend|month over month/.test(query)) return "income";
   if (/spend|expense|monthly expense|monthly spending|category spend/.test(query)) return "spending";
