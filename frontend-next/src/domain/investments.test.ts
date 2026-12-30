@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assertMinorUnits } from "./money";
-import { calculateHoldingPosition, calculateWealthTotals, createBasisAdjustment, upsertManualValuation, type InvestmentHolding } from "./investments";
+import { calculateHoldingPosition, calculateReturnPercentage, calculateWealthTotals, createBasisAdjustment, upsertManualValuation, type InvestmentHolding } from "./investments";
 
 const holding: InvestmentHolding = {
   id:"mf-1", name:"Index Fund", type:"Mutual Fund",
@@ -8,6 +8,11 @@ const holding: InvestmentHolding = {
   openingValuationDate:null,
 };
 describe("FM-01H investment position rules", () => {
+  it("calculates gain/loss percentage against invested basis and handles zero basis", () => {
+    expect(calculateReturnPercentage(assertMinorUnits(10000), assertMinorUnits(12500))).toBe(25);
+    expect(calculateReturnPercentage(assertMinorUnits(10000), assertMinorUnits(8000))).toBe(-20);
+    expect(calculateReturnPercentage(assertMinorUnits(0), assertMinorUnits(8000))).toBeNull();
+  });
   it("preserves an undated opening value and adds explicitly linked contributions", () => {
     const position = calculateHoldingPosition(holding, [], [
       { id:"c1", holdingId:"mf-1", transactionId:"tx1", date:"2026-01-10", createdAt:"2026-01-10T10:00:00Z", amountPaise:assertMinorUnits(50000) },

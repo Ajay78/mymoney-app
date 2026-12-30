@@ -47,6 +47,13 @@ export interface HoldingPosition {
   valuationDate: string | null;
   valuationIsUndated: boolean;
 }
+
+/** Simple gain/loss percentage against the recorded invested basis; null when no basis exists. */
+export function calculateReturnPercentage(investedPaise: MinorUnits, currentValuePaise: MinorUnits): number | null {
+  const invested = safeAmount(investedPaise);
+  const current = safeAmount(currentValuePaise);
+  return invested > 0 ? ((current - invested) / invested) * 100 : null;
+}
 const validDate = (value: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(value + "T00:00:00.000Z");

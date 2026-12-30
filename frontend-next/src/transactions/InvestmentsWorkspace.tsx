@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
-  calculateHoldingPosition, createBasisAdjustment, upsertManualValuation,
+  calculateHoldingPosition, calculateReturnPercentage, createBasisAdjustment, upsertManualValuation,
   type HoldingType, type InvestmentHolding, type InvestmentHoldingDetails,
 } from "../domain/investments";
 import { assertMinorUnits, minorUnitsToRupees, rupeesToMinorUnits } from "../domain/money";
 import { fetchMutualFundValuation, fetchMutualFundValuationBySchemeCode, prefetchMutualFundNavFeed, searchMutualFundSchemes } from "../domain/mutual-fund-nav";
 import { fetchNseStockQuotes } from "../domain/nse-stock-quotes";
 import { calculateDigitalGoldValuePaise, fetchDigitalGoldBenchmark } from "../domain/digital-gold-rates";
-import { getWorkspaceSnapshot, linkInvestmentContribution, setSharedInvestmentRecords, subscribeWorkspace } from "./store";
+import { getWorkspaceSnapshot, linkInvestmentContribution, recordInvestmentContribution, setSharedInvestmentRecords, subscribeWorkspace } from "./store";
 import "./investments-workspace.css";
 
 const types: HoldingType[] = ["Mutual Fund", "Stocks", "EPF/PPF", "Gold", "Other"];
@@ -70,6 +70,10 @@ const makeId = (prefix: string) => `${prefix}-${Date.now()}-${Math.random().toSt
 const money = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(Number(minorUnitsToRupees(paise as never)));
 const moneyCompact = (paise: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", notation: "compact", compactDisplay: "short", maximumFractionDigits: 2 }).format(Number(minorUnitsToRupees(paise as never)));
 const amountInput = (paise: number) => minorUnitsToRupees(paise as never);
+const returnLabel = (investedPaise: number, currentValuePaise: number) => {
+  const value = calculateReturnPercentage(assertMinorUnits(investedPaise), assertMinorUnits(currentValuePaise));
+  return value === null ? "—" : `${value > 0 ? "+" : ""}${value.toFixed(2)}%`;
+};
 const validDate = (value: string) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(value + "T00:00:00.000Z");
@@ -87,13 +91,17 @@ export default function InvestmentsWorkspace() {
   const [openingValue, setOpeningValue] = useState("");
   const [openingDate, setOpeningDate] = useState("");
   const [holdingDetails, setHoldingDetails] = useState<InvestmentHoldingDetails>({});
-  const [detailPanel, setDetailPanel] = useState<"valuation" | "basis" | "link" | "history">("valuation");
+  const [detailPanel, setDetailPanel] = useState<"valuation" | "basis" | "link" | "history" | "contribute">("valuation");
   const [valuationDate, setValuationDate] = useState(today());
   const [valuationValue, setValuationValue] = useState("");
   const [valuationNote, setValuationNote] = useState("");
   const [basisTarget, setBasisTarget] = useState("");
   const [basisReason, setBasisReason] = useState("");
   const [transactionId, setTransactionId] = useState("");
+  const [contributionAmount, setContributionAmount] = useState("");
+  const [contributionDate, setContributionDate] = useState(today());
+  const [contributionAccountId, setContributionAccountId] = useState("");
+  const [savingContribution, setSavingContribution] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
@@ -144,6 +152,7 @@ export default function InvestmentsWorkspace() {
   }, [name, type, showHoldingForm, selectedSchemeCode]);
 
   const holdings = data.investmentHoldings.filter(item => !item.archived);
+  const archivedHoldings = data.investmentHoldings.filter(item => item.archived);
   const positions = useMemo(() => holdings.map(holding => ({
     holding,
     position: calculateHoldingPosition(holding, data.investmentValuations, data.investmentContributions, data.investmentBasisAdjustments),
@@ -153,6 +162,7 @@ export default function InvestmentsWorkspace() {
   const selectedPosition = positions.find(item => item.holding.id === selectedId)?.position ?? null;
   const linkedTransactions = new Set(data.investmentContributions.map(item => item.transactionId));
   const eligibleTransactions = data.transactions.filter(item => item.kind === "Investment" && !item.systemManaged && !item.linkedRecordType && !item.recurringTemplateId && !item.recurringOccurrenceId && !item.lendingLoanId && !item.plannedPaymentId && item.amount > 0 && item.date <= today() && !linkedTransactions.has(item.id));
+  const contributionAccounts = data.accounts.filter(item => ["Savings", "Current", "Investment"].includes(item.type));
 
   async function refreshNseStockValues() {
     if (refreshingStocks) return;
@@ -285,6 +295,37 @@ export default function InvestmentsWorkspace() {
     setInvested(amountInput(holding.openingInvestedPaise)); setOpeningValue(amountInput(holding.openingValuePaise));
     setOpeningDate(holding.openingValuationDate ?? ""); setHoldingDetails({ ...(holding.details ?? {}) }); setSelectedSchemeCode(Number(holding.details?.schemeCode) || null); setShowHoldingForm(true); clearMessages();
   }
+  function restoreHolding(holding: InvestmentHolding) {
+    try {
+      setSharedInvestmentRecords({
+        investmentHoldings: data.investmentHoldings.map(item => item.id === holding.id ? { ...item, archived: false } : item),
+      }, `Restore investment holding: ${holding.name}`);
+      setNotice(`${holding.name} restored to active Investments and Wealth totals.`);
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not restore this holding.");
+    }
+  }
+
+  function archiveHolding(holding: InvestmentHolding) {
+    const position = calculateHoldingPosition(holding, data.investmentValuations, data.investmentContributions, data.investmentBasisAdjustments);
+    const contributionCount = data.investmentContributions.filter(item => item.holdingId === holding.id).length;
+    const confirmed = window.confirm(
+      `Archive ${holding.name}? This removes its ₹${money(position.currentValuePaise)} current value and ₹${money(position.investedPaise)} invested basis from active portfolio / Wealth totals. ${contributionCount} linked contribution record(s), valuations and audit history will be retained. No Activity transaction or account balance will be changed. You can restore this holding later.`
+    );
+    if (!confirmed) return;
+    try {
+      setSharedInvestmentRecords({
+        investmentHoldings: data.investmentHoldings.map(item => item.id === holding.id ? { ...item, archived: true } : item),
+      }, `Archive investment holding: ${holding.name}`);
+      setSelectedId(null);
+      setNotice(`${holding.name} archived. Its history and linked transactions were retained.`);
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not archive this holding.");
+    }
+  }
+
   async function saveHolding(event: React.FormEvent) {
     event.preventDefault();
     if (savingHolding) return;
@@ -344,6 +385,27 @@ export default function InvestmentsWorkspace() {
       setBasisTarget(""); setBasisReason(""); setNotice("Invested basis corrected. No Activity transaction or account balance was changed."); setError("");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not correct invested basis."); }
   }
+  function saveContribution(event: React.FormEvent) {
+    event.preventDefault();
+    if (!selected || savingContribution) return;
+    setSavingContribution(true);
+    try {
+      const amount = Number(contributionAmount);
+      recordInvestmentContribution(selected.id, {
+        amount, date: contributionDate, accountId: contributionAccountId,
+      }, makeId("contribution"));
+      setContributionAmount("");
+      setContributionDate(today());
+      setContributionAccountId("");
+      setNotice(`Contribution recorded for ${selected.name}. One Investment transaction and one holding link were saved together.`);
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not record this contribution.");
+    } finally {
+      setSavingContribution(false);
+    }
+  }
+
   function linkTransaction(event: React.FormEvent) {
     event.preventDefault();
     if (!selected || !transactionId) return;
@@ -362,7 +424,7 @@ export default function InvestmentsWorkspace() {
     <div className="investment-summary-grid">
       <article className="investment-summary-card"><span>Current value</span><strong title={money(totals.value)}>{moneyCompact(totals.value)}</strong><small>{holdings.length} active {holdings.length === 1 ? "holding" : "holdings"}</small></article>
       <article className="investment-summary-card"><span>Invested amount</span><strong title={money(totals.invested)}>{moneyCompact(totals.invested)}</strong><small>Includes explicitly linked contributions and basis corrections</small></article>
-      <article className="investment-summary-card"><span>Overall gain / loss</span><strong className={totals.value >= totals.invested ? "positive" : "negative"} title={money(totals.value - totals.invested)}>{moneyCompact(totals.value - totals.invested)}</strong><small>Based on your latest recorded valuations</small></article>
+      <article className="investment-summary-card"><span>Overall gain / loss</span><strong className={totals.value >= totals.invested ? "positive" : "negative"} title={money(totals.value - totals.invested)}>{moneyCompact(totals.value - totals.invested)}</strong><small>{returnLabel(totals.invested, totals.value)} return on invested amount · latest recorded valuations</small></article>
     </div>
     <div className="investment-toolbar"><div><h2>Your holdings</h2><p>Each holding keeps its own valuation and activity history.</p></div><div className="investment-toolbar-actions"><button type="button" className="investment-secondary" onClick={refreshMutualFundNavs} disabled={refreshing || !holdings.some(item => item.type === "Mutual Fund")}>{refreshing ? "Refreshing…" : "↻ Refresh NAVs"}</button><button type="button" className="investment-secondary" onClick={refreshNseStockValues} disabled={refreshingStocks || !holdings.some(item => item.type === "Stocks" && (item.details?.exchange ?? "NSE").trim().toUpperCase() === "NSE")}>{refreshingStocks ? "Refreshing…" : "↻ Refresh NSE stocks"}</button><button type="button" className="investment-secondary" onClick={refreshDigitalGoldValues} disabled={refreshingGold || !holdings.some(item => item.type === "Gold" && isDigitalGold(item))}>{refreshingGold ? "Refreshing…" : "↻ Refresh digital gold"}</button><button type="button" className="investment-primary" onClick={startCreate}>＋ Add holding</button></div></div>
     {showHoldingForm && <form className="investment-form-panel" onSubmit={saveHolding}>
@@ -389,6 +451,8 @@ export default function InvestmentsWorkspace() {
         const active = selectedId === holding.id;
         const contributionCount = data.investmentContributions.filter(item => item.holdingId === holding.id).length;
         const latestDate = position.valuationDate ? new Date(`${position.valuationDate}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Undated opening value";
+        const latestValuation = data.investmentValuations.filter(item => item.holdingId === holding.id).sort((a,b) => a.effectiveDate.localeCompare(b.effectiveDate) || a.createdAt.localeCompare(b.createdAt)).at(-1);
+        const valuationSource = latestValuation ? ({ amfi: "AMFI NAV", mfapi: "MFapi.in NAV", "nse-ltp": "NSE delayed LTP", "nse-close": "NSE close", nse: "NSE close", "gold-benchmark": "Indicative gold benchmark" } as Record<string,string>)[latestValuation.source ?? "manual"] ?? "Manual valuation" : "Opening value";
         return <article className={`investment-holding-card${active ? " selected" : ""}`} key={holding.id}>
           <button type="button" className="investment-holding-main" onClick={() => { setSelectedId(active ? null : holding.id); clearMessages(); }}>
             <span className="investment-holding-symbol">{holding.type === "Mutual Fund" ? "MF" : holding.type === "EPF/PPF" ? "PF" : holding.type === "Stocks" ? "ST" : holding.type.slice(0,2).toUpperCase()}</span>
@@ -397,17 +461,25 @@ export default function InvestmentsWorkspace() {
             <span className="investment-holding-chevron">{active ? "−" : "+"}</span>
           </button>
           {active && <div className="investment-detail">
-            <div className="investment-detail-metrics"><div><span>Invested</span><strong title={money(position.investedPaise)}>{moneyCompact(position.investedPaise)}</strong></div><div><span>Gain / loss</span><strong className={position.currentValuePaise >= position.investedPaise ? "positive" : "negative"} title={money(position.currentValuePaise - position.investedPaise)}>{moneyCompact(position.currentValuePaise - position.investedPaise)}</strong></div><div><span>Latest valuation</span><strong>{latestDate}</strong></div></div>
+            <div className="investment-detail-metrics"><div><span>Invested</span><strong title={money(position.investedPaise)}>{moneyCompact(position.investedPaise)}</strong></div><div><span>Gain / loss</span><strong className={position.currentValuePaise >= position.investedPaise ? "positive" : "negative"} title={money(position.currentValuePaise - position.investedPaise)}>{moneyCompact(position.currentValuePaise - position.investedPaise)}</strong></div><div><span>Return</span><strong className={position.currentValuePaise >= position.investedPaise ? "positive" : "negative"}>{returnLabel(position.investedPaise, position.currentValuePaise)}</strong></div><div><span>Latest valuation</span><strong>{latestDate}</strong><small>{valuationSource}</small></div></div>
             {position.valuationIsUndated && <p className="investment-note">This holding's opening value has no reliable date. Add a dated valuation when you have one.</p>}
-            <div className="investment-detail-actions"><button type="button" className="investment-secondary" onClick={() => startEdit(holding)}>Edit details</button></div>
+            <div className="investment-detail-actions"><button type="button" className="investment-secondary" onClick={() => startEdit(holding)}>Edit details</button><button type="button" className="investment-secondary" onClick={() => archiveHolding(holding)}>Archive holding</button></div>
             {holding.details && Object.entries(holding.details).some(([, value]) => value) && <div className="investment-category-details">{categoryFields[holding.type].filter(field => holding.details?.[field.key]).map(field => <div key={field.key}><span>{field.label}</span><strong>{holding.details?.[field.key]}</strong></div>)}</div>}
             <div className="investment-detail-tabs" role="group" aria-label="Holding actions">
-              <button type="button" className={detailPanel === "valuation" ? "active" : ""} onClick={() => setDetailPanel("valuation")}>Valuation</button>
+              <button type="button" className={detailPanel === "contribute" ? "active" : ""} onClick={() => setDetailPanel("contribute")}>Record contribution</button><button type="button" className={detailPanel === "valuation" ? "active" : ""} onClick={() => setDetailPanel("valuation")}>Valuation</button>
               <button type="button" className={detailPanel === "basis" ? "active" : ""} onClick={() => setDetailPanel("basis")}>Invested amount</button>
               <button type="button" className={detailPanel === "link" ? "active" : ""} onClick={() => setDetailPanel("link")}>Link activity</button>
               <button type="button" className={detailPanel === "history" ? "active" : ""} onClick={() => setDetailPanel("history")}>History</button>
             </div>
             <div className="investment-action-grid">
+              {detailPanel === "contribute" && <form className="investment-inline-form investment-contribution-form" onSubmit={saveContribution}>
+                <h4>Record a contribution</h4>
+                <p className="investment-contribution-explainer">This creates one Investment transaction against the account you choose and links it to this holding in the same save. The account balance is checked first.</p>
+                <label>Amount (₹)<input type="number" inputMode="decimal" min="0.01" step="0.01" value={contributionAmount} onChange={event => setContributionAmount(event.target.value)} placeholder="0.00" required /></label>
+                <label>Contribution date<input type="date" max={today()} value={contributionDate} onChange={event => setContributionDate(event.target.value)} required /></label>
+                <label>Paid from account<select value={contributionAccountId} onChange={event => setContributionAccountId(event.target.value)} required><option value="">Choose account</option>{contributionAccounts.map(account => <option key={account.id} value={account.id}>{account.name} · {account.type}</option>)}</select></label>
+                <button type="submit" className="investment-secondary" disabled={savingContribution || !contributionAccountId}>{savingContribution ? "Saving…" : "Record contribution"}</button>
+              </form>}
               {detailPanel === "valuation" && <form className="investment-inline-form" onSubmit={saveValuation}>
                 <h4>Update valuation</h4><label>As of date<input type="date" value={valuationDate} max={today()} onChange={e => setValuationDate(e.target.value)} required /></label>
                 <label>Current value (₹)<input type="number" inputMode="decimal" min="0" step="0.01" value={valuationValue} onChange={e => setValuationValue(e.target.value)} placeholder="0.00" required /></label>
@@ -432,6 +504,13 @@ export default function InvestmentsWorkspace() {
         </article>;
       })}
     </div>
+    {archivedHoldings.length > 0 && <section className="investment-archived-section" aria-label="Archived holdings">
+      <div className="investment-archived-heading"><h3>Archived holdings</h3><span>{archivedHoldings.length}</span></div>
+      {archivedHoldings.map(holding => <div className="investment-archived-row" key={holding.id}>
+        <div><strong>{holding.name}</strong><small>{holding.type} · History retained</small></div>
+        <button type="button" className="investment-secondary" onClick={() => restoreHolding(holding)}>Restore</button>
+      </div>)}
+    </section>}
     {error && <p className="investment-message error" role="alert">{error}</p>}
     {notice && <p className="investment-message success" role="status">{notice}</p>}
     <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. For mutual funds, enter the exact scheme name (including Direct/Regular and Growth/IDCW) and units held under More details. Refresh NAVs fetches the latest published AMFI NAV and multiplies it by those units. NSE stock values can be refreshed on demand; non-provider digital gold can be refreshed using Bhavflow’s indicative Indian gold rates (CC BY 4.0, https://bhavflow.com/data/); CRED/SafeGold holdings must use the provider-displayed sell-back value entered manually because benchmark rates do not represent their redemption price. Physical gold and other assets remain manual.</p>
