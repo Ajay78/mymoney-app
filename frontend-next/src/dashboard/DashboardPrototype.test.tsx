@@ -136,14 +136,14 @@ describe("DashboardPrototype", () => {
     expect(screen.getByText("Your money, decoded.")).toBeInTheDocument();
   });
 
-  it("hands Quick Capture to the existing entry workflow without saving", () => {
+  it("opens the existing entry workflow immediately when a Quick Capture type is selected", () => {
     const onQuickAdd = vi.fn();
     render(<DashboardPrototype onQuickAdd={onQuickAdd} />);
     fireEvent.click(screen.getByRole("button", { name: /Add a record/i }));
     fireEvent.click(screen.getByRole("button", { name: /Expense/ }));
-    expect(screen.getByRole("button", { name: /Continue to entry form/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Continue to entry form/ }));
     expect(onQuickAdd).toHaveBeenCalledWith("Expense");
+    expect(screen.queryByRole("dialog", { name: "What are we recording?" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Continue to entry form/ })).not.toBeInTheDocument();
     expect(getWorkspaceSnapshot().transactions).toHaveLength(2);
   });
 
