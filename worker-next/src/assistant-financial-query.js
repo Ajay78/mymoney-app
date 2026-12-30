@@ -518,7 +518,7 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
   if (goals.incomplete) warnings.push("Some savings-goal entries were incomplete or invalid.");
   if (budgets.incomplete) warnings.push("Some budget amounts were invalid.");
   if (payments.incomplete) warnings.push("Some payment records were incomplete.");
-  if (intent === "forecast" && forecast.incomplete) warnings.push("Some scheduled transaction or recurring records were incomplete; the forecast may be partial.");
+  if ((intent === "forecast" || intent === "overview") && forecast.incomplete) warnings.push("Some scheduled transaction or recurring records were incomplete; the forecast may be partial.");
   const diagnosticCount = (collections.__diagnostics?.structuralIssueCount ?? 0) + (collections.__diagnostics?.financialIssueCount ?? 0);
   if (diagnosticCount) warnings.push("Workspace validation reported " + diagnosticCount + " issue(s); verify the source records before relying on totals.");
 
@@ -562,7 +562,7 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
     answer = "Your recorded financial overview as of " + asOfDate + ": estimated net worth " + formatINR(assets - liabilities.total) + " (bank/Cash " + formatINR(accounts.bankCashTotal) + ", investments " + formatINR(investments.current) + ", principal lent " + formatINR(lending.principal) + ", manual assets " + formatINR(manualAssets) + " less liabilities " + formatINR(liabilities.total) + "). " +
       period + " income " + formatINR(transactionData.income) + ", expenses " + formatINR(transactionData.expenses) + ", net cash flow " + formatINR(transactionData.income - transactionData.expenses) + ". " +
       "Budgets: " + formatINR(budgets.planned) + " planned, " + formatINR(budgets.actual) + " spent. Savings goals: " + formatINR(goals.saved) + " saved against " + formatINR(goals.target) + ". " +
-      "Upcoming known commitments: " + formatINR(payments.due) + ". Recorded unpaid lending interest: " + formatINR(lending.interestPending) + ".";
+      "Upcoming known commitments: " + formatINR(payments.due) + ". Next 30-day forecast: income " + formatINR(forecast.income) + ", outflows " + formatINR(forecast.outflows) + ", net " + formatINR(forecast.net) + ". Recorded unpaid lending interest: " + formatINR(lending.interestPending) + ".";
   } else if (intent === "net_worth") {
     let manualAssets = 0, invalidManualAssets = 0;
     for (const item of rows(collections, "manualAssets")) {
