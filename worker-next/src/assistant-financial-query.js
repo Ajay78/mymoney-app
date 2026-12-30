@@ -252,7 +252,7 @@ function lendingTotals(collections, asOfDate) {
         if (amount === null || amount < 0) { incomplete = true; continue; }
         if (kind === "principal") {
           returned = add(returned, amount);
-          if (amount > 0) interestStart = repayment.date;
+          if (amount > 0 && repayment.date > interestStart) interestStart = repayment.date;
         } else if (kind === "due") storedInterestDue = add(storedInterestDue, amount);
         else if (kind === "received") interestReceived = add(interestReceived, amount);
         else writtenOff = add(writtenOff, amount);
