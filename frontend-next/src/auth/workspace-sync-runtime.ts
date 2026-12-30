@@ -321,7 +321,7 @@ export function workspaceDataMatches(left: WorkspaceSnapshot, right: WorkspaceSn
     && JSON.stringify(toRemoteSettings(left)) === JSON.stringify(toRemoteSettings(right));
 }
 
-function archiveLocalSnapshot(workspaceId: string, snapshot: WorkspaceSnapshot) {
+export function archiveLocalSnapshot(workspaceId: string, snapshot: WorkspaceSnapshot): boolean {
   const archivedAt = new Date().toISOString();
   const key = "mymoney-next:pre-remote-hydration:" + workspaceId + ":" + archivedAt;
   try {
@@ -330,10 +330,11 @@ function archiveLocalSnapshot(workspaceId: string, snapshot: WorkspaceSnapshot) 
       reason: "Preserved before authenticated remote workspace hydration.",
       data: snapshot
     }));
-  } catch (error) {
-    throw new Error(error instanceof Error
-      ? "Could not preserve the existing local workspace before hydration: " + error.message
-      : "Could not preserve the existing local workspace before hydration.");
+    return true;
+  } catch {
+    // The live local workspace remains untouched until an explicit conflict choice.
+    // A browser quota failure must not prevent a safe, non-destructive connection.
+    return false;
   }
 }
 async function readRemote(workspaceId: string, auditLog: WorkspaceSnapshot["auditLog"]): Promise<{ snapshot: WorkspaceSnapshot; state: WorkspaceSyncState; response: WorkspaceSnapshotResponse }> {
@@ -382,17 +383,23 @@ async function performWorkspaceSyncConnect(
       return;
     }
     const localSnapshot = getLocal();
-    archiveLocalSnapshot(current.workspaceId, localSnapshot);
+    const matchesRemote = workspaceDataMatches(localSnapshot, remote.snapshot);
+    // Identical financial data needs no duplicate archive. This avoids consuming
+    // localStorage quota on every first authenticated connection.
+    const archived = matchesRemote || archiveLocalSnapshot(current.workspaceId, localSnapshot);
     activeWorkspaceId = current.workspaceId; baseSnapshot = remote.snapshot; baseSettings = remote.response.settings ?? {}; workspaceState = remote.state;
     bootstrapped = true;
-    if (!workspaceDataMatches(localSnapshot, remote.snapshot)) {
-      // There is no common revision proving which copy is newer. Preserve the device
-      // copy in place and require an explicit choice instead of silently hydrating.
+    if (!matchesRemote) {
+      // There is no common revision proving which copy is newer. Never replace the
+      // device copy without an explicit choice. If quota prevents an extra archive,
+      // the live local workspace remains in place and the conflict gate stays active.
       latestLocal = localSnapshot;
       conflictBase = remote.snapshot;
       conflictLocal = localSnapshot;
       initialHydrationConflict = true;
-      publish("conflict", "This device has local financial data that differs from the server, but no encrypted pending queue proves how it got there. Both copies are preserved. Choose the device copy or server copy before continuing.");
+      publish("conflict", archived
+        ? "This device has local financial data that differs from the server, but no encrypted pending queue proves how it got there. Both copies are preserved. Choose the device copy or server copy before continuing."
+        : "This device has local financial data that differs from the server. Browser storage is full, so an extra safety archive could not be created. The original device workspace remains untouched. Export the local data or free browser storage before choosing which copy to keep.");
       return;
     }
     initialHydrationConflict = false;
