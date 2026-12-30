@@ -98,7 +98,7 @@ describe("read-only financial question engine", () => {
   it("returns a combined overview across financial modules", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "Give me my complete financial summary" });
     assert.equal(result.financialIntent, "overview");
-    assert.match(result.reply, /estimated net worth of ₹14,700\.00/);
+    assert.match(result.reply, /estimated net worth ₹14,700\.00/);
     assert.match(result.reply, /Budgets: ₹200\.00 planned/);
     assert.match(result.reply, /Upcoming known commitments: ₹600\.00/);
   });
