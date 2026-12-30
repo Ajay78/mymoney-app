@@ -26,6 +26,5 @@ export function sanitizeFinancialAggregate(value){
 }
 export function formatFinancialAggregateForModel(aggregate){
  const safe=sanitizeFinancialAggregate(aggregate);
- return ["Verified read-only financial aggregate from the user's authorised workspace.","Metric: "+safe.label,"Amount: INR "+(safe.amountMinor/100).toFixed(2),safe.period?"Period: "+safe.period:null,"As of: "+safe.asOfDate,"Complete: "+(safe.complete?"yes":"no"),safe.limitations.length?"Limitations: "+safe.limitations.join("; "):null,"Calculation version: "+safe.calculationVersion,"Treat these figures as source data; do not recalculate, extrapolate, or infer missing records."].filter(Boolean).join("
-");
+ return ["Verified read-only financial aggregate from the user's authorised workspace.","Metric: "+safe.label,"Amount: INR "+(safe.amountMinor/100).toFixed(2),safe.period?"Period: "+safe.period:null,"As of: "+safe.asOfDate,"Complete: "+(safe.complete?"yes":"no"),safe.limitations.length?"Limitations: "+safe.limitations.join("; "):null,"Calculation version: "+safe.calculationVersion,"Treat these figures as source data; do not recalculate, extrapolate, or infer missing records."].filter(Boolean).join("\n");
 }
