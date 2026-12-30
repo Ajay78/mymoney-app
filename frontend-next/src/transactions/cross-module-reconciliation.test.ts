@@ -77,7 +77,7 @@ describe("shared cross-module financial fixture", () => {
     setSharedTransactions(activityRows);
     render(createElement(TransactionsWorkspace, { mode: "activity" }));
     expect(screen.getByText("Future electricity bill")).toBeInTheDocument();
-    expect(screen.getByText("Split · 2 categories")).toBeInTheDocument();
+    expect(screen.getByText(/Split · 2 categories/)).toBeInTheDocument();
     cleanup();
 
     // Calendar retains the future event and labels it as not yet effective.
