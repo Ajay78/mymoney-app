@@ -164,8 +164,7 @@ describe("read-only financial question engine", () => {
       ...options, message: "Upcoming 2 payments", readWorkspace: async () => financialSnapshot
     });
     assert.equal(result.financialIntent, "upcoming_payment_list");
-    assert.match(result.reply, /Mobile Bill.*2026-12-30.*₹250\.00/);
-    assert.match(result.reply, /Internet.*2026-12-30.*₹100\.00/);
+    assert.match(result.reply, /Internet.*2026-12-30.*₹100\.00.*Mobile Bill.*2026-12-30.*₹250\.00/);
     assert.doesNotMatch(result.reply, /total|₹600\.00|Insurance/);
   });
   it("forecasts the next 30 days from future transactions and recurring schedules", async () => {
