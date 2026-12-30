@@ -152,6 +152,7 @@ export default function InvestmentsWorkspace() {
   }, [name, type, showHoldingForm, selectedSchemeCode]);
 
   const holdings = data.investmentHoldings.filter(item => !item.archived);
+  const archivedHoldings = data.investmentHoldings.filter(item => item.archived);
   const positions = useMemo(() => holdings.map(holding => ({
     holding,
     position: calculateHoldingPosition(holding, data.investmentValuations, data.investmentContributions, data.investmentBasisAdjustments),
@@ -294,6 +295,18 @@ export default function InvestmentsWorkspace() {
     setInvested(amountInput(holding.openingInvestedPaise)); setOpeningValue(amountInput(holding.openingValuePaise));
     setOpeningDate(holding.openingValuationDate ?? ""); setHoldingDetails({ ...(holding.details ?? {}) }); setSelectedSchemeCode(Number(holding.details?.schemeCode) || null); setShowHoldingForm(true); clearMessages();
   }
+  function restoreHolding(holding: InvestmentHolding) {
+    try {
+      setSharedInvestmentRecords({
+        investmentHoldings: data.investmentHoldings.map(item => item.id === holding.id ? { ...item, archived: false } : item),
+      }, `Restore investment holding: ${holding.name}`);
+      setNotice(`${holding.name} restored to active Investments and Wealth totals.`);
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not restore this holding.");
+    }
+  }
+
   function archiveHolding(holding: InvestmentHolding) {
     const position = calculateHoldingPosition(holding, data.investmentValuations, data.investmentContributions, data.investmentBasisAdjustments);
     const contributionCount = data.investmentContributions.filter(item => item.holdingId === holding.id).length;
@@ -491,6 +504,13 @@ export default function InvestmentsWorkspace() {
         </article>;
       })}
     </div>
+    {archivedHoldings.length > 0 && <section className="investment-archived-section" aria-label="Archived holdings">
+      <div className="investment-archived-heading"><h3>Archived holdings</h3><span>{archivedHoldings.length}</span></div>
+      {archivedHoldings.map(holding => <div className="investment-archived-row" key={holding.id}>
+        <div><strong>{holding.name}</strong><small>{holding.type} · History retained</small></div>
+        <button type="button" className="investment-secondary" onClick={() => restoreHolding(holding)}>Restore</button>
+      </div>)}
+    </section>}
     {error && <p className="investment-message error" role="alert">{error}</p>}
     {notice && <p className="investment-message success" role="status">{notice}</p>}
     <p className="investment-footnote">Only explicitly linked Activity transactions affect a holding. Existing Investment records are never matched automatically. For mutual funds, enter the exact scheme name (including Direct/Regular and Growth/IDCW) and units held under More details. Refresh NAVs fetches the latest published AMFI NAV and multiplies it by those units. NSE stock values can be refreshed on demand; non-provider digital gold can be refreshed using Bhavflow’s indicative Indian gold rates (CC BY 4.0, https://bhavflow.com/data/); CRED/SafeGold holdings must use the provider-displayed sell-back value entered manually because benchmark rates do not represent their redemption price. Physical gold and other assets remain manual.</p>
