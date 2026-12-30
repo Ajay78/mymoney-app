@@ -49,7 +49,7 @@ describe("FM-01F Payments & Recurring workspace", () => {
     render(<PaymentsWorkspace />);
     expect(screen.getByText("Payment history · 2")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Undo payment" })).toHaveLength(2);
-    expect(screen.getByText(/External payment/)).toBeInTheDocument();
+    expect(screen.getAllByText(/External payment/)).toHaveLength(2);
   });
 
   it("keeps recurring reminders as templates without creating future occurrence placeholders", () => {
