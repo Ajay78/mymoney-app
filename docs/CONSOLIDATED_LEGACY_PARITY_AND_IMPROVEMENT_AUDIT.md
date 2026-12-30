@@ -321,3 +321,17 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - The PR #376 iPhone staging acceptance gate is complete.
 - The exact-once lifecycle source review found working atomic reversal paths and UI guards, but payment-level history and central link-integrity validation remain open audit items.
 - The consolidated audit is **not complete** until payment-level history/link-integrity disposition and cross-module fixture reconciliation are resolved. Personal Lending remains frozen. No application code, financial records, schema, Cloudflare configuration or production deployment was changed by this documentation update.
+
+
+## 12. Payment history and link-integrity hardening prepared — 30 December 2026
+
+- PR #376 now includes an expandable, payment-by-payment history for one-time commitments and recurring occurrences. Each available payment reference has its own Undo/Unlink action.
+- Existing transaction-ID-only history is also surfaced, including legacy linked Activity transactions when those transactions remain available. Legacy rows are not rewritten or discarded.
+- The workspace store now checks changed payment records and transaction updates for mismatched payment references, missing linked transactions, missing target records, and orphaned payment-history references.
+- Direct Activity edits/deletions of linked planned-payment transactions are rejected; the supported Payments & Recurring Undo/Unlink operation remains the coordinated path that updates both sides together.
+- Regression tests have been added for multiple visible payment entries, individual reversal controls, direct edit/deletion protection, and mismatched payment-reference rejection.
+- The supported existing SIP unlink path is explicitly preserved; unlinking removes the occurrence link while retaining the original Investment transaction.
+- The latest PR #376 commit is \`4994618e90bc85e628d63977219e478aafc4b999\`. TypeScript typecheck and ESLint passed on the preceding CI attempt, but that attempt was cancelled during unit tests after a newer commit arrived. CI run 1621 is queued for the latest commit. Cloudflare Pages staging build is in progress for the latest commit; no successful deployment is claimed yet.
+- No production deployment, Cloudflare configuration, D1 data/schema, or Personal Lending changes were made.
+
+**Updated audit disposition:** the user's iPhone acceptance for payment-source separation is complete. Payment-by-payment history and store-level link-integrity safeguards are implemented in the open PR #376 but await latest CI and staging-preview completion. Cross-module fixture reconciliation remains outstanding, so the consolidated audit is still incomplete.
