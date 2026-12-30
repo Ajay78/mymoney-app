@@ -67,6 +67,24 @@ describe("FM-01F Payments & Recurring workspace", () => {
     expect(getWorkspaceSnapshot().recurringOccurrences.some(item => item.id === "rent-template::" + dueDate)).toBe(true);
   });
 
+
+  it("materializes occurrences when recurring templates arrive after the workspace first mounts", () => {
+    const current = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const due = new Date(current + "T00:00:00Z");
+    due.setUTCDate(due.getUTCDate() - 1);
+    const dueDate = due.toISOString().slice(0, 10);
+    render(<PaymentsWorkspace />);
+    setSharedPlanningRecords({
+      recurringTemplates: [{ id: "hydrated-quarterly", name: "Quarterly insurance", amount: 7300, nextDueDate: dueDate, startDate: dueDate, frequency: "quarterly", kind: "Expense", active: true, endMode: "forever" }],
+    });
+    fireEvent.click(screen.getByRole("tab", { name: "Recurring reminders" }));
+    expect(screen.getByRole("heading", { name: "Due & upcoming occurrences" })).toBeInTheDocument();
+    expect(screen.getByText("Quarterly insurance")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Make payment" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mark missed" })).toBeInTheDocument();
+    expect(getWorkspaceSnapshot().recurringOccurrences.some(item => item.id === "hydrated-quarterly::" + dueDate)).toBe(true);
+  });
+
   it("records a recurring occurrence as externally paid without creating an Activity transaction", () => {
     const current = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const due = new Date(current + "T00:00:00Z");
