@@ -5,11 +5,12 @@ import AssistantPanel from "./AssistantPanel";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe("My Money assistant panel", () => {
-  it("opens with help-only privacy guidance and suggested questions", () => {
+  it("opens with default-off financial consent guidance and suggested questions", () => {
     render(<AssistantPanel section="dashboard" />);
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     expect(screen.getByRole("dialog", { name: "My Money assistant" })).toBeInTheDocument();
-    expect(screen.getByText(/cannot see your accounts, transactions or financial records/i)).toBeInTheDocument();
+    expect(screen.getByText(/By default, the assistant cannot see your financial records/i)).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /Allow one-time access to my current-month spending/i })).not.toBeChecked();
     expect(screen.getByRole("checkbox", { name: /Share current section/i })).not.toBeChecked();
     expect(screen.getByText(/Off · No screen context is shared/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /How do I export a backup/ })).toBeInTheDocument();
@@ -40,6 +41,20 @@ describe("My Money assistant panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ message: "How do I link activity?", screenContext: "investments" });
+  });
+
+  it("sends financial consent once and resets it immediately", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ reply: "Your recorded expenses are INR 175.50 this month." }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<AssistantPanel section="dashboard" />);
+    fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
+    const consent = screen.getByRole("checkbox", { name: /Allow one-time access to my current-month spending/i });
+    fireEvent.click(consent);
+    fireEvent.change(screen.getByRole("textbox", { name: "Message the assistant" }), { target: { value: "How much did I spend this month?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ message: "How much did I spend this month?", financialAccessConsent: true });
+    expect(consent).not.toBeChecked();
   });
 
   it("shows a safe sign-in message when the Worker rejects an unauthenticated request", async () => {
