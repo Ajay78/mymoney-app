@@ -22,10 +22,13 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     inputRef.current?.focus();
-  }, []);
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose]);
 
   useEffect(() => {
-    transcriptEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    transcriptEnd.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
   }, [messages, busy]);
 
   async function sendMessage(value: string) {
