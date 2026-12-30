@@ -53,7 +53,8 @@ function transactionTotals(collections, period, cutoff) {
   let expenses = 0, income = 0, invalid = 0;
   const categories = new Map();
   for (const tx of rows(collections, "transactions")) {
-    if (!isRecord(tx) || tx.balanceAffecting === false) continue;\n    if (tx.balanceAffecting !== undefined && typeof tx.balanceAffecting !== "boolean") { incomplete = true; continue; }
+    if (!isRecord(tx) || tx.balanceAffecting === false) continue;
+    if (tx.balanceAffecting !== undefined && typeof tx.balanceAffecting !== "boolean") { incomplete = true; continue; }
     if (!isDate(tx.date)) {
       if (tx.kind === "Expense" || tx.kind === "Income") invalid++;
       continue;
@@ -78,7 +79,8 @@ function accountBalances(collections, asOfDate) {
   let incomplete = false;
   for (const account of accounts) {
     if (!isRecord(account) || typeof account.id !== "string") { incomplete = true; continue; }
-    if (account.type === "Cash" && account.openingDate !== undefined && account.openingDate !== null && !isDate(account.openingDate)) incomplete = true;\n    const opening = toPaise(account.openingBalance);
+    if (account.type === "Cash" && account.openingDate !== undefined && account.openingDate !== null && !isDate(account.openingDate)) incomplete = true;
+    const opening = toPaise(account.openingBalance);
     if (opening === null) { incomplete = true; continue; }
     const isCash = account.type === "Cash";
     const active = !isCash || !isDate(account.openingDate) || account.openingDate <= asOfDate;
