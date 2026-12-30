@@ -386,7 +386,7 @@ function validatePlannedPaymentIntegrity(next: WorkspaceSnapshot, patch: Partial
   const transactions = new Map(next.transactions.map(item => [item.id, item]));
   const paymentIds = new Set<string>();
 
-  for (const record of [...(patch.paymentCommitments ?? []), ...(patch.recurringOccurrences ?? [])]) {
+  for (const record of [...next.paymentCommitments, ...next.recurringOccurrences]) {
     if (!Array.isArray(record.payments)) continue;
     for (const raw of record.payments) {
       if (!isRecord(raw)) throw new Error("Payment history contains an invalid entry. No changes were saved.");
@@ -680,7 +680,7 @@ export function linkExistingRecurringInvestment(occurrenceId: string, transactio
     recurringOccurrenceId: occurrence.id, recurringTemplateId: String(occurrence.templateId ?? ""),
     recurringDueDate: String(occurrence.dueDate ?? ""),
   };
-  const nextPayments = [...payments, { amount: transaction.amount, transactionId: transaction.id, date: transaction.date }];
+  const nextPayments = [...payments, { paymentId, amount: transaction.amount, transactionId: transaction.id, date: transaction.date, source: "account" }];
   const state = recurringOccurrencePaymentState(Number(occurrence.amount ?? 0), nextPayments);
   commit({
     transactions: snapshot.transactions.map(item => item.id === transaction.id ? linked : item),
