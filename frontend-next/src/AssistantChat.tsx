@@ -51,7 +51,11 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const transcript = transcriptRef.current;
     if (!transcript) return;
-    transcript.scrollTo({ top: transcript.scrollHeight, behavior: "smooth" });
+    if (typeof transcript.scrollTo === "function") {
+      transcript.scrollTo({ top: transcript.scrollHeight, behavior: "smooth" });
+    } else {
+      transcript.scrollTop = transcript.scrollHeight;
+    }
   }, [messages, busy]);
 
   async function sendMessage(value: string) {
