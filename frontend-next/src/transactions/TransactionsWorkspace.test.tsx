@@ -51,6 +51,16 @@ describe("FM-01E accounts and activity workspace", () => {
     expect(screen.getAllByText("Cash Wallet").length).toBeGreaterThanOrEqual(2);
   });
 
+  it("restores the legacy account and distinct-purpose summary", () => {
+    setSharedAccounts([...getWorkspaceSnapshot().accounts, {
+      id: "acc-purpose-travel", name: "Travel savings", institution: "Axis", type: "Savings",
+      openingBalance: 5000, openingDate: "2026-01-01", purpose: "Travel fund",
+    }]);
+    render(<TransactionsWorkspace mode="accounts" />);
+    expect(screen.getByLabelText("Account summary")).toHaveTextContent("3 Accounts");
+    expect(screen.getByLabelText("Account summary")).toHaveTextContent("3 Purposes");
+  });
+
   it("searches accounts by name, bank or purpose and sorts by current balance or name", () => {
     setSharedAccounts([...getWorkspaceSnapshot().accounts, {
       id: "acc-account-tools-travel", name: "Travel savings", institution: "Axis", type: "Savings",
