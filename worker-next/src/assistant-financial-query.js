@@ -593,6 +593,45 @@ function borrowerOutstandingDetail(query, collections, asOfDate, selectedIndex =
   return { answer: "Borrower: " + lendingBorrowerName(loan) + ". Principal outstanding: " + formatINR(Math.max(0, original - repaid)) + ".", intent: "borrower_outstanding" };
 }
 
+function borrowerLendingSummaryDetail(query, collections, asOfDate) {
+  if (!/\b(?:lent|loan)\b/i.test(query) || !/\b(?:repay(?:ment|ments|ed)?|paid back|received)\b/i.test(query)) return null;
+  const loans = rows(collections, "lendingLoans");
+  const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const namedLoans = loans.filter(loan => {
+    const name = lendingBorrowerName(loan);
+    if (!name) return false;
+    const normalizedName = name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return normalizedName.length >= 3 && (" " + normalizedQuery + " ").includes(" " + normalizedName + " ");
+  });
+  const names = [...new Set(namedLoans.map(lendingBorrowerName))];
+  if (names.length > 1) return { answer: "I found more than one borrower name in that question. Please specify one borrower.", intent: "borrower_lending_summary" };
+  if (!names.length) return null;
+  const name = names[0];
+  const matches = loans.filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
+  let lent = 0, received = 0, incomplete = false;
+  for (const loan of matches) {
+    if (!isDate(loan.date)) { incomplete = true; continue; }
+    if (loan.date > asOfDate) continue;
+    const original = toPaise(loan.principal);
+    if (original === null || original < 0) { incomplete = true; continue; }
+    lent = add(lent, original);
+    if (loan.repayments !== undefined && !Array.isArray(loan.repayments)) { incomplete = true; continue; }
+    for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
+      if (!isRecord(repayment) || !isDate(repayment.date) || repayment.date < loan.date) { incomplete = true; continue; }
+      if (repayment.date > asOfDate) continue;
+      const principal = toPaise(repayment.principal ?? 0);
+      const interest = toPaise(repayment.interest ?? 0);
+      if (principal === null || principal < 0 || interest === null || interest < 0) { incomplete = true; continue; }
+      received = add(received, add(principal, interest));
+    }
+  }
+  if (incomplete) return { answer: "The lending or repayment history for " + name + " contains incomplete records, so I can't provide reliable borrower totals.", intent: "borrower_lending_summary" };
+  return {
+    answer: name + " — total principal lent: " + formatINR(lent) + "; total repayments received: " + formatINR(received) + " (principal and interest).",
+    intent: "borrower_lending_summary"
+  };
+}
+
 function borrowerInterestReceivedDetail(query, collections, asOfDate) {
   if (!/\binterest\b/i.test(query) || !/\b(?:paid|received|from|by)\b/i.test(query)) return null;
   const loans = rows(collections, "lendingLoans");
@@ -817,7 +856,7 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const asOfDate = indiaDate(now);
   const followUp = resolveOutstandingFollowUp(message, conversationHistory, snapshot.collections, asOfDate);
   if (followUp) return Object.freeze({ reply: followUp.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: followUp.intent, asOfDate, warnings: Object.freeze([]) });
-  const interestDetail = borrowerInterestReceivedDetail(message, snapshot.collections, asOfDate);
+  const borrowerSummary = borrowerLendingSummaryDetail(message, snapshot.collections, asOfDate);\n  if (borrowerSummary) return Object.freeze({ reply: borrowerSummary.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: borrowerSummary.intent, asOfDate, warnings: Object.freeze([]) });\n  const interestDetail = borrowerInterestReceivedDetail(message, snapshot.collections, asOfDate);
   if (interestDetail) return Object.freeze({ reply: interestDetail.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: interestDetail.intent, asOfDate, warnings: Object.freeze([]) });
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
   const accountDetail = !targeted ? accountBalanceDetail(message, snapshot.collections, asOfDate) : null;
