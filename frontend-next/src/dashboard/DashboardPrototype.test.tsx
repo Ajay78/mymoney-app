@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DashboardPrototype from "./DashboardPrototype";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedPlanningRecords, setSharedTransactions } from "../transactions/store";
 
@@ -136,31 +135,25 @@ describe("DashboardPrototype", () => {
     expect(screen.getByText("Your money, decoded.")).toBeInTheDocument();
   });
 
-  it("hands Quick Capture to the existing Activity workflow without saving", () => {
-    render(<DashboardPrototype />);
+  it("opens the existing entry workflow immediately when a Quick Capture type is selected", () => {
+    const onQuickAdd = vi.fn();
+    render(<DashboardPrototype onQuickAdd={onQuickAdd} />);
     fireEvent.click(screen.getByRole("button", { name: /Add a record/i }));
     fireEvent.click(screen.getByRole("button", { name: /Expense/ }));
-    expect(screen.getByRole("button", { name: /Continue to Activity/ })).toBeInTheDocument();
-    expect(screen.getByText(/does not create a parallel save path/)).toBeInTheDocument();
+    expect(onQuickAdd).toHaveBeenCalledWith("Expense");
+    expect(screen.queryByRole("dialog", { name: "What are we recording?" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Continue to entry form/ })).not.toBeInTheDocument();
     expect(getWorkspaceSnapshot().transactions).toHaveLength(2);
   });
 
-  it("switches between intentionally styled light and dark themes", () => {
-    function DashboardThemeHarness() {
-      const [theme, setTheme] = useState<"light" | "dark">("light");
-      return <DashboardPrototype theme={theme} onThemeChange={setTheme} />;
-    }
-    render(<DashboardThemeHarness />);
-    const dashboard = document.querySelector(".dashboard-prototype");
+  it("renders the selected theme without owning the app-wide appearance control", () => {
+    const { container } = render(<DashboardPrototype theme="dark" />);
+    const dashboard = container.querySelector(".dashboard-prototype");
     expect(dashboard).not.toBeNull();
-    expect(dashboard).toHaveAttribute("data-theme", "light");
-    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
-    fireEvent.click(screen.getByRole("button", { name: "Switch to dark" }));
     expect(dashboard).toHaveAttribute("data-theme", "dark");
-    fireEvent.click(screen.getByRole("button", { name: "Switch to light" }));
-    expect(dashboard).toHaveAttribute("data-theme", "light");
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.queryByRole("button", { name: /Switch to light/ })).not.toBeInTheDocument();
   });
-
   it("subscribes to workspace changes without requiring a reload", () => {
     render(<DashboardPrototype />);
     const workspace = getWorkspaceSnapshot();

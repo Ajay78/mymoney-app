@@ -1,7 +1,7 @@
 # My Money — Product Roadmap & Direction
 
 **Document status:** Product direction and development guardrails  
-**Roadmap version:** 1.7  
+**Roadmap version:** 1.8  
 **Last reviewed:** 30 December 2026  
 **Repository:** `Ajay78/mymoney-app`
 
@@ -19,6 +19,8 @@ This documentation correction does not authorize production deployment, Worker/D
 
 
 ## Read this first — current operating direction
+
+The active maintenance, validation, merge, deployment, and environment-separation procedure is documented in [Maintenance and Release Operating Process](MAINTENANCE_AND_RELEASE_PROCESS.md). Follow it for all future work; a merge never implies production deployment.
 
 The product is in a **maintenance and user-directed improvement** phase. The user has confirmed the legacy-to-Next migration is complete. There is no active migration workstream. Do not schedule import-journal recovery, server terminal fencing, migration cutover, or additional migration tooling.
 
