@@ -27,6 +27,9 @@ export default {
     if (path.startsWith("/api/workspaces/")) {
       return handleWorkspaceRequest(request, env);
     }
+    if (path === "/api/assistant/chat") {
+      return handleAssistantRequest(request, env);
+    }
     return notFound();
   }
 };
