@@ -52,49 +52,8 @@ function resolvePeriod(message, asOfDate) {
 function transactionTotals(collections, period, cutoff) {
   let expenses = 0, income = 0, invalid = 0;
   const categories = new Map();
-  const repaymentByKey = new Map();
-  for (const loan of rows(collections, "lendingLoans")) {
-    if (!isRecord(loan) || !Array.isArray(loan.repayments)) continue;
-    for (const repayment of loan.repayments) {
-      if (isRecord(repayment) && typeof loan.id === "string" && typeof repayment.id === "string") {
-        const key = String(loan.id) + ":" + String(repayment.id);
-        if (repaymentByKey.has(key)) repaymentByKey.set(key, null);
-        else repaymentByKey.set(key, { loan, repayment });
-      }
-    }
-  }
-  const linkedGroups = new Map();
   for (const tx of rows(collections, "transactions")) {
-    if (!isRecord(tx) || (!tx.lendingLoanId && !tx.lendingRepaymentId)) continue;
-    const key = String(tx.lendingLoanId ?? "") + ":" + String(tx.lendingRepaymentId ?? "");
-    linkedGroups.set(key, [...(linkedGroups.get(key) ?? []), tx]);
-  }
-  const excludedLinkedTransactions = new Set();
-  for (const [key, linked] of linkedGroups) {
-    const match = repaymentByKey.get(key);
-    if (!match || linked.length !== 1) {
-      linked.forEach(tx => excludedLinkedTransactions.add(tx.id));
-      incomplete = true;
-      continue;
-    }
-    const { repayment } = match;
-    const tx = linked[0];
-    const repaymentMode = repayment.paymentMode;
-    const interest = toPaise(repayment.interest ?? 0);
-    const linkedShapeMatches = tx.kind === "Income" && interest !== null && interest > 0
-      && toPaise(tx.amount) === interest && tx.date === repayment.date
-      && tx.cashBalanceTreatment === repayment.cashBalanceTreatment;
-    const validAccountInterest = linkedShapeMatches && repayment.balanceAffecting !== false
-      && (repaymentMode === "Account" || repaymentMode === "Cash")
-      && !!repayment.accountId && tx.accountId === repayment.accountId;
-    if (!validAccountInterest) {
-      excludedLinkedTransactions.add(tx.id);
-      incomplete = true;
-    }
-  }
-  for (const tx of rows(collections, "transactions")) {
-    if (!isRecord(tx) || tx.balanceAffecting === false || excludedLinkedTransactions.has(tx.id)) continue;
-    if (tx.balanceAffecting !== undefined && typeof tx.balanceAffecting !== "boolean") { incomplete = true; continue; }
+    if (!isRecord(tx) || tx.balanceAffecting === false) continue;
     if (!isDate(tx.date)) {
       if (tx.kind === "Expense" || tx.kind === "Income") invalid++;
       continue;
@@ -105,8 +64,20 @@ function transactionTotals(collections, period, cutoff) {
     if (amount === null || amount <= 0) { invalid++; continue; }
     if (tx.kind === "Expense") {
       expenses = add(expenses, amount);
-      const category = typeof tx.category === "string" && tx.category.trim() ? tx.category.trim() : "Uncategorised";
-      categories.set(category, add(categories.get(category) ?? 0, amount));
+      if (Array.isArray(tx.allocations) && tx.allocations.length > 0) {
+        let allocated = 0;
+        for (const allocation of tx.allocations) {
+          const allocationAmount = toPaise(allocation?.amount);
+          if (!isRecord(allocation) || typeof allocation.category !== "string" || !allocation.category.trim()
+            || allocationAmount === null || allocationAmount <= 0) { invalid++; continue; }
+          allocated = add(allocated, allocationAmount);
+          categories.set(allocation.category.trim(), add(categories.get(allocation.category.trim()) ?? 0, allocationAmount));
+        }
+        if (allocated !== amount) invalid++;
+      } else {
+        const category = typeof tx.category === "string" && tx.category.trim() ? tx.category.trim() : "Uncategorised";
+        categories.set(category, add(categories.get(category) ?? 0, amount));
+      }
     } else income = add(income, amount);
   }
   return { expenses, income, invalid, categories };
