@@ -38,6 +38,37 @@ describe("FM-01F linked planned payments", () => {
     expect(accountBalance(snapshot.accounts[0], snapshot.transactions)).toBe(233900);
   });
 
+  it("rejects generic Activity deletion while a linked payment remains in payment history", () => {
+    setSharedPlanningRecords({
+      paymentCommitments: [{ id: "guarded-bill", name: "Insurance", amount: 1000, dueDate: "2026-12-31", status: "pending" }],
+    });
+    const tx = recordPlannedPayment({
+      target: "commitment", recordId: "guarded-bill", paymentId: "guarded-payment-1",
+      amount: 400, date: "2026-12-29", accountId: "acc-bank-1",
+    });
+    expect(tx).not.toBeNull();
+    expect(() => setSharedTransactions(getWorkspaceSnapshot().transactions.filter(item => item.id !== tx!.id)))
+      .toThrow(/Use Undo or Unlink from Payments & Recurring/);
+    expect(getWorkspaceSnapshot().transactions.some(item => item.id === tx!.id)).toBe(true);
+    expect(getWorkspaceSnapshot().paymentCommitments[0].paidAmount).toBe(400);
+  });
+
+  it("rejects a payment-history row whose reference does not match its Activity transaction", () => {
+    setSharedPlanningRecords({
+      paymentCommitments: [{ id: "guarded-bill", name: "Insurance", amount: 1000, dueDate: "2026-12-31", status: "pending" }],
+    });
+    const tx = recordPlannedPayment({
+      target: "commitment", recordId: "guarded-bill", paymentId: "guarded-payment-1",
+      amount: 400, date: "2026-12-29", accountId: "acc-bank-1",
+    });
+    expect(tx).not.toBeNull();
+    const current = getWorkspaceSnapshot().paymentCommitments[0];
+    expect(() => setSharedPlanningRecords({
+      paymentCommitments: [{ ...current, payments: [{ paymentId: "wrong-reference", transactionId: tx!.id, amount: 400, date: "2026-12-29", source: "account" }] }],
+    })).toThrow(/does not match its linked Activity transaction/);
+    expect(getWorkspaceSnapshot().paymentCommitments[0].payments).toHaveLength(1);
+  });
+
   it("links an existing SIP investment without creating a duplicate or changing its balance", () => {
     const original = { id: "sip-existing", kind: "Investment", amount: 5000, date: "2026-12-20", title: "Monthly SIP", category: "Mutual Funds / SIP", accountId: "acc-bank-1" };
     setSharedTransactions([...getWorkspaceSnapshot().transactions, original]);
