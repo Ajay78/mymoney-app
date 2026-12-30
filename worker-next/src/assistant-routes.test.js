@@ -143,6 +143,16 @@ describe("AI assistant route", () => {
     assert.equal(reads, 0);
   });
 
+  it("does not answer a different reporting period with the current-month aggregate", async () => {
+    let reads = 0;
+    const req = request("unused", { body: JSON.stringify({ message: "How much did I spend last month?", financialAccessConsent: true }) });
+    const response = await handleAssistantRequest(req, {
+      ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
+    }, { ...deps, readMonthlySpendingAggregate: async () => { reads++; throw new Error("wrong period"); } });
+    assert.equal(response.status, 200);
+    assert.equal(reads, 0);
+  });
+
   it("passes only a validated aggregate to the model after explicit staging consent", async () => {
     calls.length = 0;
     const req = request("unused", { body: JSON.stringify({ message: "How much did I spend this month?", financialAccessConsent: true }) });
