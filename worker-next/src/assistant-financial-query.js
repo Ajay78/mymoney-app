@@ -545,10 +545,19 @@ function lendingBorrowerName(loan) {
   return null;
 }
 function borrowerOutstandingDetail(query, collections, asOfDate) {
-  if (!/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query) || !/\b(?:borrower|borrowers|lent|lending|loan)\b/i.test(query)) return null;
-  const name = requestedEntityName(query);
+  if (!/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query)) return null;
+  const loans = rows(collections, "lendingLoans");
+  const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const namedLoans = loans.filter(loan => {
+    const name = lendingBorrowerName(loan);
+    if (!name) return false;
+    const normalizedName = name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return normalizedName.length >= 3 && (" " + normalizedQuery + " ").includes(" " + normalizedName + " ");
+  });
+  const matchedNames = [...new Set(namedLoans.map(lendingBorrowerName))];
+  const name = matchedNames.length === 1 ? matchedNames[0] : requestedEntityName(query);
   if (!name) return null;
-  const matches = rows(collections, "lendingLoans").filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
+  const matches = loans.filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
   if (matches.length > 1) return { answer: "I found multiple lending records for " + name + ". Please specify which loan.", intent: "borrower_outstanding" };
   if (!matches.length) return { answer: "I couldn't find a borrower named " + name + " in your lending records.", intent: "borrower_outstanding" };
   const loan = matches[0];
@@ -563,6 +572,27 @@ function borrowerOutstandingDetail(query, collections, asOfDate) {
     repaid = add(repaid, amount);
   }
   return { answer: "Borrower: " + lendingBorrowerName(loan) + ". Principal outstanding: " + formatINR(Math.max(0, original - repaid)) + ".", intent: "borrower_outstanding" };
+}
+
+function accountBalanceDetail(query, collections, asOfDate) {
+  if (!/\b(?:balance|balances)\b/i.test(query) || !/\b(?:account|bank|cash)\b/i.test(query)) return null;
+  const calculated = accountBalances(collections, asOfDate);
+  const ignored = new Set(["my", "the", "what", "is", "are", "show", "tell", "me", "please", "account", "accounts", "bank", "banks", "cash", "balance", "balances", "current", "available", "amount"]);
+  const queryTokens = new Set(query.toLocaleLowerCase().split(/[^a-z0-9]+/).filter(token => token.length >= 3 && !ignored.has(token)));
+  const matches = calculated.accounts.filter(account => {
+    const name = String(account.name ?? account.accountName ?? "").toLocaleLowerCase();
+    const normalizedName = name.replace(/[^a-z0-9]+/g, " ").trim();
+    if (!normalizedName) return false;
+    if ((" " + query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ").includes(" " + normalizedName + " ")) return true;
+    return normalizedName.split(" ").some(token => token.length >= 3 && queryTokens.has(token));
+  }).filter(account => calculated.balances.has(account.id));
+  if (matches.length > 1) return { reply: "I found more than one matching account. Please specify the full account name.", intent: "account_balance_detail" };
+  if (matches.length === 1) {
+    const account = matches[0];
+    return { reply: "Reconstructed balance for " + String(account.name ?? account.accountName ?? "Account") + " as of " + asOfDate + ": " + formatINR(calculated.balances.get(account.id)) + "." + (calculated.incomplete ? " Some account records were incomplete, so verify the source records." : ""), intent: "account_balance_detail" };
+  }
+  if (queryTokens.size) return { reply: "I couldn't find a matching account for that bank or account name in your recorded workspace.", intent: "account_balance_detail" };
+  return null;
 }
 
 function answerListIntent(intent, collections) {
@@ -694,6 +724,8 @@ export async function answerFinancialQuestion({ db, principal, message, now = ne
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
+  const accountDetail = !targeted ? accountBalanceDetail(message, snapshot.collections, asOfDate) : null;
+  if (accountDetail) return Object.freeze({ reply: accountDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: accountDetail.intent, asOfDate, warnings: Object.freeze([]) });
   if (!targeted && intent?.startsWith("list_")) {
     const list = answerListIntent(intent, snapshot.collections);
     return Object.freeze({ reply: list, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: intent, asOfDate, warnings: Object.freeze([]) });
