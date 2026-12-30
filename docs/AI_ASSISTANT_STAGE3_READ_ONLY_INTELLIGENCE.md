@@ -14,7 +14,8 @@ This branch is a staging-first implementation. The staging Worker feature flag i
 | Accounts | Reconstructed bank, Cash Wallet and other account balances, including dated transactions, transfers, cash adjustments and supported lending/pool account movements | accounts, transactions, cashAdjustments, lendingLoans, lendingPoolFunds |
 | Budgets | Monthly planned amount versus recorded expenses by matching category | budgets, transactions |
 | Savings Goals | Saved balance, target and remaining gap using the goal ledger | goals, goalEntries |
-| Payments and Calendar | Known upcoming one-time commitments and each active recurring expense template's next due occurrence | paymentCommitments, recurringTemplates, recurringOccurrences |
+| Payments and Calendar | Known upcoming one-time commitments, saved recurring occurrences and each active recurring template's next due date | paymentCommitments, recurringTemplates, recurringOccurrences |
+| Cash-flow Forecast | Next 30 days of future transactions, recurring income/expenses and one-time commitments | transactions, paymentCommitments, recurringTemplates, recurringOccurrences |
 | Personal Lending | Principal outstanding, stored interest due/received/write-offs and estimated current interest using the app's monthly-rate and anniversary-tolerance rules | lendingLoans |
 | Loans and Liabilities | Recorded outstanding balances and monthly EMI totals | liabilities |
 | Investments | Active holdings, invested basis, stored valuation, gain/loss and valuation-age warning | investmentHoldings, investmentValuations, investmentContributions, investmentBasisAdjustments |
@@ -29,7 +30,7 @@ All money calculations use integer paise internally and display INR. Transfers a
 - Lending interest includes stored repayment interest and a deterministic current accrual estimate based on the existing monthly rate and anniversary tolerance rules. It does not invent a missing rate.
 - Goal progress uses the saved/opening amount and recorded goal entries. It does not create or infer goal contributions from unrelated transactions.
 - Budget actuals match transaction categories to the current/selected month's budget categories.
-- Recurring commitments use each template's stored next due date, plus saved one-time commitments. This is not a full future amortisation or calendar-generation engine.
+- Upcoming payments use saved one-time commitments, saved recurring occurrences and each template's next due date. The 30-day forecast expands supported weekly/monthly/quarterly/yearly templates over the next 30 days and includes future-dated transactions; it is an estimate, not a guaranteed balance or full future amortisation engine.
 - Liability balances and EMI totals use stored liability records; they are not lender-confirmed balances or a future payoff simulation.
 - Investment values are the latest stored valuations. Old or undated valuations are flagged; they are not live prices.
 - Net worth is an estimate from recorded assets and liabilities. It excludes planned future commitments and does not separately add Lending Pool cash.
