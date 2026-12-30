@@ -73,7 +73,7 @@ export default function AssistantPanel({ section }: { section: AssistantSection 
           <div className="assistant-avatar" aria-hidden="true">✦</div>
           <div className="assistant-heading">
             <strong id="assistant-title">My Money assistant</strong>
-            <span>App help</span>
+            <span>App help · optional read-only spending</span>
           </div>
           <button type="button" className="assistant-close" onClick={() => setOpen(false)} aria-label="Close assistant">×</button>
         </header>
@@ -92,7 +92,7 @@ export default function AssistantPanel({ section }: { section: AssistantSection 
           {messages.length === 0 ? <div className="assistant-welcome">
             <span className="assistant-sparkle" aria-hidden="true">✦</span>
             <h2>How can I help?</h2>
-            <p>Ask about My Money features and how to use the app.</p>
+            <p>Ask about My Money features, or opt in for a one-time current-month spending total.</p>
             <div className="assistant-suggestions">
               {suggestions.map(item => <button type="button" key={item} disabled={busy} onClick={() => void sendMessage(item)}>{item}<span aria-hidden="true">↗</span></button>)}
             </div>
