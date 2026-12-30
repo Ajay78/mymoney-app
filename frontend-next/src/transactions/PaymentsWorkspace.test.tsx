@@ -35,6 +35,23 @@ describe("FM-01F Payments & Recurring workspace", () => {
     expect(screen.getByText(/does not debit a bank account or create a card balance/i)).toBeInTheDocument();
   });
 
+  it("shows every commitment payment with its own reversal action", () => {
+    setSharedPlanningRecords({
+      paymentCommitments: [{
+        id: "insurance", name: "Health insurance", amount: 7300, dueDate: "2026-12-30",
+        paidAmount: 7300, status: "paid",
+        payments: [
+          { paymentId: "insurance-part-1", amount: 3000, date: "2026-12-20", source: "external" },
+          { paymentId: "insurance-part-2", amount: 4300, date: "2026-12-29", source: "external" },
+        ],
+      }],
+    });
+    render(<PaymentsWorkspace />);
+    expect(screen.getByText("Payment history · 2")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Undo payment" })).toHaveLength(2);
+    expect(screen.getByText(/External payment/)).toBeInTheDocument();
+  });
+
   it("keeps recurring reminders as templates without creating future occurrence placeholders", () => {
     setSharedPlanningRecords({ recurringTemplates: [{ id: "rent-template", name: "Rent", amount: 10000, nextDueDate: "2026-12-28", frequency: "monthly", kind: "Expense", active: true, endMode: "forever" }] });
     const before = getWorkspaceSnapshot();
