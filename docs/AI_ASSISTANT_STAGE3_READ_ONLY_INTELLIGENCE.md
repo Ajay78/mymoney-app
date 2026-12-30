@@ -30,7 +30,7 @@ The Lending Pool is not treated as money lent or a bank account. Planned commitm
 
 ## Consent and activation
 
-The foundation is fail-closed. The feature flag is recognised only when both `ENVIRONMENT=staging` and `ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED=true`. This flag is not set by this PR. The current assistant route does not call this module. A later PR must add an explicit user-facing opt-in, clear disclosure of what is read and what aggregate is sent, a visible enabled state, and a way to turn it off. No production enablement is permitted without separate approval.
+The foundation is fail-closed. The feature flag is recognised only when both `ENVIRONMENT=staging` and `ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED=true`. The monthly-spending route additionally requires `financialAccessConsent: true` on that single request. The feature flag remains unset by this PR, and the client must not send consent until a user-facing disclosure and opt-in control are implemented. No production enablement is permitted without separate approval.
 
 ## Implementation slice
 
@@ -41,13 +41,22 @@ The foundation is fail-closed. The feature flag is recognised only when both `EN
 
 ## Remaining Stage 3 work
 
-1. Audit exact canonical record semantics and reuse the existing domain calculations; do not duplicate formulas by guesswork.
-2. Implement intent parsing and a server-side, workspace-authorized read path that fetches only required collections.
-3. Add explicit in-app opt-in and clear data disclosure.
-4. Add synthetic fixtures for edge cases: transfers, cash wallet, historical entries, partial repayments, investment valuation freshness, liabilities, and invalid/incomplete ledgers.
+1. Validate the current-month spending total against More → Reports → Spending analysis, including cash-wallet and historical entries.
+2. Confirm staging Worker deployment and end-to-end consent behaviour with the user.
+3. Add the remaining approved intents using their authoritative domain calculations.
+4. Add synthetic fixtures for partial repayments, investment valuation freshness, liabilities, and invalid/incomplete ledgers.
 5. Validate staging end-to-end with the user before any production release.
 6. Keep production assistant app-help-only until separately approved and deployed.
 
 ## Non-goals
 
 No financial advice, recommendations to buy/sell, forecasting, transaction creation/edit/deletion, financial data mutation, schema migration, D1 binding changes, secret changes, production Worker/Pages deployment, or automatic market-data refresh.
+
+
+## Monthly spending backend slice
+
+- Added a single-intent, single-turn, explicit-consent path for current-month recorded expenses.
+- Workspace identity comes from the verified passkey principal; the request cannot supply a principal or workspace ID.
+- The Worker reads only the `transactions` collection and computes INR paise server-side. Income, transfers, investments, prior-month entries, and future-dated entries are excluded.
+- Invalid stored records make the aggregate explicitly incomplete. Raw transaction rows are never added to model context.
+- The staging feature gate is enabled only in `worker-next/wrangler.jsonc`, and the UI requires a separate one-time consent checkbox for each eligible request. Production configuration is unchanged.

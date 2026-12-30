@@ -41,7 +41,7 @@ describe("AI assistant route", () => {
     assert.equal(ASSISTANT_ROUTE_POLICY.maxOutputTokens, 160);
     assert.equal(ASSISTANT_ROUTE_POLICY.dailyRequestsPerOwner, 200);
     assert.equal(ASSISTANT_ROUTE_POLICY.storesConversationHistory, false);
-    assert.equal(ASSISTANT_ROUTE_POLICY.readsFinancialData, false);
+    assert.match(ASSISTANT_ROUTE_POLICY.readsFinancialData, /one-turn explicit consent/);
     assert.equal(ASSISTANT_ROUTE_POLICY.writesFinancialData, false);
   });
 
@@ -132,6 +132,45 @@ describe("AI assistant route", () => {
     assert.equal(limits[1].maxAttempts, 200);
     assert.equal(limits[1].windowMs, 86400000);
     assert.equal(calls.length, 0);
+  });
+
+  it("does not read financial records without one-turn explicit consent", async () => {
+    let reads = 0;
+    const response = await handleAssistantRequest(request("How much did I spend this month?"), {
+      ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
+    }, { ...deps, readMonthlySpendingAggregate: async () => { reads++; throw new Error("must not read"); } });
+    assert.equal(response.status, 200);
+    assert.equal(reads, 0);
+  });
+
+  it("does not answer a different reporting period with the current-month aggregate", async () => {
+    let reads = 0;
+    const req = request("unused", { body: JSON.stringify({ message: "How much did I spend last month?", financialAccessConsent: true }) });
+    const response = await handleAssistantRequest(req, {
+      ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
+    }, { ...deps, readMonthlySpendingAggregate: async () => { reads++; throw new Error("wrong period"); } });
+    assert.equal(response.status, 200);
+    assert.equal(reads, 0);
+  });
+
+  it("passes only a validated aggregate to the model after explicit staging consent", async () => {
+    calls.length = 0;
+    const req = request("unused", { body: JSON.stringify({ message: "How much did I spend this month?", financialAccessConsent: true }) });
+    const response = await handleAssistantRequest(req, {
+      ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
+    }, {
+      ...deps,
+      readMonthlySpendingAggregate: async () => ({
+        intent: "monthly_spending", label: "Recorded expenses", amountMinor: 17550,
+        currency: "INR", period: "2026-12", asOfDate: "2026-12-30",
+        complete: true, limitations: [], calculationVersion: "v1"
+      })
+    });
+    assert.equal(response.status, 200);
+    const system = calls[0].input.messages[0].content;
+    assert.match(system, /INR 175.50/);
+    assert.match(system, /2026-12/);
+    assert.doesNotMatch(system, /transactionId|accountName|borrowerName/);
   });
 
   it("does not expose model errors or upstream details", async () => {
