@@ -480,7 +480,7 @@
 .tw-account-overview-tile { gap: 12px; padding: 16px; background: #172b36; border-color: #172b36; color: #f4f5ef; }
 .tw-account-overview-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tw-account-overview-heading > span:first-child { color: #a9b9b3; font-size: 11px; font-weight: 650; }
-.tw-account-overview-heading .tw-account-overview-eyebrow { color: #c7f36b; font-size: 9px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.tw-account-overview-heading .tw-account-overview-eyebrow { color: #536b43; font-size: 9px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
 .tw-account-overview-tile .tw-account-overview-total { display: block; color: #f4f5ef; font: 780 clamp(24px, 5vw, 30px)/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
 .tw-account-overview-breakdown { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .tw-account-overview-breakdown > div { display: grid; gap: 5px; min-width: 0; padding: 10px 11px; border: 1px solid #ffffff20; border-radius: 7px; background: #ffffff0b; }
