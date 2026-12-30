@@ -423,3 +423,16 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - Deploy and inspect the Pages staging preview, then complete the short iPhone acceptance pass.
 - Confirm the shared fixture covers these two rules with existing transfer, payment-plan and Wealth no-double-count assertions. Until this is verified, the broader cross-module fixture reconciliation remains open.
 - Update this audit's disposition only after CI and staging evidence are recorded. PR #377 must remain unmerged until explicit user approval.
+
+
+## 16. PR #377 CI and staging validation — 30 December 2026
+
+- Latest PR #377 commit: `d57e774ea46d021989ae1ac83ebceee700c72ce2`. The follow-up commit only adds the missing `buildLifetimeTotals` test import; no product behaviour changed in that fix.
+- GitHub Actions run #1623 passed: TypeScript typecheck, ESLint, unit tests and production build.
+- Cloudflare Pages deployment for `mymoney-staging` passed: https://6c43724b.mymoney-staging.pages.dev
+- Cloudflare Pages deployment for `mymoney-next-staging` passed: https://a3bc93d3.mymoney-next-staging.pages.dev
+- iPhone acceptance for future-dated transaction visibility/status and split-expense category/export behaviour is still pending user confirmation.
+- The cross-module shared-fixture reconciliation is still outstanding; the focused PR tests do not by themselves close that broader audit item.
+- PR #377 remains open and unmerged. No production deployment, D1/schema, Cloudflare configuration, authentication, migration or real financial data changes were made. Personal Lending remains frozen.
+
+**Updated audit disposition:** CI and both Pages staging deployments are green. Await iPhone staging acceptance and complete the shared cross-module fixture reconciliation before marking the consolidated audit complete.
