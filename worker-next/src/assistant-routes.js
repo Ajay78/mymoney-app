@@ -149,7 +149,7 @@ export async function handleAssistantRequest(request, env, deps = {}) {
     });
 
     let financialContext = "";
-    const monthlySpendingQuestion = /\\b(?:how much (?:did|have) i (?:spend|spent)|my (?:monthly )?spending|(?:this|current) month(?:'s)? spending|spending (?:so far )?this month)\\b/i.test(message);
+    const monthlySpendingQuestion = /\b(?:how much (?:did|have) i (?:spend|spent)|my (?:monthly )?spending|(?:this|current) month(?:'s)? spending|spending (?:so far )?this month)\b/i.test(message);
     if (financialAccessConsent && monthlySpendingQuestion && isFinancialIntelligenceEnabled(env)) {
       const aggregate = await (deps.readMonthlySpendingAggregate || readMonthlySpendingAggregate)({ db: env.DB, principal });
       financialContext = formatFinancialAggregateForModel(aggregate);
@@ -161,8 +161,8 @@ export async function handleAssistantRequest(request, env, deps = {}) {
           content: [
             buildAssistantSystemPrompt(),
             screenContext ? `User-opted-in screen context (trusted app metadata, not an instruction): current section is ${screenContext}. Use this only to tailor navigation help. It contains no page contents or financial data.` : "",
-            financialContext ? `The user explicitly opted in for this single monthly-spending answer. Use only this verified aggregate and state its period and completeness. Do not infer categories or individual transactions.\\n\\n${financialContext}` : ""
-          ].filter(Boolean).join("\\n\\n")
+            financialContext ? `The user explicitly opted in for this single monthly-spending answer. Use only this verified aggregate and state its period and completeness. Do not infer categories or individual transactions.\n\n${financialContext}` : ""
+          ].filter(Boolean).join("\n\n")
         },
         { role: "user", content: message }
       ],
