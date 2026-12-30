@@ -107,7 +107,7 @@ function accountBalances(collections, asOfDate) {
     }
   }
   for (const adjustment of rows(collections, "cashAdjustments")) {
-    if (!isRecord(adjustment) || !isDate(adjustment.date) || adjustment.date > asOfDate || !canPost(adjustment.accountId, adjustment.date, "include")) continue;
+    if (!isRecord(adjustment) || !isDate(adjustment.date) || adjustment.date > asOfDate || !canPost(adjustment.accountId, adjustment.date, "exclude")) continue;
     const amount = toPaise(adjustment.amount);
     if (amount === null || amount <= 0) { incomplete = true; continue; }
     if (adjustment.direction === "increase") balances.set(adjustment.accountId, add(balances.get(adjustment.accountId), amount));
@@ -127,7 +127,7 @@ function accountBalances(collections, asOfDate) {
       if (repayment.date > asOfDate) continue;
       const mode = repayment.paymentMode ?? loan.paymentMode;
       if (mode !== "Account" && mode !== "Cash") continue;
-      const accountId = repayment.accountId ?? loan.accountId;
+      const accountId = repayment.accountId;\n      if (!accountId) { incomplete = true; continue; }
       if (repayment.cashBalanceTreatment === "exclude") continue;
       if (!canPost(accountId, repayment.date, repayment.cashBalanceTreatment)) { incomplete = true; continue; }
       const principal = toPaise(repayment.principal ?? 0);
