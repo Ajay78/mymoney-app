@@ -1,4 +1,5 @@
 import { authorizeWorkspaceAction, requireVerifiedPrincipal } from "./workspace-access.js";
+import { readWorkspaceSnapshot, WORKSPACE_COLLECTIONS } from "./workspace-read.js";
 import { sanitizeFinancialAggregate } from "./assistant-financial-intelligence.js";
 
 function fail(code, message, status = 500) {
@@ -110,4 +111,50 @@ export async function readCurrentMonthSpending({ db, principal, now = new Date()
 
 export function isMonthlySpendingQuestion(message) {
   return typeof message === "string" && /\b(?:how much (?:did i (?:spend|spent)|have i spent)|my (?:monthly )?spending|monthly expenses|expenses? (?:for|in|this) (?:the )?current month|spent this month)\b/i.test(message);
+}
+
+
+/**
+ * Broad read-only financial permission boundary for assistant intelligence.
+ * The verified owner workspace is resolved server-side. The complete snapshot
+ * stays inside the Worker; callers must derive a minimal answer before any
+ * model invocation. Never pass this return value to the language model.
+ */
+export async function readAuthorizedFinancialWorkspace({ db, principal }) {
+  if (!db || typeof db.prepare !== "function" || typeof db.batch !== "function") {
+    throw new TypeError("A D1 database binding with batch support is required.");
+  }
+  const verified = requireVerifiedPrincipal(principal);
+  const membershipResult = await db.prepare(
+    "SELECT workspace_id, principal_id, role FROM workspace_memberships WHERE principal_id = ? ORDER BY workspace_id"
+  ).bind(verified.id).all();
+  const memberships = rowsFrom(membershipResult, "workspace membership");
+  if (memberships.length !== 1) {
+    fail("financial_workspace_unavailable", "The owner workspace is missing or ambiguous.", 503);
+  }
+  const membership = memberships[0];
+  if (membership.principal_id !== verified.id || membership.role !== "owner") {
+    fail("financial_workspace_forbidden", "Only the verified workspace owner can enable financial assistance.", 403);
+  }
+  const snapshot = await readWorkspaceSnapshot({
+    db, principal, workspaceId: membership.workspace_id
+  });
+  if (snapshot.role !== "owner") {
+    fail("financial_workspace_forbidden", "Only the verified workspace owner can enable financial assistance.", 403);
+  }
+  const collections = {};
+  for (const name of WORKSPACE_COLLECTIONS) {
+    collections[name] = snapshot.collections[name] ?? [];
+  }
+  return Object.freeze({
+    workspaceRevision: snapshot.workspaceRevision,
+    asOfDate: indiaDate(new Date()),
+    collections: Object.freeze(collections),
+    settings: Object.freeze({ ...snapshot.settings }),
+    diagnostics: Object.freeze({
+      valid: snapshot.diagnostics.valid,
+      structuralIssueCount: snapshot.diagnostics.structural.length,
+      financialIssueCount: snapshot.diagnostics.financial.length
+    })
+  });
 }
