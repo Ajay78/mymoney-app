@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { handleAssistantRequest, ASSISTANT_ROUTE_POLICY } from "./assistant-routes.js";
+import { FINANCIAL_DATA_COLLECTIONS } from "./assistant-financial-intelligence.js";
 
 const ORIGIN = "https://staging-next.mymoney-next-staging.pages.dev";
 const SESSION = "A".repeat(43);
@@ -43,7 +44,7 @@ describe("AI assistant route", () => {
     assert.equal(ASSISTANT_ROUTE_POLICY.storesConversationHistory, false);
     assert.equal(ASSISTANT_ROUTE_POLICY.readsFinancialData, "explicit-consent-only");
     assert.equal(ASSISTANT_ROUTE_POLICY.financialDataDefaultEnabled, false);
-    assert.deepEqual(ASSISTANT_ROUTE_POLICY.financialDataScopes, ["monthly_spending"]);
+    assert.deepEqual(ASSISTANT_ROUTE_POLICY.financialDataScopes, FINANCIAL_DATA_COLLECTIONS);
     assert.equal(ASSISTANT_ROUTE_POLICY.writesFinancialData, false);
   });
 
