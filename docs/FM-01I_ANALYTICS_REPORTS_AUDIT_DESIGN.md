@@ -280,7 +280,7 @@ The remaining FM-01I work is I4 cross-module reconciliation and evidence:
 - Inspect PDF pagination and long text on an actual generated statement, plus CSV special-character handling.
 - Complete responsive, light/dark and iPhone staging acceptance.
 
-A focused `ReportsWorkspace.test.tsx` has now been added to cover UI summary exclusion of future-dated transactions, split-expense category drill-down to the canonical Activity record, and unavailable savings rates when income is zero. Exact-head CI is required before these additions are considered validated.
+A focused `ReportsWorkspace.test.tsx` covers UI summary exclusion of future-dated transactions, split-expense category drill-down to the canonical Activity record, and unavailable savings rates when income is zero. The additions passed exact-head verification run #1660 (typecheck, lint, 645 unit tests and production build) and were merged with the Calendar boundary correction as `df18a26fccb00911bc61b1c3f93abad8024996b9` on 30 December 2026. This merge did not trigger a production deployment.
 
 No new financial formula, threshold, data mutation, real-data migration, Worker/D1/auth/configuration change, production deployment or release approval is included in this closeout.
 
