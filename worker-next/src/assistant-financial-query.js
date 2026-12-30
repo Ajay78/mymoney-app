@@ -33,7 +33,9 @@ function transactionTotals(c, period, asOf) {
   let expenses = 0, income = 0, invalid = 0;
   const byCategory = new Map();
   for (const tx of rows(c, "transactions")) {
-    if (!record(tx) || tx.balanceAffecting === false) continue;\n    if (!isDate(tx.date)) { if (tx.kind === "Expense" || tx.kind === "Income") invalid++; continue; }\n    if (tx.date > asOf || (period && tx.date.slice(0, 7) !== period)) continue;
+    if (!record(tx) || tx.balanceAffecting === false) continue;
+    if (!isDate(tx.date)) { if (tx.kind === "Expense" || tx.kind === "Income") invalid++; continue; }
+    if (tx.date > asOf || (period && tx.date.slice(0, 7) !== period)) continue;
     if (tx.kind !== "Expense" && tx.kind !== "Income") continue;
     const amount = paise(tx.amount);
     if (amount === null || amount <= 0) { invalid++; continue; }
@@ -139,7 +141,9 @@ function lendingTotals(c, asOf) {
     if (original === null || original < 0) { incomplete = true; continue; }
     let returned = 0;
     for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
-      if (!record(repayment) || repayment.balanceAffecting === false) continue;\n      if (!isDate(repayment.date)) { incomplete = true; continue; }\n      if (repayment.date > asOf) continue;
+      if (!record(repayment) || repayment.balanceAffecting === false) continue;
+      if (!isDate(repayment.date)) { incomplete = true; continue; }
+      if (repayment.date > asOf) continue;
       for (const [field, target] of [["principal", "returned"], ["interestDue", "due"], ["interest", "received"], ["interestWrittenOff", "written"]]) {
         const amount = paise(repayment[field] ?? 0);
         if (amount === null || amount < 0) { incomplete = true; continue; }
@@ -220,7 +224,8 @@ function paymentTotals(c, asOf) {
     if (!next || item.dueDate < next.date) next = { date: item.dueDate, amount: remaining, name: String(item.name ?? "Payment") };
     commitments.push({ date: item.dueDate, amount: remaining });
   }
-  const paidRecurring = rows(c, "recurringOccurrences").filter(o => record(o) && o.status === "paid").map(o => String(o.templateId) + "|" + String(o.dueDate));\n  const upcoming = rows(c, "recurringTemplates").filter(t => record(t) && t.active !== false && t.kind === "Expense");
+  const paidRecurring = rows(c, "recurringOccurrences").filter(o => record(o) && o.status === "paid").map(o => String(o.templateId) + "|" + String(o.dueDate));
+  const upcoming = rows(c, "recurringTemplates").filter(t => record(t) && t.active !== false && t.kind === "Expense");
   for (const template of upcoming) {
     const date = template.nextDueDate ?? template.nextDue;
     if (!isDate(date) || date < asOf) continue;
@@ -257,9 +262,11 @@ function formatAnswer(intent, c, asOf, period) {
   const warnings = [];
   if (tx.invalid) warnings.push(tx.invalid + " transaction record(s) had invalid amounts.");
   if (account.incomplete) warnings.push("Some account balances could not be fully reconstructed from the stored opening balances and movements.");
-  if (investments.incomplete) warnings.push("Some investment records were incomplete or had invalid amounts.");\n  if (investments.stale) warnings.push(investments.stale + " investment holding valuation(s) are more than 90 days old.");
+  if (investments.incomplete) warnings.push("Some investment records were incomplete or had invalid amounts.");
+  if (investments.stale) warnings.push(investments.stale + " investment holding valuation(s) are more than 90 days old.");
   if (lending.incomplete) warnings.push("Some lending records were incomplete or had invalid amounts.");
-  if (liabilities.incomplete) warnings.push("Some liability balances or EMI amounts were invalid.");\n  if (liabilities.stale) warnings.push(liabilities.stale + " liability balance snapshot(s) are more than 90 days old.");
+  if (liabilities.incomplete) warnings.push("Some liability balances or EMI amounts were invalid.");
+  if (liabilities.stale) warnings.push(liabilities.stale + " liability balance snapshot(s) are more than 90 days old.");
   if (goals.incomplete) warnings.push("Some savings-goal entries were incomplete or invalid.");
   if (budgets.incomplete) warnings.push("Some budget amounts were invalid.");
   if (payments.incomplete) warnings.push("Some payment records were incomplete.");
