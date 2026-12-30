@@ -595,6 +595,36 @@ export function setBrokerCashClassification(accountId: string, classified: boole
 }
 
 /** Explicitly link one existing Investment transaction; never creates or posts a new transaction. */
+export function recordInvestmentContribution(
+  holdingId: string,
+  input: { amount: number; date: string; accountId: string },
+  contributionId: string,
+): Transaction {
+  const holding = snapshot.investmentHoldings.find(item => item.id === holdingId && !item.archived);
+  if (!holding) throw new Error("Choose an active investment holding.");
+  if (!contributionId) throw new Error("A contribution reference is required.");
+  if (!isDateOnly(input.date) || input.date > localToday()) throw new Error("A contribution must use a valid date today or earlier.");
+  const transaction = createTransaction({
+    kind: "Investment",
+    amount: input.amount,
+    date: input.date,
+    title: `Contribution · ${holding.name}`,
+    category: `${holding.type} / Contribution`,
+    accountId: input.accountId,
+  }, snapshot.accounts, snapshot.transactions);
+  if (snapshot.investmentContributions.some(item => item.transactionId === transaction.id)) {
+    throw new Error("This contribution transaction is already linked.");
+  }
+  const contribution: HoldingContribution = {
+    id: contributionId, holdingId, transactionId: transaction.id, date: transaction.date,
+    createdAt: new Date().toISOString(), amountPaise: rupeesToMinorUnits(transaction.amount),
+  };
+  commit({
+    transactions: [...snapshot.transactions, transaction],
+    investmentContributions: [...snapshot.investmentContributions, contribution],
+  }, `Record ${holding.type} contribution to ${holding.name}; post once from ${input.accountId}.`);
+  return transaction;
+}
 export function linkInvestmentContribution(holdingId: string, transactionId: string, contributionId: string): void {
   const holding = snapshot.investmentHoldings.find(item => item.id === holdingId);
   const transaction = snapshot.transactions.find(item => item.id === transactionId);
