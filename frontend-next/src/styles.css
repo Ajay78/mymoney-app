@@ -1284,3 +1284,40 @@ h1 { margin-bottom: 7px; font-family: Manrope, sans-serif; font-size: clamp(25px
 .assistant-composer>small{display:block;margin:7px 2px 0;color:var(--color-text-subtle);font-size:10px}
 @media(max-width:640px){.assistant-overlay{inset:auto 0 auto;top:var(--assistant-visual-top,0px);height:var(--assistant-visual-height,100dvh);padding:0;background:var(--color-canvas);backdrop-filter:none}.assistant-panel{width:100%;height:100%;min-height:0;max-height:100%;border:0;border-radius:0;box-shadow:none}.assistant-header{padding-top:calc(12px + env(safe-area-inset-top))}.assistant-transcript{min-height:0;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch}.assistant-suggestions{flex:0 1 auto;max-height:30%;overflow-y:auto;-webkit-overflow-scrolling:touch}.assistant-composer{flex:0 0 auto;padding-bottom:calc(12px + env(safe-area-inset-bottom))}.assistant-message{max-width:92%}.assistant-quick-action{min-width:38px;padding:0 9px}.assistant-quick-label{display:none}}
 @media(prefers-reduced-motion:reduce){.assistant-transcript{scroll-behavior:auto}}
+
+
+/* Mobile assistant keyboard state: keep the composer fixed to the visible viewport. */
+@media (max-width: 640px) {
+  .assistant-overlay {
+    position: fixed;
+    bottom: auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .assistant-panel {
+    min-height: 0;
+    height: var(--assistant-visual-height, 100dvh);
+    max-height: var(--assistant-visual-height, 100dvh);
+  }
+  .assistant-transcript {
+    flex: 1 1 0%;
+    min-height: 0;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+  }
+  .assistant-composer {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .assistant-input-row input {
+    min-height: 50px;
+    font-size: 16px;
+  }
+  .assistant-input-row button {
+    width: 50px;
+    height: 50px;
+    flex-basis: 50px;
+  }
+}
