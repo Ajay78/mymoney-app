@@ -54,6 +54,45 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /₹11,200.00 total/);
     assert.match(result.reply, /Main Bank/);
   });
+  it("matches Cash Wallet opening-date, Lending and Lending Pool account postings", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.accounts = [
+      { id: "bank", name: "Bank", type: "Savings", openingBalance: 10000 },
+      { id: "cash", name: "Cash Wallet", type: "Cash", openingBalance: 500, openingDate: "2026-12-01" }
+    ];
+    financialSnapshot.collections.transactions = [
+      { id: "old-transfer", kind: "Transfer", amount: 100, date: "2026-11-25", accountId: "bank", toAccountId: "cash" },
+      { id: "old-cash-expense", kind: "Expense", amount: 20, date: "2026-11-20", accountId: "cash" },
+      { id: "included-cash-expense", kind: "Expense", amount: 30, date: "2026-11-20", accountId: "cash", cashBalanceTreatment: "include" },
+      { id: "bank-expense", kind: "Expense", amount: 100, date: "2026-12-10", accountId: "bank" }
+    ];
+    financialSnapshot.collections.lendingLoans = [{
+      id: "account-loan", date: "2026-12-12", principal: 200, paymentMode: "Account", accountId: "bank",
+      repayments: [{ id: "principal-return", date: "2026-12-20", principal: 50, interest: 0, paymentMode: "Account", accountId: "bank" }]
+    }];
+    financialSnapshot.collections.lendingPoolFunds = [{
+      id: "pool-fund", date: "2026-12-15", amount: 100, sourceMode: "Account", accountId: "bank"
+    }];
+    const result = await answerFinancialQuestion({
+      ...options, message: "Show account balances", readWorkspace: async () => financialSnapshot
+    });
+    assert.match(result.reply, /₹10,120\.00 total/);
+    assert.match(result.reply, /Bank: ₹9,650\.00/);
+    assert.match(result.reply, /Cash Wallet: ₹470\.00/);
+  });
+
+  it("estimates lending interest using the recorded monthly rate and full-month rule", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans = [{
+      id: "interest-loan", date: "2026-11-01", principal: 5000, monthlyInterestRate: 1, repayments: []
+    }];
+    const result = await answerFinancialQuestion({
+      ...options, message: "How much money have I lent?", readWorkspace: async () => financialSnapshot
+    });
+    assert.match(result.reply, /principal still owed to you is ₹5,000\.00/);
+    assert.match(result.reply, /estimated current accrual of ₹50\.00/);
+    assert.match(result.reply, /estimated unpaid interest of ₹50\.00/);
+  });
   it("answers budget planned versus actual", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "How is my budget doing?" });
     assert.equal(result.financialIntent, "budgets");
