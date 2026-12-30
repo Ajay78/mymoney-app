@@ -115,7 +115,7 @@ function accountBalances(collections, asOfDate) {
     else incomplete = true;
   }
   for (const loan of rows(collections, "lendingLoans")) {
-    if (!isRecord(loan) || loan.balanceAffecting === false || !isDate(loan.date) || loan.date > asOfDate) continue;
+    if (!isRecord(loan) || loan.balanceAffecting === false) continue;\n    if (!isDate(loan.date)) { incomplete = true; continue; }\n    if (loan.date > asOfDate) continue;
     if (loan.paymentMode !== "Account" && loan.paymentMode !== "Cash") continue;
     if (!loan.accountId || !canPost(loan.accountId, loan.date, "exclude")) { incomplete = true; continue; }
     const amount = toPaise(loan.principal);
@@ -336,7 +336,7 @@ function paymentTotals(collections, asOfDate) {
 
 function chooseIntent(message) {
   const query = message.toLowerCase();
-  if (/net worth|total wealth|wealth breakdown|assets and liabilities|overall financial picture|financial summary/.test(query)) return "net_worth";
+  if (/overall financial picture|financial summary|all my finances|complete financial picture/.test(query)) return "overview";\n  if (/net worth|total wealth|wealth breakdown|assets and liabilities/.test(query)) return "net_worth";
   if (/investment|portfolio|mutual fund|stock holding|invested amount|investment return/.test(query)) return "investments";
   if (/money lent|\blent\b|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
   if (/liabilit|home loan|personal loan|vehicle loan|credit card balance|emi total|outstanding loan/.test(query)) return "liabilities";
@@ -399,6 +399,18 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
     answer = "Recorded liabilities total " + formatINR(liabilities.total) + " outstanding across " + liabilities.count + " item(s), with recorded monthly EMIs totalling " + formatINR(liabilities.emi) + ".";
   } else if (intent === "investments") {
     answer = "Across " + investments.count + " active investment holding(s), current recorded value is " + formatINR(investments.current) + " against invested basis of " + formatINR(investments.invested) + ", a recorded gain/loss of " + formatINR(investments.gain) + ". Values use stored valuations and are not live market prices.";
+  } else if (intent === "overview") {
+    let manualAssets = 0;
+    for (const item of rows(collections, "manualAssets")) {
+      const value = toPaise(item?.valuePaise, "paise");
+      if (value === null || value < 0) { warnings.push("Some manual asset values were invalid and excluded."); continue; }
+      manualAssets = add(manualAssets, value);
+    }
+    const assets = add(add(add(accounts.bankCashTotal, investments.current), lending.principal), manualAssets);
+    answer = "Your recorded financial overview as of " + asOfDate + ": estimated net worth " + formatINR(assets - liabilities.total) + " (bank/Cash " + formatINR(accounts.bankCashTotal) + ", investments " + formatINR(investments.current) + ", principal lent " + formatINR(lending.principal) + ", manual assets " + formatINR(manualAssets), " less liabilities " + formatINR(liabilities.total) + "). " +
+      period + " income " + formatINR(transactionData.income) + ", expenses " + formatINR(transactionData.expenses) + ", net cash flow " + formatINR(transactionData.income - transactionData.expenses) + ". " +
+      "Budgets: " + formatINR(budgets.planned) + " planned, " + formatINR(budgets.actual) + " spent. Savings goals: " + formatINR(goals.saved) + " saved against " + formatINR(goals.target) + ". " +
+      "Upcoming known commitments: " + formatINR(payments.due) + ". Recorded unpaid lending interest: " + formatINR(lending.interestPending) + ".";
   } else if (intent === "net_worth") {
     let manualAssets = 0, invalidManualAssets = 0;
     for (const item of rows(collections, "manualAssets")) {
