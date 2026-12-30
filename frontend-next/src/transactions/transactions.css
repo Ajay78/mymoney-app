@@ -476,27 +476,45 @@
 .lend-opening-preview strong { color:var(--color-text); font-variant-numeric:tabular-nums; }
 .lend-opening-preview small { color:var(--color-text-muted); font-size:10px; line-height:1.5; }
 
-/* Dashboard-matched palette: ink/navy, lime, bank green, cash gold, investment blue. */
-.tw-account-overview-tile { gap: 12px; padding: 16px; background: #172b36; border-color: #172b36; color: #f4f5ef; }
+/* Dashboard-matched palette with explicit high-contrast text in both themes. */
+.tw-account-overview-tile {
+  --tw-overview-bg: #172b36;
+  --tw-overview-text: #f4f5ef;
+  --tw-overview-muted: #b8c8c1;
+  --tw-overview-accent: #c7f36b;
+  --tw-overview-border: #ffffff2b;
+  gap: 12px;
+  padding: 16px;
+  color: var(--tw-overview-text);
+  background: var(--tw-overview-bg);
+  border-color: #253e49;
+}
 .tw-account-overview-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.tw-account-overview-heading > span:first-child { color: #a9b9b3; font-size: 11px; font-weight: 650; }
-.tw-account-overview-heading .tw-account-overview-eyebrow { color: #536b43; font-size: 9px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
-.tw-account-overview-tile .tw-account-overview-total { display: block; color: #f4f5ef; font: 780 clamp(24px, 5vw, 30px)/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
+.tw-account-overview-heading > span:first-child { color: var(--tw-overview-muted); font-size: 11px; font-weight: 650; }
+.tw-account-overview-heading .tw-account-overview-eyebrow { color: var(--tw-overview-accent); font-size: 9px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.tw-account-overview-tile .tw-account-overview-total { display: block; color: var(--tw-overview-text); font: 780 clamp(24px, 5vw, 30px)/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
 .tw-account-overview-breakdown { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.tw-account-overview-breakdown > div { display: grid; gap: 5px; min-width: 0; padding: 10px 11px; border: 1px solid #ffffff20; border-radius: 7px; background: #ffffff0b; }
+.tw-account-overview-breakdown > div { display: grid; gap: 5px; min-width: 0; padding: 10px 11px; border: 1px solid var(--tw-overview-border); border-radius: 7px; background: #ffffff0b; }
 .tw-account-overview-breakdown > div:first-child { border-top: 2px solid #9fc65a; }
 .tw-account-overview-breakdown > div:last-child { border-top: 2px solid #e5b96a; }
-.tw-account-overview-breakdown > div > span { color: #a9b9b3; font-size: 10px; line-height: 1.3; }
-.tw-account-overview-breakdown > div > strong { color: #f4f5ef; font: 720 13px/1.25 var(--font-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.tw-account-overview-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding-top: 11px; border-top: 1px solid #ffffff24; }
+.tw-account-overview-breakdown > div > span { color: var(--tw-overview-muted); font-size: 10px; line-height: 1.3; }
+.tw-account-overview-breakdown > div > strong { color: var(--tw-overview-text); font: 720 13px/1.25 var(--font-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tw-account-overview-stats { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding-top: 11px; border-top: 1px solid var(--tw-overview-border); }
 .tw-account-overview-stats > div { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
-.tw-account-overview-stats > div > strong { color: #c7f36b; font: 760 15px/1 var(--font-display); font-variant-numeric: tabular-nums; }
-.tw-account-overview-stats > div > span { color: #a9b9b3; font-size: 10px; font-weight: 650; }
+.tw-account-overview-stats > div > strong { color: var(--tw-overview-accent); font: 760 15px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.tw-account-overview-stats > div > span { color: var(--tw-overview-muted); font-size: 10px; font-weight: 650; }
 @media (max-width: 380px) {
   .tw-account-overview-tile { padding: 13px; }
   .tw-account-overview-breakdown { gap: 7px; }
   .tw-account-overview-breakdown > div { padding: 9px; }
   .tw-account-overview-breakdown > div > strong { font-size: 12px; }
 }
-[data-theme="dark"] .tw-account-overview-tile { background: #111f28; border-color: #31434b; }
+[data-theme="dark"] .tw-account-overview-tile {
+  --tw-overview-bg: #111f28;
+  --tw-overview-text: #f7f8f3;
+  --tw-overview-muted: #c0cec8;
+  --tw-overview-accent: #d2fa7d;
+  --tw-overview-border: #ffffff36;
+  border-color: #3b515b;
+}
 
