@@ -68,6 +68,31 @@ describe("FM-01F Payments & Recurring workspace", () => {
   });
 
 
+
+  it("keeps overdue and next-30-day occurrences visible while allowing the full 90-day queue", () => {
+    const current = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const date = (offset: number) => {
+      const value = new Date(current + "T00:00:00Z");
+      value.setUTCDate(value.getUTCDate() + offset);
+      return value.toISOString().slice(0, 10);
+    };
+    setSharedPlanningRecords({
+      recurringOccurrences: [
+        { id: "past-due", name: "Past due", amount: 100, dueDate: date(-5), status: "pending" },
+        { id: "soon-due", name: "Soon due", amount: 200, dueDate: date(20), status: "pending" },
+        { id: "later-due", name: "Later due", amount: 300, dueDate: date(60), status: "pending" },
+      ],
+    });
+    render(<PaymentsWorkspace />);
+    fireEvent.click(screen.getByRole("tab", { name: "Recurring reminders" }));
+    expect(screen.getByText("Past due")).toBeInTheDocument();
+    expect(screen.getByText("Soon due")).toBeInTheDocument();
+    expect(screen.queryByText("Later due")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /View all upcoming \(1 more\)/i }));
+    expect(screen.getByText("Later due")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show next 30 days" })).toBeInTheDocument();
+  });
+
   it("materializes occurrences when recurring templates arrive after the workspace first mounts", () => {
     const current = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const due = new Date(current + "T00:00:00Z");
