@@ -41,14 +41,22 @@ The foundation is fail-closed. The feature flag is recognised only when both `EN
 
 ## Remaining Stage 3 work
 
-1. Audit exact canonical record semantics and reuse the existing domain calculations; do not duplicate formulas by guesswork.
-2. Implement intent parsing and a server-side, workspace-authorized read path that fetches only required collections.
-3. Add explicit in-app opt-in and clear data disclosure.
-4. Add synthetic fixtures for edge cases: transfers, cash wallet, historical entries, partial repayments, investment valuation freshness, liabilities, and invalid/incomplete ledgers.
+1. Validate the current-month spending total against More → Reports → Spending analysis, including cash-wallet and historical entries.
+2. Confirm staging Worker deployment and end-to-end consent behaviour with the user.
+3. Add the remaining approved intents using their authoritative domain calculations.
+4. Add synthetic fixtures for partial repayments, investment valuation freshness, liabilities, and invalid/incomplete ledgers.
 5. Validate staging end-to-end with the user before any production release.
 6. Keep production assistant app-help-only until separately approved and deployed.
 
 ## Non-goals
 
 No financial advice, recommendations to buy/sell, forecasting, transaction creation/edit/deletion, financial data mutation, schema migration, D1 binding changes, secret changes, production Worker/Pages deployment, or automatic market-data refresh.
-\n\n## Monthly spending backend slice\n\n- Added a single-intent, single-turn, explicit-consent path for current-month recorded expenses.\n- Workspace identity comes from the verified passkey principal; the request cannot supply a principal or workspace ID.\n- The Worker reads only the `transactions` collection and computes INR paise server-side. Income, transfers, investments, prior-month entries, and future-dated entries are excluded.\n- Invalid stored records make the aggregate explicitly incomplete. Raw transaction rows are never added to model context.\n- The staging feature gate remains disabled until the visible consent UI and staging configuration are in place. No production configuration is changed.\n
+
+
+## Monthly spending backend slice
+
+- Added a single-intent, single-turn, explicit-consent path for current-month recorded expenses.
+- Workspace identity comes from the verified passkey principal; the request cannot supply a principal or workspace ID.
+- The Worker reads only the `transactions` collection and computes INR paise server-side. Income, transfers, investments, prior-month entries, and future-dated entries are excluded.
+- Invalid stored records make the aggregate explicitly incomplete. Raw transaction rows are never added to model context.
+- The staging feature gate remains disabled until the visible consent UI and staging configuration are in place. No production configuration is changed.
