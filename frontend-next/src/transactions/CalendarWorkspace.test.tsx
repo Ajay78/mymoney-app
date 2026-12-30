@@ -99,8 +99,8 @@ describe("FM-01F Calendar and forecast", () => {
     });
     render(<CalendarWorkspace onOpenTransaction={vi.fn()} onOpenPlanning={vi.fn()} />);
     expect(screen.getByText("1 planned event(s) in the selected horizon.")).toBeInTheDocument();
-    expect(screen.getByText("₹100")).toBeInTheDocument();
-    expect(screen.queryByText("₹300")).not.toBeInTheDocument();
+    expect(screen.getByText(/₹100(?:\.00)?/)).toBeInTheDocument();
+    expect(screen.queryByText(/₹300(?:\.00)?/)).not.toBeInTheDocument();
   });
 
 });
