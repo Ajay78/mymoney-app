@@ -288,6 +288,62 @@ describe("read-only financial question engine", () => {
     const result = await answerFinancialQuestion({ ...options, message: "Tell me a joke" });
     assert.equal(result, null);
   });
+  it("does not read the financial workspace for clearly unsupported questions", async () => {
+    let reads = 0;
+    const result = await answerFinancialQuestion({
+      ...options,
+      message: "Tell me a joke",
+      readWorkspace: async () => { reads++; return snapshot; }
+    });
+    assert.equal(result, null);
+    assert.equal(reads, 0);
+  });
+  it("refuses a named-borrower balance when a repayment record has an invalid date", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans[0].borrowerName = "Akshay Hagawane";
+    financialSnapshot.collections.lendingLoans[0].repayments.push({
+      id: "bad-repayment", date: "not-a-date", principal: 500
+    });
+    const result = await answerFinancialQuestion({
+      ...options, message: "Akshay Hagawane total outstanding",
+      readWorkspace: async () => financialSnapshot
+    });
+    assert.match(result.reply, /invalid date or structure/i);
+    assert.doesNotMatch(result.reply, /Principal outstanding: ₹/);
+  });
+  it("surfaces a data-quality warning with a targeted account balance", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.accounts = [
+      { id: "hdfc", name: "HDFC Bank", type: "Savings", openingBalance: 2500 },
+      { id: "broken", name: "Broken Account", type: "Savings", openingBalance: "unknown" }
+    ];
+    const result = await answerFinancialQuestion({
+      ...options, message: "My HDFC account balance",
+      readWorkspace: async () => financialSnapshot
+    });
+    assert.match(result.reply, /HDFC Bank/);
+    assert.equal(result.warnings.length, 1);
+    assert.match(result.warnings[0], /could not be fully reconstructed/i);
+  });
+  it("routes common paraphrases to the intended financial module", async () => {
+    const cases = [
+      ["What were my expenses this month?", "spending"],
+      ["How much salary did I receive this month?", "income"],
+      ["Show my bank balances", "accounts"],
+      ["How much have I planned and spent in my budget?", "budgets"],
+      ["Show my savings goal progress", "goals"],
+      ["What bills are due next?", "payments"],
+      ["How much have I lent out?", "lending"],
+      ["How much do I still owe on loans?", "liabilities"],
+      ["What is my mutual fund portfolio value?", "investments"],
+      ["Give me my assets and liabilities", "net_worth"],
+      ["Give me my complete financial summary", "overview"]
+    ];
+    for (const [message, expectedIntent] of cases) {
+      const result = await answerFinancialQuestion({ ...options, message });
+      assert.equal(result.financialIntent, expectedIntent, message);
+    }
+  });
   it("does not expose raw records in the result", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "What is my net worth?" });
     assert.equal(Object.hasOwn(result, "collections"), false);
