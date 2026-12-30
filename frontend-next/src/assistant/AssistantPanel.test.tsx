@@ -67,4 +67,5 @@ describe("My Money assistant panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     expect(screen.getByRole("checkbox", { name: /Allow read-only financial access/i })).not.toBeChecked();
   });
-\n});\n
+
+});
