@@ -1,5 +1,6 @@
 import { handlePasskeyRequest } from "./passkey-routes.js";
 import { handleWorkspaceRequest } from "./workspace-routes.js";
+import { handleAssistantRequest } from "./assistant-routes.js";
 
 const HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
@@ -25,6 +26,9 @@ export default {
     }
     if (path.startsWith("/api/workspaces/")) {
       return handleWorkspaceRequest(request, env);
+    }
+    if (path === "/api/assistant/chat") {
+      return handleAssistantRequest(request, env);
     }
     return notFound();
   }
