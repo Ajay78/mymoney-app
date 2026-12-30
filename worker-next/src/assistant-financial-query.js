@@ -281,8 +281,11 @@ function goalsTotals(collections, asOfDate) {
     if (goalTarget === null || goalTarget < 0) incomplete = true; else target = add(target, goalTarget);
     let balance = toPaise(goal.ledgerOpeningBalance ?? goal.saved ?? 0);
     if (balance === null || balance < 0) { incomplete = true; continue; }
-    for (const entry of rows(collections, "goalEntries")) {
-      if (entry?.goalId !== goal.id || !isDate(entry.date) || entry.date > asOfDate) continue;
+    const ledgerStart = isDate(goal.ledgerStartDate) ? goal.ledgerStartDate : null;
+    const goalEntries = rows(collections, "goalEntries").filter(entry => entry?.goalId === goal.id);
+    if (!ledgerStart && goalEntries.length) incomplete = true;
+    for (const entry of goalEntries) {
+      if (!isDate(entry.date) || entry.date > asOfDate || !ledgerStart || entry.date < ledgerStart) continue;
       const amount = toPaise(entry.amount);
       if (amount === null || amount <= 0) { incomplete = true; continue; }
       if (entry.kind === "contribution" || entry.kind === "adjustment-increase") balance = add(balance, amount);
@@ -325,13 +328,24 @@ function paymentTotals(collections, asOfDate) {
     due = add(due, remaining); count++;
     if (!next || item.dueDate < next.date) next = { date: item.dueDate, amount: remaining, name: String(item.name ?? "Payment") };
   }
-  const paidOccurrences = new Set(rows(collections, "recurringOccurrences")
-    .filter(item => isRecord(item) && item.status === "paid")
-    .map(item => String(item.templateId) + "|" + String(item.dueDate)));
+  const occurrenceKeys = new Set();
+  for (const occurrence of rows(collections, "recurringOccurrences")) {
+    if (!isRecord(occurrence) || ["paid", "missed"].includes(occurrence.status)) continue;
+    if (!isDate(occurrence.dueDate)) { incomplete = true; continue; }
+    if (occurrence.dueDate < asOfDate) continue;
+    const amount = toPaise(occurrence.amount), paid = toPaise(occurrence.paidAmount ?? 0);
+    if (amount === null || paid === null || amount < 0 || paid < 0) { incomplete = true; continue; }
+    const remaining = Math.max(0, amount - paid);
+    if (!remaining) continue;
+    due = add(due, remaining); count++;
+    const templateId = String(occurrence.templateId ?? "");
+    occurrenceKeys.add(templateId + "|" + occurrence.dueDate);
+    if (!next || occurrence.dueDate < next.date) next = { date: occurrence.dueDate, amount: remaining, name: String(occurrence.name ?? "Recurring payment") };
+  }
   for (const template of rows(collections, "recurringTemplates")) {
     if (!isRecord(template) || template.active === false || template.kind !== "Expense") continue;
     const date = template.nextDueDate ?? template.nextDue;
-    if (!isDate(date) || date < asOfDate || paidOccurrences.has(String(template.id) + "|" + date)) continue;
+    if (!isDate(date) || date < asOfDate || occurrenceKeys.has(String(template.id) + "|" + date)) continue;
     const amount = toPaise(template.amount);
     if (amount === null || amount < 0) { incomplete = true; continue; }
     due = add(due, amount); count++;
