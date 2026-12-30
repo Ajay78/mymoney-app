@@ -18,7 +18,7 @@ describe("My Money assistant panel", () => {
   it("sends only the current message to the same-origin assistant endpoint", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ reply: "Open Settings, then choose Export local data." }), { status: 200, headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
-    render(<AssistantPanel />);
+    render(<AssistantPanel section="dashboard" />);
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Message the assistant" }), { target: { value: "How do I back up my data?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
@@ -44,7 +44,7 @@ describe("My Money assistant panel", () => {
 
   it("shows a safe sign-in message when the Worker rejects an unauthenticated request", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "A verified session is required." }), { status: 401 })));
-    render(<AssistantPanel />);
+    render(<AssistantPanel section="dashboard" />);
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Message the assistant" }), { target: { value: "Where are reports?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));

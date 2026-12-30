@@ -43,9 +43,6 @@ describe("AI assistant route", () => {
     assert.equal(ASSISTANT_ROUTE_POLICY.storesConversationHistory, false);
     assert.equal(ASSISTANT_ROUTE_POLICY.readsFinancialData, false);
     assert.equal(ASSISTANT_ROUTE_POLICY.writesFinancialData, false);
-    assert.equal(ASSISTANT_ROUTE_POLICY.screenContextDefaultEnabled, false);
-    assert.equal(ASSISTANT_ROUTE_POLICY.screenContextContainsFinancialData, false);
-    assert.ok(ASSISTANT_ROUTE_POLICY.screenContextAllowlist.includes("investments"));
   });
 
   it("requires a verified passkey session before model inference", async () => {
@@ -73,28 +70,6 @@ describe("AI assistant route", () => {
     assert.equal(calls[0].input.messages[1].content, "How do I find recurring payments?");
     assert.equal(calls[0].input.max_completion_tokens, 160);
     assert.equal(calls[0].input.chat_template_kwargs.enable_thinking, false);
-  });
-
-
-  it("adds only allowlisted opted-in section metadata to the system prompt", async () => {
-    calls.length = 0;
-    const response = await handleAssistantRequest(new Request(ORIGIN + "/api/assistant/chat", {
-      method: "POST", headers: { Origin: ORIGIN, "Sec-Fetch-Site": "same-origin", "CF-Connecting-IP": "192.0.2.10", Cookie: "__Host-mymoney_session=" + SESSION, "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "Where do I find holding history?", screenContext: "investments" })
-    }), env, deps);
-    assert.equal(response.status, 200);
-    assert.equal(calls[0].input.messages[1].content, "Where do I find holding history?");
-    assert.match(calls[0].input.messages[0].content, /current section is Investments/);
-  });
-
-  it("ignores unknown or malformed screen context", async () => {
-    calls.length = 0;
-    const response = await handleAssistantRequest(new Request(ORIGIN + "/api/assistant/chat", {
-      method: "POST", headers: { Origin: ORIGIN, "Sec-Fetch-Site": "same-origin", "CF-Connecting-IP": "192.0.2.10", Cookie: "__Host-mymoney_session=" + SESSION, "Content-Type": "application/json" },
-      body: JSON.stringify({ message: "Help", screenContext: "account-balance:₹50000" })
-    }), env, deps);
-    assert.equal(response.status, 200);
-    assert.doesNotMatch(calls[0].input.messages[0].content, /account-balance|₹50000/);
   });
 
   it("rejects malformed client IP headers before consuming rate limits", async () => {

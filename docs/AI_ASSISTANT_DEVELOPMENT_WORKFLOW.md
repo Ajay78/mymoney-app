@@ -2,7 +2,7 @@
 
 **Updated:** 30 December 2026  
 **Repository:** `Ajay78/mymoney-app`  
-**Current mode:** Maintenance-led development; AI app-help Stage 2 screen-aware assistance is in implementation.
+**Current mode:** Maintenance-led development; AI app-help Stage 1 is the selected active improvement.
 
 This is the concise handover for the current assistant milestone and overall project position. The per-PR release record remains in [Merge and Release Ledger](MERGE_AND_RELEASE_LEDGER.md). General delivery controls remain in [Project Process and Progress](PROJECT_PROCESS_AND_PROGRESS.md) and [Maintenance and Release Process](MAINTENANCE_AND_RELEASE_PROCESS.md).
 
@@ -41,9 +41,9 @@ The assistant is app-help/navigation only. It can explain My Money features and 
 
 Navigation answers must reflect the real current app. There is no bottom-navigation **Transactions** tab; Payments and Recurring are reached through **More**, with recurring reminders under **More → Recurring**.
 
-## 2. Completed milestone — Stage 1: smarter app assistance
+## 2. Selected next milestone — Stage 1: smarter app assistance
 
-**Baseline audit:** Completed against `main` at `29ed15b`; canonical knowledge and regression tests merged in PR #396 (`d6f6e86`). See [Stage 1 Baseline Audit & Knowledge Coverage](AI_ASSISTANT_STAGE1_BASELINE_AUDIT.md) for the inspected source files, module-by-module gaps, updated coverage and outstanding validation. The first implementation slice expands the canonical Worker app-knowledge prompt and its focused tests only.
+**Baseline audit:** Completed against `main` at `29ed15b`. See [Stage 1 Baseline Audit & Knowledge Coverage](AI_ASSISTANT_STAGE1_BASELINE_AUDIT.md) for the inspected source files, module-by-module gaps, updated coverage and outstanding validation. The first implementation slice expands the canonical Worker app-knowledge prompt and its focused tests only.
 
 The next improvement is a focused knowledge and reliability pass. It does not expand the assistant's data permissions.
 
@@ -89,15 +89,7 @@ The next improvement is a focused knowledge and reliability pass. It does not ex
 - No financial records are read or mutated.
 - Staging and iPhone review pass before merge approval.
 
-## 3. Selected milestone — Stage 2: opt-in screen-aware assistance
-
-**Design approved:** Explicit opt-in toggle, OFF by default. The first slice shares only the current allowlisted section identifier (for example, investments) with each assistant request while enabled. The panel shows the active section name and sharing status. Turning it off stops sharing on subsequent requests. The opt-in preference is not persisted and resets OFF for a new panel session.
-
-**Hard boundaries:** No screenshots, page text, selected records, search terms, balances, transactions, account details, borrower data, investment holdings, backup contents, personal settings or other workspace data. Worker-side allowlisting independently ignores unknown context values. Existing passkey, origin, rate-limit, model and app-help-only controls remain unchanged. No financial-data access or writes.
-
-**Implementation and validation:** Tracked in the Stage 2 PR; this is not production-enabled until separately approved and deployed.
-
-## 4. Later stages — not part of the current implementation
+## 3. Later stages — not part of the current implementation
 
 | Stage | Future capability | Gate |
 |---|---|---|
@@ -108,7 +100,7 @@ The next improvement is a focused knowledge and reliability pass. It does not ex
 
 No later stage is automatically authorized by this document. In particular, the assistant must never gain financial-data or write permissions merely because a new module is added.
 
-## 5. Overall My Money project progress
+## 4. Overall My Money project progress
 
 The major My Money Next modernisation and cross-module closeout are complete. The user confirmed the legacy-to-Next data migration is complete. The project is maintenance-led, with only concrete defects, financial/data-safety issues, missing agreed requirements or explicitly selected improvements entering active work.
 
@@ -140,7 +132,7 @@ These are project acceptance records, not a claim that every historic production
 
 Do not interpret these boundaries as permission to remove existing functionality.
 
-## 6. General development workflow
+## 5. General development workflow
 
 For the assistant milestone and all future work:
 
@@ -163,7 +155,7 @@ For the assistant milestone and all future work:
 - No paid AI fallback, plan upgrade or unapproved spend.
 - A merge is not a deployment; a Pages deployment is not proof of Worker/D1 deployment.
 
-## 7. Immediate next action
+## 6. Immediate next action
 
-Stage 1 knowledge coverage is merged. Complete Stage 2 opt-in section-context implementation, exact-head CI and staging/iPhone acceptance. Keep the toggle OFF by default and do not add financial-data permissions or write actions.
+The source-backed baseline audit is complete and the first app-knowledge/test update is prepared on a feature branch. Complete exact-head CI, review the staging preview and perform concise iPhone acceptance. Fix only verified issues, then request merge approval. Do not add financial-data permissions or new infrastructure.
 

@@ -96,7 +96,9 @@ async function readInput(request) {
   if (!message || message.length > MAX_PROMPT_CHARS) {
     fail("invalid_message", "Messages must contain between 1 and 800 characters.", 400);
   }
-  const screenContext = typeof input.screenContext === "string" ? SCREEN_CONTEXT_LABELS[input.screenContext] || null : null;
+  const screenContext = typeof input.screenContext === "string" && Object.hasOwn(SCREEN_CONTEXT_LABELS, input.screenContext)
+    ? SCREEN_CONTEXT_LABELS[input.screenContext]
+    : null;
   return { message, screenContext };
 }
 function errorResponse(error) {
