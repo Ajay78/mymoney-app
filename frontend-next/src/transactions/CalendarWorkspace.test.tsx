@@ -84,7 +84,8 @@ describe("FM-01F Calendar and forecast", () => {
 
 
   it("uses an inclusive horizon of exactly 30 calendar days", () => {
-    const start = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const now = new Date();
+    const start = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const shift = (date: string, days: number) => {
       const value = new Date(`${date}T00:00:00Z`);
       value.setUTCDate(value.getUTCDate() + days);
