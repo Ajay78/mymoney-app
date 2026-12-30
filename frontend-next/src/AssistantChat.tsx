@@ -1,0 +1,111 @@
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+type Message = { id: number; role: "assistant" | "user"; content: string };
+
+const suggestions = [
+  "How do I add an expense?",
+  "Where can I see my monthly spending?",
+  "How do I create a savings goal?"
+];
+
+export default function AssistantChat({ onClose }: { onClose: () => void }) {
+  const [messages, setMessages] = useState<Message[]>([{
+    id: 0,
+    role: "assistant",
+    content: "Hi! I can help you find your way around My Money and explain how its features work. I can’t see your financial records or make changes."
+  }]);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const transcriptEnd = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    transcriptEnd.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, busy]);
+
+  async function sendMessage(value: string) {
+    const message = value.trim();
+    if (!message || busy || message.length > 800) return;
+    setDraft("");
+    setError("");
+    setMessages(current => [...current, { id: Date.now(), role: "user", content: message }]);
+    setBusy(true);
+    try {
+      const response = await fetch("/api/assistant/chat", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+      const payload = await response.json().catch(() => ({})) as { reply?: unknown; message?: unknown };
+      if (!response.ok) {
+        throw new Error(typeof payload.message === "string" ? payload.message : "The assistant is unavailable right now.");
+      }
+      if (typeof payload.reply !== "string" || !payload.reply.trim()) {
+        throw new Error("The assistant returned an empty response. Please try again.");
+      }
+      setMessages(current => [...current, { id: Date.now() + 1, role: "assistant", content: payload.reply as string }]);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not send your message. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void sendMessage(draft);
+  }
+
+  return (
+    <section className="assistant-overlay" role="dialog" aria-modal="true" aria-labelledby="assistant-title">
+      <div className="assistant-panel">
+        <header className="assistant-header">
+          <div className="assistant-heading">
+            <span className="assistant-mark" aria-hidden="true">✦</span>
+            <span><strong id="assistant-title">My Money assistant</strong><small>App help · Private session</small></span>
+          </div>
+          <button type="button" className="assistant-close" onClick={onClose} aria-label="Close assistant">×</button>
+        </header>
+        <div className="assistant-scope-note">I can explain app features and navigation. I can’t access balances, transactions or personal financial data.</div>
+        <div className="assistant-transcript" aria-live="polite" aria-relevant="additions text">
+          {messages.map(message => (
+            <div className={`assistant-message assistant-message--${message.role}`} key={message.id}>
+              <span>{message.content}</span>
+            </div>
+          ))}
+          {busy && <div className="assistant-message assistant-message--assistant assistant-typing" role="status">Thinking…</div>}
+          <div ref={transcriptEnd} />
+        </div>
+        {messages.length === 1 && <div className="assistant-suggestions" aria-label="Suggested questions">
+          <p>Try asking</p>
+          {suggestions.map(prompt => <button type="button" key={prompt} disabled={busy} onClick={() => void sendMessage(prompt)}>{prompt}<span aria-hidden="true">↗</span></button>)}
+        </div>}
+        {error && <p className="assistant-error" role="alert">{error}</p>}
+        <form className="assistant-composer" onSubmit={submit}>
+          <label className="assistant-input-label" htmlFor="assistant-message">Your message</label>
+          <div className="assistant-input-row">
+            <input
+              ref={inputRef}
+              id="assistant-message"
+              value={draft}
+              onChange={event => setDraft(event.target.value)}
+              placeholder="Ask about using My Money…"
+              maxLength={800}
+              autoComplete="off"
+              disabled={busy}
+            />
+            <button type="submit" aria-label="Send message" disabled={busy || !draft.trim()}>↑</button>
+          </div>
+          <small>{draft.length}/800 · Messages aren’t saved in chat history.</small>
+        </form>
+      </div>
+    </section>
+  );
+}
