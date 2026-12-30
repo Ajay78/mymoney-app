@@ -101,8 +101,7 @@ describe("My Money Next staging Home", () => {
 
   it("applies the selected appearance to the shared shell and Lending forms", () => {
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
-    fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     fireEvent.click(within(screen.getByRole("navigation", { name: "Main navigation" })).getByRole("button", { name: /Activity/ }));
     expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
     expect(document.querySelector('.app-shell[data-theme="dark"]')).toBeTruthy();
