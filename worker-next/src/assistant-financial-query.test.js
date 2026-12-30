@@ -188,6 +188,40 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /₹4,000\.00/);
     assert.match(result.reply, /unpaid interest of ₹30\.00/);
   });
+  it("answers person-specific interest received across all lending records", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans = [
+      { id: "atul-1", borrowerName: "Atul Raut", date: "2026-10-01", principal: 5000, repayments: [
+        { id: "atul-interest-1", date: "2026-11-01", principal: 0, interest: 150 },
+        { id: "atul-interest-future", date: "2027-01-01", principal: 0, interest: 900 }
+      ] },
+      { id: "atul-2", borrowerName: "Atul Raut", date: "2026-12-01", principal: 2000, repayments: [
+        { id: "atul-interest-2", date: "2026-12-20", principal: 0, interest: 50 }
+      ] },
+      { id: "other", borrowerName: "Other Person", date: "2026-10-01", principal: 1000, repayments: [
+        { id: "other-interest", date: "2026-11-01", principal: 0, interest: 700 }
+      ] }
+    ];
+    const result = await answerFinancialQuestion({
+      ...options, message: "Interest paid by Atul Raut", readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "borrower_interest_received");
+    assert.match(result.reply, /Atul Raut/);
+    assert.match(result.reply, /₹200\.00/);
+    assert.doesNotMatch(result.reply, /₹900\.00|₹700\.00/);
+  });
+  it("does not provide a person-specific interest total when repayment data is incomplete", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans[0].borrowerName = "Atul Raut";
+    financialSnapshot.collections.lendingLoans[0].repayments.push({
+      id: "bad-interest", date: "not-a-date", interest: 100
+    });
+    const result = await answerFinancialQuestion({
+      ...options, message: "Interest paid by Atul Raut", readWorkspace: async () => financialSnapshot
+    });
+    assert.match(result.reply, /repayment history.*incomplete/i);
+    assert.doesNotMatch(result.reply, /₹20\.00/);
+  });
   it("answers liabilities and monthly EMI", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "What are my liabilities?" });
     assert.equal(result.financialIntent, "liabilities");
