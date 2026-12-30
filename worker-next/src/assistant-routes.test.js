@@ -26,7 +26,7 @@ function request(message, options = {}) {
     headers: {
       Origin: options.origin || ORIGIN,
       "Sec-Fetch-Site": options.site || "same-origin",
-      "CF-Connecting-IP": "192.0.2.10",
+      "CF-Connecting-IP": options.ip || "192.0.2.10",
       Cookie: "__Host-mymoney_session=" + (options.session ?? SESSION),
       "Content-Type": "application/json"
     },
@@ -70,6 +70,17 @@ describe("AI assistant route", () => {
     assert.equal(calls[0].input.messages[1].content, "How do I find recurring payments?");
     assert.equal(calls[0].input.max_completion_tokens, 160);
     assert.equal(calls[0].input.chat_template_kwargs.enable_thinking, false);
+  });
+
+  it("rejects malformed client IP headers before consuming rate limits", async () => {
+    const limits = [];
+    const response = await handleAssistantRequest(request("Help", { ip: "192.0.2.10 invalid" }), env, {
+      ...deps,
+      consumeRateLimit: async args => { limits.push(args); return { allowed: true }; }
+    });
+    assert.equal(response.status, 503);
+    assert.equal(limits.length, 0);
+    assert.equal(calls.length, 0);
   });
 
   it("rejects oversized messages without invoking the model", async () => {
