@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { selectDashboardExpenseCategories, selectDashboardModel } from "../dashboard/selectors";
@@ -73,7 +74,7 @@ describe("shared cross-module financial fixture", () => {
       toAccountId: row.toAccountId === "test-acc-axis" ? "acc-bank-2" : row.toAccountId,
     }));
     setSharedTransactions(activityRows);
-    render(<TransactionsWorkspace mode="activity" />);
+    render(createElement(TransactionsWorkspace, { mode: "activity" }));
     expect(screen.getByText("Future electricity bill")).toBeInTheDocument();
     expect(screen.getByText("Split · 2 categories")).toBeInTheDocument();
     cleanup();
@@ -84,7 +85,7 @@ describe("shared cross-module financial fixture", () => {
       ...futureExpense,
       accountId: "acc-bank-1",
     }]);
-    render(<CalendarWorkspace onOpenTransaction={() => undefined} onOpenPlanning={() => undefined} />);
+    render(createElement(CalendarWorkspace, { onOpenTransaction: () => undefined, onOpenPlanning: () => undefined }));
     if (futureDate.slice(0, 7) !== asOfDate.slice(0, 7)) {
       fireEvent.click(screen.getByRole("button", { name: "Next month" }));
     }
