@@ -70,7 +70,7 @@ describe("My Money Next staging Home", () => {
     expect(document.querySelector(".dashboard-prototype[data-theme=\"dark\"]")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));
-    expect(screen.queryByRole("button", { name: /Switch to light/ })).not.toBeInTheDocument();
+    expect(document.querySelector(".dp-customise .dp-appearance-row")).toBeNull();
   });
   it("keeps More last and preserves one replaceable contextual module tab", () => {
     render(<App />);
