@@ -55,7 +55,7 @@ describe("canonical My Money assistant knowledge", () => {
   });
 
   it("keeps the important navigation corrections explicit", () => {
-    assert.match(MY_MONEY_APP_KNOWLEDGE, /never direct users to a Transactions tab or a Subscriptions filter/);
+    assert.match(MY_MONEY_APP_KNOWLEDGE, /Do not direct users to a Transactions tab or a Subscriptions filter/);
     assert.match(MY_MONEY_APP_KNOWLEDGE, /Data Health is present in the current More menu/);
     assert.match(MY_MONEY_APP_KNOWLEDGE, /Remote backup is not connected/);
   });
