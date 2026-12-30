@@ -19,7 +19,6 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState("");
   const transcriptRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const overlay = overlayRef.current;
@@ -41,7 +40,6 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
-    inputRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -116,7 +114,6 @@ export default function AssistantChat({ onClose }: { onClose: () => void }) {
           <label className="assistant-input-label" htmlFor="assistant-message">Your message</label>
           <div className="assistant-input-row">
             <input
-              ref={inputRef}
               id="assistant-message"
               value={draft}
               onChange={event => setDraft(event.target.value)}
