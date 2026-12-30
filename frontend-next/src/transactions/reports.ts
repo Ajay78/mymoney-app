@@ -35,8 +35,8 @@ export const reportToday = () => new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
 }).format(new Date());
 
-function periodRows(transactions: Transaction[], month: string): Transaction[] {
-  return transactions.filter((item) => isDateOnly(item.date) && item.date.slice(0, 7) === month);
+function periodRows(transactions: Transaction[], month: string, asOfDate = reportToday()): Transaction[] {
+  return transactions.filter((item) => isDateOnly(item.date) && item.date.slice(0, 7) === month && item.date <= asOfDate);
 }
 function flowTotals(rows: Transaction[]) {
   const valid = rows.map((row) => ({ row, amount: amountPaise(row.amount) })).filter((entry): entry is { row: Transaction; amount: number } => entry.amount !== null);
@@ -47,7 +47,7 @@ function flowTotals(rows: Transaction[]) {
   };
 }
 export function buildReportMonth(transactions: Transaction[], month: string, today = reportToday()): ReportMonth {
-  const rows = periodRows(transactions, month);
+  const rows = periodRows(transactions, month, today);
   const { income, expense, investment } = flowTotals(rows);
   const freeSurplus = income - expense - investment;
   const monthIsCurrent = today.slice(0, 7) === month;
@@ -113,16 +113,16 @@ export function buildReportAlerts(current: ReportMonth, previous: ReportMonth): 
   }
   return alerts.slice(0, 5);
 }
-export function buildSixMonthTrend(transactions: Transaction[], month: string) {
+export function buildSixMonthTrend(transactions: Transaction[], month: string, today = reportToday()) {
   return Array.from({ length: 6 }, (_, index) => {
     const key = shiftReportMonth(month, index - 5);
-    const totals = flowTotals(periodRows(transactions, key));
+    const totals = flowTotals(periodRows(transactions, key, today));
     return { month: key, ...totals, freeSurplus: totals.income - totals.expense - totals.investment,
       savingsRate: totals.income > 0 ? (totals.income - totals.expense) / totals.income : null };
   });
 }
-export function buildLifetimeTotals(transactions: Transaction[]) {
-  return flowTotals(transactions.filter((row) => isDateOnly(row.date)));
+export function buildLifetimeTotals(transactions: Transaction[], asOfDate = reportToday()) {
+  return flowTotals(transactions.filter((row) => isDateOnly(row.date) && row.date <= asOfDate));
 }
 export function buildCategoryMovements(current: ReportMonth, previous: ReportMonth) {
   const old = new Map(previous.categoryTotals.map((item) => [item.category, item.amountPaise]));
@@ -138,6 +138,9 @@ export function reportCsvRows(rows: Transaction[], accounts: { id: string; name:
     .map((row) => ({
       date: row.date, kind: row.kind, description: row.title, category: row.category,
       account: row.accountId ? accountNames.get(row.accountId) ?? row.accountId : "", transferTo: row.toAccountId ? accountNames.get(row.toAccountId) ?? row.toAccountId : "", amount: row.amount,
+      allocationDetails: row.kind === "Expense" && Array.isArray(row.allocations) && row.allocations.length
+        ? row.allocations.map((part) => `${String(part.category || "Uncategorised")}: ₹${Number(part.amount).toFixed(2)}`).join("; ")
+        : "",
       notes: row.notes ?? "",
     }));
 }
