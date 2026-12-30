@@ -132,12 +132,15 @@ export default function PaymentsWorkspace() {
   }
   const records = tab === "commitments" ? commitments : templates;
   function paymentHistory(payments: unknown, legacyTransactionIds?: unknown) {
-    const rows = Array.isArray(payments) && payments.length
-      ? payments
-      : Array.isArray(legacyTransactionIds) ? legacyTransactionIds.map(transactionId => {
-          const tx = data.transactions.find(item => item.id === transactionId);
-          return tx ? { transactionId: tx.id, paymentId: tx.plannedPaymentId, amount: tx.amount, date: tx.date, source: "account" } : null;
-        }).filter(Boolean) : [];
+    const rows = Array.isArray(payments) ? [...payments] : [];
+    const represented = new Set(rows.map(raw => raw && typeof raw === "object" ? String((raw as Record<string, unknown>).transactionId ?? "") : "").filter(Boolean));
+    if (Array.isArray(legacyTransactionIds)) {
+      for (const transactionId of legacyTransactionIds) {
+        if (represented.has(String(transactionId))) continue;
+        const tx = data.transactions.find(item => item.id === transactionId);
+        if (tx) rows.push({ transactionId: tx.id, paymentId: tx.plannedPaymentId, amount: tx.amount, date: tx.date, source: "account" });
+      }
+    }
     if (rows.length === 0) return null;
     return <details className="planning-payment-history">
       <summary>Payment history · {rows.length}</summary>
