@@ -43,9 +43,9 @@ export default function AssistantPanel() {
       });
       const payload = await response.json().catch(() => ({})) as { reply?: string; message?: string };
       if (!response.ok || typeof payload.reply !== "string") {
-        throw new Error(payload.message || (response.status === 401
+        throw new Error(response.status === 401
           ? "Please sign in with your passkey and try again."
-          : "The assistant is temporarily unavailable. Please try again."));
+          : payload.message || "The assistant is temporarily unavailable. Please try again.");
       }
       setMessages(current => [...current, { id: Date.now() + 1, role: "assistant", content: payload.reply! }]);
     } catch (caught) {
