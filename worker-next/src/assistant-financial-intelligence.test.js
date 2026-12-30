@@ -19,11 +19,13 @@ const fixture = () => ({
   calculationVersion: "v1",
 });
 
-test("financial intelligence remains disabled outside explicit staging opt-in", () => {
+test("financial intelligence requires an explicit environment flag", () => {
   assert.equal(isFinancialIntelligenceEnabled({}), false);
-  assert.equal(isFinancialIntelligenceEnabled({ ENVIRONMENT: "production", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true" }), false);
+  assert.equal(isFinancialIntelligenceEnabled({ ENVIRONMENT: "production", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true" }), true);
   assert.equal(isFinancialIntelligenceEnabled({ ENVIRONMENT: "staging" }), false);
   assert.equal(isFinancialIntelligenceEnabled({ ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true" }), true);
+  assert.equal(isFinancialIntelligenceEnabled({ ENVIRONMENT: "production" }), false);
+  assert.equal(isFinancialIntelligenceEnabled({ ENVIRONMENT: "development", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true" }), false);
 });
 
 test("intent registry is limited to approved read-only question families", () => {

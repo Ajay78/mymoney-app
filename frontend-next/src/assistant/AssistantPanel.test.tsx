@@ -9,7 +9,9 @@ describe("My Money assistant panel", () => {
     render(<AssistantPanel section="dashboard" />);
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     expect(screen.getByRole("dialog", { name: "My Money assistant" })).toBeInTheDocument();
-    expect(screen.getByText(/cannot see your accounts, transactions or financial records/i)).toBeInTheDocument();
+    expect(screen.getByText(/read financial information across your My Money workspace/i)).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /Allow read-only financial access/i })).not.toBeChecked();
+    expect(screen.getByText(/Off · No financial records are read/i)).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /Share current section/i })).not.toBeChecked();
     expect(screen.getByText(/Off · No screen context is shared/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /How do I export a backup/ })).toBeInTheDocument();
@@ -50,4 +52,20 @@ describe("My Money assistant panel", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent(/sign in with your passkey/i));
   });
+
+  it("sends financial consent only after opt-in and resets it when the panel closes", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ reply: "Your recorded expenses total ₹100.00." }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<AssistantPanel section="dashboard" />);
+    fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Allow read-only financial access/i }));
+    fireEvent.change(screen.getByRole("textbox", { name: "Message the assistant" }), { target: { value: "How much did I spend this month?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ message: "How much did I spend this month?", financialConsent: true });
+    fireEvent.click(screen.getByRole("button", { name: "Close assistant" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
+    expect(screen.getByRole("checkbox", { name: /Allow read-only financial access/i })).not.toBeChecked();
+  });
+
 });

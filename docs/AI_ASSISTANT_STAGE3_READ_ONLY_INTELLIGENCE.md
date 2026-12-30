@@ -21,7 +21,7 @@ The Lending Pool is not treated as money lent or a bank account. Planned commitm
 
 - Authentication must continue to derive the principal only from the verified passkey session.
 - Resolve the single owner workspace server-side; never accept a principal or workspace ID from the chat body.
-- Query only collections required by the selected intent, using the existing workspace membership authorization model.
+- One explicit permission covers all canonical financial collections in the owner workspace. The Worker resolves and verifies the owner workspace from the passkey principal; broad snapshot access remains inside the Worker. Query only the collections needed for each supported intent wherever possible. Never accept a workspace ID or principal ID from the chat body.
 - Calculate totals on the Worker with deterministic domain logic and integer minor units.
 - The language model may receive only a minimal aggregate: metric label, INR amount in minor units, explicit period/as-of date, completeness, bounded limitations, and calculation version.
 - Never send raw records, account/borrower/holding names, notes, identifiers, transaction descriptions, phone numbers, or backup contents to the model.
@@ -30,13 +30,13 @@ The Lending Pool is not treated as money lent or a bank account. Planned commitm
 
 ## Consent and activation
 
-The foundation is fail-closed. The feature flag is recognised only when both `ENVIRONMENT=staging` and `ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED=true`. This flag is not set by this PR. The current assistant route does not call this module. A later PR must add an explicit user-facing opt-in, clear disclosure of what is read and what aggregate is sent, a visible enabled state, and a way to turn it off. No production enablement is permitted without separate approval.
+Financial access requires an explicit per-message user opt-in and is off by default. The same permission covers all canonical financial collections, but the Worker retrieves only supported question data and keeps raw workspace records inside the Worker. The language model receives only a validated aggregate when a supported calculation is available. The UI explains this boundary and the permission resets when the assistant closes. Runtime activation is environment-gated; production remains disabled unless explicitly configured and separately deployed with user approval.
 
 ## Implementation slice
 
-- Added an allowlisted intent registry for the first four read-only question families.
+- Added an allowlisted intent registry for the first four read-only question families and one shared collection permission spanning all canonical workspace financial collections.
 - Added strict aggregate validation that rejects arbitrary fields and row-level data.
-- Added a compact formatter that sends only validated aggregate facts to the model.
+- Added an owner-only full-workspace read boundary for Worker-side analysis, plus a compact formatter that sends only validated aggregate facts to the model.
 - Added tests for disabled-by-default behaviour, production fail-closed behaviour, allowlisted intents, safe integer amounts, period/as-of completeness, and row-data rejection.
 
 ## Remaining Stage 3 work
