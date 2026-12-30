@@ -345,3 +345,52 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - PR #376 remains open and unmerged. User approval to merge has not been given.
 - The audit's remaining material gap is cross-module fixture reconciliation across Dashboard, Calendar, Activity, Wealth and Reports, plus any outstanding module-specific parity evidence in the register. This confirmation does not mark the full consolidated audit complete.
 - Personal Lending remains frozen. No production data, Worker source/config, D1, secrets, authentication or production deployment was changed by this acceptance.
+
+
+## 14. Cross-module source reconciliation — first pass — 30 December 2026
+
+**Source baseline reviewed:** current `main` at the time of this pass. This is a read-only source audit; no runtime code or financial data was changed. The PR #376 payment-source/history changes remain on their separate unmerged branch and are not assumed to be present in `main`.
+
+### Reconciliation paths reviewed
+
+- Canonical account and transaction records: `frontend-next/src/transactions/ledger.ts` and `store.ts`.
+- Dashboard totals, account projections, upcoming payments, recent activity and category selectors: `frontend-next/src/dashboard/selectors.ts`.
+- Calendar actual/scheduled event and forecast projections: `frontend-next/src/transactions/CalendarWorkspace.tsx`.
+- Wealth aggregation: `frontend-next/src/domain/wealth.ts` and `domain/investments.ts`.
+- Reports month totals, category allocations, trends and exports: `frontend-next/src/transactions/reports.ts` and `ReportsWorkspace.tsx`.
+- Shared deterministic synthetic dataset: `frontend-next/src/transactions/test-fixtures.ts`; existing focused tests in Dashboard selectors and Reports.
+
+### Confirmed cross-module discrepancies / risks
+
+**CM-01 — Current-month future-dated transactions are treated differently (P1, correctness).**
+
+- Dashboard `inPeriod` excludes any transaction whose effective date is after its supplied as-of date, including for the Overall period.
+- Reports `periodRows` filters only by month and valid date. It therefore includes a future-dated transaction in the selected current month in monthly totals, category totals, trend, alerts, CSV and PDF.
+- Calendar includes all dated transaction records in the visible month and labels them as Actual.
+- Result: a future-dated transaction can appear as an actual Calendar event and contribute to Reports while being excluded from Dashboard totals and recent activity until its effective date. This is not a reconciled cross-module rule.
+- **Required disposition:** define one shared policy for future-dated saved transactions (scheduled vs recorded-but-not-yet-effective) and apply it consistently to Dashboard, Reports and Calendar. Do not silently change the canonical transaction or account-balance rules as part of an audit-only change.
+- Existing Reports tests cover transaction-kind separation and split allocations but do not cover a future-dated row in the current month. Dashboard tests do cover future-date exclusion. No shared cross-module assertion currently proves parity.
+
+**CM-02 — Split-expense category allocation is not consistent across Dashboard and Reports (P1, reporting accuracy).**
+
+- Reports allocates a split Expense across each `allocations[]` category and counts the overall expense amount once in the month total.
+- Dashboard's `selectDashboardExpenseCategories` uses only the transaction's top-level `category` and full transaction amount; it does not distribute `allocations[]`.
+- Reports CSV export also emits the top-level category only, rather than the split allocation detail. The transaction detail PDF likewise uses the top-level category field.
+- Result: the same split purchase can be fully attributed to one category in Dashboard, distributed across categories in the Reports chart, and exported without its category split. Overall expense totals remain once-only, but category drill-down/export semantics disagree.
+- **Required disposition:** preserve the transaction total once, but define a consistent split-aware category projection/export format. If CSV remains one row per transaction, add a clear allocation-detail column or export allocation rows with a documented exactly-once total convention. Keep original transaction data unchanged.
+
+### Existing controls confirmed by source
+
+- Ledger account balances distinguish transfers (source decrease and destination increase) from income/expense/investment postings; transfers are excluded from Dashboard income/expense/investment flow and Reports flow totals.
+- Wealth excludes Investment-type account balances from its bank-and-cash subtotal and separately adds recorded holding values, preventing the common portfolio double count.
+- Wealth deliberately excludes Lending Pool and planned commitments from net worth; planned commitments are surfaced separately as upcoming cash-flow items.
+- Dashboard and Wealth use the same Dashboard account projection for account balances. Wealth adds holdings, lending principal receivables, manual assets and liabilities as separate components.
+- Calendar keeps actual transactions separate from commitments and recurring occurrences and describes forecast values as planning signals rather than guaranteed balances.
+
+### Evidence limitations / next audit step
+
+- This was source inspection, not execution of a single shared fixture through all five modules. Existing tests are module-focused; the current synthetic fixture is broad but no dedicated reconciliation test asserts the same transaction's Dashboard/Calendar/Wealth/Reports treatment side by side.
+- The current synthetic fixture contains a variety of transactions, transfers, cash entries, investments, lending and planned items, but does not itself exercise a split expense or a future-dated current-month transaction.
+- Next coherent validation should add one synthetic cross-module fixture assertion covering: future-dated transaction policy; split-expense category allocation and export; transfer neutrality; one-time/recurring payment actual-vs-planned separation; holding vs investment-account no-double-counting; and planned commitments excluded from net worth.
+- Do not use real financial data. Keep Personal Lending frozen; any fixture use of lending is read-only and must not modify the lending model.
+- **Audit disposition:** cross-module reconciliation is partially complete. CM-01 and CM-02 need an explicit product-rule decision and a grouped implementation/test proposal before the full audit can be marked complete. No changes to production, Cloudflare, D1, authentication, migration scope or financial records were made.
