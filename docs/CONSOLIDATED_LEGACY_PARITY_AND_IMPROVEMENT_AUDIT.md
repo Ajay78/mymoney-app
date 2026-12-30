@@ -298,3 +298,26 @@ Read-only Cloudflare API inspection established that the legacy `mymoney-app` Wo
 - Neither PR #376 nor PR #363 is merged. No merge is implied by this Cloudflare change.
 
 **Current release-control status:** the unexpected legacy Worker auto-deploy path is disabled and verified. Production deployment remains manual. Personal Lending remains frozen.
+
+
+## 11. Payment-source iPhone acceptance and linked-record lifecycle review — 30 December 2026
+
+### PR #376 device acceptance
+
+- User confirmed the iPhone staging workflow is working.
+- Acceptance covers the three paths exercised on staging: an explicitly selected My Money account payment, an external payment that does not change My Money balances or create an Activity transaction, and Undo.
+- This closes the previously outstanding iPhone acceptance gate for the PR #376 payment-source change. PR #376 remains open and unmerged; user approval to merge has not been given.
+
+### Cross-module lifecycle source review
+
+- Ordinary Activity edit/delete paths reject system-managed or linked transactions. Bulk Activity actions operate on the eligible transaction set rather than exposing linked planned-payment rows.
+- The dedicated `removePlannedPayment` path reverses a commitment payment or recurring occurrence payment in a single workspace commit, updating the linked transaction and planning totals/history together. Existing SIP links are unlinked without deleting the original Investment transaction or changing its balance.
+- The Payments UI prevents deleting a commitment with recorded payments and preserves recurring occurrence history when a recurring template is removed. Pausing/resuming a template also preserves occurrence history.
+- Remaining lifecycle gap: payment history is not yet fully reviewable at payment level in the UI; the current Payments/Recurring views expose the latest linked payment's Undo/Unlink action rather than a complete per-payment history with individual reversal controls. Cross-module source-level fixture reconciliation is also still outstanding.
+- Additional hardening to assess: central store-level validation of payment-to-commitment/occurrence references, so generic workspace setters cannot persist orphaned or mismatched link metadata even if a future caller bypasses the current UI guards. No such hardening was applied in this audit update.
+
+### Updated status
+
+- The PR #376 iPhone staging acceptance gate is complete.
+- The exact-once lifecycle source review found working atomic reversal paths and UI guards, but payment-level history and central link-integrity validation remain open audit items.
+- The consolidated audit is **not complete** until payment-level history/link-integrity disposition and cross-module fixture reconciliation are resolved. Personal Lending remains frozen. No application code, financial records, schema, Cloudflare configuration or production deployment was changed by this documentation update.
