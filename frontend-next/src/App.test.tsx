@@ -60,17 +60,18 @@ describe("My Money Next staging Home", () => {
     expect(getWorkspaceSnapshot().transactions).toHaveLength(2);
   });
 
-  it("supports period selection, balance masking and the preview Light/Dark switch", () => {
+  it("supports period selection, balance masking and the shared top-bar appearance switch", () => {
     render(<App />);
     fireEvent.change(screen.getByRole("combobox", { name: "Period" }), { target: { value: "Previous month" } });
     expect(screen.getByText("Your month, decoded.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Hide amounts/ }));
     expect(screen.getAllByText("••••••").length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
-    fireEvent.click(screen.getByRole("button", { name: /Switch to dark/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
     expect(document.querySelector(".dashboard-prototype[data-theme=\"dark\"]")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Switch to light mode" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.queryByRole("button", { name: /Switch to light/ })).not.toBeInTheDocument();
   });
-
   it("keeps More last and preserves one replaceable contextual module tab", () => {
     render(<App />);
     let navigation = within(screen.getByRole("navigation", { name: "Main navigation" }));
