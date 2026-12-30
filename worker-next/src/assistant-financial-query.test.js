@@ -92,6 +92,25 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /Cash Wallet: ₹470\.00/);
   });
 
+  it("posts linked lending interest income exactly once to the receiving account", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.accounts = [
+      { id: "bank", name: "Bank", type: "Savings", openingBalance: 1000 }
+    ];
+    financialSnapshot.collections.transactions = [{
+      id: "interest-income", kind: "Income", amount: 20, date: "2026-12-20", category: "Lending Interest",
+      accountId: "bank", lendingLoanId: "loan", lendingRepaymentId: "repayment"
+    }];
+    financialSnapshot.collections.lendingLoans = [{
+      id: "loan", date: "2026-12-01", principal: 100, paymentMode: "Account", accountId: "bank",
+      repayments: [{ id: "repayment", date: "2026-12-20", principal: 0, interest: 20, interestDue: 20, paymentMode: "Account", accountId: "bank" }]
+    }];
+    const result = await answerFinancialQuestion({
+      ...options, message: "Show account balances", readWorkspace: async () => financialSnapshot
+    });
+    assert.match(result.reply, /total ₹920\.00/);
+    assert.match(result.reply, /Bank: ₹920\.00/);
+  });
   it("estimates lending interest using the recorded monthly rate and full-month rule", async () => {
     const financialSnapshot = structuredClone(snapshot);
     financialSnapshot.collections.lendingLoans = [{
