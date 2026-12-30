@@ -35,7 +35,7 @@ function request(message, options = {}) {
 }
 
 describe("AI assistant route", () => {
-  it("declares conservative model and free-allowance guardrails", () => {
+  it("declares the approved model and application request limits", () => {
     assert.equal(ASSISTANT_ROUTE_POLICY.model, "@cf/google/gemma-4-26b-a4b-it");
     assert.equal(ASSISTANT_ROUTE_POLICY.maxPromptChars, 800);
     assert.equal(ASSISTANT_ROUTE_POLICY.maxOutputTokens, 160);
