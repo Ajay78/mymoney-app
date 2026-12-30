@@ -23,6 +23,33 @@ describe("AssistantChat", () => {
     expect(screen.getByRole("region", { name: "Suggested questions" })).toBeInTheDocument();
   });
 
+  it("contains touch scrolling to the transcript and prevents scroll chaining at its edges", () => {
+    render(<AssistantChat onClose={() => undefined} />);
+    const overlay = document.querySelector(".assistant-overlay")!;
+    const transcript = document.querySelector(".assistant-transcript") as HTMLDivElement;
+    const touch = (type: "touchstart" | "touchmove", target: Element, y: number) => {
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      Object.defineProperty(event, "touches", { value: [{ clientY: y }] });
+      target.dispatchEvent(event);
+      return event;
+    };
+
+    touch("touchstart", overlay, 120);
+    expect(touch("touchmove", overlay, 80).defaultPrevented).toBe(true);
+
+    Object.defineProperties(transcript, {
+      scrollTop: { configurable: true, value: 0 },
+      clientHeight: { configurable: true, value: 200 },
+      scrollHeight: { configurable: true, value: 500 }
+    });
+    touch("touchstart", transcript, 100);
+    expect(touch("touchmove", transcript, 140).defaultPrevented).toBe(true);
+
+    Object.defineProperty(transcript, "scrollTop", { configurable: true, value: 100 });
+    touch("touchstart", transcript, 140);
+    expect(touch("touchmove", transcript, 100).defaultPrevented).toBe(false);
+  });
+
   it("sends only the current help question to the same-origin assistant route", async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
