@@ -115,7 +115,7 @@ function accountBalances(collections, asOfDate) {
   for (const adjustment of rows(collections, "cashAdjustments")) {
     if (!isRecord(adjustment)) { incomplete = true; continue; }
     if (!isDate(adjustment.date)) { incomplete = true; continue; }
-    if (adjustment.date > asOfDate || !canPost(adjustment.accountId, adjustment.date, "exclude")) continue;
+    if (adjustment.date > asOfDate || !canPost(adjustment.accountId, adjustment.date, "exclude")) continue;\n    const adjustmentAccount = accountById.get(adjustment.accountId);\n    if (isDate(adjustmentAccount?.openingDate) && adjustment.date < adjustmentAccount.openingDate) continue;
     const amount = toPaise(adjustment.amount);
     if (amount === null || amount <= 0) { incomplete = true; continue; }
     if (adjustment.direction === "increase") balances.set(adjustment.accountId, add(balances.get(adjustment.accountId), amount));
@@ -136,7 +136,7 @@ function accountBalances(collections, asOfDate) {
       if (repayment.balanceAffecting !== undefined && typeof repayment.balanceAffecting !== "boolean") { incomplete = true; continue; }
       if (!isDate(repayment.date)) { incomplete = true; continue; }
       if (repayment.date > asOfDate) continue;
-      if (repayment.date < loan.date) { incomplete = true; continue; }
+      if (isDate(loan.date) && repayment.date < loan.date) { incomplete = true; continue; }
       const mode = repayment.paymentMode ?? loan.paymentMode;
       if (mode !== "Account" && mode !== "Cash") continue;
       const accountId = repayment.accountId;
