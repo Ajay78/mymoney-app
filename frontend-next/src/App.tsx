@@ -388,7 +388,7 @@ function App() {
           <span>{writeLock.reason}. Your existing records are protected; editing and restore actions are paused until this operation is safely released.</span>
         </div>}
         <div className="content">
-          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} onQuickAdd={openDashboardQuickAdd} theme={theme} onThemeChange={(nextTheme) => setAppearance(nextTheme)} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} initialTransactionKind={initialTransactionKind} onInitialTransactionKindHandled={() => setInitialTransactionKind(null)} appearance={appearance} onAppearanceChange={setAppearance} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
+          {activeSection === "dashboard" ? <DashboardPrototype onNavigate={navigateTo} onQuickAdd={openDashboardQuickAdd} theme={theme} /> : <SectionWorkspace section={activeSection} onNavigate={navigateTo} focusTransactionId={focusTransactionId} focusLoan={focusLoan} initialTransactionKind={initialTransactionKind} onInitialTransactionKindHandled={() => setInitialTransactionKind(null)} appearance={appearance} onAppearanceChange={setAppearance} onOpenTransaction={openTransactionFromHealth} onOpenLoan={openLoanFromHealth} onTransactionFocusHandled={() => setFocusTransactionId(null)} onLoanFocusHandled={() => setFocusLoan(null)} />}
         </div>
       </section>
       <nav className="mobile-tabs" aria-label="Main navigation">
