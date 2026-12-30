@@ -512,7 +512,7 @@ const LIST_INTENTS = Object.freeze({
 });
 
 function chooseListIntent(query) {
-  if (!/\\b(?:list|show|name|names|which|what are|what is|who are|who is|all my|my)\\b/i.test(query)) return null;
+  if (/\\b(?:balance|amount|total|value|progress|due|spend|spent|interest|outstanding|how much|forecast|income|expense|emi)\\b/i.test(query)) return null;\n  if (!/\\b(?:list|show|name|names|which|all my)\\b/i.test(query)) return null;
   if (/\\b(?:borrower|borrowers|people i lent|who owes me)\\b/i.test(query)) return "list_borrowers";
   if (/\\b(?:accounts?|banks?)\\b/i.test(query)) return "list_accounts";
   if (/\\b(?:investments?|holdings?|funds?|portfolio items?)\\b/i.test(query)) return "list_investments";
