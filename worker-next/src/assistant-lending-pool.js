@@ -32,7 +32,7 @@ function monthWindow(query, asOfDate) {
     const end = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
     return { start, end };
   }
-  const match = MONTHS.findIndex(month => new RegExp("\\\b" + month + "\\\b", "i").test(query));
+  const words = query.toLowerCase().split(/\W+/); const match = MONTHS.findIndex(month => words.includes(month));
   if (match >= 0) {
     const year = match + 1 > currentMonth ? currentYear - 1 : currentYear;
     const start = new Date(Date.UTC(year, match, 1)).toISOString().slice(0, 10);
@@ -195,7 +195,7 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
   const asksFunding = /\b(?:funding|funds added|money funded|funded the pool|added to the pool|transferred into the pool|own money)\b/i.test(query);
   const asksAdjustmentList = /\badjustments?\b/i.test(query) && /\b(?:list|show|entries|recorded)\b/i.test(query);
   const asksFundingList = /\b(?:list|show)\b/i.test(query) && /\b(?:funding entries|pool funding entries|funds added)\b/i.test(query);
-  const asksRecent = /\b(?:most recent|latest|last)\\s+(?:five|5)\b/i.test(query);
+  const asksRecent = /\b(?:most recent|latest|last)\s+(?:five|5)\b/i.test(query);
   const asksWithdrawal = /\b(?:withdrawn|withdrawals|withdraw|money out|taken out)\b/i.test(query);
   const asksNetMovement = /\bnet movement\b/i.test(query);
   const asksOpening = /\bopening balance\b/i.test(query);
