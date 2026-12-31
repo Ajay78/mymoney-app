@@ -94,7 +94,7 @@ function poolEvents(collections, asOfDate) {
 function listEventLines(events) {
   return events.map(event => "- " + event.date + ": " + event.type + " " + money(event.amount) +
     (event.source === "Account" || event.source === "Cash" ? " (" + event.source + ": " + event.accountName + ")" : "") +
-    (event.type === "Adjustment" ? " (" + event.direction + ")" : "") +
+    (event.type === "Adjustment" ? " (" + (event.direction === "in" ? "increase" : "decrease") + ")" : "") +
     (event.description ? " — " + event.description : "")).join("\n");
 }
 
@@ -205,7 +205,7 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
   const inWindow = window ? events.filter(event => event.date >= window.start && event.date <= window.end) : events;
   const asksFunding = /\b(?:funding|funds added|money funded|funded the pool|added to the pool|transferred into the pool|own money)\b/i.test(query);
   const asksAdjustmentList = /\badjustments?\b/i.test(query) && /\b(?:list|show|entries|recorded)\b/i.test(query);
-  const asksFundingList = /\b(?:list|show)\b/i.test(query) && /\b(?:funding entries|pool funding entries|funds added)\b/i.test(query);
+  const asksFundingList = /\b(?:list|show)\b/i.test(query) && /\b(?:funding entries|pool funding entries)\b/i.test(query);
   const asksRecent = /\b(?:most recent|latest|last)\s+(?:five|5)\b/i.test(query);
   const asksWithdrawal = /\b(?:withdrawn|withdrawals|withdraw|money out|taken out)\b/i.test(query);
   const asksNetMovement = /\bnet movement\b/i.test(query);
