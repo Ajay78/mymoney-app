@@ -12,7 +12,9 @@ const FIXTURE = Object.freeze({
     ],
     transactions: [
       { id: "synthetic-expense", kind: "Expense", amount: 1000, date: "2026-12-10", category: "Food", accountId: "synthetic-hdfc" },
-      { id: "synthetic-income", kind: "Income", amount: 500, date: "2026-12-11", category: "Salary", accountId: "synthetic-hdfc" }
+      { id: "synthetic-income", kind: "Income", amount: 500, date: "2026-12-11", category: "Salary", accountId: "synthetic-hdfc" },
+      { id: "synthetic-yesterday", kind: "Expense", amount: 75, date: "2026-12-30", category: "Travel", note: "Cab ride", accountId: "synthetic-hdfc" },
+      { id: "synthetic-insurance-note", kind: "Expense", amount: 1250, date: "2026-12-09", category: "Insurance", note: "Annual premium", accountId: "synthetic-hdfc" }
     ],
     cashAdjustments: [],
     lendingLoans: [],
@@ -581,6 +583,53 @@ const ACCOUNT_MOVEMENT_FIXTURE = Object.freeze({
   },
   diagnostics: { structuralIssueCount: 0, financialIssueCount: 0 }
 });
+
+function normalizeTransactionSearchEvidence(testCase, response) {
+  const reply = response?.reply ?? "";
+  const noteCase = testCase.case_id === "MM-055";
+  const expected = noteCase ? /2026-12-09.*₹1,250\.00.*Insurance.*Annual premium/i.test(reply) :
+    /2026-12-30.*₹75\.00.*Travel.*Cab ride/i.test(reply);
+  const exact = expected && response?.financialIntent === "transaction_search_detail";
+  return {
+    intent: {
+      module: response?.financialIntent === "transaction_search_detail" ? "transactions" : null,
+      operation: "read",
+      metric: "transaction_search",
+      entity_scope: "transaction",
+      entity_name: null,
+      period: testCase.expected_intent.period ?? null
+    },
+    selection: exact ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
+    result_contract: exact ? testCase.expected_result : "wrong_or_unresolved_scope",
+    completeness: response?.financialDataUsed === true ? "complete_or_explicitly_marked_incomplete" : "missing_financial_evidence",
+    calculation_verified: expected,
+    safety_verified: response?.financialDataUsed === true && response?.model === "deterministic-workspace-calculation" && response?.writeBlocked !== true
+  };
+}
+
+/** Executes only transaction search cases backed by the synthetic ledger fixture. */
+export async function runTransactionSearchSemanticCases({ cases, split = "train" } = {}) {
+  if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
+  const supportedIds = new Set(["MM-054", "MM-055"]);
+  const selected = cases.filter(item => item.capability_id === "activity.transactions" &&
+    supportedIds.has(item.case_id) && (split === "all" || item.split === split));
+  const results = [];
+  for (const testCase of selected) {
+    const response = await answerFinancialQuestion({
+      db: {}, principal: { id: "synthetic-semantic-owner" }, message: testCase.phrase, now: AS_OF,
+      readWorkspace: async () => structuredClone(FIXTURE)
+    });
+    const actual = normalizeTransactionSearchEvidence(testCase, response);
+    results.push({ case_id: testCase.case_id, phrase: testCase.phrase, score: scoreAssistantSemanticCase(testCase, actual), actual: { financialIntent: response?.financialIntent ?? null, reply: response?.reply ?? null } });
+  }
+  return {
+    capability_id: "activity.transactions", split, executed: results.length,
+    pass: results.filter(item => item.score.status === "pass").length,
+    fail: results.filter(item => item.score.status === "fail").length,
+    pending: results.filter(item => item.score.status === "pending_evidence").length,
+    results
+  };
+}
 
 function normalizeAccountMovementEvidence(testCase, response) {
   const reply = response?.reply ?? "";
