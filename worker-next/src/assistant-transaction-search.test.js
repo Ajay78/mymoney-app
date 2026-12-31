@@ -14,7 +14,8 @@ const collections = {
     { id: "groceries", kind: "Expense", amount: 1800, date: "2026-12-29", category: "Groceries", note: "Weekly shopping", merchant: "Fresh Mart", accountId: "wallet", paymentMode: "Cash" },
     { id: "amazon", kind: "Expense", amount: 2400, date: "2026-11-15", category: "Shopping", note: "Household supplies", merchant: "Amazon", accountId: "hdfc", paymentMode: "UPI" },
     { id: "salary", kind: "Income", amount: 50000, date: "2026-12-01", category: "Salary", note: "Monthly salary", accountId: "hdfc" },
-    { id: "future", kind: "Expense", amount: 900, date: "2027-01-02", category: "Groceries", accountId: "wallet" }
+    { id: "future", kind: "Expense", amount: 900, date: "2027-01-02", category: "Groceries", accountId: "wallet" },
+    { id: "split", kind: "Expense", amount: 5000, date: "2026-12-15", category: "Groceries", allocations: [{ category: "Groceries", amount: 3000 }, { category: "Household", amount: 1200 }, { category: "Personal care", amount: 800 }], accountId: "hdfc" }
   ]
 };
 
@@ -76,6 +77,31 @@ describe("deterministic transaction search", () => {
     const result = transactionSearchDetail("List transactions between 2026-11-01 and 2027-01-31.", collections, AS_OF);
     assert.match(result.reply, /Amazon/);
     assert.doesNotMatch(result.reply, /2027-01-02/);
+  });
+
+
+  it("breaks expenses into saved category allocations without double-counting split payments", () => {
+    const result = transactionSearchDetail("Show expense breakdown by category this month.", collections, AS_OF);
+    assert.match(result.reply, /Groceries ₹4,800\.00/);
+    assert.match(result.reply, /Household ₹1,200\.00/);
+    assert.match(result.reply, /Personal care ₹800\.00/);
+    assert.match(result.reply, /Total: ₹19,700\.00 across 3 transaction/);
+  });
+  it("compares two saved categories using their allocated portions", () => {
+    const result = transactionSearchDetail("Compare Groceries versus Household spending this month.", collections, AS_OF);
+    assert.match(result.reply, /Groceries ₹4,800\.00 versus Household ₹1,200\.00/);
+    assert.match(result.reply, /Difference: ₹3,600\.00 more in Groceries/);
+  });
+  it("uses only the matching allocation for a category-filtered amount query", () => {
+    const result = transactionSearchDetail("How much did I spend on category Household this month?", collections, AS_OF);
+    assert.match(result.reply, /total ₹1,200\.00 across 1 record/);
+    assert.doesNotMatch(result.reply, /₹5,000\.00/);
+  });
+  it("excludes malformed split allocations with an explicit warning", () => {
+    const malformed = { ...collections, transactions: [...collections.transactions, { id: "bad-split", kind: "Expense", amount: 1000, date: "2026-12-20", category: "Food", allocations: [{ category: "Food", amount: 700 }, { category: "Home", amount: 200 }] }] };
+    const result = transactionSearchDetail("Show expense breakdown by category this month.", malformed, AS_OF);
+    assert.match(result.reply, /₹19,700\.00/);
+    assert.match(result.warnings.join(" "), /invalid amounts, dates or split allocations/);
   });
 
   it("routes a note search through the consent-gated deterministic Worker path", async () => {
