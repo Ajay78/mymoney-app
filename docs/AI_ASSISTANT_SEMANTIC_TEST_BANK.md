@@ -16,7 +16,7 @@ The current bank contains 371 semantically distinct prompts across 12 capability
 | Account movement | 20 |
 | Named borrower | 50 |
 | Lending Pool | 40 |
-| Activity and transactions | 38 |
+| Activity and transactions | 41 |
 | Investments | 20 |
 | Budgets and goals | 20 |
 | Payments and recurring | 20 |
