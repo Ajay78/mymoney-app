@@ -1,5 +1,6 @@
 import { accountMovementDetail } from "./assistant-account-movement.js";
 import { readAuthorizedFinancialWorkspace } from "./assistant-financial-read.js";
+import { lendingPoolDetail } from "./assistant-lending-pool.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const isDate = value => {
@@ -1003,6 +1004,8 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const asOfDate = indiaDate(now);
   const followUp = resolveOutstandingFollowUp(message, conversationHistory, snapshot.collections, asOfDate);
   if (followUp) return Object.freeze({ reply: followUp.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: followUp.intent, asOfDate, warnings: Object.freeze([]) });
+  const poolDetail = lendingPoolDetail(message, snapshot.collections, snapshot.settings, asOfDate);
+  if (poolDetail) return Object.freeze({ reply: poolDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: poolDetail.intent, asOfDate, warnings: Object.freeze(poolDetail.warnings ?? []) });
   const naturalLendingDetail = lendingNaturalLanguageDetail(message, snapshot.collections, asOfDate);
   if (naturalLendingDetail) return Object.freeze({ reply: naturalLendingDetail.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: naturalLendingDetail.intent, asOfDate, warnings: Object.freeze([]) });
   const borrowerSummary = borrowerLendingSummaryDetail(message, snapshot.collections, asOfDate);
