@@ -67,7 +67,8 @@ describe("Gemma financial query planner", () => {
       model: "test-model",
       message: "Who owes me?"
     });
-    assert.equal(plan, null);
+    assert.equal(plan.clarification, "Which borrower do you mean?");
+    assert.equal(plan.query, "");
   });
 
   it("fails closed on invalid model output", async () => {
