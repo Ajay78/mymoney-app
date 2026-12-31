@@ -224,7 +224,7 @@ describe("Gemma financial query planning route", () => {
     }), {...env,ENVIRONMENT:"staging",ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED:"true"}, {
       ...deps,
       planFinancialQuestion:async ({message})=>{planned++;assert.match(message,/December 2026/);return {query:"interest received in December 2026",clarification:null};},
-      answerFinancialQuestion:async ({message})=>{executed=message;return {reply:"Recorded interest received in 2026-12 was ₹100.00.",model:"deterministic-workspace-calculation",financialDataUsed:true};}
+      answerFinancialQuestion:async ({message})=>{if(message==="How much interest came in during December 2026?")return null;executed=message;return {reply:"Recorded interest received in 2026-12 was ₹100.00.",model:"deterministic-workspace-calculation",financialDataUsed:true};}
     });
     assert.equal(response.status,200);
     assert.equal(planned,1);
