@@ -15,7 +15,7 @@ describe("FM-01I Reports workspace", () => {
         title: "Salary", category: "Income",
       },
       {
-        id: "groceries-report", kind: "Expense", amount: 1000, date: "2026-12-29",
+        id: "groceries-report", kind: "Expense", amount: 1000, date: "2026-12-10",
         title: "Groceries", category: "Food",
         allocations: [{ category: "Food", amount: 600 }, { category: "Travel", amount: 400 }],
       },
