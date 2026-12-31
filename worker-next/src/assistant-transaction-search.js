@@ -113,7 +113,7 @@ function categoryBreakdown(query, collections, period) {
 export function transactionSearchDetail(query, collections, asOfDate) {
   const q=String(query??"");
   if (/\b(?:budget|investments?|mutual fund|fund categories|lending\s+pool|pool funding|funding source|funded the pool|added to the pool)\b/i.test(q)) return null;
-  const hasTransactionTarget=/\btransactions?\b/i.test(q) || /\b(?:merchant|notes?|tagged|cash wallet|upi|category|categories)\b/i.test(q) || /\bcategory[- ]wise\b/i.test(q) || /\b(?:from|in)\s+(?:my\s+)?[a-z0-9 &.-]+\s+account\b/i.test(q) || /\b(?:payment|payments|purchase|purchases|transaction|transactions)\s+(?:made\s+)?to\s+[a-z0-9 &.-]+/i.test(q) || /\b(?:paid|pay)\s+to\s+[a-z0-9 &.-]+/i.test(q) || /\b(?:how\s+often|how\s+many\s+times)\s+(?:did\s+i\s+)?pay\s+[a-z0-9 &.-]+/i.test(q) || /\bcompare\b.+\b(?:vs\.?|versus)\b/i.test(q);
+  const hasTransactionTarget=/\btransactions?\b/i.test(q) || /\bcash\s+expenses?\b/i.test(q) || /\b(?:merchant|notes?|tagged|cash wallet|upi|category|categories)\b/i.test(q) || /\bcategory[- ]wise\b/i.test(q) || /\b(?:from|in)\s+(?:my\s+)?[a-z0-9 &.-]+\s+account\b/i.test(q) || /\b(?:payment|payments|purchase|purchases|transaction|transactions)\s+(?:made\s+)?to\s+[a-z0-9 &.-]+/i.test(q) || /\b(?:paid|pay)\s+to\s+[a-z0-9 &.-]+/i.test(q) || /\b(?:how\s+often|how\s+many\s+times)\s+(?:did\s+i\s+)?pay\s+[a-z0-9 &.-]+/i.test(q) || /\bcompare\b.+\b(?:vs\.?|versus)\b/i.test(q);
   const explicitSearch=hasTransactionTarget && /\b(?:find|search|show|list|which|how many|count|largest|highest|total|how much|compare)\b/i.test(q) && !/\b(?:upcoming|due|commitment|recurring)\b/i.test(q);
   if(!explicitSearch)return null;
   const period=periodFor(q,asOfDate);
