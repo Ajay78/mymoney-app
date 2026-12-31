@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import bank from "./assistant-semantic-test-bank.json" with { type: "json" };
-import { runAccountBalanceSemanticCases, runNamedBorrowerSemanticCases } from "./assistant-semantic-execution-adapter.js";
+import { runAccountBalanceSemanticCases, runNamedBorrowerSemanticCases, runAccountDirectorySemanticCases } from "./assistant-semantic-execution-adapter.js";
 
 describe("assistant semantic execution adapter", () => {
   it("executes train account-balance cases against an isolated synthetic workspace", async () => {
@@ -44,6 +44,25 @@ describe("named-borrower semantic execution adapter", () => {
 
   it("keeps held-out borrower cases separate", async () => {
     const result = await runNamedBorrowerSemanticCases({ cases: bank.cases, split: "held_out" });
+    assert.ok(result.executed > 0);
+    assert.ok(result.results.every(item => item.case_id));
+  });
+});
+
+
+describe("account-directory semantic execution adapter", () => {
+  it("executes train directory cases against synthetic active and archived accounts", async () => {
+    const result = await runAccountDirectorySemanticCases({ cases: bank.cases, split: "train" });
+    assert.ok(result.executed >= 10);
+    assert.ok(result.pass > 0, "at least one real account-directory query-path case must pass");
+    assert.equal(result.executed, result.pass + result.fail + result.pending);
+    assert.ok(result.results.every(item => item.case_id && item.score.axes));
+    assert.ok(result.results.every(item => item.score.status !== "pass" ||
+      item.score.axes.entity_scope === "pass" && item.score.axes.safety === "pass"));
+  });
+
+  it("keeps held-out account-directory cases separate", async () => {
+    const result = await runAccountDirectorySemanticCases({ cases: bank.cases, split: "held_out" });
     assert.ok(result.executed > 0);
     assert.ok(result.results.every(item => item.case_id));
   });
