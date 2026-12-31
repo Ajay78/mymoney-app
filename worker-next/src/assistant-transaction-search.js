@@ -118,7 +118,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
   if(!explicitSearch)return null;
   const period=periodFor(q,asOfDate);
   if (period.error) return { reply: period.error, intent: "transaction_search_detail", period: null, warnings: [] };
-  const categoryBreakdownIntent = /\b(?:by category|category[- ]wise|category breakdown|breakdown by category)\b/i.test(q) || /\bcompare\b.+\b(?:vs\.?|versus)\b/i.test(q);
+  const categoryBreakdownIntent = /\b(?:by category|category[- ]wise|category breakdown|breakdown by category|spending categories|expense categories)\b/i.test(q) || /\bcompare\b.+\b(?:vs\.?|versus)\b/i.test(q);
   if (categoryBreakdownIntent) { const result = categoryBreakdown(q, collections, period); return { reply: result.reply, intent: "transaction_category_breakdown", period: period.kind, warnings: result.warnings }; }
   const kind=/\b(?:income|salary|credits?)\b/i.test(q)?"Income":/\b(?:expense|expenses|spent|spending|debits?|payments?|purchase)\b/i.test(q)?"Expense":null;
   const categoryMatch=q.match(/\b(?:category|tagged as|tagged)\s+['"]?([a-z][a-z0-9 &-]{1,35}?)['"]?(?:\s+(?:this|last|previous|current|in|during|from|above|below|for)\b|[?.!,]|$)/i);
