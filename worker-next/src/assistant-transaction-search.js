@@ -165,7 +165,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
     if(account&&tx.accountId!==account.id)continue;
     if(wallet&&!/cash/i.test(String(tx.paymentMode??tx.sourceMode??""))&&!accounts.some(a=>a.id===tx.accountId&&a.type==="Cash"))continue;
     if(upi&&!/upi/i.test(String(tx.paymentMode??tx.paymentMethod??"")))continue;
-    if(threshold!==null&&amount<=threshold)continue;
+    if(threshold!==null&&matchedAmount<=threshold)continue;
     selected.push({tx,amount:matchedAmount,category:matchedCategory,merchant,note});
   }
   if(invalid)warnings.push(invalid+" transaction record(s) had invalid dates, amounts or split allocations and were excluded.");
