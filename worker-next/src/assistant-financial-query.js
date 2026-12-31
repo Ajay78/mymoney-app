@@ -219,7 +219,7 @@ function investmentTotals(collections, asOfDate) {
     if (basis < 0 || value < 0) incomplete = true;
     else {
       invested = add(invested, basis); current = add(current, value);
-      items.push({ id: holding.id, name: String(holding.name ?? holding.schemeName ?? holding.fundName ?? "Investment holding"), invested: basis, current: value, gain: value - basis });
+      items.push({ id: holding.id, name: String(holding.name ?? holding.schemeName ?? holding.fundName ?? "Investment holding"), invested: basis, current: value, gain: value - basis, valuationDate: baselineDate, stale: isDate(baselineDate) && dateAgeDays(baselineDate, asOfDate) > 90 });
     }
   }
   return { current, invested, gain: current - invested, count: holdings.length, incomplete, stale, items };
@@ -782,7 +782,7 @@ function investmentHoldingDetail(query, collections, asOfDate) {
   }
   if (best && best.coverage === 1) {
     const item = best.item;
-    return { reply: item.name + " — invested basis: " + formatINR(item.invested) + "; current recorded value: " + formatINR(item.current) + "; recorded gain/loss: " + formatINR(item.gain) + ". Values use stored valuations, not live market prices.", intent: "investment_holding_detail" };
+    return { reply: item.name + " — invested basis: " + formatINR(item.invested) + "; current recorded value as of " + asOfDate + ": " + formatINR(item.current) + "; recorded gain/loss: " + formatINR(item.gain) + ". Last valuation date: " + (item.valuationDate ?? "unavailable") + "." + (item.stale ? " This valuation is more than 90 days old." : "") + " Values use stored valuations, not live market prices.", intent: "investment_holding_detail" };
   }
   if (hasValuationIntent && hasNamedScope) {
     return { reply: "I couldn’t find an investment holding matching that name. I haven’t substituted your overall portfolio total.", intent: "investment_holding_detail" };
@@ -864,7 +864,7 @@ function chooseIntent(message) {
   if (/overall financial picture|financial summary|all my finances|complete financial picture/.test(query)) return "overview";
   if (/net worth|total wealth|wealth breakdown|assets and liabilities/.test(query)) return "net_worth";
   if (/projected.*(?:account|bank|cash).*balance|(?:account|bank|cash).*balance.*(?:next month|next 30 days|projected|forecast)/.test(query)) return "projected_balance";
-  if (/investment|portfolio|mutual fund|stock holding|invested|investment return/.test(query)) return "investments";
+  if (/investment|portfolio|mutual fund|funds?|small\\s+cap|mid\\s+cap|large\\s+cap|stock holding|invested|investment return/.test(query)) return "investments";
   if (/money lent|\blent\b|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
   if (/liabilit|home loan|personal loan|vehicle loan|credit card balance|emi total|outstanding loan|how much.*owe|debt/.test(query)) return "liabilities";
   if (/budget|planned vs actual|budget remaining/.test(query)) return "budgets";
