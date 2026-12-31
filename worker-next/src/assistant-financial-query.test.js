@@ -436,6 +436,10 @@ describe("read-only financial question engine", () => {
     const result = await answerFinancialQuestion({ ...options, message: "What is borrower ABC outstanding?", readWorkspace: async () => financialSnapshot });
     assert.match(result.reply, /multiple lending records/i);
     assert.match(result.reply, /2026-11-30.*₹5,000\.00.*2026-12-01.*₹2,000\.00.*Education/);
+    assert.equal(result.interaction.type, "loan_choice");
+    assert.deepEqual(result.interaction.options.map(option => option.value), ["The first one", "The second one"]);
+    assert.equal(result.interaction.options[1].purpose, "Education");
+    assert.equal(JSON.stringify(result.interaction).includes("loan-duplicate"), false);
   });
   it("answers borrower-name questions with names only, never lending totals", async () => {
     const financialSnapshot = structuredClone(snapshot);
