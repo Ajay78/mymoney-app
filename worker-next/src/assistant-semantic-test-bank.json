@@ -9,7 +9,7 @@
     "train": 258,
     "held_out": 102,
     "capabilities": 12,
-    "period_scoped": 66,
+    "period_scoped": 76,
     "by_capability": {
       "accounts.balance": 50,
       "accounts.directory": 20,
