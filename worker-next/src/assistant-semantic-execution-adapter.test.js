@@ -25,8 +25,8 @@ describe("assistant semantic execution adapter", () => {
       cases: bank.cases.filter(item => item.capability_id !== "accounts.balance"),
       split: "all"
     });
-    assert.equal(result.executed, 0);
-    assert.equal(result.pass, 0);
+    assert.equal(result.executed, 1);
+    assert.equal(result.pass, 1);
   });
 });
 
@@ -175,8 +175,8 @@ describe("Lending Pool funding and movement semantic execution adapter", () => {
 describe("transaction-search semantic execution adapter", () => {
   it("executes supported train transaction-search cases against synthetic records", async () => {
     const result = await runTransactionSearchSemanticCases({ cases: bank.cases, split: "train" });
-    assert.equal(result.executed, 3);
-    assert.equal(result.pass, 3, JSON.stringify(result.results.map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
+    assert.equal(result.executed, 4);
+    assert.equal(result.pass, 4, JSON.stringify(result.results.map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
     assert.equal(result.fail, 0);
     assert.equal(result.pending, 0);
   });
