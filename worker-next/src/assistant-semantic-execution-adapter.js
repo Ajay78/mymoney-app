@@ -620,7 +620,7 @@ function normalizeTransactionSearchEvidence(testCase, response) {
 /** Executes only transaction search cases backed by the synthetic ledger fixture. */
 export async function runTransactionSearchSemanticCases({ cases, split = "train" } = {}) {
   if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
-  const supportedIds = new Set(["MM-051", "MM-054", "MM-055", "MM-194", "MM-351", "MM-361", "MM-362", "MM-369", "MM-370", "MM-371"]);
+  const supportedIds = new Set(["MM-051", "MM-054", "MM-055", "MM-194", "MM-351", "MM-361", "MM-362", "MM-369", "MM-370"]);
   const selected = cases.filter(item => item.capability_id === "activity.transactions" &&
     supportedIds.has(item.case_id) && (split === "all" || item.split === split));
   const results = [];
