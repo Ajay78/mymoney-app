@@ -93,3 +93,12 @@ These are targets, not current execution counts. No case should be reported as p
 - The deterministic transaction search now accepts `between YYYY-MM-DD and YYYY-MM-DD` and `from D Month [YYYY] to D Month [YYYY]`. Day/month-only dates use the current year.
 - Invalid calendar dates and reversed ranges return a clarification instead of falling back to an all-history search. A future end date is capped at the current India-local as-of date; a wholly future range is refused.
 - One supported training case (MM-351) is wired into the synthetic execution adapter. The other nine range variants remain semantic contracts and are not counted as executed until independently implemented and tested.
+
+
+## Split-aware expense category totals and comparisons
+- Added deterministic expense category breakdowns for explicit category-wise/breakdown wording and comparisons using `vs` or `versus`.
+- Split expenses use the saved `allocations[].category` and `allocations[].amount` values. Each transaction contributes its parent amount once to the overall total; category rows receive only their allocated portions.
+- A split record is excluded with an explicit data-quality warning if allocations are missing categories, duplicated, non-positive, invalid to paise precision, or do not sum exactly to the parent transaction amount.
+- Category-filtered amount queries use only the matching allocation amount rather than the full parent expense.
+- Added four deterministic unit tests and eight semantic cases (MM-361–MM-368). MM-361 and MM-362 are wired to the synthetic execution adapter; remaining cases are contracts only pending broader support.
+- Semantic bank now contains 368 cases (262 training, 106 held-out). No user financial data is used.
