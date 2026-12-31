@@ -77,7 +77,7 @@ export function accountMovementDetail(query, collections, asOfDate) {
   // Lending disbursements and repayments are part of account movement, not ordinary expenses.
   for(const loan of rows(collections,"lendingLoans")){
     if(!isRecord(loan)||loan.balanceAffecting===false)continue;
-    if(loan.accountId===account.id&&include(loan.date)){
+    if(loan.paymentMode==="Account"&&loan.accountId===account.id&&include(loan.date)){
       const n=amount(loan.principal);if(n===null)incomplete=true;else{debits=add(debits,n);entries++;}
     }
     for(const repayment of Array.isArray(loan.repayments)?loan.repayments:[]){
@@ -91,7 +91,7 @@ export function accountMovementDetail(query, collections, asOfDate) {
     }
   }
   for(const fund of rows(collections,"lendingPoolFunds")){
-    if(!isRecord(fund)||fund.balanceAffecting===false||fund.accountId!==account.id||!include(fund.date))continue;
+    if(!isRecord(fund)||fund.balanceAffecting===false||fund.sourceMode!=="Account"||fund.accountId!==account.id||!include(fund.date))continue;
     const n=amount(fund.amount);if(n===null){incomplete=true;continue;}debits=add(debits,n);entries++;
   }
   const warnings=incomplete?["Some linked account movement records were incomplete and may be excluded."]: [];
