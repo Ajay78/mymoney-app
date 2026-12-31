@@ -238,3 +238,11 @@ Before implementation:
 This audit does not access production financial data, change Worker/Pages/D1 configuration, deploy anything, alter user records or author implementation code. It does not claim that untested functionality is absent from every possible UI flow; it reports what is evidenced in the audited assistant path and test files. Any uncertain capability is marked partial or not verified rather than assumed.
 
 **Current decision:** roadmap documented; repository audit completed at code-path and test-inventory level; no implementation PR created.
+
+## 11. Documentation consistency finding
+
+Two existing assistant documents do not reflect the later production financial-intelligence rollout recorded in the current project history:
+- `docs/AI_ASSISTANT_DEVELOPMENT_WORKFLOW.md` still describes Stage 2 as in implementation and the assistant as app-help-only in its current status section.
+- `docs/AI_ASSISTANT_STAGE3_READ_ONLY_INTELLIGENCE.md` still describes the Stage 3 implementation as staging-only and says production financial access has not been activated.
+
+The project history records that the production Stage 3 flag was enabled in PR #403 and the user subsequently tested production reconstructed account balances successfully. Treat these two documents as stale status documentation, not as evidence that production financial intelligence is disabled. Reconcile them as part of a later consolidated documentation update after this capability audit is reviewed; do not make production changes as part of that cleanup.
