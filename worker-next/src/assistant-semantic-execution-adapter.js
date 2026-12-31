@@ -699,7 +699,7 @@ function verifyLendingPoolMovementCase(testCase, response) {
     "MM-044": /Recorded Lending Pool withdrawals: ₹725\.00/.test(reply),
     "MM-045": /2026-12-03: Adjustment ₹25\.00 \(decrease\)/.test(reply) && /2026-12-02: Adjustment ₹50\.00 \(increase\)/.test(reply),
     "MM-049": /Recorded Lending Pool funding: ₹780\.00/.test(reply),
-    "MM-175": /opening balance: ₹1,000\.00/.test(reply) && /current recorded cash balance: ₹1,225\.00/.test(reply),
+    "MM-175": /opening balance: ₹1,000\.00/.test(reply) && /Current recorded cash balance: ₹1,225\.00/.test(reply),
     "MM-176": /Account funding ₹580\.00/.test(reply) && /Bank-account sources: Bank ₹580\.00/.test(reply),
     "MM-177": /Cash Wallet funding ₹200\.00/.test(reply),
     "MM-178": /2026-12-10: Funding ₹80\.00 \(Account: Bank\)/.test(reply),
