@@ -9,7 +9,39 @@ const paise = value => {
 const money = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100);
 const norm = value => String(value ?? "").toLocaleLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const dateAt = (date, days) => { const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10); };
+const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+function strictISODate(value) {
+  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
+}
+function dateFromRangeToken(token, defaultYear) {
+  const iso = token.match(/^(\\d{4}-\\d{2}-\\d{2})$/);
+  if (iso) return strictISODate(iso[1]) ? iso[1] : null;
+  const named = token.match(/^(\\d{1,2})\\s+(january|february|march|april|may|june|july|august|september|october|november|december)(?:\\s+(20\\d{2}))?$/i);
+  if (!named) return null;
+  const month = MONTHS.indexOf(named[2].toLowerCase());
+  const year = Number(named[3] ?? defaultYear);
+  const date = new Date(Date.UTC(year, month, Number(named[1])));
+  const result = date.toISOString().slice(0,10);
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month && date.getUTCDate() === Number(named[1]) ? result : null;
+}
+function explicitDateRange(query, asOfDate) {
+  const token = "(\\\\d{4}-\\\\d{2}-\\\\d{2}|\\\\d{1,2}\\\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\\\s+20\\\\d{2})?)";
+  const pattern = "\\\\b(?:between\\\\s+("+token+")\\\\s+and\\\\s+("+token+")|from\\\\s+("+token+")\\\\s+to\\\\s+("+token+"))\\\\b";
+  const match = query.match(new RegExp(pattern,"i"));
+  if (!match) return null;
+  const startToken = match[1] ?? match[3], endToken = match[2] ?? match[4];
+  const year = Number(asOfDate.slice(0,4));
+  const start = dateFromRangeToken(startToken, year), rawEnd = dateFromRangeToken(endToken, year);
+  if (!start || !rawEnd || rawEnd < start) return { error: "Please provide a valid date range in chronological order; I have not broadened the search." };
+  const end = rawEnd > asOfDate ? asOfDate : rawEnd;
+  if (start > asOfDate) return { error: "That date range is entirely in the future, so there are no recorded transactions to search." };
+  return { start, end, label: "between " + start + " and " + end, kind: "explicit_date_range" };
+}
 function periodFor(query, asOfDate) {
+  const explicit = explicitDateRange(query, asOfDate);
+  if (explicit) return explicit;
   if (/\byesterday\b/i.test(query)) return {start:dateAt(asOfDate,-1),end:dateAt(asOfDate,-1),label:"yesterday",kind:"previous_local_day"};
   if (/\btoday\b/i.test(query)) return {start:asOfDate,end:asOfDate,label:"today",kind:"current_local_day"};
   if (/\b(?:last|previous) week\b/i.test(query)) {
