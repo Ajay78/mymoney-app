@@ -27,7 +27,7 @@ function dateFromRangeToken(token, defaultYear) {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month && date.getUTCDate() === Number(named[1]) ? result : null;
 }
 function explicitDateRange(query, asOfDate) {
-  const match = query.match(/\\b(?:between\\s+(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\s+20\\d{2})?)\\s+and\\s+(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\s+20\\d{2})?)|from\\s+(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\s+20\\d{2})?)\\s+to\\s+(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\s+20\\d{2})?))\\b/i);
+  const match = query.match(/\b(?:between\s+(\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+20\d{2})?)\s+and\s+(\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+20\d{2})?)|from\s+(\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+20\d{2})?)\s+to\s+(\d{4}-\d{2}-\d{2}|\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\s+20\d{2})?))\b/i);
   if (!match) return null;
   const startToken = match[1] ?? match[3], endToken = match[2] ?? match[4];
   const year = Number(asOfDate.slice(0,4));
