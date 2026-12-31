@@ -695,22 +695,22 @@ export async function runLendingPoolSemanticCases({ cases, split = "train" } = {
 function verifyLendingPoolMovementCase(testCase, response) {
   const reply = response?.reply ?? "";
   const checks = {
-    "MM-043": /Recorded Lending Pool funding: ₹780\\.00/.test(reply),
-    "MM-044": /Recorded Lending Pool withdrawals: ₹725\\.00/.test(reply),
-    "MM-045": /2026-12-03: Adjustment ₹25\\.00 \\(decrease\\)/.test(reply) && /2026-12-02: Adjustment ₹50\\.00 \\(increase\\)/.test(reply),
-    "MM-049": /Recorded Lending Pool funding: ₹780\\.00/.test(reply),
-    "MM-175": /opening balance: ₹1,000\\.00/.test(reply) && /current recorded cash balance: ₹1,225\\.00/.test(reply),
-    "MM-176": /Account funding ₹580\\.00/.test(reply) && /Bank-account sources: Bank ₹580\\.00/.test(reply),
-    "MM-177": /Cash Wallet funding ₹200\\.00/.test(reply),
-    "MM-178": /2026-12-10: Funding ₹80\\.00 \\(Account: Bank\\)/.test(reply),
-    "MM-180": /Lending Pool net movement from 2026-12-01 to 2026-12-31: ₹225\\.00/.test(reply),
-    "MM-185": /Funding by source: Account ₹580\\.00; Cash ₹200\\.00/.test(reply),
-    "MM-186": /Recorded Lending Pool funding from 2026-11-01 to 2026-11-30: ₹700\\.00/.test(reply),
-    "MM-187": /Most recent Lending Pool movements:/.test(reply) && (reply.match(/\\n- 2026-/g) ?? []).length === 5,
-    "MM-179": /Lending Pool withdrawals and adjustments/.test(reply) && /Loan disbursement ₹700\\.00/.test(reply),
-    "MM-298": /Bank-account sources: Bank ₹580\\.00/.test(reply),
-    "MM-333": /Bank-account sources: Bank ₹580\\.00/.test(reply),
-    "MM-349": /Adjustment ₹25\\.00 \\(decrease\\)/.test(reply) && /Adjustment ₹50\\.00 \\(increase\\)/.test(reply)
+    "MM-043": /Recorded Lending Pool funding: ₹780\.00/.test(reply),
+    "MM-044": /Recorded Lending Pool withdrawals: ₹725\.00/.test(reply),
+    "MM-045": /2026-12-03: Adjustment ₹25\.00 \(decrease\)/.test(reply) && /2026-12-02: Adjustment ₹50\.00 \(increase\)/.test(reply),
+    "MM-049": /Recorded Lending Pool funding: ₹780\.00/.test(reply),
+    "MM-175": /opening balance: ₹1,000\.00/.test(reply) && /current recorded cash balance: ₹1,225\.00/.test(reply),
+    "MM-176": /Account funding ₹580\.00/.test(reply) && /Bank-account sources: Bank ₹580\.00/.test(reply),
+    "MM-177": /Cash Wallet funding ₹200\.00/.test(reply),
+    "MM-178": /2026-12-10: Funding ₹80\.00 \(Account: Bank\)/.test(reply),
+    "MM-180": /Lending Pool net movement from 2026-12-01 to 2026-12-31: ₹225\.00/.test(reply),
+    "MM-185": /Funding by source: Account ₹580\.00; Cash ₹200\.00/.test(reply),
+    "MM-186": /Recorded Lending Pool funding from 2026-11-01 to 2026-11-30: ₹700\.00/.test(reply),
+    "MM-187": /Most recent Lending Pool movements:/.test(reply) && (reply.match(/\n- 2026-/g) ?? []).length === 5,
+    "MM-179": /Lending Pool withdrawals and adjustments/.test(reply) && /Loan disbursement ₹700\.00/.test(reply),
+    "MM-298": /Bank-account sources: Bank ₹580\.00/.test(reply),
+    "MM-333": /Bank-account sources: Bank ₹580\.00/.test(reply),
+    "MM-349": /Adjustment ₹25\.00 \(decrease\)/.test(reply) && /Adjustment ₹50\.00 \(increase\)/.test(reply)
   };
   const verified = checks[testCase.case_id] === true;
   const periodVerified = !testCase.expected_intent?.period ||
