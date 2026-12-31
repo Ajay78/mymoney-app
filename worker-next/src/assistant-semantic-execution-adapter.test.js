@@ -113,16 +113,19 @@ describe("investment collection semantic execution adapter", () => {
 describe("account-movement semantic execution adapter", () => {
   it("executes only supported named-account movement cases against a synthetic workspace", async () => {
     const result = await runAccountMovementSemanticCases({ cases: bank.cases, split: "train" });
-    assert.ok(result.executed >= 1);
-    assert.ok(result.pass > 0, "the supported named-account movement case must pass");
+    assert.equal(result.executed, 2);
+    assert.equal(result.pass, 2, JSON.stringify(result.results.map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
+    assert.equal(result.fail, 0);
+    assert.equal(result.pending, 0);
     assert.equal(result.executed, result.pass + result.fail + result.pending);
     assert.ok(result.results.every(item => item.case_id && item.score.axes));
   });
 
   it("keeps held-out movement cases separate and does not inflate execution counts", async () => {
     const result = await runAccountMovementSemanticCases({ cases: bank.cases, split: "held_out" });
-    assert.equal(result.executed, 0);
-    assert.equal(result.pass, 0);
+    assert.equal(result.executed, 1);
+    assert.equal(result.pass, 1, JSON.stringify(result.results.map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
+    assert.equal(result.fail, 0);
     assert.equal(result.pending, 0);
   });
 });
