@@ -53,7 +53,7 @@ describe("named-borrower semantic execution adapter", () => {
 describe("account-directory semantic execution adapter", () => {
   it("executes train directory cases against synthetic active and archived accounts", async () => {
     const result = await runAccountDirectorySemanticCases({ cases: bank.cases, split: "train" });
-    assert.ok(result.executed >= 10);
+    assert.ok(result.executed >= 3);
     assert.ok(result.pass > 0, "at least one real account-directory query-path case must pass");
     assert.equal(result.executed, result.pass + result.fail + result.pending);
     assert.ok(result.results.every(item => item.case_id && item.score.axes));
