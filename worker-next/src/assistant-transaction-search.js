@@ -38,7 +38,6 @@ function periodFor(query, asOfDate) {
 const firstText = (record, keys) => keys.map(key=>record[key]).find(value=>typeof value==="string"&&value.trim()) ?? "";
 export function transactionSearchDetail(query, collections, asOfDate) {
   const q=String(query??"");
-  if (/\\b(?:lending\\s+pool|pool funding|funding source|funded the pool)\\b/i.test(q)) return null;
   const hasTransactionTarget=/\btransactions?\b/i.test(q) || /\b(?:merchant|notes?|tagged|category|cash wallet|upi)\b/i.test(q) || /\b(?:from|in)\s+(?:my\s+)?[a-z0-9 &.-]+\s+account\b/i.test(q) || /\b(?:payment|purchase|transaction)\s+to\s+[a-z0-9 &.-]+/i.test(q);
   const explicitSearch=hasTransactionTarget && /\b(?:find|search|show|list|which|how many|count|largest|highest|total|how much)\b/i.test(q) && !/\b(?:upcoming|due|commitment|recurring)\b/i.test(q);
   if(!explicitSearch)return null;
