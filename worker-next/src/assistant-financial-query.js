@@ -990,7 +990,7 @@ function resolveOutstandingFollowUp(message, history, collections, asOfDate) {
 export async function answerFinancialQuestion({ db, principal, message, conversationHistory = [], now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
   const intent = chooseIntent(message);
   const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|due)\b/i.test(message);
-  const mayBePoolQuery = /\b(?:funded the pool|added to the pool|transferred into the pool|pool funding)\b/i.test(message);
+  const mayBePoolQuery = /\b(?:funded the pool|added to the pool|transferred into the pool|pool funding|pool(?:'s)? reconciliation|unreconciled pool)\b/i.test(message);
   const mayBeNamedInterest = /\binterest\b/i.test(message) && /\b(?:paid|received|from|by)\b/i.test(message);
   const mayBeLendingRanking = /\b(?:who|which borrower|person)\b/i.test(message) && /\b(?:repaid|paid back|repayment)\b/i.test(message) && /\b(?:most|highest|maximum|largest)\b/i.test(message);
   const mayBeOutstandingBorrowerList = /\b(?:borrowers|people)\b/i.test(message) && /\b(?:outstanding|owe|owing|unpaid|still owe)\b/i.test(message);
