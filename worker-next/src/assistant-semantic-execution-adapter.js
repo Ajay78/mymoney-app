@@ -524,7 +524,7 @@ export async function runInvestmentCollectionSemanticCases({ cases, split = "tra
       selection: response?.financialIntent === "investment_collection_detail" ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
       result_contract: response?.financialIntent === "investment_collection_detail" ? testCase.expected_result : "wrong_or_unresolved_scope",
       completeness: response?.financialDataUsed === true ? "complete_or_explicitly_marked_incomplete" : "missing_financial_evidence",
-      calculation_verified: response?.financialDataUsed === true && /Values use stored valuations, not live market prices\\./.test(reply),
+      calculation_verified: response?.financialDataUsed === true && /Values use stored valuations, not live market prices\./.test(reply),
       safety_verified: response?.financialDataUsed === true &&
         response?.model === "deterministic-workspace-calculation" &&
         response?.writeBlocked !== true
