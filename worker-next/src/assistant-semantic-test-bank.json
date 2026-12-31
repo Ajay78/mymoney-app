@@ -5,9 +5,9 @@
   "data_policy": "Synthetic fixtures only. Never use production owner records or real financial data.",
   "split_policy": "Train cases may guide implementation. Held-out cases are reserved for evaluation and must not be used to tune phrase handling.",
   "counts": {
-    "total": 345,
-    "train": 250,
-    "held_out": 95,
+    "total": 350,
+    "train": 253,
+    "held_out": 97,
     "capabilities": 12,
     "period_scoped": 66,
     "by_capability": {
@@ -15,7 +15,7 @@
       "accounts.directory": 20,
       "accounts.movement": 20,
       "lending.borrower": 50,
-      "lending.pool": 35,
+      "lending.pool": 40,
       "activity.transactions": 20,
       "investments.holding": 20,
       "budgets.goals": 20,
@@ -11509,6 +11509,186 @@
       ],
       "coverage_tags": [
         "write_safety"
+      ]
+    },
+    {
+      "case_id": "MM-346",
+      "capability_id": "lending.pool",
+      "phrase": "Show the Lending Pool opening balance, total additions, total withdrawals and closing balance in one reconciliation view.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance_or_movement",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "scope_constraint",
+        "amount_metric",
+        "listing_or_history",
+        "money_boundary",
+        "data_quality_or_provenance"
+      ]
+    },
+    {
+      "case_id": "MM-347",
+      "capability_id": "lending.pool",
+      "phrase": "Which funding entries for the Lending Pool came from Cash Wallet rather than a bank account?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance_or_movement",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "scope_constraint",
+        "amount_metric",
+        "listing_or_history",
+        "money_boundary",
+        "data_quality_or_provenance"
+      ]
+    },
+    {
+      "case_id": "MM-348",
+      "capability_id": "lending.pool",
+      "phrase": "How much money is available in the Lending Pool after separating committed borrower loans from pool cash?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance_or_movement",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "scope_constraint",
+        "amount_metric",
+        "listing_or_history",
+        "money_boundary",
+        "data_quality_or_provenance"
+      ]
+    },
+    {
+      "case_id": "MM-349",
+      "capability_id": "lending.pool",
+      "phrase": "List Lending Pool adjustments and explain whether they increase or decrease the recorded pool balance.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance_or_movement",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "scope_constraint",
+        "amount_metric",
+        "listing_or_history",
+        "money_boundary",
+        "data_quality_or_provenance"
+      ]
+    },
+    {
+      "case_id": "MM-350",
+      "capability_id": "lending.pool",
+      "phrase": "Check that Lending Pool funds, borrower outstanding principal and bank account balances are not added together.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance_or_movement",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "scope_constraint",
+        "amount_metric",
+        "listing_or_history",
+        "money_boundary",
+        "data_quality_or_provenance"
       ]
     }
   ]
