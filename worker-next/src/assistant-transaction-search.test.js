@@ -55,6 +55,29 @@ describe("deterministic transaction search", () => {
     assert.match(result.reply, /couldn't find that account/i);
   });
 
+  it("supports explicit ISO date ranges without leaking adjacent records", () => {
+    const result = transactionSearchDetail("Find transactions between 2026-11-01 and 2026-11-30.", collections, AS_OF);
+    assert.equal(result.period, "explicit_date_range");
+    assert.match(result.reply, /2026-11-15.*₹2,400\\.00.*Amazon/);
+    assert.doesNotMatch(result.reply, /Annual premium|Fresh Mart|Monthly salary/);
+  });
+  it("supports day-and-month ranges using the current year", () => {
+    const result = transactionSearchDetail("List transactions from 1 November to 30 November.", collections, AS_OF);
+    assert.match(result.reply, /Amazon/);
+    assert.doesNotMatch(result.reply, /Annual premium|Fresh Mart/);
+  });
+  it("rejects reversed or invalid explicit date ranges instead of broadening", () => {
+    const reversed = transactionSearchDetail("Find transactions between 30 November and 1 November.", collections, AS_OF);
+    assert.match(reversed.reply, /valid date range/i);
+    const invalid = transactionSearchDetail("Find transactions between 31 February 2026 and 2 March 2026.", collections, AS_OF);
+    assert.match(invalid.reply, /valid date range/i);
+  });
+  it("caps a future range end at the current as-of date", () => {
+    const result = transactionSearchDetail("List transactions between 2026-11-01 and 2027-01-31.", collections, AS_OF);
+    assert.match(result.reply, /Amazon/);
+    assert.doesNotMatch(result.reply, /2027-01-02/);
+  });
+
   it("routes a note search through the consent-gated deterministic Worker path", async () => {
     const result = await answerFinancialQuestion({
       db: {},
