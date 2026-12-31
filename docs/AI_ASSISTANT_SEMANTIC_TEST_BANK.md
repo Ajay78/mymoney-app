@@ -53,9 +53,9 @@ The expected intent represents the target semantic contract. Some module familie
 
 ## Test and evaluation gates
 
-The current Node test file validates corpus integrity, volume, per-capability coverage, held-out split consistency, unique IDs/phrases, required case fields and coverage tags.
+The current Node test files validate corpus integrity, volume, per-capability coverage, held-out split consistency, unique IDs/phrases, required case fields and coverage tags. The semantic evaluator scores a normalized execution record on independent intent, entity scope, result/completeness, calculation and safety axes. Missing evidence remains pending; it is never silently counted as a pass. The scorer itself does not call Workers AI, read financial workspace data or execute the Worker.
 
-This is not yet the semantic execution score. A future evaluation adapter must run cases against deterministic synthetic fixtures and compare four independent dimensions:
+The scorer is a foundation, not yet an end-to-end semantic execution runner. The next adapter must run eligible cases against deterministic synthetic fixtures, feed normalized results into the scorer, and compare four independent dimensions:
 
 1. **Intent accuracy:** module, operation, metric and period.
 2. **Entity/scope accuracy:** exact entity/group selection, ambiguity and no broadening.
