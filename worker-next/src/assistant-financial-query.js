@@ -1,3 +1,4 @@
+import { accountMovementDetail } from "./assistant-account-movement.js";
 import { readAuthorizedFinancialWorkspace } from "./assistant-financial-read.js";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -1010,6 +1011,8 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
   const investmentDetail = !targeted ? investmentHoldingDetail(message, snapshot.collections, asOfDate) : null;
   if (investmentDetail) return Object.freeze({ reply: investmentDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: investmentDetail.intent, asOfDate, warnings: Object.freeze([]) });
+  const movementDetail = !targeted ? accountMovementDetail(message, snapshot.collections, asOfDate) : null;
+  if (movementDetail) return Object.freeze({ reply: movementDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: movementDetail.intent, asOfDate, warnings: Object.freeze(movementDetail.warnings ?? []) });
   const accountDetail = !targeted ? accountBalanceDetail(message, snapshot.collections, asOfDate) : null;
   if (accountDetail) return Object.freeze({ reply: accountDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: accountDetail.intent, asOfDate, warnings: Object.freeze(accountDetail.warnings ?? []) });
   const upcomingCount = requestedUpcomingPaymentCount(message);
