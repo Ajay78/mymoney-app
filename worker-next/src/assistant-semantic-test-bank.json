@@ -12105,7 +12105,7 @@
       "phrase": "Show my expense breakdown by category this month.",
       "split": "train",
       "fixture_id": "synthetic-core-v1",
-      "execution_status": "semantic_contract",
+      "execution_status": "implemented",
       "expected_intent": {
         "module": "activity",
         "operation": "aggregate",
@@ -12141,7 +12141,7 @@
       "phrase": "Compare Groceries versus Household spending this month.",
       "split": "train",
       "fixture_id": "synthetic-core-v1",
-      "execution_status": "semantic_contract",
+      "execution_status": "implemented",
       "expected_intent": {
         "module": "activity",
         "operation": "aggregate",
