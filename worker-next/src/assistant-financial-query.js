@@ -763,7 +763,7 @@ function borrowerInterestReceivedDetail(query, collections, asOfDate) {
 
 function investmentCollectionDetail(query, collections, asOfDate) {
   const normalized = query.toLocaleLowerCase();
-  const asksCollection = /\b(?:all|list|each|every|highest|largest|oldest|top|together|across|grouped|category|compare|small[ -]?cap|mid[ -]?cap|large[ -]?cap|equity|debt|hybrid)\b/i.test(query) || /\bhow much\b/i.test(query) && /\bportfolio\b/i.test(query);
+  const asksCollection = /\b(?:each|every|highest|largest|oldest|top|together|across|grouped|category|compare)\b/i.test(query) || /\bhow much\b/i.test(query) && /\bportfolio\b/i.test(query);
   if (!asksCollection || !/\b(?:investment|investments|holding|holdings|fund|funds|portfolio)\b/i.test(query)) return null;
   const calculated = investmentTotals(collections, asOfDate);
   let items = [...calculated.items];
