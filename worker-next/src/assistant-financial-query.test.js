@@ -253,7 +253,7 @@ describe("read-only financial question engine", () => {
     ]) {
       const result = await answerFinancialQuestion({ ...options, message, readWorkspace: async () => financialSnapshot });
       assert.equal(result.financialIntent, "investment_holding_detail", message);
-      assert.match(result.reply, /Quant Small Cap Fund - Direct Plan - Growth Option.*current recorded value: ₹1,200\\.00/, message);
+      assert.match(result.reply, /Quant Small Cap Fund - Direct Plan - Growth Option.*current recorded value as of 2026-12-31: ₹1,200\\.00/, message);
       assert.doesNotMatch(result.reply, /Invesco|BANDHAN|Mirae/, message);
     }
   });
