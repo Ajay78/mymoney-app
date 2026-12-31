@@ -32,6 +32,31 @@ describe("My Money assistant panel", () => {
     expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ message: "Show borrowers with outstanding balances", financialConsent: true });
   });
 
+
+  it("renders selectable loan cards and sends the selected loan as a follow-up", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        reply: "I found multiple lending records for Akshay Hagawane. Which one do you mean?",
+        interaction: { type: "loan_choice", title: "Choose the loan", options: [
+          { label: "Loan 1", date: "2026-10-01", principal: "₹5,000.00", purpose: "Medical", value: "The first one" },
+          { label: "Loan 2", date: "2026-12-01", principal: "₹2,000.00", purpose: "Education", value: "The second one" }
+        ] }
+      }), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ reply: "Principal outstanding is ₹4,000.00." }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<AssistantPanel section="lending" />);
+    fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Allow read-only financial access/i }));
+    const input = screen.getByRole("textbox", { name: "Message the assistant" });
+    fireEvent.change(input, { target: { value: "Akshay Hagawane total outstanding" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    const choice = await screen.findByRole("button", { name: /Loan 2.*2026-12-01.*₹2,000.00.*Education.*View outstanding/i });
+    fireEvent.click(choice);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).message).toBe("The second one");
+    expect(await screen.findByText("Principal outstanding is ₹4,000.00.")).toBeInTheDocument();
+  });
+
   it("sends only the current message to the same-origin assistant endpoint", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ reply: "Open Settings, then choose Export local data." }), { status: 200, headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
