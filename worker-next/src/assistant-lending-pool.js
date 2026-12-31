@@ -23,16 +23,16 @@ const MONTHS = Object.freeze(["january","february","march","april","may","june",
 function monthWindow(query, asOfDate) {
   const currentYear = Number(asOfDate.slice(0, 4));
   const currentMonth = Number(asOfDate.slice(5, 7));
-  if (/\\b(?:this month|current month|current calendar month)\\b/i.test(query)) {
+  if (/\b(?:this month|current month|current calendar month)\b/i.test(query)) {
     return { start: asOfDate.slice(0, 7) + "-01", end: asOfDate };
   }
-  if (/\\b(?:last month|previous month|previous calendar month)\\b/i.test(query)) {
+  if (/\b(?:last month|previous month|previous calendar month)\b/i.test(query)) {
     const d = new Date(Date.UTC(currentYear, currentMonth - 2, 1));
     const start = d.toISOString().slice(0, 10);
     const end = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
     return { start, end };
   }
-  const match = MONTHS.findIndex(month => new RegExp("\\\\b" + month + "\\\\b", "i").test(query));
+  const match = MONTHS.findIndex(month => new RegExp("\\\b" + month + "\\\b", "i").test(query));
   if (match >= 0) {
     const year = match + 1 > currentMonth ? currentYear - 1 : currentYear;
     const start = new Date(Date.UTC(year, match, 1)).toISOString().slice(0, 10);
@@ -95,7 +95,7 @@ function poolEvents(collections, asOfDate) {
 function listEventLines(events) {
   return events.map(event => "- " + event.date + ": " + event.type + " " + money(event.amount) +
     (event.source === "Account" || event.source === "Cash" ? " (" + event.source + ": " + event.accountName + ")" : "") +
-    (event.description ? " — " + event.description : "")).join("\\n");
+    (event.description ? " — " + event.description : "")).join("\n");
 }
 
 /**
@@ -192,23 +192,23 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
   const incompleteSources = incomplete || eventResult.incomplete;
   const window = monthWindow(query, asOfDate);
   const inWindow = window ? events.filter(event => event.date >= window.start && event.date <= window.end) : events;
-  const asksFunding = /\\b(?:funding|funds added|money funded|funded the pool|added to the pool|transferred into the pool|own money)\\b/i.test(query);
-  const asksAdjustmentList = /\\badjustments?\\b/i.test(query) && /\\b(?:list|show|entries|recorded)\\b/i.test(query);
-  const asksFundingList = /\\b(?:list|show)\\b/i.test(query) && /\\b(?:funding entries|pool funding entries|funds added)\\b/i.test(query);
-  const asksRecent = /\\b(?:most recent|latest|last)\\s+(?:five|5)\\b/i.test(query);
-  const asksWithdrawal = /\\b(?:withdrawn|withdrawals|withdraw|money out|taken out)\\b/i.test(query);
-  const asksNetMovement = /\\bnet movement\\b/i.test(query);
-  const asksOpening = /\\bopening balance\\b/i.test(query);
-  const asksSourceBreakdown = /\\b(?:grouped by|each of my bank accounts|from each|from my bank accounts|from my bank account|from cash wallet|cash wallet rather than|payment mode)\\b/i.test(query);
+  const asksFunding = /\b(?:funding|funds added|money funded|funded the pool|added to the pool|transferred into the pool|own money)\b/i.test(query);
+  const asksAdjustmentList = /\badjustments?\b/i.test(query) && /\b(?:list|show|entries|recorded)\b/i.test(query);
+  const asksFundingList = /\b(?:list|show)\b/i.test(query) && /\b(?:funding entries|pool funding entries|funds added)\b/i.test(query);
+  const asksRecent = /\b(?:most recent|latest|last)\\s+(?:five|5)\b/i.test(query);
+  const asksWithdrawal = /\b(?:withdrawn|withdrawals|withdraw|money out|taken out)\b/i.test(query);
+  const asksNetMovement = /\bnet movement\b/i.test(query);
+  const asksOpening = /\bopening balance\b/i.test(query);
+  const asksSourceBreakdown = /\b(?:grouped by|each of my bank accounts|from each|from my bank accounts|from my bank account|from cash wallet|cash wallet rather than|payment mode)\b/i.test(query);
   if (asksFundingList || asksAdjustmentList || asksRecent) {
     const chosen = (asksFundingList ? events.filter(event => event.type === "Funding") :
       asksAdjustmentList ? events.filter(event => event.type === "Adjustment") : events).filter(event => !window || (event.date >= window.start && event.date <= window.end));
     const limited = asksRecent ? chosen.slice(0,5) : chosen.slice(0,50);
     const title = asksFundingList ? "Lending Pool funding entries" : asksAdjustmentList ? "Lending Pool adjustments" : "Most recent Lending Pool movements";
     const reply = title + (window ? " from " + window.start + " to " + window.end : "") + ": " +
-      (limited.length ? "\\n" + listEventLines(limited) : " no matching recorded entries.") +
-      (chosen.length > limited.length ? "\\nShowing " + limited.length + " of " + chosen.length + " matching entries." : "") +
-      (incompleteSources ? "\\nSome source records were incomplete and may be missing." : "");
+      (limited.length ? "\n" + listEventLines(limited) : " no matching recorded entries.") +
+      (chosen.length > limited.length ? "\nShowing " + limited.length + " of " + chosen.length + " matching entries." : "") +
+      (incompleteSources ? "\nSome source records were incomplete and may be missing." : "");
     return { intent: "lending_pool_movement_list", reply, warnings: incompleteSources ? ["Some Lending Pool source records were invalid or incomplete and may be excluded."] : [] };
   }
   if (asksFunding || asksSourceBreakdown) {
@@ -221,10 +221,10 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
     const byAccount = new Map();
     for (const event of accountFunds) byAccount.set(event.accountName,add(byAccount.get(event.accountName) ?? 0,event.amount));
     let detail = "Account funding " + money(accountTotal) + "; Cash Wallet funding " + money(cashTotal) + ".";
-    if (/\\b(?:from my bank accounts|from my bank account|each of my bank accounts|from each)\\b/i.test(query)) {
+    if (/\b(?:from my bank accounts|from my bank account|each of my bank accounts|from each)\b/i.test(query)) {
       detail += " Bank-account sources: " + (byAccount.size ? [...byAccount.entries()].map(([name,value])=>name + " " + money(value)).join("; ") : "none recorded") + ".";
     }
-    if (/\\b(?:cash wallet|payment mode|grouped by)\\b/i.test(query)) {
+    if (/\b(?:cash wallet|payment mode|grouped by)\b/i.test(query)) {
       detail += " Funding by source: Account " + money(accountTotal) + "; Cash " + money(cashTotal) + ".";
     }
     const ownTotal = add(accountTotal,cashTotal);
@@ -245,14 +245,14 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
       (incompleteSources ? " Some source records were incomplete, so this result may be partial." : "");
     return { intent: "lending_pool_movement", reply, warnings: incompleteSources ? ["Some Lending Pool movement records were invalid or incomplete and may be excluded."] : [] };
   }
-  if (asksOpening) {
-    const reply = "Lending Pool opening balance: " + money(opening) + ". Current recorded cash balance: " + money(add(add(opening,additions),-reductions)) + ". Opening balance is not added again as a funding entry.";
-    return { intent: "lending_pool_balance", reply, warnings: incompleteSources ? ["Some Lending Pool records were invalid or incomplete and may be excluded."] : [] };
-  }
   const repayments = add(repaidPrincipal, repaidInterest);
   const additions = add(add(funding, repayments), adjustmentsIn);
   const reductions = add(disbursed, adjustmentsOut);
   const balance = add(add(opening, additions), -reductions);
+  if (asksOpening) {
+    const reply = "Lending Pool opening balance: " + money(opening) + ". Current recorded cash balance: " + money(balance) + ". Opening balance is not added again as a funding entry.";
+    return { intent: "lending_pool_balance", reply, warnings: incompleteSources ? ["Some Lending Pool records were invalid or incomplete and may be excluded."] : [] };
+  }
   const warnings = incompleteSources ? ["Some Lending Pool records were invalid or incomplete and may be excluded."] : [];
   const reply = "Lending Pool cash as of " + asOfDate + ": " + money(balance) +
     ". Opening balance " + money(opening) + "; funding added " + money(funding) +
