@@ -594,3 +594,43 @@ describe("natural-language lending coverage", () => {
     assert.match(result.reply,/2026-12 was ₹100\.00/);
   });
 });
+
+
+describe("typed account balance execution", () => {
+  it("uses the exact typed account name and never broadens to another account", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.accounts = [
+      { id: "hdfc", name: "HDFC Bank", type: "Savings", openingBalance: 2500 },
+      { id: "axis", name: "Axis Bank", type: "Savings", openingBalance: 9000 }
+    ];
+    const result = await answerTypedFinancialIntent({
+      ...options,
+      intent: { module: "accounts", operation: "read", metric: "balance", entity: { type: "account", name: "hdfc bank" }, entityGroup: null, period: null },
+      readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "account_balance_detail");
+    assert.match(result.reply, /HDFC Bank/);
+    assert.match(result.reply, /₹2,500\.00/);
+    assert.doesNotMatch(result.reply, /Axis Bank|₹9,000/);
+  });
+
+  it("returns not-found rather than a portfolio total for an unknown exact account", async () => {
+    const result = await answerTypedFinancialIntent({
+      ...options,
+      intent: { module: "accounts", operation: "read", metric: "balance", entity: { type: "account", name: "Unknown Bank" }, entityGroup: null, period: null }
+    });
+    assert.match(result.reply, /couldn't find an account named Unknown Bank/i);
+    assert.doesNotMatch(result.reply, /₹/);
+  });
+
+  it("fails closed for unsupported typed account intent shapes", async () => {
+    let reads = 0;
+    const result = await answerTypedFinancialIntent({
+      ...options,
+      intent: { module: "accounts", operation: "read", metric: "balance", entity: { type: "account", name: "HDFC" }, entityGroup: { kind: "bank", value: "HDFC" }, period: null },
+      readWorkspace: async () => { reads++; return snapshot; }
+    });
+    assert.equal(result, null);
+    assert.equal(reads, 0);
+  });
+});
