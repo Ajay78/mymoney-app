@@ -43,6 +43,11 @@ export async function handleAssistantRequest(request,env,deps={}){
   const{message,history,screenContext,financialConsent}=await readInput(request);
   await(deps.consumeRateLimit||consumeRateLimit)({db:env.DB,scope:"assistant-daily",subject:principal.id,maxAttempts:DAILY_REQUEST_LIMIT,windowMs:86400000});
   if(financialConsent&&isFinancialIntelligenceEnabled(env)){
+   const isOrdinalFollowUp=/^(?:the\\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\\s+(?:one|loan))?[.!]?$/i.test(message.trim());
+   if(isOrdinalFollowUp){
+    const followUpReply=await(deps.answerFinancialQuestion||answerFinancialQuestion)({db:env.DB,principal,message,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
+    if(followUpReply)return reply(followUpReply);
+   }
    const plan=await(deps.planFinancialQuestion||planFinancialQuestion)({AI:env.AI,model:MODEL,message,history});
    if(plan?.clarification)return reply({reply:plan.clarification,model:MODEL,financialDataUsed:false});
    if(!plan||typeof plan.query!=="string"||!plan.query.trim())return reply({reply:"I couldn't confidently interpret that financial question. Please try rephrasing it.",model:MODEL,financialDataUsed:false});
