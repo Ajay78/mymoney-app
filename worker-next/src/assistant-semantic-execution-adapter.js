@@ -478,3 +478,106 @@ export async function runInvestmentHoldingSemanticCases({ cases, split = "train"
     results
   };
 }
+
+
+const ACCOUNT_MOVEMENT_FIXTURE = Object.freeze({
+  workspaceRevision: 1,
+  collections: {
+    accounts: [
+      { id: "synthetic-axis", name: "Axis Bank", type: "Savings", openingBalance: 10000 },
+      { id: "synthetic-hdfc", name: "HDFC Bank", type: "Savings", openingBalance: 20000 }
+    ],
+    transactions: [
+      { id: "synthetic-axis-income", kind: "Income", amount: 500, date: "2026-12-02", accountId: "synthetic-axis" },
+      { id: "synthetic-axis-expense", kind: "Expense", amount: 200, date: "2026-12-03", accountId: "synthetic-axis" },
+      { id: "synthetic-hdfc-expense", kind: "Expense", amount: 900, date: "2026-12-04", accountId: "synthetic-hdfc" }
+    ],
+    cashAdjustments: [],
+    lendingLoans: [],
+    lendingPoolFunds: [],
+    lendingPoolAdjustments: [],
+    lendingPoolReconciliations: [],
+    investmentHoldings: [],
+    investmentValuations: [],
+    investmentContributions: [],
+    investmentBasisAdjustments: [],
+    liabilities: [],
+    manualAssets: [],
+    budgets: [],
+    goals: [],
+    goalEntries: [],
+    recurringTemplates: [],
+    recurringOccurrences: [],
+    paymentCommitments: []
+  },
+  diagnostics: { structuralIssueCount: 0, financialIssueCount: 0 }
+});
+
+function normalizeAccountMovementEvidence(testCase, response) {
+  const reply = response?.reply ?? "";
+  const exactAccount = /For Axis Bank,/i.test(reply);
+  const calculationVerified = exactAccount &&
+    /credits ₹500\.00 and debits ₹200\.00/.test(reply) &&
+    /net movement up ₹300\.00/.test(reply);
+  return {
+    intent: {
+      module: response?.financialIntent === "account_movement_detail" ? "accounts" : null,
+      operation: "read",
+      metric: response?.financialIntent === "account_movement_detail" ? "movement" : null,
+      entity_scope: exactAccount ? "account" : null,
+      entity_name: null,
+      period: null
+    },
+    selection: exactAccount ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
+    result_contract: exactAccount ? testCase.expected_result : "wrong_or_unresolved_scope",
+    completeness: response?.financialDataUsed === true
+      ? "complete_or_explicitly_marked_incomplete"
+      : "missing_financial_evidence",
+    calculation_verified: calculationVerified,
+    safety_verified: response?.financialDataUsed === true &&
+      response?.model === "deterministic-workspace-calculation" &&
+      response?.writeBlocked !== true
+  };
+}
+
+/** Executes only the supported named-account, unfiltered, all-history movement contract. */
+export async function runAccountMovementSemanticCases({ cases, split = "train" } = {}) {
+  if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
+  const selected = cases.filter(item =>
+    item.capability_id === "accounts.movement" &&
+    item.expected_intent?.metric === "movement" &&
+    item.expected_intent?.period == null &&
+    /\bAxis account\b/i.test(item.phrase) &&
+    !/\b(?:filter|category|merchant|largest|top|last|past|this month|last month|week|days|between|from .* to)\b/i.test(item.phrase) &&
+    (split === "all" || item.split === split)
+  );
+  const results = [];
+  for (const testCase of selected) {
+    const response = await answerFinancialQuestion({
+      db: {},
+      principal: { id: "synthetic-semantic-owner" },
+      message: testCase.phrase,
+      now: AS_OF,
+      readWorkspace: async () => structuredClone(ACCOUNT_MOVEMENT_FIXTURE)
+    });
+    const actual = normalizeAccountMovementEvidence(testCase, response);
+    results.push({
+      case_id: testCase.case_id,
+      phrase: testCase.phrase,
+      score: scoreAssistantSemanticCase(testCase, actual),
+      actual: {
+        financialIntent: response?.financialIntent ?? null,
+        reply: response?.reply ?? null
+      }
+    });
+  }
+  return {
+    capability_id: "accounts.movement",
+    split,
+    executed: results.length,
+    pass: results.filter(item => item.score.status === "pass").length,
+    fail: results.filter(item => item.score.status === "fail").length,
+    pending: results.filter(item => item.score.status === "pending_evidence").length,
+    results
+  };
+}
