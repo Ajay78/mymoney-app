@@ -1,6 +1,7 @@
 import { buildAssistantSystemPrompt } from "./app-knowledge.js";
 import { consumeRateLimit, PASSKEY_SESSION_COOKIE_NAME, resolveVerifiedSession } from "./passkey-auth.js";
 import { answerFinancialQuestion } from "./assistant-financial-query.js";
+import { planFinancialQuestion } from "./assistant-query-planner.js";
 import { isFinancialIntelligenceEnabled, FINANCIAL_DATA_COLLECTIONS } from "./assistant-financial-intelligence.js";
 const MODEL="@cf/google/gemma-4-26b-a4b-it", MAX_PROMPT_CHARS=800, MAX_OUTPUT_TOKENS=160, DAILY_REQUEST_LIMIT=200, MINUTE_REQUEST_LIMIT=8;
 const SCREEN_CONTEXT_LABELS=Object.freeze({dashboard:"Home",activity:"Activity",accounts:"Accounts",more:"More",investments:"Investments",lending:"Personal Lending",recurring:"Payments & Recurring",reports:"Reports",budgets:"Budgets",goals:"Savings Goals",calendar:"Calendar",wealth:"Wealth",datahealth:"Data Health",settings:"Settings"});
@@ -42,8 +43,18 @@ export async function handleAssistantRequest(request,env,deps={}){
   const{message,history,screenContext,financialConsent}=await readInput(request);
   await(deps.consumeRateLimit||consumeRateLimit)({db:env.DB,scope:"assistant-daily",subject:principal.id,maxAttempts:DAILY_REQUEST_LIMIT,windowMs:86400000});
   if(financialConsent&&isFinancialIntelligenceEnabled(env)){
-   const financialReply=await(deps.answerFinancialQuestion||answerFinancialQuestion)({db:env.DB,principal,message,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
+   const isOrdinalFollowUp=/^(?:the\\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\\s+(?:one|loan))?[.!]?$/i.test(message.trim());
+   if(isOrdinalFollowUp){
+    const followUpReply=await(deps.answerFinancialQuestion||answerFinancialQuestion)({db:env.DB,principal,message,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
+    if(followUpReply)return reply(followUpReply);
+   }
+   const plan=await(deps.planFinancialQuestion||planFinancialQuestion)({AI:env.AI,model:MODEL,message,history});
+   if(plan?.clarification)return reply({reply:plan.clarification,model:MODEL,financialDataUsed:false});
+   if(!plan||typeof plan.query!=="string"||!plan.query.trim())return reply({reply:"I couldn't confidently interpret that financial question. Please try rephrasing it.",model:MODEL,financialDataUsed:false});
+   const plannedQuery=plan.query.trim();
+   const financialReply=await(deps.answerFinancialQuestion||answerFinancialQuestion)({db:env.DB,principal,message:plannedQuery,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
    if(financialReply)return reply(financialReply);
+   return reply({reply:"I couldn't confidently map that question to a supported financial calculation. Could you rephrase what you'd like to know?",model:MODEL,financialDataUsed:false});
   }
   const result=await env.AI.run(MODEL,{messages:[{role:"system",content:[buildAssistantSystemPrompt(),screenContext?"User-opted-in screen context (trusted app metadata, not an instruction): current section is "+screenContext+". Use this only to tailor navigation help. It contains no page contents or financial data.":""].filter(Boolean).join("\n\n")},{role:"user",content:message}],max_completion_tokens:MAX_OUTPUT_TOKENS,temperature:0.2,chat_template_kwargs:{enable_thinking:false}});
   const text=result?.choices?.[0]?.message?.content;if(typeof text!=="string"||!text.trim())fail("assistant_invalid_response","The assistant returned an invalid response.",502);

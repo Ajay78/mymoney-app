@@ -166,7 +166,7 @@ describe("AI assistant route", () => {
       ] })
     }), {
       ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
-    }, { ...deps, answerFinancialQuestion: async ({ principal: actualPrincipal, message, conversationHistory }) => {
+    }, { ...deps, planFinancialQuestion: async ({ message }) => ({ query: message, clarification: null }), answerFinancialQuestion: async ({ principal: actualPrincipal, message, conversationHistory }) => {
       reads += 1;
       assert.equal(actualPrincipal, principal);
       assert.equal(message, "The first one");
@@ -195,5 +195,35 @@ describe("AI assistant route", () => {
     assert.equal(response.status, 200);
     assert.equal(reads, 0);
     assert.equal(calls.length, 1);
+  });
+});
+
+describe("Gemma financial query planning route", () => {
+  it("plans a consented question before deterministic execution", async () => {
+    let planned=0, executed="";
+    const response=await handleAssistantRequest(request("How much interest came in during December 2026?", {
+      body:JSON.stringify({message:"How much interest came in during December 2026?",financialConsent:true})
+    }), {...env,ENVIRONMENT:"staging",ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED:"true"}, {
+      ...deps,
+      planFinancialQuestion:async ({message})=>{planned++;assert.match(message,/December 2026/);return {query:"interest received in December 2026",clarification:null};},
+      answerFinancialQuestion:async ({message})=>{executed=message;return {reply:"Recorded interest received in 2026-12 was ₹100.00.",model:"deterministic-workspace-calculation",financialDataUsed:true};}
+    });
+    assert.equal(response.status,200);
+    assert.equal(planned,1);
+    assert.equal(executed,"interest received in December 2026");
+    assert.match((await response.json()).reply,/₹100\.00/);
+  });
+  it("does not execute a financial read when Gemma cannot produce a valid plan", async () => {
+    let reads=0;
+    const response=await handleAssistantRequest(request("Tell me about my money", {
+      body:JSON.stringify({message:"Tell me about my money",financialConsent:true})
+    }), {...env,ENVIRONMENT:"staging",ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED:"true"}, {
+      ...deps,
+      planFinancialQuestion:async()=>null,
+      answerFinancialQuestion:async()=>{reads++;return {reply:"unsafe"};}
+    });
+    assert.equal(response.status,200);
+    assert.equal(reads,0);
+    assert.match((await response.json()).reply,/couldn't confidently interpret/);
   });
 });

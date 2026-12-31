@@ -593,8 +593,79 @@ function borrowerOutstandingDetail(query, collections, asOfDate, selectedIndex =
   return { answer: "Borrower: " + lendingBorrowerName(loan) + ". Principal outstanding: " + formatINR(Math.max(0, original - repaid)) + ".", intent: "borrower_outstanding" };
 }
 
+
+function lendingPeriod(query, asOfDate) {
+  const explicit=query.match(/\b(20\d{2})-(0[1-9]|1[0-2])\b/);
+  if(explicit)return explicit[1]+"-"+explicit[2];
+  const months=["january","february","march","april","may","june","july","august","september","october","november","december"];
+  const m=query.toLowerCase().match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)(?:\s+(20\d{2}))?\b/);
+  return m?(m[2]||asOfDate.slice(0,4))+"-"+String(months.indexOf(m[1])+1).padStart(2,"0"):null;
+}
+function lendingNaturalLanguageDetail(query, collections, asOfDate) {
+  if (/\b(?:borrowers|people)\b/i.test(query) && /\b(?:outstanding|owe|owing|unpaid|still owe)\b/i.test(query)) {
+    const totals=new Map(); let incomplete=false;
+    for(const loan of rows(collections,"lendingLoans")){
+      const name=lendingBorrowerName(loan);
+      if(!name||!isDate(loan.date)){incomplete=true;continue;}
+      if(loan.date>asOfDate)continue;
+      const principal=toPaise(loan.principal);
+      if(principal===null||principal<0|| (loan.repayments!==undefined&&!Array.isArray(loan.repayments))){incomplete=true;continue;}
+      let repaid=0;
+      for(const repayment of Array.isArray(loan.repayments)?loan.repayments:[]){
+        if(!isRecord(repayment)||!isDate(repayment.date)){incomplete=true;continue;}
+        if(repayment.date>asOfDate)continue;
+        if(repayment.date<loan.date){incomplete=true;continue;}
+        const amount=toPaise(repayment.principal??0);
+        if(amount===null||amount<0){incomplete=true;continue;}
+        repaid=add(repaid,amount);
+      }
+      totals.set(name,add(totals.get(name)??0,Math.max(0,principal-repaid)));
+    }
+    const entries=[...totals.entries()].filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+    return {answer:(entries.length?"Borrowers with outstanding principal: "+entries.map(([n,v])=>n+" — "+formatINR(v)).join("; ")+".":"No borrowers with outstanding principal were found.")+(incomplete?" Some incomplete lending records may be omitted.":""),intent:"borrowers_with_outstanding"};
+  }
+  if (/\b(?:who|which borrower|person)\b/i.test(query) && /\b(?:repaid|paid back|repayment)\b/i.test(query) && /\b(?:most|highest|maximum|largest)\b/i.test(query)) {
+    const totals=new Map(); let incomplete=false;
+    for(const loan of rows(collections,"lendingLoans")){
+      const name=lendingBorrowerName(loan);
+      if(!name||!isDate(loan.date)){incomplete=true;continue;}
+      if(loan.date>asOfDate)continue;
+      if(loan.repayments!==undefined&&!Array.isArray(loan.repayments)){incomplete=true;continue;}
+      for(const repayment of Array.isArray(loan.repayments)?loan.repayments:[]){
+        if(!isRecord(repayment)||!isDate(repayment.date)){incomplete=true;continue;}
+        if(repayment.date>asOfDate)continue;
+        if(repayment.date<loan.date){incomplete=true;continue;}
+        const p=toPaise(repayment.principal??0),i=toPaise(repayment.interest??0);
+        if(p===null||p<0||i===null||i<0){incomplete=true;continue;}
+        totals.set(name,add(totals.get(name)??0,add(p,i)));
+      }
+    }
+    const ranked=[...totals.entries()].sort((a,b)=>b[1]-a[1]);
+    const leaders=ranked.length&&ranked[0][1]>0?ranked.filter(([,v])=>v===ranked[0][1]):[];
+    return {answer:(leaders.length?"Highest recorded repayments: "+leaders.map(([n,v])=>n+" — "+formatINR(v)).join("; ")+". Totals include principal and interest.":"No repayments are recorded.")+(incomplete?" Some incomplete records may affect this ranking.":""),intent:"borrower_repayment_ranking"};
+  }
+  if (/\binterest\b/i.test(query) && /\b(?:received|collected|came in|earned)\b/i.test(query) && !/\b(?:from|by)\s+[a-z]/i.test(query)) {
+    const period=lendingPeriod(query,asOfDate); if(!period)return null;
+    let total=0,entries=0,incomplete=false;
+    for(const loan of rows(collections,"lendingLoans")){
+      if(!isDate(loan.date)){incomplete=true;continue;}
+      if(loan.date>asOfDate)continue;
+      if(loan.repayments!==undefined&&!Array.isArray(loan.repayments)){incomplete=true;continue;}
+      for(const repayment of Array.isArray(loan.repayments)?loan.repayments:[]){
+        if(!isRecord(repayment)||!isDate(repayment.date)){incomplete=true;continue;}
+        if(repayment.date>asOfDate||repayment.date.slice(0,7)!==period)continue;
+        const amount=toPaise(repayment.interest??0);
+        if(amount===null||amount<0){incomplete=true;continue;}
+        total=add(total,amount);if(amount>0)entries++;
+      }
+    }
+    return {answer:"Recorded interest received in "+period+" was "+formatINR(total)+" across "+entries+" interest payment(s)."+(incomplete?" Some incomplete records were excluded.":""),intent:"interest_received_by_period"};
+  }
+  return null;
+}
+
 function borrowerLendingSummaryDetail(query, collections, asOfDate) {
-  if (!/\b(?:lent|loan)\b/i.test(query) || !/\b(?:repay(?:ment|ments|ed)?|paid back|received)\b/i.test(query)) return null;
+  if (!/\b(?:lending|lent|loan|borrower)\b/i.test(query) || !/\b(?:summary|overview|lent|loan|repay(?:ment|ments|ed)?|paid back|received)\b/i.test(query)) return null;
   const loans = rows(collections, "lendingLoans");
   const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const namedLoans = loans.filter(loan => {
@@ -848,14 +919,19 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const intent = chooseIntent(message);
   const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|due)\b/i.test(message);
   const mayBeNamedInterest = /\binterest\b/i.test(message) && /\b(?:paid|received|from|by)\b/i.test(message);
+  const mayBeLendingRanking = /\b(?:who|which borrower|person)\b/i.test(message) && /\b(?:repaid|paid back|repayment)\b/i.test(message) && /\b(?:most|highest|maximum|largest)\b/i.test(message);
+  const mayBeOutstandingBorrowerList = /\b(?:borrowers|people)\b/i.test(message) && /\b(?:outstanding|owe|owing|unpaid|still owe)\b/i.test(message);
+  const mayBePeriodInterest = /\binterest\b/i.test(message) && /\b(?:received|collected|came in|earned)\b/i.test(message);
   const priorAssistant = Array.isArray(conversationHistory) ? conversationHistory.at(-1) : null;
   const mayBeOutstandingFollowUp = /^(?:the\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i.test(message.trim()) &&
     priorAssistant?.role === "assistant" && /I found multiple lending records for/i.test(priorAssistant.content);
-  if (!intent && !mayBeNamedOutstanding && !mayBeNamedInterest && !mayBeOutstandingFollowUp) return null;
+  if (!intent && !mayBeNamedOutstanding && !mayBeNamedInterest && !mayBeOutstandingFollowUp && !mayBeLendingRanking && !mayBeOutstandingBorrowerList && !mayBePeriodInterest) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
   const followUp = resolveOutstandingFollowUp(message, conversationHistory, snapshot.collections, asOfDate);
   if (followUp) return Object.freeze({ reply: followUp.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: followUp.intent, asOfDate, warnings: Object.freeze([]) });
+  const naturalLendingDetail = lendingNaturalLanguageDetail(message, snapshot.collections, asOfDate);
+  if (naturalLendingDetail) return Object.freeze({ reply: naturalLendingDetail.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: naturalLendingDetail.intent, asOfDate, warnings: Object.freeze([]) });
   const borrowerSummary = borrowerLendingSummaryDetail(message, snapshot.collections, asOfDate);
   if (borrowerSummary) return Object.freeze({ reply: borrowerSummary.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: borrowerSummary.intent, asOfDate, warnings: Object.freeze([]) });
   const interestDetail = borrowerInterestReceivedDetail(message, snapshot.collections, asOfDate);

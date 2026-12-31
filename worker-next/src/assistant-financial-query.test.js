@@ -459,3 +459,46 @@ describe("read-only financial question engine", () => {
     assert.equal(Object.hasOwn(result, "snapshot"), false);
   });
 });
+
+describe("natural-language lending coverage", () => {
+  function withLoans(loans) {
+    const data=structuredClone(snapshot);
+    data.collections.lendingLoans=loans;
+    return data;
+  }
+  it("returns a named borrower's lending summary without requiring repayment wording", async () => {
+    const data=withLoans([{id:"golu-1",borrowerName:"Golu Rude",date:"2026-11-01",principal:5000,repayments:[{date:"2026-12-10",principal:1000,interest:100}]}]);
+    const result=await answerFinancialQuestion({...options,message:"Show Golu Rude lending summary",readWorkspace:async()=>data});
+    assert.equal(result.financialIntent,"borrower_lending_summary");
+    assert.match(result.reply,/Golu Rude/);
+    assert.match(result.reply,/₹5,000\.00/);
+    assert.match(result.reply,/₹1,100\.00/);
+  });
+  it("lists only borrowers with outstanding principal", async () => {
+    const data=withLoans([
+      {id:"a",borrowerName:"Golu Rude",date:"2026-11-01",principal:5000,repayments:[{date:"2026-12-10",principal:1000}]},
+      {id:"b",borrowerName:"Mina Shah",date:"2026-11-01",principal:2000,repayments:[{date:"2026-12-10",principal:2000}]}
+    ]);
+    const result=await answerFinancialQuestion({...options,message:"Show borrowers with outstanding balances",readWorkspace:async()=>data});
+    assert.equal(result.financialIntent,"borrowers_with_outstanding");
+    assert.match(result.reply,/Golu Rude — ₹4,000\.00/);
+    assert.doesNotMatch(result.reply,/Mina Shah/);
+  });
+  it("ranks borrowers by recorded principal and interest repayments", async () => {
+    const data=withLoans([
+      {id:"a",borrowerName:"Golu Rude",date:"2026-11-01",principal:5000,repayments:[{date:"2026-12-10",principal:1000,interest:100}]},
+      {id:"b",borrowerName:"Mina Shah",date:"2026-11-01",principal:5000,repayments:[{date:"2026-12-11",principal:2000,interest:200}]}
+    ]);
+    const result=await answerFinancialQuestion({...options,message:"Who has repaid the most?",readWorkspace:async()=>data});
+    assert.equal(result.financialIntent,"borrower_repayment_ranking");
+    assert.match(result.reply,/Mina Shah — ₹2,200\.00/);
+  });
+  it("totals interest received in the requested calendar month", async () => {
+    const data=withLoans([{id:"a",borrowerName:"Golu Rude",date:"2026-11-01",principal:5000,repayments:[
+      {date:"2026-12-10",principal:0,interest:100},{date:"2026-11-10",principal:0,interest:300}
+    ]}]);
+    const result=await answerFinancialQuestion({...options,message:"Interest received in December 2026",readWorkspace:async()=>data});
+    assert.equal(result.financialIntent,"interest_received_by_period");
+    assert.match(result.reply,/2026-12 was ₹100\.00/);
+  });
+});
