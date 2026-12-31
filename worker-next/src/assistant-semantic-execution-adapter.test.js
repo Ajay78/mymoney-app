@@ -7,6 +7,7 @@ describe("assistant semantic execution adapter", () => {
   it("executes train account-balance cases against an isolated synthetic workspace", async () => {
     const result = await runAccountBalanceSemanticCases({ cases: bank.cases, split: "train" });
     assert.ok(result.executed >= 20);
+    assert.ok(result.pass > 0, "at least one real query-path case must pass");
     assert.equal(result.executed, result.pass + result.fail + result.pending);
     assert.ok(result.results.every(item => item.case_id && item.score.axes));
     assert.ok(result.results.every(item => item.score.status !== "pass" ||
