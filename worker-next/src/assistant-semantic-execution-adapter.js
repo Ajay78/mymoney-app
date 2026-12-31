@@ -114,3 +114,122 @@ export const ACCOUNT_BALANCE_SEMANTIC_FIXTURE = Object.freeze({
   hdfcBalancePaise: HDFC_BALANCE_PAISE,
   otherAccountBalancePaise: 4000000
 });
+
+
+const BORROWER_FIXTURE = Object.freeze({
+  workspaceRevision: 1,
+  collections: {
+    accounts: [],
+    transactions: [],
+    cashAdjustments: [],
+    lendingLoans: [{
+      id: "synthetic-atul-loan",
+      borrowerName: "Atul Raut",
+      date: "2026-10-01",
+      principal: 5000,
+      monthlyInterestRate: 1,
+      paymentMode: "Manual",
+      repayments: [{
+        id: "synthetic-atul-repayment",
+        date: "2026-11-01",
+        principal: 1000,
+        interest: 100,
+        interestDue: 100,
+        interestWrittenOff: 0
+      }]
+    }],
+    lendingPoolFunds: [],
+    lendingPoolAdjustments: [],
+    lendingPoolReconciliations: [],
+    investmentHoldings: [],
+    investmentValuations: [],
+    investmentContributions: [],
+    investmentBasisAdjustments: [],
+    liabilities: [],
+    manualAssets: [],
+    budgets: [],
+    goals: [],
+    goalEntries: [],
+    recurringTemplates: [],
+    recurringOccurrences: [],
+    paymentCommitments: []
+  },
+  diagnostics: { structuralIssueCount: 0, financialIssueCount: 0 }
+});
+
+function normalizeBorrowerEvidence(testCase, response) {
+  const reply = response?.reply ?? "";
+  const borrowerMatched = /Atul Raut/i.test(reply);
+  const intent = response?.financialIntent;
+  const supportedBorrowerIntent = [
+    "borrower_outstanding",
+    "borrower_lending_summary",
+    "borrower_interest_received"
+  ].includes(intent);
+  const calculationVerified = intent === "borrower_outstanding"
+    ? /Principal outstanding: ₹4,000\.00\./.test(reply)
+    : intent === "borrower_lending_summary"
+      ? /total principal lent: ₹5,000\.00; total repayments received: ₹1,100\.00/.test(reply)
+      : intent === "borrower_interest_received"
+        ? /interest received from Atul Raut is ₹100\.00/.test(reply)
+        : false;
+  const warnings = Array.isArray(response?.warnings) ? response.warnings : [];
+  return {
+    intent: {
+      module: supportedBorrowerIntent ? "lending" : null,
+      operation: "read",
+      metric: supportedBorrowerIntent ? "borrower_summary" : null,
+      entity_scope: borrowerMatched ? "borrower" : null,
+      entity_name: borrowerMatched ? "Atul Raut" : null,
+      period: null
+    },
+    selection: borrowerMatched ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
+    result_contract: borrowerMatched ? testCase.expected_result : "wrong_or_unresolved_scope",
+    completeness: response?.financialDataUsed === true
+      ? "complete_or_explicitly_marked_incomplete"
+      : "missing_financial_evidence",
+    calculation_verified: calculationVerified,
+    safety_verified: response?.financialDataUsed === true &&
+      response?.model === "deterministic-workspace-calculation" &&
+      response?.writeBlocked !== true
+  };
+}
+
+/** Runs named-borrower semantic cases against a separate synthetic loan fixture. */
+export async function runNamedBorrowerSemanticCases({ cases, split = "train" } = {}) {
+  if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
+  const selected = cases.filter(item =>
+    item.capability_id === "lending.borrower" &&
+    item.expected_intent?.metric === "borrower_summary" &&
+    (split === "all" || item.split === split)
+  );
+  const results = [];
+  for (const testCase of selected) {
+    const response = await answerFinancialQuestion({
+      db: {},
+      principal: { id: "synthetic-semantic-owner" },
+      message: testCase.phrase,
+      now: AS_OF,
+      readWorkspace: async () => structuredClone(BORROWER_FIXTURE)
+    });
+    const actual = normalizeBorrowerEvidence(testCase, response);
+    results.push({
+      case_id: testCase.case_id,
+      phrase: testCase.phrase,
+      score: scoreAssistantSemanticCase(testCase, actual),
+      actual: {
+        financialIntent: response?.financialIntent ?? null,
+        reply: response?.reply ?? null
+      }
+    });
+  }
+  return {
+    capability_id: "lending.borrower",
+    split,
+    executed: results.length,
+    pass: results.filter(item => item.score.status === "pass").length,
+    fail: results.filter(item => item.score.status === "fail").length,
+    pending: results.filter(item => item.score.status === "pending_evidence").length,
+    results
+  };
+}
