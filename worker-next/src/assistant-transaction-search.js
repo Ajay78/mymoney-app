@@ -66,14 +66,60 @@ function periodFor(query, asOfDate) {
   return {start:null,end:asOfDate,label:"all recorded history",kind:null};
 }
 const firstText = (record, keys) => keys.map(key=>record[key]).find(value=>typeof value==="string"&&value.trim()) ?? "";
+
+function validCategoryAllocations(tx, totalPaise) {
+  if (!Array.isArray(tx.allocations) || tx.allocations.length < 2) return null;
+  const seen = new Set(), allocations = [];
+  let sum = 0;
+  for (const item of tx.allocations) {
+    const category = typeof item?.category === "string" ? item.category.trim() : "";
+    const amount = paise(item?.amount), key = norm(category);
+    if (!category || !key || seen.has(key) || amount === null || amount <= 0) return null;
+    seen.add(key); sum += amount; allocations.push({ category, amount });
+  }
+  return sum === totalPaise ? allocations : null;
+}
+function categoryBreakdown(query, collections, period) {
+  const rowsByCategory = new Map(), warnings = [];
+  let total = 0, transactionCount = 0, invalid = 0;
+  for (const tx of rows(collections, "transactions")) {
+    if (!isRecord(tx) || tx.balanceAffecting === false || tx.kind !== "Expense") continue;
+    if (!validDate(tx.date)) { invalid++; continue; }
+    if (tx.date > period.end || (period.start && tx.date < period.start)) continue;
+    const amount = paise(tx.amount);
+    if (amount === null || amount <= 0) { invalid++; continue; }
+    let allocations;
+    if (tx.allocations !== undefined) {
+      allocations = validCategoryAllocations(tx, amount);
+      if (!allocations) { invalid++; continue; }
+    } else allocations = [{ category: firstText(tx, ["category"]) || "Uncategorised", amount }];
+    transactionCount++;
+    total += amount;
+    for (const allocation of allocations) rowsByCategory.set(allocation.category, (rowsByCategory.get(allocation.category) ?? 0) + allocation.amount);
+  }
+  if (invalid) warnings.push(invalid + " expense record(s) had invalid amounts, dates or split allocations and were excluded.");
+  const ranked = [...rowsByCategory.entries()].sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
+  const compare = query.match(/\bcompare\s+(.+?)\s+(?:vs\.?|versus|and)\s+(.+?)(?:\s+(?:category|spending|expenses?|this|last|previous|current|between|from)\b|[?.!,]|$)/i);
+  if (compare) {
+    const find = term => ranked.find(([name]) => norm(name) === norm(term) || norm(name).includes(norm(term)));
+    const left = find(compare[1]), right = find(compare[2]);
+    if (!left || !right || left[0] === right[0]) return { reply: "I couldn't resolve two distinct saved expense categories for that comparison. Please use the exact category names.", warnings };
+    return { reply: "Category spending comparison for " + period.label + ": " + left[0] + " " + money(left[1]) + " versus " + right[0] + " " + money(right[1]) + ". Difference: " + money(Math.abs(left[1]-right[1])) + (left[1] >= right[1] ? " more in " + left[0] : " more in " + right[0]) + ". Total expenses across all categories: " + money(total) + " across " + transactionCount + " transaction(s).", warnings };
+  }
+  if (!ranked.length) return { reply: "No recorded expense categories were found for " + period.label + ".", warnings };
+  return { reply: "Expense breakdown by category for " + period.label + ": " + ranked.map(([name,value]) => name + " " + money(value)).join("; ") + ". Total: " + money(total) + " across " + transactionCount + " transaction(s). Split expenses are allocated by their saved category amounts.", warnings };
+}
+
 export function transactionSearchDetail(query, collections, asOfDate) {
   const q=String(query??"");
   if (/\b(?:lending\s+pool|pool funding|funding source|funded the pool|added to the pool)\b/i.test(q)) return null;
-  const hasTransactionTarget=/\btransactions?\b/i.test(q) || /\b(?:merchant|notes?|tagged|cash wallet|upi)\b/i.test(q) || /\b(?:from|in)\s+(?:my\s+)?[a-z0-9 &.-]+\s+account\b/i.test(q) || /\b(?:payment|purchase|transaction)\s+to\s+[a-z0-9 &.-]+/i.test(q);
-  const explicitSearch=hasTransactionTarget && /\b(?:find|search|show|list|which|how many|count|largest|highest|total|how much)\b/i.test(q) && !/\b(?:upcoming|due|commitment|recurring)\b/i.test(q);
+  const hasTransactionTarget=/\btransactions?\b/i.test(q) || /\b(?:merchant|notes?|tagged|cash wallet|upi|category|categories)\b/i.test(q) || /\bcategory[- ]wise\b/i.test(q) || /\b(?:from|in)\s+(?:my\s+)?[a-z0-9 &.-]+\s+account\b/i.test(q) || /\b(?:payment|purchase|transaction)\s+to\s+[a-z0-9 &.-]+/i.test(q);
+  const explicitSearch=hasTransactionTarget && /\b(?:find|search|show|list|which|how many|count|largest|highest|total|how much|compare)\b/i.test(q) && !/\b(?:upcoming|due|commitment|recurring)\b/i.test(q);
   if(!explicitSearch)return null;
   const period=periodFor(q,asOfDate);
   if (period.error) return { reply: period.error, intent: "transaction_search_detail", period: null, warnings: [] };
+  const categoryBreakdownIntent = /\b(?:by category|category[- ]wise|category breakdown|breakdown by category)\b/i.test(q) || /\bcompare\b.+\b(?:vs\.?|versus)\b/i.test(q);
+  if (categoryBreakdownIntent) { const result = categoryBreakdown(q, collections, period); return { reply: result.reply, intent: "transaction_category_breakdown", period: period.kind, warnings: result.warnings }; }
   const kind=/\b(?:income|salary|credits?)\b/i.test(q)?"Income":/\b(?:expense|expenses|spent|spending|debits?|payments?|purchase)\b/i.test(q)?"Expense":null;
   const categoryMatch=q.match(/\b(?:category|tagged as|tagged)\s+['"]?([a-z][a-z0-9 &-]{1,35}?)['"]?(?:\s+(?:this|last|previous|current|in|during|from|above|below|for)\b|[?.!,]|$)/i);
   const quoted=q.match(/\b(?:note|notes)\b[^'"]*['"]([^'"]+)['"]/i);
@@ -101,7 +147,17 @@ export function transactionSearchDetail(query, collections, asOfDate) {
     if(kind&&tx.kind!==kind)continue;
     const amount=paise(tx.amount);if(amount===null||amount<=0){invalid++;continue;}
     const category=firstText(tx,["category"]);
-    if(categoryMatch&&!norm(category).includes(norm(categoryMatch[1])))continue;
+    let matchedAmount = amount, matchedCategory = category;
+    if (categoryMatch) {
+      if (tx.allocations !== undefined) {
+        const allocations = validCategoryAllocations(tx, amount);
+        if (!allocations) { invalid++; continue; }
+        const matches = allocations.filter(item => norm(item.category).includes(norm(categoryMatch[1])));
+        if (!matches.length) continue;
+        matchedAmount = matches.reduce((sum,item) => sum + item.amount, 0);
+        matchedCategory = matches.map(item => item.category).join(", ");
+      } else if (!norm(category).includes(norm(categoryMatch[1]))) continue;
+    }
     const note=firstText(tx,["note","notes","description"]);
     if(noteTerm&&!norm(note).includes(norm(noteTerm)))continue;
     const merchant=firstText(tx,["merchant","payee","merchantName"]);
@@ -110,7 +166,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
     if(wallet&&!/cash/i.test(String(tx.paymentMode??tx.sourceMode??""))&&!accounts.some(a=>a.id===tx.accountId&&a.type==="Cash"))continue;
     if(upi&&!/upi/i.test(String(tx.paymentMode??tx.paymentMethod??"")))continue;
     if(threshold!==null&&amount<=threshold)continue;
-    selected.push({tx,amount,category,merchant,note});
+    selected.push({tx,amount:matchedAmount,category:matchedCategory,merchant,note});
   }
   if(invalid)warnings.push(invalid+" transaction record(s) had invalid dates or amounts and were excluded.");
   selected.sort((a,b)=>b.tx.date.localeCompare(a.tx.date)||String(b.tx.id??"").localeCompare(String(a.tx.id??"")));
