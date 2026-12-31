@@ -92,5 +92,5 @@ export function transactionSearchDetail(query, collections, asOfDate) {
   if(amountIntent)return {reply:"Your matching "+(kind??"")+" transactions for "+period.label+" total "+money(total)+" across "+selected.length+" record(s).",intent:"transaction_search_detail",period:period.kind,warnings};
   if(!selected.length)return {reply:"No matching transactions were found for "+period.label+".",intent:"transaction_search_detail",period:period.kind,warnings};
   const lines=selected.slice(0,10).map((item,index)=>(index+1)+". "+item.tx.date+" — "+item.tx.kind+" "+money(item.amount)+(item.category?" · "+item.category:"")+(item.merchant?" · "+item.merchant:"")+(item.note?" · "+item.note:""));
-  return {reply:"Matching transactions for "+period.label+": "+lines.join("; ")+(selected.length>10?"; and "+(selected.length-10)+" more":"")+".",intent:"transaction_search_detail",warnings};
+  return {reply:"Matching transactions for "+period.label+": "+lines.join("; ")+(selected.length>10?"; and "+(selected.length-10)+" more":"")+".",intent:"transaction_search_detail",period:period.kind,warnings};
 }
