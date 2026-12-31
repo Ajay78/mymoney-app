@@ -10,30 +10,30 @@ const money = n => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR
 const norm = value => String(value ?? "").toLocaleLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 const dateAt = (date, days) => { const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10); };
 function periodFor(query, asOfDate) {
-  if (/\byesterday\b/i.test(query)) return {start:dateAt(asOfDate,-1),end:dateAt(asOfDate,-1),label:"yesterday"};
-  if (/\btoday\b/i.test(query)) return {start:asOfDate,end:asOfDate,label:"today"};
+  if (/\byesterday\b/i.test(query)) return {start:dateAt(asOfDate,-1),end:dateAt(asOfDate,-1),label:"yesterday",kind:"previous_local_day"};
+  if (/\btoday\b/i.test(query)) return {start:asOfDate,end:asOfDate,label:"today",kind:"current_local_day"};
   if (/\b(?:last|previous) week\b/i.test(query)) {
     const d=new Date(asOfDate+"T00:00:00Z"),weekday=(d.getUTCDay()+6)%7;
-    const end=dateAt(asOfDate,-weekday-1);return {start:dateAt(end,-6),end,label:"last week"};
+    const end=dateAt(asOfDate,-weekday-1);return {start:dateAt(end,-6),end,label:"last week",kind:"previous_local_week"};
   }
   if (/\bthis week\b/i.test(query)) {
     const d=new Date(asOfDate+"T00:00:00Z"),weekday=(d.getUTCDay()+6)%7;
-    return {start:dateAt(asOfDate,-weekday),end:asOfDate,label:"this week"};
+    return {start:dateAt(asOfDate,-weekday),end:asOfDate,label:"this week",kind:"current_local_week"};
   }
   if (/\b(?:last|previous|prior) month\b/i.test(query)) {
     const [y,m]=asOfDate.split("-").map(Number),first=new Date(Date.UTC(y,m-2,1));
     const start=first.toISOString().slice(0,10),end=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).toISOString().slice(0,10);
-    return {start,end,label:"last month"};
+    return {start,end,label:"last month",kind:"previous_calendar_month"};
   }
   const named=query.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)(?:\s+(20\d{2}))?\b/i);
   if (named) {
     const m=["january","february","march","april","may","june","july","august","september","october","november","december"].indexOf(named[1].toLowerCase());
     const y=Number(named[2] ?? asOfDate.slice(0,4)),start=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
     let end=new Date(Date.UTC(y,m+1,0)).toISOString().slice(0,10);if(end>asOfDate)end=asOfDate;
-    return {start,end,label:named[1]+" "+y};
+    return {start,end,label:named[1]+" "+y,kind:"named_calendar_month"};
   }
-  if (/\bthis month\b/i.test(query)) return {start:asOfDate.slice(0,7)+"-01",end:asOfDate,label:"this month"};
-  return {start:null,end:asOfDate,label:"all recorded history"};
+  if (/\bthis month\b/i.test(query)) return {start:asOfDate.slice(0,7)+"-01",end:asOfDate,label:"this month",kind:"current_calendar_month"};
+  return {start:null,end:asOfDate,label:"all recorded history",kind:null};
 }
 const firstText = (record, keys) => keys.map(key=>record[key]).find(value=>typeof value==="string"&&value.trim()) ?? "";
 export function transactionSearchDetail(query, collections, asOfDate) {
@@ -56,7 +56,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
   let account=null;
   if(accountMatch){
     const target=norm(accountMatch[1]),matches=accounts.filter(a=>norm(a.name??a.accountName)===target);
-    if(matches.length!==1)return {reply:matches.length?"I found more than one account with that name. Please specify the full account name.":"I couldn't find that account, so I haven't broadened the search.",intent:"transaction_search_detail",warnings:[]};
+    if(matches.length!==1)return {reply:matches.length?"I found more than one account with that name. Please specify the full account name.":"I couldn't find that account, so I haven't broadened the search.",intent:"transaction_search_detail",period:period.kind,warnings:[]};
     account=matches[0];
   }
   const selected=[],warnings=[];
@@ -86,7 +86,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
   const countIntent=/\b(?:how many|count)\b/i.test(q);
   const amountIntent=/\b(?:how much|total|spend|spent|spending)\b/i.test(q)&&! /\b(?:find|show|list)\b/i.test(q);
   const largest=/\b(?:largest|highest|biggest)\b/i.test(q);
-  if(largest&&selected.length){selected.sort((a,b)=>b.amount-a.amount);const x=selected[0];return {reply:"Your largest matching "+x.tx.kind.toLowerCase()+" was "+money(x.amount)+" on "+x.tx.date+(x.category?" in "+x.category:"")+".",intent:"transaction_search_detail",warnings};}
+  if(largest&&selected.length){selected.sort((a,b)=>b.amount-a.amount);const x=selected[0];return {reply:"Your largest matching "+x.tx.kind.toLowerCase()+" was "+money(x.amount)+" on "+x.tx.date+(x.category?" in "+x.category:"")+".",intent:"transaction_search_detail",period:period.kind,warnings};}
   if(countIntent)return {reply:selected.length+" matching transaction(s) found for "+period.label+".",intent:"transaction_search_detail",warnings};
   if(amountIntent)return {reply:"Your matching "+(kind??"")+" transactions for "+period.label+" total "+money(total)+" across "+selected.length+" record(s).",intent:"transaction_search_detail",warnings};
   if(!selected.length)return {reply:"No matching transactions were found for "+period.label+".",intent:"transaction_search_detail",warnings};
