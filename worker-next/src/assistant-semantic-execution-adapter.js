@@ -423,7 +423,7 @@ function normalizeInvestmentHoldingEvidence(testCase, response) {
       operation: "read",
       metric: response?.financialIntent === "investment_holding_detail" ? "holding_detail" : null,
       entity_scope: exactHolding ? "holding" : null,
-      entity_name: exactHolding ? match[1] : null,
+      entity_name: null,
       period: null
     },
     selection: exactHolding ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
