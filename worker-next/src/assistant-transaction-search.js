@@ -168,7 +168,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
     if(threshold!==null&&amount<=threshold)continue;
     selected.push({tx,amount:matchedAmount,category:matchedCategory,merchant,note});
   }
-  if(invalid)warnings.push(invalid+" transaction record(s) had invalid dates or amounts and were excluded.");
+  if(invalid)warnings.push(invalid+" transaction record(s) had invalid dates, amounts or split allocations and were excluded.");
   selected.sort((a,b)=>b.tx.date.localeCompare(a.tx.date)||String(b.tx.id??"").localeCompare(String(a.tx.id??"")));
   const total=selected.reduce((sum,item)=>sum+item.amount,0);
   const countIntent=/\b(?:how many|count)\b/i.test(q);
