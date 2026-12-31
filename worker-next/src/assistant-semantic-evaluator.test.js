@@ -53,4 +53,11 @@ describe("assistant semantic evaluator", () => {
     assert.equal(result.status, "fail");
     assert.ok(result.failures.includes("intent"));
   });
+  it("marks missing intent and result evidence as pending", () => {
+    const result = scoreAssistantSemanticCase(testCase, {});
+    assert.equal(result.status, "pending_evidence");
+    assert.equal(result.axes.intent, "not_evaluated");
+    assert.equal(result.axes.result_and_completeness, "not_evaluated");
+  });
+
 });
