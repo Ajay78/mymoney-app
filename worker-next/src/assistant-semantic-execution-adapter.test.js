@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import bank from "./assistant-semantic-test-bank.json" with { type: "json" };
-import { runAccountBalanceSemanticCases, runNamedBorrowerSemanticCases, runAccountDirectorySemanticCases, runInvestmentHoldingSemanticCases, runInvestmentCollectionSemanticCases, runAccountMovementSemanticCases, runLendingPoolSemanticCases, runLendingPoolMovementSemanticCases } from "./assistant-semantic-execution-adapter.js";
+import { runAccountBalanceSemanticCases, runNamedBorrowerSemanticCases, runAccountDirectorySemanticCases, runInvestmentHoldingSemanticCases, runInvestmentCollectionSemanticCases, runAccountMovementSemanticCases, runTransactionSearchSemanticCases, runLendingPoolSemanticCases, runLendingPoolMovementSemanticCases } from "./assistant-semantic-execution-adapter.js";
 
 describe("assistant semantic execution adapter", () => {
   it("executes train account-balance cases against an isolated synthetic workspace", async () => {
@@ -168,5 +168,21 @@ describe("Lending Pool funding and movement semantic execution adapter", () => {
     assert.equal(result.fail, 0);
     assert.equal(result.pending, 0);
     assert.equal(result.executed, result.pass + result.fail + result.pending);
+  });
+});
+
+
+describe("transaction-search semantic execution adapter", () => {
+  it("executes supported train transaction-search cases against synthetic records", async () => {
+    const result = await runTransactionSearchSemanticCases({ cases: bank.cases, split: "train" });
+    assert.equal(result.executed, 2);
+    assert.equal(result.pass, 2, JSON.stringify(result.results.map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
+    assert.equal(result.fail, 0);
+    assert.equal(result.pending, 0);
+  });
+  it("does not consume held-out or unsupported transaction cases", async () => {
+    const result = await runTransactionSearchSemanticCases({ cases: bank.cases, split: "held_out" });
+    assert.equal(result.executed, 0);
+    assert.equal(result.pass, 0);
   });
 });
