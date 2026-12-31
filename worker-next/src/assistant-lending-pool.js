@@ -91,6 +91,78 @@ function poolEvents(collections, asOfDate) {
   events.sort((a,b)=>b.date.localeCompare(a.date) || String(b.id ?? "").localeCompare(String(a.id ?? "")));
   return { events, incomplete };
 }
+
+function lendingPoolReconciliationSummary(collections, settings, events, asOfDate) {
+  const records = rows(collections, "lendingPoolReconciliations");
+  let incomplete = false;
+  const snapshots = [];
+  for (const record of records) {
+    if (!isRecord(record) || typeof record.id !== "string" || !record.id.trim() || !validDate(record.date)) {
+      incomplete = true; continue;
+    }
+    if (record.date > asOfDate) continue;
+    const counted = paise(record.countedBalance);
+    const calculated = paise(record.calculatedBalance);
+    const difference = paise(record.difference);
+    if (counted === null || calculated === null || difference === null || counted < 0 || calculated < 0 ||
+        difference !== counted - calculated) {
+      incomplete = true; continue;
+    }
+    snapshots.push({ ...record, counted, calculated, difference });
+  }
+  snapshots.sort((a,b)=>b.date.localeCompare(a.date) || String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")));
+  if (!snapshots.length) {
+    return {
+      intent: "lending_pool_reconciliation",
+      reply: "No recorded Lending Pool reconciliation snapshot was found. The assistant can read existing snapshots but cannot create or change one; use the Lending Pool Reconcile action in the app after counting the Pool cash.",
+      warnings: incomplete ? ["Some reconciliation records were invalid and excluded."] : []
+    };
+  }
+  const latest = snapshots[0];
+  let reconstructed = 0, openingIncomplete = false;
+  const opening = settings?.lendingPoolOpeningBalance ?? collections?.lendingPoolOpeningBalance ?? null;
+  if (opening !== null) {
+    if (!isRecord(opening) || !validDate(opening.date)) openingIncomplete = true;
+    else if (opening.date <= latest.date) {
+      const amount = paise(opening.amount);
+      if (amount === null || amount < 0) openingIncomplete = true;
+      else reconstructed = amount;
+    }
+  } else {
+    for (const fund of rows(collections, "lendingPoolFunds")) {
+      if (!isRecord(fund) || fund.sourceMode !== "Opening balance" || fund.balanceAffecting === false) continue;
+      if (!validDate(fund.date)) { openingIncomplete = true; continue; }
+      if (fund.date > latest.date) continue;
+      const amount = paise(fund.amount);
+      if (amount === null || amount < 0) { openingIncomplete = true; continue; }
+      reconstructed = add(reconstructed, amount);
+    }
+  }
+  for (const event of events) {
+    if (event.date > latest.date) continue;
+    reconstructed = add(reconstructed, event.direction === "in" ? event.amount : -event.amount);
+  }
+  const varianceLabel = latest.difference === 0 ? "Matched" : latest.difference > 0 ? "Surplus counted" : "Shortfall counted";
+  const recordedVariance = latest.difference === 0 ? money(0) :
+    (latest.difference > 0 ? "+" : "−") + money(Math.abs(latest.difference));
+  const currentRecordDrift = reconstructed - latest.calculated;
+  const driftText = currentRecordDrift === 0
+    ? "Current stored Pool records still reconstruct the snapshot's calculated amount."
+    : "Current stored Pool records now reconstruct " + money(reconstructed) + " for that date, a " +
+      (currentRecordDrift > 0 ? "+" : "−") + money(Math.abs(currentRecordDrift)) +
+      " difference from the snapshot's historical calculated amount. The snapshot itself is unchanged.";
+  const reply = "Latest recorded Lending Pool reconciliation on " + latest.date + ": " + varianceLabel +
+    ". Counted " + money(latest.counted) + "; calculated at the time " + money(latest.calculated) +
+    "; recorded variance " + recordedVariance + ". " + driftText +
+    " This is a read-only historical snapshot; the assistant cannot create or modify reconciliations." +
+    (incomplete || openingIncomplete ? " Some reconciliation/opening records were invalid and may be excluded." : "");
+  return {
+    intent: "lending_pool_reconciliation",
+    reply,
+    warnings: incomplete || openingIncomplete ? ["Some reconciliation or opening-balance records were invalid and may be excluded."] : []
+  };
+}
+
 function listEventLines(events) {
   return events.map(event => "- " + event.date + ": " + event.type + " " + money(event.amount) +
     (event.source === "Account" || event.source === "Cash" ? " (" + event.source + ": " + event.accountName + ")" : "") +
@@ -105,13 +177,6 @@ function listEventLines(events) {
 export function lendingPoolDetail(query, collections, settings, asOfDate) {
   if (!/\b(?:lending pool|pool cash|pool balance|pool funding|pool adjustments|pool movements|funded the pool|added to the pool|transferred into the pool)\b/i.test(query)) return null;
   const asksForReconciliation = /\b(?:reconcil|variance|unreconciled|reconcile)\b/i.test(query);
-  if (asksForReconciliation) {
-    return {
-      intent: "lending_pool_balance",
-      reply: "I can calculate the Lending Pool cash balance from recorded funding, Pool-funded loans, Pool repayments and adjustments, but I can't confirm reconciliation status or variance without a recorded reconciliation result.",
-      warnings: []
-    };
-  }
 
   let incomplete = false;
   const eventResult = poolEvents(collections, asOfDate);
@@ -201,6 +266,10 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
 
   const events = eventResult.events;
   const incompleteSources = incomplete || eventResult.incomplete;
+  if (asksForReconciliation) {
+    const reconciliation = lendingPoolReconciliationSummary(collections, settings, events, asOfDate);
+    return { ...reconciliation, warnings: reconciliation.warnings };
+  }
   const window = monthWindow(query, asOfDate);
   const inWindow = window ? events.filter(event => event.date >= window.start && event.date <= window.end) : events;
   const asksFunding = /\b(?:funding|funds added|money funded|funded the pool|added to the pool|transferred into the pool|own money)\b/i.test(query);
