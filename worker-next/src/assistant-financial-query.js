@@ -760,28 +760,35 @@ function borrowerInterestReceivedDetail(query, collections, asOfDate) {
 }
 
 function investmentHoldingDetail(query, collections, asOfDate) {
-  if (!/\b(?:invested|investment|holding|fund|portfolio)\b/i.test(query)) return null;
   const holdings = investmentTotals(collections, asOfDate).items;
-  const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const ignored = new Set(["how","much","have","has","been","what","is","the","my","in","for","show","tell","me","value","current","worth","invested","investment","holding","holdings","fund","funds","portfolio","please"]);
-  const queryTokens = new Set(normalizedQuery.split(" ").filter(token => token.length >= 3 && !ignored.has(token)));
-  const specificRequest = /\b(?:in|for|of)\s+[a-z0-9]/i.test(query);
-  if (!specificRequest) return null;
-  const matches = holdings.filter(item => {
-    const name = item.name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    if (!name) return false;
-    if ((" " + normalizedQuery + " ").includes(" " + name + " ") || normalizedQuery.includes(name)) return true;
-    const tokens = name.split(" ").filter(token => token.length >= 3);
-    return tokens.filter(token => queryTokens.has(token)).length >= Math.min(2, tokens.length);
-  });
-  if (matches.length > 1) return { reply: "I found more than one matching investment holding. Please choose the exact fund or holding name.", intent: "investment_holding_detail" };
-  if (matches.length === 1) {
-    const item = matches[0];
+  const normalize = value => value.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const ignored = new Set(["how","much","have","has","been","what","is","the","my","in","for","of","show","tell","me","value","total","current","latest","recorded","worth","valuation","invested","investment","investments","holding","holdings","fund","funds","portfolio","mutual","please","get","give","find","check","small","cap","mid","large","direct","plan","growth","option"]);
+  const queryTokens = [...new Set(normalize(query).split(" ").filter(token => token.length >= 2 && !ignored.has(token)))];
+  const hasValuationIntent = /\b(?:value|worth|valuation|invested|investment|holding|fund|portfolio)\b/i.test(query);
+  const hasNamedScope = /\b(?:in|for|of)\s+[a-z0-9]/i.test(query);
+  if (!queryTokens.length) return null;
+
+  const ranked = holdings.map(item => {
+    const nameTokens = [...new Set(normalize(item.name).split(" ").filter(token => token.length >= 2 && !ignored.has(token)))];
+    const overlap = queryTokens.filter(token => nameTokens.includes(token)).length;
+    return { item, overlap, coverage: overlap / queryTokens.length };
+  }).filter(candidate => candidate.overlap > 0)
+    .sort((a, b) => b.coverage - a.coverage || b.overlap - a.overlap);
+
+  const best = ranked[0];
+  const tied = best ? ranked.filter(candidate => candidate.coverage === best.coverage && candidate.overlap === best.overlap) : [];
+  if (best && tied.length > 1) {
+    return { reply: "I found more than one investment holding matching “" + query.trim() + "”. Please specify more of the fund name.", intent: "investment_holding_detail" };
+  }
+  if (best && best.coverage === 1) {
+    const item = best.item;
     return { reply: item.name + " — invested basis: " + formatINR(item.invested) + "; current recorded value: " + formatINR(item.current) + "; recorded gain/loss: " + formatINR(item.gain) + ". Values use stored valuations, not live market prices.", intent: "investment_holding_detail" };
   }
-  return { reply: "I couldn’t find an investment holding matching that name. I haven’t substituted your overall portfolio total.", intent: "investment_holding_detail" };
+  if (hasValuationIntent && hasNamedScope) {
+    return { reply: "I couldn’t find an investment holding matching that name. I haven’t substituted your overall portfolio total.", intent: "investment_holding_detail" };
+  }
+  return null;
 }
-
 function accountBalanceDetail(query, collections, asOfDate) {
   if (!/\b(?:balance|balances)\b/i.test(query) || !/\b(?:account|bank|cash)\b/i.test(query)) return null;
   const calculated = accountBalances(collections, asOfDate);
