@@ -105,3 +105,10 @@ These are targets, not current execution counts. No case should be reported as p
 - Merchant history remains a transaction listing (newest first, capped at ten displayed rows with an explicit remainder count); merchant totals sum matching transaction amounts in integer paise; transaction-count questions count matching transaction records, not distinct merchant names.
 - Added synthetic semantic cases MM-369–MM-371 for merchant history, merchant totals and merchant-specific counts. MM-369 and MM-370 are training execution cases; MM-371 is held out and intentionally excluded from training execution.
 - Synthetic fixture includes two Amazon payments on different dates so history, totals and counts verify multiple matching records without leaking unrelated merchants.
+
+
+## Cash and UPI payment-mode queries
+- Added explicit Cash payment-mode filtering for cash-expense/count wording, separate from the existing Cash Wallet selector; the query does not silently mix bank-funded or UPI transactions.
+- UPI totals use saved payment-mode values and integer-paise aggregation.
+- Added unit coverage for cash-expense counts and UPI totals. Existing semantic cases MM-057 (cash-expense count) and MM-192 (UPI total) now execute against isolated synthetic ledger fixtures.
+- Activity transaction-search execution now covers ten training cases; held-out cases remain excluded from training execution.
