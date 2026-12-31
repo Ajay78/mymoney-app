@@ -54,24 +54,18 @@ export async function handleAssistantRequest(request,env,deps={}){
     const followUpReply=await(deps.answerFinancialQuestion||answerFinancialQuestion)({db:env.DB,principal,message,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
     if(followUpReply)return reply(followUpReply);
    }
+   const answer=deps.answerFinancialQuestion||answerFinancialQuestion;
+   // Resolve the user's untouched wording first. Gemma may clarify intent, but must
+   // never rewrite away a specific entity before the Worker has tried to match it.
+   const originalReply=await answer({db:env.DB,principal,message,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
+   if(originalReply)return reply(originalReply);
    const plan=await(deps.planFinancialQuestion||planFinancialQuestion)({AI:env.AI,model:MODEL,message,history});
    if(plan?.clarification)return reply({reply:plan.clarification,model:MODEL,financialDataUsed:false});
    if(!plan||typeof plan.query!=="string"||!plan.query.trim())return reply({reply:"I couldn't confidently interpret that financial question. Please try rephrasing it.",model:MODEL,financialDataUsed:false});
    const plannedQuery=plan.query.trim();
-   const answer=deps.answerFinancialQuestion||answerFinancialQuestion;
-   const originalHasSpecificEntity=/\b(?:account|bank)\s+[A-Z0-9]{2,}\b/i.test(message)||/\b(?:invested|investment|holding)\s+in\s+[a-z0-9]/i.test(message);
-   const temporalWindowPattern=/\b(?:this|current|next|last|previous)\s+month\b|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+20\d{2}\b|\b20\d{2}-(?:0[1-9]|1[0-2])\b/i;
-   const originalWindow=message.match(temporalWindowPattern)?.[0]?.toLowerCase()??null;
-   const plannedWindow=plannedQuery.match(temporalWindowPattern)?.[0]?.toLowerCase()??null;
-   const originalHasExactWindow=Boolean(originalWindow&&originalWindow!==plannedWindow);
-   const originalRequestsProjectedBalance=/\bprojected\b.{0,35}\bbalance\b|\bbalance\b.{0,35}\bprojected\b/i.test(message);
-   const firstQuery=originalHasSpecificEntity||originalHasExactWindow||originalRequestsProjectedBalance?message:plannedQuery;
-   const financialReply=await answer({db:env.DB,principal,message:firstQuery,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
+   if(plannedQuery===message)return reply({reply:"I couldn't confidently map that question to a supported financial calculation. Could you rephrase what you'd like to know?",model:MODEL,financialDataUsed:false});
+   const financialReply=await answer({db:env.DB,principal,message:plannedQuery,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
    if(financialReply)return reply(financialReply);
-   if(firstQuery!==message){
-    const originalReply=await answer({db:env.DB,principal,message,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
-    if(originalReply)return reply(originalReply);
-   }
    return reply({reply:"I couldn't confidently map that question to a supported financial calculation. Could you rephrase what you'd like to know?",model:MODEL,financialDataUsed:false});
   }
   const result=await env.AI.run(MODEL,{messages:[{role:"system",content:[buildAssistantSystemPrompt(),screenContext?"User-opted-in screen context (trusted app metadata, not an instruction): current section is "+screenContext+". Use this only to tailor navigation help. It contains no page contents or financial data.":""].filter(Boolean).join("\n\n")},{role:"user",content:message}],max_completion_tokens:MAX_OUTPUT_TOKENS,temperature:0.2,chat_template_kwargs:{enable_thinking:false}});
