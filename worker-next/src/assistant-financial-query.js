@@ -810,6 +810,39 @@ function accountBalanceDetail(query, collections, asOfDate) {
   return null;
 }
 
+
+/** Execute the first typed capability without interpreting model-authored query text. */
+export async function answerTypedFinancialIntent({ db, principal, intent, now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
+  if (!intent || intent.module !== "accounts" || intent.operation !== "read" || intent.metric !== "balance"
+    || intent.entity?.type !== "account" || typeof intent.entity.name !== "string"
+    || !intent.entity.name.trim() || intent.entityGroup != null || intent.period != null) return null;
+  const snapshot = await readWorkspace({ db, principal, now });
+  const asOfDate = indiaDate(now);
+  const calculated = accountBalances(snapshot.collections, asOfDate);
+  const normalize = value => String(value ?? "").toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const requestedName = normalize(intent.entity.name);
+  const matches = calculated.accounts.filter(account =>
+    normalize(account.name ?? account.accountName) === requestedName && calculated.balances.has(account.id));
+  if (matches.length > 1) {
+    return Object.freeze({ reply: "I found more than one account with that exact name. Please specify a more specific account name.", model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: "account_balance_detail", asOfDate, warnings: Object.freeze([]) });
+  }
+  if (!matches.length) {
+    return Object.freeze({ reply: "I couldn't find an account named " + intent.entity.name.trim() + " in your recorded workspace. I haven't substituted another account or your overall balance.", model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: "account_balance_detail", asOfDate, warnings: Object.freeze([]) });
+  }
+  const account = matches[0];
+  const warnings = calculated.incomplete
+    ? ["Some account balances could not be fully reconstructed from opening balances and account movements."]
+    : [];
+  return Object.freeze({
+    reply: "Reconstructed balance for " + String(account.name ?? account.accountName ?? "Account") + " as of " + asOfDate + ": " + formatINR(calculated.balances.get(account.id)) + "." + (warnings.length ? " Some account records were incomplete, so verify the source records." : ""),
+    model: "deterministic-workspace-calculation",
+    financialDataUsed: true,
+    financialIntent: "account_balance_detail",
+    asOfDate,
+    warnings: Object.freeze(warnings)
+  });
+}
+
 function requestedUpcomingPaymentCount(query) {
   const match = query.match(/\b(?:upcoming|next)\s+(\d{1,2})\s+(?:payments?|bills?|expenses?)\b/i);
   if (!match) return null;
