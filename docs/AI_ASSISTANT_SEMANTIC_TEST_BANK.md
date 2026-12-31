@@ -95,7 +95,7 @@ These are targets, not current execution counts. No case should be reported as p
 
 
 ## Latest verification
-- Next Worker verification run #559 passed on commit `923b264792ec4cc296fb0977a780b21eaca41da7`: **260 tests passed, 0 failures**.
+- Next Worker verification run #575 passed on commit `bb5b100c134d2d2ee9fea544224641c4088189c2`: **263 tests passed, 0 failures**.
 - Passkey, staging Worker and production Worker dry-run bundles passed; the verified staging Worker bundle was uploaded as a CI artifact.
 - No Worker was deployed, no production Pages deployment occurred, and no D1 schema/configuration changes were made.
 
