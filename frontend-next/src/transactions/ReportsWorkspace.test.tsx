@@ -5,8 +5,8 @@ import ReportsWorkspace from "./ReportsWorkspace";
 import { resetTransactionWorkspaceStore, setSharedTransactions } from "./store";
 
 describe("FM-01I Reports workspace", () => {
-  beforeEach(() => resetTransactionWorkspaceStore());
-  afterEach(() => cleanup());
+  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-15T12:00:00+05:30")); resetTransactionWorkspaceStore(); });
+  afterEach(() => { cleanup(); vi.useRealTimers(); });
 
   it("keeps future transactions out of actual totals and drills into the canonical split expense", () => {
     setSharedTransactions([
