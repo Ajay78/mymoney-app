@@ -608,7 +608,7 @@ function normalizeTransactionSearchEvidence(testCase, response) {
     intent: {
       module: ["transaction_search_detail", "transaction_category_breakdown"].includes(response?.financialIntent) ? (categoryBreakdownCase || categoryCompareCase ? "activity" : "transactions") : null,
       operation: "read",
-      metric: categoryBreakdownCase || categoryCompareCase ? "category_spending" : "transaction_search",
+      metric: categoryBreakdownCase || categoryCompareCase ? "category_spending" : upiTotalCase ? "transaction_search_or_aggregation" : "transaction_search",
       entity_scope: categoryBreakdownCase || categoryCompareCase ? "expense_categories" : "transaction",
       entity_name: null,
       period: response?.period ? { kind: response.period } : null
