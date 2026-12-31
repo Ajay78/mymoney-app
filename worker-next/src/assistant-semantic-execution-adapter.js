@@ -18,7 +18,7 @@ const FIXTURE = Object.freeze({
     lendingLoans: [],
     lendingPoolFunds: [],
     lendingPoolAdjustments: [],
-    lendingPoolReconciliations: [],
+    lendingPoolReconciliations: [{ id: "synthetic-snapshot", date: "2026-12-03", countedBalance: 1140, calculatedBalance: 1145, difference: -5, createdAt: "2026-12-03T18:00:00.000Z" }],
     investmentHoldings: [],
     investmentValuations: [],
     investmentContributions: [],
@@ -710,7 +710,12 @@ function verifyLendingPoolMovementCase(testCase, response) {
     "MM-179": /Lending Pool withdrawals and adjustments/.test(reply) && /Loan disbursement ₹700\.00/.test(reply),
     "MM-298": /Bank-account sources: Bank ₹580\.00/.test(reply),
     "MM-333": /Bank-account sources: Bank ₹580\.00/.test(reply),
-    "MM-349": /Adjustment ₹25\.00 \(decrease\)/.test(reply) && /Adjustment ₹50\.00 \(increase\)/.test(reply)
+    "MM-349": /Adjustment ₹25\.00 \(decrease\)/.test(reply) && /Adjustment ₹50\.00 \(increase\)/.test(reply),
+    "MM-046": /Latest recorded Lending Pool reconciliation on 2026-12-03: Shortfall counted/.test(reply) && /recorded variance −₹5\.00/.test(reply),
+    "MM-181": /Latest recorded Lending Pool reconciliation on 2026-12-03: Shortfall counted/.test(reply) && /recorded variance −₹5\.00/.test(reply),
+    "MM-182": /Latest recorded Lending Pool reconciliation on 2026-12-03: Shortfall counted/.test(reply) && /recorded variance −₹5\.00/.test(reply),
+    "MM-299": /Latest recorded Lending Pool reconciliation on 2026-12-03: Shortfall counted/.test(reply) && /recorded variance −₹5\.00/.test(reply),
+    "MM-335": /Latest recorded Lending Pool reconciliation on 2026-12-03: Shortfall counted/.test(reply) && /recorded variance −₹5\.00/.test(reply)
   };
   const verified = checks[testCase.case_id] === true;
   const periodVerified = !testCase.expected_intent?.period ||
@@ -718,7 +723,7 @@ function verifyLendingPoolMovementCase(testCase, response) {
     (testCase.case_id === "MM-178" && /from 2026-12-01 to 2026-12-31/.test(reply)) ||
     (testCase.case_id === "MM-180" && /from 2026-12-01 to 2026-12-31/.test(reply)) ||
     (testCase.case_id === "MM-186" && /from 2026-11-01 to 2026-11-30/.test(reply));
-  const supportedIntent = ["lending_pool_balance","lending_pool_funding_sources","lending_pool_movement","lending_pool_movement_list"].includes(response?.financialIntent);
+  const supportedIntent = ["lending_pool_balance","lending_pool_funding_sources","lending_pool_movement","lending_pool_movement_list","lending_pool_reconciliation"].includes(response?.financialIntent);
   return {
     intent: {
       module: supportedIntent ? "lending_pool" : null,
@@ -743,7 +748,7 @@ function verifyLendingPoolMovementCase(testCase, response) {
 /** Runs only specifically verified Lending Pool funding, movement and adjustment query families. */
 export async function runLendingPoolMovementSemanticCases({ cases, split = "train" } = {}) {
   if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
-  const supportedIds = new Set(["MM-043","MM-044","MM-045","MM-049","MM-175","MM-176","MM-177","MM-178","MM-179","MM-180","MM-185","MM-186","MM-187","MM-298","MM-333","MM-349"]);
+  const supportedIds = new Set(["MM-043","MM-044","MM-045","MM-049","MM-175","MM-176","MM-177","MM-178","MM-179","MM-180","MM-185","MM-186","MM-187","MM-298","MM-333","MM-349","MM-046","MM-181","MM-182","MM-299","MM-335"]);
   const selected = cases.filter(item =>
     item.capability_id === "lending.pool" &&
     supportedIds.has(item.case_id) &&
