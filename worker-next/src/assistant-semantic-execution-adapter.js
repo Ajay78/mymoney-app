@@ -587,7 +587,7 @@ function normalizeTransactionSearchEvidence(testCase, response) {
   const noteCase = testCase.case_id === "MM-055";
   const dateRangeCase = testCase.case_id === "MM-351";
   const merchantCase = testCase.case_id === "MM-051";
-  const expected = noteCase ? /2026-12-09.*₹1,250\.00.*Insurance.*Annual premium/i.test(reply) : merchantCase ?
+  const expected = dateRangeCase ? /2026-11-15.*₹2,400\.00.*Shopping.*Amazon/i.test(reply) && response?.period === "explicit_date_range" : noteCase ? /2026-12-09.*₹1,250\.00.*Insurance.*Annual premium/i.test(reply) : merchantCase ?
     /2026-11-15.*₹2,400\.00.*Shopping.*Amazon/i.test(reply) :
     /2026-12-30.*₹75\.00.*Travel.*Cab ride/i.test(reply);
   const exact = expected && response?.financialIntent === "transaction_search_detail";
