@@ -86,3 +86,10 @@ These are targets, not current execution counts. No case should be reported as p
 - Natural wording such as "Find my payment to Amazon last month" resolves the merchant target. Unknown or ambiguous account names fail closed rather than broadening to all accounts.
 - Existing Lending Pool and investment-category intents retain precedence; transaction routing requires an explicit transaction target and does not hijack aggregate account, pool, or investment queries.
 - Semantic execution currently supports MM-051 (Amazon payment, training), MM-054 (HDFC account yesterday, training) and MM-055 (exact note search, training). All three pass against an isolated transaction fixture. Other activity cases, including arbitrary date ranges, split-allocation category aggregation and richer merchant filters, remain pending.
+
+
+## Explicit date-range transaction search
+- Expanded the semantic bank from 350 to 360 cases (258 training, 102 held-out) with ten distinct explicit-range variants, including ISO dates, day/month wording, filters, malformed ranges and reversed ranges.
+- The deterministic transaction search now accepts `between YYYY-MM-DD and YYYY-MM-DD` and `from D Month [YYYY] to D Month [YYYY]`. Day/month-only dates use the current year.
+- Invalid calendar dates and reversed ranges return a clarification instead of falling back to an all-history search. A future end date is capped at the current India-local as-of date; a wholly future range is refused.
+- One supported training case (MM-351) is wired into the synthetic execution adapter. The other nine range variants remain semantic contracts and are not counted as executed until independently implemented and tested.
