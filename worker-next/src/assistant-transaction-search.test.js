@@ -59,7 +59,7 @@ describe("deterministic transaction search", () => {
   it("supports explicit ISO date ranges without leaking adjacent records", () => {
     const result = transactionSearchDetail("Find transactions between 2026-11-01 and 2026-11-30.", collections, AS_OF);
     assert.equal(result.period, "explicit_date_range");
-    assert.match(result.reply, /2026-11-15.*₹2,400\\.00.*Amazon/);
+    assert.match(result.reply, /2026-11-15.*₹2,400\.00.*Amazon/);
     assert.doesNotMatch(result.reply, /Annual premium|Fresh Mart|Monthly salary/);
   });
   it("supports day-and-month ranges using the current year", () => {
