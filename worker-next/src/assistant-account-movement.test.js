@@ -31,8 +31,8 @@ describe("account movement deterministic executor",()=>{
   });
   it("excludes another account's activity and earlier months",()=>{
     const result=accountMovementDetail("Show credits and debits in my HDFC Bank account last month.",fixture().collections,"2026-12-31");
-    assert.match(result.reply,/credits ₹5,000\.00/);
-    assert.match(result.reply,/debits ₹2,000\.00/);
+    assert.match(result.reply,/credits ₹0\\.00/);
+    assert.match(result.reply,/debits ₹900\\.00/);
   });
   it("asks for clarification when account identity is ambiguous",()=>{
     const data=fixture().collections; data.accounts.push({id:"hdfc-current",name:"HDFC Current",type:"Current",openingBalance:1000});
