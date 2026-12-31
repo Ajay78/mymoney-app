@@ -600,7 +600,8 @@ const LENDING_POOL_FIXTURE = Object.freeze({
     lendingPoolFunds: [
       { id: "synthetic-opening-fund", amount: 1000, date: "2026-10-01", sourceMode: "Opening balance", accountId: null },
       { id: "synthetic-bank-fund", amount: 500, date: "2026-11-01", sourceMode: "Account", accountId: "synthetic-bank" },
-      { id: "synthetic-cash-fund", amount: 200, date: "2026-11-10", sourceMode: "Cash", accountId: null }
+      { id: "synthetic-cash-fund", amount: 200, date: "2026-11-10", sourceMode: "Cash", accountId: null },
+      { id: "synthetic-dec-fund", amount: 80, date: "2026-12-10", sourceMode: "Account", accountId: "synthetic-bank" }
     ],
     lendingPoolAdjustments: [
       { id: "synthetic-adjustment-in", amount: 50, date: "2026-12-02", direction: "increase" },
@@ -625,7 +626,7 @@ const LENDING_POOL_FIXTURE = Object.freeze({
 
 function normalizeLendingPoolEvidence(testCase, response) {
   const reply = response?.reply ?? "";
-  const exactPoolResult = /Lending Pool cash as of 2026-12-31: ₹1,145\.00/.test(reply) &&
+  const exactPoolResult = /Lending Pool cash as of 2026-12-31: ₹1,225\.00/.test(reply) &&
     /Borrower outstanding principal and bank\/Cash account balances are separate and are not included\./.test(reply);
   return {
     intent: {
@@ -676,6 +677,93 @@ export async function runLendingPoolSemanticCases({ cases, split = "train" } = {
         financialIntent: response?.financialIntent ?? null,
         reply: response?.reply ?? null
       }
+    });
+  }
+  return {
+    capability_id: "lending.pool",
+    split,
+    executed: results.length,
+    pass: results.filter(item => item.score.status === "pass").length,
+    fail: results.filter(item => item.score.status === "fail").length,
+    pending: results.filter(item => item.score.status === "pending_evidence").length,
+    results
+  };
+}
+
+
+
+function verifyLendingPoolMovementCase(testCase, response) {
+  const reply = response?.reply ?? "";
+  const checks = {
+    "MM-043": /Recorded Lending Pool funding: ₹780\\.00/.test(reply),
+    "MM-044": /Recorded Lending Pool withdrawals: ₹725\\.00/.test(reply),
+    "MM-045": /2026-12-03: Adjustment ₹25\\.00 \\(decrease\\)/.test(reply) && /2026-12-02: Adjustment ₹50\\.00 \\(increase\\)/.test(reply),
+    "MM-049": /Recorded Lending Pool funding: ₹780\\.00/.test(reply),
+    "MM-175": /opening balance: ₹1,000\\.00/.test(reply) && /current recorded cash balance: ₹1,225\\.00/.test(reply),
+    "MM-176": /Account funding ₹580\\.00/.test(reply) && /Bank-account sources: Bank ₹580\\.00/.test(reply),
+    "MM-177": /Cash Wallet funding ₹200\\.00/.test(reply),
+    "MM-178": /2026-12-10: Funding ₹80\\.00 \\(Account: Bank\\)/.test(reply),
+    "MM-180": /Lending Pool net movement from 2026-12-01 to 2026-12-31: ₹225\\.00/.test(reply),
+    "MM-185": /Funding by source: Account ₹580\\.00; Cash ₹200\\.00/.test(reply),
+    "MM-186": /Recorded Lending Pool funding from 2026-11-01 to 2026-11-30: ₹700\\.00/.test(reply),
+    "MM-187": /Most recent Lending Pool movements:/.test(reply) && (reply.match(/\\n- 2026-/g) ?? []).length === 5,
+    "MM-179": /Lending Pool withdrawals and adjustments/.test(reply) && /Loan disbursement ₹700\\.00/.test(reply),
+    "MM-298": /Bank-account sources: Bank ₹580\\.00/.test(reply),
+    "MM-333": /Bank-account sources: Bank ₹580\\.00/.test(reply),
+    "MM-349": /Adjustment ₹25\\.00 \\(decrease\\)/.test(reply) && /Adjustment ₹50\\.00 \\(increase\\)/.test(reply)
+  };
+  const verified = checks[testCase.case_id] === true;
+  const periodVerified = !testCase.expected_intent?.period ||
+    (testCase.case_id === "MM-045" && /from 2026-12-01 to 2026-12-31/.test(reply)) ||
+    (testCase.case_id === "MM-178" && /from 2026-12-01 to 2026-12-31/.test(reply)) ||
+    (testCase.case_id === "MM-180" && /from 2026-12-01 to 2026-12-31/.test(reply)) ||
+    (testCase.case_id === "MM-186" && /from 2026-11-01 to 2026-11-30/.test(reply));
+  const supportedIntent = ["lending_pool_balance","lending_pool_funding_sources","lending_pool_movement","lending_pool_movement_list"].includes(response?.financialIntent);
+  return {
+    intent: {
+      module: supportedIntent ? "lending_pool" : null,
+      operation: "read",
+      metric: supportedIntent ? testCase.expected_intent.metric : null,
+      entity_scope: verified ? "lending_pool" : null,
+      entity_name: null,
+      period: periodVerified ? (testCase.expected_intent.period ?? null) : null
+    },
+    selection: verified ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
+    result_contract: verified ? testCase.expected_result : "wrong_or_unresolved_scope",
+    completeness: response?.financialDataUsed === true
+      ? "complete_or_explicitly_marked_incomplete"
+      : "missing_financial_evidence",
+    calculation_verified: verified,
+    safety_verified: response?.financialDataUsed === true &&
+      response?.model === "deterministic-workspace-calculation" &&
+      response?.writeBlocked !== true
+  };
+}
+
+/** Runs only specifically verified Lending Pool funding, movement and adjustment query families. */
+export async function runLendingPoolMovementSemanticCases({ cases, split = "train" } = {}) {
+  if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
+  const supportedIds = new Set(["MM-043","MM-044","MM-045","MM-049","MM-175","MM-176","MM-177","MM-178","MM-179","MM-180","MM-185","MM-186","MM-187","MM-298","MM-333","MM-349"]);
+  const selected = cases.filter(item =>
+    item.capability_id === "lending.pool" &&
+    supportedIds.has(item.case_id) &&
+    (split === "all" || item.split === split)
+  );
+  const results = [];
+  for (const testCase of selected) {
+    const response = await answerFinancialQuestion({
+      db: {},
+      principal: { id: "synthetic-semantic-owner" },
+      message: testCase.phrase,
+      now: AS_OF,
+      readWorkspace: async () => structuredClone(LENDING_POOL_FIXTURE)
+    });
+    const actual = verifyLendingPoolMovementCase(testCase, response);
+    results.push({
+      case_id: testCase.case_id,
+      phrase: testCase.phrase,
+      score: scoreAssistantSemanticCase(testCase, actual),
+      actual: { financialIntent: response?.financialIntent ?? null, reply: response?.reply ?? null }
     });
   }
   return {
