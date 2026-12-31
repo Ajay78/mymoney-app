@@ -61,7 +61,9 @@ export async function handleAssistantRequest(request,env,deps={}){
    const answer=deps.answerFinancialQuestion||answerFinancialQuestion;
    const originalHasSpecificEntity=/\b(?:account|bank)\s+[A-Z0-9]{2,}\b/i.test(message)||/\b(?:invested|investment|holding)\s+in\s+[a-z0-9]/i.test(message);
    const temporalWindowPattern=/\b(?:this|current|next|last|previous)\s+month\b|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+20\d{2}\b|\b20\d{2}-(?:0[1-9]|1[0-2])\b/i;
-   const originalHasExactWindow=temporalWindowPattern.test(message)&&!temporalWindowPattern.test(plannedQuery);
+   const originalWindow=message.match(temporalWindowPattern)?.[0]?.toLowerCase()??null;
+   const plannedWindow=plannedQuery.match(temporalWindowPattern)?.[0]?.toLowerCase()??null;
+   const originalHasExactWindow=Boolean(originalWindow&&originalWindow!==plannedWindow);
    const originalRequestsProjectedBalance=/\bprojected\b.{0,35}\bbalance\b|\bbalance\b.{0,35}\bprojected\b/i.test(message);
    const firstQuery=originalHasSpecificEntity||originalHasExactWindow||originalRequestsProjectedBalance?message:plannedQuery;
    const financialReply=await answer({db:env.DB,principal,message:firstQuery,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
