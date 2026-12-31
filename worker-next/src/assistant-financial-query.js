@@ -864,7 +864,7 @@ function chooseIntent(message) {
   if (/overall financial picture|financial summary|all my finances|complete financial picture/.test(query)) return "overview";
   if (/net worth|total wealth|wealth breakdown|assets and liabilities/.test(query)) return "net_worth";
   if (/projected.*(?:account|bank|cash).*balance|(?:account|bank|cash).*balance.*(?:next month|next 30 days|projected|forecast)/.test(query)) return "projected_balance";
-  if (/investment|portfolio|mutual fund|funds?|small\\s+cap|mid\\s+cap|large\\s+cap|stock holding|invested|investment return/.test(query)) return "investments";
+  if (/investment|portfolio|mutual fund|funds?|small\s+cap|mid\s+cap|large\s+cap|stock holding|invested|investment return/.test(query)) return "investments";
   if (/money lent|\blent\b|lent out|borrower|lending|receivable|principal outstanding/.test(query)) return "lending";
   if (/liabilit|home loan|personal loan|vehicle loan|credit card balance|emi total|outstanding loan|how much.*owe|debt/.test(query)) return "liabilities";
   if (/budget|planned vs actual|budget remaining/.test(query)) return "budgets";
