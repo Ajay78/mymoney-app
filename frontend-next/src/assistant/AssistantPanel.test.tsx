@@ -9,11 +9,14 @@ describe("My Money assistant panel", () => {
     render(<AssistantPanel section="dashboard" />);
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     expect(screen.getByRole("dialog", { name: "My Money assistant" })).toBeInTheDocument();
+    expect(screen.getByText("Privacy & how access works")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Privacy & how access works"));
     expect(screen.getByText(/read financial information across your My Money workspace/i)).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /Allow read-only financial access/i })).not.toBeChecked();
-    expect(screen.getByText(/Off · No financial records are read/i)).toBeInTheDocument();
+    expect(screen.getByText("Off · Financial data stays private")).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /Share current section/i })).not.toBeChecked();
-    expect(screen.getByText(/Off · No screen context is shared/i)).toBeInTheDocument();
+    expect(screen.getByText("Off · Section context not shared")).toBeInTheDocument();
+    expect(screen.getByText("Explore Home").closest("details")).not.toHaveAttribute("open");
     expect(screen.getByRole("button", { name: /How do I export a backup/ })).toBeInTheDocument();
   });
 
@@ -102,7 +105,7 @@ describe("My Money assistant panel", () => {
     render(<AssistantPanel section="investments" />);
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Share current section/i }));
-    expect(screen.getByText(/On · Sharing Investments with each message/i)).toBeInTheDocument();
+    expect(screen.getByText(/On · Investments section shared/i)).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", { name: "Message the assistant" }), { target: { value: "How do I link activity?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
