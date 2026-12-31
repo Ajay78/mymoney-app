@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { answerFinancialQuestion } from "./assistant-financial-query.js";
+import { answerFinancialQuestion, answerTypedFinancialIntent } from "./assistant-financial-query.js";
 
 const snapshot = {
   workspaceRevision: 4,
