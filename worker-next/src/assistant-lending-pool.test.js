@@ -27,7 +27,7 @@ const fixture = () => ({
       { id: "increase", amount: 50, date: "2026-12-02", direction: "increase" },
       { id: "decrease", amount: 25, date: "2026-12-03", direction: "decrease" }
     ],
-    lendingPoolReconciliations: []
+    lendingPoolReconciliations: [{ id: "snapshot", date: "2026-12-03", countedBalance: 1140, calculatedBalance: 1145, difference: -5, createdAt: "2026-12-03T18:00:00.000Z" }]
   },
   diagnostics: { structuralIssueCount: 0, financialIssueCount: 0 }
 });
@@ -62,10 +62,31 @@ describe("Lending Pool deterministic balance executor", () => {
     assert.match(result.reply, /may be partial/i);
   });
 
-  it("does not claim reconciliation status without a recorded reconciliation result", () => {
+  it("reports the latest recorded reconciliation snapshot and checks current source reconstruction", () => {
     const data = fixture();
+    const result = lendingPoolDetail("Does the Lending Pool reconcile with its recorded funding and adjustments?", data.collections, data.settings, "2026-12-31");
+    assert.equal(result.intent, "lending_pool_reconciliation");
+    assert.match(result.reply, /Latest recorded Lending Pool reconciliation on 2026-12-03: Shortfall counted/);
+    assert.match(result.reply, /recorded variance −₹5\\.00/);
+    assert.match(result.reply, /Current stored Pool records still reconstruct the snapshot's calculated amount/);
+    assert.match(result.reply, /cannot create or modify reconciliations/);
+  });
+
+  it("does not invent a reconciliation when no snapshot exists", () => {
+    const data = fixture();
+    data.collections.lendingPoolReconciliations = [];
     const result = lendingPoolDetail("Reconcile the Lending Pool balance.", data.collections, data.settings, "2026-12-31");
-    assert.match(result.reply, /can't confirm reconciliation status or variance/i);
+    assert.match(result.reply, /No recorded Lending Pool reconciliation snapshot was found/);
+    assert.match(result.reply, /cannot create or change one/);
+  });
+
+  it("marks malformed reconciliation snapshots as incomplete", () => {
+    const data = fixture();
+    data.collections.lendingPoolReconciliations.push({ id: "bad", date: "2026-12-04", countedBalance: 10, calculatedBalance: 5, difference: 99 });
+    const result = lendingPoolDetail("Show any unreconciled Lending Pool difference.", data.collections, data.settings, "2026-12-31");
+    assert.ok(result.warnings.length);
+    assert.match(result.reply, /Shortfall counted/);
+    assert.match(result.reply, /invalid and may be excluded/);
   });
 
 
