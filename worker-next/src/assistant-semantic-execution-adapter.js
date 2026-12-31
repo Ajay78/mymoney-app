@@ -588,12 +588,16 @@ function normalizeTransactionSearchEvidence(testCase, response) {
   const dateRangeCase = testCase.case_id === "MM-351";
   const categoryBreakdownCase = testCase.case_id === "MM-361";
   const categoryCompareCase = testCase.case_id === "MM-362";
-  const merchantCase = testCase.case_id === "MM-051";
+  const merchantCase = testCase.case_id === "MM-051" || testCase.case_id === "MM-369";
+  const merchantTotalCase = testCase.case_id === "MM-370";
+  const merchantCountCase = testCase.case_id === "MM-371";
   const expected = categoryBreakdownCase ? /Groceries ₹3,000\.00.*Household ₹1,200\.00.*Personal care ₹800\.00/.test(reply) && /Total: ₹7,325\.00 across 4 transaction/.test(reply) :
     categoryCompareCase ? /Groceries ₹3,000\.00 versus Household ₹1,200\.00/.test(reply) && /Difference: ₹1,800\.00 more in Groceries/.test(reply) :
     dateRangeCase ? /2026-11-15.*₹2,400\.00.*Shopping.*Amazon/i.test(reply) && response?.period === "explicit_date_range" :
     noteCase ? /2026-12-09.*₹1,250\.00.*Insurance.*Annual premium/i.test(reply) :
-    merchantCase ? /2026-11-15.*₹2,400\.00.*Shopping.*Amazon/i.test(reply) :
+    merchantCase ? (testCase.case_id === "MM-369" ? /2026-12-20.*₹600\.00.*Amazon.*2026-11-15.*₹2,400\.00.*Amazon/i.test(reply) : /2026-11-15.*₹2,400\.00.*Shopping.*Amazon/i.test(reply)) :
+    merchantTotalCase ? /total ₹3,000\.00 across 2 record/i.test(reply) :
+    merchantCountCase ? /^2 matching transaction\(s\) found/i.test(reply) :
     /2026-12-30.*₹75\.00.*Travel.*Cab ride/i.test(reply);
   const exact = expected && ["transaction_search_detail", "transaction_category_breakdown"].includes(response?.financialIntent);
   return {
@@ -616,7 +620,7 @@ function normalizeTransactionSearchEvidence(testCase, response) {
 /** Executes only transaction search cases backed by the synthetic ledger fixture. */
 export async function runTransactionSearchSemanticCases({ cases, split = "train" } = {}) {
   if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
-  const supportedIds = new Set(["MM-051", "MM-054", "MM-055", "MM-351", "MM-361", "MM-362"]);
+  const supportedIds = new Set(["MM-051", "MM-054", "MM-055", "MM-194", "MM-351", "MM-361", "MM-362", "MM-369", "MM-370", "MM-371"]);
   const selected = cases.filter(item => item.capability_id === "activity.transactions" &&
     supportedIds.has(item.case_id) && (split === "all" || item.split === split));
   const results = [];
@@ -626,6 +630,7 @@ export async function runTransactionSearchSemanticCases({ cases, split = "train"
       { id: "synthetic-yesterday", kind: "Expense", amount: 75, date: "2026-12-30", category: "Travel", note: "Cab ride", accountId: "synthetic-hdfc" },
       { id: "synthetic-insurance-note", kind: "Expense", amount: 1250, date: "2026-12-09", category: "Insurance", note: "Annual premium", accountId: "synthetic-hdfc" },
       { id: "synthetic-amazon", kind: "Expense", amount: 2400, date: "2026-11-15", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc" },
+      { id: "synthetic-amazon-dec", kind: "Expense", amount: 600, date: "2026-12-20", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc" },
       { id: "synthetic-split-expense", kind: "Expense", amount: 5000, date: "2026-12-15", category: "Groceries", allocations: [{ category: "Groceries", amount: 3000 }, { category: "Household", amount: 1200 }, { category: "Personal care", amount: 800 }], accountId: "synthetic-hdfc" }
     );
     const response = await answerFinancialQuestion({
