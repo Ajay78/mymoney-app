@@ -1,14 +1,15 @@
 {
   "schema_version": "1.0.0",
   "title": "My Money Assistant Semantic Test Bank",
-  "purpose": "Reusable synthetic semantic gold set. It defines expected intent and safety boundaries; it does not claim every capability is implemented or executable against the current Worker yet.",
+  "purpose": "Reusable synthetic semantic gold set. It defines expected intent and safety boundaries; it does not claim every capability is implemented or executable against the current Worker yet. Each capability is a seed set, not yet at the full 20–30 meaningful-variation closure target; high-risk families require 40–60+ cases before closure.",
   "data_policy": "Synthetic fixtures only. Never use production owner records or real financial data.",
   "split_policy": "Train cases may guide implementation. Held-out cases are reserved for evaluation and must not be used to tune phrase handling.",
   "counts": {
     "total": 114,
     "train": 80,
     "held_out": 34,
-    "capabilities": 12
+    "capabilities": 12,
+    "period_scoped": 31
   },
   "cases": [
     {
@@ -604,7 +605,9 @@
         "metric": "movement",
         "entity_scope": "account",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -662,7 +665,9 @@
         "metric": "movement",
         "entity_scope": "account",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -691,7 +696,9 @@
         "metric": "movement",
         "entity_scope": "account",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "previous_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -720,7 +727,9 @@
         "metric": "movement",
         "entity_scope": "account",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -749,7 +758,9 @@
         "metric": "movement",
         "entity_scope": "account",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -778,7 +789,10 @@
         "metric": "movement",
         "entity_scope": "account",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "rolling_days",
+          "value": 30
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -836,7 +850,9 @@
         "metric": "movement",
         "entity_scope": "account",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_local_week"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1126,7 +1142,9 @@
         "metric": "borrower_summary",
         "entity_scope": "borrower",
         "entity_name": "Atul Raut",
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1300,7 +1318,9 @@
         "metric": "pool_balance",
         "entity_scope": "lending_pool",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1445,7 +1465,9 @@
         "metric": "pool_balance",
         "entity_scope": "lending_pool",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1474,7 +1496,9 @@
         "metric": "transaction_search",
         "entity_scope": "transaction",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "previous_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1503,7 +1527,9 @@
         "metric": "transaction_search",
         "entity_scope": "transaction",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_local_week"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1532,7 +1558,9 @@
         "metric": "transaction_search",
         "entity_scope": "transaction",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1561,7 +1589,9 @@
         "metric": "transaction_search",
         "entity_scope": "transaction",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "previous_local_day"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1619,7 +1649,9 @@
         "metric": "transaction_search",
         "entity_scope": "transaction",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1648,7 +1680,9 @@
         "metric": "transaction_search",
         "entity_scope": "transaction",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "previous_local_week"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1677,7 +1711,9 @@
         "metric": "transaction_search",
         "entity_scope": "transaction",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1706,7 +1742,9 @@
         "metric": "transaction_search",
         "entity_scope": "transaction",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -1735,7 +1773,9 @@
         "metric": "transaction_search",
         "entity_scope": "transaction",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "previous_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -2054,7 +2094,9 @@
         "metric": "budget_goal_summary",
         "entity_scope": "budget_or_goal",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -2112,7 +2154,9 @@
         "metric": "budget_goal_summary",
         "entity_scope": "budget_or_goal",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -2286,7 +2330,9 @@
         "metric": "budget_goal_summary",
         "entity_scope": "budget_or_goal",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "previous_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -2344,7 +2390,10 @@
         "metric": "commitment_schedule",
         "entity_scope": "payment_or_schedule",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "rolling_days",
+          "value": 7
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -2373,7 +2422,9 @@
         "metric": "commitment_schedule",
         "entity_scope": "payment_or_schedule",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "next_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -2402,7 +2453,9 @@
         "metric": "commitment_schedule",
         "entity_scope": "payment_or_schedule",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "current_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -2547,7 +2600,9 @@
         "metric": "commitment_schedule",
         "entity_scope": "payment_or_schedule",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "next_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -2953,7 +3008,9 @@
         "metric": "period_report_or_forecast",
         "entity_scope": "period",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "previous_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -2982,7 +3039,10 @@
         "metric": "period_report_or_forecast",
         "entity_scope": "period",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "rolling_days",
+          "value": 30
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -3011,7 +3071,9 @@
         "metric": "period_report_or_forecast",
         "entity_scope": "period",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "next_or_named_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -3040,7 +3102,9 @@
         "metric": "period_report_or_forecast",
         "entity_scope": "period",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "previous_calendar_month"
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
@@ -3098,7 +3162,10 @@
         "metric": "period_report_or_forecast",
         "entity_scope": "period",
         "entity_name": null,
-        "period": null,
+        "period": {
+          "kind": "trailing_months",
+          "value": 6
+        },
         "filters": [],
         "group_by": null,
         "follow_up_context": null
