@@ -245,6 +245,20 @@ describe("Gemma financial query planning route", () => {
     assert.match((await response.json()).reply, /AU is ₹3,000/);
   });
 
+  it("preserves the user's payment month when Gemma rewrites the question", async () => {
+    const seen = [];
+    const response = await handleAssistantRequest(request("How many payments are due this month?", {
+      body: JSON.stringify({ message: "How many payments are due this month?", financialConsent: true })
+    }), { ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true" }, {
+      ...deps,
+      planFinancialQuestion: async () => ({ query: "show all upcoming commitments from today onward", clarification: null }),
+      answerFinancialQuestion: async ({ message }) => { seen.push(message); return { reply: message.includes("this month") ? "2 payments due this month." : "All future commitments total ₹10,000." }; }
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(seen, ["How many payments are due this month?"]);
+    assert.match((await response.json()).reply, /2 payments due this month/);
+  });
+
   it("preserves a named investment holding before a planner rewrite can broaden the query", async () => {
     const seen = [];
     const response = await handleAssistantRequest(request("How much have I invested in Quant small cap?", {

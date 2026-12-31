@@ -774,7 +774,7 @@ function investmentHoldingDetail(query, collections, asOfDate) {
 function accountBalanceDetail(query, collections, asOfDate) {
   if (!/\b(?:balance|balances)\b/i.test(query) || !/\b(?:account|bank|cash)\b/i.test(query)) return null;
   const calculated = accountBalances(collections, asOfDate);
-  const ignored = new Set(["my", "the", "what", "is", "are", "show", "tell", "me", "please", "account", "accounts", "bank", "banks", "cash", "balance", "balances", "current", "available", "amount", "projected", "projection", "forecast", "expected", "future", "next", "month", "months", "estimate", "estimated"]);
+  const ignored = new Set(["my", "the", "what", "is", "are", "show", "tell", "me", "please", "account", "accounts", "bank", "banks", "cash", "balance", "balances", "current", "available", "amount", "projected", "projection", "forecast", "expected", "future", "next", "month", "months", "estimate", "estimated", "for"]);
   const queryTokens = new Set(query.toLocaleLowerCase().split(/[^a-z0-9]+/).filter(token => token.length >= 3 && !ignored.has(token)));
   const matches = calculated.accounts.filter(account => {
     const name = String(account.name ?? account.accountName ?? "").toLocaleLowerCase();
@@ -821,11 +821,16 @@ function answerListIntent(intent, collections) {
 }
 
 function paymentThroughDate(message, asOfDate) {
-  if (/\bthis month\b/i.test(message)) {
+  if (/\bthis month\b|\bcurrent month\b/i.test(message)) {
     const [year, month] = asOfDate.split("-").map(Number);
     return new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
   }
   if (/\bnext month\b/i.test(message)) return nextCalendarMonthEnd(asOfDate);
+  const named = message.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(20\d{2})\b/i);
+  if (named) {
+    const month = ["january","february","march","april","may","june","july","august","september","october","november","december"].indexOf(named[1].toLowerCase()) + 1;
+    return new Date(Date.UTC(Number(named[2]), month, 0)).toISOString().slice(0, 10);
+  }
   const explicit = message.match(/\b(20\d{2})-(0[1-9]|1[0-2])\b/);
   if (explicit) return new Date(Date.UTC(Number(explicit[1]), Number(explicit[2]), 0)).toISOString().slice(0, 10);
   return null;

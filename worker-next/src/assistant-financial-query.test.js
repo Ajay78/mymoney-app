@@ -177,6 +177,18 @@ describe("read-only financial question engine", () => {
     assert.doesNotMatch(result.reply, /Kotak UPI Card|2027-01-02/);
   });
 
+  it("filters payment commitments to a named calendar month", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.paymentCommitments.push({
+      id: "january-card", name: "January Card", amount: 7813, paidAmount: 0, dueDate: "2027-01-02", status: "pending"
+    });
+    const result = await answerFinancialQuestion({
+      ...options, message: "How many payments are due in December 2026?", readWorkspace: async () => financialSnapshot
+    });
+    assert.match(result.reply, /between 2026-12-30 and 2026-12-31/);
+    assert.doesNotMatch(result.reply, /January Card|2027-01-02/);
+  });
+
   it("answers upcoming one-time and recurring commitments", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "What payments are coming up?" });
     assert.equal(result.financialIntent, "payments");
