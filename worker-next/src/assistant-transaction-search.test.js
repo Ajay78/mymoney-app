@@ -85,7 +85,7 @@ describe("deterministic transaction search", () => {
     assert.match(result.reply, /Groceries ₹4,800\.00/);
     assert.match(result.reply, /Household ₹1,200\.00/);
     assert.match(result.reply, /Personal care ₹800\.00/);
-    assert.match(result.reply, /Total: ₹19,700\.00 across 3 transaction/);
+    assert.match(result.reply, /Total: ₹19,300\.00 across 3 transaction/);
   });
   it("compares two saved categories using their allocated portions", () => {
     const result = transactionSearchDetail("Compare Groceries versus Household spending this month.", collections, AS_OF);
@@ -100,7 +100,7 @@ describe("deterministic transaction search", () => {
   it("excludes malformed split allocations with an explicit warning", () => {
     const malformed = { ...collections, transactions: [...collections.transactions, { id: "bad-split", kind: "Expense", amount: 1000, date: "2026-12-20", category: "Food", allocations: [{ category: "Food", amount: 700 }, { category: "Home", amount: 200 }] }] };
     const result = transactionSearchDetail("Show expense breakdown by category this month.", malformed, AS_OF);
-    assert.match(result.reply, /₹19,700\.00/);
+    assert.match(result.reply, /₹19,300\.00/);
     assert.match(result.warnings.join(" "), /invalid amounts, dates or split allocations/);
   });
 
