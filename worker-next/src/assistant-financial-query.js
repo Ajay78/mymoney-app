@@ -221,7 +221,7 @@ function investmentTotals(collections, asOfDate) {
     if (basis < 0 || value < 0) incomplete = true;
     else {
       invested = add(invested, basis); current = add(current, value);
-      items.push({ id: holding.id, name: String(holding.name ?? holding.schemeName ?? holding.fundName ?? "Investment holding"), invested: basis, current: value, gain: value - basis, valuationDate: baselineDate, stale: isDate(baselineDate) && dateAgeDays(baselineDate, asOfDate) > 90 });
+      items.push({ id: holding.id, name: String(holding.name ?? holding.schemeName ?? holding.fundName ?? "Investment holding"), category: String(holding.category ?? holding.fundCategory ?? holding.assetClass ?? ""), invested: basis, current: value, gain: value - basis, valuationDate: baselineDate, stale: isDate(baselineDate) && dateAgeDays(baselineDate, asOfDate) > 90 });
     }
   }
   return { current, invested, gain: current - invested, count: holdings.length, incomplete, stale, items };
@@ -761,6 +761,53 @@ function borrowerInterestReceivedDetail(query, collections, asOfDate) {
   };
 }
 
+function investmentCollectionDetail(query, collections, asOfDate) {
+  const normalized = query.toLocaleLowerCase();
+  const asksCollection = /\\b(?:all|list|each|every|highest|largest|oldest|top|together|across|grouped|category|compare)\\b/i.test(query);
+  if (!asksCollection || !/\\b(?:investment|investments|holding|holdings|fund|funds|portfolio)\\b/i.test(query)) return null;
+  const calculated = investmentTotals(collections, asOfDate);
+  let items = [...calculated.items];
+  const categoryMatch = normalized.match(/\\b(small[ -]?cap|mid[ -]?cap|large[ -]?cap|equity|debt|hybrid)\\b/);
+  if (categoryMatch) {
+    const key = categoryMatch[1].replace(/[ -]/g, "");
+    items = items.filter(item => (item.category + " " + item.name).toLocaleLowerCase().replace(/[ -]/g, "").includes(key));
+  }
+  const money = value => formatINR(value);
+  const incompleteNote = calculated.incomplete ? " Some investment records were incomplete, so this result may be partial." : "";
+  const staleNote = calculated.stale ? " " + calculated.stale + " valuation(s) are more than 90 days old." : "";
+  if (/\\b(?:grouped|category)\\b/i.test(query)) {
+    const categorized = items.filter(item => item.category.trim());
+    if (!categorized.length) return { reply: "Fund-category labels are not recorded for these holdings, so I can’t reliably group them by category. I can still list or compare the recorded holdings.", intent: "investment_collection_detail" };
+    const groups = new Map();
+    for (const item of categorized) {
+      const category = item.category.trim();
+      const current = groups.get(category) ?? { count: 0, invested: 0, value: 0 };
+      current.count++; current.invested += item.invested; current.value += item.current;
+      groups.set(category, current);
+    }
+    const detail = [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,g]) => name + ": " + g.count + " holding(s), invested " + money(g.invested) + ", recorded value " + money(g.value)).join("; ");
+    return { reply: "Investment holdings grouped by their recorded fund category: " + detail + "." + incompleteNote + staleNote + " Values use stored valuations, not live market prices.", intent: "investment_collection_detail" };
+  }
+  if (!items.length) return { reply: "I couldn’t find active investment holdings matching that scope in the saved records.", intent: "investment_collection_detail" };
+  const ranked = [...items];
+  if (/\\b(?:highest|largest|top|two largest)\\b/i.test(query)) {
+    const metric = /\\b(?:gain|profit|loss|return)\\b/i.test(query) ? "gain" : "current";
+    ranked.sort((a,b)=>b[metric]-a[metric] || a.name.localeCompare(b.name));
+    const count = /\\btwo largest\\b/i.test(query) ? 2 : 1;
+    const selected = ranked.slice(0,count);
+    const label = metric === "gain" ? "recorded gain/loss" : "current recorded value";
+    return { reply: (count === 1 ? "Highest holding by " : "Top holdings by ") + label + ": " + selected.map((item,index)=>(count > 1 ? (index+1)+". " : "")+item.name+" — "+money(item[metric])+" (invested "+money(item.invested)+", recorded value "+money(item.current)+")").join("; ") + "." + incompleteNote + staleNote + " Values use stored valuations, not live market prices.", intent: "investment_collection_detail" };
+  }
+  if (/\\boldest\\b/i.test(query)) {
+    const oldest = [...ranked].filter(item => isDate(item.valuationDate)).sort((a,b)=>a.valuationDate.localeCompare(b.valuationDate))[0];
+    return oldest ? { reply: "Oldest recorded valuation: " + oldest.name + " on " + oldest.valuationDate + ". Current value shown in My Money is " + money(oldest.current) + "." + (oldest.stale ? " This valuation is more than 90 days old." : "") + " Values use stored valuations, not live market prices.", intent: "investment_collection_detail" } : { reply: "No valid investment valuation dates are available in the saved holdings.", intent: "investment_collection_detail" };
+  }
+  const totalInvested = items.reduce((sum,item)=>add(sum,item.invested),0);
+  const totalCurrent = items.reduce((sum,item)=>add(sum,item.current),0);
+  const detail = items.map(item=>item.name+" — invested "+money(item.invested)+", recorded value "+money(item.current)+", gain/loss "+money(item.gain)+", valuation "+(item.valuationDate ?? "unavailable")).join("; ");
+  return { reply: "Active investment holdings ("+items.length+"): "+detail+". Total invested: "+money(totalInvested)+", total recorded value: "+money(totalCurrent)+"."+incompleteNote+staleNote+" Values use stored valuations, not live market prices.", intent: "investment_collection_detail" };
+}
+
 function investmentHoldingDetail(query, collections, asOfDate) {
   const holdings = investmentTotals(collections, asOfDate).items;
   const normalize = value => value.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -1014,6 +1061,8 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const interestDetail = borrowerInterestReceivedDetail(message, snapshot.collections, asOfDate);
   if (interestDetail) return Object.freeze({ reply: interestDetail.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: interestDetail.intent, asOfDate, warnings: Object.freeze([]) });
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
+  const investmentCollection = !targeted ? investmentCollectionDetail(message, snapshot.collections, asOfDate) : null;
+  if (investmentCollection) return Object.freeze({ reply: investmentCollection.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: investmentCollection.intent, asOfDate, warnings: Object.freeze([]) });
   const investmentDetail = !targeted ? investmentHoldingDetail(message, snapshot.collections, asOfDate) : null;
   if (investmentDetail) return Object.freeze({ reply: investmentDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: investmentDetail.intent, asOfDate, warnings: Object.freeze([]) });
   const movementDetail = !targeted ? accountMovementDetail(message, snapshot.collections, asOfDate) : null;
