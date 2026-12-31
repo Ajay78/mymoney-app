@@ -13,12 +13,13 @@ const collections = {
     { id: "insurance", kind: "Expense", amount: 12500, date: "2026-12-10", category: "Insurance", note: "Annual premium", merchant: "InsureCo", accountId: "hdfc" },
     { id: "groceries", kind: "Expense", amount: 1800, date: "2026-12-29", category: "Groceries", note: "Weekly shopping", merchant: "Fresh Mart", accountId: "wallet", paymentMode: "Cash" },
     { id: "amazon", kind: "Expense", amount: 2400, date: "2026-11-15", category: "Shopping", note: "Household supplies", merchant: "Amazon", accountId: "hdfc", paymentMode: "UPI" },
-    { id: "amazon-dec", kind: "Expense", amount: 600, date: "2026-12-20", category: "Shopping", note: "Phone case", merchant: "Amazon", accountId: "hdfc", paymentMode: "UPI" },
     { id: "salary", kind: "Income", amount: 50000, date: "2026-12-01", category: "Salary", note: "Monthly salary", accountId: "hdfc" },
     { id: "future", kind: "Expense", amount: 900, date: "2027-01-02", category: "Groceries", accountId: "wallet" },
     { id: "split", kind: "Expense", amount: 5000, date: "2026-12-15", category: "Groceries", allocations: [{ category: "Groceries", amount: 3000 }, { category: "Household", amount: 1200 }, { category: "Personal care", amount: 800 }], accountId: "hdfc" }
   ]
 };
+
+const merchantCollections = { ...collections, transactions: [...collections.transactions, { id: "amazon-dec", kind: "Expense", amount: 600, date: "2026-12-20", category: "Shopping", note: "Phone case", merchant: "Amazon", accountId: "hdfc", paymentMode: "UPI" }] };
 
 describe("deterministic transaction search", () => {
   it("finds exact note text without broadening to unrelated transactions", () => {
@@ -53,17 +54,17 @@ describe("deterministic transaction search", () => {
   });
 
   it("shows merchant history across the full recorded period", () => {
-    const result = transactionSearchDetail("Show all payments made to Amazon.", collections, AS_OF);
+    const result = transactionSearchDetail("Show all payments made to Amazon.", merchantCollections, AS_OF);
     assert.match(result.reply, /2026-12-20.*₹600\.00.*Amazon/);
     assert.match(result.reply, /2026-11-15.*₹2,400\.00.*Amazon/);
     assert.doesNotMatch(result.reply, /InsureCo|Fresh Mart/);
   });
   it("totals all matching merchant payments without counting unrelated entries", () => {
-    const result = transactionSearchDetail("How much have I paid to Amazon?", collections, AS_OF);
+    const result = transactionSearchDetail("How much have I paid to Amazon?", merchantCollections, AS_OF);
     assert.match(result.reply, /total ₹3,000\.00 across 2 record/);
   });
   it("counts matching merchant payments rather than unique merchants", () => {
-    const result = transactionSearchDetail("How many times did I pay Amazon?", collections, AS_OF);
+    const result = transactionSearchDetail("How many times did I pay Amazon?", merchantCollections, AS_OF);
     assert.match(result.reply, /^2 matching transaction\(s\) found/);
   });
 
