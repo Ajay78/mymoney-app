@@ -762,7 +762,7 @@ function borrowerInterestReceivedDetail(query, collections, asOfDate) {
 function investmentHoldingDetail(query, collections, asOfDate) {
   const holdings = investmentTotals(collections, asOfDate).items;
   const normalize = value => value.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  const ignored = new Set(["how","much","have","has","been","what","is","the","my","in","for","of","show","tell","me","value","total","current","latest","recorded","worth","valuation","invested","investment","investments","holding","holdings","fund","funds","portfolio","mutual","please","get","give","find","check","small","cap","mid","large","direct","plan","growth","option"]);
+  const ignored = new Set(["how","much","have","has","been","what","is","the","my","in","for","of","show","tell","me","value","total","current","latest","recorded","worth","valuation","invested","investment","investments","holding","holdings","fund","funds","portfolio","mutual","please","get","give","find","check" ,"direct","plan","growth","option"]);
   const queryTokens = [...new Set(normalize(query).split(" ").filter(token => token.length >= 2 && !ignored.has(token)))];
   const hasValuationIntent = /\b(?:value|worth|valuation|invested|investment|holding|fund|portfolio)\b/i.test(query);
   const hasNamedScope = /\b(?:in|for|of)\s+[a-z0-9]/i.test(query);
