@@ -11,14 +11,14 @@ const norm = value => String(value ?? "").toLocaleLowerCase().replace(/[^a-z0-9]
 const dateAt = (date, days) => { const d=new Date(date+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10); };
 const MONTHS = ["january","february","march","april","may","june","july","august","september","october","november","december"];
 function strictISODate(value) {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(value + "T00:00:00Z");
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
 }
 function dateFromRangeToken(token, defaultYear) {
-  const iso = token.match(/^(\\d{4}-\\d{2}-\\d{2})$/);
+  const iso = token.match(/^(\d{4}-\d{2}-\d{2})$/);
   if (iso) return strictISODate(iso[1]) ? iso[1] : null;
-  const named = token.match(/^(\\d{1,2})\\s+(january|february|march|april|may|june|july|august|september|october|november|december)(?:\\s+(20\\d{2}))?$/i);
+  const named = token.match(/^(\d{1,2})\s+(january|february|march|april|may|june|july|august|september|october|november|december)(?:\s+(20\d{2}))?$/i);
   if (!named) return null;
   const month = MONTHS.indexOf(named[2].toLowerCase());
   const year = Number(named[3] ?? defaultYear);
