@@ -98,3 +98,10 @@ These are targets, not current execution counts. No case should be reported as p
 - Next Worker verification run #559 passed on commit `923b264792ec4cc296fb0977a780b21eaca41da7`: **260 tests passed, 0 failures**.
 - Passkey, staging Worker and production Worker dry-run bundles passed; the verified staging Worker bundle was uploaded as a CI artifact.
 - No Worker was deployed, no production Pages deployment occurred, and no D1 schema/configuration changes were made.
+
+
+## Merchant history, totals and transaction counts
+- Added natural-language merchant matching for "payments made to", "paid to" and "how often/how many times did I pay" forms, while retaining merchant/payee filtering and existing date/account/payment-mode constraints.
+- Merchant history remains a transaction listing (newest first, capped at ten displayed rows with an explicit remainder count); merchant totals sum matching transaction amounts in integer paise; transaction-count questions count matching transaction records, not distinct merchant names.
+- Added synthetic semantic cases MM-369–MM-371 for merchant history, merchant totals and merchant-specific counts. MM-369 and MM-370 are training execution cases; MM-371 is held out and intentionally excluded from training execution.
+- Synthetic fixture includes two Amazon payments on different dates so history, totals and counts verify multiple matching records without leaking unrelated merchants.
