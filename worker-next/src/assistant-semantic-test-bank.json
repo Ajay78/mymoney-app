@@ -5,18 +5,18 @@
   "data_policy": "Synthetic fixtures only. Never use production owner records or real financial data.",
   "split_policy": "Train cases may guide implementation. Held-out cases are reserved for evaluation and must not be used to tune phrase handling.",
   "counts": {
-    "total": 360,
-    "train": 258,
-    "held_out": 102,
+    "total": 368,
+    "train": 262,
+    "held_out": 106,
     "capabilities": 12,
-    "period_scoped": 76,
+    "period_scoped": 84,
     "by_capability": {
       "accounts.balance": 50,
       "accounts.directory": 20,
       "accounts.movement": 20,
       "lending.borrower": 50,
       "lending.pool": 40,
-      "activity.transactions": 30,
+      "activity.transactions": 38,
       "investments.holding": 20,
       "budgets.goals": 20,
       "payments.recurring": 20,
@@ -12097,6 +12097,294 @@
       "coverage_tags": [
         "time_period",
         "transaction_search"
+      ]
+    },
+    {
+      "case_id": "MM-361",
+      "capability_id": "activity.transactions",
+      "phrase": "Show my expense breakdown by category this month.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "activity",
+        "operation": "aggregate",
+        "metric": "category_spending",
+        "entity_scope": "expense_categories",
+        "entity_name": null,
+        "period": {
+          "kind": "current_calendar_month"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "category_aggregates_with_split_allocation",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "category_aggregation",
+        "split_allocation",
+        "time_period"
+      ]
+    },
+    {
+      "case_id": "MM-362",
+      "capability_id": "activity.transactions",
+      "phrase": "Compare Groceries versus Household spending this month.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "activity",
+        "operation": "aggregate",
+        "metric": "category_spending",
+        "entity_scope": "expense_categories",
+        "entity_name": null,
+        "period": {
+          "kind": "current_calendar_month"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "category_aggregates_with_split_allocation",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "category_aggregation",
+        "split_allocation",
+        "time_period"
+      ]
+    },
+    {
+      "case_id": "MM-363",
+      "capability_id": "activity.transactions",
+      "phrase": "How much did I spend in the Groceries category this month?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "activity",
+        "operation": "aggregate",
+        "metric": "category_spending",
+        "entity_scope": "expense_categories",
+        "entity_name": null,
+        "period": {
+          "kind": "current_calendar_month"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "category_aggregates_with_split_allocation",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "category_aggregation",
+        "split_allocation",
+        "time_period"
+      ]
+    },
+    {
+      "case_id": "MM-364",
+      "capability_id": "activity.transactions",
+      "phrase": "Show category-wise expenses for December 2026.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "activity",
+        "operation": "aggregate",
+        "metric": "category_spending",
+        "entity_scope": "expense_categories",
+        "entity_name": null,
+        "period": {
+          "kind": "current_calendar_month"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "category_aggregates_with_split_allocation",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "category_aggregation",
+        "split_allocation",
+        "time_period"
+      ]
+    },
+    {
+      "case_id": "MM-365",
+      "capability_id": "activity.transactions",
+      "phrase": "Compare Personal care vs Groceries expenses this month.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "activity",
+        "operation": "aggregate",
+        "metric": "category_spending",
+        "entity_scope": "expense_categories",
+        "entity_name": null,
+        "period": {
+          "kind": "current_calendar_month"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "category_aggregates_with_split_allocation",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "category_aggregation",
+        "split_allocation",
+        "time_period"
+      ]
+    },
+    {
+      "case_id": "MM-366",
+      "capability_id": "activity.transactions",
+      "phrase": "Give me a category breakdown of expenses last month.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "activity",
+        "operation": "aggregate",
+        "metric": "category_spending",
+        "entity_scope": "expense_categories",
+        "entity_name": null,
+        "period": {
+          "kind": "current_calendar_month"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "category_aggregates_with_split_allocation",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "category_aggregation",
+        "split_allocation",
+        "time_period"
+      ]
+    },
+    {
+      "case_id": "MM-367",
+      "capability_id": "activity.transactions",
+      "phrase": "What is the total allocated to Household this month?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "activity",
+        "operation": "aggregate",
+        "metric": "category_spending",
+        "entity_scope": "expense_categories",
+        "entity_name": null,
+        "period": {
+          "kind": "current_calendar_month"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "category_aggregates_with_split_allocation",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "category_aggregation",
+        "split_allocation",
+        "time_period"
+      ]
+    },
+    {
+      "case_id": "MM-368",
+      "capability_id": "activity.transactions",
+      "phrase": "List my spending categories from highest to lowest this month.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "activity",
+        "operation": "aggregate",
+        "metric": "category_spending",
+        "entity_scope": "expense_categories",
+        "entity_name": null,
+        "period": {
+          "kind": "current_calendar_month"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "category_aggregates_with_split_allocation",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "category_aggregation",
+        "split_allocation",
+        "time_period"
       ]
     }
   ]
