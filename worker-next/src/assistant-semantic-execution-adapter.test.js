@@ -175,8 +175,8 @@ describe("Lending Pool funding and movement semantic execution adapter", () => {
 describe("transaction-search semantic execution adapter", () => {
   it("executes supported train transaction-search cases against synthetic records", async () => {
     const result = await runTransactionSearchSemanticCases({ cases: bank.cases, split: "train" });
-    assert.equal(result.executed, 6);
-    assert.equal(result.pass, 6, JSON.stringify(result.results.map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
+    assert.equal(result.executed, 8);
+    assert.equal(result.pass, 8, JSON.stringify(result.results.map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
     assert.equal(result.fail, 0);
     assert.equal(result.pending, 0);
   });
