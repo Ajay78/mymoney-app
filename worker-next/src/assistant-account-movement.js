@@ -83,11 +83,14 @@ export function accountMovementDetail(query, collections, asOfDate) {
     for(const repayment of Array.isArray(loan.repayments)?loan.repayments:[]){
       if(!isRecord(repayment)||repayment.balanceAffecting===false)continue;
       const mode=repayment.paymentMode??loan.paymentMode;
-      const repaymentAccount=repayment.accountId??loan.accountId;
-      if(repaymentAccount!==account.id||mode!=="Account"||!include(repayment.date))continue;
-      const principal=paise(repayment.principal??0),interest=paise(repayment.interest??0);
-      if(principal===null||interest===null||principal<0||interest<0){incomplete=true;continue;}
-      const n=add(principal,interest);if(n>0){credits=add(credits,n);entries++;}
+      if(mode!=="Account"||!include(repayment.date))continue;
+      if(repayment.cashBalanceTreatment==="exclude")continue;
+      if(repayment.cashBalanceTreatment!==undefined&&repayment.cashBalanceTreatment!=="include"){incomplete=true;continue;}
+      if(!repayment.accountId){incomplete=true;continue;}
+      if(repayment.accountId!==account.id)continue;
+      const principal=paise(repayment.principal??0);
+      if(principal===null||principal<0){incomplete=true;continue;}
+      if(principal>0){credits=add(credits,principal);entries++;}
     }
   }
   for(const fund of rows(collections,"lendingPoolFunds")){
