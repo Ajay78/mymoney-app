@@ -374,6 +374,15 @@ const INVESTMENT_HOLDING_FIXTURE = Object.freeze({
         archived: false
       },
       {
+        id: "synthetic-large-cap-index",
+        name: "Nifty 50 Large Cap Index Fund",
+        category: "Large Cap",
+        openingInvestedPaise: 300000,
+        openingValuePaise: 330000,
+        openingValuationDate: "2026-12-20",
+        archived: false
+      },
+      {
         id: "synthetic-archived-fund",
         name: "Archived Test Fund",
         category: "Debt",
