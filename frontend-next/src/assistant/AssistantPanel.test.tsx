@@ -17,6 +17,21 @@ describe("My Money assistant panel", () => {
     expect(screen.getByRole("button", { name: /How do I export a backup/ })).toBeInTheDocument();
   });
 
+  it("shows section-aware quick actions and requires financial consent before running them", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ reply: "Your recorded principal outstanding is ₹100.00." }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<AssistantPanel section="lending" />);
+    fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
+    const action = screen.getByRole("button", { name: /Show borrowers with outstanding balances/ });
+    fireEvent.click(action);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent(/Enable read-only financial access/i);
+    fireEvent.click(screen.getByRole("checkbox", { name: /Allow read-only financial access/i }));
+    fireEvent.click(action);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ message: "Show borrowers with outstanding balances", financialConsent: true });
+  });
+
   it("sends only the current message to the same-origin assistant endpoint", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ reply: "Open Settings, then choose Export local data." }), { status: 200, headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);

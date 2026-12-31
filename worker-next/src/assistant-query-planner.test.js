@@ -20,6 +20,7 @@ describe("Gemma financial query planner", () => {
     assert.equal(plan.clarification, null);
     assert.equal(calls.length, 1);
     assert.match(calls[0].input.messages[0].content, /Do not answer the financial question/);
+    assert.match(calls[0].input.messages[0].content, /exact account name or short account code/);
     assert.doesNotMatch(JSON.stringify(calls[0].input), /lendingLoans|repayments|balance records/);
   });
 

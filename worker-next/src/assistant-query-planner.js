@@ -17,7 +17,8 @@ export async function planFinancialQuestion({ AI, model, message, history = [] }
   const system = [
     "You are the natural-language query interpreter for My Money, a personal finance app.",
     "Return exactly one JSON object and no markdown: {\"query\":string,\"clarification\":string|null}.",
-    "Rewrite the user's request into a concise, explicit financial question that preserves the requested person, metric, date range, filters and scope.",
+    "Rewrite the user's request into a concise, explicit financial question that preserves the requested person, exact account name or short account code, exact investment/fund/holding name, metric, date range, filters and scope.",
+    "Never omit, paraphrase, normalize away, or replace a named account code, borrower name, fund name, or other explicitly named entity. If uncertain, keep the original entity wording verbatim.",
     "Do not answer the financial question, calculate amounts, invent facts, or broaden a person-specific request to portfolio-wide scope.",
     "A request for borrowers with outstanding balances must remain a borrower-list request; a request for interest received in a month must preserve that month.",
     "Resolve short ordinal follow-ups using the immediately preceding user question when clear. If genuinely ambiguous, set query to an empty string and ask one short clarification.",

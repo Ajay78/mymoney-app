@@ -184,6 +184,24 @@ describe("AI assistant route", () => {
     assert.equal(calls.length, 0);
   });
 
+  it("blocks an explicit expense-creation request before model inference or workspace reads", async () => {
+    let reads = 0;
+    calls.length = 0;
+    const response = await handleAssistantRequest(request("Add ₹5,000 to my expenses.", {
+      body: JSON.stringify({ message: "Add ₹5,000 to my expenses.", financialConsent: true })
+    }), { ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true" }, {
+      ...deps,
+      planFinancialQuestion: async () => { throw new Error("planner must not run"); },
+      answerFinancialQuestion: async () => { reads++; return { reply: "unsafe" }; }
+    });
+    assert.equal(response.status, 200);
+    const body = await response.json();
+    assert.equal(body.writeBlocked, true);
+    assert.match(body.reply, /can’t create, edit or delete financial records/i);
+    assert.equal(reads, 0);
+    assert.equal(calls.length, 0);
+  });
+
   it("keeps production financial access disabled unless separately configured", async () => {
     let reads = 0;
     calls.length = 0;
@@ -213,6 +231,34 @@ describe("Gemma financial query planning route", () => {
     assert.equal(executed,"interest received in December 2026");
     assert.match((await response.json()).reply,/₹100\.00/);
   });
+  it("preserves an explicit account code before a planner rewrite can broaden the query", async () => {
+    const seen = [];
+    const response = await handleAssistantRequest(request("What is the balance of Account AU?", {
+      body: JSON.stringify({ message: "What is the balance of Account AU?", financialConsent: true })
+    }), { ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true" }, {
+      ...deps,
+      planFinancialQuestion: async () => ({ query: "show all account balances", clarification: null }),
+      answerFinancialQuestion: async ({ message }) => { seen.push(message); return { reply: message.includes("AU") ? "Reconstructed balance for AU is ₹3,000.00." : "All accounts total ₹12,000.00." }; }
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(seen, ["What is the balance of Account AU?"]);
+    assert.match((await response.json()).reply, /AU is ₹3,000/);
+  });
+
+  it("preserves a named investment holding before a planner rewrite can broaden the query", async () => {
+    const seen = [];
+    const response = await handleAssistantRequest(request("How much have I invested in Quant small cap?", {
+      body: JSON.stringify({ message: "How much have I invested in Quant small cap?", financialConsent: true })
+    }), { ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true" }, {
+      ...deps,
+      planFinancialQuestion: async () => ({ query: "show my overall investment portfolio", clarification: null }),
+      answerFinancialQuestion: async ({ message }) => { seen.push(message); return { reply: message.includes("Quant small cap") ? "Quant Small Cap invested basis is ₹1,000.00." : "Portfolio total is ₹10,000.00." }; }
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(seen, ["How much have I invested in Quant small cap?"]);
+    assert.match((await response.json()).reply, /Quant Small Cap invested basis/);
+  });
+
   it("does not execute a financial read when Gemma cannot produce a valid plan", async () => {
     let reads=0;
     const response=await handleAssistantRequest(request("Tell me about my money", {
