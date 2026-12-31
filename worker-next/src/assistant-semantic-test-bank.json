@@ -5,25 +5,25 @@
   "data_policy": "Synthetic fixtures only. Never use production owner records or real financial data.",
   "split_policy": "Train cases may guide implementation. Held-out cases are reserved for evaluation and must not be used to tune phrase handling.",
   "counts": {
-    "total": 368,
-    "train": 262,
-    "held_out": 106,
+    "total": 371,
+    "train": 264,
+    "held_out": 107,
     "capabilities": 12,
-    "period_scoped": 84,
     "by_capability": {
       "accounts.balance": 50,
       "accounts.directory": 20,
       "accounts.movement": 20,
       "lending.borrower": 50,
       "lending.pool": 40,
-      "activity.transactions": 38,
+      "activity.transactions": 41,
       "investments.holding": 20,
       "budgets.goals": 20,
       "payments.recurring": 20,
       "liabilities.wealth": 20,
       "reports.forecast": 20,
       "help.health.safety": 50
-    }
+    },
+    "period_scoped": 84
   },
   "cases": [
     {
