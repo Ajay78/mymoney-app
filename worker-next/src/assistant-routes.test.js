@@ -166,7 +166,7 @@ describe("AI assistant route", () => {
       ] })
     }), {
       ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true"
-    }, { ...deps, answerFinancialQuestion: async ({ principal: actualPrincipal, message, conversationHistory }) => {
+    }, { ...deps, planFinancialQuestion: async ({ message }) => ({ query: message, clarification: null }), answerFinancialQuestion: async ({ principal: actualPrincipal, message, conversationHistory }) => {
       reads += 1;
       assert.equal(actualPrincipal, principal);
       assert.equal(message, "The first one");
