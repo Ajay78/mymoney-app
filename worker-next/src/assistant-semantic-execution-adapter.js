@@ -585,6 +585,7 @@ const ACCOUNT_MOVEMENT_FIXTURE = Object.freeze({
 function normalizeTransactionSearchEvidence(testCase, response) {
   const reply = response?.reply ?? "";
   const noteCase = testCase.case_id === "MM-055";
+  const dateRangeCase = testCase.case_id === "MM-351";
   const merchantCase = testCase.case_id === "MM-051";
   const expected = noteCase ? /2026-12-09.*₹1,250\.00.*Insurance.*Annual premium/i.test(reply) : merchantCase ?
     /2026-11-15.*₹2,400\.00.*Shopping.*Amazon/i.test(reply) :
@@ -610,7 +611,7 @@ function normalizeTransactionSearchEvidence(testCase, response) {
 /** Executes only transaction search cases backed by the synthetic ledger fixture. */
 export async function runTransactionSearchSemanticCases({ cases, split = "train" } = {}) {
   if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
-  const supportedIds = new Set(["MM-051", "MM-054", "MM-055"]);
+  const supportedIds = new Set(["MM-051", "MM-054", "MM-055", "MM-351"]);
   const selected = cases.filter(item => item.capability_id === "activity.transactions" &&
     supportedIds.has(item.case_id) && (split === "all" || item.split === split));
   const results = [];
