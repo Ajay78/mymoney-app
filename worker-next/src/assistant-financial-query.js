@@ -1043,7 +1043,7 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const mayBeOutstandingBorrowerList = /\b(?:borrowers|people)\b/i.test(message) && /\b(?:outstanding|owe|owing|unpaid|still owe)\b/i.test(message);
   const mayBePeriodInterest = /\binterest\b/i.test(message) && /\b(?:received|collected|came in|earned)\b/i.test(message);
   const mayBeAccountBalance = /\b(?:account|bank|cash)\b.*\bbalance\b|\bbalance\b.*\b(?:account|bank|cash)\b/i.test(message);
-  const hasAccountMovementScope = /\b(?:account|bank)\b/i.test(message) || /\bbalance\b.*\bchange(?:d)?\b/i.test(message);\n  const mayBeAccountMovement = hasAccountMovementScope && /\b(?:movement|moving|credits?|debits?|withdrawals?|deposits?|transfers?|inflow|outflow|money in|money out|income and expenses|balance change|balance changed)\b/i.test(message);
+  const hasAccountMovementScope = /\b(?:account|bank)\b/i.test(message) || /\bbalance\b.*\bchange(?:d)?\b/i.test(message);\n  const mayBeAccountMovement = (hasAccountMovementScope || /\b(?:transfer(?:s)?\s+(?:in|out)|credits?|debits?|withdrawals?|deposits?)\b/i.test(message)) && /\b(?:movement|moving|credits?|debits?|withdrawals?|deposits?|transfers?|inflow|outflow|money in|money out|income and expenses|balance change|balance changed)\b/i.test(message);
   const priorAssistant = Array.isArray(conversationHistory) ? conversationHistory.at(-1) : null;
   const mayBeOutstandingFollowUp = /^(?:the\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i.test(message.trim()) &&
     priorAssistant?.role === "assistant" && /I found multiple lending records for/i.test(priorAssistant.content);
