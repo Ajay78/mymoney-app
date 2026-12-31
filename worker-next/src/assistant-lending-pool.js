@@ -103,7 +103,7 @@ function listEventLines(events) {
  * principal outstanding are separate ledgers and are never added here.
  */
 export function lendingPoolDetail(query, collections, settings, asOfDate) {
-  if (!/\b(?:lending pool|pool cash|pool balance)\b/i.test(query)) return null;
+  if (!/\b(?:lending pool|pool cash|pool balance|funded the pool|added to the pool|transferred into the pool)\b/i.test(query)) return null;
   const asksForReconciliation = /\b(?:reconcil|variance|unreconciled|reconcile)\b/i.test(query);
   if (asksForReconciliation) {
     return {
@@ -125,6 +125,16 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
       if (amount === null || amount < 0) incomplete = true;
       else opening = amount;
     }
+  } else {
+    for (const fund of rows(collections, "lendingPoolFunds")) {
+      if (!isRecord(fund) || fund.sourceMode !== "Opening balance") continue;
+      if (fund.balanceAffecting === false) continue;
+      if (!validDate(fund.date)) { incomplete = true; continue; }
+      if (fund.date > asOfDate) continue;
+      const amount = paise(fund.amount);
+      if (amount === null || amount < 0) { incomplete = true; continue; }
+      opening = add(opening, amount);
+    }
   }
 
   for (const fund of rows(collections, "lendingPoolFunds")) {
@@ -133,7 +143,7 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
     if (fund.balanceAffecting !== undefined && typeof fund.balanceAffecting !== "boolean") { incomplete = true; continue; }
     if (!validDate(fund.date)) { incomplete = true; continue; }
     if (fund.date > asOfDate) continue;
-    if (fund.sourceMode === "Opening balance" && openingRecord !== null) continue;
+    if (fund.sourceMode === "Opening balance") continue;
     if (!["Account", "Cash", "Opening balance"].includes(fund.sourceMode)) { incomplete = true; continue; }
     const amount = paise(fund.amount);
     if (amount === null || amount <= 0) { incomplete = true; continue; }
