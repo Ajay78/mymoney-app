@@ -1,7 +1,7 @@
 const isRecord = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const rows = (collections, key) => Array.isArray(collections?.[key]) ? collections[key] : [];
 const validDate = value => {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 };
@@ -24,8 +24,8 @@ const money = value => new Intl.NumberFormat("en-IN", {
  * principal outstanding are separate ledgers and are never added here.
  */
 export function lendingPoolDetail(query, collections, settings, asOfDate) {
-  if (!/\\b(?:lending pool|pool cash|pool balance)\\b/i.test(query)) return null;
-  const asksForReconciliation = /\\b(?:reconcil|variance|unreconciled|reconcile)\\b/i.test(query);
+  if (!/\b(?:lending pool|pool cash|pool balance)\b/i.test(query)) return null;
+  const asksForReconciliation = /\b(?:reconcil|variance|unreconciled|reconcile)\b/i.test(query);
   if (asksForReconciliation) {
     return {
       intent: "lending_pool_balance",
@@ -64,21 +64,27 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
     if (!isRecord(loan)) { incomplete = true; continue; }
     if (loan.balanceAffecting === false) continue;
     if (loan.balanceAffecting !== undefined && typeof loan.balanceAffecting !== "boolean") { incomplete = true; continue; }
-    if (loan.paymentMode !== "Lending Pool") continue;
-    if (!validDate(loan.date)) { incomplete = true; continue; }
-    if (loan.date > asOfDate) continue;
-    if (loan.accountId) { incomplete = true; continue; }
-    const principal = paise(loan.principal);
-    if (principal === null || principal <= 0) { incomplete = true; continue; }
-    disbursed = add(disbursed, principal);
+
+    if (loan.paymentMode === "Lending Pool") {
+      if (!validDate(loan.date)) incomplete = true;
+      else if (loan.date <= asOfDate) {
+        if (loan.accountId) incomplete = true;
+        else {
+          const principal = paise(loan.principal);
+          if (principal === null || principal <= 0) incomplete = true;
+          else disbursed = add(disbursed, principal);
+        }
+      }
+    }
+
     if (loan.repayments !== undefined && !Array.isArray(loan.repayments)) { incomplete = true; continue; }
     for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
       if (!isRecord(repayment)) { incomplete = true; continue; }
       if (repayment.balanceAffecting === false) continue;
       if (repayment.balanceAffecting !== undefined && typeof repayment.balanceAffecting !== "boolean") { incomplete = true; continue; }
       if ((repayment.paymentMode ?? loan.paymentMode) !== "Lending Pool") continue;
-      if (!validDate(repayment.date)) { incomplete = true; continue; }
-      if (repayment.date > asOfDate) continue;
+      if (!validDate(loan.date) || !validDate(repayment.date)) { incomplete = true; continue; }
+      if (loan.date > asOfDate || repayment.date > asOfDate) continue;
       if (repayment.date < loan.date || repayment.accountId) { incomplete = true; continue; }
       const principalPaid = paise(repayment.principal);
       const interestPaid = paise(repayment.interest ?? 0);
