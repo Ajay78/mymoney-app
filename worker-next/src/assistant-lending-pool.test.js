@@ -67,7 +67,7 @@ describe("Lending Pool deterministic balance executor", () => {
     const result = lendingPoolDetail("Does the Lending Pool reconcile with its recorded funding and adjustments?", data.collections, data.settings, "2026-12-31");
     assert.equal(result.intent, "lending_pool_reconciliation");
     assert.match(result.reply, /Latest recorded Lending Pool reconciliation on 2026-12-03: Shortfall counted/);
-    assert.match(result.reply, /recorded variance −₹5\\.00/);
+    assert.match(result.reply, /recorded variance −₹5\.00/);
     assert.match(result.reply, /Current stored Pool records still reconstruct the snapshot's calculated amount/);
     assert.match(result.reply, /cannot create or modify reconciliations/);
   });
