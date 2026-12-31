@@ -597,7 +597,7 @@ function normalizeTransactionSearchEvidence(testCase, response) {
       metric: "transaction_search",
       entity_scope: "transaction",
       entity_name: null,
-      period: testCase.expected_intent.period ?? null
+      period: response?.period ? { kind: response.period } : null
     },
     selection: exact ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
     result_contract: exact ? testCase.expected_result : "wrong_or_unresolved_scope",
