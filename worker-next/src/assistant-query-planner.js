@@ -39,13 +39,15 @@ export async function planFinancialQuestion({ AI, model, message, history = [] }
     });
     const raw = result?.choices?.[0]?.message?.content;
     if (typeof raw !== "string") return null;
-    const parsed = JSON.parse(raw.trim().replace(/^\`\`\`json\\s*/i, "").replace(/\\s*\`\`\`$/, ""));
+    const parsed = JSON.parse(raw.trim().replace(/^```json\s*/i, "").replace(/\s*```$/, ""));
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
     const intent = parsed.intent;
     if (!intent || typeof intent !== "object" || Array.isArray(intent)) return null;
     if (!MODULES.has(intent.module) || !OPERATIONS.has(intent.operation)) return null;
     if (typeof intent.metric !== "string" || !/^[a-z][a-z0-9_]{0,63}$/.test(intent.metric)) return null;
-    if (parsed.clarification !== null && typeof parsed.clarification !== "string") return null;\n    const clarification = parsed.clarification?.trim().slice(0, 300) || null;\n    if (typeof intent.query !== "string" || intent.query.length > MAX_QUERY_CHARS || (!intent.query.trim() && !clarification)) return null;
+    if (parsed.clarification !== null && typeof parsed.clarification !== "string") return null;
+    const clarification = parsed.clarification?.trim().slice(0, 300) || null;
+    if (typeof intent.query !== "string" || intent.query.length > MAX_QUERY_CHARS || (!intent.query.trim() && !clarification)) return null;
     if (intent.period !== null && (typeof intent.period !== "string" || intent.period.length > 64)) return null;
     let entity = null;
     if (intent.entity !== null) {
@@ -54,7 +56,6 @@ export async function planFinancialQuestion({ AI, model, message, history = [] }
         || intent.entity.name.length > 160) return null;
       entity = Object.freeze({ type: intent.entity.type, name: intent.entity.name.trim() });
     }
-    if (parsed.clarification !== null && typeof parsed.clarification !== "string") return null;
     return Object.freeze({
       query: intent.query.trim(),
       intent: Object.freeze({
