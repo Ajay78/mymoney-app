@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import bank from "./assistant-semantic-test-bank.json" with { type: "json" };
-import { runAccountBalanceSemanticCases } from "./assistant-semantic-execution-adapter.js";
+import { runAccountBalanceSemanticCases, runNamedBorrowerSemanticCases } from "./assistant-semantic-execution-adapter.js";
 
 describe("assistant semantic execution adapter", () => {
   it("executes train account-balance cases against an isolated synthetic workspace", async () => {
@@ -30,12 +30,12 @@ describe("assistant semantic execution adapter", () => {
   });
 });
 
-import { runNamedBorrowerSemanticCases } from "./assistant-semantic-execution-adapter.js";
 
 describe("named-borrower semantic execution adapter", () => {
   it("executes train borrower cases against an isolated synthetic loan", async () => {
     const result = await runNamedBorrowerSemanticCases({ cases: bank.cases, split: "train" });
     assert.ok(result.executed >= 20);
+    assert.ok(result.pass > 0, "at least one real borrower query-path case must pass");
     assert.equal(result.executed, result.pass + result.fail + result.pending);
     assert.ok(result.results.every(item => item.case_id && item.score.axes));
     assert.ok(result.results.every(item => item.score.status !== "pass" ||
