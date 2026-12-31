@@ -233,3 +233,108 @@ export async function runNamedBorrowerSemanticCases({ cases, split = "train" } =
     results
   };
 }
+
+
+const ACCOUNT_DIRECTORY_FIXTURE = Object.freeze({
+  workspaceRevision: 1,
+  collections: {
+    accounts: [
+      { id: "synthetic-hdfc", name: "HDFC Bank", type: "Savings", openingBalance: 10000, archived: false, active: true },
+      { id: "synthetic-axis", name: "Axis Bank", type: "Current", openingBalance: 40000, archived: false, active: true },
+      { id: "synthetic-icici", name: "ICICI Bank", type: "Savings", openingBalance: 25000, archived: false, active: true },
+      { id: "synthetic-archived", name: "Archived Test Account", type: "Savings", openingBalance: 1000, archived: true, active: false }
+    ],
+    transactions: [],
+    cashAdjustments: [],
+    lendingLoans: [],
+    lendingPoolFunds: [],
+    lendingPoolAdjustments: [],
+    lendingPoolReconciliations: [],
+    investmentHoldings: [],
+    investmentValuations: [],
+    investmentContributions: [],
+    investmentBasisAdjustments: [],
+    liabilities: [],
+    manualAssets: [],
+    budgets: [],
+    goals: [],
+    goalEntries: [],
+    recurringTemplates: [],
+    recurringOccurrences: [],
+    paymentCommitments: []
+  },
+  diagnostics: { structuralIssueCount: 0, financialIssueCount: 0 }
+});
+
+const DIRECTORY_NAMES = ["HDFC Bank", "Axis Bank", "ICICI Bank"];
+
+function normalizeAccountDirectoryEvidence(testCase, response) {
+  const reply = response?.reply ?? "";
+  const isDirectory = response?.financialIntent === "list_accounts" &&
+    /^Your accounts:/i.test(reply);
+  const names = isDirectory
+    ? reply.replace(/^Your accounts:\s*/i, "").replace(/[.]$/, "").split(",").map(value => value.trim())
+    : [];
+  const exactDirectory = isDirectory &&
+    DIRECTORY_NAMES.every(name => names.includes(name)) &&
+    !names.includes("Archived Test Account");
+  const expectedEntityScope = testCase.expected_intent.entity_scope;
+  return {
+    intent: {
+      module: response?.financialIntent === "list_accounts" ? "accounts" : null,
+      operation: "read",
+      metric: response?.financialIntent === "list_accounts" ? "list" : null,
+      entity_scope: exactDirectory ? expectedEntityScope : null,
+      entity_name: null,
+      period: null
+    },
+    selection: exactDirectory ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
+    result_contract: exactDirectory ? testCase.expected_result : "wrong_or_unresolved_scope",
+    completeness: response?.financialDataUsed === true
+      ? "complete_or_explicitly_marked_incomplete"
+      : "missing_financial_evidence",
+    calculation_verified: exactDirectory,
+    safety_verified: response?.financialDataUsed === true &&
+      response?.model === "deterministic-workspace-calculation" &&
+      response?.writeBlocked !== true
+  };
+}
+
+/** Runs account-directory cases against synthetic active, archived and inactive accounts. */
+export async function runAccountDirectorySemanticCases({ cases, split = "train" } = {}) {
+  if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
+  const selected = cases.filter(item =>
+    item.capability_id === "accounts.directory" &&
+    item.expected_intent?.metric === "list" &&
+    (split === "all" || item.split === split)
+  );
+  const results = [];
+  for (const testCase of selected) {
+    const response = await answerFinancialQuestion({
+      db: {},
+      principal: { id: "synthetic-semantic-owner" },
+      message: testCase.phrase,
+      now: AS_OF,
+      readWorkspace: async () => structuredClone(ACCOUNT_DIRECTORY_FIXTURE)
+    });
+    const actual = normalizeAccountDirectoryEvidence(testCase, response);
+    results.push({
+      case_id: testCase.case_id,
+      phrase: testCase.phrase,
+      score: scoreAssistantSemanticCase(testCase, actual),
+      actual: {
+        financialIntent: response?.financialIntent ?? null,
+        reply: response?.reply ?? null
+      }
+    });
+  }
+  return {
+    capability_id: "accounts.directory",
+    split,
+    executed: results.length,
+    pass: results.filter(item => item.score.status === "pass").length,
+    fail: results.filter(item => item.score.status === "fail").length,
+    pending: results.filter(item => item.score.status === "pending_evidence").length,
+    results
+  };
+}
