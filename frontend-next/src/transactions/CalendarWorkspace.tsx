@@ -5,7 +5,7 @@ import "./planning-workspace.css";
 
 type EventFilter = "all" | "actual" | "scheduled";
 type CalendarEvent = { id: string; date: string; title: string; kind: string; amount: number; status: string; category: string; source: "actual" | "commitment" | "occurrence"; transactionId?: string };
-const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const today = () => { const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()); const part = (type: "year" | "month" | "day") => parts.find((item) => item.type === type)?.value ?? ""; return `${part("year")}-${part("month")}-${part("day")}`; };
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
 const shiftDate = (date: string, days: number) => { const d = new Date(`${date}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); };
 const monthBounds = (month: string) => { const start = `${month}-01`; const next = new Date(`${start}T00:00:00Z`); next.setUTCMonth(next.getUTCMonth() + 1); return { start, end: shiftDate(next.toISOString().slice(0, 10), -1) }; };
