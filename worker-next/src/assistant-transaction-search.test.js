@@ -73,12 +73,12 @@ describe("deterministic transaction search", () => {
       { id: "cash-week", kind: "Expense", amount: 325, date: "2026-12-22", category: "Food", merchant: "Local Shop", paymentMode: "Cash" }
     ] };
     const result = transactionSearchDetail("How many cash expenses did I record last week?", cashFixture, AS_OF);
-    assert.match(result.reply, /^1 matching transaction\\(s\\) found/);
+    assert.match(result.reply, /^1 matching transaction\(s\) found/);
   });
   it("totals UPI payments separately from cash and other payment modes", () => {
     const result = transactionSearchDetail("How much did I spend using UPI last month?", collections, AS_OF);
-    assert.match(result.reply, /total ₹2,400\\.00 across 1 record/);
-    assert.doesNotMatch(result.reply, /₹1,800\\.00|₹12,500\\.00/);
+    assert.match(result.reply, /total ₹2,400\.00 across 1 record/);
+    assert.doesNotMatch(result.reply, /₹1,800\.00|₹12,500\.00/);
   });
 
   it("returns safe clarification instead of broadening an unknown account", () => {
