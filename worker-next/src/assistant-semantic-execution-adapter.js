@@ -140,7 +140,7 @@ const BORROWER_FIXTURE = Object.freeze({
     }],
     lendingPoolFunds: [],
     lendingPoolAdjustments: [],
-    lendingPoolReconciliations: [],
+    lendingPoolReconciliations: [{ id: "synthetic-snapshot", date: "2026-12-03", countedBalance: 1140, calculatedBalance: 1145, difference: -5, createdAt: "2026-12-03T18:00:00.000Z" }],
     investmentHoldings: [],
     investmentValuations: [],
     investmentContributions: [],
