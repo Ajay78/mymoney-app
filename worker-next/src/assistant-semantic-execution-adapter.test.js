@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import bank from "./assistant-semantic-test-bank.json" with { type: "json" };
-import { runAccountBalanceSemanticCases, runNamedBorrowerSemanticCases, runAccountDirectorySemanticCases, runInvestmentHoldingSemanticCases, runAccountMovementSemanticCases, runLendingPoolSemanticCases, runLendingPoolMovementSemanticCases } from "./assistant-semantic-execution-adapter.js";
+import { runAccountBalanceSemanticCases, runNamedBorrowerSemanticCases, runAccountDirectorySemanticCases, runInvestmentHoldingSemanticCases, runInvestmentCollectionSemanticCases, runAccountMovementSemanticCases, runLendingPoolSemanticCases, runLendingPoolMovementSemanticCases } from "./assistant-semantic-execution-adapter.js";
 
 describe("assistant semantic execution adapter", () => {
   it("executes train account-balance cases against an isolated synthetic workspace", async () => {
@@ -86,6 +86,26 @@ describe("investment-holding semantic execution adapter", () => {
     const result = await runInvestmentHoldingSemanticCases({ cases: bank.cases, split: "held_out" });
     assert.ok(result.executed > 0);
     assert.ok(result.results.every(item => item.case_id));
+  });
+});
+
+
+describe("investment collection semantic execution adapter", () => {
+  it("executes implemented train listing, category aggregation and portfolio-scope cases", async () => {
+    const result = await runInvestmentCollectionSemanticCases({ cases: bank.cases, split: "train" });
+    assert.ok(result.executed >= 4);
+    assert.equal(result.pass, result.executed, JSON.stringify(result.results.filter(item => item.score.status !== "pass").map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
+    assert.equal(result.fail, 0);
+    assert.equal(result.pending, 0);
+    assert.equal(result.executed, result.pass + result.fail + result.pending);
+  });
+
+  it("executes only explicitly supported held-out investment ranking and valuation-date cases", async () => {
+    const result = await runInvestmentCollectionSemanticCases({ cases: bank.cases, split: "held_out" });
+    assert.equal(result.executed, 2);
+    assert.equal(result.pass, 2, JSON.stringify(result.results.map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
+    assert.equal(result.fail, 0);
+    assert.equal(result.pending, 0);
   });
 });
 
