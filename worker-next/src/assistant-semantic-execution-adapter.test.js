@@ -131,7 +131,7 @@ describe("Lending Pool funding and movement semantic execution adapter", () => {
   it("executes only implemented train funding, withdrawal, adjustment and movement cases", async () => {
     const result = await runLendingPoolMovementSemanticCases({ cases: bank.cases, split: "train" });
     assert.ok(result.executed >= 10);
-    assert.ok(result.pass >= 10, "implemented Lending Pool movement cases must pass");
+    assert.ok(result.pass >= 10, "implemented Lending Pool movement cases must pass: " + JSON.stringify(result.results.filter(item => item.score.status !== "pass").map(item => ({ id: item.case_id, status: item.score.status, axes: item.score.axes, reply: item.actual.reply }))));
     assert.equal(result.executed, result.pass + result.fail + result.pending);
     assert.ok(result.results.every(item => item.case_id && item.score.axes));
   });
