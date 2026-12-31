@@ -37,6 +37,12 @@ describe("deterministic transaction search", () => {
     assert.doesNotMatch(result.reply, /2027-01-02/);
   });
 
+  it("resolves a merchant named in ordinary payment-to wording", () => {
+    const result = transactionSearchDetail("Find my payment to Amazon last month.", collections, AS_OF);
+    assert.match(result.reply, /2026-11-15.*₹2,400\.00.*Shopping.*Amazon/i);
+    assert.doesNotMatch(result.reply, /InsureCo|Fresh Mart|Salary/);
+  });
+
   it("filters merchant and sorts transaction listings newest first", () => {
     const result = transactionSearchDetail("List transactions for the merchant Amazon in date order.", collections, AS_OF);
     assert.match(result.reply, /Amazon/);
