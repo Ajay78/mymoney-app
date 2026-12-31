@@ -27,9 +27,7 @@ function dateFromRangeToken(token, defaultYear) {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month && date.getUTCDate() === Number(named[1]) ? result : null;
 }
 function explicitDateRange(query, asOfDate) {
-  const token = "(\\\\d{4}-\\\\d{2}-\\\\d{2}|\\\\d{1,2}\\\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\\\s+20\\\\d{2})?)";
-  const pattern = "\\\\b(?:between\\\\s+("+token+")\\\\s+and\\\\s+("+token+")|from\\\\s+("+token+")\\\\s+to\\\\s+("+token+"))\\\\b";
-  const match = query.match(new RegExp(pattern,"i"));
+  const match = query.match(/\\b(?:between\\s+(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\s+20\\d{2})?)\\s+and\\s+(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\s+20\\d{2})?)|from\\s+(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\s+20\\d{2})?)\\s+to\\s+(\\d{4}-\\d{2}-\\d{2}|\\d{1,2}\\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)(?:\\s+20\\d{2})?))\\b/i);
   if (!match) return null;
   const startToken = match[1] ?? match[3], endToken = match[2] ?? match[4];
   const year = Number(asOfDate.slice(0,4));
@@ -75,6 +73,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
   const explicitSearch=hasTransactionTarget && /\b(?:find|search|show|list|which|how many|count|largest|highest|total|how much)\b/i.test(q) && !/\b(?:upcoming|due|commitment|recurring)\b/i.test(q);
   if(!explicitSearch)return null;
   const period=periodFor(q,asOfDate);
+  if (period.error) return { reply: period.error, intent: "transaction_search_detail", period: null, warnings: [] };
   const kind=/\b(?:income|salary|credits?)\b/i.test(q)?"Income":/\b(?:expense|expenses|spent|spending|debits?|payments?|purchase)\b/i.test(q)?"Expense":null;
   const categoryMatch=q.match(/\b(?:category|tagged as|tagged)\s+['"]?([a-z][a-z0-9 &-]{1,35}?)['"]?(?:\s+(?:this|last|previous|current|in|during|from|above|below|for)\b|[?.!,]|$)/i);
   const quoted=q.match(/\b(?:note|notes)\b[^'"]*['"]([^'"]+)['"]/i);
