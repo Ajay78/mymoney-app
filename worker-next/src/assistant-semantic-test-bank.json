@@ -5,9 +5,9 @@
   "data_policy": "Synthetic fixtures only. Never use production owner records or real financial data.",
   "split_policy": "Train cases may guide implementation. Held-out cases are reserved for evaluation and must not be used to tune phrase handling.",
   "counts": {
-    "total": 350,
-    "train": 253,
-    "held_out": 97,
+    "total": 360,
+    "train": 258,
+    "held_out": 102,
     "capabilities": 12,
     "period_scoped": 66,
     "by_capability": {
@@ -16,7 +16,7 @@
       "accounts.movement": 20,
       "lending.borrower": 50,
       "lending.pool": 40,
-      "activity.transactions": 20,
+      "activity.transactions": 30,
       "investments.holding": 20,
       "budgets.goals": 20,
       "payments.recurring": 20,
@@ -11747,6 +11747,356 @@
         "listing_or_history",
         "money_boundary",
         "data_quality_or_provenance"
+      ]
+    },
+    {
+      "case_id": "MM-351",
+      "capability_id": "activity.transactions",
+      "phrase": "Find transactions between 1 November 2026 and 30 November 2026.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "time_period",
+        "transaction_search"
+      ]
+    },
+    {
+      "case_id": "MM-352",
+      "capability_id": "activity.transactions",
+      "phrase": "Show purchases from 1 November 2026 to 30 November 2026.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "time_period",
+        "transaction_search"
+      ]
+    },
+    {
+      "case_id": "MM-353",
+      "capability_id": "activity.transactions",
+      "phrase": "List all payments between 5 December 2026 and 15 December 2026.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "time_period",
+        "transaction_search"
+      ]
+    },
+    {
+      "case_id": "MM-354",
+      "capability_id": "activity.transactions",
+      "phrase": "Find salary credits between 1 April 2026 and 31 December 2026.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "time_period",
+        "transaction_search"
+      ]
+    },
+    {
+      "case_id": "MM-355",
+      "capability_id": "activity.transactions",
+      "phrase": "Show expenses from 1 November to 30 November.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "time_period",
+        "transaction_search"
+      ]
+    },
+    {
+      "case_id": "MM-356",
+      "capability_id": "activity.transactions",
+      "phrase": "Which transactions happened between 2026-10-01 and 2026-10-31?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "time_period",
+        "transaction_search"
+      ]
+    },
+    {
+      "case_id": "MM-357",
+      "capability_id": "activity.transactions",
+      "phrase": "Find UPI payments from 1 December 2026 to 20 December 2026.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "time_period",
+        "transaction_search"
+      ]
+    },
+    {
+      "case_id": "MM-358",
+      "capability_id": "activity.transactions",
+      "phrase": "How many transactions were recorded between 1 June 2026 and 30 June 2026?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "time_period",
+        "transaction_search"
+      ]
+    },
+    {
+      "case_id": "MM-359",
+      "capability_id": "activity.transactions",
+      "phrase": "List transactions between 31 February 2026 and 2 March 2026.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "time_period",
+        "transaction_search"
+      ]
+    },
+    {
+      "case_id": "MM-360",
+      "capability_id": "activity.transactions",
+      "phrase": "Find transactions from 30 November 2026 to 1 November 2026.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": {
+          "kind": "explicit_date_range"
+        },
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "time_period",
+        "transaction_search"
       ]
     }
   ]
