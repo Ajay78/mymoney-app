@@ -763,11 +763,11 @@ function borrowerInterestReceivedDetail(query, collections, asOfDate) {
 
 function investmentCollectionDetail(query, collections, asOfDate) {
   const normalized = query.toLocaleLowerCase();
-  const asksCollection = /\\b(?:all|list|each|every|highest|largest|oldest|top|together|across|grouped|category|compare)\\b/i.test(query);
-  if (!asksCollection || !/\\b(?:investment|investments|holding|holdings|fund|funds|portfolio)\\b/i.test(query)) return null;
+  const asksCollection = /\b(?:all|list|each|every|highest|largest|oldest|top|together|across|grouped|category|compare)\b/i.test(query);
+  if (!asksCollection || !/\b(?:investment|investments|holding|holdings|fund|funds|portfolio)\b/i.test(query)) return null;
   const calculated = investmentTotals(collections, asOfDate);
   let items = [...calculated.items];
-  const categoryMatch = normalized.match(/\\b(small[ -]?cap|mid[ -]?cap|large[ -]?cap|equity|debt|hybrid)\\b/);
+  const categoryMatch = normalized.match(/\b(small[ -]?cap|mid[ -]?cap|large[ -]?cap|equity|debt|hybrid)\b/);
   if (categoryMatch) {
     const key = categoryMatch[1].replace(/[ -]/g, "");
     items = items.filter(item => (item.category + " " + item.name).toLocaleLowerCase().replace(/[ -]/g, "").includes(key));
@@ -775,7 +775,7 @@ function investmentCollectionDetail(query, collections, asOfDate) {
   const money = value => formatINR(value);
   const incompleteNote = calculated.incomplete ? " Some investment records were incomplete, so this result may be partial." : "";
   const staleNote = calculated.stale ? " " + calculated.stale + " valuation(s) are more than 90 days old." : "";
-  if (/\\b(?:grouped|category)\\b/i.test(query)) {
+  if (/\b(?:grouped|category)\b/i.test(query)) {
     const categorized = items.filter(item => item.category.trim());
     if (!categorized.length) return { reply: "Fund-category labels are not recorded for these holdings, so I can’t reliably group them by category. I can still list or compare the recorded holdings.", intent: "investment_collection_detail" };
     const groups = new Map();
@@ -790,15 +790,15 @@ function investmentCollectionDetail(query, collections, asOfDate) {
   }
   if (!items.length) return { reply: "I couldn’t find active investment holdings matching that scope in the saved records.", intent: "investment_collection_detail" };
   const ranked = [...items];
-  if (/\\b(?:highest|largest|top|two largest)\\b/i.test(query)) {
-    const metric = /\\b(?:gain|profit|loss|return)\\b/i.test(query) ? "gain" : "current";
+  if (/\b(?:highest|largest|top|two largest)\b/i.test(query)) {
+    const metric = /\b(?:gain|profit|loss|return)\b/i.test(query) ? "gain" : "current";
     ranked.sort((a,b)=>b[metric]-a[metric] || a.name.localeCompare(b.name));
-    const count = /\\btwo largest\\b/i.test(query) ? 2 : 1;
+    const count = /\btwo largest\b/i.test(query) ? 2 : 1;
     const selected = ranked.slice(0,count);
     const label = metric === "gain" ? "recorded gain/loss" : "current recorded value";
     return { reply: (count === 1 ? "Highest holding by " : "Top holdings by ") + label + ": " + selected.map((item,index)=>(count > 1 ? (index+1)+". " : "")+item.name+" — "+money(item[metric])+" (invested "+money(item.invested)+", recorded value "+money(item.current)+")").join("; ") + "." + incompleteNote + staleNote + " Values use stored valuations, not live market prices.", intent: "investment_collection_detail" };
   }
-  if (/\\boldest\\b/i.test(query)) {
+  if (/\boldest\b/i.test(query)) {
     const oldest = [...ranked].filter(item => isDate(item.valuationDate)).sort((a,b)=>a.valuationDate.localeCompare(b.valuationDate))[0];
     return oldest ? { reply: "Oldest recorded valuation: " + oldest.name + " on " + oldest.valuationDate + ". Current value shown in My Money is " + money(oldest.current) + "." + (oldest.stale ? " This valuation is more than 90 days old." : "") + " Values use stored valuations, not live market prices.", intent: "investment_collection_detail" } : { reply: "No valid investment valuation dates are available in the saved holdings.", intent: "investment_collection_detail" };
   }
