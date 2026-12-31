@@ -4,8 +4,17 @@ import bank from "./assistant-semantic-test-bank.json" with { type: "json" };
 
 describe("assistant semantic test bank integrity", () => {
   it("has the agreed foundation volume and a held-out split", () => {
-    assert.ok(bank.counts.total >= 100 && bank.counts.total <= 150);
-    assert.ok(bank.counts.held_out >= 20);
+    assert.ok(bank.counts.total >= 300 && bank.counts.total <= 350);
+    assert.equal(bank.counts.capabilities, 12);
+    assert.equal(bank.counts.by_capability["accounts.balance"], 40);
+    assert.equal(bank.counts.by_capability["lending.borrower"], 40);
+    assert.equal(bank.counts.by_capability["help.health.safety"], 40);
+    assert.equal(bank.counts.by_capability["lending.pool"], 30);
+    for (const [capability, count] of Object.entries(bank.counts.by_capability)) {
+      assert.ok(count >= 20, capability);
+    }
+    assert.ok(bank.counts.held_out >= 60);
+    assert.ok(bank.counts.period_scoped >= 30);
     assert.equal(bank.counts.total, bank.cases.length);
   });
   it("has unique IDs and unique normalized phrases", () => {
