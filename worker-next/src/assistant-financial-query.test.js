@@ -253,7 +253,7 @@ describe("read-only financial question engine", () => {
     ]) {
       const result = await answerFinancialQuestion({ ...options, message, readWorkspace: async () => financialSnapshot });
       assert.equal(result.financialIntent, "investment_holding_detail", message);
-      assert.match(result.reply, /Quant Small Cap Fund - Direct Plan - Growth Option.*current recorded value as of 2026-12-31: ₹1,200\\.00/, message);
+      assert.match(result.reply, /Quant Small Cap Fund - Direct Plan - Growth Option.*current recorded value as of 2026-12-31: ₹1,200\.00/, message);
       assert.doesNotMatch(result.reply, /Invesco|BANDHAN|Mirae/, message);
     }
   });
@@ -267,7 +267,7 @@ describe("read-only financial question engine", () => {
     const result = await answerFinancialQuestion({ ...options, message: "Current value of small cap funds", readWorkspace: async () => financialSnapshot });
     assert.equal(result.financialIntent, "investment_holding_detail");
     assert.match(result.reply, /more than one investment holding/i);
-    assert.doesNotMatch(result.reply, /₹1,200\\.00|₹600\\.00/);
+    assert.doesNotMatch(result.reply, /₹1,200\.00|₹600\.00/);
   });
 
   it("answers lending principal and recorded interest position", async () => {
