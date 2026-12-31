@@ -33,7 +33,7 @@ describe("deterministic transaction search", () => {
 
   it("filters category and current-week dates and sums only matching expenses", () => {
     const result = transactionSearchDetail("Show expenses tagged as groceries this week.", collections, AS_OF);
-    assert.match(result.reply, /₹1,800\.00 across 1 record/);
+    assert.match(result.reply, /2026-12-29.*₹1,800\.00.*Groceries/);
     assert.doesNotMatch(result.reply, /2027-01-02/);
   });
 
