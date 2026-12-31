@@ -31,9 +31,13 @@ export const daysInReportMonth = (month: string) => {
   const [year, number] = month.split("-").map(Number);
   return new Date(year, number, 0).getDate();
 };
-export const reportToday = () => new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
-}).format(new Date());
+export const reportToday = () => {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: "year" | "month" | "day") => parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+};
 
 function periodRows(transactions: Transaction[], month: string, asOfDate = reportToday()): Transaction[] {
   return transactions.filter((item) => isDateOnly(item.date) && item.date.slice(0, 7) === month && item.date <= asOfDate);
