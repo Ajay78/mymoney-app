@@ -45,7 +45,6 @@ function poolEvents(collections, asOfDate) {
   const accounts = new Map(rows(collections, "accounts").filter(isRecord).map(item => [item.id, item]));
   const events = [];
   let incomplete = false;
-  const eventResult = poolEvents(collections, asOfDate);
   const push = event => {
     if (!validDate(event.date)) { incomplete = true; return; }
     if (event.date > asOfDate) return;
@@ -114,6 +113,7 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
   }
 
   let incomplete = false;
+  const eventResult = poolEvents(collections, asOfDate);
   let opening = 0, funding = 0, disbursed = 0, repaidPrincipal = 0, repaidInterest = 0;
   let adjustmentsIn = 0, adjustmentsOut = 0;
   const openingRecord = settings?.lendingPoolOpeningBalance ?? collections?.lendingPoolOpeningBalance ?? null;
