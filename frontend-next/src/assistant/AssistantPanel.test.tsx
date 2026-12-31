@@ -105,7 +105,7 @@ describe("My Money assistant panel", () => {
     render(<AssistantPanel section="investments" />);
     fireEvent.click(screen.getByRole("button", { name: "Open My Money assistant" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /Share current section/i }));
-    expect(screen.getByText(/On · Sharing Investments with each message/i)).toBeInTheDocument();
+    expect(screen.getByText(/On · Investments section shared/i)).toBeInTheDocument();
     fireEvent.change(screen.getByRole("textbox", { name: "Message the assistant" }), { target: { value: "How do I link activity?" } });
     fireEvent.click(screen.getByRole("button", { name: "Send message" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
