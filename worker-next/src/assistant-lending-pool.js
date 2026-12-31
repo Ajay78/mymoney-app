@@ -59,8 +59,8 @@ function poolEvents(collections, asOfDate) {
     if (fund.sourceMode === "Opening balance") continue;
     if (fund.sourceMode !== "Account" && fund.sourceMode !== "Cash") { incomplete = true; continue; }
     const account = fund.accountId ? accounts.get(fund.accountId) : null;
-    if (fund.sourceMode === "Account" && (!account || account.type === "Cash")) { incomplete = true; continue; }
-    if (fund.sourceMode === "Cash" && fund.accountId && (!account || account.type !== "Cash")) { incomplete = true; continue; }
+    if (fund.sourceMode === "Account" && (!account || (account.accountType ?? account.type) === "Cash")) { incomplete = true; continue; }
+    if (fund.sourceMode === "Cash" && fund.accountId && (!account || (account.accountType ?? account.type) !== "Cash")) { incomplete = true; continue; }
     push({ id: fund.id, date: fund.date, type: "Funding", direction: "in", source: fund.sourceMode, accountName: account?.name ?? (fund.sourceMode === "Cash" ? "Cash Wallet" : "Bank account") });
   }
   for (const loan of rows(collections, "lendingLoans")) {
