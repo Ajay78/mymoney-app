@@ -58,7 +58,7 @@ describe("Gemma financial query planner", () => {
     assert.doesNotMatch(sent, /₹99,999/);
   });
 
-  it("returns a bounded clarification without requiring an executable intent", async () => {
+  it("returns a bounded clarification without requiring an executable query", async () => {
     const plan = await planFinancialQuestion({
       AI: { run: async () => ({ choices: [{ message: { content: JSON.stringify({
         intent: { module: "lending", entity: null, metric: "lending_summary", period: null, operation: "read", query: "" },
