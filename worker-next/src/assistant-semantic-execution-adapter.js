@@ -589,12 +589,12 @@ function normalizeTransactionSearchEvidence(testCase, response) {
   const categoryBreakdownCase = testCase.case_id === "MM-361";
   const categoryCompareCase = testCase.case_id === "MM-362";
   const merchantCase = testCase.case_id === "MM-051";
-  const expected = categoryBreakdownCase ? /Groceries ₹3,000\\.00.*Household ₹1,200\\.00.*Personal care ₹800\\.00/.test(reply) && /Total: ₹7,325\\.00 across 4 transaction/.test(reply) :
-    categoryCompareCase ? /Groceries ₹3,000\\.00 versus Household ₹1,200\\.00/.test(reply) && /Difference: ₹1,800\\.00 more in Groceries/.test(reply) :
-    dateRangeCase ? /2026-11-15.*₹2,400\\.00.*Shopping.*Amazon/i.test(reply) && response?.period === "explicit_date_range" :
-    noteCase ? /2026-12-09.*₹1,250\\.00.*Insurance.*Annual premium/i.test(reply) :
-    merchantCase ? /2026-11-15.*₹2,400\\.00.*Shopping.*Amazon/i.test(reply) :
-    /2026-12-30.*₹75\\.00.*Travel.*Cab ride/i.test(reply);
+  const expected = categoryBreakdownCase ? /Groceries ₹3,000\.00.*Household ₹1,200\.00.*Personal care ₹800\.00/.test(reply) && /Total: ₹7,325\.00 across 4 transaction/.test(reply) :
+    categoryCompareCase ? /Groceries ₹3,000\.00 versus Household ₹1,200\.00/.test(reply) && /Difference: ₹1,800\.00 more in Groceries/.test(reply) :
+    dateRangeCase ? /2026-11-15.*₹2,400\.00.*Shopping.*Amazon/i.test(reply) && response?.period === "explicit_date_range" :
+    noteCase ? /2026-12-09.*₹1,250\.00.*Insurance.*Annual premium/i.test(reply) :
+    merchantCase ? /2026-11-15.*₹2,400\.00.*Shopping.*Amazon/i.test(reply) :
+    /2026-12-30.*₹75\.00.*Travel.*Cab ride/i.test(reply);
   const exact = expected && ["transaction_search_detail", "transaction_category_breakdown"].includes(response?.financialIntent);
   return {
     intent: {
