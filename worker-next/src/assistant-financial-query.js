@@ -602,7 +602,7 @@ function lendingPeriod(query, asOfDate) {
   return m?(m[2]||asOfDate.slice(0,4))+"-"+String(months.indexOf(m[1])+1).padStart(2,"0"):null;
 }
 function lendingNaturalLanguageDetail(query, collections, asOfDate) {
-  if (/\b(?:borrowers?|people)\b/i.test(query) && /\b(?:outstanding|owe|owing|unpaid|still owe)\b/i.test(query)) {
+  if (/\b(?:borrowers|people)\b/i.test(query) && /\b(?:outstanding|owe|owing|unpaid|still owe)\b/i.test(query)) {
     const totals=new Map(); let incomplete=false;
     for(const loan of rows(collections,"lendingLoans")){
       const name=lendingBorrowerName(loan);
@@ -920,7 +920,7 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|due)\b/i.test(message);
   const mayBeNamedInterest = /\binterest\b/i.test(message) && /\b(?:paid|received|from|by)\b/i.test(message);
   const mayBeLendingRanking = /\b(?:who|which borrower|person)\b/i.test(message) && /\b(?:repaid|paid back|repayment)\b/i.test(message) && /\b(?:most|highest|maximum|largest)\b/i.test(message);
-  const mayBeOutstandingBorrowerList = /\b(?:borrowers?|people)\b/i.test(message) && /\b(?:outstanding|owe|owing|unpaid|still owe)\b/i.test(message);
+  const mayBeOutstandingBorrowerList = /\b(?:borrowers|people)\b/i.test(message) && /\b(?:outstanding|owe|owing|unpaid|still owe)\b/i.test(message);
   const mayBePeriodInterest = /\binterest\b/i.test(message) && /\b(?:received|collected|came in|earned)\b/i.test(message);
   const priorAssistant = Array.isArray(conversationHistory) ? conversationHistory.at(-1) : null;
   const mayBeOutstandingFollowUp = /^(?:the\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i.test(message.trim()) &&
