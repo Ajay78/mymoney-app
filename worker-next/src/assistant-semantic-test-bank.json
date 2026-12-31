@@ -12386,6 +12386,108 @@
         "split_allocation",
         "time_period"
       ]
+    },
+    {
+      "case_id": "MM-369",
+      "capability_id": "activity.transactions",
+      "phrase": "Show all payments made to Amazon.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "merchant_scope",
+        "transaction_history",
+        "aggregation"
+      ]
+    },
+    {
+      "case_id": "MM-370",
+      "capability_id": "activity.transactions",
+      "phrase": "How much have I paid to Amazon?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "merchant_scope",
+        "transaction_history",
+        "aggregation"
+      ]
+    },
+    {
+      "case_id": "MM-371",
+      "capability_id": "activity.transactions",
+      "phrase": "How many times did I pay Amazon?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ],
+      "coverage_tags": [
+        "merchant_scope",
+        "transaction_history",
+        "aggregation"
+      ]
     }
   ]
 }
