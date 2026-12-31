@@ -102,8 +102,8 @@ describe("investment collection semantic execution adapter", () => {
 
   it("executes only explicitly supported held-out investment ranking and valuation-date cases", async () => {
     const result = await runInvestmentCollectionSemanticCases({ cases: bank.cases, split: "held_out" });
-    assert.equal(result.executed, 2);
-    assert.equal(result.pass, 2, JSON.stringify(result.results.map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
+    assert.equal(result.executed, 3);
+    assert.equal(result.pass, 3, JSON.stringify(result.results.map(item => ({ id: item.case_id, axes: item.score.axes, reply: item.actual.reply }))));
     assert.equal(result.fail, 0);
     assert.equal(result.pending, 0);
   });
