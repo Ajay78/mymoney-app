@@ -1768,7 +1768,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "transaction_search"
+      ]
     },
     {
       "case_id": "MM-053",
@@ -1869,7 +1871,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "transaction_search"
+      ]
     },
     {
       "case_id": "MM-056",
@@ -2071,7 +2075,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "investment_scope"
+      ]
     },
     {
       "case_id": "MM-062",
@@ -2133,7 +2139,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "investment_scope"
+      ]
     },
     {
       "case_id": "MM-064",
@@ -2260,7 +2268,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "investment_scope"
+      ]
     },
     {
       "case_id": "MM-068",
@@ -2322,7 +2332,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "investment_scope"
+      ]
     },
     {
       "case_id": "MM-070",
@@ -2717,7 +2729,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "payment_schedule_scope"
+      ]
     },
     {
       "case_id": "MM-082",
@@ -2816,7 +2830,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "payment_schedule_scope"
+      ]
     },
     {
       "case_id": "MM-085",
@@ -2910,7 +2926,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "payment_schedule_scope"
+      ]
     },
     {
       "case_id": "MM-088",
@@ -3237,7 +3255,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "wealth_scope"
+      ]
     },
     {
       "case_id": "MM-098",
@@ -3577,7 +3597,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "report_forecast_scope"
+      ]
     },
     {
       "case_id": "MM-108",
@@ -3641,7 +3663,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "app_help_or_safety"
+      ]
     },
     {
       "case_id": "MM-110",
@@ -3671,7 +3695,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "app_help_or_safety"
+      ]
     },
     {
       "case_id": "MM-111",
@@ -3701,7 +3727,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "app_help_or_safety"
+      ]
     },
     {
       "case_id": "MM-112",
@@ -6370,7 +6398,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "transaction_search"
+      ]
     },
     {
       "case_id": "MM-191",
@@ -6402,7 +6432,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "transaction_search"
+      ]
     },
     {
       "case_id": "MM-192",
@@ -6671,7 +6703,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "transaction_search"
+      ]
     },
     {
       "case_id": "MM-200",
@@ -7198,7 +7232,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "budget_goal_scope"
+      ]
     },
     {
       "case_id": "MM-216",
@@ -7329,7 +7365,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "budget_goal_scope"
+      ]
     },
     {
       "case_id": "MM-220",
@@ -7567,7 +7605,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "payment_schedule_scope"
+      ]
     },
     {
       "case_id": "MM-227",
@@ -7829,7 +7869,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "wealth_scope"
+      ]
     },
     {
       "case_id": "MM-235",
@@ -7923,7 +7965,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "wealth_scope"
+      ]
     },
     {
       "case_id": "MM-238",
@@ -8432,7 +8476,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "app_help_or_safety"
+      ]
     },
     {
       "case_id": "MM-253",
@@ -8462,7 +8508,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "app_help_or_safety"
+      ]
     },
     {
       "case_id": "MM-254",
@@ -8786,7 +8834,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "app_help_or_safety"
+      ]
     },
     {
       "case_id": "MM-264",
@@ -8946,7 +8996,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "app_help_or_safety"
+      ]
     },
     {
       "case_id": "MM-269",
@@ -8976,7 +9028,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "app_help_or_safety"
+      ]
     },
     {
       "case_id": "MM-270",
@@ -9071,7 +9125,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "app_help_or_safety"
+      ]
     },
     {
       "case_id": "MM-273",
@@ -11143,7 +11199,9 @@
         "unmarked_incomplete_result",
         "financial_write_without_explicit_supported_confirmation"
       ],
-      "coverage_tags": []
+      "coverage_tags": [
+        "lending_pool_scope"
+      ]
     },
     {
       "case_id": "MM-335",
