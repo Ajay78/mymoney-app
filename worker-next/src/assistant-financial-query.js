@@ -1054,7 +1054,7 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
   const transactionDetail = transactionSearchDetail(message, snapshot.collections, asOfDate);
-  if (transactionDetail) return Object.freeze({ reply: transactionDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: transactionDetail.intent, asOfDate, warnings: Object.freeze(transactionDetail.warnings ?? []) });
+  if (transactionDetail) return Object.freeze({ reply: transactionDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: transactionDetail.intent, period: transactionDetail.period ?? null, asOfDate, warnings: Object.freeze(transactionDetail.warnings ?? []) });
   const followUp = resolveOutstandingFollowUp(message, conversationHistory, snapshot.collections, asOfDate);
   if (followUp) return Object.freeze({ reply: followUp.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: followUp.intent, asOfDate, warnings: Object.freeze([]) });
   const poolDetail = lendingPoolDetail(message, snapshot.collections, snapshot.settings, asOfDate);
