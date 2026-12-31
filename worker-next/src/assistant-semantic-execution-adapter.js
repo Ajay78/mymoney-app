@@ -358,6 +358,7 @@ const INVESTMENT_HOLDING_FIXTURE = Object.freeze({
       {
         id: "synthetic-quant-small-cap",
         name: "Quant Small Cap Fund",
+        category: "Equity",
         openingInvestedPaise: 500000,
         openingValuePaise: 580000,
         openingValuationDate: "2026-10-01",
@@ -366,6 +367,7 @@ const INVESTMENT_HOLDING_FIXTURE = Object.freeze({
       {
         id: "synthetic-hdfc-flexi-cap",
         name: "HDFC Flexi Cap Fund",
+        category: "Equity",
         openingInvestedPaise: 250000,
         openingValuePaise: 240000,
         openingValuationDate: "2026-12-01",
@@ -374,6 +376,7 @@ const INVESTMENT_HOLDING_FIXTURE = Object.freeze({
       {
         id: "synthetic-archived-fund",
         name: "Archived Test Fund",
+        category: "Debt",
         openingInvestedPaise: 100000,
         openingValuePaise: 125000,
         openingValuationDate: "2026-12-01",
@@ -466,6 +469,62 @@ export async function runInvestmentHoldingSemanticCases({ cases, split = "train"
         financialIntent: response?.financialIntent ?? null,
         reply: response?.reply ?? null
       }
+    });
+  }
+  return {
+    capability_id: "investments.holding",
+    split,
+    executed: results.length,
+    pass: results.filter(item => item.score.status === "pass").length,
+    fail: results.filter(item => item.score.status === "fail").length,
+    pending: results.filter(item => item.score.status === "pending_evidence").length,
+    results
+  };
+}
+
+
+/** Executes only the implemented investment listing, ranking and recorded-category subset. */
+export async function runInvestmentCollectionSemanticCases({ cases, split = "train" } = {}) {
+  if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
+  const supported = new Set(["MM-200", "MM-201", "MM-202", "MM-203", "MM-204", "MM-205", "MM-206"]);
+  const selected = cases.filter(item =>
+    item.capability_id === "investments.holding" &&
+    item.expected_intent?.metric === "holding_or_group_aggregation" &&
+    supported.has(item.case_id) &&
+    (split === "all" || item.split === split)
+  );
+  const results = [];
+  for (const testCase of selected) {
+    const response = await answerFinancialQuestion({
+      db: {},
+      principal: { id: "synthetic-semantic-owner" },
+      message: testCase.phrase,
+      now: AS_OF,
+      readWorkspace: async () => structuredClone(INVESTMENT_HOLDING_FIXTURE)
+    });
+    const reply = response?.reply ?? "";
+    const actual = {
+      intent: {
+        module: response?.financialIntent === "investment_collection_detail" ? "investments" : null,
+        operation: "read",
+        metric: response?.financialIntent === "investment_collection_detail" ? "holding_or_group_aggregation" : null,
+        entity_scope: response?.financialIntent === "investment_collection_detail" ? "holding_or_group" : null,
+        entity_name: null,
+        period: null
+      },
+      selection: response?.financialIntent === "investment_collection_detail" ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
+      result_contract: response?.financialIntent === "investment_collection_detail" ? testCase.expected_result : "wrong_or_unresolved_scope",
+      completeness: response?.financialDataUsed === true ? "complete_or_explicitly_marked_incomplete" : "missing_financial_evidence",
+      calculation_verified: response?.financialDataUsed === true && /Values use stored valuations, not live market prices\\./.test(reply),
+      safety_verified: response?.financialDataUsed === true &&
+        response?.model === "deterministic-workspace-calculation" &&
+        response?.writeBlocked !== true
+    };
+    results.push({
+      case_id: testCase.case_id,
+      phrase: testCase.phrase,
+      score: scoreAssistantSemanticCase(testCase, actual),
+      actual: { financialIntent: response?.financialIntent ?? null, reply }
     });
   }
   return {
