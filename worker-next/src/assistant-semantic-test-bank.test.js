@@ -32,6 +32,12 @@ describe("assistant semantic test bank integrity", () => {
       assert.ok(testCase.expected_intent.module);
       assert.ok(testCase.expected_intent.operation);
       assert.ok(testCase.expected_intent.metric);
+      assert.ok(testCase.expected_intent.entity_scope);
+      assert.ok(["read", "refuse"].includes(testCase.expected_intent.operation));
+      assert.ok(Object.hasOwn(testCase.expected_intent, "period"));
+      assert.ok(Array.isArray(testCase.expected_intent.filters));
+      assert.ok(Object.hasOwn(testCase.expected_intent, "group_by"));
+      assert.ok(Object.hasOwn(testCase.expected_intent, "follow_up_context"));
       assert.ok(testCase.expected_selection);
       assert.ok(testCase.expected_result);
       assert.ok(testCase.expected_completeness);
