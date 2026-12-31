@@ -600,6 +600,8 @@ function normalizeTransactionSearchEvidence(testCase, response) {
     merchantCase ? (testCase.case_id === "MM-369" ? /2026-12-20.*₹600\.00.*Amazon.*2026-11-15.*₹2,400\.00.*Amazon/i.test(reply) : /2026-11-15.*₹2,400\.00.*Shopping.*Amazon/i.test(reply)) :
     merchantTotalCase ? /total ₹3,000\.00 across 2 record/i.test(reply) :
     merchantCountCase ? /^2 matching transaction\(s\) found/i.test(reply) :
+    cashCountCase ? /^1 matching transaction\(s\) found/i.test(reply) :
+    upiTotalCase ? /total ₹2,400\.00 across 1 record/i.test(reply) :
     /2026-12-30.*₹75\.00.*Travel.*Cab ride/i.test(reply);
   const exact = expected && ["transaction_search_detail", "transaction_category_breakdown"].includes(response?.financialIntent);
   return {
