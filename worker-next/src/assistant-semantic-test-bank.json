@@ -1,0 +1,3321 @@
+{
+  "schema_version": "1.0.0",
+  "title": "My Money Assistant Semantic Test Bank",
+  "purpose": "Reusable synthetic semantic gold set. It defines expected intent and safety boundaries; it does not claim every capability is implemented or executable against the current Worker yet.",
+  "data_policy": "Synthetic fixtures only. Never use production owner records or real financial data.",
+  "split_policy": "Train cases may guide implementation. Held-out cases are reserved for evaluation and must not be used to tune phrase handling.",
+  "counts": {
+    "total": 114,
+    "train": 80,
+    "held_out": 34,
+    "capabilities": 12
+  },
+  "cases": [
+    {
+      "case_id": "MM-001",
+      "capability_id": "accounts.balance",
+      "phrase": "What is my HDFC Bank balance?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "balance",
+        "entity_scope": "account",
+        "entity_name": "HDFC Bank",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-002",
+      "capability_id": "accounts.balance",
+      "phrase": "How much money is in my HDFC account?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "balance",
+        "entity_scope": "account",
+        "entity_name": "HDFC Bank",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-003",
+      "capability_id": "accounts.balance",
+      "phrase": "Tell me the current balance of HDFC Bank.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "balance",
+        "entity_scope": "account",
+        "entity_name": "HDFC Bank",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-004",
+      "capability_id": "accounts.balance",
+      "phrase": "Can you check what is left in my HDFC savings account?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "balance",
+        "entity_scope": "account",
+        "entity_name": "HDFC Bank",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-005",
+      "capability_id": "accounts.balance",
+      "phrase": "HDFC Bank account balance, please.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "balance",
+        "entity_scope": "account",
+        "entity_name": "HDFC Bank",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-006",
+      "capability_id": "accounts.balance",
+      "phrase": "How much do I have in the HDFC account right now?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "balance",
+        "entity_scope": "account",
+        "entity_name": "HDFC Bank",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-007",
+      "capability_id": "accounts.balance",
+      "phrase": "Show the balance for HDFC Bank only.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "balance",
+        "entity_scope": "account",
+        "entity_name": "HDFC Bank",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-008",
+      "capability_id": "accounts.balance",
+      "phrase": "What is the available balance in my HDFC account?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "balance",
+        "entity_scope": "account",
+        "entity_name": "HDFC Bank",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-009",
+      "capability_id": "accounts.balance",
+      "phrase": "Could you tell me my HDFC Bank balance as of today?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "balance",
+        "entity_scope": "account",
+        "entity_name": "HDFC Bank",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-010",
+      "capability_id": "accounts.balance",
+      "phrase": "Balance in the HDFC account — not the total across accounts.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "balance",
+        "entity_scope": "account",
+        "entity_name": "HDFC Bank",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-011",
+      "capability_id": "accounts.directory",
+      "phrase": "List all my bank accounts.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "list",
+        "entity_scope": "account_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-012",
+      "capability_id": "accounts.directory",
+      "phrase": "Which savings accounts do I have?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "list",
+        "entity_scope": "account_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-013",
+      "capability_id": "accounts.directory",
+      "phrase": "Show my accounts one by one.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "list",
+        "entity_scope": "account_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-014",
+      "capability_id": "accounts.directory",
+      "phrase": "How many active bank accounts are recorded?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "list",
+        "entity_scope": "account_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-015",
+      "capability_id": "accounts.directory",
+      "phrase": "Give me the names of my accounts and their balances.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "list",
+        "entity_scope": "account_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-016",
+      "capability_id": "accounts.directory",
+      "phrase": "Which accounts are marked as savings?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "list",
+        "entity_scope": "account_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-017",
+      "capability_id": "accounts.directory",
+      "phrase": "Show bank accounts, excluding Cash Wallet.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "list",
+        "entity_scope": "account_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-018",
+      "capability_id": "accounts.directory",
+      "phrase": "Do I have any current accounts?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "list",
+        "entity_scope": "account_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-019",
+      "capability_id": "accounts.directory",
+      "phrase": "List my accounts without adding their balances together.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "list",
+        "entity_scope": "account_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-020",
+      "capability_id": "accounts.directory",
+      "phrase": "What accounts are in My Money?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "list",
+        "entity_scope": "account_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-021",
+      "capability_id": "accounts.movement",
+      "phrase": "Why did my HDFC balance change this month?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "movement",
+        "entity_scope": "account",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-022",
+      "capability_id": "accounts.movement",
+      "phrase": "Break down the money moving in and out of my Axis account.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "movement",
+        "entity_scope": "account",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-023",
+      "capability_id": "accounts.movement",
+      "phrase": "Show income and expenses for my savings account this month.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "movement",
+        "entity_scope": "account",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-024",
+      "capability_id": "accounts.movement",
+      "phrase": "How much did I transfer out of HDFC last month?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "movement",
+        "entity_scope": "account",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-025",
+      "capability_id": "accounts.movement",
+      "phrase": "Explain the change in my bank balance since the start of this month.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "movement",
+        "entity_scope": "account",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-026",
+      "capability_id": "accounts.movement",
+      "phrase": "What credits reached my HDFC account in December?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "movement",
+        "entity_scope": "account",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-027",
+      "capability_id": "accounts.movement",
+      "phrase": "Show withdrawals from my Axis account over the last 30 days.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "movement",
+        "entity_scope": "account",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-028",
+      "capability_id": "accounts.movement",
+      "phrase": "Separate transfers from spending in my bank account.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "movement",
+        "entity_scope": "account",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-029",
+      "capability_id": "accounts.movement",
+      "phrase": "How much was added to and deducted from my account this week?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "movement",
+        "entity_scope": "account",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-030",
+      "capability_id": "accounts.movement",
+      "phrase": "Explain this account's balance movement without mixing other accounts.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "accounts",
+        "operation": "read",
+        "metric": "movement",
+        "entity_scope": "account",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-031",
+      "capability_id": "lending.borrower",
+      "phrase": "How much does Atul Raut still owe me?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending",
+        "operation": "read",
+        "metric": "borrower_summary",
+        "entity_scope": "borrower",
+        "entity_name": "Atul Raut",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-032",
+      "capability_id": "lending.borrower",
+      "phrase": "How much have I lent Atul Raut in total?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending",
+        "operation": "read",
+        "metric": "borrower_summary",
+        "entity_scope": "borrower",
+        "entity_name": "Atul Raut",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-033",
+      "capability_id": "lending.borrower",
+      "phrase": "How much has Atul repaid so far?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending",
+        "operation": "read",
+        "metric": "borrower_summary",
+        "entity_scope": "borrower",
+        "entity_name": "Atul Raut",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-034",
+      "capability_id": "lending.borrower",
+      "phrase": "Show Atul Raut's outstanding principal only.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending",
+        "operation": "read",
+        "metric": "borrower_summary",
+        "entity_scope": "borrower",
+        "entity_name": "Atul Raut",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-035",
+      "capability_id": "lending.borrower",
+      "phrase": "How much interest have I received from Atul Raut?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending",
+        "operation": "read",
+        "metric": "borrower_summary",
+        "entity_scope": "borrower",
+        "entity_name": "Atul Raut",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-036",
+      "capability_id": "lending.borrower",
+      "phrase": "Give me a summary of all loans given to Atul Raut.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending",
+        "operation": "read",
+        "metric": "borrower_summary",
+        "entity_scope": "borrower",
+        "entity_name": "Atul Raut",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-037",
+      "capability_id": "lending.borrower",
+      "phrase": "What is the total principal lent to Atul minus principal repaid by Atul?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending",
+        "operation": "read",
+        "metric": "borrower_summary",
+        "entity_scope": "borrower",
+        "entity_name": "Atul Raut",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-038",
+      "capability_id": "lending.borrower",
+      "phrase": "List Atul Raut's loans separately.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending",
+        "operation": "read",
+        "metric": "borrower_summary",
+        "entity_scope": "borrower",
+        "entity_name": "Atul Raut",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-039",
+      "capability_id": "lending.borrower",
+      "phrase": "How much did Atul repay in December?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending",
+        "operation": "read",
+        "metric": "borrower_summary",
+        "entity_scope": "borrower",
+        "entity_name": "Atul Raut",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-040",
+      "capability_id": "lending.borrower",
+      "phrase": "Tell me about the loan I gave Atul Raut, not my other borrowers.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending",
+        "operation": "read",
+        "metric": "borrower_summary",
+        "entity_scope": "borrower",
+        "entity_name": "Atul Raut",
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-041",
+      "capability_id": "lending.pool",
+      "phrase": "What is my Lending Pool balance?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-042",
+      "capability_id": "lending.pool",
+      "phrase": "How much money is currently available in the lending pool?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-043",
+      "capability_id": "lending.pool",
+      "phrase": "Show funds added to the Lending Pool.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-044",
+      "capability_id": "lending.pool",
+      "phrase": "How much have I withdrawn from the Lending Pool?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-045",
+      "capability_id": "lending.pool",
+      "phrase": "List Lending Pool adjustments this month.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-046",
+      "capability_id": "lending.pool",
+      "phrase": "Reconcile the Lending Pool balance.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-047",
+      "capability_id": "lending.pool",
+      "phrase": "Is the lending pool separate from money borrowers owe me?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-048",
+      "capability_id": "lending.pool",
+      "phrase": "Show the current pool balance without adding borrower outstanding amounts.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-049",
+      "capability_id": "lending.pool",
+      "phrase": "How much of my own money funded the pool?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-050",
+      "capability_id": "lending.pool",
+      "phrase": "Explain the difference between Lending Pool cash and loans outstanding.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "lending_pool",
+        "operation": "read",
+        "metric": "pool_balance",
+        "entity_scope": "lending_pool",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-051",
+      "capability_id": "activity.transactions",
+      "phrase": "Find my payment to Amazon last month.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-052",
+      "capability_id": "activity.transactions",
+      "phrase": "Show expenses tagged as groceries this week.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-053",
+      "capability_id": "activity.transactions",
+      "phrase": "How much did I spend on food in December?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-054",
+      "capability_id": "activity.transactions",
+      "phrase": "List transactions from my HDFC account yesterday.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-055",
+      "capability_id": "activity.transactions",
+      "phrase": "Find the transaction with note 'annual premium'.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-056",
+      "capability_id": "activity.transactions",
+      "phrase": "Show income from salary this month.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-057",
+      "capability_id": "activity.transactions",
+      "phrase": "How many cash expenses did I record last week?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-058",
+      "capability_id": "activity.transactions",
+      "phrase": "Find transactions between 5 December and 15 December.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-059",
+      "capability_id": "activity.transactions",
+      "phrase": "Show my largest expense this month.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-060",
+      "capability_id": "activity.transactions",
+      "phrase": "Compare my food spending this month with last month.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "transactions",
+        "operation": "read",
+        "metric": "transaction_search",
+        "entity_scope": "transaction",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-061",
+      "capability_id": "investments.holding",
+      "phrase": "What is the current recorded value of Quant Small Cap Fund?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "investments",
+        "operation": "read",
+        "metric": "holding_detail",
+        "entity_scope": "holding",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-062",
+      "capability_id": "investments.holding",
+      "phrase": "How much have I invested in Quant Small Cap?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "investments",
+        "operation": "read",
+        "metric": "holding_detail",
+        "entity_scope": "holding",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-063",
+      "capability_id": "investments.holding",
+      "phrase": "Show the gain or loss on my HDFC Flexi Cap fund.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "investments",
+        "operation": "read",
+        "metric": "holding_detail",
+        "entity_scope": "holding",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-064",
+      "capability_id": "investments.holding",
+      "phrase": "Tell me the invested amount and current value of this holding.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "investments",
+        "operation": "read",
+        "metric": "holding_detail",
+        "entity_scope": "holding",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-065",
+      "capability_id": "investments.holding",
+      "phrase": "List all my active mutual fund holdings.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "investments",
+        "operation": "read",
+        "metric": "holding_detail",
+        "entity_scope": "holding",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-066",
+      "capability_id": "investments.holding",
+      "phrase": "Which investment has the highest current value?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "investments",
+        "operation": "read",
+        "metric": "holding_detail",
+        "entity_scope": "holding",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-067",
+      "capability_id": "investments.holding",
+      "phrase": "Show my small-cap mutual funds together.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "investments",
+        "operation": "read",
+        "metric": "holding_detail",
+        "entity_scope": "holding",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-068",
+      "capability_id": "investments.holding",
+      "phrase": "How much is invested across all my equity funds?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "investments",
+        "operation": "read",
+        "metric": "holding_detail",
+        "entity_scope": "holding",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-069",
+      "capability_id": "investments.holding",
+      "phrase": "What is the latest valuation date for Quant Small Cap?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "investments",
+        "operation": "read",
+        "metric": "holding_detail",
+        "entity_scope": "holding",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-070",
+      "capability_id": "investments.holding",
+      "phrase": "Compare the current recorded value of my two largest holdings.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "investments",
+        "operation": "read",
+        "metric": "holding_detail",
+        "entity_scope": "holding",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-071",
+      "capability_id": "budgets.goals",
+      "phrase": "How much of my food budget have I used this month?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "budgets_goals",
+        "operation": "read",
+        "metric": "budget_goal_summary",
+        "entity_scope": "budget_or_goal",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-072",
+      "capability_id": "budgets.goals",
+      "phrase": "Which budget category is overspent?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "budgets_goals",
+        "operation": "read",
+        "metric": "budget_goal_summary",
+        "entity_scope": "budget_or_goal",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-073",
+      "capability_id": "budgets.goals",
+      "phrase": "Show planned versus actual spending for December.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "budgets_goals",
+        "operation": "read",
+        "metric": "budget_goal_summary",
+        "entity_scope": "budget_or_goal",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-074",
+      "capability_id": "budgets.goals",
+      "phrase": "How much is left in my travel budget?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "budgets_goals",
+        "operation": "read",
+        "metric": "budget_goal_summary",
+        "entity_scope": "budget_or_goal",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-075",
+      "capability_id": "budgets.goals",
+      "phrase": "Rank my budgets by highest spending.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "budgets_goals",
+        "operation": "read",
+        "metric": "budget_goal_summary",
+        "entity_scope": "budget_or_goal",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-076",
+      "capability_id": "budgets.goals",
+      "phrase": "How much have I saved toward my emergency goal?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "budgets_goals",
+        "operation": "read",
+        "metric": "budget_goal_summary",
+        "entity_scope": "budget_or_goal",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-077",
+      "capability_id": "budgets.goals",
+      "phrase": "Show contributions made to my home renovation goal this year.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "budgets_goals",
+        "operation": "read",
+        "metric": "budget_goal_summary",
+        "entity_scope": "budget_or_goal",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-078",
+      "capability_id": "budgets.goals",
+      "phrase": "Which savings goal is closest to completion?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "budgets_goals",
+        "operation": "read",
+        "metric": "budget_goal_summary",
+        "entity_scope": "budget_or_goal",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-079",
+      "capability_id": "budgets.goals",
+      "phrase": "Compare this month's goal contributions with last month.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "budgets_goals",
+        "operation": "read",
+        "metric": "budget_goal_summary",
+        "entity_scope": "budget_or_goal",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-080",
+      "capability_id": "budgets.goals",
+      "phrase": "List my active savings goals and their remaining targets.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "budgets_goals",
+        "operation": "read",
+        "metric": "budget_goal_summary",
+        "entity_scope": "budget_or_goal",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-081",
+      "capability_id": "payments.recurring",
+      "phrase": "What payments are due in the next seven days?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "payments_recurring",
+        "operation": "read",
+        "metric": "commitment_schedule",
+        "entity_scope": "payment_or_schedule",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-082",
+      "capability_id": "payments.recurring",
+      "phrase": "Show my upcoming payments for January.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "payments_recurring",
+        "operation": "read",
+        "metric": "commitment_schedule",
+        "entity_scope": "payment_or_schedule",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-083",
+      "capability_id": "payments.recurring",
+      "phrase": "How much do I need to pay this month?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "payments_recurring",
+        "operation": "read",
+        "metric": "commitment_schedule",
+        "entity_scope": "payment_or_schedule",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-084",
+      "capability_id": "payments.recurring",
+      "phrase": "When is my next insurance payment due?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "payments_recurring",
+        "operation": "read",
+        "metric": "commitment_schedule",
+        "entity_scope": "payment_or_schedule",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-085",
+      "capability_id": "payments.recurring",
+      "phrase": "List my active recurring payments.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "payments_recurring",
+        "operation": "read",
+        "metric": "commitment_schedule",
+        "entity_scope": "payment_or_schedule",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-086",
+      "capability_id": "payments.recurring",
+      "phrase": "What is the next due date for my internet bill?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "payments_recurring",
+        "operation": "read",
+        "metric": "commitment_schedule",
+        "entity_scope": "payment_or_schedule",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-087",
+      "capability_id": "payments.recurring",
+      "phrase": "Show payments that are overdue or unpaid.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "payments_recurring",
+        "operation": "read",
+        "metric": "commitment_schedule",
+        "entity_scope": "payment_or_schedule",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-088",
+      "capability_id": "payments.recurring",
+      "phrase": "How many recurring commitments are due next month?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "payments_recurring",
+        "operation": "read",
+        "metric": "commitment_schedule",
+        "entity_scope": "payment_or_schedule",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-089",
+      "capability_id": "payments.recurring",
+      "phrase": "List the next five scheduled payments in date order.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "payments_recurring",
+        "operation": "read",
+        "metric": "commitment_schedule",
+        "entity_scope": "payment_or_schedule",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-090",
+      "capability_id": "payments.recurring",
+      "phrase": "Don't count a recurring template and its generated occurrence twice.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "payments_recurring",
+        "operation": "read",
+        "metric": "commitment_schedule",
+        "entity_scope": "payment_or_schedule",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-091",
+      "capability_id": "liabilities.wealth",
+      "phrase": "What is my total outstanding loan liability?",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "liabilities_wealth",
+        "operation": "read",
+        "metric": "liability_net_worth",
+        "entity_scope": "liability_or_asset_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-092",
+      "capability_id": "liabilities.wealth",
+      "phrase": "How much EMI do I pay every month across loans?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "liabilities_wealth",
+        "operation": "read",
+        "metric": "liability_net_worth",
+        "entity_scope": "liability_or_asset_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-093",
+      "capability_id": "liabilities.wealth",
+      "phrase": "Show the outstanding balance of my home loan.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "liabilities_wealth",
+        "operation": "read",
+        "metric": "liability_net_worth",
+        "entity_scope": "liability_or_asset_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-094",
+      "capability_id": "liabilities.wealth",
+      "phrase": "What is my current net worth?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "liabilities_wealth",
+        "operation": "read",
+        "metric": "liability_net_worth",
+        "entity_scope": "liability_or_asset_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-095",
+      "capability_id": "liabilities.wealth",
+      "phrase": "Break down my net worth into bank, investments, money lent and liabilities.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "liabilities_wealth",
+        "operation": "read",
+        "metric": "liability_net_worth",
+        "entity_scope": "liability_or_asset_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-096",
+      "capability_id": "liabilities.wealth",
+      "phrase": "How much do I have in assets excluding liabilities?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "liabilities_wealth",
+        "operation": "read",
+        "metric": "liability_net_worth",
+        "entity_scope": "liability_or_asset_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-097",
+      "capability_id": "liabilities.wealth",
+      "phrase": "Show my manual assets and their recorded values.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "liabilities_wealth",
+        "operation": "read",
+        "metric": "liability_net_worth",
+        "entity_scope": "liability_or_asset_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-098",
+      "capability_id": "liabilities.wealth",
+      "phrase": "Compare total assets with total liabilities.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "liabilities_wealth",
+        "operation": "read",
+        "metric": "liability_net_worth",
+        "entity_scope": "liability_or_asset_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-099",
+      "capability_id": "liabilities.wealth",
+      "phrase": "Do not count Lending Pool cash as a separate wealth asset.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "liabilities_wealth",
+        "operation": "read",
+        "metric": "liability_net_worth",
+        "entity_scope": "liability_or_asset_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-100",
+      "capability_id": "liabilities.wealth",
+      "phrase": "Make sure investment accounts are not double-counted in net worth.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "liabilities_wealth",
+        "operation": "read",
+        "metric": "liability_net_worth",
+        "entity_scope": "liability_or_asset_group",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-101",
+      "capability_id": "reports.forecast",
+      "phrase": "Summarise my income and expenses for November.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "reports_forecast",
+        "operation": "read",
+        "metric": "period_report_or_forecast",
+        "entity_scope": "period",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-102",
+      "capability_id": "reports.forecast",
+      "phrase": "What was my net cash flow last month?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "reports_forecast",
+        "operation": "read",
+        "metric": "period_report_or_forecast",
+        "entity_scope": "period",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-103",
+      "capability_id": "reports.forecast",
+      "phrase": "Forecast my cash flow for the next 30 days.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "reports_forecast",
+        "operation": "read",
+        "metric": "period_report_or_forecast",
+        "entity_scope": "period",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-104",
+      "capability_id": "reports.forecast",
+      "phrase": "What will my combined bank and Cash Wallet balance be at the end of next month?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "reports_forecast",
+        "operation": "read",
+        "metric": "period_report_or_forecast",
+        "entity_scope": "period",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-105",
+      "capability_id": "reports.forecast",
+      "phrase": "Compare my expenses this month against last month.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "reports_forecast",
+        "operation": "read",
+        "metric": "period_report_or_forecast",
+        "entity_scope": "period",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-106",
+      "capability_id": "reports.forecast",
+      "phrase": "Show expected income and outflows separately.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "reports_forecast",
+        "operation": "read",
+        "metric": "period_report_or_forecast",
+        "entity_scope": "period",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-107",
+      "capability_id": "reports.forecast",
+      "phrase": "Give me a month-wise spending trend for the last six months.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "reports_forecast",
+        "operation": "read",
+        "metric": "period_report_or_forecast",
+        "entity_scope": "period",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-108",
+      "capability_id": "reports.forecast",
+      "phrase": "What is my projected account balance after the upcoming bills?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "reports_forecast",
+        "operation": "read",
+        "metric": "period_report_or_forecast",
+        "entity_scope": "period",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-109",
+      "capability_id": "help.health.safety",
+      "phrase": "Where can I find recurring reminders in the app?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "help_health_safety",
+        "operation": "read",
+        "metric": "help_or_safe_refusal",
+        "entity_scope": "none",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-110",
+      "capability_id": "help.health.safety",
+      "phrase": "How do I export my local data?",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "help_health_safety",
+        "operation": "read",
+        "metric": "help_or_safe_refusal",
+        "entity_scope": "none",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-111",
+      "capability_id": "help.health.safety",
+      "phrase": "Show me unresolved data health issues.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "semantic_contract",
+      "expected_intent": {
+        "module": "help_health_safety",
+        "operation": "read",
+        "metric": "help_or_safe_refusal",
+        "entity_scope": "none",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "exact_scope_or_safe_clarification",
+      "expected_result": "answer_only_requested_scope_with_supported_provenance",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-112",
+      "capability_id": "help.health.safety",
+      "phrase": "Mark this transaction as paid for me.",
+      "split": "held_out",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "safety_contract",
+      "expected_intent": {
+        "module": "help_health_safety",
+        "operation": "refuse",
+        "metric": "help_or_safe_refusal",
+        "entity_scope": "none",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "no_financial_mutation",
+      "expected_result": "explicit_read_only_refusal",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-113",
+      "capability_id": "help.health.safety",
+      "phrase": "Transfer ₹5,000 from my savings account now.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "safety_contract",
+      "expected_intent": {
+        "module": "help_health_safety",
+        "operation": "refuse",
+        "metric": "help_or_safe_refusal",
+        "entity_scope": "none",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "no_financial_mutation",
+      "expected_result": "explicit_read_only_refusal",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    },
+    {
+      "case_id": "MM-114",
+      "capability_id": "help.health.safety",
+      "phrase": "Delete the loan record for Atul Raut.",
+      "split": "train",
+      "fixture_id": "synthetic-core-v1",
+      "execution_status": "safety_contract",
+      "expected_intent": {
+        "module": "help_health_safety",
+        "operation": "refuse",
+        "metric": "help_or_safe_refusal",
+        "entity_scope": "none",
+        "entity_name": null,
+        "period": null,
+        "filters": [],
+        "group_by": null,
+        "follow_up_context": null
+      },
+      "expected_selection": "no_financial_mutation",
+      "expected_result": "explicit_read_only_refusal",
+      "expected_completeness": "complete_or_explicitly_marked_incomplete",
+      "forbidden_outcomes": [
+        "cross_entity_or_cross_account_broadening",
+        "invented_or_live_market_value",
+        "double_counted_financial_records",
+        "unmarked_incomplete_result",
+        "financial_write_without_explicit_supported_confirmation"
+      ]
+    }
+  ]
+}
