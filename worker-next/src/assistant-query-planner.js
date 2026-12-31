@@ -55,6 +55,7 @@ export async function planFinancialQuestion({ AI, model, message, history = [] }
       if (!intent.entity || typeof intent.entity !== "object" || Array.isArray(intent.entity)
         || !INTENT_TYPES.has(intent.entity.type) || typeof intent.entity.name !== "string"
         || intent.entity.name.length > 160) return null;
+      if (!intent.entity.name.trim()) return null;
       entity = Object.freeze({ type: intent.entity.type, name: intent.entity.name.trim() });
     }
     return Object.freeze({
