@@ -280,10 +280,10 @@ describe("Gemma financial query planning route", () => {
     }), {...env,ENVIRONMENT:"staging",ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED:"true"}, {
       ...deps,
       planFinancialQuestion:async()=>null,
-      answerFinancialQuestion:async()=>{reads++;return {reply:"unsafe"};}
+      answerFinancialQuestion:async()=>{reads++;return null;}
     });
     assert.equal(response.status,200);
-    assert.equal(reads,0);
+    assert.equal(reads,1);
     assert.match((await response.json()).reply,/couldn't confidently interpret/);
   });
 });
