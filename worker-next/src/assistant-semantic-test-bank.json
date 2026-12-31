@@ -12180,7 +12180,7 @@
       "execution_status": "semantic_contract",
       "expected_intent": {
         "module": "activity",
-        "operation": "aggregate",
+        "operation": "read",
         "metric": "category_spending",
         "entity_scope": "expense_categories",
         "entity_name": null,
@@ -12216,7 +12216,7 @@
       "execution_status": "semantic_contract",
       "expected_intent": {
         "module": "activity",
-        "operation": "aggregate",
+        "operation": "read",
         "metric": "category_spending",
         "entity_scope": "expense_categories",
         "entity_name": null,
@@ -12252,7 +12252,7 @@
       "execution_status": "semantic_contract",
       "expected_intent": {
         "module": "activity",
-        "operation": "aggregate",
+        "operation": "read",
         "metric": "category_spending",
         "entity_scope": "expense_categories",
         "entity_name": null,
@@ -12288,7 +12288,7 @@
       "execution_status": "semantic_contract",
       "expected_intent": {
         "module": "activity",
-        "operation": "aggregate",
+        "operation": "read",
         "metric": "category_spending",
         "entity_scope": "expense_categories",
         "entity_name": null,
@@ -12324,7 +12324,7 @@
       "execution_status": "semantic_contract",
       "expected_intent": {
         "module": "activity",
-        "operation": "aggregate",
+        "operation": "read",
         "metric": "category_spending",
         "entity_scope": "expense_categories",
         "entity_name": null,
@@ -12360,7 +12360,7 @@
       "execution_status": "semantic_contract",
       "expected_intent": {
         "module": "activity",
-        "operation": "aggregate",
+        "operation": "read",
         "metric": "category_spending",
         "entity_scope": "expense_categories",
         "entity_name": null,
