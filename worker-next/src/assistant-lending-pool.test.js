@@ -108,7 +108,7 @@ describe("Lending Pool deterministic balance executor", () => {
     const data = fixture();
     const result = lendingPoolDetail("Show the Lending Pool opening balance and current balance separately.", data.collections, data.settings, "2026-12-31");
     assert.match(result.reply, /opening balance: ₹1,000\.00/);
-    assert.match(result.reply, /current recorded cash balance: ₹1,225\.00/);
+    assert.match(result.reply, /Current recorded cash balance: ₹1,225\.00/);
   });
 
   it("routes a funding-source query through the read-only Worker path", async () => {
