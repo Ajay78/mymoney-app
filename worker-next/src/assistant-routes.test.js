@@ -287,3 +287,49 @@ describe("Gemma financial query planning route", () => {
     assert.match((await response.json()).reply,/couldn't confidently interpret/);
   });
 });
+
+
+describe("typed account balance route", () => {
+  it("executes the validated account entity instead of the model-authored query", async () => {
+    const calls = [];
+    const response = await handleAssistantRequest(request("What is the balance of my HDFC account?", {
+      body: JSON.stringify({ message: "What is the balance of my HDFC account?", financialConsent: true })
+    }), { ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true" }, {
+      ...deps,
+      answerFinancialQuestion: async ({ message }) => { calls.push(["original", message]); return null; },
+      planFinancialQuestion: async () => ({
+        query: "show all account balances",
+        intent: { module: "accounts", operation: "read", metric: "balance", entity: { type: "account", name: "HDFC Bank" }, period: null },
+        clarification: null
+      }),
+      answerTypedFinancialIntent: async ({ intent }) => {
+        calls.push(["typed", intent.entity.name]);
+        return { reply: "Reconstructed balance for HDFC Bank: ₹2,500.00.", model: "deterministic-workspace-calculation", financialDataUsed: true };
+      }
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(calls, [
+      ["original", "What is the balance of my HDFC account?"],
+      ["typed", "HDFC Bank"]
+    ]);
+    assert.match((await response.json()).reply, /HDFC Bank: ₹2,500\.00/);
+  });
+
+  it("does not execute a typed account balance when the entity type is wrong", async () => {
+    let typedCalls = 0;
+    const response = await handleAssistantRequest(request("What is the balance of HDFC?", {
+      body: JSON.stringify({ message: "What is the balance of HDFC?", financialConsent: true })
+    }), { ...env, ENVIRONMENT: "staging", ASSISTANT_FINANCIAL_INTELLIGENCE_ENABLED: "true" }, {
+      ...deps,
+      answerFinancialQuestion: async () => null,
+      planFinancialQuestion: async () => ({
+        query: "HDFC balance",
+        intent: { module: "accounts", operation: "read", metric: "balance", entity: { type: "borrower", name: "HDFC" }, period: null },
+        clarification: null
+      }),
+      answerTypedFinancialIntent: async () => { typedCalls++; return { reply: "unsafe" }; }
+    });
+    assert.equal(response.status, 200);
+    assert.equal(typedCalls, 0);
+  });
+});

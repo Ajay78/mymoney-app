@@ -80,6 +80,17 @@ describe("Gemma financial query planner", () => {
     assert.equal(plan, null);
   });
 
+  it("rejects blank entity names in otherwise valid typed intents", async () => {
+    const plan = await planFinancialQuestion({
+      AI: { run: async () => ({ choices: [{ message: { content: JSON.stringify({
+        intent: { ...lendingIntent, entity: { type: "borrower", name: "   " } }, clarification: null
+      }) } }] }) },
+      model: "test-model",
+      message: "Show lending summary"
+    });
+    assert.equal(plan, null);
+  });
+
   it("rejects unsupported modules, write operations and malformed entity data", async () => {
     for (const intent of [
       { ...lendingIntent, module: "external_banking" },

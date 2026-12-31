@@ -1,6 +1,6 @@
 import { buildAssistantSystemPrompt } from "./app-knowledge.js";
 import { consumeRateLimit, PASSKEY_SESSION_COOKIE_NAME, resolveVerifiedSession } from "./passkey-auth.js";
-import { answerFinancialQuestion } from "./assistant-financial-query.js";
+import { answerFinancialQuestion, answerTypedFinancialIntent } from "./assistant-financial-query.js";
 import { planFinancialQuestion } from "./assistant-query-planner.js";
 import { isFinancialIntelligenceEnabled, FINANCIAL_DATA_COLLECTIONS } from "./assistant-financial-intelligence.js";
 const MODEL="@cf/google/gemma-4-26b-a4b-it", MAX_PROMPT_CHARS=800, MAX_OUTPUT_TOKENS=160, DAILY_REQUEST_LIMIT=200, MINUTE_REQUEST_LIMIT=8;
@@ -61,6 +61,15 @@ export async function handleAssistantRequest(request,env,deps={}){
    if(originalReply)return reply(originalReply);
    const plan=await(deps.planFinancialQuestion||planFinancialQuestion)({AI:env.AI,model:MODEL,message,history});
    if(plan?.clarification)return reply({reply:plan.clarification,model:MODEL,financialDataUsed:false});
+   // First typed execution slice: exact account balance. The model-authored
+   // canonical query is deliberately not passed to the financial executor.
+   if(plan?.intent?.module==="accounts"&&plan.intent.metric==="balance"&&plan.intent.entity?.type==="account"){
+    const typedAnswer=await(deps.answerTypedFinancialIntent||answerTypedFinancialIntent)({
+     db:env.DB,principal,intent:plan.intent,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace
+    });
+    if(typedAnswer)return reply(typedAnswer);
+    return reply({reply:"I couldn't safely resolve that account-balance request. Please rephrase it using the account's exact name.",model:MODEL,financialDataUsed:false});
+   }
    if(!plan||typeof plan.query!=="string"||!plan.query.trim())return reply({reply:"I couldn't confidently interpret that financial question. Please try rephrasing it.",model:MODEL,financialDataUsed:false});
    const plannedQuery=plan.query.trim();
    if(plannedQuery===message)return reply({reply:"I couldn't confidently map that question to a supported financial calculation. Could you rephrase what you'd like to know?",model:MODEL,financialDataUsed:false});
