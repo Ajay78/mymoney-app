@@ -36,6 +36,8 @@ describe("assistant semantic test bank integrity", () => {
       assert.ok(testCase.expected_result);
       assert.ok(testCase.expected_completeness);
       assert.ok(testCase.forbidden_outcomes.length >= 4);
+      assert.ok(Array.isArray(testCase.coverage_tags));
+      assert.ok(testCase.coverage_tags.length >= 1);
     }
   });
   it("covers the planned foundation module families", () => {
