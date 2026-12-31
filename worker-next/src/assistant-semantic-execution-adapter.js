@@ -14,7 +14,8 @@ const FIXTURE = Object.freeze({
       { id: "synthetic-expense", kind: "Expense", amount: 1000, date: "2026-12-10", category: "Food", accountId: "synthetic-hdfc" },
       { id: "synthetic-income", kind: "Income", amount: 500, date: "2026-12-11", category: "Salary", accountId: "synthetic-hdfc" },
       { id: "synthetic-yesterday", kind: "Expense", amount: 75, date: "2026-12-30", category: "Travel", note: "Cab ride", accountId: "synthetic-hdfc" },
-      { id: "synthetic-insurance-note", kind: "Expense", amount: 1250, date: "2026-12-09", category: "Insurance", note: "Annual premium", accountId: "synthetic-hdfc" }
+      { id: "synthetic-insurance-note", kind: "Expense", amount: 1250, date: "2026-12-09", category: "Insurance", note: "Annual premium", accountId: "synthetic-hdfc" },
+      { id: "synthetic-amazon", kind: "Expense", amount: 2400, date: "2026-11-15", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc" }
     ],
     cashAdjustments: [],
     lendingLoans: [],
@@ -610,7 +611,7 @@ function normalizeTransactionSearchEvidence(testCase, response) {
 /** Executes only transaction search cases backed by the synthetic ledger fixture. */
 export async function runTransactionSearchSemanticCases({ cases, split = "train" } = {}) {
   if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
-  const supportedIds = new Set(["MM-054", "MM-055"]);
+  const supportedIds = new Set(["MM-051", "MM-054", "MM-055"]);
   const selected = cases.filter(item => item.capability_id === "activity.transactions" &&
     supportedIds.has(item.case_id) && (split === "all" || item.split === split));
   const results = [];
