@@ -38,8 +38,8 @@ function periodFor(query, asOfDate) {
 const firstText = (record, keys) => keys.map(key=>record[key]).find(value=>typeof value==="string"&&value.trim()) ?? "";
 export function transactionSearchDetail(query, collections, asOfDate) {
   const q=String(query??"");
-  const explicitSearch=/\b(?:find|search|show|list|which|how many|count|largest|highest|total|how much)\b/i.test(q) &&
-    /\b(?:transaction|transactions|expense|expenses|income|payment|payments|merchant|notes?|category|account|cash wallet|upi)\b/i.test(q);
+  const hasTransactionTarget=/\btransactions?\b/i.test(q) || /\b(?:merchant|notes?|tagged|category|cash wallet|upi)\b/i.test(q) || /\b(?:from|in)\s+(?:my\s+)?[a-z0-9 &.-]+\s+account\b/i.test(q) || /\b(?:payment|purchase|transaction)\s+to\s+[a-z0-9 &.-]+/i.test(q);
+  const explicitSearch=hasTransactionTarget && /\b(?:find|search|show|list|which|how many|count|largest|highest|total|how much)\b/i.test(q) && !/\b(?:upcoming|due|commitment|recurring)\b/i.test(q);
   if(!explicitSearch)return null;
   const period=periodFor(q,asOfDate);
   const kind=/\b(?:income|salary|credits?)\b/i.test(q)?"Income":/\b(?:expense|expenses|spent|spending|debits?|payments?|purchase)\b/i.test(q)?"Expense":null;
