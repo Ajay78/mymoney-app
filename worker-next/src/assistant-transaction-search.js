@@ -42,11 +42,11 @@ export function transactionSearchDetail(query, collections, asOfDate) {
     /\b(?:transaction|transactions|expense|expenses|income|payment|payments|merchant|notes?|category|account|cash wallet|upi)\b/i.test(q);
   if(!explicitSearch)return null;
   const period=periodFor(q,asOfDate);
-  const kind=/\b(?:income|salary|credits?)\b/i.test(q)?"Income":/\b(?:expense|expenses|spent|spending|debits?)\b/i.test(q)?"Expense":null;
+  const kind=/\b(?:income|salary|credits?)\b/i.test(q)?"Income":/\b(?:expense|expenses|spent|spending|debits?|payments?|purchase)\b/i.test(q)?"Expense":null;
   const categoryMatch=q.match(/\b(?:category|tagged as|tagged|for)\s+['"]?([a-z][a-z0-9 &-]{1,35})['"]?(?:\s+(?:this|last|previous|current|in|during|from|above|below|for)\b|[?.!,]|$)/i);
   const quoted=q.match(/\b(?:note|notes)\b[^'"]*['"]([^'"]+)['"]/i);
   const noteTerm=quoted?.[1] ?? ( /\bnotes?\b/i.test(q) ? (q.match(/\b(?:containing|mentioning|mentions|word|mention)\s+([a-z][a-z0-9 -]{2,35})/i)?.[1] ?? null) : null);
-  const merchantMatch=q.match(/\bmerchant\s+['"]?([a-z0-9 &.-]+?)['"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i);
+  const merchantMatch=q.match(/\bmerchant\s+[\'"]?([a-z0-9 &.-]+?)[\'"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i) ?? q.match(/\b(?:payment|purchase|transaction)\s+to\s+[\'"]?([a-z0-9 &.-]+?)[\'"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i);
   const accountMatch=q.match(/\b(?:from|in)\s+(?:my\s+)?([a-z0-9 &.-]+?)\s+account\b/i);
   const wallet=/\bcash wallet\b/i.test(q);
   const upi=/\bupi\b/i.test(q);
