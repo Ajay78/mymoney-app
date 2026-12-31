@@ -45,7 +45,7 @@ export async function planFinancialQuestion({ AI, model, message, history = [] }
     if (!intent || typeof intent !== "object" || Array.isArray(intent)) return null;
     if (!MODULES.has(intent.module) || !OPERATIONS.has(intent.operation)) return null;
     if (typeof intent.metric !== "string" || !/^[a-z][a-z0-9_]{0,63}$/.test(intent.metric)) return null;
-    if (typeof intent.query !== "string" || !intent.query.trim() || intent.query.length > MAX_QUERY_CHARS) return null;
+    if (parsed.clarification !== null && typeof parsed.clarification !== "string") return null;\n    const clarification = parsed.clarification?.trim().slice(0, 300) || null;\n    if (typeof intent.query !== "string" || intent.query.length > MAX_QUERY_CHARS || (!intent.query.trim() && !clarification)) return null;
     if (intent.period !== null && (typeof intent.period !== "string" || intent.period.length > 64)) return null;
     let entity = null;
     if (intent.entity !== null) {
@@ -64,7 +64,7 @@ export async function planFinancialQuestion({ AI, model, message, history = [] }
         period: intent.period?.trim() || null,
         operation: intent.operation
       }),
-      clarification: parsed.clarification?.trim().slice(0, 300) || null
+      clarification
     });
   } catch {
     return null;
