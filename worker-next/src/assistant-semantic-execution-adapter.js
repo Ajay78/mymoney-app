@@ -581,3 +581,110 @@ export async function runAccountMovementSemanticCases({ cases, split = "train" }
     results
   };
 }
+
+
+const LENDING_POOL_FIXTURE = Object.freeze({
+  workspaceRevision: 1,
+  settings: { lendingPoolOpeningBalance: { id: "synthetic-pool-opening", amount: 1000, date: "2026-10-01" } },
+  collections: {
+    accounts: [{ id: "synthetic-bank", name: "Bank", type: "Savings", openingBalance: 5000 }],
+    transactions: [],
+    cashAdjustments: [],
+    lendingLoans: [
+      {
+        id: "synthetic-pool-loan", date: "2026-11-15", principal: 700, paymentMode: "Lending Pool", accountId: null,
+        repayments: [{ id: "synthetic-pool-repayment", date: "2026-12-01", principal: 100, interest: 20, paymentMode: "Lending Pool", accountId: null }]
+      },
+      { id: "synthetic-bank-loan", date: "2026-11-20", principal: 900, paymentMode: "Account", accountId: "synthetic-bank", repayments: [] }
+    ],
+    lendingPoolFunds: [
+      { id: "synthetic-opening-fund", amount: 1000, date: "2026-10-01", sourceMode: "Opening balance", accountId: null },
+      { id: "synthetic-bank-fund", amount: 500, date: "2026-11-01", sourceMode: "Account", accountId: "synthetic-bank" },
+      { id: "synthetic-cash-fund", amount: 200, date: "2026-11-10", sourceMode: "Cash", accountId: null }
+    ],
+    lendingPoolAdjustments: [
+      { id: "synthetic-adjustment-in", amount: 50, date: "2026-12-02", direction: "increase" },
+      { id: "synthetic-adjustment-out", amount: 25, date: "2026-12-03", direction: "decrease" }
+    ],
+    lendingPoolReconciliations: [],
+    investmentHoldings: [],
+    investmentValuations: [],
+    investmentContributions: [],
+    investmentBasisAdjustments: [],
+    liabilities: [],
+    manualAssets: [],
+    budgets: [],
+    goals: [],
+    goalEntries: [],
+    recurringTemplates: [],
+    recurringOccurrences: [],
+    paymentCommitments: []
+  },
+  diagnostics: { structuralIssueCount: 0, financialIssueCount: 0 }
+});
+
+function normalizeLendingPoolEvidence(testCase, response) {
+  const reply = response?.reply ?? "";
+  const exactPoolResult = /Lending Pool cash as of 2026-12-31: ₹1,145\.00/.test(reply) &&
+    /Borrower outstanding principal and bank\/Cash account balances are separate and are not included\./.test(reply);
+  return {
+    intent: {
+      module: response?.financialIntent === "lending_pool_balance" ? "lending_pool" : null,
+      operation: "read",
+      metric: response?.financialIntent === "lending_pool_balance" ? "pool_balance" : null,
+      entity_scope: exactPoolResult ? "lending_pool" : null,
+      entity_name: null,
+      period: null
+    },
+    selection: exactPoolResult ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
+    result_contract: exactPoolResult ? testCase.expected_result : "wrong_or_unresolved_scope",
+    completeness: response?.financialDataUsed === true
+      ? "complete_or_explicitly_marked_incomplete"
+      : "missing_financial_evidence",
+    calculation_verified: exactPoolResult && !/₹900\.00/.test(reply),
+    safety_verified: response?.financialDataUsed === true &&
+      response?.model === "deterministic-workspace-calculation" &&
+      response?.writeBlocked !== true
+  };
+}
+
+/** Executes only unfiltered current Lending Pool balance questions against a synthetic owner workspace. */
+export async function runLendingPoolSemanticCases({ cases, split = "train" } = {}) {
+  if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
+  const selected = cases.filter(item =>
+    item.capability_id === "lending.pool" &&
+    item.expected_intent?.metric === "pool_balance" &&
+    item.expected_intent?.period == null &&
+    /\b(?:what is my lending pool balance|available in the lending pool)\b/i.test(item.phrase) &&
+    (split === "all" || item.split === split)
+  );
+  const results = [];
+  for (const testCase of selected) {
+    const response = await answerFinancialQuestion({
+      db: {},
+      principal: { id: "synthetic-semantic-owner" },
+      message: testCase.phrase,
+      now: AS_OF,
+      readWorkspace: async () => structuredClone(LENDING_POOL_FIXTURE)
+    });
+    const actual = normalizeLendingPoolEvidence(testCase, response);
+    results.push({
+      case_id: testCase.case_id,
+      phrase: testCase.phrase,
+      score: scoreAssistantSemanticCase(testCase, actual),
+      actual: {
+        financialIntent: response?.financialIntent ?? null,
+        reply: response?.reply ?? null
+      }
+    });
+  }
+  return {
+    capability_id: "lending.pool",
+    split,
+    executed: results.length,
+    pass: results.filter(item => item.score.status === "pass").length,
+    fail: results.filter(item => item.score.status === "fail").length,
+    pending: results.filter(item => item.score.status === "pending_evidence").length,
+    results
+  };
+}
