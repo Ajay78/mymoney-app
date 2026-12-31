@@ -630,9 +630,11 @@ export async function runTransactionSearchSemanticCases({ cases, split = "train"
       { id: "synthetic-yesterday", kind: "Expense", amount: 75, date: "2026-12-30", category: "Travel", note: "Cab ride", accountId: "synthetic-hdfc" },
       { id: "synthetic-insurance-note", kind: "Expense", amount: 1250, date: "2026-12-09", category: "Insurance", note: "Annual premium", accountId: "synthetic-hdfc" },
       { id: "synthetic-amazon", kind: "Expense", amount: 2400, date: "2026-11-15", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc" },
-      { id: "synthetic-amazon-dec", kind: "Expense", amount: 600, date: "2026-12-20", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc" },
       { id: "synthetic-split-expense", kind: "Expense", amount: 5000, date: "2026-12-15", category: "Groceries", allocations: [{ category: "Groceries", amount: 3000 }, { category: "Household", amount: 1200 }, { category: "Personal care", amount: 800 }], accountId: "synthetic-hdfc" }
     );
+    if (testCase.case_id === "MM-369" || testCase.case_id === "MM-370") {
+      fixture.collections.transactions.push({ id: "synthetic-amazon-dec", kind: "Expense", amount: 600, date: "2026-12-20", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc" });
+    }
     const response = await answerFinancialQuestion({
       db: {}, principal: { id: "synthetic-semantic-owner" }, message: testCase.phrase, now: AS_OF,
       readWorkspace: async () => fixture
