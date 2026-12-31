@@ -175,7 +175,7 @@ function listEventLines(events) {
  * principal outstanding are separate ledgers and are never added here.
  */
 export function lendingPoolDetail(query, collections, settings, asOfDate) {
-  if (!/\b(?:lending pool|pool cash|pool balance|pool funding|pool adjustments|pool movements|funded the pool|added to the pool|transferred into the pool)\b/i.test(query)) return null;
+  if (!/\b(?:lending pool|pool cash|pool balance|pool funding|pool adjustments|pool movements|pool(?:'s)? reconciliation|unreconciled pool|funded the pool|added to the pool|transferred into the pool)\b/i.test(query)) return null;
   const asksForReconciliation = /\b(?:reconcil|variance|unreconciled|reconcile)\b/i.test(query);
 
   let incomplete = false;
