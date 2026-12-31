@@ -576,13 +576,24 @@ function borrowerOutstandingDetail(query, collections, asOfDate, selectedIndex =
   const matches = loans.filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
   if (!matches.length) return { answer: "I couldn't find a borrower named " + name + " in your lending records.", intent: "borrower_outstanding" };
   if (matches.length > 1 && (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= matches.length)) {
-    const options = matches.map((loan, index) => {
+    const choices = matches.map((loan, index) => {
       const date = isDate(loan.date) ? loan.date : "date unavailable";
       const principal = toPaise(loan.principal);
-      const purpose = typeof loan.purpose === "string" && loan.purpose.trim() ? " — " + loan.purpose.trim() : "";
-      return (index + 1) + ". " + date + ", principal " + (principal === null ? "unavailable" : formatINR(principal)) + purpose;
+      const purpose = typeof loan.purpose === "string" && loan.purpose.trim() ? loan.purpose.trim() : "";
+      return {
+        label: "Loan " + (index + 1),
+        date,
+        principal: principal === null ? null : formatINR(principal),
+        purpose,
+        value: ["The first one", "The second one", "The third one", "The fourth one"][index] ?? ("Loan " + (index + 1))
+      };
     });
-    return { answer: "I found multiple lending records for " + name + ". Which one do you mean? " + options.join("; ") + ".", intent: "borrower_outstanding" };
+    const summary = choices.map((item, index) => (index + 1) + ". " + item.date + ", principal " + (item.principal ?? "unavailable") + (item.purpose ? " — " + item.purpose : ""));
+    return {
+      answer: "I found multiple lending records for " + name + ". Which one do you mean? " + summary.join("; ") + ".",
+      intent: "borrower_outstanding",
+      interaction: { type: "loan_choice", title: "Choose the loan", options: choices }
+    };
   }
   const loan = matches.length > 1 ? matches[selectedIndex] : matches[0];
   if (!isDate(loan.date) || loan.date > asOfDate) return { answer: "I couldn't calculate an outstanding balance for " + name + " from the available dated record.", intent: "borrower_outstanding" };
@@ -1007,7 +1018,7 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
     const list = answerListIntent(intent, snapshot.collections);
     return Object.freeze({ reply: list, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: intent, asOfDate, warnings: Object.freeze([]) });
   }
-  if (targeted) return Object.freeze({ reply: targeted.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: targeted.intent, asOfDate, warnings: Object.freeze([]) });
+  if (targeted) return Object.freeze({ reply: targeted.answer, ...(targeted.interaction ? { interaction: targeted.interaction } : {}), model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: targeted.intent, asOfDate, warnings: Object.freeze([]) });
   if (!intent) return null;
   const { period, cutoff } = resolvePeriod(message, asOfDate);
   const collections = { ...snapshot.collections, __diagnostics: snapshot.diagnostics };
