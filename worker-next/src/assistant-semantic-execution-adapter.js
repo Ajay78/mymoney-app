@@ -638,7 +638,8 @@ export async function runTransactionSearchSemanticCases({ cases, split = "train"
     );
     if (testCase.case_id === "MM-057") {
       fixture.collections.transactions.push({ id: "synthetic-cash-expense", kind: "Expense", amount: 325, date: "2026-12-22", category: "Food", merchant: "Local Shop", paymentMode: "Cash", accountId: "synthetic-hdfc" });
-    }\n    if (testCase.case_id === "MM-369" || testCase.case_id === "MM-370") {
+    }
+    if (testCase.case_id === "MM-369" || testCase.case_id === "MM-370") {
       fixture.collections.transactions.push({ id: "synthetic-amazon-dec", kind: "Expense", amount: 600, date: "2026-12-20", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc" });
     }
     const response = await answerFinancialQuestion({
