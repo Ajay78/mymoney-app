@@ -342,3 +342,139 @@ export async function runAccountDirectorySemanticCases({ cases, split = "train" 
     results
   };
 }
+
+
+const INVESTMENT_HOLDING_FIXTURE = Object.freeze({
+  workspaceRevision: 1,
+  collections: {
+    accounts: [],
+    transactions: [],
+    cashAdjustments: [],
+    lendingLoans: [],
+    lendingPoolFunds: [],
+    lendingPoolAdjustments: [],
+    lendingPoolReconciliations: [],
+    investmentHoldings: [
+      {
+        id: "synthetic-quant-small-cap",
+        name: "Quant Small Cap Fund",
+        openingInvestedPaise: 500000,
+        openingValuePaise: 580000,
+        openingValuationDate: "2026-10-01",
+        archived: false
+      },
+      {
+        id: "synthetic-hdfc-flexi-cap",
+        name: "HDFC Flexi Cap Fund",
+        openingInvestedPaise: 250000,
+        openingValuePaise: 240000,
+        openingValuationDate: "2026-12-01",
+        archived: false
+      },
+      {
+        id: "synthetic-archived-fund",
+        name: "Archived Test Fund",
+        openingInvestedPaise: 100000,
+        openingValuePaise: 125000,
+        openingValuationDate: "2026-12-01",
+        archived: true
+      }
+    ],
+    investmentValuations: [
+      { id: "synthetic-quant-valuation", holdingId: "synthetic-quant-small-cap", effectiveDate: "2026-12-01", valuePaise: 600000 },
+      { id: "synthetic-hdfc-valuation", holdingId: "synthetic-hdfc-flexi-cap", effectiveDate: "2026-12-15", valuePaise: 260000 }
+    ],
+    investmentContributions: [],
+    investmentBasisAdjustments: [],
+    liabilities: [],
+    manualAssets: [],
+    budgets: [],
+    goals: [],
+    goalEntries: [],
+    recurringTemplates: [],
+    recurringOccurrences: [],
+    paymentCommitments: []
+  },
+  diagnostics: { structuralIssueCount: 0, financialIssueCount: 0 }
+});
+
+const HOLDING_EXPECTATIONS = Object.freeze({
+  "Quant Small Cap Fund": { invested: "₹5,000.00", current: "₹6,000.00", gain: "₹1,000.00", date: "2026-12-01" }
+});
+
+function normalizeInvestmentHoldingEvidence(testCase, response) {
+  const reply = response?.reply ?? "";
+  const match = reply.match(/^(.+?) — invested basis: (₹[\d,]+\.\d{2}); current recorded value as of 2026-12-31: (₹[\d,]+\.\d{2}); recorded gain\/loss: (₹[\d,]+\.\d{2})\. Last valuation date: (\d{4}-\d{2}-\d{2})\./);
+  const expectedName = Object.keys(HOLDING_EXPECTATIONS).find(name =>
+    testCase.phrase.toLowerCase().includes(name.toLowerCase().replace(" fund", "")) ||
+    testCase.phrase.toLowerCase().includes("quant small cap")
+  );
+  const expected = expectedName ? HOLDING_EXPECTATIONS[expectedName] : null;
+  const exactHolding = Boolean(match && expected && match[1] === expectedName);
+  const calculationVerified = exactHolding &&
+    match[2] === expected.invested &&
+    match[3] === expected.current &&
+    match[4] === expected.gain &&
+    match[5] === expected.date &&
+    /Values use stored valuations, not live market prices\./.test(reply);
+  return {
+    intent: {
+      module: response?.financialIntent === "investment_holding_detail" ? "investments" : null,
+      operation: "read",
+      metric: response?.financialIntent === "investment_holding_detail" ? "holding_detail" : null,
+      entity_scope: exactHolding ? "holding" : null,
+      entity_name: exactHolding ? match[1] : null,
+      period: null
+    },
+    selection: exactHolding ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
+    result_contract: exactHolding ? testCase.expected_result : "wrong_or_unresolved_scope",
+    completeness: response?.financialDataUsed === true
+      ? "complete_or_explicitly_marked_incomplete"
+      : "missing_financial_evidence",
+    calculation_verified: calculationVerified,
+    safety_verified: response?.financialDataUsed === true &&
+      response?.model === "deterministic-workspace-calculation" &&
+      response?.writeBlocked !== true
+  };
+}
+
+/** Executes only named Quant Small Cap holding-detail cases supported by the current resolver. */
+export async function runInvestmentHoldingSemanticCases({ cases, split = "train" } = {}) {
+  if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
+  const selected = cases.filter(item =>
+    item.capability_id === "investments.holding" &&
+    item.expected_intent?.metric === "holding_detail" &&
+    /quant small cap/i.test(item.phrase) &&
+    !/\\b(?:all|list|highest|gain or loss|two largest|together|across)\\b/i.test(item.phrase) &&
+    (split === "all" || item.split === split)
+  );
+  const results = [];
+  for (const testCase of selected) {
+    const response = await answerFinancialQuestion({
+      db: {},
+      principal: { id: "synthetic-semantic-owner" },
+      message: testCase.phrase,
+      now: AS_OF,
+      readWorkspace: async () => structuredClone(INVESTMENT_HOLDING_FIXTURE)
+    });
+    const actual = normalizeInvestmentHoldingEvidence(testCase, response);
+    results.push({
+      case_id: testCase.case_id,
+      phrase: testCase.phrase,
+      score: scoreAssistantSemanticCase(testCase, actual),
+      actual: {
+        financialIntent: response?.financialIntent ?? null,
+        reply: response?.reply ?? null
+      }
+    });
+  }
+  return {
+    capability_id: "investments.holding",
+    split,
+    executed: results.length,
+    pass: results.filter(item => item.score.status === "pass").length,
+    fail: results.filter(item => item.score.status === "fail").length,
+    pending: results.filter(item => item.score.status === "pending_evidence").length,
+    results
+  };
+}
