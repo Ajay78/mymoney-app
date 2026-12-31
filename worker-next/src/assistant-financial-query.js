@@ -990,6 +990,7 @@ function resolveOutstandingFollowUp(message, history, collections, asOfDate) {
 export async function answerFinancialQuestion({ db, principal, message, conversationHistory = [], now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
   const intent = chooseIntent(message);
   const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|due)\b/i.test(message);
+  const mayBePoolQuery = /\b(?:funded the pool|added to the pool|transferred into the pool|pool funding)\b/i.test(message);
   const mayBeNamedInterest = /\binterest\b/i.test(message) && /\b(?:paid|received|from|by)\b/i.test(message);
   const mayBeLendingRanking = /\b(?:who|which borrower|person)\b/i.test(message) && /\b(?:repaid|paid back|repayment)\b/i.test(message) && /\b(?:most|highest|maximum|largest)\b/i.test(message);
   const mayBeOutstandingBorrowerList = /\b(?:borrowers|people)\b/i.test(message) && /\b(?:outstanding|owe|owing|unpaid|still owe)\b/i.test(message);
@@ -999,7 +1000,7 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const priorAssistant = Array.isArray(conversationHistory) ? conversationHistory.at(-1) : null;
   const mayBeOutstandingFollowUp = /^(?:the\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i.test(message.trim()) &&
     priorAssistant?.role === "assistant" && /I found multiple lending records for/i.test(priorAssistant.content);
-  if (!intent && !mayBeNamedOutstanding && !mayBeNamedInterest && !mayBeOutstandingFollowUp && !mayBeLendingRanking && !mayBeOutstandingBorrowerList && !mayBePeriodInterest && !mayBeAccountBalance && !mayBeAccountMovement) return null;
+  if (!intent && !mayBeNamedOutstanding && !mayBeNamedInterest && !mayBeOutstandingFollowUp && !mayBeLendingRanking && !mayBeOutstandingBorrowerList && !mayBePeriodInterest && !mayBeAccountBalance && !mayBeAccountMovement && !mayBePoolQuery) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
   const followUp = resolveOutstandingFollowUp(message, conversationHistory, snapshot.collections, asOfDate);
