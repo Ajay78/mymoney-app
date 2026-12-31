@@ -56,7 +56,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
   const accounts=rows(collections,"accounts").filter(isRecord);
   let account=null;
   if(accountMatch){
-    const target=norm(accountMatch[1]),matches=accounts.filter(a=>norm(a.name??a.accountName)===target);
+    const target=norm(accountMatch[1]),matches=accounts.filter(a=>{const name=norm(a.name??a.accountName);return name===target||name.startsWith(target+" ");});
     if(matches.length!==1)return {reply:matches.length?"I found more than one account with that name. Please specify the full account name.":"I couldn't find that account, so I haven't broadened the search.",intent:"transaction_search_detail",period:period.kind,warnings:[]};
     account=matches[0];
   }
@@ -89,7 +89,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
   const largest=/\b(?:largest|highest|biggest)\b/i.test(q);
   if(largest&&selected.length){selected.sort((a,b)=>b.amount-a.amount);const x=selected[0];return {reply:"Your largest matching "+x.tx.kind.toLowerCase()+" was "+money(x.amount)+" on "+x.tx.date+(x.category?" in "+x.category:"")+".",intent:"transaction_search_detail",period:period.kind,warnings};}
   if(countIntent)return {reply:selected.length+" matching transaction(s) found for "+period.label+".",intent:"transaction_search_detail",period:period.kind,warnings};
-  if(amountIntent)return {reply:"Your matching "+(kind??"")+" transactions for "+period.label+" total "+money(total)+" across "+selected.length+" record(s).",intent:"transaction_search_detail",warnings};
+  if(amountIntent)return {reply:"Your matching "+(kind??"")+" transactions for "+period.label+" total "+money(total)+" across "+selected.length+" record(s).",intent:"transaction_search_detail",period:period.kind,warnings};
   if(!selected.length)return {reply:"No matching transactions were found for "+period.label+".",intent:"transaction_search_detail",warnings};
   const lines=selected.slice(0,10).map((item,index)=>(index+1)+". "+item.tx.date+" — "+item.tx.kind+" "+money(item.amount)+(item.category?" · "+item.category:"")+(item.merchant?" · "+item.merchant:"")+(item.note?" · "+item.note:""));
   return {reply:"Matching transactions for "+period.label+": "+lines.join("; ")+(selected.length>10?"; and "+(selected.length-10)+" more":"")+".",intent:"transaction_search_detail",warnings};
