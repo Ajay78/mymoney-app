@@ -3,7 +3,7 @@
 **Status:** Foundation semantic gold set, version 1.0.0  
 **Location:** `worker-next/src/assistant-semantic-test-bank.json`  
 **Data policy:** Synthetic fixtures only. No production financial records or live owner data.  
-**Execution status:** Corpus integrity is automated. Deterministic execution adapters exercise account balance, account directory, account movement (one supported train case), named borrower, Lending Pool current balance (one train and one held-out case) plus 21 supported funding/movement/adjustment/reconciliation cases across train and held-out splits, and individual investment holding against isolated synthetic workspaces. Other capability families remain contracts awaiting their own adapters.
+**Execution status:** Corpus integrity is automated. Deterministic execution adapters exercise account balance, account directory, account movement (three supported cases across train and held-out splits), named borrower, Lending Pool current balance (one train and one held-out case) plus 21 supported funding/movement/adjustment/reconciliation cases across train and held-out splits, individual investment holding, and three transaction-search cases (merchant, exact note and account/day filter) against isolated synthetic workspaces. Other capability families remain contracts awaiting their own adapters.
 
 ## Coverage snapshot
 
@@ -64,7 +64,7 @@ The adapters report pass/fail/pending per case and keep train and held-out runs 
 
 ## Test and evaluation gates
 
-The Node tests validate corpus integrity, volume, per-capability coverage, held-out split consistency, unique IDs/phrases, required case fields, scorer behaviour, and the account-balance, account-directory, account-movement, named-borrower, Lending Pool balance/funding/movement/reconciliation and investment-holding execution adapters. The semantic evaluator scores a normalized execution record on independent intent, entity scope, result/completeness, calculation and safety axes. Missing evidence remains pending; it is never silently counted as a pass.
+The Node tests validate corpus integrity, volume, per-capability coverage, held-out split consistency, unique IDs/phrases, required case fields, scorer behaviour, and the account-balance, account-directory, account-movement, named-borrower, Lending Pool balance/funding/movement/reconciliation, investment-holding/collection and transaction-search execution adapters. The semantic evaluator scores a normalized execution record on independent intent, entity scope, result/completeness, calculation and safety axes. Missing evidence remains pending; it is never silently counted as a pass.
 
 Do not collapse the dimensions into one accuracy percentage. A wrong account, borrower or write-safety result is a hard failure even if other dimensions pass.
 
@@ -78,3 +78,11 @@ The agreed targets remain separate:
 - Robustness executions: 3,000–5,000+ runs, including paraphrase, perturbation, ambiguity, malformed data and adversarial safety tests.
 
 These are targets, not current execution counts. No case should be reported as passing semantic execution until an actual intent/result has been evaluated against its expected contract.
+
+
+## Activity transaction-search execution (latest)
+- Added deterministic read-only transaction search for exact note text, merchant/payee, unique account scope, Cash Wallet, UPI, category tags, income/expense kind, current/previous month, named month, today/yesterday, current/previous week, amount thresholds, count/amount summaries and largest matching entry.
+- Lists are date ordered and capped at ten displayed records; totals use integer paise. Invalid transaction dates/amounts are excluded with an explicit partial-result warning.
+- Natural wording such as "Find my payment to Amazon last month" resolves the merchant target. Unknown or ambiguous account names fail closed rather than broadening to all accounts.
+- Existing Lending Pool and investment-category intents retain precedence; transaction routing requires an explicit transaction target and does not hijack aggregate account, pool, or investment queries.
+- Semantic execution currently supports MM-051 (Amazon payment, training), MM-054 (HDFC account yesterday, training) and MM-055 (exact note search, training). All three pass against an isolated transaction fixture. Other activity cases, including arbitrary date ranges, split-allocation category aggregation and richer merchant filters, remain pending.
