@@ -94,6 +94,7 @@ function poolEvents(collections, asOfDate) {
 function listEventLines(events) {
   return events.map(event => "- " + event.date + ": " + event.type + " " + money(event.amount) +
     (event.source === "Account" || event.source === "Cash" ? " (" + event.source + ": " + event.accountName + ")" : "") +
+    (event.type === "Adjustment" ? " (" + event.direction + ")" : "") +
     (event.description ? " — " + event.description : "")).join("\n");
 }
 
@@ -202,9 +203,10 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
   const asksSourceBreakdown = /\b(?:grouped by|each of my bank accounts|from each|from my bank accounts|from my bank account|from cash wallet|cash wallet rather than|payment mode)\b/i.test(query);
   if (asksFundingList || asksAdjustmentList || asksRecent) {
     const chosen = (asksFundingList ? events.filter(event => event.type === "Funding") :
+      asksAdjustmentList && asksWithdrawal ? events.filter(event => event.type === "Adjustment" || event.type === "Loan disbursement") :
       asksAdjustmentList ? events.filter(event => event.type === "Adjustment") : events).filter(event => !window || (event.date >= window.start && event.date <= window.end));
     const limited = asksRecent ? chosen.slice(0,5) : chosen.slice(0,50);
-    const title = asksFundingList ? "Lending Pool funding entries" : asksAdjustmentList ? "Lending Pool adjustments" : "Most recent Lending Pool movements";
+    const title = asksFundingList ? "Lending Pool funding entries" : asksAdjustmentList && asksWithdrawal ? "Lending Pool withdrawals and adjustments" : asksAdjustmentList ? "Lending Pool adjustments" : "Most recent Lending Pool movements";
     const reply = title + (window ? " from " + window.start + " to " + window.end : "") + ": " +
       (limited.length ? "\n" + listEventLines(limited) : " no matching recorded entries.") +
       (chosen.length > limited.length ? "\nShowing " + limited.length + " of " + chosen.length + " matching entries." : "") +
