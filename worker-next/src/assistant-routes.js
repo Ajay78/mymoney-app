@@ -45,7 +45,8 @@ export async function handleAssistantRequest(request,env,deps={}){
   if(financialConsent&&isFinancialIntelligenceEnabled(env)){
    const plan=await(deps.planFinancialQuestion||planFinancialQuestion)({AI:env.AI,model:MODEL,message,history});
    if(plan?.clarification)return reply({reply:plan.clarification,model:MODEL,financialDataUsed:false});
-   const plannedQuery=typeof plan?.query==="string"&&plan.query.trim()?plan.query.trim():message;
+   if(!plan||typeof plan.query!=="string"||!plan.query.trim())return reply({reply:"I couldn't confidently interpret that financial question. Please try rephrasing it.",model:MODEL,financialDataUsed:false});
+   const plannedQuery=plan.query.trim();
    const financialReply=await(deps.answerFinancialQuestion||answerFinancialQuestion)({db:env.DB,principal,message:plannedQuery,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
    if(financialReply)return reply(financialReply);
    return reply({reply:"I couldn't confidently map that question to a supported financial calculation. Could you rephrase what you'd like to know?",model:MODEL,financialDataUsed:false});
