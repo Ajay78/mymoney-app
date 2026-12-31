@@ -61,7 +61,7 @@ function poolEvents(collections, asOfDate) {
     const account = fund.accountId ? accounts.get(fund.accountId) : null;
     if (fund.sourceMode === "Account" && (!account || (account.accountType ?? account.type) === "Cash")) { incomplete = true; continue; }
     if (fund.sourceMode === "Cash" && fund.accountId && (!account || (account.accountType ?? account.type) !== "Cash")) { incomplete = true; continue; }
-    push({ id: fund.id, date: fund.date, type: "Funding", direction: "in", source: fund.sourceMode, accountName: account?.name ?? (fund.sourceMode === "Cash" ? "Cash Wallet" : "Bank account") });
+    push({ id: fund.id, date: fund.date, amount: fund.amount, type: "Funding", direction: "in", source: fund.sourceMode, accountName: account?.name ?? (fund.sourceMode === "Cash" ? "Cash Wallet" : "Bank account") });
   }
   for (const loan of rows(collections, "lendingLoans")) {
     if (!isRecord(loan)) { incomplete = true; continue; }
@@ -103,7 +103,7 @@ function listEventLines(events) {
  * principal outstanding are separate ledgers and are never added here.
  */
 export function lendingPoolDetail(query, collections, settings, asOfDate) {
-  if (!/\b(?:lending pool|pool cash|pool balance|funded the pool|added to the pool|transferred into the pool)\b/i.test(query)) return null;
+  if (!/\b(?:lending pool|pool cash|pool balance|pool funding entries|pool adjustments|pool movements|funded the pool|added to the pool|transferred into the pool)\b/i.test(query)) return null;
   const asksForReconciliation = /\b(?:reconcil|variance|unreconciled|reconcile)\b/i.test(query);
   if (asksForReconciliation) {
     return {
