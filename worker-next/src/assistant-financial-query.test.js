@@ -236,18 +236,38 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /expected outflows of ₹200\.00/);
     assert.match(result.reply, /estimated net cash flow of ₹800\.00/);
   });
-  it("returns only the named investment holding rather than the full portfolio", async () => {
+  it("resolves Quant Small Cap uniquely despite other small-cap holdings", async () => {
     const financialSnapshot = structuredClone(snapshot);
     financialSnapshot.collections.investmentHoldings = [
-      { id: "quant", name: "Quant Small Cap Fund Direct Growth", openingInvestedPaise: 100000, openingValuePaise: 120000, openingValuationDate: "2026-12-01" },
-      { id: "other-fund", name: "Other Equity Fund", openingInvestedPaise: 50000, openingValuePaise: 60000, openingValuationDate: "2026-12-01" }
+      { id: "quant", name: "Quant Small Cap Fund - Direct Plan - Growth Option", openingInvestedPaise: 100000, openingValuePaise: 120000, openingValuationDate: "2026-12-01" },
+      { id: "invesco", name: "Invesco India Small Cap Fund - Direct Plan - Growth", openingInvestedPaise: 50000, openingValuePaise: 60000, openingValuationDate: "2026-12-01" },
+      { id: "bandhan", name: "BANDHAN Small Cap Fund - Direct Plan - Growth", openingInvestedPaise: 40000, openingValuePaise: 45000, openingValuationDate: "2026-12-01" },
+      { id: "mirae", name: "Mirae Asset Midcap Fund - Direct Plan - Growth", openingInvestedPaise: 30000, openingValuePaise: 35000, openingValuationDate: "2026-12-01" }
     ];
-    const result = await answerFinancialQuestion({
-      ...options, message: "How much have I invested in Quant small cap?", readWorkspace: async () => financialSnapshot
-    });
+    for (const message of [
+      "How much have I invested in Quant small cap?",
+      "Current value of Quant small cap",
+      "Total value of investment Quant small cap fund",
+      "Quant small cap total value",
+      "Quant small cap"
+    ]) {
+      const result = await answerFinancialQuestion({ ...options, message, readWorkspace: async () => financialSnapshot });
+      assert.equal(result.financialIntent, "investment_holding_detail", message);
+      assert.match(result.reply, /Quant Small Cap Fund - Direct Plan - Growth Option.*current recorded value as of 2026-12-30: ₹1,200\.00/, message);
+      assert.doesNotMatch(result.reply, /Invesco|BANDHAN|Mirae/, message);
+    }
+  });
+
+  it("asks for clarification when a fund name is genuinely non-unique", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.investmentHoldings = [
+      { id: "invesco", name: "Invesco India Small Cap Fund", openingInvestedPaise: 100000, openingValuePaise: 120000, openingValuationDate: "2026-12-01" },
+      { id: "bandhan", name: "BANDHAN Small Cap Fund", openingInvestedPaise: 50000, openingValuePaise: 60000, openingValuationDate: "2026-12-01" }
+    ];
+    const result = await answerFinancialQuestion({ ...options, message: "Current value of small cap funds", readWorkspace: async () => financialSnapshot });
     assert.equal(result.financialIntent, "investment_holding_detail");
-    assert.match(result.reply, /Quant Small Cap Fund Direct Growth.*invested basis: ₹1,000\.00; current recorded value: ₹1,200\.00/);
-    assert.doesNotMatch(result.reply, /Other Equity Fund|₹1,500\.00|₹1,800\.00/);
+    assert.match(result.reply, /more than one investment holding/i);
+    assert.doesNotMatch(result.reply, /₹1,200\.00|₹600\.00/);
   });
 
   it("answers lending principal and recorded interest position", async () => {
