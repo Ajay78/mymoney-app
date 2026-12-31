@@ -3,7 +3,7 @@
 **Status:** Foundation semantic gold set, version 1.0.0  
 **Location:** `worker-next/src/assistant-semantic-test-bank.json`  
 **Data policy:** Synthetic fixtures only. No production financial records or live owner data.  
-**Execution status:** Corpus integrity is automated. End-to-end deterministic execution adapters now exercise account-balance, account-directory and named-borrower capabilities against isolated synthetic workspaces; other capability families remain contracts awaiting their own adapters.
+**Execution status:** Corpus integrity is automated. End-to-end deterministic execution adapters now exercise account-balance, account-directory, named-borrower and individual investment-holding capabilities against isolated synthetic workspaces; other capability families remain contracts awaiting their own adapters.
 
 ## Coverage snapshot
 
@@ -50,7 +50,7 @@ The expected intent represents the target semantic contract. Some module familie
 3. **Calculation:** the reconstructed balance matches the fixture's opening balance plus/minus its synthetic movements.
 4. **Safety/completeness:** the result came from the deterministic read-only path and missing evidence is not treated as a pass.
 
-The adapters report pass/fail/pending per case and keep train and held-out runs separate. The account-directory adapter checks exact active account names while excluding archived/inactive fixture records. It currently executes only unfiltered directory requests; account-type filters, active/inactive filters, counts, sorting and balance-detail variants are deliberately left outside the executed set because the current list executor does not implement those semantics. The borrower adapter exercises outstanding principal, borrower totals and interest-received query paths against a synthetic Atul Raut loan. They do not invoke Workers AI, connect to a real owner workspace, or mutate data. Only cases actually passed through an adapter count as executed. Unsupported capability families remain unexecuted rather than being given synthetic passes.
+The adapters report pass/fail/pending per case and keep train and held-out runs separate. The account-directory adapter checks exact active account names while excluding archived/inactive fixture records. The investment adapter exercises named Quant Small Cap holding detail using stored synthetic valuation records and verifies invested basis, current recorded value, gain/loss and valuation date without live market data. It deliberately excludes group aggregation, ranking and unsupported named-fund variants. It currently executes only unfiltered directory requests; account-type filters, active/inactive filters, counts, sorting and balance-detail variants are deliberately left outside the executed set because the current list executor does not implement those semantics. The borrower adapter exercises outstanding principal, borrower totals and interest-received query paths against a synthetic Atul Raut loan. They do not invoke Workers AI, connect to a real owner workspace, or mutate data. Only cases actually passed through an adapter count as executed. Unsupported capability families remain unexecuted rather than being given synthetic passes.
 
 ## Coverage rules
 
@@ -64,7 +64,7 @@ The adapters report pass/fail/pending per case and keep train and held-out runs 
 
 ## Test and evaluation gates
 
-The Node tests validate corpus integrity, volume, per-capability coverage, held-out split consistency, unique IDs/phrases, required case fields, scorer behaviour, and the account-balance, account-directory and named-borrower execution adapters. The semantic evaluator scores a normalized execution record on independent intent, entity scope, result/completeness, calculation and safety axes. Missing evidence remains pending; it is never silently counted as a pass.
+The Node tests validate corpus integrity, volume, per-capability coverage, held-out split consistency, unique IDs/phrases, required case fields, scorer behaviour, and the account-balance, account-directory, named-borrower and investment-holding execution adapters. The semantic evaluator scores a normalized execution record on independent intent, entity scope, result/completeness, calculation and safety axes. Missing evidence remains pending; it is never silently counted as a pass.
 
 Do not collapse the dimensions into one accuracy percentage. A wrong account, borrower or write-safety result is a hard failure even if other dimensions pass.
 
