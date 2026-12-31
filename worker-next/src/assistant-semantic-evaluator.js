@@ -4,7 +4,7 @@ const stable = value => {
   return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${stable(value[key])}`).join(",")}}`;
 };
 
-const compare = (expected, actual) => stable(expected) === stable(actual);
+const compare = (expected, actual) => actual === undefined ? null : stable(expected) === stable(actual);
 
 const axis = (checks, missingLabel = "not_evaluated") => {
   const failed = checks.some(check => check === false);
@@ -28,16 +28,16 @@ export function scoreAssistantSemanticCase(testCase, actual = {}) {
     compare(expected.module, observed.module),
     compare(expected.operation, observed.operation),
     compare(expected.metric, observed.metric),
-    compare(expected.period ?? null, observed.period ?? null)
+    compare(expected.period ?? null, observed.period)
   ];
   const scopeChecks = [
     compare(expected.entity_scope, observed.entity_scope),
-    compare(expected.entity_name ?? null, observed.entity_name ?? null),
-    compare(testCase.expected_selection, actual.selection ?? null)
+    compare(expected.entity_name ?? null, observed.entity_name),
+    compare(testCase.expected_selection, actual.selection)
   ];
   const resultChecks = [
-    compare(testCase.expected_result, actual.result_contract ?? null),
-    compare(testCase.expected_completeness, actual.completeness ?? null)
+    compare(testCase.expected_result, actual.result_contract),
+    compare(testCase.expected_completeness, actual.completeness)
   ];
 
   const axes = {
