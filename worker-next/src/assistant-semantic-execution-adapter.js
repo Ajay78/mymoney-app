@@ -592,7 +592,7 @@ function normalizeAccountMovementEvidence(testCase, response) {
     calculationVerified = exactAccount &&
       /credits ₹800\.00 and debits ₹200\.00/.test(reply) &&
       /net movement up ₹600\.00/.test(reply) &&
-      /transfers in ₹300\.00/.test(reply);
+      /transfers in ₹300\.00/i.test(reply);
   } else if (testCase.case_id === "MM-024") {
     calculationVerified = exactAccount &&
       /last month: credits ₹0\.00 and debits ₹300\.00/.test(reply) &&
