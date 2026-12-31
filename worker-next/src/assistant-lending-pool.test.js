@@ -51,6 +51,7 @@ describe("Lending Pool deterministic balance executor", () => {
     delete data.settings.lendingPoolOpeningBalance;
     const result = lendingPoolDetail("What is my Lending Pool balance?", data.collections, data.settings, "2026-12-31");
     assert.match(result.reply, /Lending Pool cash as of 2026-12-31: ₹1,225\.00/);
+    assert.match(result.reply, /Opening balance ₹1,000\.00; funding added ₹780\.00/);
   });
 
   it("marks malformed Pool events as partial instead of silently treating them as zero", () => {
