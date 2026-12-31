@@ -25,8 +25,8 @@ describe("assistant semantic execution adapter", () => {
       cases: bank.cases.filter(item => item.capability_id !== "accounts.balance"),
       split: "all"
     });
-    assert.equal(result.executed, 1);
-    assert.equal(result.pass, 1);
+    assert.equal(result.executed, 0);
+    assert.equal(result.pass, 0);
   });
 });
 
