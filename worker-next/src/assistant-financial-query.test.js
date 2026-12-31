@@ -59,6 +59,21 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /₹1,000\.00/);
     assert.match(result.reply, /₹900\.00/);
   });
+  it("matches a short named account code in natural wording without broadening to all accounts", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.accounts = [
+      { id: "au", name: "AU", type: "Savings", openingBalance: 3000 },
+      { id: "other", name: "Other Bank", type: "Savings", openingBalance: 9000 }
+    ];
+    financialSnapshot.collections.transactions = [];
+    const result = await answerFinancialQuestion({
+      ...options, message: "What is the balance of Account AU?", readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "account_balance_detail");
+    assert.match(result.reply, /balance for AU.*₹3,000\.00/);
+    assert.doesNotMatch(result.reply, /Other Bank|₹12,000/);
+  });
+
   it("answers account balances using account movements and excludes transfers from total cash", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "Show account balances" });
     assert.equal(result.financialIntent, "accounts");
@@ -149,6 +164,31 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /₹600\.00/);
     assert.match(result.reply, /₹2,000\.00/);
   });
+  it("counts only payments due in the requested calendar month", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.paymentCommitments.push({
+      id: "january-card", name: "Kotak UPI Card", amount: 7813, paidAmount: 0, dueDate: "2027-01-02", status: "pending"
+    });
+    const result = await answerFinancialQuestion({
+      ...options, message: "How many payments are due this month?", readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "payments");
+    assert.match(result.reply, /2 known payment\(s\) are due between 2026-12-30 and 2026-12-31/);
+    assert.doesNotMatch(result.reply, /Kotak UPI Card|2027-01-02/);
+  });
+
+  it("filters payment commitments to a named calendar month", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.paymentCommitments.push({
+      id: "january-card", name: "January Card", amount: 7813, paidAmount: 0, dueDate: "2027-01-02", status: "pending"
+    });
+    const result = await answerFinancialQuestion({
+      ...options, message: "How many payments are due in December 2026?", readWorkspace: async () => financialSnapshot
+    });
+    assert.match(result.reply, /between 2026-12-30 and 2026-12-31/);
+    assert.doesNotMatch(result.reply, /January Card|2027-01-02/);
+  });
+
   it("answers upcoming one-time and recurring commitments", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "What payments are coming up?" });
     assert.equal(result.financialIntent, "payments");
@@ -167,6 +207,20 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /Internet.*2026-12-30.*₹100\.00.*Mobile Bill.*2026-12-30.*₹250\.00/);
     assert.doesNotMatch(result.reply, /total|₹600\.00|Insurance/);
   });
+  it("estimates aggregate bank and Cash Wallet balance through next calendar month", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.transactions.push(
+      { id: "jan-income", kind: "Income", amount: 1000, date: "2027-01-01", accountId: "bank-1" },
+      { id: "jan-expense", kind: "Expense", amount: 200, date: "2027-01-15", accountId: "bank-1" }
+    );
+    const result = await answerFinancialQuestion({
+      ...options, message: "What is my projected account balance next month?", readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "projected_balance");
+    assert.match(result.reply, /estimated combined bank and Cash Wallet balance by 2027-01-31/);
+    assert.match(result.reply, /not an account-specific or live bank balance/);
+  });
+
   it("forecasts the next 30 days from future transactions and recurring schedules", async () => {
     const financialSnapshot = structuredClone(snapshot);
     financialSnapshot.collections.paymentCommitments = [];
@@ -182,6 +236,20 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /expected outflows of ₹200\.00/);
     assert.match(result.reply, /estimated net cash flow of ₹800\.00/);
   });
+  it("returns only the named investment holding rather than the full portfolio", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.investmentHoldings = [
+      { id: "quant", name: "Quant Small Cap Fund Direct Growth", openingInvestedPaise: 100000, openingValuePaise: 120000, openingValuationDate: "2026-12-01" },
+      { id: "other-fund", name: "Other Equity Fund", openingInvestedPaise: 50000, openingValuePaise: 60000, openingValuationDate: "2026-12-01" }
+    ];
+    const result = await answerFinancialQuestion({
+      ...options, message: "How much have I invested in Quant small cap?", readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "investment_holding_detail");
+    assert.match(result.reply, /Quant Small Cap Fund Direct Growth.*invested basis: ₹1,000\.00; current recorded value: ₹1,200\.00/);
+    assert.doesNotMatch(result.reply, /Other Equity Fund|₹1,500\.00|₹1,800\.00/);
+  });
+
   it("answers lending principal and recorded interest position", async () => {
     const result = await answerFinancialQuestion({ ...options, message: "How much money have I lent?" });
     assert.equal(result.financialIntent, "lending");
@@ -368,6 +436,10 @@ describe("read-only financial question engine", () => {
     const result = await answerFinancialQuestion({ ...options, message: "What is borrower ABC outstanding?", readWorkspace: async () => financialSnapshot });
     assert.match(result.reply, /multiple lending records/i);
     assert.match(result.reply, /2026-11-30.*₹5,000\.00.*2026-12-01.*₹2,000\.00.*Education/);
+    assert.equal(result.interaction.type, "loan_choice");
+    assert.deepEqual(result.interaction.options.map(option => option.value), ["The first one", "The second one"]);
+    assert.equal(result.interaction.options[1].purpose, "Education");
+    assert.equal(JSON.stringify(result.interaction).includes("loan-duplicate"), false);
   });
   it("answers borrower-name questions with names only, never lending totals", async () => {
     const financialSnapshot = structuredClone(snapshot);

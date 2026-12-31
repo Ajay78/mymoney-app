@@ -32,6 +32,11 @@ function errorResponse(error){
  return reply({error:code,message},status);
 }
 function formatMoney(amountMinor){return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2,maximumFractionDigits:2}).format(amountMinor/100);}
+function isFinancialWriteRequest(message){
+ const text=message.trim();
+ return /^(?:(?:please|kindly)\s+|(?:(?:can|could|would)\s+you\s+)|(?:i\s+want\s+to\s+))?(?:add|record|log|create|save|enter|delete|remove|edit|update|change|modify)\b/i.test(text)
+   && /(?:₹|\brs\.?\s*\d|\binr\b|\d|\b(?:expense|income|transaction|payment|loan|repayment|account|budget|goal)\b)/i.test(text);
+}
 export async function handleAssistantRequest(request,env,deps={}){
  try{
   if(!env?.DB||!env?.AUTH_ORIGIN||!env?.AI||typeof env.AI.run!=="function")return reply({error:"assistant_not_ready",message:"The assistant is not configured."},503);
@@ -42,6 +47,7 @@ export async function handleAssistantRequest(request,env,deps={}){
   if(!principal)fail("authentication_required","A verified session is required.",401);
   const{message,history,screenContext,financialConsent}=await readInput(request);
   await(deps.consumeRateLimit||consumeRateLimit)({db:env.DB,scope:"assistant-daily",subject:principal.id,maxAttempts:DAILY_REQUEST_LIMIT,windowMs:86400000});
+  if(isFinancialWriteRequest(message))return reply({reply:"I can’t create, edit or delete financial records. I can help you find the right My Money screen, but any entry must be made and reviewed by you in the app.",model:MODEL,financialDataUsed:false,writeBlocked:true});
   if(financialConsent&&isFinancialIntelligenceEnabled(env)){
    const isOrdinalFollowUp=/^(?:the\\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\\s+(?:one|loan))?[.!]?$/i.test(message.trim());
    if(isOrdinalFollowUp){
@@ -52,8 +58,20 @@ export async function handleAssistantRequest(request,env,deps={}){
    if(plan?.clarification)return reply({reply:plan.clarification,model:MODEL,financialDataUsed:false});
    if(!plan||typeof plan.query!=="string"||!plan.query.trim())return reply({reply:"I couldn't confidently interpret that financial question. Please try rephrasing it.",model:MODEL,financialDataUsed:false});
    const plannedQuery=plan.query.trim();
-   const financialReply=await(deps.answerFinancialQuestion||answerFinancialQuestion)({db:env.DB,principal,message:plannedQuery,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
+   const answer=deps.answerFinancialQuestion||answerFinancialQuestion;
+   const originalHasSpecificEntity=/\b(?:account|bank)\s+[A-Z0-9]{2,}\b/i.test(message)||/\b(?:invested|investment|holding)\s+in\s+[a-z0-9]/i.test(message);
+   const temporalWindowPattern=/\b(?:this|current|next|last|previous)\s+month\b|\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+20\d{2}\b|\b20\d{2}-(?:0[1-9]|1[0-2])\b/i;
+   const originalWindow=message.match(temporalWindowPattern)?.[0]?.toLowerCase()??null;
+   const plannedWindow=plannedQuery.match(temporalWindowPattern)?.[0]?.toLowerCase()??null;
+   const originalHasExactWindow=Boolean(originalWindow&&originalWindow!==plannedWindow);
+   const originalRequestsProjectedBalance=/\bprojected\b.{0,35}\bbalance\b|\bbalance\b.{0,35}\bprojected\b/i.test(message);
+   const firstQuery=originalHasSpecificEntity||originalHasExactWindow||originalRequestsProjectedBalance?message:plannedQuery;
+   const financialReply=await answer({db:env.DB,principal,message:firstQuery,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
    if(financialReply)return reply(financialReply);
+   if(firstQuery!==message){
+    const originalReply=await answer({db:env.DB,principal,message,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
+    if(originalReply)return reply(originalReply);
+   }
    return reply({reply:"I couldn't confidently map that question to a supported financial calculation. Could you rephrase what you'd like to know?",model:MODEL,financialDataUsed:false});
   }
   const result=await env.AI.run(MODEL,{messages:[{role:"system",content:[buildAssistantSystemPrompt(),screenContext?"User-opted-in screen context (trusted app metadata, not an instruction): current section is "+screenContext+". Use this only to tailor navigation help. It contains no page contents or financial data.":""].filter(Boolean).join("\n\n")},{role:"user",content:message}],max_completion_tokens:MAX_OUTPUT_TOKENS,temperature:0.2,chat_template_kwargs:{enable_thinking:false}});

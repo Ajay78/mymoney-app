@@ -36,6 +36,12 @@
 .assistant-composer button { width: 44px; height: 44px; display: grid; place-items: center; flex: 0 0 auto; border: 0; border-radius: 12px; background: #c7f36b; color: #172b36; cursor: pointer; }
 .assistant-composer button:disabled { opacity: .45; cursor: default; }
 .assistant-composer svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+ .assistant-quick-actions { padding: 10px 14px 8px; border-bottom: 1px solid var(--line, #e2e8e4); background: var(--surface, #fff); }
+.assistant-quick-actions-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 12px; font-weight: 700; }
+.assistant-quick-actions-heading span { color: var(--muted, #78877f); font-size: 10px; font-weight: 500; text-align: right; }
+.assistant-quick-actions-list { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 3px; scrollbar-width: thin; }
+.assistant-quick-actions-list button { flex: 0 0 auto; max-width: 220px; border: 1px solid var(--line, #dce4df); border-radius: 12px; background: var(--surface, #fff); color: inherit; padding: 8px 10px; font: inherit; font-size: 12px; text-align: left; white-space: normal; }
+.assistant-quick-actions-list button:disabled { opacity: .55; }
 .assistant-footer { padding: 0 14px 11px; color: var(--muted, #78877f); font-size: 10px; text-align: center; }
 @media (max-width: 640px) {
  .assistant-launcher { right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); min-width: 52px; height: 52px; }
@@ -45,3 +51,10 @@
  .assistant-panel { animation: assistant-in .16s ease-out; }
  @keyframes assistant-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 }
+
+.assistant-choice-list { display: grid; gap: 7px; margin-top: 10px; }
+.assistant-choice-list button { display: grid; gap: 4px; width: 100%; padding: 10px 11px; border: 1px solid var(--line, #dce4df); border-radius: 11px; background: var(--surface, #fff); color: var(--text, #172b36); font: inherit; text-align: left; cursor: pointer; }
+.assistant-choice-list button:disabled { opacity: .55; cursor: default; }
+.assistant-choice-title { font-size: 12px; font-weight: 750; }
+.assistant-choice-meta { color: var(--muted, #78877f); font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.assistant-choice-action { display: flex; justify-content: space-between; align-items: center; margin-top: 3px; color: var(--text, #172b36); font-size: 11px; font-weight: 700; }
