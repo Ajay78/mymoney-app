@@ -210,7 +210,7 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
   const asksWithdrawal = /\b(?:withdrawn|withdrawals|withdraw|money out|taken out)\b/i.test(query);
   const asksNetMovement = /\bnet movement\b/i.test(query);
   const asksOpening = /\bopening balance\b/i.test(query);
-  const asksSourceBreakdown = /\b(?:grouped by|each of my bank accounts|from each|from my bank accounts|from my bank account|from cash wallet|cash wallet rather than|payment mode)\b/i.test(query);
+  const asksSourceBreakdown = /\b(?:grouped by|each of my bank accounts|from each|from my bank accounts|from my bank account|my own bank accounts|my own bank account|from cash wallet|cash wallet rather than|payment mode)\b/i.test(query);
   if (asksFundingList || asksAdjustmentList || asksRecent) {
     const chosen = (asksFundingList ? events.filter(event => event.type === "Funding") :
       asksAdjustmentList && asksWithdrawal ? events.filter(event => event.type === "Adjustment" || event.type === "Loan disbursement") :
@@ -233,7 +233,7 @@ export function lendingPoolDetail(query, collections, settings, asOfDate) {
     const byAccount = new Map();
     for (const event of accountFunds) byAccount.set(event.accountName,add(byAccount.get(event.accountName) ?? 0,event.amount));
     let detail = "Account funding " + money(accountTotal) + "; Cash Wallet funding " + money(cashTotal) + ".";
-    if (/\b(?:from my bank accounts|from my bank account|each of my bank accounts|from each)\b/i.test(query)) {
+    if (/\b(?:from my bank accounts|from my bank account|my own bank accounts|my own bank account|each of my bank accounts|from each)\b/i.test(query)) {
       detail += " Bank-account sources: " + (byAccount.size ? [...byAccount.entries()].map(([name,value])=>name + " " + money(value)).join("; ") : "none recorded") + ".";
     }
     if (/\b(?:cash wallet|payment mode|grouped by)\b/i.test(query)) {
