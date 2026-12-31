@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import bank from "./assistant-semantic-test-bank.json" with { type: "json" };
-import { runAccountBalanceSemanticCases, runNamedBorrowerSemanticCases, runAccountDirectorySemanticCases, runInvestmentHoldingSemanticCases, runAccountMovementSemanticCases, runLendingPoolSemanticCases } from "./assistant-semantic-execution-adapter.js";
+import { runAccountBalanceSemanticCases, runNamedBorrowerSemanticCases, runAccountDirectorySemanticCases, runInvestmentHoldingSemanticCases, runAccountMovementSemanticCases, runLendingPoolSemanticCases, runLendingPoolMovementSemanticCases } from "./assistant-semantic-execution-adapter.js";
 
 describe("assistant semantic execution adapter", () => {
   it("executes train account-balance cases against an isolated synthetic workspace", async () => {
@@ -123,5 +123,23 @@ describe("Lending Pool semantic execution adapter", () => {
     assert.equal(result.pass, 1);
     assert.equal(result.fail, 0);
     assert.equal(result.pending, 0);
+  });
+});
+
+
+describe("Lending Pool funding and movement semantic execution adapter", () => {
+  it("executes only implemented train funding, withdrawal, adjustment and movement cases", async () => {
+    const result = await runLendingPoolMovementSemanticCases({ cases: bank.cases, split: "train" });
+    assert.ok(result.executed >= 10);
+    assert.ok(result.pass >= 10, "implemented Lending Pool movement cases must pass");
+    assert.equal(result.executed, result.pass + result.fail + result.pending);
+    assert.ok(result.results.every(item => item.case_id && item.score.axes));
+  });
+
+  it("keeps implemented held-out source and movement cases separate", async () => {
+    const result = await runLendingPoolMovementSemanticCases({ cases: bank.cases, split: "held_out" });
+    assert.ok(result.executed >= 2);
+    assert.ok(result.pass >= 2);
+    assert.equal(result.executed, result.pass + result.fail + result.pending);
   });
 });
