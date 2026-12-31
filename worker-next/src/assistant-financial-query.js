@@ -1,3 +1,4 @@
+import { transactionSearchDetail } from "./assistant-transaction-search.js";
 import { accountMovementDetail } from "./assistant-account-movement.js";
 import { readAuthorizedFinancialWorkspace } from "./assistant-financial-read.js";
 import { lendingPoolDetail } from "./assistant-lending-pool.js";
@@ -1045,12 +1046,15 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const mayBeAccountBalance = /\b(?:account|bank|cash)\b.*\bbalance\b|\bbalance\b.*\b(?:account|bank|cash)\b/i.test(message);
   const hasAccountMovementScope = /\b(?:account|bank)\b/i.test(message) || /\bbalance\b.*\bchange(?:d)?\b/i.test(message);
   const mayBeAccountMovement = (hasAccountMovementScope || /\b(?:transfer(?:s)?\s+(?:in|out)|credits?|debits?|withdrawals?|deposits?)\b/i.test(message)) && /\b(?:movement|moving|credits?|debits?|withdrawals?|deposits?|transfers?|inflow|outflow|money in|money out|income and expenses|balance change|balance changed)\b/i.test(message);
+  const mayBeTransactionSearch = /\b(?:find|search|show|list|which|how many|count|largest|highest|total|how much)\b/i.test(message) && /\b(?:transaction|transactions|expense|expenses|income|salary|payment|payments|merchant|notes?|category|account|cash wallet|upi)\b/i.test(message);
   const priorAssistant = Array.isArray(conversationHistory) ? conversationHistory.at(-1) : null;
   const mayBeOutstandingFollowUp = /^(?:the\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i.test(message.trim()) &&
     priorAssistant?.role === "assistant" && /I found multiple lending records for/i.test(priorAssistant.content);
-  if (!intent && !mayBeNamedOutstanding && !mayBeNamedInterest && !mayBeOutstandingFollowUp && !mayBeLendingRanking && !mayBeOutstandingBorrowerList && !mayBePeriodInterest && !mayBeAccountBalance && !mayBeAccountMovement && !mayBePoolQuery) return null;
+  if (!intent && !mayBeTransactionSearch && !mayBeNamedOutstanding && !mayBeNamedInterest && !mayBeOutstandingFollowUp && !mayBeLendingRanking && !mayBeOutstandingBorrowerList && !mayBePeriodInterest && !mayBeAccountBalance && !mayBeAccountMovement && !mayBePoolQuery) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
+  const transactionDetail = transactionSearchDetail(message, snapshot.collections, asOfDate);
+  if (transactionDetail) return Object.freeze({ reply: transactionDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: transactionDetail.intent, asOfDate, warnings: Object.freeze(transactionDetail.warnings ?? []) });
   const followUp = resolveOutstandingFollowUp(message, conversationHistory, snapshot.collections, asOfDate);
   if (followUp) return Object.freeze({ reply: followUp.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: followUp.intent, asOfDate, warnings: Object.freeze([]) });
   const poolDetail = lendingPoolDetail(message, snapshot.collections, snapshot.settings, asOfDate);
