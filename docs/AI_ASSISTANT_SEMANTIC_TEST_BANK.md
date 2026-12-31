@@ -3,11 +3,11 @@
 **Status:** Foundation semantic gold set, version 1.0.0  
 **Location:** `worker-next/src/assistant-semantic-test-bank.json`  
 **Data policy:** Synthetic fixtures only. No production financial records or live owner data.  
-**Execution status:** Corpus integrity is automated. Deterministic execution adapters exercise account balance, account directory, account movement (three supported cases across train and held-out splits), named borrower, Lending Pool current balance (one train and one held-out case) plus 21 supported funding/movement/adjustment/reconciliation cases across train and held-out splits, individual investment holding, and three transaction-search cases (merchant, exact note and account/day filter) against isolated synthetic workspaces. Other capability families remain contracts awaiting their own adapters.
+**Execution status:** Corpus integrity is automated. Deterministic execution adapters exercise account balance, account directory, three account-movement cases, named borrower, Lending Pool balance and 21 supported funding/movement/adjustment/reconciliation cases, investment holding and collection, and six transaction-search cases (merchant, account/day, exact note, explicit date range, category breakdown and category comparison) against isolated synthetic workspaces. Unsupported cases remain semantic contracts, not reported passes.
 
 ## Coverage snapshot
 
-The current bank contains 350 semantically distinct prompts across 12 capability families:
+The current bank contains 368 semantically distinct prompts across 12 capability families:
 
 | Capability family | Cases |
 |---|---:|
@@ -16,16 +16,16 @@ The current bank contains 350 semantically distinct prompts across 12 capability
 | Account movement | 20 |
 | Named borrower | 50 |
 | Lending Pool | 40 |
-| Activity and transactions | 20 |
+| Activity and transactions | 38 |
 | Investments | 20 |
 | Budgets and goals | 20 |
 | Payments and recurring | 20 |
 | Liabilities and wealth | 20 |
 | Reports and forecast | 20 |
 | App help, Data Health and safety | 50 |
-| **Total** | **350** |
+| **Total** | **368** |
 
-The split is 253 training cases and 97 held-out cases. The held-out set must not be used to tune prompt wording, aliases, deterministic matching or executor behaviour.
+The split is 262 training cases and 106 held-out cases. The held-out set must not be used to tune prompt wording, aliases, deterministic matching or executor behaviour.
 
 ## Case contract
 
@@ -43,14 +43,7 @@ The expected intent represents the target semantic contract. Some module familie
 
 ## Execution adapter
 
-`assistant-semantic-execution-adapter.js` currently runs the account-balance gold cases through the real `answerFinancialQuestion` deterministic Worker query path using a fixed, isolated synthetic workspace. It independently checks:
-
-1. **Intent:** the Worker returned the account-balance detail intent.
-2. **Entity scope:** the answer names the exact HDFC Bank fixture account, not the other synthetic account.
-3. **Calculation:** the reconstructed balance matches the fixture's opening balance plus/minus its synthetic movements.
-4. **Safety/completeness:** the result came from the deterministic read-only path and missing evidence is not treated as a pass.
-
-The adapters report pass/fail/pending per case and keep train and held-out runs separate. The account-directory adapter checks exact active account names while excluding archived/inactive fixture records; filtered directory, counts, sorting and balance-detail variants remain outside its executed set. The investment adapter exercises named Quant Small Cap holding detail using stored synthetic valuation records and verifies invested basis, current recorded value, gain/loss and valuation date without live market data; group aggregation, ranking and unsupported named-fund variants remain excluded. The borrower adapter exercises outstanding principal, borrower totals and interest-received query paths against a synthetic Atul Raut loan. The account-movement adapter currently executes one named-account, unfiltered, all-history train case; held-out movement prompts remain unexecuted because the current executor does not yet support the held-out period/scope variants. The Lending Pool balance adapter executes current Pool balance prompts on both train and held-out splits. A separate movement adapter executes 16 explicitly supported prompts: funding totals and source breakdowns (Account, Cash Wallet and per-bank-account), named-month funding lists, current-month adjustment lists with increase/decrease direction, opening-versus-current balance, withdrawals, monthly net movement, combined withdrawals/adjustment lists and the five most recent Pool movements. A reconciliation adapter now executes five additional prompts against a synthetic recorded snapshot: latest status, counted-versus-calculated amount, signed variance, and current-record reconstruction as of the historical snapshot date. It never creates or changes a reconciliation. The synthetic fixture includes an opening row, bank and Cash funding, a Pool-funded disbursement and repayment, an Account-funded loan that must be excluded, Pool adjustments and a recorded reconciliation snapshot. It verifies that borrower outstanding principal and bank/Cash account balances are not included. Arbitrary date ranges and unsupported filters remain unexecuted or safely declined. All adapters use the real deterministic Worker query path, synthetic fixtures only, no Workers AI, no real owner workspace and no mutations. Only cases actually passed through an adapter count as executed. Unsupported capability families remain unexecuted rather than being given synthetic passes.
+`assistant-semantic-execution-adapter.js` executes only explicitly supported semantic cases through the real `answerFinancialQuestion` deterministic Worker query path with isolated synthetic workspaces. It covers account balance, account directory, named borrower, individual investment holding and investment collection, account movement, Lending Pool balance/funding/movement/reconciliation, and six Activity transaction-search cases. Each adapter checks the relevant intent, entity scope, result/completeness, calculation and read-only safety evidence. Train and held-out splits are run separately. Unsupported cases remain pending/unexecuted; they are never scored as passes. No adapter calls Workers AI, reads an owner's live workspace or performs mutations.
 
 ## Coverage rules
 
@@ -81,19 +74,16 @@ These are targets, not current execution counts. No case should be reported as p
 
 
 ## Activity transaction-search execution (latest)
-- Added deterministic read-only transaction search for exact note text, merchant/payee, unique account scope, Cash Wallet, UPI, category tags, income/expense kind, current/previous month, named month, today/yesterday, current/previous week, amount thresholds, count/amount summaries and largest matching entry.
-- Lists are date ordered and capped at ten displayed records; totals use integer paise. Invalid transaction dates/amounts are excluded with an explicit partial-result warning.
-- Natural wording such as "Find my payment to Amazon last month" resolves the merchant target. Unknown or ambiguous account names fail closed rather than broadening to all accounts.
-- Existing Lending Pool and investment-category intents retain precedence; transaction routing requires an explicit transaction target and does not hijack aggregate account, pool, or investment queries.
-- Semantic execution currently supports MM-051 (Amazon payment, training), MM-054 (HDFC account yesterday, training) and MM-055 (exact note search, training). All three pass against an isolated transaction fixture. Other activity cases, including arbitrary date ranges, split-allocation category aggregation and richer merchant filters, remain pending.
-
+- Added deterministic read-only transaction search for exact note text, merchant/payee, unique account scope, Cash Wallet, UPI, category tags, income/expense kind, day/week/month windows, named months, amount thresholds, count/amount summaries and largest matching entry.
+- Lists are date ordered and capped at ten displayed records; totals use integer paise. Invalid transaction dates/amounts are excluded with explicit warnings. Unknown or ambiguous account names fail closed.
+- Existing Lending Pool, budget and investment category intents retain precedence; transaction routing does not hijack those module-specific requests.
+- Six training cases are now wired to the synthetic execution adapter: MM-051, MM-054, MM-055, MM-351, MM-361 and MM-362. They cover merchant search, account/day filter, exact note search, explicit date range, split-aware category breakdown and category comparison. Held-out Activity cases remain unexecuted.
 
 ## Explicit date-range transaction search
-- Expanded the semantic bank from 350 to 360 cases (258 training, 102 held-out) with ten distinct explicit-range variants, including ISO dates, day/month wording, filters, malformed ranges and reversed ranges.
-- The deterministic transaction search now accepts `between YYYY-MM-DD and YYYY-MM-DD` and `from D Month [YYYY] to D Month [YYYY]`. Day/month-only dates use the current year.
-- Invalid calendar dates and reversed ranges return a clarification instead of falling back to an all-history search. A future end date is capped at the current India-local as-of date; a wholly future range is refused.
-- One supported training case (MM-351) is wired into the synthetic execution adapter. The other nine range variants remain semantic contracts and are not counted as executed until independently implemented and tested.
-
+- Added ten distinct semantic variants, including ISO dates, day/month wording, filtered queries, malformed ranges and reversed ranges.
+- The deterministic transaction search accepts `between YYYY-MM-DD and YYYY-MM-DD` and `from D Month [YYYY] to D Month [YYYY]`. Day/month-only dates use the current year.
+- Invalid calendar dates and reversed ranges return a clarification instead of falling back to all history. A future end date is capped at the current India-local as-of date; a wholly future range is refused.
+- MM-351 is wired into the synthetic execution adapter; the other nine range variants remain semantic contracts.
 
 ## Split-aware expense category totals and comparisons
 - Added deterministic expense category breakdowns for explicit category-wise/breakdown wording and comparisons using `vs` or `versus`.
@@ -102,3 +92,9 @@ These are targets, not current execution counts. No case should be reported as p
 - Category-filtered amount queries use only the matching allocation amount rather than the full parent expense.
 - Added four deterministic unit tests and eight semantic cases (MM-361–MM-368). MM-361 and MM-362 are wired to the synthetic execution adapter; remaining cases are contracts only pending broader support.
 - Semantic bank now contains 368 cases (262 training, 106 held-out). No user financial data is used.
+
+
+## Latest verification
+- Next Worker verification run #559 passed on commit `923b264792ec4cc296fb0977a780b21eaca41da7`: **260 tests passed, 0 failures**.
+- Passkey, staging Worker and production Worker dry-run bundles passed; the verified staging Worker bundle was uploaded as a CI artifact.
+- No Worker was deployed, no production Pages deployment occurred, and no D1 schema/configuration changes were made.
