@@ -26,13 +26,13 @@ describe("account movement deterministic executor",()=>{
     assert.equal(result.intent,"account_movement_detail");
     assert.match(result.reply,/credits ₹5,500\.00/);
     assert.match(result.reply,/debits ₹2,000\.00/);
-    assert.match(result.reply,/transfers in ₹300\.00, transfers out ₹800\.00/);
+    assert.match(result.reply,/Transfers in ₹300\.00, transfers out ₹800\.00/);
     assert.match(result.reply,/adjustments in ₹200\.00/);
   });
   it("excludes another account's activity and earlier months",()=>{
     const result=accountMovementDetail("Show credits and debits in my HDFC Bank account last month.",fixture().collections,"2026-12-31");
-    assert.match(result.reply,/credits ₹0\\.00/);
-    assert.match(result.reply,/debits ₹900\\.00/);
+    assert.match(result.reply,/credits ₹0\.00/);
+    assert.match(result.reply,/debits ₹900\.00/);
   });
   it("asks for clarification when account identity is ambiguous",()=>{
     const data=fixture().collections; data.accounts.push({id:"hdfc-current",name:"HDFC Current",type:"Current",openingBalance:1000});
@@ -48,7 +48,7 @@ describe("account movement deterministic executor",()=>{
   it("is wired into the real read-only Worker financial query path",async()=>{
     const response=await answerFinancialQuestion({db:{},principal:{id:"synthetic-owner"},message:"Break down the money moving in and out of my HDFC account this month.",now:AS_OF,readWorkspace:async()=>({workspaceRevision:1,collections:fixture().collections,diagnostics:{structuralIssueCount:0,financialIssueCount:0}})});
     assert.equal(response.financialIntent,"account_movement_detail");
-    assert.match(response.reply,/transfers in ₹300\.00/);
+    assert.match(response.reply,/Transfers in ₹300\.00/);
     assert.equal(response.model,"deterministic-workspace-calculation");
   });
 });
