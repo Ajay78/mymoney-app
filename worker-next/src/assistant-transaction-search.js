@@ -127,6 +127,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
   const merchantMatch=q.match(/\bmerchant\s+['"]?([a-z0-9 &.-]+?)['"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i) ?? q.match(/\b(?:payment|payments|purchase|purchases|transaction|transactions)\s+(?:made\s+)?to\s+['"]?([a-z0-9 &.-]+?)['"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i) ?? q.match(/\b(?:paid|pay)\s+to\s+['"]?([a-z0-9 &.-]+?)['"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i) ?? q.match(/\b(?:how\s+often|how\s+many\s+times)\s+(?:did\s+i\s+)?pay\s+['"]?([a-z0-9 &.-]+?)['"]?(?:[?.!,]|$)/i);
   const accountMatch=q.match(/\b(?:from|in)\s+(?:my\s+)?([a-z0-9 &.-]+?)\s+account\b/i);
   const wallet=/\bcash wallet\b/i.test(q);
+  const cashMode=/\bcash\s+(?:expenses?|payments?|purchases?)\b/i.test(q) || /\bpaid\s+in\s+cash\b/i.test(q);
   const upi=/\bupi\b/i.test(q);
   const thresholdMatch=q.match(/\b(?:above|over|greater than|more than)\s+₹?\s*([\d,]+(?:\.\d{1,2})?)/i);
   const threshold=thresholdMatch?paise(Number(thresholdMatch[1].replace(/,/g,""))):null;
@@ -164,6 +165,7 @@ export function transactionSearchDetail(query, collections, asOfDate) {
     if(merchantMatch&&!norm(merchant).includes(norm(merchantMatch[1])))continue;
     if(account&&tx.accountId!==account.id)continue;
     if(wallet&&!/cash/i.test(String(tx.paymentMode??tx.sourceMode??""))&&!accounts.some(a=>a.id===tx.accountId&&a.type==="Cash"))continue;
+    if(cashMode&&!/cash/i.test(String(tx.paymentMode??tx.paymentMethod??tx.sourceMode??"")))continue;
     if(upi&&!/upi/i.test(String(tx.paymentMode??tx.paymentMethod??"")))continue;
     if(threshold!==null&&matchedAmount<=threshold)continue;
     selected.push({tx,amount:matchedAmount,category:matchedCategory,merchant,note});
