@@ -12,10 +12,7 @@ const FIXTURE = Object.freeze({
     ],
     transactions: [
       { id: "synthetic-expense", kind: "Expense", amount: 1000, date: "2026-12-10", category: "Food", accountId: "synthetic-hdfc" },
-      { id: "synthetic-income", kind: "Income", amount: 500, date: "2026-12-11", category: "Salary", accountId: "synthetic-hdfc" },
-      { id: "synthetic-yesterday", kind: "Expense", amount: 75, date: "2026-12-30", category: "Travel", note: "Cab ride", accountId: "synthetic-hdfc" },
-      { id: "synthetic-insurance-note", kind: "Expense", amount: 1250, date: "2026-12-09", category: "Insurance", note: "Annual premium", accountId: "synthetic-hdfc" },
-      { id: "synthetic-amazon", kind: "Expense", amount: 2400, date: "2026-11-15", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc" }
+      { id: "synthetic-income", kind: "Income", amount: 500, date: "2026-12-11", category: "Salary", accountId: "synthetic-hdfc" }
     ],
     cashAdjustments: [],
     lendingLoans: [],
@@ -616,9 +613,15 @@ export async function runTransactionSearchSemanticCases({ cases, split = "train"
     supportedIds.has(item.case_id) && (split === "all" || item.split === split));
   const results = [];
   for (const testCase of selected) {
+    const fixture = structuredClone(FIXTURE);
+    fixture.collections.transactions.push(
+      { id: "synthetic-yesterday", kind: "Expense", amount: 75, date: "2026-12-30", category: "Travel", note: "Cab ride", accountId: "synthetic-hdfc" },
+      { id: "synthetic-insurance-note", kind: "Expense", amount: 1250, date: "2026-12-09", category: "Insurance", note: "Annual premium", accountId: "synthetic-hdfc" },
+      { id: "synthetic-amazon", kind: "Expense", amount: 2400, date: "2026-11-15", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc" }
+    );
     const response = await answerFinancialQuestion({
       db: {}, principal: { id: "synthetic-semantic-owner" }, message: testCase.phrase, now: AS_OF,
-      readWorkspace: async () => structuredClone(FIXTURE)
+      readWorkspace: async () => fixture
     });
     const actual = normalizeTransactionSearchEvidence(testCase, response);
     results.push({ case_id: testCase.case_id, phrase: testCase.phrase, score: scoreAssistantSemanticCase(testCase, actual), actual: { financialIntent: response?.financialIntent ?? null, reply: response?.reply ?? null } });
