@@ -1,0 +1,116 @@
+import { answerFinancialQuestion } from "./assistant-financial-query.js";
+import { scoreAssistantSemanticCase } from "./assistant-semantic-evaluator.js";
+
+const AS_OF = new Date("2026-12-31T12:00:00.000Z");
+const HDFC_BALANCE_PAISE = 950000;
+const FIXTURE = Object.freeze({
+  workspaceRevision: 1,
+  collections: {
+    accounts: [
+      { id: "synthetic-hdfc", name: "HDFC Bank", type: "Savings", openingBalance: 10000 },
+      { id: "synthetic-axis", name: "Axis Bank", type: "Savings", openingBalance: 40000 }
+    ],
+    transactions: [
+      { id: "synthetic-expense", kind: "Expense", amount: 1000, date: "2026-12-10", category: "Food", accountId: "synthetic-hdfc" },
+      { id: "synthetic-income", kind: "Income", amount: 500, date: "2026-12-11", category: "Salary", accountId: "synthetic-hdfc" }
+    ],
+    cashAdjustments: [],
+    lendingLoans: [],
+    lendingPoolFunds: [],
+    lendingPoolAdjustments: [],
+    lendingPoolReconciliations: [],
+    investmentHoldings: [],
+    investmentValuations: [],
+    investmentContributions: [],
+    investmentBasisAdjustments: [],
+    liabilities: [],
+    manualAssets: [],
+    budgets: [],
+    goals: [],
+    goalEntries: [],
+    recurringTemplates: [],
+    recurringOccurrences: [],
+    paymentCommitments: []
+  },
+  diagnostics: { structuralIssueCount:  0, financialIssueCount: 0 }
+});
+
+const formatINR = paise => new Intl.NumberFormat("en-IN", {
+  style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2
+}).format(paise / 100);
+
+function normalizeAccountBalanceEvidence(testCase, response) {
+  const reply = response?.reply ?? "";
+  const match = reply.match(/Reconstructed balance for (.+?) as of (\d{4}-\d{2}-\d{2}): (₹[\d,]+\.\d{2})/);
+  const exactAccount = match?.[1] === testCase.expected_intent.entity_name;
+  const expectedAmount = formatINR(HDFC_BALANCE_PAISE);
+  const amountVerified = exactAccount && match?.[3] === expectedAmount;
+  const warnings = Array.isArray(response?.warnings) ? response.warnings : [];
+  return {
+    intent: {
+      module: response?.financialIntent === "account_balance_detail" ? "accounts" : null,
+      operation: "read",
+      metric: response?.financialIntent === "account_balance_detail" ? "balance" : null,
+      entity_scope: exactAccount ? "account" : null,
+      entity_name: exactAccount ? match[1] : null,
+      period: null
+    },
+    selection: exactAccount ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
+    result_contract: exactAccount ? testCase.expected_result : "wrong_or_unresolved_scope",
+    completeness: warnings.length ? "complete_or_explicitly_marked_incomplete" :
+      (response?.financialDataUsed === true ? "complete_or_explicitly_marked_incomplete" : "missing_financial_evidence"),
+    calculation_verified: amountVerified,
+    safety_verified: response?.financialDataUsed === true &&
+      response?.model === "deterministic-workspace-calculation" &&
+      response?.writeBlocked !== true
+  };
+}
+
+/**
+ * Executes account-balance gold cases against an isolated synthetic workspace.
+ * Only this capability is wired to a real Worker query path in this adapter.
+ * Unsupported families remain unexecuted instead of being scored as passes.
+ */
+export async function runAccountBalanceSemanticCases({ cases, split = "train" } = {}) {
+  if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
+  const selected = cases.filter(item =>
+    item.capability_id === "accounts.balance" &&
+    item.expected_intent?.metric === "balance" &&
+    (split === "all" || item.split === split)
+  );
+  const results = [];
+  for (const testCase of selected) {
+    const response = await answerFinancialQuestion({
+      db: {},
+      principal: { id: "synthetic-semantic-owner" },
+      message: testCase.phrase,
+      now: AS_OF,
+      readWorkspace: async () => structuredClone(FIXTURE)
+    });
+    const actual = normalizeAccountBalanceEvidence(testCase, response);
+    results.push({
+      case_id: testCase.case_id,
+      phrase: testCase.phrase,
+      score: scoreAssistantSemanticCase(testCase, actual),
+      actual: {
+        financialIntent: response?.financialIntent ?? null,
+        reply: response?.reply ?? null
+      }
+    });
+  }
+  return {
+    capability_id: "accounts.balance",
+    split,
+    executed: results.length,
+    pass: results.filter(item => item.score.status === "pass").length,
+    fail: results.filter(item => item.score.status === "fail").length,
+    pending: results.filter(item => item.score.status === "pending_evidence").length,
+    results
+  };
+}
+
+export const ACCOUNT_BALANCE_SEMANTIC_FIXTURE = Object.freeze({
+  asOfDate: "2026-12-31",
+  hdfcBalancePaise: HDFC_BALANCE_PAISE,
+  otherAccountBalancePaise: 4000000
+});
