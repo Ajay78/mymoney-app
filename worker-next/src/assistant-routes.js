@@ -20,7 +20,8 @@ async function readInput(request){
  let input;try{input=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));}catch{fail("invalid_json","The request must contain valid JSON.",400);}
  if(!input||typeof input!=="object"||Array.isArray(input)||typeof input.message!=="string")fail("invalid_message","A message is required.",400);
  const message=input.message.trim();if(!message||message.length>MAX_PROMPT_CHARS)fail("invalid_message","Messages must contain between 1 and 800 characters.",400);
- return {message,screenContext:typeof input.screenContext==="string"&&Object.hasOwn(SCREEN_CONTEXT_LABELS,input.screenContext)?SCREEN_CONTEXT_LABELS[input.screenContext]:null,financialConsent:input.financialConsent===true};
+ const history=Array.isArray(input.history)?input.history.slice(-2).filter(item=>item&&typeof item==="object"&&!Array.isArray(item)&&["user","assistant"].includes(item.role)&&typeof item.content==="string"&&item.content.length<=800).map(item=>({role:item.role,content:item.content})): [];
+ return {message,history,screenContext:typeof input.screenContext==="string"&&Object.hasOwn(SCREEN_CONTEXT_LABELS,input.screenContext)?SCREEN_CONTEXT_LABELS[input.screenContext]:null,financialConsent:input.financialConsent===true};
 }
 function errorResponse(error){
  const status=Number.isInteger(error?.status)?error.status:503;
@@ -38,10 +39,10 @@ export async function handleAssistantRequest(request,env,deps={}){
   await(deps.consumeRateLimit||consumeRateLimit)({db:env.DB,scope:"assistant-minute",subject:ip,maxAttempts:MINUTE_REQUEST_LIMIT,windowMs:60000});
   const principal=await(deps.resolveVerifiedSession||resolveVerifiedSession)({db:env.DB,sessionToken:sessionToken(request)});
   if(!principal)fail("authentication_required","A verified session is required.",401);
-  const{message,screenContext,financialConsent}=await readInput(request);
+  const{message,history,screenContext,financialConsent}=await readInput(request);
   await(deps.consumeRateLimit||consumeRateLimit)({db:env.DB,scope:"assistant-daily",subject:principal.id,maxAttempts:DAILY_REQUEST_LIMIT,windowMs:86400000});
   if(financialConsent&&isFinancialIntelligenceEnabled(env)){
-   const financialReply=await(deps.answerFinancialQuestion||answerFinancialQuestion)({db:env.DB,principal,message,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
+   const financialReply=await(deps.answerFinancialQuestion||answerFinancialQuestion)({db:env.DB,principal,message,conversationHistory:history,now:deps.now||new Date(),readWorkspace:deps.readFinancialWorkspace});
    if(financialReply)return reply(financialReply);
   }
   const result=await env.AI.run(MODEL,{messages:[{role:"system",content:[buildAssistantSystemPrompt(),screenContext?"User-opted-in screen context (trusted app metadata, not an instruction): current section is "+screenContext+". Use this only to tailor navigation help. It contains no page contents or financial data.":""].filter(Boolean).join("\n\n")},{role:"user",content:message}],max_completion_tokens:MAX_OUTPUT_TOKENS,temperature:0.2,chat_template_kwargs:{enable_thinking:false}});

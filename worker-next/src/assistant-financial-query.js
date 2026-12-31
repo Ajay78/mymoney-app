@@ -552,7 +552,7 @@ function lendingBorrowerName(loan) {
   }
   return null;
 }
-function borrowerOutstandingDetail(query, collections, asOfDate) {
+function borrowerOutstandingDetail(query, collections, asOfDate, selectedIndex = null) {
   if (!/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query)) return null;
   const loans = rows(collections, "lendingLoans");
   const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -566,9 +566,17 @@ function borrowerOutstandingDetail(query, collections, asOfDate) {
   const name = matchedNames.length === 1 ? matchedNames[0] : requestedEntityName(query);
   if (!name) return null;
   const matches = loans.filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
-  if (matches.length > 1) return { answer: "I found multiple lending records for " + name + ". Please specify which loan.", intent: "borrower_outstanding" };
   if (!matches.length) return { answer: "I couldn't find a borrower named " + name + " in your lending records.", intent: "borrower_outstanding" };
-  const loan = matches[0];
+  if (matches.length > 1 && (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= matches.length)) {
+    const options = matches.map((loan, index) => {
+      const date = isDate(loan.date) ? loan.date : "date unavailable";
+      const principal = toPaise(loan.principal);
+      const purpose = typeof loan.purpose === "string" && loan.purpose.trim() ? " — " + loan.purpose.trim() : "";
+      return (index + 1) + ". " + date + ", principal " + (principal === null ? "unavailable" : formatINR(principal)) + purpose;
+    });
+    return { answer: "I found multiple lending records for " + name + ". Which one do you mean? " + options.join("; ") + ".", intent: "borrower_outstanding" };
+  }
+  const loan = matches.length > 1 ? matches[selectedIndex] : matches[0];
   if (!isDate(loan.date) || loan.date > asOfDate) return { answer: "I couldn't calculate an outstanding balance for " + name + " from the available dated record.", intent: "borrower_outstanding" };
   const original = toPaise(loan.principal);
   if (original === null || original < 0) return { answer: "The principal record for " + name + " is incomplete, so I can't provide a reliable outstanding amount.", intent: "borrower_outstanding" };
@@ -583,6 +591,82 @@ function borrowerOutstandingDetail(query, collections, asOfDate) {
     repaid = add(repaid, amount);
   }
   return { answer: "Borrower: " + lendingBorrowerName(loan) + ". Principal outstanding: " + formatINR(Math.max(0, original - repaid)) + ".", intent: "borrower_outstanding" };
+}
+
+function borrowerLendingSummaryDetail(query, collections, asOfDate) {
+  if (!/\b(?:lent|loan)\b/i.test(query) || !/\b(?:repay(?:ment|ments|ed)?|paid back|received)\b/i.test(query)) return null;
+  const loans = rows(collections, "lendingLoans");
+  const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const namedLoans = loans.filter(loan => {
+    const name = lendingBorrowerName(loan);
+    if (!name) return false;
+    const normalizedName = name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return normalizedName.length >= 3 && (" " + normalizedQuery + " ").includes(" " + normalizedName + " ");
+  });
+  const names = [...new Set(namedLoans.map(lendingBorrowerName))];
+  if (names.length > 1) return { answer: "I found more than one borrower name in that question. Please specify one borrower.", intent: "borrower_lending_summary" };
+  if (!names.length) return null;
+  const name = names[0];
+  const matches = loans.filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
+  let lent = 0, received = 0, incomplete = false;
+  for (const loan of matches) {
+    if (!isDate(loan.date)) { incomplete = true; continue; }
+    if (loan.date > asOfDate) continue;
+    const original = toPaise(loan.principal);
+    if (original === null || original < 0) { incomplete = true; continue; }
+    lent = add(lent, original);
+    if (loan.repayments !== undefined && !Array.isArray(loan.repayments)) { incomplete = true; continue; }
+    for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
+      if (!isRecord(repayment) || !isDate(repayment.date) || repayment.date < loan.date) { incomplete = true; continue; }
+      if (repayment.date > asOfDate) continue;
+      const principal = toPaise(repayment.principal ?? 0);
+      const interest = toPaise(repayment.interest ?? 0);
+      if (principal === null || principal < 0 || interest === null || interest < 0) { incomplete = true; continue; }
+      received = add(received, add(principal, interest));
+    }
+  }
+  if (incomplete) return { answer: "The lending or repayment history for " + name + " contains incomplete records, so I can't provide reliable borrower totals.", intent: "borrower_lending_summary" };
+  return {
+    answer: name + " — total principal lent: " + formatINR(lent) + "; total repayments received: " + formatINR(received) + " (principal and interest).",
+    intent: "borrower_lending_summary"
+  };
+}
+
+function borrowerInterestReceivedDetail(query, collections, asOfDate) {
+  if (!/\binterest\b/i.test(query) || !/\b(?:paid|received|from|by)\b/i.test(query)) return null;
+  const loans = rows(collections, "lendingLoans");
+  const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const namedLoans = loans.filter(loan => {
+    const name = lendingBorrowerName(loan);
+    if (!name) return false;
+    const normalizedName = name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return normalizedName.length >= 3 && (" " + normalizedQuery + " ").includes(" " + normalizedName + " ");
+  });
+  let name = [...new Set(namedLoans.map(lendingBorrowerName))][0] ?? null;
+  if (!name) {
+    const match = query.match(/\b(?:by|from)\s+([^?.,]+?)\s*\??$/i);
+    if (match?.[1]) name = match[1].trim();
+  }
+  if (!name) return null;
+  const matches = loans.filter(loan => lendingBorrowerName(loan)?.toLocaleLowerCase() === name.toLocaleLowerCase());
+  if (!matches.length) return { answer: "I couldn't find a lending record for " + name + ".", intent: "borrower_interest_received" };
+  let received = 0, incomplete = false, entries = 0;
+  for (const loan of matches) {
+    if (loan.repayments !== undefined && !Array.isArray(loan.repayments)) { incomplete = true; continue; }
+    for (const repayment of Array.isArray(loan.repayments) ? loan.repayments : []) {
+      if (!isRecord(repayment) || !isDate(repayment.date)) { incomplete = true; continue; }
+      if (repayment.date > asOfDate) continue;
+      const amount = toPaise(repayment.interest ?? 0);
+      if (amount === null || amount < 0) { incomplete = true; continue; }
+      received = add(received, amount);
+      if (amount > 0) entries++;
+    }
+  }
+  if (incomplete) return { answer: "The interest repayment history for " + name + " contains incomplete records, so I can't provide a reliable total.", intent: "borrower_interest_received" };
+  return {
+    answer: "Recorded interest received from " + name + " is " + formatINR(received) + " across " + matches.length + " lending record(s)" + (entries ? " (" + entries + " interest payment(s))." : "; no interest payments are recorded yet."),
+    intent: "borrower_interest_received"
+  };
 }
 
 function accountBalanceDetail(query, collections, asOfDate) {
@@ -736,13 +820,46 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff) {
   return { answer, warnings };
 }
 
+function resolveOutstandingFollowUp(message, history, collections, asOfDate) {
+  if (!Array.isArray(history) || history.length < 2) return null;
+  const selection = message.trim().match(/^(?:the\s+)?(first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i);
+  if (!selection) return null;
+  const previousUser = history[history.length - 2];
+  const previousAssistant = history[history.length - 1];
+  if (previousUser?.role !== "user" || previousAssistant?.role !== "assistant" ||
+      !/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(previousUser.content) ||
+      !/I found multiple lending records for/i.test(previousAssistant.content)) return null;
+  const nameMatch = previousAssistant.content.match(/I found multiple lending records for\s+(.+?)\.\s+Which one/i);
+  if (!nameMatch) return null;
+  const ordinal = selection[1].toLowerCase();
+  const index = ({ first: 0, "1st": 0, "1": 0, second: 1, "2nd": 1, "2": 1, third: 2, "3rd": 2, "3": 2, fourth: 3, "4th": 3, "4": 3 })[ordinal];
+  const matches = rows(collections, "lendingLoans").filter(loan =>
+    lendingBorrowerName(loan)?.toLocaleLowerCase() === nameMatch[1].trim().toLocaleLowerCase()
+  );
+  const selectedIndex = ordinal === "last" ? matches.length - 1 : index;
+  if (!Number.isInteger(selectedIndex) || selectedIndex < 0 || selectedIndex >= matches.length) {
+    return { answer: "That choice doesn't match the loan options I listed. Please choose one of the numbered loans.", intent: "borrower_outstanding" };
+  }
+  return borrowerOutstandingDetail(previousUser.content, collections, asOfDate, selectedIndex);
+}
+
 /** One consent-gated read-only permission. Raw workspace records never leave this Worker. */
-export async function answerFinancialQuestion({ db, principal, message, now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
+export async function answerFinancialQuestion({ db, principal, message, conversationHistory = [], now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
   const intent = chooseIntent(message);
   const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|due)\b/i.test(message);
-  if (!intent && !mayBeNamedOutstanding) return null;
+  const mayBeNamedInterest = /\binterest\b/i.test(message) && /\b(?:paid|received|from|by)\b/i.test(message);
+  const priorAssistant = Array.isArray(conversationHistory) ? conversationHistory.at(-1) : null;
+  const mayBeOutstandingFollowUp = /^(?:the\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i.test(message.trim()) &&
+    priorAssistant?.role === "assistant" && /I found multiple lending records for/i.test(priorAssistant.content);
+  if (!intent && !mayBeNamedOutstanding && !mayBeNamedInterest && !mayBeOutstandingFollowUp) return null;
   const snapshot = await readWorkspace({ db, principal, now });
   const asOfDate = indiaDate(now);
+  const followUp = resolveOutstandingFollowUp(message, conversationHistory, snapshot.collections, asOfDate);
+  if (followUp) return Object.freeze({ reply: followUp.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: followUp.intent, asOfDate, warnings: Object.freeze([]) });
+  const borrowerSummary = borrowerLendingSummaryDetail(message, snapshot.collections, asOfDate);
+  if (borrowerSummary) return Object.freeze({ reply: borrowerSummary.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: borrowerSummary.intent, asOfDate, warnings: Object.freeze([]) });
+  const interestDetail = borrowerInterestReceivedDetail(message, snapshot.collections, asOfDate);
+  if (interestDetail) return Object.freeze({ reply: interestDetail.answer, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: interestDetail.intent, asOfDate, warnings: Object.freeze([]) });
   const targeted = borrowerOutstandingDetail(message, snapshot.collections, asOfDate);
   const accountDetail = !targeted ? accountBalanceDetail(message, snapshot.collections, asOfDate) : null;
   if (accountDetail) return Object.freeze({ reply: accountDetail.reply, model: "deterministic-workspace-calculation", financialDataUsed: true, financialIntent: accountDetail.intent, asOfDate, warnings: Object.freeze(accountDetail.warnings ?? []) });
