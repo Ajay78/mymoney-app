@@ -113,18 +113,18 @@ function categoryBreakdown(query, collections, period) {
 export function transactionSearchDetail(query, collections, asOfDate) {
   const q=String(query??"");
   if (/\b(?:budget|investments?|mutual fund|fund categories|lending\s+pool|pool funding|funding source|funded the pool|added to the pool)\b/i.test(q)) return null;
-  const hasTransactionTarget=/\btransactions?\b/i.test(q) || /\b(?:merchant|notes?|tagged|cash wallet|upi|category|categories)\b/i.test(q) || /\bcategory[- ]wise\b/i.test(q) || /\b(?:from|in)\s+(?:my\s+)?[a-z0-9 &.-]+\s+account\b/i.test(q) || /\b(?:payment|purchase|transaction)\s+to\s+[a-z0-9 &.-]+/i.test(q) || /\bcompare\b.+\b(?:vs\.?|versus)\b/i.test(q);
+  const hasTransactionTarget=/\btransactions?\b/i.test(q) || /\b(?:merchant|notes?|tagged|cash wallet|upi|category|categories)\b/i.test(q) || /\bcategory[- ]wise\b/i.test(q) || /\b(?:from|in)\s+(?:my\s+)?[a-z0-9 &.-]+\s+account\b/i.test(q) || /\b(?:payment|payments|purchase|purchases|transaction|transactions)\s+(?:made\s+)?to\s+[a-z0-9 &.-]+/i.test(q) || /\b(?:paid|pay)\s+to\s+[a-z0-9 &.-]+/i.test(q) || /\bhow\s+often\s+(?:did\s+i\s+)?pay\s+[a-z0-9 &.-]+/i.test(q) || /\bcompare\b.+\b(?:vs\.?|versus)\b/i.test(q);
   const explicitSearch=hasTransactionTarget && /\b(?:find|search|show|list|which|how many|count|largest|highest|total|how much|compare)\b/i.test(q) && !/\b(?:upcoming|due|commitment|recurring)\b/i.test(q);
   if(!explicitSearch)return null;
   const period=periodFor(q,asOfDate);
   if (period.error) return { reply: period.error, intent: "transaction_search_detail", period: null, warnings: [] };
   const categoryBreakdownIntent = /\b(?:by category|category[- ]wise|category breakdown|breakdown by category|spending categories|expense categories)\b/i.test(q) || /\bcompare\b.+\b(?:vs\.?|versus)\b/i.test(q);
   if (categoryBreakdownIntent) { const result = categoryBreakdown(q, collections, period); return { reply: result.reply, intent: "transaction_category_breakdown", period: period.kind, warnings: result.warnings }; }
-  const kind=/\b(?:income|salary|credits?)\b/i.test(q)?"Income":/\b(?:expense|expenses|spent|spending|debits?|payments?|purchase)\b/i.test(q)?"Expense":null;
+  const kind=/\b(?:income|salary|credits?)\b/i.test(q)?"Income":/\b(?:expense|expenses|spent|spending|debits?|payments?|purchases?|paid|pay)\b/i.test(q)?"Expense":null;
   const categoryMatch=q.match(/\b(?:category|tagged as|tagged)\s+['"]?([a-z][a-z0-9 &-]{1,35}?)['"]?(?:\s+(?:this|last|previous|current|in|during|from|above|below|for)\b|[?.!,]|$)/i);
   const quoted=q.match(/\b(?:note|notes)\b[^'"]*['"]([^'"]+)['"]/i);
   const noteTerm=quoted?.[1] ?? ( /\bnotes?\b/i.test(q) ? (q.match(/\b(?:containing|mentioning|mentions|word|mention)\s+([a-z][a-z0-9 -]{2,35})/i)?.[1] ?? null) : null);
-  const merchantMatch=q.match(/\bmerchant\s+[\'"]?([a-z0-9 &.-]+?)[\'"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i) ?? q.match(/\b(?:payment|purchase|transaction)\s+to\s+[\'"]?([a-z0-9 &.-]+?)[\'"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i);
+  const merchantMatch=q.match(/\bmerchant\s+['"]?([a-z0-9 &.-]+?)['"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i) ?? q.match(/\b(?:payment|payments|purchase|purchases|transaction|transactions)\s+(?:made\s+)?to\s+['"]?([a-z0-9 &.-]+?)['"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i) ?? q.match(/\b(?:paid|pay)\s+to\s+['"]?([a-z0-9 &.-]+?)['"]?(?:\s+(?:in|during|this|last|previous|current|between|and|date|order)\b|[?.!,]|$)/i) ?? q.match(/\bhow\s+often\s+(?:did\s+i\s+)?pay\s+['"]?([a-z0-9 &.-]+?)['"]?(?:[?.!,]|$)/i);
   const accountMatch=q.match(/\b(?:from|in)\s+(?:my\s+)?([a-z0-9 &.-]+?)\s+account\b/i);
   const wallet=/\bcash wallet\b/i.test(q);
   const upi=/\bupi\b/i.test(q);
@@ -171,8 +171,8 @@ export function transactionSearchDetail(query, collections, asOfDate) {
   if(invalid)warnings.push(invalid+" transaction record(s) had invalid dates, amounts or split allocations and were excluded.");
   selected.sort((a,b)=>b.tx.date.localeCompare(a.tx.date)||String(b.tx.id??"").localeCompare(String(a.tx.id??"")));
   const total=selected.reduce((sum,item)=>sum+item.amount,0);
-  const countIntent=/\b(?:how many|count)\b/i.test(q);
-  const amountIntent=/\b(?:how much|total|spend|spent|spending)\b/i.test(q)&&! /\b(?:find|show|list)\b/i.test(q);
+  const countIntent=/\b(?:how many|count|number of|how often)\b/i.test(q);
+  const amountIntent=/\b(?:how much|total|spend|spent|spending|paid)\b/i.test(q)&&! /\b(?:find|show|list)\b/i.test(q);
   const largest=/\b(?:largest|highest|biggest)\b/i.test(q);
   if(largest&&selected.length){selected.sort((a,b)=>b.amount-a.amount);const x=selected[0];return {reply:"Your largest matching "+x.tx.kind.toLowerCase()+" was "+money(x.amount)+" on "+x.tx.date+(x.category?" in "+x.category:"")+".",intent:"transaction_search_detail",period:period.kind,warnings};}
   if(countIntent)return {reply:selected.length+" matching transaction(s) found for "+period.label+".",intent:"transaction_search_detail",period:period.kind,warnings};
