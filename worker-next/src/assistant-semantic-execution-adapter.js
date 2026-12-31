@@ -636,7 +636,9 @@ export async function runTransactionSearchSemanticCases({ cases, split = "train"
       { id: "synthetic-amazon", kind: "Expense", amount: 2400, date: "2026-11-15", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc", paymentMode: "UPI" },
       { id: "synthetic-split-expense", kind: "Expense", amount: 5000, date: "2026-12-15", category: "Groceries", allocations: [{ category: "Groceries", amount: 3000 }, { category: "Household", amount: 1200 }, { category: "Personal care", amount: 800 }], accountId: "synthetic-hdfc" }
     );
-    if (testCase.case_id === "MM-057") {\n      fixture.collections.transactions.push({ id: "synthetic-cash-expense", kind: "Expense", amount: 325, date: "2026-12-22", category: "Food", merchant: "Local Shop", paymentMode: "Cash", accountId: "synthetic-hdfc" });\n    }\n    if (testCase.case_id === "MM-369" || testCase.case_id === "MM-370") {
+    if (testCase.case_id === "MM-057") {
+      fixture.collections.transactions.push({ id: "synthetic-cash-expense", kind: "Expense", amount: 325, date: "2026-12-22", category: "Food", merchant: "Local Shop", paymentMode: "Cash", accountId: "synthetic-hdfc" });
+    }\n    if (testCase.case_id === "MM-369" || testCase.case_id === "MM-370") {
       fixture.collections.transactions.push({ id: "synthetic-amazon-dec", kind: "Expense", amount: 600, date: "2026-12-20", category: "Shopping", merchant: "Amazon", accountId: "synthetic-hdfc" });
     }
     const response = await answerFinancialQuestion({
