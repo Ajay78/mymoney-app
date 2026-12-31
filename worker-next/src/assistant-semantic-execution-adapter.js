@@ -558,7 +558,8 @@ const ACCOUNT_MOVEMENT_FIXTURE = Object.freeze({
     transactions: [
       { id: "synthetic-axis-income", kind: "Income", amount: 500, date: "2026-12-02", accountId: "synthetic-axis" },
       { id: "synthetic-axis-expense", kind: "Expense", amount: 200, date: "2026-12-03", accountId: "synthetic-axis" },
-      { id: "synthetic-hdfc-expense", kind: "Expense", amount: 900, date: "2026-12-04", accountId: "synthetic-hdfc" }
+      { id: "synthetic-hdfc-expense", kind: "Expense", amount: 900, date: "2026-12-04", accountId: "synthetic-hdfc" },
+      { id: "synthetic-hdfc-transfer-out", kind: "Transfer", amount: 300, date: "2026-11-15", accountId: "synthetic-hdfc", toAccountId: "synthetic-axis" }
     ],
     cashAdjustments: [],
     lendingLoans: [],
@@ -583,10 +584,24 @@ const ACCOUNT_MOVEMENT_FIXTURE = Object.freeze({
 
 function normalizeAccountMovementEvidence(testCase, response) {
   const reply = response?.reply ?? "";
-  const exactAccount = /For Axis Bank,/i.test(reply);
-  const calculationVerified = exactAccount &&
-    /credits ₹500\.00 and debits ₹200\.00/.test(reply) &&
-    /net movement up ₹300\.00/.test(reply);
+  const phrase = testCase.phrase.toLowerCase();
+  const expectedAccount = /hdfc/.test(phrase) ? "HDFC Bank" : "Axis Bank";
+  const exactAccount = new RegExp("For " + expectedAccount + ",", "i").test(reply);
+  let calculationVerified = false;
+  if (testCase.case_id === "MM-022") {
+    calculationVerified = exactAccount &&
+      /credits ₹500\.00 and debits ₹200\.00/.test(reply) &&
+      /net movement up ₹300\.00/.test(reply);
+  } else if (testCase.case_id === "MM-024") {
+    calculationVerified = exactAccount &&
+      /last month: credits ₹0\.00 and debits ₹300\.00/.test(reply) &&
+      /net movement down ₹300\.00/.test(reply) &&
+      /transfers out ₹300\.00/.test(reply);
+  } else if (testCase.case_id === "MM-021") {
+    calculationVerified = exactAccount &&
+      /this month: credits ₹0\.00 and debits ₹900\.00/.test(reply) &&
+      /net movement down ₹900\.00/.test(reply);
+  }
   return {
     intent: {
       module: response?.financialIntent === "account_movement_detail" ? "accounts" : null,
@@ -608,15 +623,13 @@ function normalizeAccountMovementEvidence(testCase, response) {
   };
 }
 
-/** Executes only the supported named-account, unfiltered, all-history movement contract. */
+/** Executes supported exact-account movement cases, including explicit month windows. */
 export async function runAccountMovementSemanticCases({ cases, split = "train" } = {}) {
   if (!Array.isArray(cases)) throw new TypeError("A semantic case array is required.");
+  const supportedIds = new Set(["MM-021", "MM-022", "MM-024"]);
   const selected = cases.filter(item =>
     item.capability_id === "accounts.movement" &&
-    item.expected_intent?.metric === "movement" &&
-    item.expected_intent?.period == null &&
-    /\bAxis account\b/i.test(item.phrase) &&
-    !/\b(?:filter|category|merchant|largest|top|last|past|this month|last month|week|days|between|from .* to)\b/i.test(item.phrase) &&
+    supportedIds.has(item.case_id) &&
     (split === "all" || item.split === split)
   );
   const results = [];
