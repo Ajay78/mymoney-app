@@ -40,7 +40,7 @@ export async function planFinancialQuestion({ AI, model, message, history = [] }
     });
     const raw = result?.choices?.[0]?.message?.content;
     if (typeof raw !== "string") return null;
-    const parsed = JSON.parse(raw.trim().replace(/^\`\`\`json\\s*/i, "").replace(/\\s*\`\`\`$/, ""));
+    const parsed = JSON.parse(raw.trim().replace(/^\`\`\`json\s*/i, "").replace(/\s*\`\`\`$/, ""));
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
     const intent = parsed.intent;
     if (!intent || typeof intent !== "object" || Array.isArray(intent)) return null;
