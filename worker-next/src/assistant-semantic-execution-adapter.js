@@ -308,7 +308,8 @@ export async function runAccountDirectorySemanticCases({ cases, split = "train" 
     item.expected_intent?.metric === "list" &&
     // The current list_accounts executor returns an unfiltered name directory.
     // Filter, count, sort and balance-detail prompts stay outside this adapter.
-    !/\\b(?:savings|current accounts|active|inactive|archived|balances?|alphabetically|salary credits|cash wallet|how many|count)\\b/i.test(item.phrase) &&
+    !/\\b(?:savings|current accounts|active|inactive|archived|balances?|alphabetically|salary credits|cash wallet|how many|count|account types)\\b/i.test(item.phrase) &&
+    /\\b(?:list|show|name|names|which|all my)\\b/i.test(item.phrase) &&
     (split === "all" || item.split === split)
   );
   const results = [];
