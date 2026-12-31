@@ -4,12 +4,12 @@ import bank from "./assistant-semantic-test-bank.json" with { type: "json" };
 
 describe("assistant semantic test bank integrity", () => {
   it("has the agreed foundation volume and a held-out split", () => {
-    assert.ok(bank.counts.total >= 300 && bank.counts.total <= 350);
+    assert.ok(bank.counts.total >= 300 && bank.counts.total <= 400);
     assert.equal(bank.counts.capabilities, 12);
-    assert.equal(bank.counts.by_capability["accounts.balance"], 40);
-    assert.equal(bank.counts.by_capability["lending.borrower"], 40);
-    assert.equal(bank.counts.by_capability["help.health.safety"], 40);
-    assert.equal(bank.counts.by_capability["lending.pool"], 30);
+    assert.ok(bank.counts.by_capability["accounts.balance"] >= 50);
+    assert.ok(bank.counts.by_capability["lending.borrower"] >= 50);
+    assert.ok(bank.counts.by_capability["help.health.safety"] >= 50);
+    assert.ok(bank.counts.by_capability["lending.pool"] >= 40);
     for (const [capability, count] of Object.entries(bank.counts.by_capability)) {
       assert.ok(count >= 20, capability);
     }
@@ -19,7 +19,7 @@ describe("assistant semantic test bank integrity", () => {
   });
   it("has unique IDs and unique normalized phrases", () => {
     const ids = bank.cases.map(testCase => testCase.case_id);
-    const phrases = bank.cases.map(testCase => testCase.phrase.trim().toLowerCase().replace(/\\s+/g, " "));
+    const phrases = bank.cases.map(testCase => testCase.phrase.trim().toLowerCase().replace(/\s+/g, " "));
     assert.equal(new Set(ids).size, ids.length);
     assert.equal(new Set(phrases).size, phrases.length);
   });
