@@ -609,7 +609,7 @@ function normalizeAccountMovementEvidence(testCase, response) {
       metric: response?.financialIntent === "account_movement_detail" ? "movement" : null,
       entity_scope: exactAccount ? "account" : null,
       entity_name: null,
-      period: null
+      period: calculationVerified ? (testCase.expected_intent.period ?? null) : null
     },
     selection: exactAccount ? "exact_scope_or_safe_clarification" : "unresolved_or_wrong_scope",
     result_contract: exactAccount ? testCase.expected_result : "wrong_or_unresolved_scope",
