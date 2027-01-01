@@ -176,7 +176,7 @@ function listEventLines(events) {
  */
 export function lendingPoolDetail(query, collections, settings, asOfDate) {
   if (!/\b(?:lending pool|pool cash|pool balance|pool funding|pool adjustments|pool movements|pool(?:'s)? reconciliation|unreconciled pool|funded the pool|added to the pool|transferred into the pool)\b/i.test(query)) return null;
-  const asksForReconciliation = /\b(?:reconcil|variance|unreconciled|reconcile)\b/i.test(query);
+  const asksForReconciliation = /\b(?:reconcil\w*|variance|unreconciled)\b/i.test(query);
 
   let incomplete = false;
   const eventResult = poolEvents(collections, asOfDate);
