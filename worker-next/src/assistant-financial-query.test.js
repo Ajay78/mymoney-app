@@ -594,3 +594,47 @@ describe("natural-language lending coverage", () => {
     assert.match(result.reply,/2026-12 was ₹100\.00/);
   });
 });
+
+
+describe("production phrasing regression coverage", () => {
+  it("resolves SBI as State Bank of India without weakening ambiguous account matching", async () => {
+    const data = structuredClone(snapshot);
+    data.collections.accounts = [
+      { id: "sbi", name: "State Bank Of India", type: "Savings", openingBalance: 12500 },
+      { id: "axis", name: "Axis Bank", type: "Savings", openingBalance: 9000 }
+    ];
+    const result = await answerFinancialQuestion({ ...options, message: "What is the current balance of my sbi account", readWorkspace: async () => data });
+    assert.equal(result.financialIntent, "account_balance_detail");
+    assert.match(result.reply, /State Bank Of India/);
+    assert.match(result.reply, /₹12,500\.00/);
+    assert.doesNotMatch(result.reply, /Axis Bank|₹9,000/);
+  });
+
+  it("routes the latest Lending Pool reconciliation wording to the saved snapshot", async () => {
+    const data = structuredClone(snapshot);
+    data.collections.lendingPoolReconciliations = [
+      { id: "latest-snapshot", date: "2026-12-30", countedBalance: 1200, calculatedBalance: 1250, difference: -50, createdAt: "2026-12-30T18:00:00.000Z" }
+    ];
+    const result = await answerFinancialQuestion({ ...options, message: "What was the latest Lending Pool reconciliation and is there any difference?", readWorkspace: async () => data });
+    assert.equal(result.financialIntent, "lending_pool_reconciliation");
+    assert.match(result.reply, /Latest recorded Lending Pool reconciliation on 2026-12-30/);
+    assert.match(result.reply, /recorded variance −₹50\.00/);
+    assert.doesNotMatch(result.reply, /Lending Pool cash as of/);
+  });
+
+  it("routes a named person asking how much they owe me to borrower lending records", async () => {
+    const data = structuredClone(snapshot);
+    data.collections.lendingLoans = [{
+      id: "akshay-loan",
+      borrowerName: "Akshay Hagawane",
+      date: "2026-10-01",
+      principal: 15000,
+      repayments: [{ id: "akshay-repayment", date: "2026-12-01", principal: 4000, interest: 0 }]
+    }];
+    const result = await answerFinancialQuestion({ ...options, message: "How much does Akshay Hagawane currently owe me", readWorkspace: async () => data });
+    assert.equal(result.financialIntent, "borrower_outstanding");
+    assert.match(result.reply, /Borrower: Akshay Hagawane/);
+    assert.match(result.reply, /Principal outstanding: ₹11,000\.00/);
+    assert.doesNotMatch(result.reply, /Recorded liabilities total/);
+  });
+});
