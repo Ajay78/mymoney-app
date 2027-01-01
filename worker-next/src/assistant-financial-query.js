@@ -1019,7 +1019,7 @@ function calculateAnswer(intent, collections, asOfDate, period, periodCutoff, pa
 
 function resolveOutstandingFollowUp(message, history, collections, asOfDate) {
   if (!Array.isArray(history) || history.length < 2) return null;
-  const selection = message.trim().match(/^(?:the\s+)?(first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i);
+  const selection = message.trim().match(/^(?:the\s+)?(?:(first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?|loan\s+(1|2|3|4))[.!]?$/i);
   if (!selection) return null;
   const previousUser = history[history.length - 2];
   const previousAssistant = history[history.length - 1];
@@ -1028,7 +1028,7 @@ function resolveOutstandingFollowUp(message, history, collections, asOfDate) {
       !/I found multiple lending records for/i.test(previousAssistant.content)) return null;
   const nameMatch = previousAssistant.content.match(/I found multiple lending records for\s+(.+?)\.\s+Which one/i);
   if (!nameMatch) return null;
-  const ordinal = selection[1].toLowerCase();
+  const ordinal = (selection[1] ?? selection[2]).toLowerCase();
   const index = ({ first: 0, "1st": 0, "1": 0, second: 1, "2nd": 1, "2": 1, third: 2, "3rd": 2, "3": 2, fourth: 3, "4th": 3, "4": 3 })[ordinal];
   const matches = rows(collections, "lendingLoans").filter(loan =>
     lendingBorrowerName(loan)?.toLocaleLowerCase() === nameMatch[1].trim().toLocaleLowerCase()
@@ -1055,7 +1055,7 @@ export async function answerFinancialQuestion({ db, principal, message, conversa
   const hasTransactionTarget = /\btransactions?\b/i.test(message) || /\bcash\s+expenses?\b/i.test(message) || /\b(?:merchant|notes?|tagged|cash wallet|upi|category|categories)\b/i.test(message) || /\bcategory[- ]wise\b/i.test(message) || /\bcompare\b.+\b(?:vs\.?|versus)\b/i.test(message) || /\b(?:from|in)\s+(?:my\s+)?[a-z0-9 &.-]+\s+account\b/i.test(message) || /\b(?:payment|payments|purchase|purchases|transaction|transactions)\s+(?:made\s+)?to\s+[a-z0-9 &.-]+/i.test(message) || /\b(?:paid|pay)\s+to\s+[a-z0-9 &.-]+/i.test(message) || /\b(?:how\s+often|how\s+many\s+times)\s+(?:did\s+i\s+)?pay\s+[a-z0-9 &.-]+/i.test(message);
   const mayBeTransactionSearch = hasTransactionTarget && /\b(?:find|search|show|list|which|how many|count|largest|highest|total|how much|compare)\b/i.test(message) && !/\b(?:upcoming|due|commitment|recurring|budget|investments?|mutual fund|fund categories|lending\s+pool|pool\s+funding|funding\s+source|funded\s+the\s+pool)\b/i.test(message);
   const priorAssistant = Array.isArray(conversationHistory) ? conversationHistory.at(-1) : null;
-  const mayBeOutstandingFollowUp = /^(?:the\s+)?(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?[.!]?$/i.test(message.trim()) &&
+  const mayBeOutstandingFollowUp = /^(?:the\s+)?(?:(?:first|second|third|fourth|last|1st|2nd|3rd|4th|1|2|3|4)(?:\s+(?:one|loan))?|loan\s+(?:1|2|3|4))[.!]?$/i.test(message.trim()) &&
     priorAssistant?.role === "assistant" && /I found multiple lending records for/i.test(priorAssistant.content);
   if (!intent && !mayBeTransactionSearch && !mayBeNamedOutstanding && !mayBeNamedInterest && !mayBeOutstandingFollowUp && !mayBeLendingRanking && !mayBeOutstandingBorrowerList && !mayBePeriodInterest && !mayBeAccountBalance && !mayBeAccountMovement && !mayBePoolQuery) return null;
   const snapshot = await readWorkspace({ db, principal, now });
