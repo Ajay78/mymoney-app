@@ -564,7 +564,7 @@ function lendingBorrowerName(loan) {
   return null;
 }
 function borrowerOutstandingDetail(query, collections, asOfDate, selectedIndex = null) {
-  if (!/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(query)) return null;
+  if (!/\b(?:outstanding|pending|remaining|owed|owe|due)\b/i.test(query)) return null;
   const loans = rows(collections, "lendingLoans");
   const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   const namedLoans = loans.filter(loan => {
@@ -843,12 +843,18 @@ function accountBalanceDetail(query, collections, asOfDate) {
   if (!/\b(?:balance|balances)\b/i.test(query) || !/\b(?:account|bank|cash)\b/i.test(query)) return null;
   const calculated = accountBalances(collections, asOfDate);
   const ignored = new Set(["my", "the", "what", "is", "are", "show", "tell", "me", "please", "account", "accounts", "bank", "banks", "cash", "balance", "balances", "current", "available", "amount", "projected", "projection", "forecast", "expected", "future", "next", "month", "months", "estimate", "estimated", "for"]);
-  const queryTokens = new Set(query.toLocaleLowerCase().split(/[^a-z0-9]+/).filter(token => token.length >= 3 && !ignored.has(token)));
+  const normalizedQuery = query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const queryTokens = new Set(normalizedQuery.split(/\s+/).filter(token => token.length >= 3 && !ignored.has(token)));
+  const bankAliases = new Map([["sbi", ["state bank of india"]]]);
+  const aliasNames = [...bankAliases.entries()]
+    .filter(([alias]) => queryTokens.has(alias) || normalizedQuery.split(/\s+/).includes(alias))
+    .flatMap(([, names]) => names);
   const matches = calculated.accounts.filter(account => {
     const name = String(account.name ?? account.accountName ?? "").toLocaleLowerCase();
     const normalizedName = name.replace(/[^a-z0-9]+/g, " ").trim();
     if (!normalizedName) return false;
-    if ((" " + query.toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ").includes(" " + normalizedName + " ")) return true;
+    if ((" " + normalizedQuery + " ").includes(" " + normalizedName + " ")) return true;
+    if (aliasNames.some(alias => normalizedName === alias || normalizedName.includes(alias))) return true;
     return normalizedName.split(" ").some(token => token.length >= 3 && queryTokens.has(token));
   }).filter(account => calculated.balances.has(account.id));
   if (matches.length > 1) return { reply: "I found more than one matching account. Please specify the full account name.", intent: "account_balance_detail" };
@@ -1037,8 +1043,8 @@ function resolveOutstandingFollowUp(message, history, collections, asOfDate) {
 /** One consent-gated read-only permission. Raw workspace records never leave this Worker. */
 export async function answerFinancialQuestion({ db, principal, message, conversationHistory = [], now = new Date(), readWorkspace = readAuthorizedFinancialWorkspace }) {
   const intent = chooseIntent(message);
-  const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|due)\b/i.test(message);
-  const mayBePoolQuery = /\b(?:funded the pool|added to the pool|transferred into the pool|pool funding|pool(?:'s)? reconciliation|unreconciled pool)\b/i.test(message);
+  const mayBeNamedOutstanding = /\b(?:outstanding|pending|remaining|owed|owe|due)\b/i.test(message);
+  const mayBePoolQuery = /\b(?:funded the pool|added to the pool|transferred into the pool|pool funding|pool(?:'s)? reconciliation|unreconciled pool|lending\s+pool.{0,40}\breconcil\w*)\b/i.test(message);
   const mayBeNamedInterest = /\binterest\b/i.test(message) && /\b(?:paid|received|from|by)\b/i.test(message);
   const mayBeLendingRanking = /\b(?:who|which borrower|person)\b/i.test(message) && /\b(?:repaid|paid back|repayment)\b/i.test(message) && /\b(?:most|highest|maximum|largest)\b/i.test(message);
   const mayBeOutstandingBorrowerList = /\b(?:borrowers|people)\b/i.test(message) && /\b(?:outstanding|owe|owing|unpaid|still owe)\b/i.test(message);
