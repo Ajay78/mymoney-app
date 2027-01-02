@@ -501,3 +501,21 @@
 .dashboard-prototype[data-theme="dark"] .dp-cashflow-balance>strong,.dashboard-prototype[data-theme="dark"] .dp-cashflow-metrics strong,.dashboard-prototype[data-theme="dark"] .dp-cashflow-event strong{color:#edf4ef}
 .dashboard-prototype[data-theme="dark"] .dp-cashflow-metrics>div,.dashboard-prototype[data-theme="dark"] .dp-cashflow-event{border-color:#304239}
 @media(max-width:650px){.dp-cashflow{padding:18px 15px}.dp-cashflow-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dp-cashflow-metrics>div{padding:10px}.dp-cashflow-metrics strong{font-size:14px}}
+
+/* Dashboard section ordering and accessible reorder controls. */
+.dp-dashboard-group{display:grid;gap:15px;min-width:0}
+.dp-customise-heading{display:flex;align-items:start;justify-content:space-between;gap:14px;width:100%}
+.dp-customise-subheading{width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:4px;color:var(--dp-ink);font-size:10px;font-weight:800}
+.dp-customise-subheading span{color:var(--dp-muted);font-size:9px;font-weight:500}
+.dp-customise-order{display:grid;gap:6px;width:100%;margin:0;padding:0;list-style:none}
+.dp-customise-order li{display:flex;align-items:center;gap:9px;min-height:39px;padding:5px 7px;border:1px solid var(--dp-line);border-radius:5px;background:var(--dp-canvas);cursor:grab}
+.dp-customise-order li.is-dragging{opacity:.45;border-style:dashed}
+.dp-order-grip{color:var(--dp-muted);font-size:17px;line-height:1;touch-action:none}
+.dp-order-number{display:grid;place-items:center;width:20px;height:20px;border-radius:4px;background:var(--dp-line);color:var(--dp-muted);font-size:9px;font-weight:800}
+.dp-customise-order li>strong{flex:1;color:var(--dp-ink);font-size:10px}
+.dp-order-actions{display:flex;gap:4px}
+.dp-order-actions button{width:29px;height:29px;border:1px solid var(--dp-line);border-radius:4px;background:transparent;color:var(--dp-ink);font-size:15px}
+.dp-order-actions button:disabled{opacity:.3;cursor:not-allowed}
+.dashboard-prototype[data-theme="dark"] .dp-customise-order li{background:#202f34;border-color:#3b4a4d}
+.dashboard-prototype[data-theme="dark"] .dp-order-number{background:#34443e;color:#d0ddd4}
+@media(max-width:760px){.dp-dashboard-group{gap:12px}.dp-customise-order li{min-height:42px}.dp-order-actions button{width:34px;height:34px}}

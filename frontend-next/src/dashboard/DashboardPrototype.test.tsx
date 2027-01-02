@@ -96,6 +96,31 @@ describe("DashboardPrototype", () => {
   });
 
 
+
+  it("reorders Dashboard sections with accessible controls and persists the order", () => {
+    const { unmount } = render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    const activityUp = screen.getByRole("button", { name: "Move Recent activity up" });
+    fireEvent.click(activityUp);
+    fireEvent.click(screen.getByRole("button", { name: "Move Recent activity up" }));
+    expect(JSON.parse(localStorage.getItem("mymoney-dashboard-layout-v1") ?? "{}").order[4]).toBe("activity");
+    unmount();
+    render(<DashboardPrototype />);
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(expect.arrayContaining([expect.stringContaining("Recent activity")]));
+    expect(screen.getByRole("button", { name: "Move Recent activity up" })).toBeEnabled();
+  });
+
+  it("can hide and restore the monthly cash-flow section", () => {
+    render(<DashboardPrototype />);
+    expect(screen.getByRole("heading", { name: "This month’s cash flow." })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Customize" }));
+    fireEvent.click(screen.getByLabelText("Monthly cash flow"));
+    expect(screen.queryByRole("heading", { name: "This month’s cash flow." })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Monthly cash flow"));
+    expect(screen.getByRole("heading", { name: "This month’s cash flow." })).toBeInTheDocument();
+  });
+
   it("keeps Dashboard-wide privacy controls available when Financial Position is hidden", () => {
     render(<DashboardPrototype />);
     fireEvent.click(screen.getByRole("button", { name: "Customize" }));

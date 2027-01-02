@@ -12,8 +12,11 @@ const moneyMinor = (value: number | null) => value === null ? "Not available" : 
 const today = () => dateOnlyFromInstant(Date.now(), "Asia/Kolkata");
 const todayLabel = () => new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date()).toLocaleUpperCase("en-IN");
 const periods: DashboardPeriod[] = ["This month", "Previous month", "Overall"];
-type SectionKey = "assets" | "flow" | "attention" | "goals" | "activity" | "history" | "categories";
-const sectionLabels: Record<SectionKey, string> = { assets: "Financial position", flow: "Monthly money flow", attention: "On your radar", goals: "Goals & progress", activity: "Recent activity", history: "Past six months", categories: "Spending categories" };
+type SectionKey = "assets" | "flow" | "attention" | "cashflow" | "goals" | "activity" | "history" | "categories";
+type OrderKey = "assets" | "overview" | "cashflow" | "history" | "categories" | "goals" | "activity";
+const defaultOrder: OrderKey[] = ["assets", "overview", "cashflow", "history", "categories", "goals", "activity"];
+const orderLabels: Record<OrderKey, string> = { assets: "Financial position", overview: "Money flow & payment radar", cashflow: "Monthly cash flow", history: "Past six months", categories: "Spending categories", goals: "Goals & progress", activity: "Recent activity" };
+const sectionLabels: Record<SectionKey, string> = { assets: "Financial position", flow: "Monthly money flow", attention: "On your radar", cashflow: "Monthly cash flow", goals: "Goals & progress", activity: "Recent activity", history: "Past six months", categories: "Spending categories" };
 const dateLabel = (value: string) => new Date(`${value}T00:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
 const addDays = (value: string, days: number) => { const date = new Date(`${value}T00:00:00Z`); date.setUTCDate(date.getUTCDate() + days); return date.toISOString().slice(0, 10); };
 const signedActivityAmount = (value: number, tone: string) => {
@@ -30,8 +33,10 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   const [showAllActivity, setShowAllActivity] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
   const [selectedQuickType, setSelectedQuickType] = useState<string | null>(null);
-  const [visibleSections, setVisibleSections] = useState<Record<SectionKey, boolean>>(() => { try { const saved = JSON.parse(localStorage.getItem("mymoney-dashboard-layout-v1") ?? "{}"); return { assets: true, flow: true, attention: true, goals: true, activity: true, history: true, categories: true, ...(saved.sections ?? {}) }; } catch { return { assets: true, flow: true, attention: true, goals: true, activity: true, history: true, categories: true }; } });
-  useEffect(() => { try { localStorage.setItem("mymoney-dashboard-layout-v1", JSON.stringify({ sections: visibleSections })); } catch { /* Preferences remain usable for this session if storage is unavailable. */ } }, [visibleSections]);
+  const [visibleSections, setVisibleSections] = useState<Record<SectionKey, boolean>>(() => { try { const saved = JSON.parse(localStorage.getItem("mymoney-dashboard-layout-v1") ?? "{}"); return { assets: true, flow: true, attention: true, cashflow: true, goals: true, activity: true, history: true, categories: true, ...(saved.sections ?? {}) }; } catch { return { assets: true, flow: true, attention: true, cashflow: true, goals: true, activity: true, history: true, categories: true }; } });
+  const [sectionOrder, setSectionOrder] = useState<OrderKey[]>(() => { try { const saved = JSON.parse(localStorage.getItem("mymoney-dashboard-layout-v1") ?? "{}"); const candidate = Array.isArray(saved.order) ? saved.order.filter((key: unknown): key is OrderKey => defaultOrder.includes(key as OrderKey)) : []; return [...candidate, ...defaultOrder.filter((key) => !candidate.includes(key))]; } catch { return defaultOrder; } });
+  const [draggedSection, setDraggedSection] = useState<OrderKey | null>(null);
+  useEffect(() => { try { localStorage.setItem("mymoney-dashboard-layout-v1", JSON.stringify({ sections: visibleSections, order: sectionOrder })); } catch { /* Preferences remain usable for this session if storage is unavailable. */ } }, [visibleSections, sectionOrder]);
   useEffect(() => {
     if (!showCustomize) return;
     const dismissOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setShowCustomize(false); };
@@ -39,6 +44,8 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
     return () => window.removeEventListener("keydown", dismissOnEscape);
   }, [showCustomize]);
   const toggleSection = (key: SectionKey) => setVisibleSections((current) => ({ ...current, [key]: !current[key] }));
+  const moveSection = (key: OrderKey, direction: -1 | 1) => setSectionOrder((current) => { const index = current.indexOf(key); const target = index + direction; if (index < 0 || target < 0 || target >= current.length) return current; const next = [...current]; [next[index], next[target]] = [next[target], next[index]]; return next; });
+  const dropSection = (target: OrderKey) => { if (!draggedSection || draggedSection === target) return; setSectionOrder((current) => { const next = [...current]; const from = next.indexOf(draggedSection); const to = next.indexOf(target); if (from < 0 || to < 0) return current; next.splice(from, 1); next.splice(to, 0, draggedSection); return next; }); setDraggedSection(null); };
   const model = selectDashboardModel(workspace, period, today());
   const cashFlow = selectMonthlyCashFlowForecast(workspace, today(), model.trackedAccountTotalMinor);
   const income = minorUnitsToRupeeNumber(model.totals.incomeMinor);
@@ -67,7 +74,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   return (
     <div className="dashboard-prototype" data-theme={theme}>
 
-      {showCustomize && <section className="dp-customise" id="dp-customise-panel" aria-label="Customise dashboard sections"><div className="dp-customise-heading"><div><strong>Make this space yours</strong><p>Choose which Dashboard cards and insights appear here. Your choices are saved on this device.</p></div><button type="button" className="dp-customise-close" aria-label="Close customise panel" onClick={() => setShowCustomize(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div><div className="dp-customise-subheading">Dashboard sections</div><div className="dp-customise-options">{(Object.keys(sectionLabels) as SectionKey[]).map((key) => <label key={key}><input type="checkbox" checked={visibleSections[key]} onChange={() => toggleSection(key)} />{sectionLabels[key]}</label>)}</div><Button size="sm" variant="ghost" onClick={() => { setVisibleSections({ assets: true, flow: true, attention: true, goals: true, activity: true, history: true, categories: true }); }}>Reset layout</Button></section>}
+      {showCustomize && <section className="dp-customise" id="dp-customise-panel" aria-label="Customise dashboard sections"><div className="dp-customise-heading"><div><strong>Make this space yours</strong><p>Choose what appears and arrange your Dashboard in the order you prefer. Changes are saved on this device.</p></div><button type="button" className="dp-customise-close" aria-label="Close customise panel" onClick={() => setShowCustomize(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button></div><div className="dp-customise-subheading">Show or hide sections</div><div className="dp-customise-options">{(Object.keys(sectionLabels) as SectionKey[]).map((key) => <label key={key}><input type="checkbox" checked={visibleSections[key]} onChange={() => toggleSection(key)} />{sectionLabels[key]}</label>)}</div><div className="dp-customise-subheading">Display order <span>Drag items or use the arrows</span></div><ol className="dp-customise-order">{sectionOrder.map((key, index) => <li key={key} draggable onDragStart={() => setDraggedSection(key)} onDragOver={(event) => event.preventDefault()} onDrop={() => dropSection(key)} onDragEnd={() => setDraggedSection(null)} className={draggedSection === key ? "is-dragging" : ""}><span className="dp-order-grip" aria-hidden="true">⠿</span><span className="dp-order-number">{index + 1}</span><strong>{orderLabels[key]}</strong><span className="dp-order-actions"><button type="button" aria-label={`Move ${orderLabels[key]} up`} disabled={index === 0} onClick={() => moveSection(key, -1)}>↑</button><button type="button" aria-label={`Move ${orderLabels[key]} down`} disabled={index === sectionOrder.length - 1} onClick={() => moveSection(key, 1)}>↓</button></span></li>)}</ol><Button size="sm" variant="ghost" onClick={() => { setVisibleSections({ assets: true, flow: true, attention: true, cashflow: true, goals: true, activity: true, history: true, categories: true }); setSectionOrder(defaultOrder); }}>Reset layout</Button></section>}
 
       <div className="dp-content" id="dp-home">
         <section className="dp-intro">
@@ -85,7 +92,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
         {storageError && <div className="dp-projection-warning" role="alert">Workspace is read-only because storage needs attention: {storageError}</div>}
         {model.projectionIssueCount > 0 && <div className="dp-projection-warning" role="status">{model.projectionIssueCount} source record issue(s) need review. The Dashboard has not guessed missing amounts, dates or account links.</div>}
 
-        {visibleSections.assets && <><section className="dp-hero" aria-labelledby="dp-position-title">
+        <div className="dp-dashboard-group" style={{ order: sectionOrder.indexOf("assets") }}>{visibleSections.assets && <><section className="dp-hero" aria-labelledby="dp-position-title">
           <div className="dp-hero-copy">
             <div className="dp-hero-kicker"><span className="dp-live-dot" /> FINANCIAL POSITION <span className="dp-hero-period">AS OF {model.asOfDate}</span></div>
             <span className="dp-hero-label">Tracked account balances</span>
@@ -103,9 +110,9 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
           {[{ label: "Bank accounts", value: model.bankBalanceMinor, tone: "bank" }, { label: "Investment accounts", value: model.investmentAccountBalanceMinor, tone: "invest" }, { label: "Cash Wallet", value: model.cashBalanceMinor, tone: "cash" }, { label: "Investment holdings", value: model.portfolioValueMinor, tone: "invest" }].map((item) => <div className="dp-asset-item" key={item.label}><span className={"dp-asset-dot " + item.tone} /><span className="dp-asset-name">{item.label}</span><strong>{mask(moneyMinor(item.value))}</strong></div>)}
           {model.poolBalanceMinor !== null && <div className="dp-asset-item"><span className="dp-asset-dot lend" /><span className="dp-asset-name">Lending Pool (separate)</span><strong>{mask(moneyMinor(model.poolBalanceMinor))}</strong></div>}
           <p>Account balances and portfolio holdings are shown separately · holdings are not added to investment-account balances · Lending Pool remains separate.</p>
-        </section></>}
+        </section></>}</div>
 
-        <div className="dp-main-grid">
+        <div className="dp-dashboard-group" style={{ order: sectionOrder.indexOf("overview") }}><div className="dp-main-grid">
           {visibleSections.flow && <section className="dp-flow" aria-labelledby="dp-flow-title">
             <div className="dp-section-top"><div><p className="dp-eyebrow">MONEY IN MOTION</p><h2 id="dp-flow-title">{period === "Overall" ? "Your money, decoded." : "Your month, decoded."}</h2><p>Actual recorded movements through {model.asOfDate}.</p></div><label className="dp-select-label"><span className="dp-sr-only">Period</span><select value={period} onChange={(e) => setPeriod(e.target.value as DashboardPeriod)} aria-label="Period">{periods.map((p) => <option key={p}>{p}</option>)}</select></label></div>
             <div className="dp-flow-total"><div><span>Income received</span><strong>{mask(money(income))}</strong></div><div className="dp-surplus-pill"><span>{surplus >= 0 ? "Left after outflow" : "Over income"}</span><strong>{mask(money(surplus))}</strong></div></div>
@@ -132,9 +139,9 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
             </>}
             <button className="dp-text-link" type="button" onClick={() => onNavigate("recurring")}>Open Payments &amp; Recurring <span>↗</span></button>
           </section>}
-        </div>
+        </div></div>
 
-        <section className="dp-cashflow" aria-labelledby="dp-cashflow-title">
+        <div className="dp-dashboard-group" style={{ order: sectionOrder.indexOf("cashflow") }}>{visibleSections.cashflow && <section className="dp-cashflow" aria-labelledby="dp-cashflow-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">PLAN THE REST OF YOUR MONTH</p><h2 id="dp-cashflow-title">This month’s cash flow.</h2><p>Paid amounts are actuals. Pending amounts are scheduled estimates through {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(cashFlow.monthEnd + "T00:00:00+05:30"))}.</p></div><span className="dp-muted-tag">{new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(cashFlow.month + "-01T00:00:00Z"))}</span></div>
           <div className="dp-cashflow-balance"><span>Projected month-end tracked balance</span><strong>{mask(moneyMinor(cashFlow.projectedClosingBalanceMinor))}</strong><small>Current tracked balance + expected income − remaining outflows</small></div>
           <div className="dp-cashflow-metrics">
@@ -148,9 +155,9 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
           </div>
           <p className="dp-flow-note">Completed account payments are already reflected in tracked balances and are not deducted again. External payments are included in paid outflow without changing account balances. This forecast uses recorded schedules and does not assume unentered spending.</p>
           <button className="dp-text-link" type="button" onClick={() => onNavigate("recurring")}>Manage payments &amp; recurring <span>↗</span></button>
-        </section>
+        </section>}</div>
 
-        {visibleSections.history && <section className="dp-history" aria-labelledby="dp-history-title">
+        {visibleSections.history && <section className="dp-history" style={{ order: sectionOrder.indexOf("history") }} aria-labelledby="dp-history-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">THE BIGGER PICTURE</p><h2 id="dp-history-title">Six months at a glance.</h2><p>Recorded income and expenses by calendar month. The current month is partial through {model.asOfDate}.</p></div><span className="dp-muted-tag">LAST 6 MONTHS</span></div>
           {(() => {
             const months = selectDashboardSixMonthFlow(workspace, today());
@@ -174,7 +181,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
           <p className="dp-flow-note">Only valid, dated Income and Expense transactions are included. Transfers and investment contributions are excluded; empty months remain visible as zero.</p>
         </section>}
 
-        {visibleSections.categories && <section className="dp-categories" aria-labelledby="dp-categories-title">
+        {visibleSections.categories && <section className="dp-categories" style={{ order: sectionOrder.indexOf("categories") }} aria-labelledby="dp-categories-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">SPENDING BREAKDOWN</p><h2 id="dp-categories-title">Where it goes.</h2><p>Expense categories for {period.toLowerCase()}, using recorded transactions.</p></div></div>
           {(() => {
             const categories = selectDashboardExpenseCategories(workspace, period, today());
@@ -197,12 +204,12 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
           })()}
         </section>}
 
-        {visibleSections.goals && <section className="dp-goals" aria-labelledby="dp-goals-title">
+        {visibleSections.goals && <section className="dp-goals" style={{ order: sectionOrder.indexOf("goals") }} aria-labelledby="dp-goals-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">INTENTIONAL MONEY</p><h2 id="dp-goals-title">Progress with a purpose.</h2></div><span className="dp-muted-tag">{model.goals.length} tracked</span></div>
           {model.goals.length ? <div className="dp-goal-list">{model.goals.map((goal) => <article className="dp-goal-row" key={goal.id}><div className="dp-goal-heading"><span><strong>{goal.name}</strong><small>{mask(money(goal.saved))} saved of {mask(money(goal.target))}</small></span><b>{Math.round(goal.percentComplete)}%</b></div><div className="dp-goal-track" role="img" aria-label={`${goal.name}: ${Math.round(goal.percentComplete)}% complete`}><span style={{ width: `${goal.percentComplete}%` }} /></div><small className="dp-goal-status">{goal.planStatus === "behind-plan" ? "Behind plan" : goal.planStatus === "completed" ? "Completed" : goal.planStatus === "on-track" ? "On track" : "No monthly plan"}</small></article>)}</div> : <p className="dp-empty-state">No savings goals yet. Add a goal in Budgets & Savings Goals to see its progress here.</p>}
         </section>}
 
-        {visibleSections.activity && <section className="dp-activity" id="dp-activity" aria-labelledby="dp-activity-title">
+        {visibleSections.activity && <section className="dp-activity" style={{ order: sectionOrder.indexOf("activity") }} id="dp-activity" aria-labelledby="dp-activity-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">THE PAPER TRAIL</p><h2 id="dp-activity-title">Recently moved.</h2><p>Transactions and principal movements, in date order.</p></div><div className="dp-activity-actions"><Button variant="ghost" size="sm" onClick={() => setShowAllActivity((v) => !v)}>{showAllActivity ? "Show less" : "Show more"} ↗</Button><button className="dp-text-link" type="button" onClick={() => onNavigate("activity")}>All activity</button></div></div>
           <div className="dp-activity-list">{activity.length ? activity.map((item, index) => <article className="dp-activity-row" key={item.id}><span className={"dp-activity-index " + item.tone}>{String(index + 1).padStart(2, "0")}</span><div className="dp-activity-description"><strong>{item.title}</strong><small>{item.detail}</small></div><time dateTime={item.date}>{dateLabel(item.date)}</time><b className={item.tone}>{mask(signedActivityAmount(item.amountMinor, item.tone))}</b></article>) : <p className="dp-empty-state">No recent activity recorded yet.</p>}</div>
         </section>}
