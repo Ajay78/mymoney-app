@@ -400,6 +400,25 @@ describe("read-only financial question engine", () => {
     assert.match(result.reply, /Principal outstanding: ₹4,000\.00/);
     assert.doesNotMatch(result.reply, /₹7,000\.00/);
   });
+  it("resolves the displayed Loan 2 label as the second loan in a clarification", async () => {
+    const financialSnapshot = structuredClone(snapshot);
+    financialSnapshot.collections.lendingLoans = [
+      { id: "golu-1", borrowerName: "Golu Rude", date: "2026-08-18", principal: 15000, repayments: [{ id: "golu-r1", date: "2026-09-01", principal: 5000 }] },
+      { id: "golu-2", borrowerName: "Golu Rude", date: "2026-11-18", principal: 10000, repayments: [{ id: "golu-r2", date: "2026-12-01", principal: 2500 }] }
+    ];
+    const history = [
+      { role: "user", content: "How much does Golu Rude currently owe me" },
+      { role: "assistant", content: "I found multiple lending records for Golu Rude. Which one do you mean? 1. 2026-08-18, principal ₹15,000.00; 2. 2026-11-18, principal ₹10,000.00." }
+    ];
+    const result = await answerFinancialQuestion({
+      ...options, message: "Loan 2", conversationHistory: history,
+      readWorkspace: async () => financialSnapshot
+    });
+    assert.equal(result.financialIntent, "borrower_outstanding");
+    assert.match(result.reply, /Borrower: Golu Rude/);
+    assert.match(result.reply, /Principal outstanding: ₹7,500\.00/);
+    assert.doesNotMatch(result.reply, /₹10,000\.00|₹15,000\.00/);
+  });
   it("does not resolve a numbered loan choice without a matching prior clarification", async () => {
     const result = await answerFinancialQuestion({
       ...options, message: "The first one",
