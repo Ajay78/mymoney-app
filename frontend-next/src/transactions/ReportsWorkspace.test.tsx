@@ -61,8 +61,9 @@ describe("FM-01I Reports workspace", () => {
   });
   
   it("downloads a real PDF file directly from Reports", async () => {
-    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:report-pdf");
-    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => undefined);
+    const createUrl = vi.fn().mockReturnValue("blob:report-pdf");
+    const revokeUrl = vi.fn();
+    vi.stubGlobal("URL", { createObjectURL: createUrl, revokeObjectURL: revokeUrl });
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     const timeout = vi.spyOn(window, "setTimeout").mockImplementation(() => 1);
     render(<ReportsWorkspace onOpenTransaction={vi.fn()} onBack={vi.fn()} />);
@@ -74,7 +75,7 @@ describe("FM-01I Reports workspace", () => {
     expect(await blob.text()).toContain("%PDF-1.4");
     expect(click).toHaveBeenCalledOnce();
     expect(timeout).toHaveBeenCalled();
-    click.mockRestore(); createUrl.mockRestore(); revokeUrl.mockRestore(); timeout.mockRestore();
+    click.mockRestore(); vi.unstubAllGlobals(); timeout.mockRestore();
   });
 
   it("keeps print preview inside Reports and provides a return action", () => {
