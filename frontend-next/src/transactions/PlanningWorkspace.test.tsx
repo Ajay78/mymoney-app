@@ -4,8 +4,8 @@ import PlanningWorkspace from "./PlanningWorkspace";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedPlanningRecords, setSharedTransactions } from "./store";
 
 describe("FM-01F planning workspaces", () => {
-  beforeEach(() => { resetTransactionWorkspaceStore(); vi.stubGlobal("confirm", () => true); });
-  afterEach(() => { cleanup(); vi.unstubAllGlobals(); resetTransactionWorkspaceStore(); });
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 26, 12)); resetTransactionWorkspaceStore(); vi.stubGlobal("confirm", () => true); });
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); resetTransactionWorkspaceStore(); vi.useRealTimers(); });
 
   it("shows the complete legacy expense category list in the budget dropdown", () => {
     render(<PlanningWorkspace mode="budgets" />);
@@ -61,6 +61,9 @@ describe("FM-01F planning workspaces", () => {
   });
 
   it("drills from a category budget into its matching Activity transactions", () => {
+    const today = new Date();
+    const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    setSharedTransactions([{ id: "budget-drill-activity", kind: "Expense", amount: 1000, date, title: "Household purchase", category: "Household", accountId: "acc-bank-1" }]);
     const onOpenTransaction = vi.fn();
     render(<PlanningWorkspace mode="budgets" onOpenTransaction={onOpenTransaction} />);
     fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
