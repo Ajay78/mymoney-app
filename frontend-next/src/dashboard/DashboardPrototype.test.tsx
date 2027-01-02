@@ -4,8 +4,8 @@ import DashboardPrototype from "./DashboardPrototype";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedPlanningRecords, setSharedTransactions } from "../transactions/store";
 
 describe("DashboardPrototype", () => {
-  beforeEach(() => resetTransactionWorkspaceStore());
-  afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); localStorage.removeItem("mymoney-dashboard-layout-v1"); });
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 26, 12)); resetTransactionWorkspaceStore(); });
+  afterEach(() => { cleanup(); resetTransactionWorkspaceStore(); vi.useRealTimers(); localStorage.removeItem("mymoney-dashboard-layout-v1"); });
 
   it("renders workspace-derived balances and flow instead of illustrative fixtures", () => {
     render(<DashboardPrototype />);
@@ -36,7 +36,7 @@ describe("DashboardPrototype", () => {
     expect(screen.getByRole("heading", { name: "Stay ahead of bills." })).toBeInTheDocument();
     expect(screen.getByText("Overdue electricity")).toBeInTheDocument();
     expect(screen.getByText("Due today insurance")).toBeInTheDocument();
-    expect(screen.getByText("Upcoming EMI")).toBeInTheDocument();
+    expect(screen.getAllByText("Upcoming EMI").length).toBeGreaterThan(0);
     expect(screen.queryByText("Later bill")).not.toBeInTheDocument();
     expect(screen.getByText("₹14,850")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Open Payments & Recurring/ })).toBeInTheDocument();

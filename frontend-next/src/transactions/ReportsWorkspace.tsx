@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { getWorkspaceSnapshot, subscribeWorkspace } from "./store";
 import { buildCategoryMovements, buildLifetimeTotals, buildRecurringMonthlyEstimate, buildReportAlerts, buildReportMonth, buildSixMonthTrend, reportCsvRows, reportToday, shiftReportMonth } from "./reports";
 import type { Transaction } from "./ledger";
@@ -35,6 +35,8 @@ export default function ReportsWorkspace({ onOpenTransaction, onBack }: { onOpen
   const [month, setMonth] = useState(reportToday().slice(0, 7));
   const [view, setView] = useState<"overview" | "spending">("overview");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [printHtml, setPrintHtml] = useState<string | null>(null);
+  const printFrameRef = useRef<HTMLIFrameElement>(null);
   const current = useMemo(() => buildReportMonth(data.transactions, month), [data.transactions, month]);
   const previous = useMemo(() => buildReportMonth(data.transactions, shiftReportMonth(month, -1)), [data.transactions, month]);
   const trends = useMemo(() => buildSixMonthTrend(data.transactions, month), [data.transactions, month]);
@@ -179,12 +181,8 @@ export default function ReportsWorkspace({ onOpenTransaction, onBack }: { onOpen
   </section>
   <footer class="footer"><span><strong>My Money</strong> · Reports are read-only. Transfers between your own accounts are excluded.</span><span>Generated ${generated} · Amounts in INR</span></footer>
 </main>
-<script>window.addEventListener("load",()=>{setTimeout(()=>window.print(),250)});</script>
 </body></html>`;
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) { window.alert("Allow pop-ups to open the printable PDF statement."); return; }
-    printWindow.opener = null;
-    printWindow.document.open(); printWindow.document.write(html); printWindow.document.close(); printWindow.focus();
+    setPrintHtml(html);
   }
 
   const priorChange = previous.expensePaise > 0
@@ -192,6 +190,14 @@ export default function ReportsWorkspace({ onOpenTransaction, onBack }: { onOpen
   const maxTrend = Math.max(1, ...trends.flatMap((item) => [item.income, item.expense, item.investment]));
   const uncategorisedTotal = current.uncategorisedPaise;
   const spendingRows = current.rows.filter((row) => row.kind === "Expense");
+  if (printHtml) return <section className="reports-workspace report-print-preview">
+    <div className="report-print-toolbar">
+      <button type="button" className="report-export-secondary" onClick={() => setPrintHtml(null)}>← Back to Reports</button>
+      <button type="button" className="report-export-primary" onClick={() => { const frame = printFrameRef.current?.contentWindow; frame?.focus(); frame?.print(); }}>Print / Save PDF</button>
+    </div>
+    <iframe ref={printFrameRef} title="Printable monthly report" srcDoc={printHtml} />
+  </section>;
+
   return <section className="reports-workspace">
     <button type="button" className="workspace-back-link workspace-back-top" onClick={onBack}>← Back to More</button>
     <div className="reports-heading">

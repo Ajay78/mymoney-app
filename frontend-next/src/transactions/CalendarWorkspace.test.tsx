@@ -5,7 +5,7 @@ import CalendarWorkspace from "./CalendarWorkspace";
 import { resetTransactionWorkspaceStore, setSharedPlanningRecords, setSharedTransactions } from "./store";
 
 describe("FM-01F Calendar and forecast", () => {
-  beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(new Date("2026-12-15T12:00:00+05:30")); resetTransactionWorkspaceStore(); });
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 26, 12)); resetTransactionWorkspaceStore(); });
   afterEach(() => { cleanup(); vi.useRealTimers(); });
 
   it("combines actual and scheduled events while keeping their actions distinct", () => {
