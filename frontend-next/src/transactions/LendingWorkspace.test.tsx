@@ -340,8 +340,8 @@ describe("Personal Lending workspace presentation", () => {
     expect(repayment).toMatchObject({ principal: 5000, interest: 300, interestDue: 400, interestWrittenOff: 100 });
     const linkedIncome = saved.transactions.find(transaction => (transaction as unknown as Record<string, unknown>).lendingRepaymentId === repayment.id);
     expect(linkedIncome?.amount).toBe(300);
-    expect(getLendingInterestPosition(loan as never, date).principalOutstanding).toBe(5000);
-    expect(getLendingInterestPosition(loan as never, date).pending).toBe(0);
+    expect(getLendingInterestPosition(loan as never, "2026-12-26").principalOutstanding).toBe(5000);
+    expect(getLendingInterestPosition(loan as never, "2026-12-26").pending).toBe(0);
     vi.useRealTimers();
   });
 
