@@ -153,7 +153,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
         {visibleSections.history && <section className="dp-history" aria-labelledby="dp-history-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">THE BIGGER PICTURE</p><h2 id="dp-history-title">Six months at a glance.</h2><p>Recorded income and expenses by calendar month. The current month is partial through {model.asOfDate}.</p></div><span className="dp-muted-tag">LAST 6 MONTHS</span></div>
           {(() => {
-            const months = selectDashboardSixMonthFlow(workspace, today);
+            const months = selectDashboardSixMonthFlow(workspace, today());
             const maxValue = Math.max(1, ...months.flatMap((item) => [item.incomeMinor, item.expensesMinor]));
             return <div className="dp-history-grid" aria-label="Six-month income and expense trend">
               {months.map((item) => {
@@ -177,7 +177,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
         {visibleSections.categories && <section className="dp-categories" aria-labelledby="dp-categories-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">SPENDING BREAKDOWN</p><h2 id="dp-categories-title">Where it goes.</h2><p>Expense categories for {period.toLowerCase()}, using recorded transactions.</p></div></div>
           {(() => {
-            const categories = selectDashboardExpenseCategories(workspace, period, today);
+            const categories = selectDashboardExpenseCategories(workspace, period, today());
             const categoryTotal = categories.reduce((sum, item) => sum + item.amountMinor, 0);
             const expectedTotal = model.totals.expensesMinor;
             return <>
