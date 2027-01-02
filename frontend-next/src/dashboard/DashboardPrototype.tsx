@@ -9,8 +9,8 @@ import "./DashboardPrototype.css";
 
 const money = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 const moneyMinor = (value: number | null) => value === null ? "Not available" : money(minorUnitsToRupeeNumber(assertMinorUnits(value)));
-const today = dateOnlyFromInstant(Date.now(), "Asia/Kolkata");
-const todayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date()).toLocaleUpperCase("en-IN");
+const today = () => dateOnlyFromInstant(Date.now(), "Asia/Kolkata");
+const todayLabel = () => new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date()).toLocaleUpperCase("en-IN");
 const periods: DashboardPeriod[] = ["This month", "Previous month", "Overall"];
 type SectionKey = "assets" | "flow" | "attention" | "goals" | "activity" | "history" | "categories";
 const sectionLabels: Record<SectionKey, string> = { assets: "Financial position", flow: "Monthly money flow", attention: "On your radar", goals: "Goals & progress", activity: "Recent activity", history: "Past six months", categories: "Spending categories" };
@@ -39,8 +39,8 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
     return () => window.removeEventListener("keydown", dismissOnEscape);
   }, [showCustomize]);
   const toggleSection = (key: SectionKey) => setVisibleSections((current) => ({ ...current, [key]: !current[key] }));
-  const model = selectDashboardModel(workspace, period, today);
-  const cashFlow = selectMonthlyCashFlowForecast(workspace, today, model.trackedAccountTotalMinor);
+  const model = selectDashboardModel(workspace, period, today());
+  const cashFlow = selectMonthlyCashFlowForecast(workspace, today(), model.trackedAccountTotalMinor);
   const income = minorUnitsToRupeeNumber(model.totals.incomeMinor);
   const expenses = minorUnitsToRupeeNumber(model.totals.expensesMinor);
   const investments = minorUnitsToRupeeNumber(model.totals.investmentsMinor);
@@ -57,11 +57,11 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   const denominator = Math.max(income, expenses + investments, 1);
   const flowWidths = [expenses / denominator * 100, investments / denominator * 100, Math.max(0, surplus) / denominator * 100];
   const activity = showAllActivity ? model.recentActivity : model.recentActivity.slice(0, 4);
-  const radarEndDate = addDays(today, 5);
+  const radarEndDate = addDays(today(), 5);
   const radarPayments = model.upcomingPayments.filter((item) => item.overdue || item.dueDate <= radarEndDate);
   const overduePayments = radarPayments.filter((item) => item.overdue);
-  const dueTodayPayments = radarPayments.filter((item) => !item.overdue && item.dueDate === today);
-  const upcomingRadarPayments = radarPayments.filter((item) => !item.overdue && item.dueDate > today);
+  const dueTodayPayments = radarPayments.filter((item) => !item.overdue && item.dueDate === today());
+  const upcomingRadarPayments = radarPayments.filter((item) => !item.overdue && item.dueDate > today());
   const radarTotalMinor = sumMinorUnits(radarPayments.map((item) => item.amountMinor));
 
   return (
@@ -71,7 +71,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
 
       <div className="dp-content" id="dp-home">
         <section className="dp-intro">
-          <div><p className="dp-eyebrow">{todayLabel} <span>·</span> YOUR FINANCIAL SPACE</p><h1>See the whole picture.</h1><p>Know where you stand. Understand what changed. Decide what’s next.</p></div>
+          <div><p className="dp-eyebrow">{todayLabel()} <span>·</span> YOUR FINANCIAL SPACE</p><h1>See the whole picture.</h1><p>Know where you stand. Understand what changed. Decide what’s next.</p></div>
           <div className="dp-intro-actions">
             <Button onClick={() => { setSelectedQuickType(null); setQuickAddOpen(true); }}>＋ Add a record</Button>
             <button type="button" className="dp-privacy-toggle" onClick={() => setHideBalances((v) => !v)} aria-label={hideBalances ? "Show amounts" : "Hide amounts"} aria-pressed={hideBalances} title={hideBalances ? "Show amounts" : "Hide amounts"}>
