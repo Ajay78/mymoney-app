@@ -4,6 +4,7 @@ import { dateOnlyFromInstant } from "../domain/dates";
 import { assertMinorUnits, minorUnitsToRupeeNumber, sumMinorUnits } from "../domain/money";
 import { getStorageError, getWorkspaceSnapshot, subscribeWorkspace } from "../transactions/store";
 import { selectDashboardExpenseCategories, selectDashboardModel, selectDashboardSixMonthFlow, type DashboardPeriod } from "./selectors";
+import { selectMonthlyCashFlowForecast } from "./monthly-cash-flow";
 import "./DashboardPrototype.css";
 
 const money = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
@@ -39,6 +40,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   }, [showCustomize]);
   const toggleSection = (key: SectionKey) => setVisibleSections((current) => ({ ...current, [key]: !current[key] }));
   const model = selectDashboardModel(workspace, period, today);
+  const cashFlow = selectMonthlyCashFlowForecast(workspace, today, model.trackedAccountTotalMinor);
   const income = minorUnitsToRupeeNumber(model.totals.incomeMinor);
   const expenses = minorUnitsToRupeeNumber(model.totals.expensesMinor);
   const investments = minorUnitsToRupeeNumber(model.totals.investmentsMinor);
@@ -131,6 +133,22 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
             <button className="dp-text-link" type="button" onClick={() => onNavigate("recurring")}>Open Payments &amp; Recurring <span>↗</span></button>
           </section>}
         </div>
+
+        <section className="dp-cashflow" aria-labelledby="dp-cashflow-title">
+          <div className="dp-section-top"><div><p className="dp-eyebrow">PLAN THE REST OF YOUR MONTH</p><h2 id="dp-cashflow-title">This month’s cash flow.</h2><p>Paid amounts are actuals. Pending amounts are scheduled estimates through {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(cashFlow.monthEnd + "T00:00:00+05:30"))}.</p></div><span className="dp-muted-tag">{new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(cashFlow.month + "-01T00:00:00Z"))}</span></div>
+          <div className="dp-cashflow-balance"><span>Projected month-end tracked balance</span><strong>{mask(moneyMinor(cashFlow.projectedClosingBalanceMinor))}</strong><small>Current tracked balance + expected income − remaining outflows</small></div>
+          <div className="dp-cashflow-metrics">
+            <div><span>Paid outflow</span><strong>{mask(moneyMinor(cashFlow.paidOutflowMinor))}</strong><small>Recorded this month</small></div>
+            <div><span>Pending outflow</span><strong>{mask(moneyMinor(cashFlow.pendingOutflowMinor))}</strong><small>Still expected this month</small></div>
+            <div><span>Total monthly outflow</span><strong>{mask(moneyMinor(cashFlow.totalOutflowMinor))}</strong><small>Paid + pending</small></div>
+            <div><span>Expected income</span><strong>{mask(moneyMinor(cashFlow.expectedIncomeMinor))}</strong><small>Unreceived this month</small></div>
+          </div>
+          <div className="dp-cashflow-events"><div className="dp-cashflow-events-heading"><strong>Upcoming balance movements</strong><span>{cashFlow.events.length} scheduled</span></div>
+            {cashFlow.events.length ? cashFlow.events.map((event, index) => <div className="dp-cashflow-event" key={event.source + "-" + event.date + "-" + event.name + "-" + index}><div><strong>{event.name}</strong><small>{dateLabel(event.date)} · {event.source === "commitment" ? "Commitment" : event.source === "recurring" ? "Recurring" : "Scheduled transaction"}</small></div><b className={event.kind}>{event.kind === "income" ? "+" : "−"}{mask(moneyMinor(event.amountMinor))}</b></div>) : <p className="dp-empty-state">No remaining scheduled income or outflows for this month.</p>}
+          </div>
+          <p className="dp-flow-note">Completed account payments are already reflected in tracked balances and are not deducted again. External payments are included in paid outflow without changing account balances. This forecast uses recorded schedules and does not assume unentered spending.</p>
+          <button className="dp-text-link" type="button" onClick={() => onNavigate("recurring")}>Manage payments &amp; recurring <span>↗</span></button>
+        </section>
 
         {visibleSections.history && <section className="dp-history" aria-labelledby="dp-history-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">THE BIGGER PICTURE</p><h2 id="dp-history-title">Six months at a glance.</h2><p>Recorded income and expenses by calendar month. The current month is partial through {model.asOfDate}.</p></div><span className="dp-muted-tag">LAST 6 MONTHS</span></div>
