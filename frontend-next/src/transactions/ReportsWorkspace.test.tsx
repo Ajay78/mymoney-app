@@ -26,6 +26,7 @@ describe("FM-01I Reports workspace", () => {
     ]);
     const onOpenTransaction = vi.fn();
     render(<ReportsWorkspace onOpenTransaction={onOpenTransaction} onBack={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Reporting month"), { target: { value: "2026-12" } });
 
     expect(screen.getByRole("heading", { name: "Reports" })).toBeInTheDocument();
     expect(screen.getByText("₹1,000")).toBeInTheDocument();
@@ -47,8 +48,21 @@ describe("FM-01I Reports workspace", () => {
       },
     ]);
     render(<ReportsWorkspace onOpenTransaction={vi.fn()} onBack={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Reporting month"), { target: { value: "2026-12" } });
 
     expect(screen.getAllByText("—").length).toBeGreaterThan(0);
     expect(screen.getByText(/There is no recorded income for this month/)).toBeInTheDocument();
+  });
+  
+  it("keeps PDF preview inside Reports and provides a return action", () => {
+    const openSpy = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<ReportsWorkspace onOpenTransaction={vi.fn()} onBack={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: /PDF \/ Print/ }));
+    expect(screen.getByTitle("Printable monthly report")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Back to Reports/ })).toBeInTheDocument();
+    expect(openSpy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /Back to Reports/ }));
+    expect(screen.getByRole("heading", { name: "Reports" })).toBeInTheDocument();
+    openSpy.mockRestore();
   });
 });
