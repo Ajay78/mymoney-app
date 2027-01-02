@@ -165,6 +165,133 @@ export default function ReportsWorkspace({ onOpenTransaction, onBack }: { onOpen
   }
 
   function preparePrintPreview() {
+    const rows = reportCsvRows(current.rows, data.accounts);
+    const transactionRows = rows.map((row) => `<tr>
+      <td class="date">${safeText(row.date)}</td>
+      <td class="kind">${safeText(row.kind)}</td>
+      <td class="description">${safeText(row.description || "Untitled transaction")}</td>
+      <td class="category">${safeText(row.category || "Uncategorised")}${row.allocationDetails ? `<small>${safeText(row.allocationDetails)}</small>` : ""}</td>
+      <td class="amount">₹${row.amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+    </tr>`).join("");
+    const categoryRows = current.categoryTotals.slice(0, 8).map((item) => {
+      const share = current.expensePaise ? item.amountPaise / current.expensePaise * 100 : 0;
+      return `<div class="category-row">
+        <div class="category-meta"><strong>${safeText(item.category)}</strong><span>${share.toFixed(1)}%</span><b>${safeText(compactMoney(item.amountPaise))}</b></div>
+        <div class="track"><i style="width:${share.toFixed(2)}%"></i></div>
+      </div>`;
+    }).join("");
+    const generated = safeText(reportToday());
+    const monthLabel = safeText(monthName(month));
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Money — ${monthLabel} Statement</title>
+<style>
+  :root{color-scheme:light;--ink:#202b25;--muted:#68736c;--line:#d9ded9;--green:#315c45;--soft:#f7f8f5;--red:#98534d}
+  *{box-sizing:border-box}
+  body{margin:0;background:#e9ece8;color:var(--ink);font:11px/1.55 Georgia,"Times New Roman",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page{max-width:820px;margin:24px auto;padding:48px 58px;background:#fff;box-shadow:0 5px 24px #18271d12}
+  .masthead{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+  .brand{display:flex;align-items:center;gap:9px}.brand-mark{display:none}
+  .brand-name{font:700 13px/1.2 Arial,sans-serif;letter-spacing:1.3px;text-transform:uppercase}.brand-tag{display:block;margin-top:3px;color:var(--muted);font:9px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase}
+  .doc-type{text-align:right;color:var(--muted);font:9px Arial,sans-serif}.doc-type strong{display:block;color:var(--ink);font-size:9px;letter-spacing:1.1px;text-transform:uppercase}
+  .intro{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;padding:27px 0 19px}
+  .eyebrow{margin:0 0 5px;color:var(--green);font:700 8px Arial,sans-serif;letter-spacing:1.6px;text-transform:uppercase}
+  h1{margin:0;font:normal 30px/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.5px}.subtitle{margin:7px 0 0;color:var(--muted);font:10px Arial,sans-serif}
+  .period-pill{padding:0;border:0;border-radius:0;background:none;color:var(--muted);font:9px Arial,sans-serif;letter-spacing:.5px;white-space:nowrap}
+  .summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .metric{min-width:0;padding:12px 11px 13px 0;border:0;border-right:1px solid var(--line);border-radius:0;background:#fff}
+  .metric:not(:first-child){padding-left:11px}.metric:last-child{border-right:0}
+  .metric-label{display:block;color:var(--muted);font:8px Arial,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+  .dot{display:none}
+  .metric strong{display:block;overflow-wrap:anywhere;margin-top:6px;font:600 15px/1.2 Arial,sans-serif;letter-spacing:-.3px}
+  .metric small{display:block;margin-top:4px;color:var(--muted);font:8px Arial,sans-serif}
+  .section{margin-top:20px}.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  h2{margin:0;font:700 10px Arial,sans-serif;letter-spacing:.8px;text-transform:uppercase}.section-note{color:var(--muted);font:8px Arial,sans-serif}
+  .insight{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+  .insight-card{padding:5px 12px 5px 0;border:0;border-right:1px solid var(--line);border-radius:0;background:#fff}
+  .insight-card:not(:first-child){padding-left:12px}.insight-card:last-child{border-right:0}
+  .insight-card span{display:block;color:var(--muted);font:8px Arial,sans-serif}.insight-card strong{display:block;margin-top:3px;font:600 13px Arial,sans-serif}
+  .category-list{display:grid;gap:9px;padding:2px 0;border:0;border-radius:0}
+  .category-meta{display:grid;grid-template-columns:minmax(0,1fr) 40px 92px;gap:8px;align-items:center;font:9px Arial,sans-serif}
+  .category-meta strong{font-weight:600}.category-meta span{color:var(--muted);text-align:right}.category-meta b{text-align:right;font-size:9px}
+  .track{height:3px;margin-top:4px;overflow:hidden;border-radius:0;background:#edf0ec}.track i{display:block;height:100%;border-radius:0;background:var(--green)}
+  .table-wrap{border:0;border-radius:0;overflow:visible}
+  table{width:100%;border-collapse:collapse;table-layout:fixed;font:8.5px/1.4 Arial,sans-serif}
+  col.date-col{width:16%}col.kind-col{width:13%}col.description-col{width:29%}col.category-col{width:20%}col.amount-col{width:22%}
+  thead{display:table-header-group}th{padding:7px 5px;background:#f1f3ef;color:#3f4c43;text-align:left;font-size:7.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+  td{padding:8px 8px;border-bottom:1px solid #e5e8e3;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
+  tbody tr:nth-child(even){background:#fafbf9}.date{color:var(--muted);font-size:7.8px;white-space:nowrap;overflow-wrap:normal}.kind{color:var(--green);font-size:7.5px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
+  .description{font-weight:600}.category{color:var(--muted)}.amount{text-align:right;white-space:normal;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .empty{padding:18px;text-align:center;color:var(--muted)}
+  .footer{display:flex;justify-content:space-between;gap:15px;margin-top:24px;padding-top:9px;border-top:1px solid var(--ink);color:var(--muted);font:7.5px/1.4 Arial,sans-serif}
+  .footer strong{color:var(--green);font-weight:700}
+  @page{size:A4 portrait;margin:14mm 13mm 16mm}
+  @media print{
+    html,body{width:auto!important;background:#fff!important}
+    body{font-size:10pt}
+    .page{width:100%;max-width:none;margin:0;padding:0;box-shadow:none}
+    .section{break-inside:auto}
+    .section-head{break-after:avoid}
+    .summary,.insight,.category-list{break-inside:avoid}
+    .table-wrap{overflow:visible;break-inside:auto}
+    table{width:100%;table-layout:fixed}
+    thead{display:table-header-group}
+    tr{break-inside:avoid;page-break-inside:avoid}
+    th,td{padding:6px 6px}
+    .footer{break-inside:avoid}
+  }
+  @media screen and (max-width:650px){
+    .page{margin:0;padding:25px 18px}
+    .summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .metric:nth-child(2){border-right:0}
+    .metric:nth-child(3){padding-left:0;border-top:1px solid var(--line)}
+    .metric:nth-child(4){border-top:1px solid var(--line)}
+    .intro{align-items:flex-start;flex-direction:column}
+    .insight{grid-template-columns:1fr}
+    .insight-card,.insight-card:not(:first-child){padding:7px 0;border-right:0;border-bottom:1px solid var(--line)}
+    .insight-card:last-child{border-bottom:0}
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark">M</span><div><span class="brand-name">My Money</span><span class="brand-tag">Personal finance</span></div></div>
+    <div class="doc-type"><strong>Monthly statement</strong>Private financial summary</div>
+  </header>
+  <section class="intro">
+    <div><p class="eyebrow">Your monthly overview</p><h1>${monthLabel}</h1><p class="subtitle">A clear summary of your recorded money movement.</p></div>
+    <span class="period-pill">REPORTING PERIOD · ${safeText(month)}</span>
+  </section>
+  <section class="summary" aria-label="Monthly totals">
+    <div class="metric"><span class="metric-label"><i class="dot"></i>Income</span><strong>${safeText(money(current.incomePaise))}</strong><small>Recorded income</small></div>
+    <div class="metric"><span class="metric-label"><i class="dot expense"></i>Expenses</span><strong>${safeText(money(current.expensePaise))}</strong><small>Recorded spending</small></div>
+    <div class="metric"><span class="metric-label"><i class="dot investment"></i>Investments</span><strong>${safeText(money(current.investmentPaise))}</strong><small>Contributions recorded</small></div>
+    <div class="metric"><span class="metric-label"><i class="dot surplus"></i>Free surplus</span><strong>${safeText(money(current.freeSurplusPaise))}</strong><small>After expenses and investments</small></div>
+  </section>
+  <section class="section">
+    <div class="section-head"><h2>Monthly performance</h2><span class="section-note">Based on recorded transactions</span></div>
+    <div class="insight">
+      <div class="insight-card"><span>Savings rate</span><strong>${safeText(percent(current.savingsRate))}</strong></div>
+      <div class="insight-card"><span>Free surplus rate</span><strong>${safeText(percent(current.freeSurplusRate))}</strong></div>
+      <div class="insight-card"><span>Daily expense average</span><strong>${safeText(money(current.dailyAveragePaise))}</strong></div>
+    </div>
+  </section>
+  ${categoryRows ? `<section class="section"><div class="section-head"><h2>Where your money went</h2><span class="section-note">Top expense categories</span></div><div class="category-list">${categoryRows}</div></section>` : ""}
+  <section class="section">
+    <div class="section-head"><h2>Transaction details</h2><span class="section-note">${rows.length} dated transactions · INR</span></div>
+    <div class="table-wrap"><table><colgroup><col class="date-col"><col class="kind-col"><col class="description-col"><col class="category-col"><col class="amount-col"></colgroup><thead><tr><th class="date">Date</th><th>Type</th><th class="description">Description</th><th class="category">Category</th><th class="amount">Amount</th></tr></thead>
+    <tbody>${transactionRows || '<tr><td class="empty" colspan="5">No transactions recorded for this month.</td></tr>'}</tbody></table></div>
+  </section>
+  <footer class="footer"><span><strong>My Money</strong> · Reports are read-only. Transfers between your own accounts are excluded.</span><span>Generated ${generated} · Amounts in INR</span></footer>
+</main>
+</body></html>`;
+    setPrintHtml(html);
+  }
+
   const priorChange = previous.expensePaise > 0
     ? (current.expensePaise - previous.expensePaise) / previous.expensePaise : null;
   const maxTrend = Math.max(1, ...trends.flatMap((item) => [item.income, item.expense, item.investment]));
