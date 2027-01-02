@@ -61,6 +61,9 @@ describe("FM-01F planning workspaces", () => {
   });
 
   it("drills from a category budget into its matching Activity transactions", () => {
+    const today = new Date();
+    const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    setSharedTransactions([{ id: "budget-drill-activity", kind: "Expense", amount: 1000, date, title: "Household purchase", category: "Household", accountId: "acc-bank-1" }]);
     const onOpenTransaction = vi.fn();
     render(<PlanningWorkspace mode="budgets" onOpenTransaction={onOpenTransaction} />);
     fireEvent.click(screen.getByRole("button", { name: /Add budget/ }));
