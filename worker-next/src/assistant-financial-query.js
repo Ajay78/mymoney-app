@@ -1024,7 +1024,7 @@ function resolveOutstandingFollowUp(message, history, collections, asOfDate) {
   const previousUser = history[history.length - 2];
   const previousAssistant = history[history.length - 1];
   if (previousUser?.role !== "user" || previousAssistant?.role !== "assistant" ||
-      !/\b(?:outstanding|pending|remaining|owed|due)\b/i.test(previousUser.content) ||
+      !/\b(?:outstanding|pending|remaining|owed|owe|due)\b/i.test(previousUser.content) ||
       !/I found multiple lending records for/i.test(previousAssistant.content)) return null;
   const nameMatch = previousAssistant.content.match(/I found multiple lending records for\s+(.+?)\.\s+Which one/i);
   if (!nameMatch) return null;
