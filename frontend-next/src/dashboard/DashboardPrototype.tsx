@@ -4,12 +4,13 @@ import { dateOnlyFromInstant } from "../domain/dates";
 import { assertMinorUnits, minorUnitsToRupeeNumber, sumMinorUnits } from "../domain/money";
 import { getStorageError, getWorkspaceSnapshot, subscribeWorkspace } from "../transactions/store";
 import { selectDashboardExpenseCategories, selectDashboardModel, selectDashboardSixMonthFlow, type DashboardPeriod } from "./selectors";
+import { selectMonthlyCashFlowForecast } from "./monthly-cash-flow";
 import "./DashboardPrototype.css";
 
 const money = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 const moneyMinor = (value: number | null) => value === null ? "Not available" : money(minorUnitsToRupeeNumber(assertMinorUnits(value)));
-const today = dateOnlyFromInstant(Date.now(), "Asia/Kolkata");
-const todayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date()).toLocaleUpperCase("en-IN");
+const today = () => dateOnlyFromInstant(Date.now(), "Asia/Kolkata");
+const todayLabel = () => new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" }).format(new Date()).toLocaleUpperCase("en-IN");
 const periods: DashboardPeriod[] = ["This month", "Previous month", "Overall"];
 type SectionKey = "assets" | "flow" | "attention" | "goals" | "activity" | "history" | "categories";
 const sectionLabels: Record<SectionKey, string> = { assets: "Financial position", flow: "Monthly money flow", attention: "On your radar", goals: "Goals & progress", activity: "Recent activity", history: "Past six months", categories: "Spending categories" };
@@ -38,7 +39,8 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
     return () => window.removeEventListener("keydown", dismissOnEscape);
   }, [showCustomize]);
   const toggleSection = (key: SectionKey) => setVisibleSections((current) => ({ ...current, [key]: !current[key] }));
-  const model = selectDashboardModel(workspace, period, today);
+  const model = selectDashboardModel(workspace, period, today());
+  const cashFlow = selectMonthlyCashFlowForecast(workspace, today(), model.trackedAccountTotalMinor);
   const income = minorUnitsToRupeeNumber(model.totals.incomeMinor);
   const expenses = minorUnitsToRupeeNumber(model.totals.expensesMinor);
   const investments = minorUnitsToRupeeNumber(model.totals.investmentsMinor);
@@ -55,11 +57,11 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
   const denominator = Math.max(income, expenses + investments, 1);
   const flowWidths = [expenses / denominator * 100, investments / denominator * 100, Math.max(0, surplus) / denominator * 100];
   const activity = showAllActivity ? model.recentActivity : model.recentActivity.slice(0, 4);
-  const radarEndDate = addDays(today, 5);
+  const radarEndDate = addDays(today(), 5);
   const radarPayments = model.upcomingPayments.filter((item) => item.overdue || item.dueDate <= radarEndDate);
   const overduePayments = radarPayments.filter((item) => item.overdue);
-  const dueTodayPayments = radarPayments.filter((item) => !item.overdue && item.dueDate === today);
-  const upcomingRadarPayments = radarPayments.filter((item) => !item.overdue && item.dueDate > today);
+  const dueTodayPayments = radarPayments.filter((item) => !item.overdue && item.dueDate === today());
+  const upcomingRadarPayments = radarPayments.filter((item) => !item.overdue && item.dueDate > today());
   const radarTotalMinor = sumMinorUnits(radarPayments.map((item) => item.amountMinor));
 
   return (
@@ -69,7 +71,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
 
       <div className="dp-content" id="dp-home">
         <section className="dp-intro">
-          <div><p className="dp-eyebrow">{todayLabel} <span>·</span> YOUR FINANCIAL SPACE</p><h1>See the whole picture.</h1><p>Know where you stand. Understand what changed. Decide what’s next.</p></div>
+          <div><p className="dp-eyebrow">{todayLabel()} <span>·</span> YOUR FINANCIAL SPACE</p><h1>See the whole picture.</h1><p>Know where you stand. Understand what changed. Decide what’s next.</p></div>
           <div className="dp-intro-actions">
             <Button onClick={() => { setSelectedQuickType(null); setQuickAddOpen(true); }}>＋ Add a record</Button>
             <button type="button" className="dp-privacy-toggle" onClick={() => setHideBalances((v) => !v)} aria-label={hideBalances ? "Show amounts" : "Hide amounts"} aria-pressed={hideBalances} title={hideBalances ? "Show amounts" : "Hide amounts"}>
@@ -132,10 +134,26 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
           </section>}
         </div>
 
+        <section className="dp-cashflow" aria-labelledby="dp-cashflow-title">
+          <div className="dp-section-top"><div><p className="dp-eyebrow">PLAN THE REST OF YOUR MONTH</p><h2 id="dp-cashflow-title">This month’s cash flow.</h2><p>Paid amounts are actuals. Pending amounts are scheduled estimates through {new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(cashFlow.monthEnd + "T00:00:00+05:30"))}.</p></div><span className="dp-muted-tag">{new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(cashFlow.month + "-01T00:00:00Z"))}</span></div>
+          <div className="dp-cashflow-balance"><span>Projected month-end tracked balance</span><strong>{mask(moneyMinor(cashFlow.projectedClosingBalanceMinor))}</strong><small>Current tracked balance + expected income − remaining outflows</small></div>
+          <div className="dp-cashflow-metrics">
+            <div><span>Paid outflow</span><strong>{mask(moneyMinor(cashFlow.paidOutflowMinor))}</strong><small>Recorded this month</small></div>
+            <div><span>Pending outflow</span><strong>{mask(moneyMinor(cashFlow.pendingOutflowMinor))}</strong><small>Still expected this month</small></div>
+            <div><span>Total monthly outflow</span><strong>{mask(moneyMinor(cashFlow.totalOutflowMinor))}</strong><small>Paid + pending</small></div>
+            <div><span>Expected income</span><strong>{mask(moneyMinor(cashFlow.expectedIncomeMinor))}</strong><small>Unreceived this month</small></div>
+          </div>
+          <div className="dp-cashflow-events"><div className="dp-cashflow-events-heading"><strong>Upcoming balance movements</strong><span>{cashFlow.events.length} scheduled</span></div>
+            {cashFlow.events.length ? cashFlow.events.map((event, index) => <div className="dp-cashflow-event" key={event.source + "-" + event.date + "-" + event.name + "-" + index}><div><strong>{event.name}</strong><small>{dateLabel(event.date)} · {event.source === "commitment" ? "Commitment" : event.source === "recurring" ? "Recurring" : "Scheduled transaction"}</small></div><b className={event.kind}>{event.kind === "income" ? "+" : "−"}{mask(moneyMinor(event.amountMinor))}</b></div>) : <p className="dp-empty-state">No remaining scheduled income or outflows for this month.</p>}
+          </div>
+          <p className="dp-flow-note">Completed account payments are already reflected in tracked balances and are not deducted again. External payments are included in paid outflow without changing account balances. This forecast uses recorded schedules and does not assume unentered spending.</p>
+          <button className="dp-text-link" type="button" onClick={() => onNavigate("recurring")}>Manage payments &amp; recurring <span>↗</span></button>
+        </section>
+
         {visibleSections.history && <section className="dp-history" aria-labelledby="dp-history-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">THE BIGGER PICTURE</p><h2 id="dp-history-title">Six months at a glance.</h2><p>Recorded income and expenses by calendar month. The current month is partial through {model.asOfDate}.</p></div><span className="dp-muted-tag">LAST 6 MONTHS</span></div>
           {(() => {
-            const months = selectDashboardSixMonthFlow(workspace, today);
+            const months = selectDashboardSixMonthFlow(workspace, today());
             const maxValue = Math.max(1, ...months.flatMap((item) => [item.incomeMinor, item.expensesMinor]));
             return <div className="dp-history-grid" aria-label="Six-month income and expense trend">
               {months.map((item) => {
@@ -159,7 +177,7 @@ export default function DashboardPrototype({ onNavigate = (section) => { window.
         {visibleSections.categories && <section className="dp-categories" aria-labelledby="dp-categories-title">
           <div className="dp-section-top"><div><p className="dp-eyebrow">SPENDING BREAKDOWN</p><h2 id="dp-categories-title">Where it goes.</h2><p>Expense categories for {period.toLowerCase()}, using recorded transactions.</p></div></div>
           {(() => {
-            const categories = selectDashboardExpenseCategories(workspace, period, today);
+            const categories = selectDashboardExpenseCategories(workspace, period, today());
             const categoryTotal = categories.reduce((sum, item) => sum + item.amountMinor, 0);
             const expectedTotal = model.totals.expensesMinor;
             return <>

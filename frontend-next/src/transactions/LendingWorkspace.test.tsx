@@ -318,9 +318,10 @@ describe("Personal Lending workspace presentation", () => {
   });
 
   it("records an interest discount separately from cash received and reduces future interest to remaining principal", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 26, 12));
     const accountId = getWorkspaceSnapshot().accounts.find(account => account.type !== "Cash")!.id;
-    const now = new Date();
-    const date = [now.getFullYear(), String(now.getMonth()+1).padStart(2,"0"), String(now.getDate())].join("-");
+    const date = "2026-11-26";
     setSharedLendingRecords({ lendingLoans: [{
       id: "interest-writeoff-loan", borrower: "Discount borrower", principal: 10000,
       date, monthlyInterestRate: 4, paymentMode: "Account", accountId, repayments: [],
@@ -339,8 +340,9 @@ describe("Personal Lending workspace presentation", () => {
     expect(repayment).toMatchObject({ principal: 5000, interest: 300, interestDue: 400, interestWrittenOff: 100 });
     const linkedIncome = saved.transactions.find(transaction => (transaction as unknown as Record<string, unknown>).lendingRepaymentId === repayment.id);
     expect(linkedIncome?.amount).toBe(300);
-    expect(getLendingInterestPosition(loan as never, date).principalOutstanding).toBe(5000);
-    expect(getLendingInterestPosition(loan as never, date).pending).toBe(0);
+    expect(getLendingInterestPosition(loan as never, "2026-12-26").principalOutstanding).toBe(5000);
+    expect(getLendingInterestPosition(loan as never, "2026-12-26").pending).toBe(0);
+    vi.useRealTimers();
   });
 
 });
