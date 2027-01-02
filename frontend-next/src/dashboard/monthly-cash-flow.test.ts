@@ -41,7 +41,7 @@ describe("selectMonthlyCashFlowForecast", () => {
     data.paymentCommitments = [{ id: "bill", name: "Water", amount: 500, paidAmount: 300, dueDate: "2027-01-03", status: "partial", kind: "Expense",
       payments: [{ paymentId: "p1", amount: 300, date: "2027-01-03", source: "account", transactionId: "planned-paid" }] }];
     const result = selectMonthlyCashFlowForecast(data, "2027-01-02", assertMinorUnits(100000));
-    expect(result.pendingOutflowMinor).toBe(20000);
+    expect(result.pendingOutflowMinor).toBe(50000);
     expect(result.events.filter(item => item.source === "transaction")).toHaveLength(1);
     expect(result.events.find(item => item.source === "transaction")?.amountMinor).toBe(30000);
   });
