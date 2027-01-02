@@ -9,6 +9,8 @@ describe("FM-01I Reports workspace", () => {
   afterEach(() => cleanup());
 
   it("keeps future transactions out of actual totals and drills into the canonical split expense", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 30, 12));
     setSharedTransactions([
       {
         id: "salary-report", kind: "Income", amount: 50000, date: "2026-12-01",
@@ -38,9 +40,12 @@ describe("FM-01I Reports workspace", () => {
 
     expect(onOpenTransaction).toHaveBeenCalledWith("groceries-report");
     expect(onOpenTransaction).toHaveBeenCalledOnce();
+    vi.useRealTimers();
   });
 
   it("shows unavailable savings rates when the selected month has no recorded income", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 30, 12));
     setSharedTransactions([
       {
         id: "expense-report", kind: "Expense", amount: 500, date: "2026-12-10",
@@ -52,6 +57,7 @@ describe("FM-01I Reports workspace", () => {
 
     expect(screen.getAllByText("—").length).toBeGreaterThan(0);
     expect(screen.getByText(/There is no recorded income for this month/)).toBeInTheDocument();
+    vi.useRealTimers();
   });
   
   it("keeps PDF preview inside Reports and provides a return action", () => {
