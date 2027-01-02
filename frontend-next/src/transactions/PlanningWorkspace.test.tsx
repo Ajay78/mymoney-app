@@ -4,8 +4,8 @@ import PlanningWorkspace from "./PlanningWorkspace";
 import { getWorkspaceSnapshot, resetTransactionWorkspaceStore, setSharedPlanningRecords, setSharedTransactions } from "./store";
 
 describe("FM-01F planning workspaces", () => {
-  beforeEach(() => { resetTransactionWorkspaceStore(); vi.stubGlobal("confirm", () => true); });
-  afterEach(() => { cleanup(); vi.unstubAllGlobals(); resetTransactionWorkspaceStore(); });
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 26, 12)); resetTransactionWorkspaceStore(); vi.stubGlobal("confirm", () => true); });
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); resetTransactionWorkspaceStore(); vi.useRealTimers(); });
 
   it("shows the complete legacy expense category list in the budget dropdown", () => {
     render(<PlanningWorkspace mode="budgets" />);
