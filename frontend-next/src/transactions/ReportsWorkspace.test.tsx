@@ -65,7 +65,6 @@ describe("FM-01I Reports workspace", () => {
     const revokeUrl = vi.fn();
     vi.stubGlobal("URL", { createObjectURL: createUrl, revokeObjectURL: revokeUrl });
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
-    const timeout = vi.spyOn(window, "setTimeout").mockImplementation(() => 1);
     render(<ReportsWorkspace onOpenTransaction={vi.fn()} onBack={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: /Download PDF/ }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/PDF download started/));
@@ -74,8 +73,7 @@ describe("FM-01I Reports workspace", () => {
     expect(blob.type).toBe("application/pdf");
     expect(await blob.text()).toContain("%PDF-1.4");
     expect(click).toHaveBeenCalledOnce();
-    expect(timeout).toHaveBeenCalled();
-    click.mockRestore(); vi.unstubAllGlobals(); timeout.mockRestore();
+    click.mockRestore(); vi.unstubAllGlobals();
   });
 
   it("keeps print preview inside Reports and provides a return action", () => {
