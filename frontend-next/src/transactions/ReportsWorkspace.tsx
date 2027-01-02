@@ -15,6 +15,62 @@ const csvCell = (value: string | number) => {
 };
 const percent = (value: number | null) => value === null ? "—" : `${(value * 100).toFixed(1)}%`;
 
+type PdfLine = { text: string; size?: number; bold?: boolean };
+
+function pdfSafeText(value: string): string {
+  return value.replace(/₹/g, "INR ").replace(/[—–]/g, "-").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/…/g, "...").replace(/•/g, "-").replace(/[^\x20-\x7E]/g, "").replace(/\s+/g, " ").trim();
+}
+function wrapPdfText(value: string, maxLength = 88): string[] {
+  const words = pdfSafeText(value).split(" "), result: string[] = [];
+  let line = "";
+  for (const word of words) {
+    if (!word) continue;
+    if (line && (line + " " + word).length > maxLength) { result.push(line); line = word; }
+    else line = line ? line + " " + word : word;
+  }
+  if (line) result.push(line);
+  return result.length ? result : [""];
+}
+function createReportPdf(lines: PdfLine[]): Blob {
+  const pages: PdfLine[][] = [];
+  let page: PdfLine[] = [], used = 0;
+  for (const line of lines) {
+    const height = line.size && line.size >= 15 ? 2 : 1;
+    if (used + height > 48 && page.length) { pages.push(page); page = []; used = 0; }
+    page.push(line); used += height;
+  }
+  if (page.length) pages.push(page);
+  const escapePdf = (value: string) => pdfSafeText(value).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const objects: string[] = [];
+  objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  const pageIds = pages.map((_, index) => 5 + index * 2);
+  objects[2] = "<< /Type /Pages /Kids [" + pageIds.map(id => id + " 0 R").join(" ") + "] /Count " + pages.length + " >>";
+  objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  pages.forEach((pageLines, index) => {
+    const pageId = 5 + index * 2, contentId = pageId + 1;
+    let y = 790;
+    const commands: string[] = [];
+    for (const line of pageLines) {
+      const size = line.size ?? 9;
+      commands.push("BT /" + (line.bold ? "F2" : "F1") + " " + size + " Tf 48 " + y + " Td (" + escapePdf(line.text) + ") Tj ET");
+      y -= size >= 15 ? 25 : size >= 11 ? 18 : 14;
+    }
+    commands.push("BT /F1 8 Tf 48 28 Td (My Money - Private financial report - Page " + (index + 1) + " of " + pages.length + ") Tj ET");
+    const stream = commands.join("\n");
+    objects[pageId] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents " + contentId + " 0 R >>";
+    objects[contentId] = "<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream";
+  });
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  for (let id = 1; id < objects.length; id++) { offsets[id] = pdf.length; pdf += id + " 0 obj\n" + objects[id] + "\nendobj\n"; }
+  const xrefOffset = pdf.length;
+  pdf += "xref\n0 " + objects.length + "\n0000000000 65535 f \n";
+  for (let id = 1; id < objects.length; id++) pdf += String(offsets[id]).padStart(10, "0") + " 00000 n \n";
+  pdf += "trailer\n<< /Size " + objects.length + " /Root 1 0 R >>\nstartxref\n" + xrefOffset + "\n%%EOF";
+  return new Blob([pdf], { type: "application/pdf" });
+}
+
 function SummaryCard({ label, value, note, tone }: { label: string; value: string; note: string; tone: string }) {
   return <article className="report-summary-card"><span className="report-summary-label">{label}<i className={`report-tone-dot ${tone}`} /></span><strong>{value}</strong><small>{note}</small></article>;
 }
@@ -36,6 +92,7 @@ export default function ReportsWorkspace({ onOpenTransaction, onBack }: { onOpen
   const [view, setView] = useState<"overview" | "spending">("overview");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [printHtml, setPrintHtml] = useState<string | null>(null);
+  const [pdfStatus, setPdfStatus] = useState("");
   const printFrameRef = useRef<HTMLIFrameElement>(null);
   const current = useMemo(() => buildReportMonth(data.transactions, month), [data.transactions, month]);
   const previous = useMemo(() => buildReportMonth(data.transactions, shiftReportMonth(month, -1)), [data.transactions, month]);
@@ -57,7 +114,57 @@ export default function ReportsWorkspace({ onOpenTransaction, onBack }: { onOpen
     const link = document.createElement("a"); link.href = url; link.download = `my-money-report-${month}.csv`; link.click();
     URL.revokeObjectURL(url);
   }
-  function exportPdf() {
+  async function exportPdf() {
+    const rows = reportCsvRows(current.rows, data.accounts);
+    const lines: PdfLine[] = [
+      { text: "MY MONEY", size: 10, bold: true },
+      { text: monthName(month) + " - Monthly statement", size: 20, bold: true },
+      { text: "Reporting period: " + month + "    Generated: " + reportToday() },
+      { text: "" }, { text: "MONTHLY SUMMARY", size: 12, bold: true },
+      { text: "Income: " + money(current.incomePaise), bold: true },
+      { text: "Expenses: " + money(current.expensePaise), bold: true },
+      { text: "Investments: " + money(current.investmentPaise), bold: true },
+      { text: "Free surplus: " + money(current.freeSurplusPaise), bold: true },
+      { text: "" }, { text: "MONTHLY PERFORMANCE", size: 12, bold: true },
+      { text: "Savings rate: " + percent(current.savingsRate) + "   Free surplus rate: " + percent(current.freeSurplusRate) + "   Daily expense average: " + money(current.dailyAveragePaise) },
+    ];
+    if (current.categoryTotals.length) {
+      lines.push({ text: "" }, { text: "EXPENSE CATEGORIES", size: 12, bold: true });
+      current.categoryTotals.slice(0, 8).forEach(item => {
+        const share = current.expensePaise ? item.amountPaise / current.expensePaise * 100 : 0;
+        lines.push({ text: item.category + ": " + compactMoney(item.amountPaise) + " (" + share.toFixed(1) + "%)" });
+      });
+    }
+    lines.push({ text: "" }, { text: "TRANSACTION DETAILS - " + rows.length + " transactions", size: 12, bold: true });
+    if (!rows.length) lines.push({ text: "No transactions recorded for this month." });
+    rows.forEach((row, index) => {
+      const detail = row.date + " | " + row.kind + " | " + (row.description || "Untitled transaction") + " | " + (row.category || "Uncategorised") + " | INR " + row.amount.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      wrapPdfText(detail, 88).forEach((text, lineIndex) => lines.push({ text: lineIndex === 0 ? (index + 1) + ". " + text : "   " + text }));
+      if (row.allocationDetails) wrapPdfText("Allocations: " + row.allocationDetails, 84).forEach(text => lines.push({ text: "   " + text }));
+      if (row.notes) wrapPdfText("Notes: " + row.notes, 84).forEach(text => lines.push({ text: "   " + text }));
+    });
+    try {
+      const blob = createReportPdf(lines);
+      const filename = "my-money-report-" + month + ".pdf";
+      const file = new File([blob], filename, { type: "application/pdf" });
+      if (typeof navigator.share === "function" && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: monthName(month) + " - My Money report" });
+        setPdfStatus("PDF ready to save or share.");
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = filename; link.style.display = "none";
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      setPdfStatus("PDF download started. Save the file to Files if your browser asks where to keep it.");
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setPdfStatus(error instanceof Error ? "Could not create the PDF: " + error.message : "Could not create the PDF. Please try again.");
+    }
+  }
+
+  function preparePrintPreview() {
     const rows = reportCsvRows(current.rows, data.accounts);
     const transactionRows = rows.map((row) => `<tr>
       <td class="date">${safeText(row.date)}</td>
@@ -193,7 +300,7 @@ export default function ReportsWorkspace({ onOpenTransaction, onBack }: { onOpen
   if (printHtml) return <section className="reports-workspace report-print-preview">
     <div className="report-print-toolbar">
       <button type="button" className="report-export-secondary" onClick={() => setPrintHtml(null)}>← Back to Reports</button>
-      <button type="button" className="report-export-primary" onClick={() => { const frame = printFrameRef.current?.contentWindow; frame?.focus(); frame?.print(); }}>Print / Save PDF</button>
+      <button type="button" className="report-export-primary" onClick={() => { const frame = printFrameRef.current?.contentWindow; frame?.focus(); frame?.print(); }}>Print</button>
     </div>
     <iframe ref={printFrameRef} title="Printable monthly report" srcDoc={printHtml} />
   </section>;
@@ -202,8 +309,9 @@ export default function ReportsWorkspace({ onOpenTransaction, onBack }: { onOpen
     <button type="button" className="workspace-back-link workspace-back-top" onClick={onBack}>← Back to More</button>
     <div className="reports-heading">
       <div><p className="eyebrow">YOUR MONEY, IN CONTEXT</p><h1>Reports</h1><p className="welcome-copy">A clearer view of your cash flow and spending patterns.</p></div>
-      <div className="reports-export-actions"><button type="button" className="report-export-secondary" onClick={exportCsv}>↓ CSV</button><button type="button" className="report-export-primary" onClick={exportPdf}>↗ PDF / Print</button></div>
+      <div className="reports-export-actions"><button type="button" className="report-export-secondary" onClick={exportCsv}>↓ CSV</button><button type="button" className="report-export-primary" onClick={() => void exportPdf()}>↓ Download PDF</button><button type="button" className="report-export-secondary" onClick={preparePrintPreview}>Print</button></div>
     </div>
+    {pdfStatus && <p className="report-export-status" role="status" aria-live="polite">{pdfStatus}</p>}
     <div className="reports-toolbar">
       <label htmlFor="report-month">Reporting month</label>
       <div className="report-month-control"><button type="button" aria-label="Previous month" onClick={() => setMonth((value) => shiftReportMonth(value, -1))}>‹</button><input id="report-month" type="month" value={month} onChange={(event) => { if (/^\d{4}-(0[1-9]|1[0-2])$/.test(event.target.value)) { setMonth(event.target.value); setSelectedCategory(null); } }} /><button type="button" aria-label="Next month" onClick={() => setMonth((value) => shiftReportMonth(value, 1))}>›</button></div>
