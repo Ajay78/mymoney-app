@@ -46,6 +46,16 @@ describe("selectMonthlyCashFlowForecast", () => {
     expect(result.events.find(item => item.source === "transaction")?.amountMinor).toBe(30000);
   });
 
+  it("includes future-dated linked payments in projected outflow while keeping only the unpaid remainder pending", () => {
+    const data = empty();
+    data.transactions = [{ id: "planned-paid", kind: "Expense", amount: 300, date: "2027-01-06", title: "Water", category: "Bills", plannedPaymentId: "p1" }];
+    data.paymentCommitments = [{ id: "bill", name: "Water", amount: 500, paidAmount: 300, dueDate: "2027-01-06", status: "partial", kind: "Expense",
+      payments: [{ paymentId: "p1", amount: 300, date: "2027-01-06", source: "account", transactionId: "planned-paid" }] }];
+    const result = selectMonthlyCashFlowForecast(data, "2027-01-02", assertMinorUnits(100000));
+    expect(result.pendingOutflowMinor).toBe(50000);
+    expect(result.projectedClosingBalanceMinor).toBe(50000);
+  });
+
   it("ignores other months, missed commitments and paused templates", () => {
     const data = empty();
     data.paymentCommitments = [{ id: "old", amount: 100, dueDate: "2026-12-30", status: "upcoming", kind: "Expense" }];

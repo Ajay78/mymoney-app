@@ -84,8 +84,8 @@ export function selectMonthlyCashFlowForecast(workspace: WorkspaceSnapshot, toda
   }
   // Future-dated ledger entries are already committed. Their planned-payment links are excluded from
   // neither side: the linked plan's paidAmount has reduced its remaining balance, so count the posting here.
-  const futureUnplanned = workspace.transactions.filter(item => isDateOnly(item.date) && item.date > today && item.date.slice(0, 7) === month && !item.plannedPaymentId);
-  for (const transaction of futureUnplanned) {
+  const futureTransactions = workspace.transactions.filter(item => isDateOnly(item.date) && item.date > today && item.date.slice(0, 7) === month);
+  for (const transaction of futureTransactions) {
     const amount = safeMinor(transaction.amount);
     if (amount === null || amount === 0) continue;
     if (transaction.kind === "Income") expectedIncomeMinor = add(expectedIncomeMinor, amount);
